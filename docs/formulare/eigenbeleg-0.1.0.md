@@ -8,8 +8,8 @@
 | Formular | eigenbeleg, Version 0.1.0 |
 | Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
 | Gültigkeit | gilt für „Tag des Vorgangs“ ab 01.01.2025 |
-| Stand | zuletzt überarbeitet am 02.12.2026 um 06:22 |
-| Definition (SHA-256) | c2b3821450720bcccd7dd37c88a5f36a1cabc8fadec066958c36095fdc9bff89 |
+| Stand | zuletzt überarbeitet am 02.12.2026 um 15:34 |
+| Definition (SHA-256) | edb8b52b199eecbc003a79351fe69e5cfaa88c58217ba2d2eee74daf6d16f58e |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für Eigenbelege schreibt das Gesetz keine Form vor; nur die Angaben zu einer Bewirtung verlangt es schriftlich (§ 4 Abs. 5 Satz 1 Nr. 2 Satz 2 EStG). Fehlt ein fremder Beleg, ist ein eigener zu erstellen (GoBD Rz. 61); er darf elektronisch entstehen. Die Angaben zu einer Bewirtung erkennt die Finanzverwaltung elektronisch an, wenn sie zeitnah erfasst und elektronisch unterschrieben oder genehmigt werden, die Zeitpunkte von Erstellung und Unterschrift aufgezeichnet sind, die Angaben nicht undokumentiert geändert werden können und der Beleg nach den GoBD mit Verfahrensdokumentation elektronisch aufbewahrt wird – bei einer Gaststätte zusammen mit deren Rechnung (BMF-Schreiben vom 19.11.2025 Rn. 19, 20, 22). Die Aufbewahrung und die Verfahrensdokumentation leistet der Betrieb, nicht diese App. Die App versiegelt die Angaben mit Zeitpunkt und Prüfsumme; eine einfache elektronische Signatur – gezeichnet oder als getippter Name – genügt (Art. 3 Nr. 10 eIDAS-Verordnung). |
 | Empfänger | Buchhaltung oder Kanzlei |
@@ -236,7 +236,7 @@ Keine.
 Nur Hinweise: Sie blockieren nichts und werden nicht unterschrieben. Sie erscheinen bei der Zusammenführung, sobald alle genannten Teile vorliegen.
 
 - „Ohne Vorsteuer buchen: Ein Eigenbeleg ist keine Rechnung.“ – wenn bei „Art des Vorgangs“ „eine Ausgabe ohne Originalbeleg“ gewählt ist (§ 15 Abs. 1 Satz 1 Nr. 1 Satz 2 UStG; UStAE 15.2a Abs. 1a)
-- „Betrag 0,00: Ein Beleg über 0,00 € ist meist ein Eingabefehler; Betrag prüfen.“ – wenn („Betrag in Euro“ ausgefüllt ist und nicht zutrifft, dass „Betrag in Euro“ über 0 liegt) oder („Betrag in Euro“ ausgefüllt ist und nicht zutrifft, dass „Betrag in Euro“ über 0 liegt) oder („Betrag der Rechnung“ ausgefüllt ist und nicht zutrifft, dass „Betrag der Rechnung“ über 0 liegt) (GoBD Rz. 77)
+- „Betrag 0,00: Ein Beleg über 0,00 € ist meist ein Eingabefehler; Betrag prüfen.“ – wenn („Betrag in Euro“ ausgefüllt ist und nicht zutrifft, dass „Betrag in Euro“ über 0 liegt) oder („Betrag in Euro“ ausgefüllt ist und nicht zutrifft, dass „Betrag in Euro“ über 0 liegt) oder („Betrag der Rechnung“ ausgefüllt ist und nicht zutrifft, dass „Betrag der Rechnung“ über 0 liegt) (Plausibilitätsprüfung der App, keine Rechtsvorschrift)
 - „Eigenbeleg über eine Ausgabe ab 250 €: Belastbarkeit prüfen und beim Mandanten nach einer Rechnung oder Zweitschrift fragen.“ – wenn „Betrag in Euro“ über 249,99 liegt (Prüfgrenze in Anlehnung an § 33 UStDV, Kleinbetragsrechnung bis 250 €)
 - „Keine Zweitschrift angefragt; mit ihr wäre ein Vorsteuerabzug möglich.“ – wenn bei „Zweitschrift angefragt“ „Nein“ gewählt ist (UStAE 15.11 Abs. 1 Satz 4)
 - „Der unleserliche Originalbeleg wird nicht mit abgegeben.“ – wenn „Unleserlicher Beleg liegt bei“ mit „Nein“ beantwortet ist (GoBD Rz. 61)
