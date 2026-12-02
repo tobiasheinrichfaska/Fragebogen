@@ -4,6 +4,8 @@
 // (draft) refuses it as it is typed; 1.0.0 stays frozen as it was published.
 import { join } from 'node:path';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
+import { dateOrderRules } from '../../src/logic/dateOrder';
+import { fieldsById } from '../../src/logic/form';
 import { answer, enterRole, startSession, type Session } from '../../src/logic/session';
 import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { QUESTIONNAIRE_ID } from '../support/sample';
@@ -184,6 +186,48 @@ describe('Personalfragebogen: the end of a fixed term', () => {
         return value;
       });
     expect(strip(JSON.parse(undone))).toBe(strip(pfb100.definition));
+  });
+});
+
+// Ist-Stand (2026-12-02): date order binds only fields (`notBefore`/`notAfter`), not table columns
+// (CLAUDE.md, Known Limitations: „Table columns have no order yet“). The previous jobs of the
+// Personalfragebogen 1.2.0 take a „bis“ before the „von“ without a word.
+describe('Personalfragebogen 1.2.0: the columns of the earlier employments', () => {
+  const pfb120 = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')));
+  const table = fieldsById(pfb120.definition).get('vorbeschaeftigungen');
+  const columns = new Map((table?.columns ?? []).map((column) => [column.id, column]));
+
+  it('carries no date order on von / bis', () => {
+    expect(columns.get('vbVon')?.type).toBe('date');
+    expect(columns.get('vbBis')?.type).toBe('date');
+    for (const id of ['vbVon', 'vbBis']) {
+      const column = columns.get(id);
+      expect(column?.notBefore, id).toBeUndefined();
+      expect(column?.notAfter, id).toBeUndefined();
+      expect(column ? dateOrderRules(column) : undefined, id).toEqual([]);
+    }
+  });
+
+  it('takes a row whose end lies before its start', () => {
+    const entered = enterRole(startSession(pfb120, QUESTIONNAIRE_ID), 'person');
+    if (!entered.ok) throw new Error(entered.message);
+    const row = {
+      rowId: 'r1',
+      vbArbeitgeber: 'Beispiel GmbH',
+      vbVon: '30.06.2026',
+      vbBis: '01.03.2026',
+      vbArt: 'kurzfristig',
+    };
+    const base = [
+      ['artLautVereinbarung', 'aushilfe'],
+      ['vorbeschJahr', true],
+    ].reduce<Session>((session, [id, value]) => {
+      const step = answer(session, String(id), value);
+      if (!step.ok) throw new Error(`${String(id)}: ${step.message}`);
+      return step.session;
+    }, entered.session);
+    const result = answer(base, 'vorbeschaeftigungen', [row]);
+    expect(result.ok, result.ok ? '' : result.message).toBe(true);
   });
 });
 
