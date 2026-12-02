@@ -1488,7 +1488,7 @@ _State of `main` (after PRs #31 and #32, CI green in three engines):_
      and person, 2027 validity, date order, sector, guardian rules).
   2. „Zwischenstand als Link“: an unsealed questionnaire can be passed on as a link (`transferOffer`
      `interim`), the PDF stays blocked. A Personalfragebogen part rarely fits the 2,000 characters —
-     then the app points to „Zwischenstand speichern“; the real length was not measured.
+     then the app points to „Zwischenstand speichern“; measured 2026-12-02 (`tests/forms/zwischenstandLaenge.test.ts`, sample answers): Sofortmeldung 1.1.0 person 694, employer 1451; Personalfragebogen 1.2.0 person 1399, employer 2971 characters (too long).
   3. Personalfragebogen 1.2.0: `agSozialkassen` (multiple choice of the 17 Kassen of the BMAS Merkblatt,
      Stand Mai 2026) + `agSozialkasseAndere`; the person's `praktikumArt` is taken over from the
      employer's `agPraktikumArt` through a translation (`fromRole.map`, `takenOverValue`).
