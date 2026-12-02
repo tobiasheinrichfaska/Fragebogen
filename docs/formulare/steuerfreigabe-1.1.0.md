@@ -6,10 +6,10 @@
 | Angabe | Wert |
 | --- | --- |
 | Formular | steuerfreigabe, Version 1.1.0 |
-| Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
+| Status | Veröffentlicht und eingefroren |
 | Gültigkeit | gilt für „Datum des Anschreibens“ ab 01.01.2026 |
 | Stand | zuletzt überarbeitet am 15.11.2026 um 21:36 |
-| Definition (SHA-256) | c196cc62d9f08dbb688dd734522b76cd5274681d6da2ae7bb94db9fef864f71d |
+| Definition (SHA-256) | 7623d6327670e62c98492e3b65a311f713077a80508b1a8a4b9d72f961e39bfb |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für die Zustimmung zur Übermittlung an das Finanzamt schreibt das Gesetz keine Form vor (§ 87d Abs. 3 AO); nach den Hinweisen der Bundessteuerberaterkammer genügt für Steuererklärungen eine Freigabe. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie gilt nur für die Erklärungen, die Ihnen die Kanzlei mit dem genannten Schreiben übersandt hat. |
 | Empfänger | Kanzlei |
@@ -143,7 +143,7 @@ Alle übrigen Angaben sind unabhängig.
 
 - Kenntnisnahme durch: Mandant / Steuerpflichtiger
 - Art: wird in der App gelesen und bestätigt
-- Stand: 13.11.2026
+- Stand: 02.12.2026
 
 > Mit Ihrer Zustimmung sind Sie auch mit den Allgemeinen Geschäftsbedingungen einverstanden, die Ihnen die Kanzlei mit den Erklärungen übersandt hat. Liegen sie Ihnen nicht vor, fragen Sie bitte die Kanzlei, bevor Sie zustimmen.
 >
@@ -165,7 +165,7 @@ Alle übrigen Angaben sind unabhängig.
 
 - Kenntnisnahme durch: Ehegatte / Lebenspartner
 - Art: wird in der App gelesen und bestätigt
-- Stand: 13.11.2026
+- Stand: 02.12.2026
 
 > Mit Ihrer Zustimmung sind Sie auch mit den Allgemeinen Geschäftsbedingungen einverstanden, die Ihnen die Kanzlei mit der Erklärung übersandt hat. Liegen sie Ihnen nicht vor, fragen Sie bitte die Kanzlei, bevor Sie zustimmen.
 >

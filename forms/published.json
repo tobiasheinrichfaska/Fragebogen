@@ -58,5 +58,10 @@
     "id": "personalfragebogen",
     "version": "1.2.0",
     "definitionHash": "cfbfff5cbc5271c514984439f2faf558fcc125f3f7d47924fdb97f9c66b45e0e"
+  },
+  {
+    "id": "steuerfreigabe",
+    "version": "1.1.0",
+    "definitionHash": "7623d6327670e62c98492e3b65a311f713077a80508b1a8a4b9d72f961e39bfb"
   }
 ]

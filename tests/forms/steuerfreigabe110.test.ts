@@ -27,10 +27,10 @@ import {
   type SessionResult,
 } from '../../src/logic/session';
 import { verifyQuestionnaire } from '../../src/logic/verify';
-import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { note, QUESTIONNAIRE_ID } from '../support/sample';
 
-const raw = readJson(join(DRAFTS_DIR, 'steuerfreigabe', '1.1.0.json'));
+const raw = readJson(join(FORMS_DIR, 'steuerfreigabe', '1.1.0.json'));
 const form: RegisteredForm = registeredFrom(raw);
 const AT = { local: '2026-11-15T10:00:00.000+01:00', utc: '2026-11-15T09:00:00.000Z' };
 
