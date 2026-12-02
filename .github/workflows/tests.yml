@@ -80,7 +80,7 @@ jobs:
           cd "$RUNNER_TEMP/pdfa"
           files=(*.pdf)
           ls -l "${files[@]}"
-          docker run --rm -v "$RUNNER_TEMP/pdfa:/data:ro" verapdf/cli:v1.30.3 \
+          docker run --rm -v "$RUNNER_TEMP/pdfa:/data:ro" verapdf/cli:v1.30.4 \
             --flavour 2u --format xml "${files[@]/#//data/}" > "$RUNNER_TEMP/verapdf.xml" || true
           node "$GITHUB_WORKSPACE/tests/support/verapdfReport.ts" "$RUNNER_TEMP/verapdf.xml" "${#files[@]}"
       - if: failure()
