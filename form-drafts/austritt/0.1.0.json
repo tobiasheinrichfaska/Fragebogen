@@ -1,7 +1,7 @@
 {
   "id": "austritt",
   "version": "0.1.0",
-  "revised": "2026-11-16T01:32",
+  "revised": "2026-12-02T06:22",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht.",
@@ -159,6 +159,8 @@
           "question": "An welchem Tag endet das Arbeitsverhältnis?",
           "help": "Der rechtlich letzte Tag: bei einer Kündigung der Tag, zu dem gekündigt wurde; sonst das Ende der Befristung oder der Tag laut Aufhebungsvertrag; beim Tod der Sterbetag. Bei einer Ausbildung das Ende der Ausbildungszeit (§ 21 Abs. 1 BBiG); wird die Abschlussprüfung vorher bestanden, der Tag, an dem das Ergebnis bekannt gegeben wurde (§ 21 Abs. 2 BBiG); verlangt die Person nach einer nicht bestandenen Prüfung die Verlängerung, die nächste Wiederholungsprüfung, höchstens ein Jahr später (§ 21 Abs. 3 BBiG). Arbeitet die Person danach weiter, ist das kein Austritt (§ 24 BBiG). Nicht der letzte Arbeitstag vor Resturlaub oder Freistellung.",
           "required": true,
+          "minDate": "2000-01-01",
+          "maxDate": "2036-12-31",
           "purpose": "Abmeldung zur Sozialversicherung (§ 28a Abs. 1 S. 1 Nr. 2 SGB IV, § 8 Abs. 1 DEÜV); Ende des Dienstverhältnisses an das Bundeszentralamt für Steuern (§ 39e Abs. 4 S. 5 EStG); Abschluss des Lohnkontos (§ 41b Abs. 1 EStG); Arbeitsbescheinigung (§ 312 SGB III)"
         },
         {
@@ -392,8 +394,10 @@
           "role": "arbeitgeber",
           "type": "date",
           "label": "Datum des Kündigungsschreibens",
-          "question": "Welches Datum trägt das Kündigungsschreiben?",
-          "required": true,
+          "question": "Datum der Kündigung (des Schreibens, sonst der Erklärung)",
+          "help": "Bei mündlicher Kündigung leer lassen",
+          "required": false,
+          "requiredIf": { "field": "agKuendigungForm", "equals": "papier" },
           "showIf": {
             "field": "agBeendigungsart",
             "in": ["kuendigungArbeitgeber", "kuendigungPerson"]
@@ -1391,7 +1395,7 @@
           "required": true,
           "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
           "because": "Nach dem Tod fragt der Fragebogen offene Punkte gesammelt bei den Zahlungen an die Erben.",
-          "purpose": "Pfändung in der letzten Abrechnung (§§ 840, 850i ZPO)"
+          "purpose": "Pfändung in der letzten Abrechnung (§ 840 ZPO; §§ 850 ff. ZPO)"
         }
       ]
     },
@@ -1745,12 +1749,14 @@
       "id": "pfaendungNeu",
       "when": { "field": "agPfaendungNeu", "equals": true },
       "message": "Eine neue Pfändung oder Abtretung ist eingegangen: Drittschuldnererklärung binnen zwei Wochen; prüfen, ob sie Abfindung oder letzte Zahlungen erfasst.",
-      "source": "§§ 840, 850i ZPO"
+      "source": "§ 840 ZPO; §§ 850 ff. ZPO"
     },
     {
       "id": "neueFassungNoetig",
       "when": {
         "any": [
+          { "field": "agEntgeltUeberEnde", "equals": "offen" },
+          { "field": "agVorruhestand", "equals": "offen" },
           { "field": "agKuendigungsschutzklage", "equals": "offen" },
           { "field": "agAbfindung", "equals": "offen" },
           {
@@ -1784,7 +1790,34 @@
           { "field": "agZahlungenErben", "equals": "offen" }
         ]
       },
-      "message": "Der Arbeitgeber hat Angaben als „Steht noch nicht fest“ markiert oder offen gelassen (z. B. Klage, Abfindung, Urlaub, Überstunden, Arbeitszeitkonto oder letzte Zahlungen). Vor der letzten Abrechnung eine neue Fassung dieses Fragebogens anfordern."
+      "message": "Der Arbeitgeber hat Angaben als „Steht noch nicht fest“ markiert oder offen gelassen (z. B. Klage, Abfindung, Urlaub, Überstunden, Arbeitszeitkonto, Entgelt nach dem Ende, Vorruhestandsleistung oder letzte Zahlungen). Vor der letzten Abrechnung eine neue Fassung dieses Fragebogens anfordern."
+    },
+    {
+      "id": "endeNachBefristung",
+      "when": {
+        "all": [
+          { "field": "agBeendigungsart", "equals": "befristung" },
+          { "not": { "field": "agBefristungVerlaengert", "equals": true } }
+        ]
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agEndeArbeitsverhaeltnis", "agBefristungUrspruenglichBis"]
+      },
+      "message": "Das Ende des Arbeitsverhältnisses liegt nach dem Ende der Befristung laut Vertrag. Bei einer unbefristeten Fortsetzung ist es keine Befristung mehr; Daten prüfen.",
+      "source": "§ 15 Abs. 5 TzBfG"
+    },
+    {
+      "id": "endeNachBefristungVerlaengert",
+      "when": {
+        "all": [
+          { "field": "agBeendigungsart", "equals": "befristung" },
+          { "field": "agBefristungVerlaengert", "equals": true }
+        ]
+      },
+      "test": { "fn": "spaeterAls", "args": ["agEndeArbeitsverhaeltnis", "agBefristetBis"] },
+      "message": "Das Ende des Arbeitsverhältnisses liegt nach dem Ende der zuletzt verlängerten Befristung. Bei einer unbefristeten Fortsetzung ist es keine Befristung mehr; Daten prüfen.",
+      "source": "§ 15 Abs. 5 TzBfG"
     },
     {
       "id": "altersteilzeitEnde",

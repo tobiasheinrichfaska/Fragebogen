@@ -524,6 +524,7 @@ describe('Bewirtungsbeleg to an existing restaurant bill', () => {
     }
     expect(asked(draftWith(BELEG, { bbRechnungsnummer: null }))).toContain('bbRechnungsnummer');
     const q = draftWith(BELEG, { bbRechnungsnummer: null }, END);
+    // Review 2026-12-02: the number is voluntary, so a bill without one does not block sealing.
     expect(
       sealPart(q, form, ROLE, {
         nonce: 'e4'.repeat(16),
@@ -531,7 +532,7 @@ describe('Bewirtungsbeleg to an existing restaurant bill', () => {
         acknowledged: notices(q),
         signature: { method: 'typed', name: 'Erika Musterfrau' },
       }),
-    ).toMatchObject({ ok: false, code: 'missingRequired', detail: ['bbRechnungsnummer'] });
+    ).toMatchObject({ ok: true });
   });
 
   it('suggests booking a privately paid Bewirtung as an Einlage', () => {
