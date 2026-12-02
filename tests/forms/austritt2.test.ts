@@ -1,7 +1,7 @@
 // Austritt draft 0.1.0, audit findings of 2026-12-02: the date of a Kündigung only on paper, further
 // check hints, a reference and the bounds of the end date. Fictitious data.
 import { join } from 'node:path';
-import { activeInfoBlocks, missingRequired } from '../../src/logic/form';
+import { missingRequired } from '../../src/logic/form';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { checkHints } from '../../src/logic/hints';
 import type { Questionnaire } from '../../src/logic/model';
@@ -130,21 +130,4 @@ it('bounds the end date to 2000 until 2036', () => {
     ok: false,
   });
   expect(setValue(q, form, ROLE, 'agEndeArbeitsverhaeltnis', '31.12.2036').ok).toBe(true);
-});
-
-describe('the notice on leave and remaining holiday', () => {
-  const notices = (values: Record<string, unknown>) =>
-    activeInfoBlocks(form.definition, ROLE, data(draftWith(values))).map((b) => b.id);
-
-  it('is not shown after a death, the one on the procedure stays', () => {
-    const tod = notices({ agBeendigungsart: 'tod', agSonderfall: 'keiner' });
-    expect(tod).not.toContain('hinweisFreistellungUrlaub');
-    expect(tod).toContain('hinweisAblauf');
-    expect(notices({ ...KUENDIGUNG })).toContain('hinweisFreistellungUrlaub');
-  });
-
-  it('explains the condition', () => {
-    const block = form.definition.infoBlocks?.find((b) => b.id === 'hinweisFreistellungUrlaub');
-    expect(block?.because).toBe('Nach dem Tod gibt es keine Freistellung.');
-  });
 });

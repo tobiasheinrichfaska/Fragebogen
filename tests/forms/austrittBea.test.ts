@@ -239,7 +239,7 @@ describe('the notices that fit the way the employment ends', () => {
     ['befristung', ['hinweisAblauf', 'hinweisFreistellungUrlaub', 'hinweisArbeitsuche']],
     ['gesetzTarif', ['hinweisAblauf', 'hinweisFreistellungUrlaub', 'hinweisArbeitsuche']],
     ['ausbildungsende', ['hinweisAblauf', 'hinweisFreistellungUrlaub']],
-    ['tod', ['hinweisAblauf']],
+    ['tod', ['hinweisAblauf', 'hinweisFreistellungUrlaub']],
     // Audit 2026-11-16: no end at all (both excluded), and nothing chosen yet.
     ['wechselIntern', ['hinweisAblauf', 'hinweisFreistellungUrlaub']],
     ['betriebsuebergang', ['hinweisAblauf', 'hinweisFreistellungUrlaub']],

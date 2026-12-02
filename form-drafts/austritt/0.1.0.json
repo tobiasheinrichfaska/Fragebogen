@@ -1,7 +1,7 @@
 {
   "id": "austritt",
   "version": "0.1.0",
-  "revised": "2026-12-02T06:17",
+  "revised": "2026-12-02T06:22",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht.",
@@ -1568,8 +1568,6 @@
       "id": "hinweisFreistellungUrlaub",
       "role": "arbeitgeber",
       "title": "Freistellung und Resturlaub",
-      "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
-      "because": "Nach dem Tod gibt es keine Freistellung.",
       "text": "Urlaub, der wegen des Endes nicht mehr genommen werden kann, ist auszuzahlen (§ 7 Abs. 4 BUrlG). Soll offener Urlaub während einer Freistellung genommen werden, legen Sie das bitte ausdrücklich fest. Eine unwiderrufliche Freistellung mit Weiterzahlung des Lohns beendet die Sozialversicherung nicht vor dem Ende des Arbeitsverhältnisses; in der Arbeitsbescheinigung zählt sie trotzdem gesondert.\n\nDas ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.",
       "asOf": "2026-11-03",
       "acknowledgement": "read"
@@ -1792,7 +1790,7 @@
           { "field": "agZahlungenErben", "equals": "offen" }
         ]
       },
-      "message": "Der Arbeitgeber hat Angaben als „Steht noch nicht fest“ markiert oder offen gelassen (z. B. Klage, Abfindung, Urlaub, Überstunden, Arbeitszeitkonto oder letzte Zahlungen). Vor der letzten Abrechnung eine neue Fassung dieses Fragebogens anfordern."
+      "message": "Der Arbeitgeber hat Angaben als „Steht noch nicht fest“ markiert oder offen gelassen (z. B. Klage, Abfindung, Urlaub, Überstunden, Arbeitszeitkonto, Entgelt nach dem Ende, Vorruhestandsleistung oder letzte Zahlungen). Vor der letzten Abrechnung eine neue Fassung dieses Fragebogens anfordern."
     },
     {
       "id": "endeNachBefristung",

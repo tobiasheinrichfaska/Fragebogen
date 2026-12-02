@@ -66,7 +66,7 @@ describe('Eigenbeleg review 2026-12-02', () => {
   it('1: the number of the restaurant bill is voluntary and says what to write instead', () => {
     const f = field('bbRechnungsnummer');
     expect(f.required).toBe(false);
-    expect(f.help).toContain('falls auf Rechnung/Bon vermerkt, sonst Datum und Uhrzeit des Bons');
+    expect(f.help).toContain('keine Nummer steht, lassen Sie das Feld leer');
     const q = draftWith(BELEG);
     expect(asked(q)).toContain('bbRechnungsnummer');
     expect(
