@@ -1,7 +1,7 @@
 {
   "id": "eigenbeleg",
   "version": "0.1.0",
-  "revised": "2026-11-16T05:56",
+  "revised": "2026-12-02T06:17",
   "title": "Eigenbeleg: Ausgabe ohne Originalbeleg, Bewirtungsbeleg, Entnahme, Einlage oder Geldtransit",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für Eigenbelege schreibt das Gesetz keine Form vor; nur die Angaben zu einer Bewirtung verlangt es schriftlich (§ 4 Abs. 5 Satz 1 Nr. 2 Satz 2 EStG). Fehlt ein fremder Beleg, ist ein eigener zu erstellen (GoBD Rz. 61); er darf elektronisch entstehen. Die Angaben zu einer Bewirtung erkennt die Finanzverwaltung elektronisch an, wenn sie zeitnah erfasst und elektronisch unterschrieben oder genehmigt werden, die Zeitpunkte von Erstellung und Unterschrift aufgezeichnet sind, die Angaben nicht undokumentiert geändert werden können und der Beleg nach den GoBD mit Verfahrensdokumentation elektronisch aufbewahrt wird – bei einer Gaststätte zusammen mit deren Rechnung (BMF-Schreiben vom 19.11.2025 Rn. 19, 20, 22). Die Aufbewahrung und die Verfahrensdokumentation leistet der Betrieb, nicht diese App. Die App versiegelt die Angaben mit Zeitpunkt und Prüfsumme; eine einfache elektronische Signatur – gezeichnet oder als getippter Name – genügt (Art. 3 Nr. 10 eIDAS-Verordnung).",
@@ -10,7 +10,7 @@
       "id": "aussteller",
       "label": "Ausstellende Person",
       "stationHeading": "Eigenbeleg des Unternehmens",
-      "confirmationText": "Ich versichere, dass der Vorgang so stattgefunden hat, wie ich ihn beschrieben habe, und dass meine Angaben richtig sind. Bei einer Ausgabe liegt mir kein verwendbarer Originalbeleg vor, und ich reiche die Ausgabe nicht ein zweites Mal ein.",
+      "confirmationText": "Ich versichere, dass der Vorgang so stattgefunden hat, wie ich ihn beschrieben habe, und dass meine Angaben richtig sind. Bei einer Ausgabe ohne Originalbeleg versichere ich, dass mir kein verwendbarer Originalbeleg vorliegt und ich die Ausgabe nicht ein zweites Mal einreiche.",
       "signature": "required",
       "signerNameField": "ausstellerName"
     }
@@ -164,8 +164,8 @@
           "maxLength": 60,
           "label": "Nummer der Rechnung",
           "question": "Welche Nummer trägt die Rechnung der Gaststätte?",
-          "help": "Sie steht auf der Rechnung oder dem Kassenbeleg, etwa als Rechnungs-, Beleg-, Bon- oder Transaktionsnummer. Damit lassen sich Rechnung und dieser Beleg einander zuordnen.",
-          "required": true,
+          "help": "Sie steht auf der Rechnung oder dem Kassenbeleg, etwa als Rechnungs-, Beleg-, Bon- oder Transaktionsnummer. Damit lassen sich Rechnung und dieser Beleg einander zuordnen. Eintragen: falls auf Rechnung/Bon vermerkt, sonst Datum und Uhrzeit des Bons.",
+          "required": false,
           "showIf": { "field": "vorgangsart", "equals": "bewirtungsbeleg" },
           "because": "Nur beim Bewirtungsbeleg: Er wird zusammen mit der Rechnung der Gaststätte aufbewahrt, mit einem Verweis aufeinander (BMF-Schreiben vom 19.11.2025 Rn. 20, 22).",
           "purpose": "Verknüpfung mit der Rechnung der Gaststätte (BMF-Schreiben vom 19.11.2025 Rn. 20, 22)"
@@ -201,7 +201,7 @@
           "type": "money",
           "label": "Betrag der Rechnung",
           "question": "Welchen Betrag nennt die Rechnung der Gaststätte?",
-          "help": "Den Endbetrag mit Umsatzsteuer, ohne ein Trinkgeld, das nicht auf der Rechnung steht.",
+          "help": "Den Endbetrag mit Umsatzsteuer, ohne ein Trinkgeld, das nicht auf der Rechnung steht; in Euro; bei fremder Währung der Betrag laut Kontoauszug oder Tageskurs.",
           "required": true,
           "showIf": { "field": "vorgangsart", "equals": "bewirtungsbeleg" },
           "because": "Nur beim Bewirtungsbeleg zur Rechnung einer Gaststätte.",
@@ -213,7 +213,7 @@
           "type": "money",
           "label": "Trinkgeld",
           "question": "Wie viel Trinkgeld haben Sie zusätzlich gegeben?",
-          "help": "Nur Trinkgeld, das nicht auf der Rechnung steht. Lassen Sie es sich am besten von der Bedienung auf der Rechnung bestätigen. Ohne Trinkgeld lassen Sie das Feld leer.",
+          "help": "Nur Trinkgeld, das nicht auf der Rechnung steht. Lassen Sie es sich am besten von der Bedienung auf der Rechnung bestätigen. Ohne Trinkgeld lassen Sie das Feld leer. Betrag in Euro; bei fremder Währung der Betrag laut Kontoauszug oder Tageskurs.",
           "required": false,
           "showIf": { "field": "vorgangsart", "equals": "bewirtungsbeleg" },
           "because": "Nur beim Bewirtungsbeleg zur Rechnung einer Gaststätte.",
@@ -308,7 +308,7 @@
           "type": "choice",
           "label": "Hinweis zur Bewirtung",
           "question": "Wichtig bei einer Bewirtung in einer Gaststätte: Ohne deren Rechnung ist die Ausgabe nicht abziehbar.",
-          "help": "Für ein Essen oder Getränke mit Gästen in einem Restaurant, Café oder einer anderen Gaststätte verlangt das Gesetz deren Rechnung (§ 4 Abs. 5 Satz 1 Nr. 2 EStG). Sie muss maschinell erstellt und registriert sein; eine handschriftliche Quittung genügt nicht (R 4.10 Abs. 8 EStR). Nutzt die Gaststätte eine elektronische Kasse, muss die Rechnung aus dieser Kasse kommen und über deren zertifizierte technische Sicherheitseinrichtung (TSE) abgesichert sein – auf Papier oder digital. Bei einem Ausfall der TSE genügt die Rechnung aus der Kasse ohne diese Absicherung, bei einer späteren unbaren Abrechnung die Rechnung mit dem Zahlungsbeleg; für Gaststätten im Ausland gelten Erleichterungen. Ein selbst erstellter Beleg wie dieser ersetzt die Rechnung nicht – ohne sie ist die Ausgabe vollständig vom Abzug ausgeschlossen. Bitten Sie die Gaststätte deshalb zuerst um eine Zweitschrift der Rechnung. Eine Bewirtung in Ihrer eigenen Wohnung ist in der Regel privat und keine Betriebsausgabe. Sie können den Eigenbeleg trotzdem ausstellen; Ihre Kanzlei prüft ihn.",
+          "help": "Für ein Essen oder Getränke mit Gästen in einem Restaurant, Café oder einer anderen Gaststätte verlangt das Gesetz deren Rechnung (§ 4 Abs. 5 Satz 1 Nr. 2 EStG). Sie muss maschinell erstellt und registriert sein; eine handschriftliche Quittung genügt nicht (R 4.10 Abs. 8 EStR). Nutzt die Gaststätte eine elektronische Kasse, muss die Rechnung aus dieser Kasse kommen und über deren zertifizierte technische Sicherheitseinrichtung (TSE) abgesichert sein – auf Papier oder digital. Bei einem Ausfall der TSE genügt die Rechnung aus der Kasse ohne diese Absicherung, bei einer späteren unbaren Abrechnung die Rechnung mit dem Zahlungsbeleg; für Gaststätten im Ausland gelten Erleichterungen. Ein selbst erstellter Beleg wie dieser ersetzt die Rechnung nicht – ohne sie ist die Ausgabe vollständig vom Abzug ausgeschlossen. Bitten Sie die Gaststätte deshalb zuerst um eine Zweitschrift der Rechnung. Eine Bewirtung in Ihrer eigenen Wohnung ist in der Regel privat und keine Betriebsausgabe. Sie können den Eigenbeleg trotzdem ausstellen; Ihre Kanzlei prüft ihn. Haben Sie die Rechnung der Gaststätte, wählen Sie oben ‚Bewirtungsbeleg‘.",
           "required": true,
           "showIf": { "field": "artAusgabe", "equals": "bewirtung" },
           "because": "Nur bei einer Bewirtung: In einer Gaststätte ist die Ausgabe ohne deren maschinell erstellte und registrierte Rechnung – bei einer elektronischen Kasse in der Regel elektronisch aufgezeichnet und mit TSE abgesichert – vollständig vom Abzug ausgeschlossen (§ 4 Abs. 5 Satz 1 Nr. 2 Satz 3 EStG; R 4.10 Abs. 8 EStR; BMF-Schreiben vom 19.11.2025 Rn. 13), eine Bewirtung in der eigenen Wohnung ist in der Regel privat (R 4.10 Abs. 6 Satz 8 EStR).",
@@ -321,6 +321,7 @@
           "type": "choice",
           "label": "Art des Orts der Bewirtung",
           "question": "Wo fand die Bewirtung statt?",
+          "help": "Haben Sie die Rechnung der Gaststätte, wählen Sie oben ‚Bewirtungsbeleg‘.",
           "required": true,
           "showIf": { "field": "artAusgabe", "equals": "bewirtung" },
           "because": "Nur bei einer Bewirtung: Der Ort entscheidet über den Nachweis (Rechnung der Gaststätte, § 4 Abs. 5 Satz 1 Nr. 2 Satz 3 EStG) und darüber, ob die Ausgabe privat ist (R 4.10 Abs. 6 Satz 8 EStR).",
@@ -481,7 +482,7 @@
           "type": "text",
           "label": "Anlass der Bewirtung",
           "question": "Was war der geschäftliche Anlass der Bewirtung?",
-          "help": "Möglichst genau, z. B. „Besprechung des Auftrags Neubau Musterstraße mit der Beispiel GmbH“.",
+          "help": "Möglichst genau, z. B. „Besprechung des Auftrags Neubau Musterstraße mit der Beispiel GmbH“. Allgemeine Worte wie „Arbeitsessen“ oder „Kundenpflege“ genügen nicht.",
           "required": true,
           "showIf": { "field": "artAusgabe", "equals": "bewirtung" },
           "because": "Den Anlass einer Bewirtung verlangt das Gesetz schriftlich (§ 4 Abs. 5 Satz 1 Nr. 2 Satz 2 EStG).",
@@ -531,6 +532,7 @@
           "decimals": 2,
           "label": "Betrag in der fremden Währung",
           "question": "Wie viel wurde in dieser Währung bezahlt?",
+          "min": 0.01,
           "required": true,
           "showIf": { "field": "inEuro", "equals": false },
           "because": "Nur bei einer fremden Währung.",
@@ -579,7 +581,14 @@
             { "id": "karte", "label": "mit einer Karte des Betriebs" },
             { "id": "ueberweisung", "label": "per Überweisung vom Konto des Betriebs" },
             { "id": "privatUnbar", "label": "mit privater Karte oder von einem privaten Konto" },
-            { "id": "bezahldienst", "label": "über einen Bezahldienst im Internet oder per App" }
+            {
+              "id": "bezahldienstBetrieb",
+              "label": "über einen Bezahldienst des Betriebs (Internet oder App)"
+            },
+            {
+              "id": "bezahldienstPrivat",
+              "label": "über einen privaten Bezahldienst (Internet oder App)"
+            }
           ]
         },
         {
@@ -592,7 +601,13 @@
           "required": true,
           "showIf": {
             "field": "zahlungsart",
-            "in": ["karte", "ueberweisung", "privatUnbar", "bezahldienst"]
+            "in": [
+              "karte",
+              "ueberweisung",
+              "privatUnbar",
+              "bezahldienstBetrieb",
+              "bezahldienstPrivat"
+            ]
           },
           "because": "Nur eine unbare Zahlung lässt sich durch einen Kontoauszug oder Kartenbeleg nachweisen.",
           "purpose": "Nachweis der Zahlung; Zuordnung mehrerer Belege zu einer Buchung (GoBD Rz. 71)"
@@ -947,6 +962,33 @@
       "source": "§ 15 Abs. 1 Satz 1 Nr. 1 Satz 2 UStG; UStAE 15.2a Abs. 1a"
     },
     {
+      "id": "betragNull",
+      "when": {
+        "any": [
+          {
+            "all": [
+              { "field": "betrag", "answered": true },
+              { "not": { "field": "betrag", "greaterThan": "0" } }
+            ]
+          },
+          {
+            "all": [
+              { "field": "geldBetrag", "answered": true },
+              { "not": { "field": "geldBetrag", "greaterThan": "0" } }
+            ]
+          },
+          {
+            "all": [
+              { "field": "bbRechnungsbetrag", "answered": true },
+              { "not": { "field": "bbRechnungsbetrag", "greaterThan": "0" } }
+            ]
+          }
+        ]
+      },
+      "message": "Betrag 0,00: Ein Beleg über 0,00 € ist meist ein Eingabefehler; Betrag prüfen.",
+      "source": "GoBD Rz. 77"
+    },
+    {
       "id": "hoherBetrag",
       "when": { "field": "betrag", "greaterThan": "249.99" },
       "message": "Eigenbeleg über eine Ausgabe ab 250 €: Belastbarkeit prüfen und beim Mandanten nach einer Rechnung oder Zweitschrift fragen.",
@@ -1047,13 +1089,13 @@
     },
     {
       "id": "privatBezahlt",
-      "when": { "field": "zahlungsart", "in": ["barPrivat", "privatUnbar"] },
+      "when": { "field": "zahlungsart", "in": ["barPrivat", "privatUnbar", "bezahldienstPrivat"] },
       "message": "Privat bezahlt: als Einlage buchen; bei einer Kapitalgesellschaft über das Verrechnungskonto der Gesellschafterin oder des Gesellschafters, bei Beschäftigten als Erstattung ihrer Auslage.",
       "source": "§ 4 Abs. 1 Satz 8 EStG; GoBD Rz. 37"
     },
     {
       "id": "unbarZuordnen",
-      "when": { "field": "zahlungsart", "in": ["karte", "ueberweisung", "bezahldienst"] },
+      "when": { "field": "zahlungsart", "in": ["karte", "ueberweisung", "bezahldienstBetrieb"] },
       "message": "Unbar vom Betrieb bezahlt: den Eigenbeleg der Bank-, Karten- oder Bezahldienstbuchung zuordnen, nicht zusätzlich buchen.",
       "source": "GoBD Rz. 41, 71"
     },

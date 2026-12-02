@@ -1,7 +1,7 @@
 {
   "id": "dienstwagen",
   "version": "0.1.0",
-  "revised": "2026-11-26T13:57",
+  "revised": "2026-12-02T06:17",
   "title": "Dienstwagen: Überlassung",
   "signaturePolicy": "electronic",
   "recipient": {
@@ -108,7 +108,8 @@
           "label": "Datum der Erstzulassung",
           "help": "Zulassungsbescheinigung Teil I, Feld B.",
           "required": true,
-          "purpose": "Bemessungsgrundlage (§ 6 Abs. 1 Nr. 4 Satz 2 EStG, R 8.1 Abs. 9 Nr. 1 Satz 6 LStR)"
+          "purpose": "Bemessungsgrundlage (§ 6 Abs. 1 Nr. 4 Satz 2 EStG, R 8.1 Abs. 9 Nr. 1 Satz 6 LStR)",
+          "maxDate": "today"
         },
         {
           "id": "agListenpreis",
@@ -171,7 +172,7 @@
             "field": "agAntrieb",
             "in": ["elektro", "brennstoff"]
           },
-          "because": "Nur bei Fahrzeugen ohne CO2-Ausstoß: Bis zu welchem Listenpreis der Viertel-Ansatz gilt, knüpft das Gesetz an die Anschaffung (§ 52 Abs. 12 Satz 5, 6 EStG); ob die Finanzverwaltung bei Beschäftigten auch hier auf die erste Überlassung abstellt, ist nicht geklärt."
+          "because": "Nur bei Fahrzeugen ohne CO2-Ausstoß: Bis zu welchem Listenpreis der Viertel-Ansatz gilt, knüpft das Gesetz an die Anschaffung (§ 52 Abs. 12 Satz 4 bis 6 EStG). Ob der geringere Ansatz bei Beschäftigten überhaupt gilt, entscheidet die erste Überlassung (nächste Frage); ob die Finanzverwaltung bei Beschäftigten auch für die Preisgrenze auf die erste Überlassung abstellt, ist nicht geklärt."
         },
         {
           "id": "agErstUeberlassung",
@@ -184,8 +185,9 @@
             "field": "agAntrieb",
             "in": ["elektro", "plugin", "brennstoff"]
           },
-          "because": "Bei Beschäftigten entscheidet für den geringeren Ansatz der Tag, an dem der Arbeitgeber das Fahrzeug erstmals einer beschäftigten Person zur privaten Nutzung überlassen hat – nicht Kauf oder Leasingbeginn (BMF-Schreiben vom 05.11.2021 Rz. 22).",
-          "help": "Auch wenn es eine andere Person war."
+          "because": "Bei Beschäftigten entscheidet für den geringeren Ansatz der Tag, an dem der Arbeitgeber das Fahrzeug erstmals einer beschäftigten Person zur privaten Nutzung überlassen hat – nicht Kauf oder Leasingbeginn (BMF-Schreiben vom 05.11.2021 Rz. 22). Kauf oder Leasingbeginn wird nur bei Fahrzeugen ohne CO2-Ausstoß zusätzlich für die Preisgrenze des Viertel-Ansatzes gefragt (vorige Frage).",
+          "help": "Auch wenn es eine andere Person war.",
+          "notBefore": "agErstzulassung"
         },
         {
           "id": "agCo2",
@@ -201,7 +203,9 @@
           },
           "because": "Ein Plug-in-Hybrid wird nur bei geringem CO2-Ausstoß oder ausreichender elektrischer Reichweite geringer angesetzt (§ 6 Abs. 1 Nr. 4 Satz 2 EStG).",
           "decimals": 0,
-          "unit": "g/km"
+          "unit": "g/km",
+          "min": 0,
+          "max": 500
         },
         {
           "id": "agReichweite",
@@ -217,7 +221,9 @@
           },
           "because": "Ein Plug-in-Hybrid wird nur bei geringem CO2-Ausstoß oder ausreichender elektrischer Reichweite geringer angesetzt (§ 6 Abs. 1 Nr. 4 Satz 2 EStG).",
           "decimals": 0,
-          "unit": "km"
+          "unit": "km",
+          "min": 0,
+          "max": 1500
         }
       ]
     },
@@ -231,7 +237,8 @@
           "type": "date",
           "label": "Überlassen ab",
           "required": true,
-          "purpose": "Geldwerter Vorteil nach der 1-%-Regelung (§ 8 Abs. 2 Satz 2, § 6 Abs. 1 Nr. 4 Satz 2 EStG)"
+          "purpose": "Geldwerter Vorteil nach der 1-%-Regelung (§ 8 Abs. 2 Satz 2, § 6 Abs. 1 Nr. 4 Satz 2 EStG)",
+          "notBefore": "agErstUeberlassung"
         },
         {
           "id": "agUeberlassenBis",
@@ -455,7 +462,7 @@
           "type": "text",
           "label": "Erste Tätigkeitsstätte",
           "question": "Wo ist Ihre erste Tätigkeitsstätte?",
-          "help": "Der Betrieb oder Ort, dem Ihr Arbeitgeber Sie dauerhaft zugeordnet hat, meist im Arbeitsvertrag. Haben Sie keine, etwa im Außendienst mit wechselnden Einsatzorten, oder wissen Sie es nicht, lassen Sie das Feld leer; Ihr Arbeitgeber gibt es an.",
+          "help": "Der Betrieb oder Ort, dem Ihr Arbeitgeber Sie dauerhaft zugeordnet hat, meist im Arbeitsvertrag. Haben Sie keine, etwa im Außendienst mit wechselnden Einsatzorten, oder wissen Sie es nicht, lassen Sie das Feld leer; Ihr Arbeitgeber gibt es an. Hat Ihr Arbeitgeber keine erste Tätigkeitsstätte genannt, bleibt es leer.",
           "required": false,
           "purpose": "Ort der Fahrten, für die 0,03 % je Entfernungskilometer gelten (§ 8 Abs. 2 Satz 3, § 9 Abs. 4 EStG)",
           "fromRole": {
@@ -470,7 +477,7 @@
           "type": "boolean",
           "label": "Fahrten zwischen Wohnung und erster Tätigkeitsstätte",
           "question": "Fahren Sie mit dem Dienstwagen zwischen Ihrer Wohnung und Ihrer ersten Tätigkeitsstätte {ersteTaetigkeitsstaette}?",
-          "help": "Erste Tätigkeitsstätte ist der Betrieb oder Ort, dem Ihr Arbeitgeber Sie dauerhaft zugeordnet hat (§ 9 Abs. 4 EStG).",
+          "help": "Erste Tätigkeitsstätte ist der Betrieb oder Ort, dem Ihr Arbeitgeber Sie dauerhaft zugeordnet hat (§ 9 Abs. 4 EStG). Hat Ihr Arbeitgeber keine erste Tätigkeitsstätte genannt oder haben Sie keine, antworten Sie mit „Nein“.",
           "required": true,
           "purpose": "Fahrten zwischen Wohnung und erster Tätigkeitsstätte: 0,03 % je Entfernungskilometer (§ 8 Abs. 2 Satz 3 EStG)"
         },
@@ -515,7 +522,10 @@
           },
           "because": "Nur wer zur ersten Tätigkeitsstätte fährt, braucht die Entfernung für die 0,03 % je Kilometer (§ 8 Abs. 2 Satz 3 EStG).",
           "decimals": 0,
-          "unit": "km"
+          "unit": "km",
+          "min": 0,
+          "max": 999,
+          "warnAbove": 100
         }
       ]
     }
@@ -621,13 +631,101 @@
             "equals": "keine"
           },
           {
-            "field": "fahrtenWohnung",
-            "equals": true
+            "any": [
+              {
+                "field": "fahrtenWohnung",
+                "equals": true
+              },
+              {
+                "field": "ersteTaetigkeitsstaette",
+                "answered": true
+              }
+            ]
           }
         ]
       },
-      "message": "Der Arbeitgeber nennt keine erste Tätigkeitsstätte, die Person gibt Fahrten dorthin an. Bitte klären, ob sie eine hat, oder ob sie zu einem Sammelpunkt oder in ein weiträumiges Tätigkeitsgebiet fährt.",
+      "message": "Der Arbeitgeber nennt keine erste Tätigkeitsstätte, die Person gibt Fahrten dorthin oder eine erste Tätigkeitsstätte an. Bitte klären, ob sie eine hat, oder ob sie zu einem Sammelpunkt oder in ein weiträumiges Tätigkeitsgebiet fährt.",
       "source": "§ 8 Abs. 2 Satz 3, § 9 Abs. 1 Satz 3 Nr. 4a Satz 3, Abs. 4 EStG"
+    },
+    {
+      "id": "listenpreisUnplausibel",
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "field": "agListenpreis",
+                "answered": true
+              },
+              {
+                "not": {
+                  "field": "agListenpreis",
+                  "greaterThan": "0.99"
+                }
+              }
+            ]
+          },
+          {
+            "field": "agListenpreis",
+            "greaterThan": "150000"
+          }
+        ]
+      },
+      "message": "Der Listenpreis ist null oder ungewöhnlich hoch (über 150.000 €). Bitte prüfen: Gemeint ist die unverbindliche Preisempfehlung des Herstellers einschließlich Umsatzsteuer bei Erstzulassung.",
+      "showWhileFilling": true
+    },
+    {
+      "id": "sonderfaelleWiderspruch",
+      "when": {
+        "all": [
+          {
+            "field": "agSonderfaelle",
+            "contains": "keine"
+          },
+          {
+            "any": [
+              {
+                "field": "agSonderfaelle",
+                "contains": "fahrtenbuch"
+              },
+              {
+                "field": "agSonderfaelle",
+                "contains": "einzelbewertung"
+              },
+              {
+                "field": "agSonderfaelle",
+                "contains": "wenigerTage"
+              },
+              {
+                "field": "agSonderfaelle",
+                "contains": "zuzahlung"
+              },
+              {
+                "field": "agSonderfaelle",
+                "contains": "heimfahrten"
+              },
+              {
+                "field": "agSonderfaelle",
+                "contains": "fahrer"
+              },
+              {
+                "field": "agSonderfaelle",
+                "contains": "mehrereNutzer"
+              },
+              {
+                "field": "agSonderfaelle",
+                "contains": "ladestrom"
+              },
+              {
+                "field": "agSonderfaelle",
+                "contains": "gehaltsumwandlung"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "„keiner davon“ ist zusammen mit einem anderen Sonderfall gewählt. Bitte klären, ob ein Sonderfall zutrifft.",
+      "showWhileFilling": true
     }
   ]
 }
