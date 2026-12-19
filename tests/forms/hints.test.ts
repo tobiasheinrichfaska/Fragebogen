@@ -233,6 +233,7 @@ describe('check hints — definition rules', () => {
     expect(Object.keys(HINT_TESTS).sort()).toEqual([
       'ab55Jahren',
       'andereBeschaeftigungAusbildung',
+      'anderesKalenderjahr',
       'belegSpaeterErstellt',
       'bicPasstNichtZurIban',
       'geringfuegigEntlohnt',
@@ -251,6 +252,7 @@ describe('check hints — definition rules', () => {
       'minijobNebenHauptbeschaeftigung',
       'nichtKurzfristigGegeben',
       'nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze',
+      'pluginHalberAnsatz',
       'plzAuslandFormat',
       'regelaltersgrenzeErreicht',
       'regelaltersgrenzeInnerhalbEinesJahres',
@@ -261,6 +263,7 @@ describe('check hints — definition rules', () => {
       'ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung',
       'ueberMassgeblicheJahresarbeitsentgeltgrenze',
       'versicherungsnummerWeichtAb',
+      'viertelAnsatz',
       'weitererMinijobNebenHauptbeschaeftigung',
       'weitererMinijobNebenJaegFreierHauptbeschaeftigung',
       'weitererMinijobNebenJaegFreierHauptbeschaeftigungBisGrenze',
