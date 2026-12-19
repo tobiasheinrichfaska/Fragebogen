@@ -7,9 +7,9 @@
 | --- | --- |
 | Formular | dienstwagen, Version 0.1.0 |
 | Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
-| Gültigkeit | gilt für „Überlassen ab“ ab 01.01.2026 |
-| Stand | zuletzt überarbeitet am 02.12.2026 um 06:17 |
-| Definition (SHA-256) | b88f8b35925df83be3f1d8483e5db15318fcd6333faf08b332ca096beae9818d |
+| Gültigkeit | gilt für „Angaben gelten ab“ ab 01.01.2026 |
+| Stand | zuletzt überarbeitet am 19.12.2026 um 11:47 |
+| Definition (SHA-256) | 2052cd166fefba88c60d310b7feab4c8bf351a74ebc488e13f8f7e594aacb9df |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für diese Angaben schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Nur einen Verzicht auf die Nutzung erklärt die Person auf Papier, weil die Finanzverwaltung ihn „schriftlich“ verlangt (BMF-Schreiben vom 03.03.2022 Rz. 20). |
 | Empfänger | Lohnabrechnende Stelle |
@@ -31,13 +31,14 @@
 | Familienname der beschäftigten Person (agFamilienname) | Arbeitgeber | Text, höchstens 30 Zeichen | immer<br>Belegt Beschäftigte Person vor („Familienname“): liegt dessen abgeschlossener Teil vor, steht die Angabe schon da, wird gefragt und bleibt änderbar<br>Warum: Steht schon im abgeschlossenen Teil der beschäftigten Person; hier zum Prüfen vorbelegt. | Pflicht | Zuordnung; Abgleich mit der Angabe der Person |
 | Vornamen der beschäftigten Person (agVorname) | Arbeitgeber | Text, höchstens 30 Zeichen | immer<br>Belegt Beschäftigte Person vor („Vornamen“): liegt dessen abgeschlossener Teil vor, steht die Angabe schon da, wird gefragt und bleibt änderbar<br>Warum: Steht schon im abgeschlossenen Teil der beschäftigten Person; hier zum Prüfen vorbelegt. | Pflicht | Zuordnung; Abgleich mit der Angabe der Person |
 | Personalnummer (agPersonalnummer)<br>Hilfe: Nur wenn schon vergeben. | Arbeitgeber | Text | immer | optional | Zuordnung in der Lohnabrechnung |
+| Angaben gelten ab (agAngabenAb)<br>Frage: Ab welchem Tag gelten diese Angaben?<br>Hilfe: Bei einer neuen Überlassung der erste Tag der Überlassung; bei geänderten Bedingungen der Tag der Änderung. | Arbeitgeber | Datum | immer | Pflicht | Beginn, ab dem die Lohnabrechnung diese Angaben anwendet |
 
 ### 2. Fahrzeug
 
 | Feld | Zuständig | Art | Eingabe möglich | Pflicht | Zweck |
 | --- | --- | --- | --- | --- | --- |
 | Amtliches Kennzeichen (agKennzeichen)<br>Hilfe: Zum Beispiel „KA-AB 1234“, bei einem Elektrofahrzeug „KA-AB 1234E“. | Arbeitgeber | Text, amtliches Kennzeichen | immer | Pflicht | Zuordnung |
-| Marke und Modell (agFahrzeug) | Arbeitgeber | Text | immer | Pflicht | Bemessungsgrundlage (§ 6 Abs. 1 Nr. 4 Satz 2 EStG, R 8.1 Abs. 9 Nr. 1 Satz 6 LStR) |
+| Marke und Modell (agFahrzeug) | Arbeitgeber | Text | immer | Pflicht | Zuordnung des Fahrzeugs |
 | Datum der Erstzulassung (agErstzulassung)<br>Hilfe: Zulassungsbescheinigung Teil I, Feld B. | Arbeitgeber | Datum, spätestens heute | immer | Pflicht | Bemessungsgrundlage (§ 6 Abs. 1 Nr. 4 Satz 2 EStG, R 8.1 Abs. 9 Nr. 1 Satz 6 LStR) |
 | Inländischer Listenpreis bei Erstzulassung (agListenpreis)<br>Hilfe: Unverbindliche Preisempfehlung des Herstellers einschließlich Umsatzsteuer, ohne Sonderausstattung – nicht der gezahlte Preis, auch bei Gebraucht- oder Leasingfahrzeugen. Rabatte zählen nicht. | Arbeitgeber | Betrag in Euro | immer | Pflicht | Bemessungsgrundlage (§ 6 Abs. 1 Nr. 4 Satz 2 EStG, R 8.1 Abs. 9 Nr. 1 Satz 6 LStR) |
 | Werkseitige Sonderausstattung (agSonderausstattung)<br>Hilfe: Einschließlich Umsatzsteuer; 0, wenn keine. Nicht: Freisprecheinrichtung, zweiter Reifensatz, später eingebaute Teile. | Arbeitgeber | Betrag in Euro | immer | Pflicht | Bemessungsgrundlage (§ 6 Abs. 1 Nr. 4 Satz 2 EStG, R 8.1 Abs. 9 Nr. 1 Satz 6 LStR) |
@@ -68,10 +69,11 @@
 | Familienname (familienname)<br>Frage: Wie lautet Ihr Familienname? | Beschäftigte Person | Text, höchstens 30 Zeichen | immer<br>Belegt Arbeitgeber vor („Familienname der beschäftigten Person“): liegt dessen abgeschlossener Teil vor, steht die Angabe schon da, wird gefragt und bleibt änderbar<br>Warum: Hat der Arbeitgeber schon eingetragen; hier zum Prüfen vorbelegt. | Pflicht | Zuordnung; Abgleich mit der Angabe des Arbeitgebers |
 | Vornamen (vorname)<br>Frage: Wie lauten Ihre Vornamen? | Beschäftigte Person | Text, höchstens 30 Zeichen | immer<br>Belegt Arbeitgeber vor („Vornamen der beschäftigten Person“): liegt dessen abgeschlossener Teil vor, steht die Angabe schon da, wird gefragt und bleibt änderbar<br>Warum: Hat der Arbeitgeber schon eingetragen; hier zum Prüfen vorbelegt. | Pflicht | Zuordnung; Abgleich mit der Angabe des Arbeitgebers |
 | Erste Tätigkeitsstätte (ersteTaetigkeitsstaette)<br>Frage: Wo ist Ihre erste Tätigkeitsstätte?<br>Hilfe: Der Betrieb oder Ort, dem Ihr Arbeitgeber Sie dauerhaft zugeordnet hat, meist im Arbeitsvertrag. Haben Sie keine, etwa im Außendienst mit wechselnden Einsatzorten, oder wissen Sie es nicht, lassen Sie das Feld leer; Ihr Arbeitgeber gibt es an. Hat Ihr Arbeitgeber keine erste Tätigkeitsstätte genannt, bleibt es leer. | Beschäftigte Person | Text | immer<br>Legt Arbeitgeber fest („Anschrift der ersten Tätigkeitsstätte“): liegt dessen abgeschlossener Teil vor, wird die Angabe übernommen und nicht gefragt<br>Warum: Die erste Tätigkeitsstätte legt der Arbeitgeber fest (§ 9 Abs. 4 EStG); hat er sie schon eingetragen, wird sie übernommen und hier nicht gefragt. | optional | Ort der Fahrten, für die 0,03 % je Entfernungskilometer gelten (§ 8 Abs. 2 Satz 3, § 9 Abs. 4 EStG) |
+| Fahrten zur ersten Tätigkeitsstätte erlaubt (fahrtenErlaubt)<br>Frage: Darf Sie laut Arbeitgeber mit dem Dienstwagen zur ersten Tätigkeitsstätte fahren?<br>Hilfe: Wissen Sie es nicht, lassen Sie die Frage offen. | Beschäftigte Person | Ja/Nein | immer<br>Legt Arbeitgeber fest („Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt“): liegt dessen abgeschlossener Teil vor, wird die Angabe übernommen und nicht gefragt<br>Warum: Der Arbeitgeber erlaubt die Fahrten; hat er das schon eingetragen, wird es übernommen. | optional | Entscheidet, ob die Entfernung gebraucht wird (§ 8 Abs. 2 Satz 3 EStG) |
 | Fahrten zwischen Wohnung und erster Tätigkeitsstätte (fahrtenWohnung)<br>Frage: Fahren Sie mit dem Dienstwagen zwischen Ihrer Wohnung und Ihrer ersten Tätigkeitsstätte „‹Erste Tätigkeitsstätte›“?<br>Hilfe: Erste Tätigkeitsstätte ist der Betrieb oder Ort, dem Ihr Arbeitgeber Sie dauerhaft zugeordnet hat (§ 9 Abs. 4 EStG). Hat Ihr Arbeitgeber keine erste Tätigkeitsstätte genannt oder haben Sie keine, antworten Sie mit „Nein“. | Beschäftigte Person | Ja/Nein | immer | Pflicht | Fahrten zwischen Wohnung und erster Tätigkeitsstätte: 0,03 % je Entfernungskilometer (§ 8 Abs. 2 Satz 3 EStG) |
-| Fahrten von der Meldeanschrift (wohnungMeldeanschrift)<br>Frage: Fahren Sie von der Wohnung ab, unter der Sie gemeldet sind? | Beschäftigte Person | Ja/Nein | erst wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Ja“ beantwortet ist<br>Warum: Die Wohnung zählt nur, wenn Sie mit dem Dienstwagen zwischen Wohnung und erster Tätigkeitsstätte fahren. | Pflicht | Fahrten zwischen Wohnung und erster Tätigkeitsstätte: 0,03 % je Entfernungskilometer (§ 8 Abs. 2 Satz 3 EStG) |
+| Fahrten von der Meldeanschrift (wohnungMeldeanschrift)<br>Frage: Ist die Wohnung für diese Fahrten die, unter der Sie gemeldet sind? | Beschäftigte Person | Ja/Nein | erst wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Ja“ beantwortet ist oder „Fahrten zur ersten Tätigkeitsstätte erlaubt“ mit „Ja“ beantwortet ist<br>Warum: Erlaubt der Arbeitgeber die Fahrten, zählen die 0,03 % je Entfernungskilometer, auch wenn Sie selten oder nie so fahren (BMF-Schreiben vom 03.03.2022). | Pflicht | Fahrten zwischen Wohnung und erster Tätigkeitsstätte: 0,03 % je Entfernungskilometer (§ 8 Abs. 2 Satz 3 EStG) |
 | Anschrift der Wohnung, von der Sie fahren (wohnungAnschrift) | Beschäftigte Person | Text | erst wenn „Fahrten von der Meldeanschrift“ mit „Nein“ beantwortet ist<br>Warum: Fährt die Person nicht von ihrer Meldeanschrift, zählt die Wohnung, von der sie tatsächlich fährt, für die Entfernung. | Pflicht | Fahrten zwischen Wohnung und erster Tätigkeitsstätte: 0,03 % je Entfernungskilometer (§ 8 Abs. 2 Satz 3 EStG) |
-| Entfernung Wohnung – erste Tätigkeitsstätte (entfernungKm)<br>Hilfe: Einfache Strecke, kürzeste Straßenverbindung, auf volle km abgerundet – auch wenn Sie einen längeren Weg fahren. | Beschäftigte Person | Zahl, ganzzahlig, in km, mindestens 0, höchstens 999, Hinweis über 100 | erst wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Ja“ beantwortet ist<br>Warum: Nur wer zur ersten Tätigkeitsstätte fährt, braucht die Entfernung für die 0,03 % je Kilometer (§ 8 Abs. 2 Satz 3 EStG). | Pflicht | Fahrten zwischen Wohnung und erster Tätigkeitsstätte: 0,03 % je Entfernungskilometer (§ 8 Abs. 2 Satz 3 EStG) |
+| Entfernung Wohnung – erste Tätigkeitsstätte (entfernungKm)<br>Hilfe: Einfache Strecke, kürzeste Straßenverbindung, auf volle km abgerundet – auch wenn Sie einen längeren Weg fahren. | Beschäftigte Person | Zahl, ganzzahlig, in km, mindestens 0, höchstens 999, Hinweis über 100 | erst wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Ja“ beantwortet ist oder „Fahrten zur ersten Tätigkeitsstätte erlaubt“ mit „Ja“ beantwortet ist<br>Warum: Erlaubt der Arbeitgeber die Fahrten, zählen die 0,03 % je Entfernungskilometer, auch wenn Sie selten oder nie so fahren (BMF-Schreiben vom 03.03.2022). | Pflicht | Fahrten zwischen Wohnung und erster Tätigkeitsstätte: 0,03 % je Entfernungskilometer (§ 8 Abs. 2 Satz 3 EStG) |
 
 ## Abhängigkeiten
 
@@ -88,10 +90,11 @@ Eingerückte Angaben beruhen auf der Angabe darüber und werden direkt nach ihr 
   - Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt (Arbeitgeber; Ebene 1) – erst wenn bei „Erste Tätigkeitsstätte zugeordnet“ „Ja“ gewählt ist
     - Grundlage des Nutzungsverbots (Arbeitgeber; Ebene 2) – erst wenn „Privatnutzung erlaubt“ mit „Nein“ beantwortet ist oder „Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt“ mit „Nein“ beantwortet ist
     - Pauschalierung mit 15 % (Arbeitgeber; Ebene 2) – erst wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt“ mit „Ja“ beantwortet ist
+- Fahrten zur ersten Tätigkeitsstätte erlaubt (Beschäftigte Person; unabhängig)
 - Fahrten zwischen Wohnung und erster Tätigkeitsstätte (Beschäftigte Person; unabhängig)
-  - Fahrten von der Meldeanschrift (Beschäftigte Person; Ebene 1) – erst wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Ja“ beantwortet ist
+  - Fahrten von der Meldeanschrift (Beschäftigte Person; Ebene 1) – erst wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Ja“ beantwortet ist oder „Fahrten zur ersten Tätigkeitsstätte erlaubt“ mit „Ja“ beantwortet ist
     - Anschrift der Wohnung, von der Sie fahren (Beschäftigte Person; Ebene 2) – erst wenn „Fahrten von der Meldeanschrift“ mit „Nein“ beantwortet ist
-  - Entfernung Wohnung – erste Tätigkeitsstätte (Beschäftigte Person; Ebene 1) – erst wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Ja“ beantwortet ist
+  - Entfernung Wohnung – erste Tätigkeitsstätte (Beschäftigte Person; Ebene 1) – erst wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Ja“ beantwortet ist oder „Fahrten zur ersten Tätigkeitsstätte erlaubt“ mit „Ja“ beantwortet ist
 
 Alle übrigen Angaben sind unabhängig.
 
@@ -109,9 +112,9 @@ Alle übrigen Angaben sind unabhängig.
 
 - Kenntnisnahme durch: Beschäftigte Person
 - Art: wird in der App gelesen und bestätigt
-- Stand: 13.11.2026
+- Stand: 19.12.2026
 
-> Darf das Fahrzeug privat genutzt werden, versteuern Sie jeden Monat einen Vorteil von 1 % des Listenpreises (bei Elektro-, Brennstoffzellen- und Plug-in-Hybridfahrzeugen unter Bedingungen weniger). Für Fahrten zwischen Wohnung und erster Tätigkeitsstätte kommen 0,03 % je Entfernungskilometer hinzu. Melden Sie einen Umzug oder einen Wechsel der Tätigkeitsstätte sofort.
+> Darf das Fahrzeug privat genutzt werden, versteuern Sie jeden Monat einen Vorteil von 1 % des Listenpreises (bei Elektro-, Brennstoffzellen- und Plug-in-Hybridfahrzeugen unter Bedingungen weniger). Für Fahrten zwischen Wohnung und erster Tätigkeitsstätte kommen 0,03 % je Entfernungskilometer hinzu. Der Vorteil ist in der Regel auch beitragspflichtig in der Sozialversicherung. Melden Sie einen Umzug oder einen Wechsel der Tätigkeitsstätte sofort.
 
 ## Verknüpfung der Teile
 
@@ -137,7 +140,16 @@ Nur Hinweise: Sie blockieren nichts und werden nicht unterschrieben. Sie erschei
 - „Die Person gibt Fahrten zwischen Wohnung und erster Tätigkeitsstätte an, der Arbeitgeber hat sie nicht erlaubt. Bitte klären, welche Angabe stimmt; sie entscheidet über den Ansatz von 0,03 % je Entfernungskilometer.“ – wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt“ mit „Nein“ beantwortet ist und „Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Ja“ beantwortet ist (§ 8 Abs. 2 Satz 3 EStG; BMF-Schreiben vom 03.03.2022 Rz. 19)
 - „Der Arbeitgeber nennt keine erste Tätigkeitsstätte, die Person gibt Fahrten dorthin oder eine erste Tätigkeitsstätte an. Bitte klären, ob sie eine hat, oder ob sie zu einem Sammelpunkt oder in ein weiträumiges Tätigkeitsgebiet fährt.“ – wenn bei „Erste Tätigkeitsstätte zugeordnet“ „Nein – z. B. Außendienst mit wechselnden Einsatzorten“ gewählt ist und („Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Ja“ beantwortet ist oder „Erste Tätigkeitsstätte“ ausgefüllt ist) (§ 8 Abs. 2 Satz 3, § 9 Abs. 1 Satz 3 Nr. 4a Satz 3, Abs. 4 EStG)
 - „Der Listenpreis ist null oder ungewöhnlich hoch (über 150.000 €). Bitte prüfen: Gemeint ist die unverbindliche Preisempfehlung des Herstellers einschließlich Umsatzsteuer bei Erstzulassung.“ – wenn („Inländischer Listenpreis bei Erstzulassung“ ausgefüllt ist und nicht zutrifft, dass „Inländischer Listenpreis bei Erstzulassung“ über 0,99 liegt) oder „Inländischer Listenpreis bei Erstzulassung“ über 150000 liegt – wird auch der ausfüllenden Person angezeigt
-- „„keiner davon“ ist zusammen mit einem anderen Sonderfall gewählt. Bitte klären, ob ein Sonderfall zutrifft.“ – wenn bei „Sonderfälle“ „keiner davon“ angekreuzt ist und (bei „Sonderfälle“ „Fahrtenbuch statt 1-%-Regelung“ angekreuzt ist oder bei „Sonderfälle“ „Einzelbewertung der Fahrten (0,002 % je Fahrt)“ angekreuzt ist oder bei „Sonderfälle“ „weniger als 5 Arbeitstage pro Woche vor Ort (Homeoffice)“ angekreuzt ist oder bei „Sonderfälle“ „Zuzahlungen oder Kostenübernahme durch die Person“ angekreuzt ist oder bei „Sonderfälle“ „Familienheimfahrten (doppelte Haushaltsführung)“ angekreuzt ist oder bei „Sonderfälle“ „Fahrer wird gestellt“ angekreuzt ist oder bei „Sonderfälle“ „mehrere Personen nutzen das Fahrzeug privat“ angekreuzt ist oder bei „Sonderfälle“ „Erstattung von Ladestrom zu Hause“ angekreuzt ist oder bei „Sonderfälle“ „Überlassung durch Gehaltsumwandlung“ angekreuzt ist) – wird auch der ausfüllenden Person angezeigt
+- „Die Fahrten sind erlaubt, die Person fährt sie laut Angabe nicht. Die 0,03 % sind nach der Verwaltungsauffassung trotzdem anzusetzen; möglich ist eine Einzelbewertung.“ – wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt“ mit „Ja“ beantwortet ist und „Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Nein“ beantwortet ist (BMF-Schreiben vom 03.03.2022)
+- „Sonderfall „Fahrtenbuch statt 1-%-Regelung“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „Fahrtenbuch statt 1-%-Regelung“ angekreuzt ist
+- „Sonderfall „Einzelbewertung der Fahrten (0,002 % je Fahrt)“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „Einzelbewertung der Fahrten (0,002 % je Fahrt)“ angekreuzt ist
+- „Sonderfall „weniger als 5 Arbeitstage pro Woche vor Ort (Homeoffice)“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „weniger als 5 Arbeitstage pro Woche vor Ort (Homeoffice)“ angekreuzt ist
+- „Sonderfall „Zuzahlungen oder Kostenübernahme durch die Person“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „Zuzahlungen oder Kostenübernahme durch die Person“ angekreuzt ist
+- „Sonderfall „Familienheimfahrten (doppelte Haushaltsführung)“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „Familienheimfahrten (doppelte Haushaltsführung)“ angekreuzt ist
+- „Sonderfall „Fahrer wird gestellt“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „Fahrer wird gestellt“ angekreuzt ist
+- „Sonderfall „mehrere Personen nutzen das Fahrzeug privat“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „mehrere Personen nutzen das Fahrzeug privat“ angekreuzt ist
+- „Sonderfall „Erstattung von Ladestrom zu Hause“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „Erstattung von Ladestrom zu Hause“ angekreuzt ist
+- „Sonderfall „Überlassung durch Gehaltsumwandlung“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „Überlassung durch Gehaltsumwandlung“ angekreuzt ist
 
 ## Was dieser Fragebogen nicht abdeckt
 
@@ -146,6 +158,17 @@ Nur Hinweise: Sie blockieren nichts und werden nicht unterschrieben. Sie erschei
 - Nicht abgedeckt: die Minderung des Listenpreises um das Batteriesystem bei älteren Elektro- und Hybridfahrzeugen (§ 6 Abs. 1 Nr. 4 Satz 2 Nr. 1 EStG).
 - Ohne erste Tätigkeitsstätte fragt er nicht nach Fahrten zu einem Sammelpunkt oder in ein weiträumiges Tätigkeitsgebiet (§ 9 Abs. 1 Satz 3 Nr. 4a Satz 3 EStG); das klärt die lohnabrechnende Stelle.
 - Der Fragebogen berechnet den geldwerten Vorteil nicht; das übernimmt die Lohnabrechnung.
+
+## Vorschlag Monatlicher Ansatz vom Listenpreis (erste passende Regel gilt; die App entscheidet nicht)
+
+Grundlage: § 6 Abs. 1 Nr. 4 Satz 2 EStG; BMF-Schreiben vom 05.11.2021
+
+1. 1 %: wenn bei „Antrieb“ „Verbrennungsmotor“ oder „Hybrid ohne Stecker“ gewählt ist – Kein ermäßigter Ansatz für diesen Antrieb.
+2. prüfen: wenn bei „Antrieb“ „reines Elektrofahrzeug“ oder „Plug-in-Hybrid (extern aufladbar)“ oder „Brennstoffzelle (Wasserstoff)“ gewählt ist und „Erstmals einer beschäftigten Person zur Privatnutzung überlassen am“ am oder vor dem 31.12.2018 liegt – Erste Überlassung vor 2019: Minderung um das Batteriesystem, nicht abgedeckt. (prüfen)
+3. 0,25 %: wenn bei „Antrieb“ „reines Elektrofahrzeug“ oder „Brennstoffzelle (Wasserstoff)“ gewählt ist und „Inländischer Listenpreis bei Erstzulassung“ mit „Werkseitige Sonderausstattung“ die Preisgrenze am „Kauf- oder Leasingbeginn beim Arbeitgeber“ nicht übersteigt – Kein CO2-Ausstoß und Bruttolistenpreis innerhalb der Grenze. (prüfen)
+4. 0,5 %: wenn bei „Antrieb“ „reines Elektrofahrzeug“ oder „Brennstoffzelle (Wasserstoff)“ gewählt ist – Kein CO2-Ausstoß, Bruttolistenpreis über der Grenze. (prüfen)
+5. 0,5 %: wenn bei „Antrieb“ „Plug-in-Hybrid (extern aufladbar)“ gewählt ist und „CO2-Emission“ oder „Elektrische Reichweite“ die Bedingung des Jahres von „Erstmals einer beschäftigten Person zur Privatnutzung überlassen am“ erfüllt – Plug-in-Hybrid erfüllt CO2- oder Reichweitenbedingung. (prüfen)
+6. 1 %: wenn bei „Antrieb“ „Plug-in-Hybrid (extern aufladbar)“ gewählt ist – Plug-in-Hybrid erfüllt weder CO2- noch Reichweitenbedingung. (prüfen)
 
 ## Sonderfälle, die Abschließen und Weitergeben sperren
 

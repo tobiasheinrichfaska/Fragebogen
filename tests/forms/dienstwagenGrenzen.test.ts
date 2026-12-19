@@ -1,6 +1,7 @@
 // Dienstwagen draft 0.1.0, audit follow-up: order of the dates, plausible limits, the contradiction in
 // the special cases, and the person without an erste Tätigkeitsstätte. Fictitious data.
 import { join } from 'node:path';
+import { derive } from '../../src/logic/derivations';
 import { checkHints } from '../../src/logic/hints';
 import type { FieldDefinition, FieldValue } from '../../src/logic/model';
 import {
@@ -79,14 +80,68 @@ describe('Dienstwagen draft — limits', () => {
     expect(hintIds({})).not.toContain('listenpreisUnplausibel');
   });
 
-  it('notes „keiner davon“ together with another special case', () => {
-    expect(hintIds({ agSonderfaelle: ['keine', 'fahrtenbuch'] })).toContain(
-      'sonderfaelleWiderspruch',
+  it('lets „keiner davon“ stand alone and notes every special case', () => {
+    expect(tryValues('arbeitgeber', { agSonderfaelle: ['keine', 'fahrtenbuch'] }).ok).toBe(false);
+    expect(tryValues('arbeitgeber', { agSonderfaelle: ['keine'] }).ok).toBe(true);
+    expect(hintIds({ agSonderfaelle: ['fahrtenbuch', 'fahrer'] })).toEqual(
+      expect.arrayContaining(['sonderfallFahrtenbuch', 'sonderfallFahrer']),
     );
-    expect(hintIds({ agSonderfaelle: ['keine'] })).not.toContain('sonderfaelleWiderspruch');
-    expect(hintIds({ agSonderfaelle: ['fahrtenbuch', 'fahrer'] })).not.toContain(
-      'sonderfaelleWiderspruch',
-    );
+  });
+});
+
+describe('Dienstwagen draft — the proposed rate', () => {
+  const rate = (values: Record<string, FieldValue>) => {
+    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'arbeitgeber'));
+    for (const [id, raw] of Object.entries(values))
+      q = ok(setValue(q, form, 'arbeitgeber', id, raw));
+    q = ok(startPart(q, form, 'person'));
+    return derive(q, form.definition).find((r) => r.id === 'ansatz');
+  };
+  const electric = (anschaffung: string, preis: string) => ({
+    agAntrieb: 'elektro',
+    agListenpreis: preis,
+    agSonderausstattung: '1.000',
+    agAnschaffung: anschaffung,
+    agErstUeberlassung: anschaffung,
+  });
+
+  it.each([
+    ['31.12.2023', '59.000', '0,25 %'],
+    ['31.12.2023', '59.001', '0,5 %'],
+    ['01.01.2024', '69.000', '0,25 %'],
+    ['30.06.2025', '69.001', '0,5 %'],
+    ['01.07.2025', '99.000', '0,25 %'],
+    ['01.07.2025', '99.001', '0,5 %'],
+  ])('electric, acquired %s for %s', (day, preis, expected) => {
+    expect(rate(electric(day, preis))).toMatchObject({ value: expected, check: true });
+  });
+
+  it.each([
+    ['31.12.2021', '51', '40', '0,5 %'],
+    ['01.01.2022', '51', '59', '1 %'],
+    ['01.01.2025', '51', '79', '1 %'],
+    ['01.01.2025', '50', '10', '0,5 %'],
+  ])('plug-in handed over %s with %s g and %s km', (day, co2, km, expected) => {
+    const values = { agAntrieb: 'plugin', agCo2: co2, agReichweite: km, agErstUeberlassung: day };
+    expect(rate(values)?.value).toBe(expected);
+  });
+
+  it('proposes 1 % for a combustion engine and nothing certain before 2019', () => {
+    expect(rate({ agAntrieb: 'verbrenner' })).toMatchObject({ value: '1 %', check: false });
+    expect(rate({ agAntrieb: 'elektro', agErstUeberlassung: '31.12.2018' })?.value).toBe('prüfen');
+  });
+});
+
+describe('Dienstwagen draft — facts date and drives to work', () => {
+  it('takes the validity from the day the facts apply', () => {
+    expect(form.definition.validity?.field).toBe('agAngabenAb');
+  });
+
+  it('asks the distance whenever the employer allows the drives', () => {
+    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'person'));
+    q = ok(setValue(q, form, 'person', 'fahrtenErlaubt', true));
+    q = ok(setValue(q, form, 'person', 'fahrtenWohnung', false));
+    expect(setValue(q, form, 'person', 'entfernungKm', '12').ok).toBe(true);
   });
 });
 

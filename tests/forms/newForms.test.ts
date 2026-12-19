@@ -403,6 +403,7 @@ describe('Dienstwagen draft — standard only', () => {
     agAnschaffung: '01.03.2026',
     agErstUeberlassung: '01.04.2026',
     agUeberlassenAb: '01.04.2026',
+    agAngabenAb: '01.04.2026',
     agPrivatnutzung: true,
     agErsteTaetigkeitsstaette: 'ja',
     agErsteTaetigkeitsstaetteAnschrift: 'Musterstraße 1, 12345 Musterstadt',

@@ -70,8 +70,10 @@ describe('Personalfragebogen 1.1.0 for a start in 2026 and 2027', () => {
   // Minijob limit as 0 €. The validity keeps the start inside the years the app knows.
   it('knows the Rechengrößen of every year a form with pay tests is valid for', () => {
     for (const definition of allDefinitions()) {
-      const payTests = [...testNames(definition)].filter((name) =>
-        HINT_TESTS[name]?.args.includes('money'),
+      const payTests = [...testNames(definition)].filter(
+        (name) =>
+          // viertelAnsatz reads list prices: its limits are fixed by law, not Rechengrößen.
+          name !== 'viertelAnsatz' && HINT_TESTS[name]?.args.includes('money'),
       );
       if (payTests.length === 0) continue;
       const label = `${definition.id} ${definition.version}`;

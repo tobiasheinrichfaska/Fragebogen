@@ -676,14 +676,21 @@ function decodeOptionMap(
 }
 
 function decodeOption(d: Decoder, raw: unknown, path: string): ChoiceOption | undefined {
-  const o = d.object(raw, path, ['id', 'label', 'showIf']);
+  const o = d.object(raw, path, ['id', 'label', 'showIf', 'exclusive']);
   if (!o) return undefined;
   const id = d.string(o.id, `${path}.id`, OPTION_ID);
   const label = d.string(o.label, `${path}.label`);
   const showIf =
     o.showIf === undefined ? undefined : decodeCondition(d, o.showIf, `${path}.showIf`, 0);
+  const exclusive =
+    o.exclusive === undefined ? undefined : d.boolean(o.exclusive, `${path}.exclusive`);
   if (id === undefined || label === undefined) return undefined;
-  return { id, label, ...(showIf === undefined ? {} : { showIf }) };
+  return {
+    id,
+    label,
+    ...(showIf === undefined ? {} : { showIf }),
+    ...(exclusive === undefined ? {} : { exclusive }),
+  };
 }
 
 export function decodeCondition(
@@ -1663,8 +1670,11 @@ function checkHintRules(context: CheckContext): void {
       }
       if (rule.valueFrom !== undefined) {
         const target = context.fields.get(rule.valueFrom);
-        if (!target || target.isColumn || target.field.type !== 'text') {
-          context.report(`${at}.valueFrom`, `"${rule.valueFrom}" must be a top-level text field`);
+        if (!target || target.isColumn || !['text', 'date'].includes(target.field.type)) {
+          context.report(
+            `${at}.valueFrom`,
+            `"${rule.valueFrom}" must be a top-level text or date field`,
+          );
         }
       }
     });

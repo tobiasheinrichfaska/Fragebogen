@@ -59,6 +59,7 @@ export type IssueCode =
   | 'betriebsnummer.prefix'
   | 'betriebsnummer.checksum'
   | 'choice.unknown'
+  | 'choice.exclusive'
   | 'choice.notInList'
   | 'rows.tooMany'
   | 'rows.rowId'
@@ -139,6 +140,7 @@ export const ISSUE_MESSAGES: Readonly<Record<IssueCode, string>> = {
     'Diese Betriebsnummer gibt es nicht: Die ersten drei Ziffern sind 001 bis 099 oder größer als 110.',
   'betriebsnummer.checksum': 'Die Betriebsnummer stimmt nicht (Prüfziffer).',
   'choice.unknown': 'Bitte eine der angebotenen Möglichkeiten wählen.',
+  'choice.exclusive': 'Bitte „keiner davon“ nur allein wählen.',
   'choice.notInList':
     'Diese Angabe steht nicht in der amtlichen Liste. Bitte einen Eintrag aus den Vorschlägen wählen.',
   'rows.tooMany': 'Die Tabelle hat zu viele Zeilen (höchstens {maxRows}).',
