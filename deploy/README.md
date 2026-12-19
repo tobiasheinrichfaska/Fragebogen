@@ -40,7 +40,24 @@ wird nicht hochgeladen.
 **Nie hochladen:** `dist-preview/` (Entwürfe **und** Zuordnung), `config/*.local.json`, `import/`,
 `.tmp/`. `dist-kanzlei/` (mit der lokalen Zuordnung zum Lohnprogramm) ist vorerst nirgends online.
 
-## Hochladen über Freigabe (seit 15.11.2026)
+## Automatisch veröffentlichen (seit 19.12.2026)
+
+Der Workflow „Tests“ veröffentlicht selbst, sobald alle drei Prüfungen grün sind: ein Push auf `test`
+geht in die Testzone, ein Push auf `main` in die öffentliche App. Beide Zweige sind geschützt, es
+kommt also nur über einen Pull Request etwas hinein. Regeln als Daten:
+[`publish.json`](publish.json), Code in `publish/`, bewacht von `tests/static/publish.test.ts`.
+
+- Job `package` holt `config/` aus `Fragebogen-privat` (nur lesender Deploy-Key), baut, prüft die
+  Dateiliste und bei der öffentlichen App, dass keine Maske des Lohnprogramms darin steht. Er kennt
+  kein Upload-Passwort.
+- Job `publish` hat nur das Passwort seiner Speicherzone und führt nur `publish/` aus: Er lädt
+  Geändertes hoch (die App zuletzt), löscht nie etwas und liest das Ergebnis zurück. Die Testzone muss
+  vorher und nachher ohne Anmeldung mit 401 antworten.
+- Je Umgebung `live` und `test` in GitHub: Variable `BUNNY_ZONE`, Secrets `BUNNY_STORAGE_PASSWORT`
+  und `DEPLOY_KEY_FRAGEBOGEN_PRIVAT`. Die Secrets setzt nur Tobias. Solange sie fehlen, bricht das
+  Veröffentlichen ab; online bleibt der alte Stand.
+
+## Hochladen über Freigabe (15.11. bis 19.12.2026, als Rückweg)
 
 Hochgeladen wird nur noch über das private Repo **Freigabe** (GitHub Actions). Es wird nie an eine
 Cloud-Sitzung gehängt; Cloud-Sitzungen laden nichts hoch.
