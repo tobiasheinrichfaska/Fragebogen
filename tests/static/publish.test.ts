@@ -10,12 +10,14 @@ import {
   targetOf,
 } from '../../deploy/publish/plan.ts';
 import type { PublishConfig } from '../../deploy/publish/plan.ts';
+import { seal, unseal } from '../../deploy/publish/seal.ts';
 import { publish, sha256 } from '../../deploy/publish/upload.ts';
 import type { Environment, File } from '../../deploy/publish/upload.ts';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const config = JSON.parse(read('deploy/publish.json')) as PublishConfig;
 
+const HOST = 'zone.example.net';
 const BUILD = [
   'index.html',
   'sw.js',
@@ -113,6 +115,23 @@ describe('what may be published', () => {
   });
 });
 
+describe('the package between the two jobs', () => {
+  const key = 'k'.repeat(32);
+
+  it('is unreadable without the key and comes back unchanged with it', () => {
+    const sealed = seal(files, key);
+    expect(sealed.includes('index.html')).toBe(false);
+    expect(unseal(sealed, key).map((f) => [f.path, sha256(f.content)])).toEqual(
+      files.map((f) => [f.path, sha256(f.content)]),
+    );
+    expect(() => unseal(sealed, 'x'.repeat(32))).toThrow('passt nicht');
+  });
+
+  it('is not written without a key', () => {
+    expect(() => seal(files, '')).toThrow('PAKET_SCHLUESSEL');
+  });
+});
+
 describe('upload', () => {
   const live = targetOf(config, 'live');
   const test = targetOf(config, 'test');
@@ -122,7 +141,7 @@ describe('upload', () => {
       'icon-192.png': new TextEncoder().encode('icon-192.png'),
       'old.html': new Uint8Array([1]),
     });
-    await publish(config, live, files, 'pw', env);
+    await publish(config, live, HOST, files, 'pw', env);
     expect(puts).not.toContain('icon-192.png');
     expect(puts.slice(-2)).toEqual(['sw.js', 'index.html']);
     expect(zone.has('old.html')).toBe(true);
@@ -130,13 +149,21 @@ describe('upload', () => {
 
   it('uploads nothing into a test area that answers without login', async () => {
     const { env, puts } = fake({}, 200);
-    await expect(publish(config, test, files, 'pw', env)).rejects.toThrow('nicht geschützt');
+    await expect(publish(config, test, HOST, files, 'pw', env)).rejects.toThrow('nicht geschützt');
+    expect(puts).toEqual([]);
+  });
+
+  it('uploads nothing without a host', async () => {
+    const { env, puts } = fake();
+    await expect(publish(config, test, '', files, 'pw', env)).rejects.toThrow('BUNNY_HOST');
     expect(puts).toEqual([]);
   });
 
   it('uploads nothing without a password', async () => {
     const { env, puts } = fake();
-    await expect(publish(config, live, files, '', env)).rejects.toThrow('BUNNY_STORAGE_PASSWORT');
+    await expect(publish(config, live, HOST, files, '', env)).rejects.toThrow(
+      'BUNNY_STORAGE_PASSWORT',
+    );
     expect(puts).toEqual([]);
   });
 });
@@ -156,6 +183,10 @@ describe('workflow', () => {
     expect(job('package')).not.toContain('BUNNY_STORAGE_PASSWORT');
     expect(job('publish')).not.toContain('DEPLOY_KEY');
     expect(job('publish')).not.toContain('npm ');
+  });
+
+  it('hands over only the sealed package', () => {
+    expect(job('package')).toContain('path: package.bin');
   });
 
   it('pins the actions of the publishing jobs to a commit', () => {

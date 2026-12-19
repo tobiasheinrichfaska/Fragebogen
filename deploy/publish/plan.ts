@@ -18,7 +18,6 @@ export interface Target {
   readonly build: string;
   readonly outDir: string;
   readonly zone: string;
-  readonly host: string;
   /** A test area must answer 401 without login, before and after an upload. */
   readonly protected: boolean;
   readonly markers: readonly MarkerSource[];

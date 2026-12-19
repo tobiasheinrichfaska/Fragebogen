@@ -49,12 +49,14 @@ kommt also nur über einen Pull Request etwas hinein. Regeln als Daten:
 
 - Job `package` holt `config/` aus `Fragebogen-privat` (nur lesender Deploy-Key), baut, prüft die
   Dateiliste und bei der öffentlichen App, dass keine Maske des Lohnprogramms darin steht. Er kennt
-  kein Upload-Passwort.
+  kein Upload-Passwort. Das Paket an den zweiten Job ist mit `PAKET_SCHLUESSEL` verschlüsselt: Bei
+  einem öffentlichen Repo kann jeder angemeldete GitHub-Nutzer Artefakte herunterladen.
 - Job `publish` hat nur das Passwort seiner Speicherzone und führt nur `publish/` aus: Er lädt
   Geändertes hoch (die App zuletzt), löscht nie etwas und liest das Ergebnis zurück. Die Testzone muss
   vorher und nachher ohne Anmeldung mit 401 antworten.
-- Je Umgebung `live` und `test` in GitHub: Variable `BUNNY_ZONE`, Secrets `BUNNY_STORAGE_PASSWORT`
-  und `DEPLOY_KEY_FRAGEBOGEN_PRIVAT`. Die Secrets setzt nur Tobias. Solange sie fehlen, bricht das
+- Je Umgebung `live` und `test` in GitHub: Variable `BUNNY_ZONE`, Secrets `BUNNY_STORAGE_PASSWORT`,
+  `DEPLOY_KEY_FRAGEBOGEN_PRIVAT`, `BUNNY_HOST` (Hostname der Pull-Zone; steht nicht im Repo) und
+  `PAKET_SCHLUESSEL` (Zufallswert, mindestens 32 Zeichen). Solange sie fehlen, bricht das
   Veröffentlichen ab; online bleibt der alte Stand.
 
 ## Hochladen über Freigabe (15.11. bis 19.12.2026, als Rückweg)

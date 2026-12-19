@@ -44,6 +44,8 @@ async function inParallel<T>(items: readonly T[], task: (item: T) => Promise<voi
 export async function publish(
   config: PublishConfig,
   target: Target,
+  /** Host of the pull zone; a secret of the environment. */
+  host: string,
   files: readonly File[],
   password: string,
   env: Environment,
@@ -53,6 +55,7 @@ export async function publish(
     files.map((f) => f.path),
   );
   if (password === '') problems.push('BUNNY_STORAGE_PASSWORT fehlt.');
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host)) problems.push('BUNNY_HOST fehlt oder ist keiner.');
   if (problems.length > 0) throw new Error(problems.slice(0, 5).join(' '));
 
   const storage = `${STORAGE}/${target.zone}/`;
@@ -60,7 +63,7 @@ export async function publish(
 
   const requireLogin = async (when: string) => {
     if (!target.protected) return;
-    const response = await env.fetch(`https://${target.host}/`, { redirect: 'manual' });
+    const response = await env.fetch(`https://${host}/`, { redirect: 'manual' });
     const challenge = response.headers.get('WWW-Authenticate') ?? '';
     if (response.status !== 401 || !/^Basic /i.test(challenge)) {
       throw new Error(`Der Testbereich ist ${when} nicht geschützt (HTTP ${response.status}).`);
@@ -133,7 +136,7 @@ export async function publish(
       if (attempt > 1) await env.wait(5000);
       const response = target.protected
         ? await env.fetch(storage + urlPath(file.path), { headers: auth, redirect: 'error' })
-        : await env.fetch(`https://${target.host}/${urlPath(file.path)}`);
+        : await env.fetch(`https://${host}/${urlPath(file.path)}`);
       const content = new Uint8Array(await response.arrayBuffer());
       problem = !response.ok
         ? `HTTP ${response.status}`

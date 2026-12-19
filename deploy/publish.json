@@ -15,7 +15,6 @@
       "build": "build",
       "outDir": "dist",
       "zone": "fragebogen-storage",
-      "host": "fragebogen.b-cdn.net",
       "protected": false,
       "markers": [{ "file": "config/export.local.json", "label": "die Zuordnung zum Lohnprogramm" }]
     },
@@ -23,7 +22,6 @@
       "build": "build:test",
       "outDir": "dist-test",
       "zone": "fragebogentest-storage",
-      "host": "fragebogentest.b-cdn.net",
       "protected": true,
       "markers": []
     }

@@ -131,11 +131,13 @@ jobs:
           build="$(node deploy/publish/cli.ts target "$TARGET" | sed -n 's/^build=//p')"
           npm run "$build"
       - name: Paket prüfen
-        run: node deploy/publish/cli.ts pack "$TARGET" package
+        env:
+          PAKET_SCHLUESSEL: ${{ secrets.PAKET_SCHLUESSEL }}
+        run: node deploy/publish/cli.ts pack "$TARGET" package.bin
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
-          path: package
+          path: package.bin
           retention-days: 1
           if-no-files-found: error
 
@@ -160,10 +162,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package
-          path: package
       - name: Hochladen und nachlesen
         env:
           TARGET: ${{ github.ref_name == 'main' && 'live' || 'test' }}
           BUNNY_ZONE: ${{ vars.BUNNY_ZONE }}
+          BUNNY_HOST: ${{ secrets.BUNNY_HOST }}
+          PAKET_SCHLUESSEL: ${{ secrets.PAKET_SCHLUESSEL }}
           BUNNY_STORAGE_PASSWORT: ${{ secrets.BUNNY_STORAGE_PASSWORT }}
-        run: node deploy/publish/cli.ts upload "$TARGET" package
+        run: node deploy/publish/cli.ts upload "$TARGET" package.bin

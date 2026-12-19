@@ -1,14 +1,22 @@
 // Steps of the publishing jobs in .github/workflows/tests.yml. No dependencies.
 //   node deploy/publish/cli.ts target <live|test>            step outputs (build script, folder)
 //   node deploy/publish/cli.ts companion <from> <to>         copies the private config files
-//   node deploy/publish/cli.ts pack <live|test> <package>    checks the build and copies it
-//   node deploy/publish/cli.ts upload <live|test> <package>  uploads (BUNNY_ZONE, password)
+//   node deploy/publish/cli.ts pack <live|test> <package>    checks the build and seals it (PAKET_SCHLUESSEL)
+//   node deploy/publish/cli.ts upload <live|test> <package>  uploads (BUNNY_ZONE, _HOST, password, key)
 // Nothing private is ever printed: of a marker only its label.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { buildProblems, checkStillCurrent, containsMarker, markersOf, targetOf } from './plan.ts';
 import type { PublishConfig } from './plan.ts';
+import { seal, unseal } from './seal.ts';
 import { publish } from './upload.ts';
 
 const config = JSON.parse(
@@ -31,7 +39,7 @@ function copy(from: string, to: string, paths: readonly string[]): void {
   }
 }
 
-function pack(name: string, folder: string): void {
+function pack(name: string, file: string): void {
   const target = targetOf(config, name);
   const problems = config.needs
     .filter((need) => !existsSync(need))
@@ -53,11 +61,12 @@ function pack(name: string, folder: string): void {
     }
   }
   if (problems.length > 0) throw new Error(`Paket abgelehnt: ${problems.join(' ')}`);
-  copy(target.outDir, folder, paths);
+  const files = paths.map((path) => ({ path, content: readFileSync(join(target.outDir, path)) }));
+  writeFileSync(file, seal(files, process.env.PAKET_SCHLUESSEL ?? ''));
   console.log(`Paket „${name}“: ${paths.length} Dateien geprüft.`);
 }
 
-async function upload(name: string, folder: string): Promise<void> {
+async function upload(name: string, file: string): Promise<void> {
   const target = targetOf(config, name);
   if (process.env.BUNNY_ZONE !== target.zone) {
     throw new Error(`BUNNY_ZONE passt nicht zum Ziel „${name}“ (erwartet ${target.zone}).`);
@@ -76,11 +85,9 @@ async function upload(name: string, folder: string): Promise<void> {
         { encoding: 'utf8', timeout: 60_000 },
       ),
   );
-  const files = listFiles(folder).map((path) => ({
-    path,
-    content: readFileSync(join(folder, path)),
-  }));
-  await publish(config, target, files, process.env.BUNNY_STORAGE_PASSWORT ?? '', {
+  const files = unseal(readFileSync(file), process.env.PAKET_SCHLUESSEL ?? '');
+  const host = process.env.BUNNY_HOST ?? '';
+  await publish(config, target, host, files, process.env.BUNNY_STORAGE_PASSWORT ?? '', {
     fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(60_000) }),
     wait: (ms) => new Promise((done) => setTimeout(done, ms)),
     log: (line) => console.log(line),
