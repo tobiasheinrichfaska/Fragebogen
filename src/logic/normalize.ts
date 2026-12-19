@@ -412,6 +412,8 @@ const FIELD_NORMALIZERS: Readonly<Record<FieldType, FieldNormalizer>> = {
       return reject('value.type');
     }
     const chosen = normalizeMultiChoice(raw, field.options ?? []);
+    const alone = field.options?.some((o) => o.exclusive === true && raw.includes(o.id));
+    if (chosen.ok && alone && chosen.value.length > 1) return reject('choice.exclusive');
     return chosen.ok && chosen.value.length === 0 ? accept(null) : chosen;
   },
   repeatGroup: (raw, field) => {

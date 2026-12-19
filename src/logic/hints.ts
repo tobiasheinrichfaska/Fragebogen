@@ -1583,7 +1583,67 @@ const plzAuslandFormat: HintTest = {
   },
 };
 
+// Two dates in different calendar years: the Rechengrößen of the two years differ.
+const anderesKalenderjahr: HintTest = {
+  args: ['date', 'date'],
+  describe: ([erster = '', zweiter = '']) =>
+    `„${erster}“ und „${zweiter}“ in verschiedenen Kalenderjahren liegen`,
+  run: ([erster, zweiter]) =>
+    typeof erster === 'string' && typeof zweiter === 'string'
+      ? { holds: erster.slice(0, 4) !== zweiter.slice(0, 4), detail: [], uncertain: false }
+      : undefined,
+};
+
+// Gross list price up to which a car without CO2 counts with a quarter, by day of acquisition
+// (§ 6 Abs. 1 Nr. 4 Satz 2 Nr. 3, § 52 Abs. 12 Satz 4 bis 6 EStG).
+const viertelAnsatz: HintTest = {
+  args: ['money', 'money', 'date'],
+  describe: ([preis = '', ausstattung = '', anschaffung = '']) =>
+    `„${preis}“ mit „${ausstattung}“ die Preisgrenze am „${anschaffung}“ nicht übersteigt`,
+  run: ([preis, ausstattung, anschaffung]) => {
+    const listenpreis = numberOrUndefined(preis);
+    const extra = numberOrUndefined(ausstattung);
+    if (listenpreis === undefined || extra === undefined || typeof anschaffung !== 'string') {
+      return undefined;
+    }
+    if (anschaffung < '2019-01-01' || anschaffung > '2030-12-31') {
+      return { holds: false, detail: [], uncertain: true };
+    }
+    const grenze = anschaffung > '2025-06-30' ? 100000 : anschaffung > '2023-12-31' ? 70000 : 60000;
+    return {
+      holds: listenpreis + extra <= grenze,
+      detail: [`Preisgrenze bei dieser Anschaffung: ${grenze.toLocaleString('de-DE')} €.`],
+      uncertain: false,
+    };
+  },
+};
+
+// A plug-in hybrid counts with a half: CO2 at most 50 g/km or the electric range of its year
+// (BMF 05.11.2021 Rz. 22: for employees the first hand-over decides).
+const pluginHalberAnsatz: HintTest = {
+  args: ['number', 'number', 'date'],
+  describe: ([co2 = '', reichweite = '', tag = '']) =>
+    `„${co2}“ oder „${reichweite}“ die Bedingung des Jahres von „${tag}“ erfüllt`,
+  run: ([co2, reichweite, tag]) => {
+    const gramm = numberOrUndefined(co2);
+    const km = numberOrUndefined(reichweite);
+    if (gramm === undefined || km === undefined || typeof tag !== 'string') return undefined;
+    if (tag < '2019-01-01' || tag > '2030-12-31') {
+      return { holds: false, detail: [], uncertain: true };
+    }
+    const mindestens = tag >= '2025-01-01' ? 80 : tag >= '2022-01-01' ? 60 : 40;
+    return {
+      holds: gramm <= 50 || km >= mindestens,
+      detail: [`Bedingung: höchstens 50 g CO2 je km oder mindestens ${mindestens} km Reichweite.`],
+      uncertain: false,
+    };
+  },
+};
+
 export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
+  viertelAnsatz,
+  pluginHalberAnsatz,
+  anderesKalenderjahr,
   andereBeschaeftigungAusbildung,
   versicherungsnummerWeichtAb,
   bicPasstNichtZurIban,

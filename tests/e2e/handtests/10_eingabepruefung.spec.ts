@@ -372,6 +372,7 @@ test('MT-108: hours, degree of disability and number plate (drafts)', async ({ p
     agSonderausstattung: '0,00',
     agAntrieb: 'verbrenner',
     agUeberlassenAb: '01.11.2026',
+    agAngabenAb: '01.11.2026',
     agPrivatnutzung: 'Ja',
     agErsteTaetigkeitsstaette: 'keine',
   };

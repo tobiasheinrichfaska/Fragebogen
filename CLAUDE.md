@@ -912,6 +912,15 @@ Key design decisions (details in `docs/plan.md`):
   are still to be set by Tobias; until then the jobs after a push to `test` or `main` fail and online
   stays as it is. Nothing is ever deleted from a zone. The `actions/*` of the three check jobs are
   pinned to a major tag only, those of the publishing jobs to a commit.
+- **Draft Personalfragebogen 1.3.0 (2026-12-19), test area only:** the proposal „Beginn der
+  Beschäftigung für die Anmeldung“ rests on secondary sources (the Gemeinsame Rundschreiben were not
+  read) and is marked „prüfen“ whenever contract start and first working day differ. The payroll
+  mapping of 1.3.0 equals 1.2.0: the import still takes the first working day. The validity of the
+  form follows the first working day, also when the proposal falls into the year before.
+- **Draft Dienstwagen 0.1.0 (2026-12-19), not ready for production:** the proposed rate is always to
+  be checked — the statute ties the plug-in conditions to the acquisition, BMF 05.11.2021 Rz. 22 (not
+  re-read) to the first hand-over to an employee, and the limits of 60.000 and 70.000 € were not read
+  in the earlier statute versions. The form has never been tried by a person on a device.
 - **Builds through Freigabe (2026-11-16):** its brief in Testumgebung (`docs/freigabe-auftrag.md`)
   asks for the test zone only „im Build-Modus der Testfassung, so wie das Hochladen heute baut“
   (for the Fragebogen `npm run build:test`); it names no private files of Fragebogen-privat, no
