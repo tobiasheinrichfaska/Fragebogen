@@ -1,0 +1,29 @@
+{
+  "files": [
+    { "path": "index.html", "readBack": true },
+    { "path": "sw.js", "readBack": true },
+    { "path": "manifest.json", "readBack": true },
+    { "path": "apple-touch-icon.png", "readBack": false },
+    { "path": "icon-192.png", "readBack": false },
+    { "path": "icon-512.png", "readBack": false },
+    { "path": "icon-maskable-512.png", "readBack": false },
+    { "path": "hilfe/", "readBack": true }
+  ],
+  "needs": ["config/kanzlei.local.json"],
+  "targets": {
+    "live": {
+      "build": "build",
+      "outDir": "dist",
+      "zone": "fragebogen-storage",
+      "protected": false,
+      "markers": [{ "file": "config/export.local.json", "label": "die Zuordnung zum Lohnprogramm" }]
+    },
+    "test": {
+      "build": "build:test",
+      "outDir": "dist-test",
+      "zone": "fragebogentest-storage",
+      "protected": true,
+      "markers": []
+    }
+  }
+}

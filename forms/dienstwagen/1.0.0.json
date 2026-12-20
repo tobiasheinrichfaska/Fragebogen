@@ -1,7 +1,7 @@
 {
   "id": "dienstwagen",
-  "version": "0.1.0",
-  "revised": "2026-12-02T06:17",
+  "version": "1.0.0",
+  "revised": "2026-12-20T08:45",
   "title": "Dienstwagen: Überlassung",
   "signaturePolicy": "electronic",
   "recipient": {
@@ -76,6 +76,16 @@
           "help": "Nur wenn schon vergeben.",
           "required": false,
           "purpose": "Zuordnung in der Lohnabrechnung"
+        },
+        {
+          "id": "agAngabenAb",
+          "role": "arbeitgeber",
+          "type": "date",
+          "label": "Angaben gelten ab",
+          "question": "Ab welchem Tag gelten diese Angaben?",
+          "help": "Bei einer neuen Überlassung der erste Tag der Überlassung; bei geänderten Bedingungen der Tag der Änderung.",
+          "required": true,
+          "purpose": "Beginn, ab dem die Lohnabrechnung diese Angaben anwendet"
         }
       ]
     },
@@ -99,7 +109,7 @@
           "type": "text",
           "label": "Marke und Modell",
           "required": true,
-          "purpose": "Bemessungsgrundlage (§ 6 Abs. 1 Nr. 4 Satz 2 EStG, R 8.1 Abs. 9 Nr. 1 Satz 6 LStR)"
+          "purpose": "Zuordnung des Fahrzeugs"
         },
         {
           "id": "agErstzulassung",
@@ -414,9 +424,31 @@
             },
             {
               "id": "keine",
-              "label": "keiner davon"
+              "label": "keiner davon",
+              "exclusive": true
             }
           ]
+        },
+        {
+          "id": "agTageVorOrt",
+          "role": "arbeitgeber",
+          "type": "choice",
+          "label": "Arbeitstage pro Woche vor Ort",
+          "question": "An wie vielen Tagen in der Woche arbeitet die Person voraussichtlich an der ersten Tätigkeitsstätte?",
+          "help": "Maßgeblich ist, was arbeitsvertraglich oder dienstlich festgelegt ist. Bei weniger als 5 Tagen mindern sich die 15 Fahrten der 15-%-Pauschalierung anteilig.",
+          "options": [
+            { "id": "tage1", "label": "1 Tag" },
+            { "id": "tage2", "label": "2 Tage" },
+            { "id": "tage3", "label": "3 Tage" },
+            { "id": "tage4", "label": "4 Tage" }
+          ],
+          "required": true,
+          "purpose": "Zahl der Fahrten für die Pauschalierung mit 15 % (§ 40 Abs. 2 Satz 2 Nr. 1a EStG; BMF-Schreiben vom 18.11.2021 Rz. 41)",
+          "showIf": {
+            "field": "agSonderfaelle",
+            "contains": "wenigerTage"
+          },
+          "because": "Sie haben weniger als 5 Arbeitstage pro Woche vor Ort angekreuzt; davon hängt die Zahl der pauschal besteuerbaren Fahrten ab (BMF-Schreiben vom 18.11.2021 Rz. 41)."
         }
       ]
     },
@@ -472,6 +504,21 @@
           "because": "Die erste Tätigkeitsstätte legt der Arbeitgeber fest (§ 9 Abs. 4 EStG); hat er sie schon eingetragen, wird sie übernommen und hier nicht gefragt."
         },
         {
+          "id": "fahrtenErlaubt",
+          "role": "person",
+          "type": "boolean",
+          "label": "Fahrten zur ersten Tätigkeitsstätte erlaubt",
+          "question": "Darf Sie laut Arbeitgeber mit dem Dienstwagen zur ersten Tätigkeitsstätte fahren?",
+          "help": "Wissen Sie es nicht, lassen Sie die Frage offen.",
+          "required": false,
+          "purpose": "Entscheidet, ob die Entfernung gebraucht wird (§ 8 Abs. 2 Satz 3 EStG)",
+          "fromRole": {
+            "role": "arbeitgeber",
+            "field": "agFahrtenWohnung"
+          },
+          "because": "Der Arbeitgeber erlaubt die Fahrten; hat er das schon eingetragen, wird es übernommen."
+        },
+        {
           "id": "fahrtenWohnung",
           "role": "person",
           "type": "boolean",
@@ -486,14 +533,22 @@
           "role": "person",
           "type": "boolean",
           "label": "Fahrten von der Meldeanschrift",
-          "question": "Fahren Sie von der Wohnung ab, unter der Sie gemeldet sind?",
+          "question": "Ist die Wohnung für diese Fahrten die, unter der Sie gemeldet sind?",
           "required": true,
           "purpose": "Fahrten zwischen Wohnung und erster Tätigkeitsstätte: 0,03 % je Entfernungskilometer (§ 8 Abs. 2 Satz 3 EStG)",
           "showIf": {
-            "field": "fahrtenWohnung",
-            "equals": true
+            "any": [
+              {
+                "field": "fahrtenWohnung",
+                "equals": true
+              },
+              {
+                "field": "fahrtenErlaubt",
+                "equals": true
+              }
+            ]
           },
-          "because": "Die Wohnung zählt nur, wenn Sie mit dem Dienstwagen zwischen Wohnung und erster Tätigkeitsstätte fahren."
+          "because": "Erlaubt der Arbeitgeber die Fahrten, zählen die 0,03 % je Entfernungskilometer, auch wenn Sie selten oder nie so fahren (BMF-Schreiben vom 03.03.2022)."
         },
         {
           "id": "wohnungAnschrift",
@@ -517,10 +572,18 @@
           "required": true,
           "purpose": "Fahrten zwischen Wohnung und erster Tätigkeitsstätte: 0,03 % je Entfernungskilometer (§ 8 Abs. 2 Satz 3 EStG)",
           "showIf": {
-            "field": "fahrtenWohnung",
-            "equals": true
+            "any": [
+              {
+                "field": "fahrtenWohnung",
+                "equals": true
+              },
+              {
+                "field": "fahrtenErlaubt",
+                "equals": true
+              }
+            ]
           },
-          "because": "Nur wer zur ersten Tätigkeitsstätte fährt, braucht die Entfernung für die 0,03 % je Kilometer (§ 8 Abs. 2 Satz 3 EStG).",
+          "because": "Erlaubt der Arbeitgeber die Fahrten, zählen die 0,03 % je Entfernungskilometer, auch wenn Sie selten oder nie so fahren (BMF-Schreiben vom 03.03.2022).",
           "decimals": 0,
           "unit": "km",
           "min": 0,
@@ -543,8 +606,8 @@
       "id": "pflichten",
       "role": "person",
       "title": "Was Ihre Angaben bewirken",
-      "text": "Darf das Fahrzeug privat genutzt werden, versteuern Sie jeden Monat einen Vorteil von 1 % des Listenpreises (bei Elektro-, Brennstoffzellen- und Plug-in-Hybridfahrzeugen unter Bedingungen weniger). Für Fahrten zwischen Wohnung und erster Tätigkeitsstätte kommen 0,03 % je Entfernungskilometer hinzu. Melden Sie einen Umzug oder einen Wechsel der Tätigkeitsstätte sofort.",
-      "asOf": "2026-11-13",
+      "text": "Dürfen Sie das Fahrzeug privat nutzen, versteuern Sie jeden Monat einen Vorteil. Er wird meist als Anteil vom Listenpreis berechnet: bei Verbrennern und Hybriden ohne Stecker 1 %, bei Elektro-, Brennstoffzellen- und Plug-in-Hybridfahrzeugen je nach Voraussetzungen 0,25 %, 0,5 % oder 1 %; mit einem Fahrtenbuch zählen stattdessen die tatsächlichen Fahrten. Dürfen Sie damit zur ersten Tätigkeitsstätte fahren, kommt dafür ein Vorteil je Entfernungskilometer hinzu (in der Regel 0,03 % im Monat). Welcher Ansatz für Sie gilt, legt die lohnabrechnende Stelle fest. Der Vorteil ist in der Regel auch beitragspflichtig in der Sozialversicherung. Melden Sie einen Umzug oder einen Wechsel der Tätigkeitsstätte sofort.",
+      "asOf": "2026-12-20",
       "acknowledgement": "read"
     }
   ],
@@ -585,7 +648,7 @@
   "partLinks": [["arbeitgeber", "person"]],
   "signatureBasis": "Für diese Angaben schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Nur einen Verzicht auf die Nutzung erklärt die Person auf Papier, weil die Finanzverwaltung ihn „schriftlich“ verlangt (BMF-Schreiben vom 03.03.2022 Rz. 20).",
   "validity": {
-    "field": "agUeberlassenAb",
+    "field": "agAngabenAb",
     "from": "2026-01-01"
   },
   "limits": [
@@ -675,57 +738,199 @@
       "showWhileFilling": true
     },
     {
-      "id": "sonderfaelleWiderspruch",
+      "id": "erlaubtAberNichtGefahren",
       "when": {
         "all": [
           {
-            "field": "agSonderfaelle",
-            "contains": "keine"
+            "field": "agFahrtenWohnung",
+            "equals": true
           },
           {
-            "any": [
-              {
-                "field": "agSonderfaelle",
-                "contains": "fahrtenbuch"
-              },
-              {
-                "field": "agSonderfaelle",
-                "contains": "einzelbewertung"
-              },
-              {
-                "field": "agSonderfaelle",
-                "contains": "wenigerTage"
-              },
-              {
-                "field": "agSonderfaelle",
-                "contains": "zuzahlung"
-              },
-              {
-                "field": "agSonderfaelle",
-                "contains": "heimfahrten"
-              },
-              {
-                "field": "agSonderfaelle",
-                "contains": "fahrer"
-              },
-              {
-                "field": "agSonderfaelle",
-                "contains": "mehrereNutzer"
-              },
-              {
-                "field": "agSonderfaelle",
-                "contains": "ladestrom"
-              },
-              {
-                "field": "agSonderfaelle",
-                "contains": "gehaltsumwandlung"
-              }
-            ]
+            "field": "fahrtenWohnung",
+            "equals": false
           }
         ]
       },
-      "message": "„keiner davon“ ist zusammen mit einem anderen Sonderfall gewählt. Bitte klären, ob ein Sonderfall zutrifft.",
-      "showWhileFilling": true
+      "message": "Die Fahrten sind erlaubt, die Person fährt sie laut Angabe nicht. Die 0,03 % sind nach der Verwaltungsauffassung trotzdem anzusetzen; möglich ist eine Einzelbewertung.",
+      "source": "BMF-Schreiben vom 03.03.2022"
+    },
+    {
+      "id": "sonderfallFahrtenbuch",
+      "when": {
+        "field": "agSonderfaelle",
+        "contains": "fahrtenbuch"
+      },
+      "message": "Sonderfall „Fahrtenbuch statt 1-%-Regelung“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären."
+    },
+    {
+      "id": "sonderfallEinzelbewertung",
+      "when": {
+        "field": "agSonderfaelle",
+        "contains": "einzelbewertung"
+      },
+      "message": "Sonderfall „Einzelbewertung der Fahrten (0,002 % je Fahrt)“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären."
+    },
+    {
+      "id": "pauschaleTage1",
+      "when": {
+        "field": "agTageVorOrt",
+        "equals": "tage1"
+      },
+      "message": "Arbeitstage vor Ort je Woche: 1. Für die Pauschalierung mit 15 % gelten dann 3 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert.",
+      "source": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+    },
+    {
+      "id": "pauschaleTage2",
+      "when": {
+        "field": "agTageVorOrt",
+        "equals": "tage2"
+      },
+      "message": "Arbeitstage vor Ort je Woche: 2. Für die Pauschalierung mit 15 % gelten dann 6 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert.",
+      "source": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+    },
+    {
+      "id": "pauschaleTage3",
+      "when": {
+        "field": "agTageVorOrt",
+        "equals": "tage3"
+      },
+      "message": "Arbeitstage vor Ort je Woche: 3. Für die Pauschalierung mit 15 % gelten dann 9 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert.",
+      "source": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+    },
+    {
+      "id": "pauschaleTage4",
+      "when": {
+        "field": "agTageVorOrt",
+        "equals": "tage4"
+      },
+      "message": "Arbeitstage vor Ort je Woche: 4. Für die Pauschalierung mit 15 % gelten dann 12 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert.",
+      "source": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+    },
+    {
+      "id": "sonderfallZuzahlung",
+      "when": {
+        "field": "agSonderfaelle",
+        "contains": "zuzahlung"
+      },
+      "message": "Sonderfall „Zuzahlungen oder Kostenübernahme durch die Person“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären."
+    },
+    {
+      "id": "sonderfallHeimfahrten",
+      "when": {
+        "field": "agSonderfaelle",
+        "contains": "heimfahrten"
+      },
+      "message": "Sonderfall „Familienheimfahrten (doppelte Haushaltsführung)“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären."
+    },
+    {
+      "id": "sonderfallFahrer",
+      "when": {
+        "field": "agSonderfaelle",
+        "contains": "fahrer"
+      },
+      "message": "Sonderfall „Fahrer wird gestellt“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären."
+    },
+    {
+      "id": "sonderfallMehrereNutzer",
+      "when": {
+        "field": "agSonderfaelle",
+        "contains": "mehrereNutzer"
+      },
+      "message": "Sonderfall „mehrere Personen nutzen das Fahrzeug privat“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären."
+    },
+    {
+      "id": "sonderfallLadestrom",
+      "when": {
+        "field": "agSonderfaelle",
+        "contains": "ladestrom"
+      },
+      "message": "Sonderfall „Erstattung von Ladestrom zu Hause“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären."
+    },
+    {
+      "id": "sonderfallGehaltsumwandlung",
+      "when": {
+        "field": "agSonderfaelle",
+        "contains": "gehaltsumwandlung"
+      },
+      "message": "Sonderfall „Überlassung durch Gehaltsumwandlung“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären."
+    }
+  ],
+  "derivations": [
+    {
+      "id": "ansatz",
+      "label": "Monatlicher Ansatz vom Listenpreis",
+      "source": "§ 6 Abs. 1 Nr. 4 Satz 2 EStG; BMF-Schreiben vom 05.11.2021",
+      "rules": [
+        {
+          "value": "1 %",
+          "when": {
+            "field": "agAntrieb",
+            "in": ["verbrenner", "hybrid"]
+          },
+          "reason": "Kein ermäßigter Ansatz für diesen Antrieb."
+        },
+        {
+          "value": "prüfen",
+          "check": true,
+          "when": {
+            "all": [
+              {
+                "field": "agAntrieb",
+                "in": ["elektro", "plugin", "brennstoff"]
+              },
+              {
+                "field": "agErstUeberlassung",
+                "onOrBefore": "2018-12-31"
+              }
+            ]
+          },
+          "reason": "Erste Überlassung vor 2019: Minderung um das Batteriesystem, nicht abgedeckt."
+        },
+        {
+          "value": "0,25 %",
+          "check": true,
+          "when": {
+            "field": "agAntrieb",
+            "in": ["elektro", "brennstoff"]
+          },
+          "test": {
+            "fn": "viertelAnsatz",
+            "args": ["agListenpreis", "agSonderausstattung", "agAnschaffung"]
+          },
+          "reason": "Kein CO2-Ausstoß und Bruttolistenpreis innerhalb der Grenze."
+        },
+        {
+          "value": "0,5 %",
+          "check": true,
+          "when": {
+            "field": "agAntrieb",
+            "in": ["elektro", "brennstoff"]
+          },
+          "reason": "Kein CO2-Ausstoß, Bruttolistenpreis über der Grenze."
+        },
+        {
+          "value": "0,5 %",
+          "check": true,
+          "when": {
+            "field": "agAntrieb",
+            "equals": "plugin"
+          },
+          "test": {
+            "fn": "pluginHalberAnsatz",
+            "args": ["agCo2", "agReichweite", "agErstUeberlassung"]
+          },
+          "reason": "Plug-in-Hybrid erfüllt CO2- oder Reichweitenbedingung."
+        },
+        {
+          "value": "1 %",
+          "check": true,
+          "when": {
+            "field": "agAntrieb",
+            "equals": "plugin"
+          },
+          "reason": "Plug-in-Hybrid erfüllt weder CO2- noch Reichweitenbedingung."
+        }
+      ]
     }
   ]
 }

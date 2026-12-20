@@ -118,6 +118,8 @@ export type DeuevRule = (typeof DEUEV_RULES)[number];
 export interface ChoiceOption {
   id: string;
   label: string;
+  /** In a multiple choice: cannot be chosen together with another option („keiner davon“). */
+  exclusive?: boolean;
   /**
    * Offered only while this holds (Tobias 2026-11-13: „nur anzeigen, was sinnvoll ist“ — the list
    * of documents). Leaves may name fields of another role: they are read from its sealed part, and

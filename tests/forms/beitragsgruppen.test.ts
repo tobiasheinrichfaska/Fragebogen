@@ -377,7 +377,7 @@ describe('definition rules for joined proposals', () => {
         ...base,
         { id: 'feld', label: 'F', rules: [{ valueFrom: 'agBefristet', reason: 'kein Text' }] },
       ]),
-    ).toContain('"agBefristet" must be a top-level text field');
+    ).toContain('"agBefristet" must be a top-level text or date field');
   });
 });
 

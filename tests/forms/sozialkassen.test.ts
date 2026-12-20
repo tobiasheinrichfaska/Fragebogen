@@ -25,7 +25,7 @@ import {
   type Session,
   type SessionResult,
 } from '../../src/logic/session';
-import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { QUESTIONNAIRE_ID } from '../support/sample';
 
 const form = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')));
@@ -170,7 +170,7 @@ describe('a multiple choice in the master-data link (Tobias 2026-11-26)', () => 
 
 describe('Dienstwagen draft: the names are proposed both ways (check 2026-11-26)', () => {
   const dienstwagen = registeredFrom(
-    readJson(join(DRAFTS_DIR, 'dienstwagen', '0.1.0.json')),
+    readJson(join(FORMS_DIR, 'dienstwagen', '1.0.0.json')),
   ).definition;
   const field = (id: string) =>
     dienstwagen.sections.flatMap((s) => s.fields).find((f) => f.id === id);

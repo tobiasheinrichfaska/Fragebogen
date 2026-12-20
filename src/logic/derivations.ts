@@ -2,6 +2,7 @@
 // Beitragsgruppen. A derivation is a rule table in the form definition; the first rule whose
 // condition and named test hold gives the value and its reason. Only a proposal for the recipient
 // — never sealed, never decided by the app. A special case (exclusion) gives none at all.
+import { formatGermanDate, isIsoDate } from './dates';
 import { describeHint, activeExclusions, rolesOf, ruleHolds, valuesOf } from './hints';
 import type { Derivation, DerivationRule, FormDefinition, Questionnaire } from './model';
 
@@ -80,7 +81,7 @@ export function derive(
         rule.valueFrom === undefined ? rule.value : (values.valueOf(rule.valueFrom) ?? undefined);
       if (typeof value !== 'string') continue;
       return result(derivation, 'proposed', rule.reason, {
-        value,
+        value: isIsoDate(value) ? formatGermanDate(value) : value,
         check: rule.check === true || outcome.uncertain,
         detail: outcome.detail,
       });

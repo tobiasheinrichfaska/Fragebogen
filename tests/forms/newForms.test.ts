@@ -20,7 +20,7 @@ import {
   startPart,
 } from '../../src/logic/questionnaire';
 import { completenessGaps, transmissionBlockers } from '../../src/logic/requirements';
-import { DRAFTS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { note, ok, QUESTIONNAIRE_ID, STROKES } from '../support/sample';
 
 const draft = (id: string): RegisteredForm =>
@@ -315,8 +315,8 @@ describe('table row rule (carryRowsIf) — definition rules', () => {
   });
 });
 
-describe('Dienstwagen draft — standard only', () => {
-  const form = draft('dienstwagen');
+describe('Dienstwagen — standard only', () => {
+  const form = registeredFrom(readJson(join(FORMS_DIR, 'dienstwagen', '1.0.0.json')));
 
   it('asks plug-in details only for plug-in hybrids and the 15 % question only with commuting', () => {
     const ids = (data: Record<string, FieldValue>) =>
@@ -403,6 +403,7 @@ describe('Dienstwagen draft — standard only', () => {
     agAnschaffung: '01.03.2026',
     agErstUeberlassung: '01.04.2026',
     agUeberlassenAb: '01.04.2026',
+    agAngabenAb: '01.04.2026',
     agPrivatnutzung: true,
     agErsteTaetigkeitsstaette: 'ja',
     agErsteTaetigkeitsstaetteAnschrift: 'Musterstraße 1, 12345 Musterstadt',
