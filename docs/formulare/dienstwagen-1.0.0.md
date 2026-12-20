@@ -5,11 +5,11 @@
 
 | Angabe | Wert |
 | --- | --- |
-| Formular | dienstwagen, Version 0.1.0 |
-| Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
+| Formular | dienstwagen, Version 1.0.0 |
+| Status | Veröffentlicht und eingefroren |
 | Gültigkeit | gilt für „Angaben gelten ab“ ab 01.01.2026 |
-| Stand | zuletzt überarbeitet am 19.12.2026 um 11:47 |
-| Definition (SHA-256) | 2052cd166fefba88c60d310b7feab4c8bf351a74ebc488e13f8f7e594aacb9df |
+| Stand | zuletzt überarbeitet am 20.12.2026 um 08:45 |
+| Definition (SHA-256) | 691cab74e2ea6b38231def6de8c8546b1432b193bc0d205cd278d4d9eebb8632 |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für diese Angaben schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Nur einen Verzicht auf die Nutzung erklärt die Person auf Papier, weil die Finanzverwaltung ihn „schriftlich“ verlangt (BMF-Schreiben vom 03.03.2022 Rz. 20). |
 | Empfänger | Lohnabrechnende Stelle |
@@ -61,6 +61,7 @@
 | Grundlage des Nutzungsverbots (agNutzungsverbot)<br>Frage: Wo ist das Verbot geregelt, das Fahrzeug privat oder für Fahrten zur ersten Tätigkeitsstätte zu nutzen?<br>Hilfe: Für das Verbot ist keine Form vorgeschrieben; einen Verzicht erklärt die Person auf Papier mit ihrer Unterschrift. Legen Sie das Dokument zum Lohnkonto – auf Papier oder als Datei, z. B. als PDF. | Arbeitgeber | Auswahl: Arbeitsvertrag, Dienstwagenvereinbarung oder Dienstwagenrichtlinie, Betriebsvereinbarung, Verzicht der Person, auf Papier unterschrieben – nur wenn ein Verbot von Ihnen aus anderen als steuerlichen Gründen nicht möglich ist | erst wenn „Privatnutzung erlaubt“ mit „Nein“ beantwortet ist oder „Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt“ mit „Nein“ beantwortet ist<br>Warum: Ist die Privatnutzung oder sind die Fahrten zur ersten Tätigkeitsstätte nicht erlaubt, entfällt der Vorteil dafür nur, wenn das Verbot durch Unterlagen beim Lohnkonto belegt ist (BMF-Schreiben vom 03.03.2022 Rz. 19). | Pflicht | Kein geldwerter Vorteil für verbotene Nutzungen (§ 8 Abs. 2 Satz 2 und 3 EStG; BMF-Schreiben vom 03.03.2022 Rz. 19, 20) |
 | Pauschalierung mit 15 % (agPauschal15)<br>Frage: Sollen die Fahrten zwischen Wohnung und erster Tätigkeitsstätte mit 15 % pauschal versteuert werden?<br>Hilfe: Pauschal versteuert wird höchstens der Betrag, den die Person für 15 Arbeitstage im Monat als Entfernungspauschale absetzen könnte; dieser Teil ist in der Sozialversicherung beitragsfrei. | Arbeitgeber | Ja/Nein | erst wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt“ mit „Ja“ beantwortet ist<br>Warum: Nur wenn das Fahrzeug für Fahrten zur ersten Tätigkeitsstätte genutzt wird, kann der Arbeitgeber diese Fahrten mit 15 % pauschal versteuern (§ 40 Abs. 2 Satz 2 Nr. 1a EStG). | Pflicht | Pauschale Lohnsteuer für 15 Fahrten im Monat (§ 40 Abs. 2 Satz 2 Nr. 1a EStG); beitragsfrei (§ 1 SvEV) |
 | Sonderfälle (agSonderfaelle)<br>Frage: Trifft einer dieser Sonderfälle zu?<br>Hilfe: Diese Fälle deckt der Fragebogen nicht ab; die lohnabrechnende Stelle klärt sie gesondert mit Ihnen. | Arbeitgeber | Mehrfachauswahl: Fahrtenbuch statt 1-%-Regelung, Einzelbewertung der Fahrten (0,002 % je Fahrt), weniger als 5 Arbeitstage pro Woche vor Ort (Homeoffice), Zuzahlungen oder Kostenübernahme durch die Person, Familienheimfahrten (doppelte Haushaltsführung), Fahrer wird gestellt, mehrere Personen nutzen das Fahrzeug privat, Erstattung von Ladestrom zu Hause, Überlassung durch Gehaltsumwandlung, keiner davon | immer | Pflicht | Abweichungen von der Standardbewertung, die die lohnabrechnende Stelle gesondert klärt |
+| Arbeitstage pro Woche vor Ort (agTageVorOrt)<br>Frage: An wie vielen Tagen in der Woche arbeitet die Person voraussichtlich an der ersten Tätigkeitsstätte?<br>Hilfe: Maßgeblich ist, was arbeitsvertraglich oder dienstlich festgelegt ist. Bei weniger als 5 Tagen mindern sich die 15 Fahrten der 15-%-Pauschalierung anteilig. | Arbeitgeber | Auswahl: 1 Tag, 2 Tage, 3 Tage, 4 Tage | erst wenn bei „Sonderfälle“ „weniger als 5 Arbeitstage pro Woche vor Ort (Homeoffice)“ angekreuzt ist<br>Warum: Sie haben weniger als 5 Arbeitstage pro Woche vor Ort angekreuzt; davon hängt die Zahl der pauschal besteuerbaren Fahrten ab (BMF-Schreiben vom 18.11.2021 Rz. 41). | Pflicht | Zahl der Fahrten für die Pauschalierung mit 15 % (§ 40 Abs. 2 Satz 2 Nr. 1a EStG; BMF-Schreiben vom 18.11.2021 Rz. 41) |
 
 ### 4. Angaben der beschäftigten Person
 
@@ -90,6 +91,8 @@ Eingerückte Angaben beruhen auf der Angabe darüber und werden direkt nach ihr 
   - Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt (Arbeitgeber; Ebene 1) – erst wenn bei „Erste Tätigkeitsstätte zugeordnet“ „Ja“ gewählt ist
     - Grundlage des Nutzungsverbots (Arbeitgeber; Ebene 2) – erst wenn „Privatnutzung erlaubt“ mit „Nein“ beantwortet ist oder „Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt“ mit „Nein“ beantwortet ist
     - Pauschalierung mit 15 % (Arbeitgeber; Ebene 2) – erst wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt“ mit „Ja“ beantwortet ist
+- Sonderfälle (Arbeitgeber; unabhängig)
+  - Arbeitstage pro Woche vor Ort (Arbeitgeber; Ebene 1) – erst wenn bei „Sonderfälle“ „weniger als 5 Arbeitstage pro Woche vor Ort (Homeoffice)“ angekreuzt ist
 - Fahrten zur ersten Tätigkeitsstätte erlaubt (Beschäftigte Person; unabhängig)
 - Fahrten zwischen Wohnung und erster Tätigkeitsstätte (Beschäftigte Person; unabhängig)
   - Fahrten von der Meldeanschrift (Beschäftigte Person; Ebene 1) – erst wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Ja“ beantwortet ist oder „Fahrten zur ersten Tätigkeitsstätte erlaubt“ mit „Ja“ beantwortet ist
@@ -112,9 +115,9 @@ Alle übrigen Angaben sind unabhängig.
 
 - Kenntnisnahme durch: Beschäftigte Person
 - Art: wird in der App gelesen und bestätigt
-- Stand: 19.12.2026
+- Stand: 20.12.2026
 
-> Darf das Fahrzeug privat genutzt werden, versteuern Sie jeden Monat einen Vorteil von 1 % des Listenpreises (bei Elektro-, Brennstoffzellen- und Plug-in-Hybridfahrzeugen unter Bedingungen weniger). Für Fahrten zwischen Wohnung und erster Tätigkeitsstätte kommen 0,03 % je Entfernungskilometer hinzu. Der Vorteil ist in der Regel auch beitragspflichtig in der Sozialversicherung. Melden Sie einen Umzug oder einen Wechsel der Tätigkeitsstätte sofort.
+> Dürfen Sie das Fahrzeug privat nutzen, versteuern Sie jeden Monat einen Vorteil. Er wird meist als Anteil vom Listenpreis berechnet: bei Verbrennern und Hybriden ohne Stecker 1 %, bei Elektro-, Brennstoffzellen- und Plug-in-Hybridfahrzeugen je nach Voraussetzungen 0,25 %, 0,5 % oder 1 %; mit einem Fahrtenbuch zählen stattdessen die tatsächlichen Fahrten. Dürfen Sie damit zur ersten Tätigkeitsstätte fahren, kommt dafür ein Vorteil je Entfernungskilometer hinzu (in der Regel 0,03 % im Monat). Welcher Ansatz für Sie gilt, legt die lohnabrechnende Stelle fest. Der Vorteil ist in der Regel auch beitragspflichtig in der Sozialversicherung. Melden Sie einen Umzug oder einen Wechsel der Tätigkeitsstätte sofort.
 
 ## Verknüpfung der Teile
 
@@ -143,7 +146,10 @@ Nur Hinweise: Sie blockieren nichts und werden nicht unterschrieben. Sie erschei
 - „Die Fahrten sind erlaubt, die Person fährt sie laut Angabe nicht. Die 0,03 % sind nach der Verwaltungsauffassung trotzdem anzusetzen; möglich ist eine Einzelbewertung.“ – wenn „Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt“ mit „Ja“ beantwortet ist und „Fahrten zwischen Wohnung und erster Tätigkeitsstätte“ mit „Nein“ beantwortet ist (BMF-Schreiben vom 03.03.2022)
 - „Sonderfall „Fahrtenbuch statt 1-%-Regelung“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „Fahrtenbuch statt 1-%-Regelung“ angekreuzt ist
 - „Sonderfall „Einzelbewertung der Fahrten (0,002 % je Fahrt)“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „Einzelbewertung der Fahrten (0,002 % je Fahrt)“ angekreuzt ist
-- „Sonderfall „weniger als 5 Arbeitstage pro Woche vor Ort (Homeoffice)“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „weniger als 5 Arbeitstage pro Woche vor Ort (Homeoffice)“ angekreuzt ist
+- „Arbeitstage vor Ort je Woche: 1. Für die Pauschalierung mit 15 % gelten dann 3 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert.“ – wenn bei „Arbeitstage pro Woche vor Ort“ „1 Tag“ gewählt ist (BMF-Schreiben vom 18.11.2021 Rz. 41)
+- „Arbeitstage vor Ort je Woche: 2. Für die Pauschalierung mit 15 % gelten dann 6 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert.“ – wenn bei „Arbeitstage pro Woche vor Ort“ „2 Tage“ gewählt ist (BMF-Schreiben vom 18.11.2021 Rz. 41)
+- „Arbeitstage vor Ort je Woche: 3. Für die Pauschalierung mit 15 % gelten dann 9 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert.“ – wenn bei „Arbeitstage pro Woche vor Ort“ „3 Tage“ gewählt ist (BMF-Schreiben vom 18.11.2021 Rz. 41)
+- „Arbeitstage vor Ort je Woche: 4. Für die Pauschalierung mit 15 % gelten dann 12 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert.“ – wenn bei „Arbeitstage pro Woche vor Ort“ „4 Tage“ gewählt ist (BMF-Schreiben vom 18.11.2021 Rz. 41)
 - „Sonderfall „Zuzahlungen oder Kostenübernahme durch die Person“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „Zuzahlungen oder Kostenübernahme durch die Person“ angekreuzt ist
 - „Sonderfall „Familienheimfahrten (doppelte Haushaltsführung)“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „Familienheimfahrten (doppelte Haushaltsführung)“ angekreuzt ist
 - „Sonderfall „Fahrer wird gestellt“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären.“ – wenn bei „Sonderfälle“ „Fahrer wird gestellt“ angekreuzt ist
