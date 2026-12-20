@@ -1,7 +1,7 @@
 {
   "id": "dienstwagen",
-  "version": "0.1.0",
-  "revised": "2026-12-19T11:47",
+  "version": "1.0.0",
+  "revised": "2026-12-20T08:45",
   "title": "Dienstwagen: Überlassung",
   "signaturePolicy": "electronic",
   "recipient": {
@@ -428,6 +428,27 @@
               "exclusive": true
             }
           ]
+        },
+        {
+          "id": "agTageVorOrt",
+          "role": "arbeitgeber",
+          "type": "choice",
+          "label": "Arbeitstage pro Woche vor Ort",
+          "question": "An wie vielen Tagen in der Woche arbeitet die Person voraussichtlich an der ersten Tätigkeitsstätte?",
+          "help": "Maßgeblich ist, was arbeitsvertraglich oder dienstlich festgelegt ist. Bei weniger als 5 Tagen mindern sich die 15 Fahrten der 15-%-Pauschalierung anteilig.",
+          "options": [
+            { "id": "tage1", "label": "1 Tag" },
+            { "id": "tage2", "label": "2 Tage" },
+            { "id": "tage3", "label": "3 Tage" },
+            { "id": "tage4", "label": "4 Tage" }
+          ],
+          "required": true,
+          "purpose": "Zahl der Fahrten für die Pauschalierung mit 15 % (§ 40 Abs. 2 Satz 2 Nr. 1a EStG; BMF-Schreiben vom 18.11.2021 Rz. 41)",
+          "showIf": {
+            "field": "agSonderfaelle",
+            "contains": "wenigerTage"
+          },
+          "because": "Sie haben weniger als 5 Arbeitstage pro Woche vor Ort angekreuzt; davon hängt die Zahl der pauschal besteuerbaren Fahrten ab (BMF-Schreiben vom 18.11.2021 Rz. 41)."
         }
       ]
     },
@@ -585,8 +606,8 @@
       "id": "pflichten",
       "role": "person",
       "title": "Was Ihre Angaben bewirken",
-      "text": "Darf das Fahrzeug privat genutzt werden, versteuern Sie jeden Monat einen Vorteil von 1 % des Listenpreises (bei Elektro-, Brennstoffzellen- und Plug-in-Hybridfahrzeugen unter Bedingungen weniger). Für Fahrten zwischen Wohnung und erster Tätigkeitsstätte kommen 0,03 % je Entfernungskilometer hinzu. Der Vorteil ist in der Regel auch beitragspflichtig in der Sozialversicherung. Melden Sie einen Umzug oder einen Wechsel der Tätigkeitsstätte sofort.",
-      "asOf": "2026-12-19",
+      "text": "Dürfen Sie das Fahrzeug privat nutzen, versteuern Sie jeden Monat einen Vorteil. Er wird meist als Anteil vom Listenpreis berechnet: bei Verbrennern und Hybriden ohne Stecker 1 %, bei Elektro-, Brennstoffzellen- und Plug-in-Hybridfahrzeugen je nach Voraussetzungen 0,25 %, 0,5 % oder 1 %; mit einem Fahrtenbuch zählen stattdessen die tatsächlichen Fahrten. Dürfen Sie damit zur ersten Tätigkeitsstätte fahren, kommt dafür ein Vorteil je Entfernungskilometer hinzu (in der Regel 0,03 % im Monat). Welcher Ansatz für Sie gilt, legt die lohnabrechnende Stelle fest. Der Vorteil ist in der Regel auch beitragspflichtig in der Sozialversicherung. Melden Sie einen Umzug oder einen Wechsel der Tätigkeitsstätte sofort.",
+      "asOf": "2026-12-20",
       "acknowledgement": "read"
     }
   ],
@@ -750,12 +771,40 @@
       "message": "Sonderfall „Einzelbewertung der Fahrten (0,002 % je Fahrt)“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären."
     },
     {
-      "id": "sonderfallWenigerTage",
+      "id": "pauschaleTage1",
       "when": {
-        "field": "agSonderfaelle",
-        "contains": "wenigerTage"
+        "field": "agTageVorOrt",
+        "equals": "tage1"
       },
-      "message": "Sonderfall „weniger als 5 Arbeitstage pro Woche vor Ort (Homeoffice)“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären."
+      "message": "Arbeitstage vor Ort je Woche: 1. Für die Pauschalierung mit 15 % gelten dann 3 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert.",
+      "source": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+    },
+    {
+      "id": "pauschaleTage2",
+      "when": {
+        "field": "agTageVorOrt",
+        "equals": "tage2"
+      },
+      "message": "Arbeitstage vor Ort je Woche: 2. Für die Pauschalierung mit 15 % gelten dann 6 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert.",
+      "source": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+    },
+    {
+      "id": "pauschaleTage3",
+      "when": {
+        "field": "agTageVorOrt",
+        "equals": "tage3"
+      },
+      "message": "Arbeitstage vor Ort je Woche: 3. Für die Pauschalierung mit 15 % gelten dann 9 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert.",
+      "source": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+    },
+    {
+      "id": "pauschaleTage4",
+      "when": {
+        "field": "agTageVorOrt",
+        "equals": "tage4"
+      },
+      "message": "Arbeitstage vor Ort je Woche: 4. Für die Pauschalierung mit 15 % gelten dann 12 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert.",
+      "source": "BMF-Schreiben vom 18.11.2021 Rz. 41"
     },
     {
       "id": "sonderfallZuzahlung",

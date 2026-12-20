@@ -1,4 +1,4 @@
-// Dienstwagen draft 0.1.0, audit follow-up: order of the dates, plausible limits, the contradiction in
+// Dienstwagen 1.0.0, audit follow-up: order of the dates, plausible limits, the contradiction in
 // the special cases, and the person without an erste Tätigkeitsstätte. Fictitious data.
 import { join } from 'node:path';
 import { derive } from '../../src/logic/derivations';
@@ -10,10 +10,10 @@ import {
   startPart,
   type Transition,
 } from '../../src/logic/questionnaire';
-import { DRAFTS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
-const form = registeredFrom(readJson(join(DRAFTS_DIR, 'dienstwagen', '0.1.0.json')));
+const form = registeredFrom(readJson(join(FORMS_DIR, 'dienstwagen', '1.0.0.json')));
 const fields = new Map(
   form.definition.sections.flatMap((section) => section.fields).map((f) => [f.id, f]),
 );
@@ -34,7 +34,7 @@ function tryValues(role: string, values: Record<string, unknown>): Transition {
   return last;
 }
 
-describe('Dienstwagen draft — date order', () => {
+describe('Dienstwagen — date order', () => {
   const base = { agAntrieb: 'elektro', agErstzulassung: '01.03.2026' };
 
   it('refuses a registration in the future', () => {
@@ -54,7 +54,7 @@ describe('Dienstwagen draft — date order', () => {
   });
 });
 
-describe('Dienstwagen draft — limits', () => {
+describe('Dienstwagen — limits', () => {
   it('bounds the numbers', () => {
     expect(field('agCo2')).toMatchObject({ min: 0, max: 500 });
     expect(field('agReichweite')).toMatchObject({ min: 0, max: 1500 });
@@ -80,6 +80,25 @@ describe('Dienstwagen draft — limits', () => {
     expect(hintIds({})).not.toContain('listenpreisUnplausibel');
   });
 
+  // Tobias 2026-12-20: the days on site are asked, BMF 18.11.2021 Rz. 41 shortens the 15 drives.
+  it.each([
+    [1, 3],
+    [2, 6],
+    [3, 9],
+    [4, 12],
+  ])('names the drives of the 15 % pauschal at %i days a week on site', (days, drives) => {
+    const values = { agSonderfaelle: ['wenigerTage'], agTageVorOrt: `tage${days}` };
+    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'arbeitgeber'));
+    for (const [id, raw] of Object.entries(values))
+      q = ok(setValue(q, form, 'arbeitgeber', id, raw));
+    const hint = checkHints(q, form.definition).find((h) => h.id === `pauschaleTage${days}`);
+    expect(hint?.message).toContain(`${drives} Fahrten im Monat`);
+  });
+
+  it('asks the days on site only after the special case is ticked', () => {
+    expect(tryValues('arbeitgeber', { agTageVorOrt: 'tage3' }).ok).toBe(false);
+  });
+
   it('lets „keiner davon“ stand alone and notes every special case', () => {
     expect(tryValues('arbeitgeber', { agSonderfaelle: ['keine', 'fahrtenbuch'] }).ok).toBe(false);
     expect(tryValues('arbeitgeber', { agSonderfaelle: ['keine'] }).ok).toBe(true);
@@ -89,7 +108,7 @@ describe('Dienstwagen draft — limits', () => {
   });
 });
 
-describe('Dienstwagen draft — the proposed rate', () => {
+describe('Dienstwagen — the proposed rate', () => {
   const rate = (values: Record<string, FieldValue>) => {
     let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'arbeitgeber'));
     for (const [id, raw] of Object.entries(values))
@@ -132,7 +151,7 @@ describe('Dienstwagen draft — the proposed rate', () => {
   });
 });
 
-describe('Dienstwagen draft — facts date and drives to work', () => {
+describe('Dienstwagen — facts date and drives to work', () => {
   it('takes the validity from the day the facts apply', () => {
     expect(form.definition.validity?.field).toBe('agAngabenAb');
   });
@@ -145,7 +164,7 @@ describe('Dienstwagen draft — facts date and drives to work', () => {
   });
 });
 
-describe('Dienstwagen draft — person without an erste Tätigkeitsstätte', () => {
+describe('Dienstwagen — person without an erste Tätigkeitsstätte', () => {
   it('tells the person what to answer when none was named', () => {
     for (const id of ['ersteTaetigkeitsstaette', 'fahrtenWohnung']) {
       expect(field(id).help, id).toMatch(/keine erste Tätigkeitsstätte/);
@@ -163,7 +182,7 @@ describe('Dienstwagen draft — person without an erste Tätigkeitsstätte', () 
   });
 });
 
-describe('Dienstwagen draft — the two questions about the purchase and the first hand-over', () => {
+describe('Dienstwagen — the two questions about the purchase and the first hand-over', () => {
   it('cites § 52 Abs. 12 the same way in purpose and because', () => {
     const f = field('agAnschaffung');
     expect(f.purpose).toContain('§ 52 Abs. 12 Satz 4 bis 6 EStG');
