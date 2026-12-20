@@ -640,17 +640,20 @@ function decodeFromRole(
   fieldPath: string,
 ): FieldDefinition['fromRole'] | undefined {
   const path = `${fieldPath}.fromRole`;
-  const o = d.object(raw, path, ['role', 'field', 'changeable', 'map']);
+  const o = d.object(raw, path, ['role', 'field', 'changeable', 'map', 'onlyTaken']);
   if (!o) return undefined;
   const role = d.string(o.role, `${path}.role`, ID);
   const field = d.string(o.field, `${path}.field`, ID);
   const changeable =
     o.changeable === undefined ? undefined : d.boolean(o.changeable, `${path}.changeable`);
   const map = o.map === undefined ? undefined : decodeOptionMap(d, o.map, `${path}.map`);
+  const onlyTaken =
+    o.onlyTaken === undefined ? undefined : d.boolean(o.onlyTaken, `${path}.onlyTaken`);
   if (role === undefined || field === undefined) return undefined;
   return {
     role,
     field,
+    ...(onlyTaken === undefined ? {} : { onlyTaken }),
     ...(changeable === undefined ? {} : { changeable }),
     ...(map === undefined ? {} : { map }),
   };
@@ -1768,6 +1771,9 @@ function fromRoleFields({ fields, report }: CheckContext): void {
     if (from.role === field.role) {
       report(`${at}.role`, 'must name another role');
       continue;
+    }
+    if (from.onlyTaken === true && (from.changeable === true || field.required)) {
+      report(`${at}.onlyTaken`, 'a never asked field is neither changeable nor required');
     }
     const source = fields.get(from.field);
     if (!source || source.isColumn) {

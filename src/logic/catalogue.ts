@@ -237,11 +237,14 @@ function fieldRows(definition: FormDefinition, field: FieldDefinition, prefix = 
     input,
     ...(field.fromRole && source
       ? [
-          field.fromRole.changeable === true
-            ? `Belegt ${roleLabel(definition, field.fromRole.role)} vor („${source.label}“): liegt ` +
-              'dessen abgeschlossener Teil vor, steht die Angabe schon da, wird gefragt und bleibt änderbar'
-            : `Legt ${roleLabel(definition, field.fromRole.role)} fest („${source.label}“): liegt dessen ` +
-              'abgeschlossener Teil vor, wird die Angabe übernommen und nicht gefragt',
+          field.fromRole.onlyTaken === true
+            ? `Kommt nur von ${roleLabel(definition, field.fromRole.role)} („${source.label}“): wird nie gefragt; ` +
+              'ohne dessen abgeschlossenen Teil bleibt die Angabe weg'
+            : field.fromRole.changeable === true
+              ? `Belegt ${roleLabel(definition, field.fromRole.role)} vor („${source.label}“): liegt ` +
+                'dessen abgeschlossener Teil vor, steht die Angabe schon da, wird gefragt und bleibt änderbar'
+              : `Legt ${roleLabel(definition, field.fromRole.role)} fest („${source.label}“): liegt dessen ` +
+                'abgeschlossener Teil vor, wird die Angabe übernommen und nicht gefragt',
           ...(field.fromRole.map === undefined
             ? []
             : [`Übersetzt: ${translationText(field, source, field.fromRole.map)}`]),

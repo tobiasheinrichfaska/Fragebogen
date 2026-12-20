@@ -124,7 +124,9 @@ export function visibility(
     const field = fields.get(id);
     // Definitions are checked to be acyclic, so this recursion terminates.
     const result =
-      field !== undefined && (!field.showIf || evaluateCondition(field.showIf, valueOf));
+      field !== undefined &&
+      (field.fromRole?.onlyTaken !== true || (data[id] ?? null) !== null) &&
+      (!field.showIf || evaluateCondition(field.showIf, valueOf));
     visible.set(id, result);
     return result;
   };

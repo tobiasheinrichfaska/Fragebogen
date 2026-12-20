@@ -316,7 +316,7 @@ describe('table row rule (carryRowsIf) — definition rules', () => {
 });
 
 describe('Dienstwagen — standard only', () => {
-  const form = registeredFrom(readJson(join(FORMS_DIR, 'dienstwagen', '1.0.0.json')));
+  const form = registeredFrom(readJson(join(FORMS_DIR, 'dienstwagen', '1.1.0.json')));
 
   it('asks plug-in details only for plug-in hybrids and the 15 % question only with commuting', () => {
     const ids = (data: Record<string, FieldValue>) =>
@@ -382,12 +382,31 @@ describe('Dienstwagen — standard only', () => {
     );
   });
 
-  // Review 2026-11-15 (DW-1): where the person starts only matters for drives to work.
-  it('asks for the registered home only when the person drives to work with the car', () => {
-    const ids = (data: Record<string, FieldValue>) =>
-      visibleFields(form.definition, 'person', data).map((f) => f.id);
-    expect(ids({ fahrtenWohnung: false })).not.toContain('wohnungMeldeanschrift');
-    expect(ids({ fahrtenWohnung: true })).toContain('wohnungMeldeanschrift');
+  // Tobias 2026-12-20: the person is never asked whether the drives are allowed or made; the address
+  // driven from is always recorded. Only an employer's „no“ (or no workplace) drops the questions.
+  it.each([
+    ['no employer part yet', {}, true],
+    ['drives allowed', { arbeitgeberTaetigkeitsstaette: 'ja', fahrtenErlaubt: true }, true],
+    ['drives not allowed', { arbeitgeberTaetigkeitsstaette: 'ja', fahrtenErlaubt: false }, false],
+    ['no erste Tätigkeitsstätte', { arbeitgeberTaetigkeitsstaette: 'keine' }, false],
+  ])('asks address and distance: %s', (_case, data, asked) => {
+    const ids = visibleFields(form.definition, 'person', data as Record<string, FieldValue>).map(
+      (f) => f.id,
+    );
+    for (const id of ['ersteTaetigkeitsstaette', 'wohnungAnschrift', 'entfernungKm']) {
+      expect(ids.includes(id), id).toBe(asked);
+    }
+  });
+
+  it('never asks the person about permission or use of the drives', () => {
+    const own = visibleFields(form.definition, 'person', {}).map((f) => f.id);
+    expect(own).not.toContain('fahrtenErlaubt');
+    expect(own).not.toContain('arbeitgeberTaetigkeitsstaette');
+    const all = form.definition.sections.flatMap((section) => section.fields).map((f) => f.id);
+    expect(all).not.toContain('fahrtenWohnung');
+    expect(all).not.toContain('wohnungMeldeanschrift');
+    const q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'person'));
+    expect(setValue(q, form, 'person', 'fahrtenErlaubt', true).ok).toBe(false);
   });
 
   const EMPLOYER = {
@@ -426,8 +445,7 @@ describe('Dienstwagen — standard only', () => {
       fill(q, form, 'person', {
         familienname: 'Musterfrau',
         vorname: 'Erika',
-        fahrtenWohnung: true,
-        wohnungMeldeanschrift: true,
+        wohnungAnschrift: 'Beispielweg 2, 12345 Musterstadt',
         entfernungKm: '23',
       }),
       form,
@@ -455,61 +473,50 @@ describe('Dienstwagen — standard only', () => {
     );
     expect(
       fillPlaceholders(
-        fields.get('fahrtenWohnung')?.question ?? '',
+        fields.get('entfernungKm')?.question ?? '',
         (id) => fields.get(id),
         (id) => data[id],
       ),
     ).toBe(
-      'Fahren Sie mit dem Dienstwagen zwischen Ihrer Wohnung und Ihrer ersten Tätigkeitsstätte „Musterstraße 1, 12345 Musterstadt“?',
+      'Wie weit ist es von dieser Wohnung bis zu Ihrer ersten Tätigkeitsstätte „Musterstraße 1, 12345 Musterstadt“?',
     );
   });
 
-  // Audit 2026-11-15: a person may fill in first, so the person is asked about drives to work; what
-  // contradicts the employer's answer now reaches the Kanzlei as a check hint.
-  describe('drives to work the employer did not allow or has no place for', () => {
+  // A person may fill in first; what the employer's part then contradicts reaches the Kanzlei.
+  describe('the person filled in before the employer', () => {
     const hintsFor = (employer: Record<string, FieldValue>, drives: boolean) => {
-      let q = seal(
-        fill(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'arbeitgeber', employer),
-        form,
-        'arbeitgeber',
-        0,
-      );
-      q = fill(q, form, 'person', {
+      let q = fill(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'person', {
         familienname: 'Musterfrau',
         vorname: 'Erika',
-        fahrtenWohnung: drives,
-        ...(drives ? { wohnungMeldeanschrift: true, entfernungKm: '30' } : {}),
+        ...(drives
+          ? { wohnungAnschrift: 'Beispielweg 2, 12345 Musterstadt', entfernungKm: '30' }
+          : {}),
       });
+      q = seal(q, form, 'person', 0, { acknowledged: ['datenschutz', 'pflichten'] });
+      q = seal(fill(q, form, 'arbeitgeber', employer), form, 'arbeitgeber', 5);
       return checkHints(q, form.definition).map((hint) => hint.id);
     };
     const noPlace: Record<string, FieldValue> = { ...EMPLOYER, agErsteTaetigkeitsstaette: 'keine' };
     delete noPlace.agErsteTaetigkeitsstaetteAnschrift;
     delete noPlace.agFahrtenWohnung;
     delete noPlace.agPauschal15;
-    const banned: Record<string, FieldValue> = {
-      ...EMPLOYER,
-      agFahrtenWohnung: false,
-      agNutzungsverbot: 'arbeitsvertrag',
-    };
-    delete banned.agPauschal15;
 
-    it('names a drive to work without an erste Tätigkeitsstätte', () => {
+    it('names a distance given although there is no erste Tätigkeitsstätte', () => {
       expect(hintsFor(noPlace, true)).toContain('fahrtenOhneErsteTaetigkeitsstaette');
       expect(hintsFor(noPlace, false)).not.toContain('fahrtenOhneErsteTaetigkeitsstaette');
     });
 
-    it('names a drive to work the employer has not allowed', () => {
-      expect(hintsFor(banned, true)).toContain('fahrtenTrotzVerbot');
-      expect(hintsFor(banned, false)).not.toContain('fahrtenTrotzVerbot');
-      expect(hintsFor(EMPLOYER, true)).not.toContain('fahrtenTrotzVerbot');
+    it('names a missing distance when the drives are allowed', () => {
+      expect(hintsFor(EMPLOYER, false)).toContain('entfernungFehlt');
+      expect(hintsFor(EMPLOYER, true)).not.toContain('entfernungFehlt');
     });
+  });
 
-    it('does not tell the person the employer fills in a place he said there is none of', () => {
-      const help = form.definition.sections
-        .flatMap((s) => s.fields)
-        .find((f) => f.id === 'ersteTaetigkeitsstaette')?.help;
-      expect(help).toContain('Haben Sie keine');
-      expect(help).not.toContain('trägt es ein');
-    });
+  it('requires address and distance once the employer allows the drives', () => {
+    const data = { arbeitgeberTaetigkeitsstaette: 'ja', fahrtenErlaubt: true };
+    expect(missingRequired(form.definition, 'person', data)).toEqual(
+      expect.arrayContaining(['wohnungAnschrift', 'entfernungKm']),
+    );
+    expect(missingRequired(form.definition, 'person', {})).not.toContain('wohnungAnschrift');
   });
 });
