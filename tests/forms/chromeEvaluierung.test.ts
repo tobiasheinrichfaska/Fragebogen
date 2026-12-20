@@ -127,7 +127,7 @@ describe('part 3: texts of the drafts', () => {
   });
 
   it('B12, B14, B15: Dienstwagen — plug-in hybrids only, the first workplace, the commuting cap', () => {
-    const dienstwagen = JSON.stringify(load(FORMS_DIR, 'dienstwagen', '1.0.0').definition);
+    const dienstwagen = JSON.stringify(load(FORMS_DIR, 'dienstwagen', '1.1.0').definition);
     expect(dienstwagen).not.toContain('bei Elektro- und Hybridfahrzeugen weniger');
     // The notice names no single rate as the person's own (Tobias 2026-12-20).
     expect(dienstwagen).toContain('Plug-in-Hybridfahrzeugen je nach Voraussetzungen');

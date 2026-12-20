@@ -922,6 +922,10 @@ Key design decisions (details in `docs/plan.md`):
   re-read) to the first hand-over to an employee, and the limits of 60.000 and 70.000 € were not read
   in the earlier statute versions. Special cases get a hint only; with fewer than five days on site
   the hint names the drives of the 15 % pauschal (BMF 18.11.2021 Rz. 41). No payroll mapping.
+- **Dienstwagen 1.1.0 (published 2026-12-20):** the person is never asked whether the drives are
+  allowed or made (`fromRole.onlyTaken`); address and distance are asked unless the employer
+  forbids them or names no erste Tätigkeitsstätte. A person who fills in first may leave both
+  empty; the hint `entfernungFehlt` then asks the Kanzlei to get them.
 - **Builds through Freigabe (2026-11-16):** its brief in Testumgebung (`docs/freigabe-auftrag.md`)
   asks for the test zone only „im Build-Modus der Testfassung, so wie das Hochladen heute baut“
   (for the Fragebogen `npm run build:test`); it names no private files of Fragebogen-privat, no
@@ -1492,7 +1496,7 @@ _State of `main` (after PRs #31 and #32, CI green in three engines):_
 - **Published forms in `forms/`** (hashes in `published.json`; every older version stays registered for
   questionnaires under way): Sofortmeldung 1.0.0 and **1.1.0**, Personalfragebogen 1.0.0, **1.1.0**
   and **1.2.0**, SEPA-Mandat 1.0.0 / 1.1.0 / 1.2.0, Steuerfreigabe 1.0.0 (the Zustimmung),
-  Dienstwagen 1.0.0 (2026-12-20).
+  Dienstwagen 1.0.0 and **1.1.0** (2026-12-20).
   Steuerfreigabe **1.1.0** was published 2026-12-02 (Tobias; the `asOf` of the two AGB notices set to that day). Drafts left in `form-drafts/`: Austritt,
   Eigenbeleg, Lohnmeldung (all 0.1.0).
 - **The live app and the published forms are NOT yet online with this state.** Freigabe (private repo,

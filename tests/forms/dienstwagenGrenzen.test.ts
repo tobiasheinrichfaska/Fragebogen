@@ -1,4 +1,4 @@
-// Dienstwagen 1.0.0, audit follow-up: order of the dates, plausible limits, the contradiction in
+// Dienstwagen 1.1.0, audit follow-up: order of the dates, plausible limits, the contradiction in
 // the special cases, and the person without an erste Tätigkeitsstätte. Fictitious data.
 import { join } from 'node:path';
 import { derive } from '../../src/logic/derivations';
@@ -13,7 +13,7 @@ import {
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
-const form = registeredFrom(readJson(join(FORMS_DIR, 'dienstwagen', '1.0.0.json')));
+const form = registeredFrom(readJson(join(FORMS_DIR, 'dienstwagen', '1.1.0.json')));
 const fields = new Map(
   form.definition.sections.flatMap((section) => section.fields).map((f) => [f.id, f]),
 );
@@ -62,8 +62,8 @@ describe('Dienstwagen — limits', () => {
     expect(field('entfernungKm').warnAbove).toBeGreaterThan(0);
     expect(tryValues('arbeitgeber', { agAntrieb: 'plugin', agCo2: '501' }).ok).toBe(false);
     expect(tryValues('arbeitgeber', { agAntrieb: 'plugin', agReichweite: '1501' }).ok).toBe(false);
-    expect(tryValues('person', { fahrtenWohnung: true, entfernungKm: '1000' }).ok).toBe(false);
-    expect(tryValues('person', { fahrtenWohnung: true, entfernungKm: '999' }).ok).toBe(true);
+    expect(tryValues('person', { entfernungKm: '1000' }).ok).toBe(false);
+    expect(tryValues('person', { entfernungKm: '999' }).ok).toBe(true);
   });
 
   const hintIds = (values: Record<string, FieldValue>) => {
@@ -155,19 +155,12 @@ describe('Dienstwagen — facts date and drives to work', () => {
   it('takes the validity from the day the facts apply', () => {
     expect(form.definition.validity?.field).toBe('agAngabenAb');
   });
-
-  it('asks the distance whenever the employer allows the drives', () => {
-    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'person'));
-    q = ok(setValue(q, form, 'person', 'fahrtenErlaubt', true));
-    q = ok(setValue(q, form, 'person', 'fahrtenWohnung', false));
-    expect(setValue(q, form, 'person', 'entfernungKm', '12').ok).toBe(true);
-  });
 });
 
 describe('Dienstwagen — person without an erste Tätigkeitsstätte', () => {
   it('tells the person what to answer when none was named', () => {
-    for (const id of ['ersteTaetigkeitsstaette', 'fahrtenWohnung']) {
-      expect(field(id).help, id).toMatch(/keine erste Tätigkeitsstätte/);
+    for (const id of ['ersteTaetigkeitsstaette']) {
+      expect(field(id).help, id).toMatch(/Haben Sie keine/);
     }
   });
 

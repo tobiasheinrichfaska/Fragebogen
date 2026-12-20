@@ -170,7 +170,7 @@ describe('a multiple choice in the master-data link (Tobias 2026-11-26)', () => 
 
 describe('Dienstwagen draft: the names are proposed both ways (check 2026-11-26)', () => {
   const dienstwagen = registeredFrom(
-    readJson(join(FORMS_DIR, 'dienstwagen', '1.0.0.json')),
+    readJson(join(FORMS_DIR, 'dienstwagen', '1.1.0.json')),
   ).definition;
   const field = (id: string) =>
     dienstwagen.sections.flatMap((s) => s.fields).find((f) => f.id === id);
