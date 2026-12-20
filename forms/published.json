@@ -68,5 +68,10 @@
     "id": "dienstwagen",
     "version": "1.0.0",
     "definitionHash": "691cab74e2ea6b38231def6de8c8546b1432b193bc0d205cd278d4d9eebb8632"
+  },
+  {
+    "id": "dienstwagen",
+    "version": "1.1.0",
+    "definitionHash": "6f2cc7c6a49feb4df05618f34d1ed7ccd57ee4b412dab5ce82580bccd1ffb6fe"
   }
 ]

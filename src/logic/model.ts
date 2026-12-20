@@ -209,12 +209,15 @@ export interface FieldDefinition {
    * `map` (choice fields, 2026-11-26): translates the other role's answer into an own option where
    * the two ask the same at a different grain (the employer's kind of internship → „vorgeschrieben?“);
    * it names every option of the other field, and then the options need not match.
+   * `onlyTaken` (2026-12-20): never asked. The field exists only while it holds a taken-over value,
+   * so conditions of this role can read another role's decision; not with `changeable`.
    */
   fromRole?: {
     role: RoleId;
     field: FieldId;
     changeable?: boolean;
     map?: Readonly<Record<string, string>>;
+    onlyTaken?: boolean;
   };
   /** Columns of a repeat group (table); v1: same role as the table, no conditions. */
   columns?: FieldDefinition[];
