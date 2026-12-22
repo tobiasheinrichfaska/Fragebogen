@@ -118,7 +118,8 @@ export function NoticeText({ text }: { text: string }) {
 export function Card({ title, children }: { title?: ReactNode; children: ReactNode }) {
   return (
     <section className="card">
-      {title !== undefined && <h2>{title}</h2>}
+      {/* Focusable for the interview, which moves the focus to a new step's heading. */}
+      {title !== undefined && <h2 tabIndex={-1}>{title}</h2>}
       {children}
     </section>
   );

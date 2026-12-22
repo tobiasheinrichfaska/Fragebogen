@@ -67,7 +67,8 @@ kommt also nur über einen Pull Request etwas hinein. Regeln als Daten:
 - **Ablauf:** Eigener Zweig von `test` → Pull Request in `test` (grüner Check, dann Merge) → die
   Testzone ist aktuell → Tobias probiert → Pull Request `test` → `main`, gemergt nur auf seine
   Anweisung → die öffentliche App ist aktuell. Einen Pull Request in `main` aus einem anderen Zweig
-  macht der Job „Zweigregel“ rot.
+  macht der Job „Zweigregel“ rot (eigener Workflow `.github/workflows/zweigregel.yml`; er läuft auch
+  nach dem Umstellen des Ziels und nimmt die Regel aus dem Basis-Commit, nicht aus dem Pull Request).
 - Die Live-Zone sendet `Cache-Control: max-age=0`: Eine neue Fassung ist sofort da, niemand muss den
   Zwischenspeicher des CDN leeren.
 

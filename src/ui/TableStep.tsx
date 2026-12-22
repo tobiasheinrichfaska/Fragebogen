@@ -170,7 +170,7 @@ export function TableStep({ session, field, step, onSession, pending }: Props) {
   return (
     <Card>
       <div className="question">
-        <h2 id={`field-${field.id}-${step.page ?? 'main'}-label`}>
+        <h2 id={`field-${field.id}-${step.page ?? 'main'}-label`} tabIndex={-1}>
           {page ? page.question : (field.question ?? field.label)}
           {step.required ? '' : <span className="muted"> (freiwillig)</span>}
         </h2>
@@ -216,9 +216,12 @@ export function TableStep({ session, field, step, onSession, pending }: Props) {
                         onChoose={(value) => update(index, column.id, value)}
                         onSubmit={next}
                         context={context}
+                        {...(error?.row === index && error.column === column.id
+                          ? { errorId: `${id}-error` }
+                          : {})}
                       />
                       {error?.row === index && error.column === column.id && (
-                        <p className="field-error" role="alert">
+                        <p className="field-error" role="alert" id={`${id}-error`}>
                           {error.text}
                         </p>
                       )}

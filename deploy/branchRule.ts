@@ -1,5 +1,6 @@
 // Branch rule (CLAUDE.md, „Branches“): only the branch „test“ of this repository may be merged into
-// „main“. The job „Zweigregel“ of .github/workflows/tests.yml runs it for every pull request.
+// „main“. The job „Zweigregel“ of .github/workflows/zweigregel.yml runs it for every pull request,
+// also a retargeted one, from the pull request's base commit — a pull request cannot change it.
 //   node deploy/branchRule.ts   (PR_BASE, PR_HEAD, REPO, PR_HEAD_REPO from the workflow)
 import { pathToFileURL } from 'node:url';
 

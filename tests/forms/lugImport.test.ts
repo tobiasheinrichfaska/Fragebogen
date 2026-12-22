@@ -10,6 +10,7 @@ import {
   parseExportMappings,
   subFields,
   type ExportMapping,
+  type ExportValue,
 } from '../../src/logic/exportMapping';
 import { buildLugImport, neededInputs } from '../../src/logic/lugImport';
 import type { Questionnaire } from '../../src/logic/model';
@@ -116,6 +117,49 @@ describe('export mapping', () => {
       '"D(x;y)" has 2 sub-field(s), 1 value(s) given',
       '"weitereJobs" is a table',
     ]);
+  });
+
+  // Audit 2026-12-23 (finding 9): a date without format went into the file as 2026-11-02.
+  it('wants a date written as date or month', () => {
+    const withDate = structuredClone(definition) as typeof definition;
+    withDate.derivations = [
+      ...(withDate.derivations ?? []),
+      {
+        id: 'eintritt',
+        label: 'Eintritt',
+        rules: [{ valueFrom: 'agBeschaeftigungsbeginn', reason: 'Beginn' }],
+      },
+    ];
+    const values: ExportValue[] = [
+      { field: 'geburtsdatum' },
+      { derivation: 'eintritt' },
+      {
+        first: [
+          { field: 'familienname', when: { field: 'vorname', answered: true } },
+          { field: 'geburtsdatum' },
+        ],
+      },
+      { field: 'geburtsdatum', format: 'date' },
+      { field: 'agBeschaeftigungsbeginn', format: 'month' },
+      { derivation: 'eintritt', format: 'date' },
+      { first: [{ field: 'geburtsdatum' }], format: 'date' },
+      { first: [{ field: 'geburtsdatum', format: 'date' }] },
+      { field: 'geburtsdatum', slice: [0, 4] },
+      { field: 'familienname' },
+    ];
+    const broken: ExportMapping = {
+      ...mapping(),
+      employee: { ...mapping().employee, start: { field: 'agBeschaeftigungsbeginn' } },
+      records: [
+        { mask: 'X', fields: values.map((value, i) => ({ name: `F${i}`, values: [value] })) },
+      ],
+    };
+    const issues = checkExportMapping(broken, withDate);
+    expect(issues).toEqual(
+      ['$.employee.start', ...[0, 1, 2].map((i) => `$.records[0].fields[${i}].values[0]`)].map(
+        (path) => ({ path, message: 'a date needs format "date" (or "month")' }),
+      ),
+    );
   });
 
   it('checks inputs: references, the fields they show and their conditions', () => {

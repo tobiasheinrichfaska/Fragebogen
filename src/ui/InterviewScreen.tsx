@@ -1,6 +1,6 @@
 // The interview of the role at the device: one step per screen (notice, question, summary).
 // All rules live in the logic layer (session.ts, interview.ts); this only renders and dispatches.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { todayIso } from '../logic/clock';
 import { describeDateOrderProblem } from '../logic/dateOrder';
 import { displayValue, fillPlaceholders } from '../logic/display';
@@ -93,6 +93,19 @@ export function InterviewScreen(props: Props) {
   const { session, onPause } = props;
   const pending = usePendingRef();
   const step = currentStep(session);
+  const screen = useRef<HTMLDivElement>(null);
+  const shownStep = useRef(step?.key);
+  // A new step begins at its heading (audit 2026-12-23, finding 5): the button pressed is gone with
+  // the old step, and a screen reader then names the new question. Not on the first step of the
+  // screen, and never away from a focus outside the interview.
+  useEffect(() => {
+    if (shownStep.current === step?.key) return;
+    shownStep.current = step?.key;
+    const active = document.activeElement;
+    const lost = active === null || active === document.body;
+    if (!lost && !screen.current?.contains(active)) return;
+    screen.current?.querySelector<HTMLElement>('.card h2')?.focus({ preventScroll: true });
+  }, [step?.key]);
   const steps = stepsFor(session);
   const progress = interviewProgress(steps);
   const role =
@@ -108,7 +121,7 @@ export function InterviewScreen(props: Props) {
   };
   const max = Math.max(progress.total, 1);
   return (
-    <div className="interview">
+    <div className="interview" ref={screen}>
       <div className="interview-head">
         <p className="muted">
           {role.stationHeading} · {progressLine(progress, complete)}
@@ -370,7 +383,7 @@ function QuestionStep({
   return (
     <Card>
       <div className={`question level-${Math.min(step.level, 3)}`}>
-        <h2 id={`${inputId}-label`}>
+        <h2 id={`${inputId}-label`} tabIndex={-1}>
           {said(field.question ?? field.label)}
           {step.required ? '' : <span className="muted"> (freiwillig)</span>}
         </h2>
@@ -399,6 +412,7 @@ function QuestionStep({
           }}
           onChoose={choose}
           onSubmit={next}
+          {...(error === undefined ? {} : { errorId: `${inputId}-error` })}
           context={{ definition: session.form.definition, data: part?.data ?? {} }}
           options={availableOptions(
             session.form.definition,
@@ -427,7 +441,7 @@ function QuestionStep({
           </div>
         )}
         {error !== undefined && (
-          <p className="field-error" role="alert">
+          <p className="field-error" role="alert" id={`${inputId}-error`}>
             {error}
           </p>
         )}

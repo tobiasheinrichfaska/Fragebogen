@@ -84,7 +84,8 @@ mehr hoch (sein Zeitplan dafür ist aus). Der Workflow packt nichts ohne die pri
 12. Nur wenn die öffentliche App den Stand bekommen soll: einen Pull Request von `test` nach `main`
     öffnen.
     - **Danach:** Der Check „Zweigregel“ ist grün. _Nicht offensichtlich:_ Ein Pull Request nach
-      `main` aus einem anderen Zweig als `test` macht ihn rot.
+      `main` aus einem anderen Zweig als `test` macht ihn rot. Wird das Ziel eines offenen Pull
+      Requests geändert (z. B. von `test` auf `main`), läuft der Check von selbst neu.
 13. Den Pull Request mergen und den Lauf „Tests“ für den Push auf `main` abwarten.
     - **Danach:** Alle Jobs sind grün; im Job „Veröffentlichen“ steht je Datei „identisch“.
 14. Die öffentliche Adresse in einem privaten Fenster öffnen.

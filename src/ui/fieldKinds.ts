@@ -31,6 +31,32 @@ export function isTextLike(field: FieldDefinition): boolean {
   return TEXT_LIKE.has(field.type) || field.optionsFrom !== undefined;
 }
 
+/**
+ * WAI-ARIA radio group (audit 2026-12-23, finding 6): the option a key moves to — arrows wrap
+ * around, Home and End go to the ends; undefined for any other key.
+ */
+export function radioKeyTarget(key: string, index: number, count: number): number | undefined {
+  if (count <= 0) return undefined;
+  if (key === 'ArrowDown' || key === 'ArrowRight') return (index + 1) % count;
+  if (key === 'ArrowUp' || key === 'ArrowLeft') return (index - 1 + count) % count;
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  return undefined;
+}
+
+/** The one option of a radio group Tab reaches: the focused one, else the chosen, else the first. */
+export function tabbableRadio(focused: number | undefined, chosen: number): number {
+  return focused ?? (chosen >= 0 ? chosen : 0);
+}
+
+/** How an input names its error message: invalid and described by it, while there is one. */
+export function errorLink(errorId: string | undefined): {
+  'aria-invalid'?: true;
+  'aria-describedby'?: string;
+} {
+  return errorId === undefined ? {} : { 'aria-invalid': true, 'aria-describedby': errorId };
+}
+
 /** Whether a buttons-chosen answer exists, so "Auswahl aufheben" has something to take back. */
 export function hasChoice(textLike: boolean, raw: unknown): boolean {
   return !textLike && raw !== null && !(Array.isArray(raw) && raw.length === 0);

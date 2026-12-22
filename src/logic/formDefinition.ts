@@ -1791,6 +1791,9 @@ const ONLY_TAKEN_REFUSES = [
   'voluntary',
   'masterData',
   'masterDataCases',
+  'quickAnswers',
+  'suggestedText',
+  'explainer',
 ] as const satisfies readonly (keyof FieldDefinition)[];
 
 /**

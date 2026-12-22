@@ -24,6 +24,9 @@ interface Props {
   show?: (option: SearchOption) => string;
   placeholder?: string;
   labelledBy?: string;
+  /** The field's error message, while there is one (fieldKinds.ts, errorLink). */
+  'aria-describedby'?: string;
+  'aria-invalid'?: true;
 }
 
 export function SearchSelect({
@@ -36,6 +39,7 @@ export function SearchSelect({
   show = (option) => option.label,
   placeholder = 'Tippen, um die Liste zu filtern',
   labelledBy,
+  ...invalid
 }: Props) {
   const own = useId();
   const listId = `${id ?? own}-list`;
@@ -58,6 +62,7 @@ export function SearchSelect({
         aria-autocomplete="list"
         aria-activedescendant={open && shown[active] ? `${listId}-${active}` : undefined}
         aria-labelledby={labelledBy}
+        {...invalid}
         value={text}
         autoComplete="off"
         spellCheck={false}

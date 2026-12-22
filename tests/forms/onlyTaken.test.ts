@@ -5,10 +5,12 @@ import { describeFieldRules, fieldsById, visibleFields } from '../../src/logic/f
 import { checkFormDefinition } from '../../src/logic/formDefinition';
 import { interviewSteps } from '../../src/logic/interview';
 import type { FieldDefinition, FormDefinition, Questionnaire } from '../../src/logic/model';
+import { prefillFrom } from '../../src/logic/prefill';
 import {
   adoptFromOtherRoles,
   createQuestionnaire,
   currentPart,
+  reopenPart,
   sealPart,
   setValue,
   startPart,
@@ -59,6 +61,10 @@ describe('a field that is only taken over', () => {
           { key: 'fahrten', label: 'Fahrten', when: { field: 'familienname', answered: true } },
         ]),
     ],
+    // Audit 2026-12-23 (finding 10): these, too, only serve a question.
+    ['quickAnswers', (f: FieldDefinition) => (f.quickAnswers = [{ label: 'Ja', value: 'true' }])],
+    ['suggestedText', (f: FieldDefinition) => (f.suggestedText = 'ja')],
+    ['explainer', (f: FieldDefinition) => (f.explainer = 'dienstwagen/fahrten')],
   ])('may have no %s', (key, change) => {
     expect(messages(changed(change))).toContain(`a never asked field has no ${key}`);
   });
@@ -78,15 +84,7 @@ describe('a field that is only taken over', () => {
   // what was taken over, so a value the employer's newer part no longer gives stayed behind and
   // the person was asked a question the form never asks.
   it('is taken out of a new version once the employer no longer gives it', () => {
-    let q = personAdopted(employerSealed());
-    q = ok(
-      sealPart(q, form, 'person', {
-        nonce: '0b'.repeat(16),
-        systemNote: note('2026-03-21T10:00:00+01:00', '2026-03-21T09:00:00Z'),
-        acknowledged: ['datenschutz', 'pflichten'],
-        signature: { method: 'drawn', strokes: STROKES },
-      }),
-    );
+    let q = personSealed(personAdopted(employerSealed()));
     // The employer's next version names no erste Tätigkeitsstätte: the drives are not asked of it.
     q = ok(startPart(q, form, 'arbeitgeber'));
     q = ok(setValue(q, form, 'arbeitgeber', 'agErsteTaetigkeitsstaette', 'keine'));
@@ -99,6 +97,53 @@ describe('a field that is only taken over', () => {
     expect(data).not.toHaveProperty('fahrtenErlaubt');
     expect(data).toMatchObject({ arbeitgeberTaetigkeitsstaette: 'keine' });
     expect(own(data)).not.toContain('fahrtenErlaubt');
+  });
+
+  // Audit 2026-12-23 (finding 4): the other side of the case above.
+  it('stays in a new version while the employer still gives it', () => {
+    let q = personSealed(personAdopted(employerSealed()));
+    q = ok(startPart(q, form, 'arbeitgeber'));
+    q = ok(setValue(q, form, 'arbeitgeber', 'agKennzeichen', 'KA-B 5678'));
+    q = sealedEmployer(q, '0c');
+
+    const adoption = adoptFromOtherRoles(ok(startPart(q, form, 'person')), form, 'person');
+    const data = currentPart(adoption.questionnaire, 'person')?.data ?? {};
+    expect(adoption.withdrawn).toEqual([]);
+    expect(data).toMatchObject({ fahrtenErlaubt: false, arbeitgeberTaetigkeitsstaette: 'ja' });
+    expect(own(data)).toContain('fahrtenErlaubt');
+  });
+
+  // Audit 2026-12-23 (finding 4): a reopened part carries no marks either.
+  it('is taken out after a reopen once the employer took its seal back', () => {
+    let q = personSealed(personAdopted(employerSealed()));
+    q = ok(reopenPart(q, form, 'person'));
+    q = ok(reopenPart(q, form, 'arbeitgeber'));
+    expect(currentPart(q, 'person')?.preset).toBeUndefined();
+
+    const adoption = adoptFromOtherRoles(q, form, 'person');
+    const data = currentPart(adoption.questionnaire, 'person')?.data ?? {};
+    expect(adoption.withdrawn).toEqual(
+      expect.arrayContaining(['fahrtenErlaubt', 'arbeitgeberTaetigkeitsstaette']),
+    );
+    expect(data).not.toHaveProperty('fahrtenErlaubt');
+    expect(data).not.toHaveProperty('arbeitgeberTaetigkeitsstaette');
+  });
+
+  // Audit 2026-12-23 (finding 3): taking answers over from another file tried the never asked
+  // fields and reported them as not taken over.
+  it('is left out silently when answers are taken over from another file', () => {
+    const adopted = personAdopted(employerSealed());
+    const source = personSealed(ok(setValue(adopted, form, 'person', 'familienname', 'Muster')));
+    const target = createQuestionnaire('5a1e7c3d-2b4f-4e6a-8c9d-0f1e2d3c4b5a', form);
+    const { questionnaire, reports } = prefillFrom(target, form, source, form);
+    const person = reports.find((report) => report.role === 'person');
+    const never = ['fahrtenErlaubt', 'arbeitgeberTaetigkeitsstaette'];
+    expect(person?.applied.length).toBeGreaterThan(0);
+    expect(person?.skipped.filter((skip) => never.includes(skip.fieldId))).toEqual([]);
+    expect(person?.applied.filter((id) => never.includes(id))).toEqual([]);
+    for (const id of never) {
+      expect(currentPart(questionnaire, 'person')?.data ?? {}).not.toHaveProperty(id);
+    }
   });
 
   // Audit 2026-12-22 (finding 3): the catalogue said „immer“ next to „wird nie gefragt“.
@@ -124,6 +169,17 @@ describe('a field that is only taken over', () => {
 
 function own(data: Record<string, unknown>): string[] {
   return visibleFields(form.definition, 'person', data as never).map((f) => f.id);
+}
+
+function personSealed(questionnaire: Questionnaire): Questionnaire {
+  return ok(
+    sealPart(questionnaire, form, 'person', {
+      nonce: '0b'.repeat(16),
+      systemNote: note('2026-03-21T10:00:00+01:00', '2026-03-21T09:00:00Z'),
+      acknowledged: ['datenschutz', 'pflichten'],
+      signature: { method: 'drawn', strokes: STROKES },
+    }),
+  );
 }
 
 function sealedEmployer(questionnaire: Questionnaire, nonceByte: string): Questionnaire {

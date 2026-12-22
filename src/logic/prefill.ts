@@ -131,6 +131,8 @@ export function prefillFrom(
       const value = from.data[field.id];
       if (
         field.carryOver === false ||
+        // Never asked: it holds only what the other role's part gives, never another file's value.
+        field.fromRole?.onlyTaken === true ||
         !origin ||
         origin.role !== role.id ||
         origin.type !== field.type ||

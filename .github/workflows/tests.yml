@@ -22,29 +22,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Branch rule (CLAUDE.md, „Branches“): a pull request into main comes from test of this
-  # repository; any other turns red. The values reach the script as environment, never as code.
-  branches:
-    name: Zweigregel
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: deploy
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-      - name: Zweigregel prüfen
-        env:
-          PR_BASE: ${{ github.base_ref }}
-          PR_HEAD: ${{ github.head_ref }}
-          REPO: ${{ github.repository }}
-          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-        run: node deploy/branchRule.ts
-
+  # The branch rule („Zweigregel“) has its own workflow, zweigregel.yml.
   checks:
     name: Typen, Lint, Format, Unit-Tests
     runs-on: ubuntu-24.04
