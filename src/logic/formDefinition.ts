@@ -101,6 +101,42 @@ export const FORM_KEYS = [
 /** Local wall time of the last revision, e.g. 2026-11-04T17:20. */
 const REVISED = /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/;
 
+/** Keys of the objects inside a definition (the AI guide names every one, kiAnleitung.test.ts). */
+export const CHECK_HINT_KEYS = [
+  'id',
+  'when',
+  'test',
+  'message',
+  'source',
+  'showWhileFilling',
+] as const;
+export const DERIVATION_KEYS = ['id', 'label', 'source', 'rules', 'parts'] as const;
+export const DERIVATION_RULE_KEYS = [
+  'value',
+  'valueFrom',
+  'reason',
+  'when',
+  'test',
+  'check',
+] as const;
+export const VALIDITY_KEYS = ['field', 'from', 'until'] as const;
+export const INFO_BLOCK_KEYS = [
+  'id',
+  'role',
+  'title',
+  'text',
+  'asOf',
+  'acknowledgement',
+  'explainer',
+  'showIf',
+  'because',
+] as const;
+export const PAGE_KEYS = ['id', 'question', 'help', 'columns'] as const;
+export const MASTER_DATA_CASE_KEYS = ['key', 'label', 'when', 'options'] as const;
+export const QUICK_ANSWER_KEYS = ['label', 'value'] as const;
+export const FROM_ROLE_KEYS = ['role', 'field', 'changeable', 'map', 'onlyTaken'] as const;
+export const OPTION_KEYS = ['id', 'label', 'showIf', 'exclusive'] as const;
+
 export const ROLE_KEYS = [
   'id',
   'label',
@@ -214,7 +250,7 @@ function decodeHintTest(d: Decoder, raw: unknown, path: string): CheckHint['test
 }
 
 function decodeCheckHint(d: Decoder, raw: unknown, path: string): CheckHint | undefined {
-  const o = d.object(raw, path, ['id', 'when', 'test', 'message', 'source', 'showWhileFilling']);
+  const o = d.object(raw, path, CHECK_HINT_KEYS);
   if (!o) return undefined;
   const id = d.string(o.id, `${path}.id`, ID);
   const when = o.when === undefined ? undefined : decodeCondition(d, o.when, `${path}.when`, 0);
@@ -237,7 +273,7 @@ function decodeCheckHint(d: Decoder, raw: unknown, path: string): CheckHint | un
 }
 
 function decodeDerivation(d: Decoder, raw: unknown, path: string): Derivation | undefined {
-  const o = d.object(raw, path, ['id', 'label', 'source', 'rules', 'parts']);
+  const o = d.object(raw, path, DERIVATION_KEYS);
   if (!o) return undefined;
   const id = d.string(o.id, `${path}.id`, ID);
   const label = d.string(o.label, `${path}.label`);
@@ -261,7 +297,7 @@ function decodeDerivation(d: Decoder, raw: unknown, path: string): Derivation | 
 }
 
 function decodeDerivationRule(d: Decoder, raw: unknown, path: string): DerivationRule | undefined {
-  const r = d.object(raw, path, ['value', 'valueFrom', 'reason', 'when', 'test', 'check']);
+  const r = d.object(raw, path, DERIVATION_RULE_KEYS);
   if (!r) return undefined;
   const value = r.value === undefined ? undefined : d.string(r.value, `${path}.value`);
   const valueFrom =
@@ -282,7 +318,7 @@ function decodeDerivationRule(d: Decoder, raw: unknown, path: string): Derivatio
 }
 
 function decodeValidity(d: Decoder, raw: unknown, path: string): FormValidity | undefined {
-  const o = d.object(raw, path, ['field', 'from', 'until']);
+  const o = d.object(raw, path, VALIDITY_KEYS);
   if (!o) return undefined;
   const field = d.string(o.field, `${path}.field`, ID);
   const from = d.string(o.from, `${path}.from`, ISO_DATE_SHAPE);
@@ -419,7 +455,7 @@ export const FIELD_KEYS = [
 ] as const;
 
 function decodePage(d: Decoder, raw: unknown, path: string): TablePage | undefined {
-  const o = d.object(raw, path, ['id', 'question', 'help', 'columns']);
+  const o = d.object(raw, path, PAGE_KEYS);
   if (!o) return undefined;
   const id = d.string(o.id, `${path}.id`, ID);
   const question = d.string(o.question, `${path}.question`);
@@ -430,7 +466,7 @@ function decodePage(d: Decoder, raw: unknown, path: string): TablePage | undefin
 }
 
 function decodeMasterDataCase(d: Decoder, raw: unknown, path: string): MasterDataCase | undefined {
-  const o = d.object(raw, path, ['key', 'label', 'when', 'options']);
+  const o = d.object(raw, path, MASTER_DATA_CASE_KEYS);
   if (!o) return undefined;
   const key = d.string(o.key, `${path}.key`, ID);
   const label = d.string(o.label, `${path}.label`);
@@ -517,7 +553,7 @@ function decodeField(d: Decoder, raw: unknown, path: string): FieldDefinition | 
           o.quickAnswers,
           `${path}.quickAnswers`,
           (v, p) => {
-            const q = d.object(v, p, ['label', 'value']);
+            const q = d.object(v, p, QUICK_ANSWER_KEYS);
             const label = q && d.string(q.label, `${p}.label`);
             const value = q?.value === null ? null : q && d.string(q.value, `${p}.value`);
             return label === undefined || value === undefined ? undefined : { label, value };
@@ -640,7 +676,7 @@ function decodeFromRole(
   fieldPath: string,
 ): FieldDefinition['fromRole'] | undefined {
   const path = `${fieldPath}.fromRole`;
-  const o = d.object(raw, path, ['role', 'field', 'changeable', 'map', 'onlyTaken']);
+  const o = d.object(raw, path, FROM_ROLE_KEYS);
   if (!o) return undefined;
   const role = d.string(o.role, `${path}.role`, ID);
   const field = d.string(o.field, `${path}.field`, ID);
@@ -679,7 +715,7 @@ function decodeOptionMap(
 }
 
 function decodeOption(d: Decoder, raw: unknown, path: string): ChoiceOption | undefined {
-  const o = d.object(raw, path, ['id', 'label', 'showIf', 'exclusive']);
+  const o = d.object(raw, path, OPTION_KEYS);
   if (!o) return undefined;
   const id = d.string(o.id, `${path}.id`, OPTION_ID);
   const label = d.string(o.label, `${path}.label`);
@@ -774,17 +810,7 @@ function decodeComputed(
 }
 
 function decodeInfoBlock(d: Decoder, raw: unknown, path: string): InfoBlock | undefined {
-  const o = d.object(raw, path, [
-    'id',
-    'role',
-    'title',
-    'text',
-    'asOf',
-    'acknowledgement',
-    'explainer',
-    'showIf',
-    'because',
-  ]);
+  const o = d.object(raw, path, INFO_BLOCK_KEYS);
   if (!o) return undefined;
   const id = d.string(o.id, `${path}.id`, ID);
   const role = d.string(o.role, `${path}.role`, ID);
@@ -1757,6 +1783,16 @@ const leafFields = (condition: Condition): FieldId[] => {
   return ids;
 };
 
+/** What only an asked field can use: a never asked one (`fromRole.onlyTaken`) refuses them. */
+const ONLY_TAKEN_REFUSES = [
+  'requiredIf',
+  'question',
+  'help',
+  'voluntary',
+  'masterData',
+  'masterDataCases',
+] as const satisfies readonly (keyof FieldDefinition)[];
+
 /**
  * fromRole: another role's top-level field of the same type, itself not taken from a third role
  * (two fields may propose each other, both `changeable`);
@@ -1774,6 +1810,12 @@ function fromRoleFields({ fields, report }: CheckContext): void {
     }
     if (from.onlyTaken === true && (from.changeable === true || field.required)) {
       report(`${at}.onlyTaken`, 'a never asked field is neither changeable nor required');
+    }
+    if (from.onlyTaken === true) {
+      const asked = ONLY_TAKEN_REFUSES.filter((key) => field[key] !== undefined);
+      if (asked.length > 0) {
+        report(`${at}.onlyTaken`, `a never asked field has no ${asked.join(', ')}`);
+      }
     }
     const source = fields.get(from.field);
     if (!source || source.isColumn) {
@@ -1888,6 +1930,7 @@ const DEFINITION_RULES: readonly DefinitionRule[] = [
   validityRule,
   dateOrderRule,
   optionConditions,
+  exclusiveOptions,
 ];
 
 /**
@@ -1926,6 +1969,26 @@ function optionConditions({ definition, fields, report }: CheckContext): void {
         }
       });
     });
+  }
+}
+
+/**
+ * An option chosen only alone (`exclusive`, e.g. „keiner davon“): only in a multiple choice, at most
+ * one per field — the refusal names it.
+ */
+function exclusiveOptions({ fields, report }: CheckContext): void {
+  for (const { field, path } of fields.values()) {
+    const exclusive = (field.options ?? []).flatMap((option, o) =>
+      option.exclusive === true ? [o] : [],
+    );
+    if (exclusive.length === 0) continue;
+    if (field.type !== 'multiChoice') {
+      for (const o of exclusive) {
+        report(`${path}.options[${o}].exclusive`, 'only a multiple choice has an exclusive option');
+      }
+    } else if (exclusive.length > 1) {
+      report(`${path}.options[${exclusive[1] ?? 0}].exclusive`, 'at most one exclusive option');
+    }
   }
 }
 

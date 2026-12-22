@@ -108,6 +108,11 @@ describe('deploy/upload.json', () => {
     expect(text('.gitignore')).toMatch(/^deploy\/\.local\/$/m);
     expect(text('.gitignore')).toMatch(/^dist-test\/$/m);
   });
+
+  // Audit 2026-12-22 (finding 19): the local files were listed one by one, so a new one was committable.
+  it('keeps every local file of the Kanzlei out of git', () => {
+    expect(text('.gitignore')).toMatch(/^config\/\*\.local\.\*$/m);
+  });
 });
 
 describe('npm scripts of the upload', () => {

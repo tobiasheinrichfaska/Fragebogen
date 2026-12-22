@@ -12,7 +12,7 @@ export interface DerivationResult {
   id: string;
   label: string;
   status: DerivationStatus;
-  /** Only when proposed. */
+  /** Only when proposed; a date as stored (YYYY-MM-DD), shown in German by `proposalLine`. */
   value?: string;
   reason: string;
   /** The proposal needs a closer look. */
@@ -22,10 +22,16 @@ export interface DerivationResult {
   source?: string;
 }
 
+/** A proposed value as people read it: a date in German. */
+export function shownValue(value: string): string {
+  return isIsoDate(value) ? formatGermanDate(value) : value;
+}
+
 /** A proposal as the Kanzlei reads it — on its screen and on the check sheet of the PDF. */
 export function proposalLine(proposal: DerivationResult): string {
+  const value = proposal.value === undefined ? '–' : shownValue(proposal.value);
   return (
-    `${proposal.label}: ${proposal.value ?? '–'} – ${[proposal.reason, ...proposal.detail].join(' ')}` +
+    `${proposal.label}: ${value} – ${[proposal.reason, ...proposal.detail].join(' ')}` +
     (proposal.check && proposal.status === 'proposed' ? ' Bitte prüfen.' : '')
   );
 }
@@ -81,7 +87,7 @@ export function derive(
         rule.valueFrom === undefined ? rule.value : (values.valueOf(rule.valueFrom) ?? undefined);
       if (typeof value !== 'string') continue;
       return result(derivation, 'proposed', rule.reason, {
-        value: isIsoDate(value) ? formatGermanDate(value) : value,
+        value,
         check: rule.check === true || outcome.uncertain,
         detail: outcome.detail,
       });
@@ -105,7 +111,7 @@ export function derive(
       value: results.map((part) => part.value ?? '').join(''),
       check: results.some((part) => part.check),
       detail: results.flatMap((part) => [
-        `${part.label} ${part.value ?? ''}: ${part.reason}${part.check ? ' (prüfen)' : ''}`,
+        `${part.label} ${part.value === undefined ? '' : shownValue(part.value)}: ${part.reason}${part.check ? ' (prüfen)' : ''}`,
         ...part.detail,
       ]),
     });

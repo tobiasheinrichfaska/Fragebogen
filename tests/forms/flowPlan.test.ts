@@ -127,6 +127,27 @@ describe('flow plan of the Personalfragebogen', () => {
     }
   });
 
+  // Audit 2026-12-22 (finding 2): the plan said such fields are asked when the person comes first.
+  it('says a field that is only taken over is never asked', () => {
+    const dienstwagen = flowPlan(
+      registeredFrom(readJson(join(FORMS_DIR, 'dienstwagen', '1.1.0.json'))),
+    );
+    const steps =
+      dienstwagen.stations
+        .find((s) => s.role.id === 'person')
+        ?.sections.flatMap((section) => section.steps) ?? [];
+    const fahrten = steps.find((step) => step.fieldId === 'fahrtenErlaubt');
+    expect(fahrten?.onlyTaken).toBe(true);
+    expect(steps.find((step) => step.fieldId === 'familienname')?.onlyTaken).toBeUndefined();
+    const order = dienstwagen.order.join('\n');
+    expect(order).toContain('„Fahrten zur ersten Tätigkeitsstätte erlaubt“ wird dort nie gefragt');
+    expect(order).not.toMatch(
+      /wird [^.]*„Fahrten zur ersten Tätigkeitsstätte erlaubt“[^.]* gefragt\./,
+    );
+    const page = flowPlanPage([{ plan: dienstwagen, status: 'Veröffentlicht', older: [] }]);
+    expect(page).toContain('Wird nie gefragt');
+  });
+
   it('names a field without an explanation', () => {
     const definition = structuredClone(personal.definition);
     const field = definition.sections

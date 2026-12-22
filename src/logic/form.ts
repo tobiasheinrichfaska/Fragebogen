@@ -230,7 +230,15 @@ export function describeFieldRules(
   for (const top of definition.sections.flatMap((section) => section.fields)) {
     for (const column of top.columns ?? []) fields.set(column.id, column);
   }
-  const input = field.showIf ? `erst wenn ${describeCondition(field.showIf, fields)}` : 'immer';
+  const when = field.showIf ? `erst wenn ${describeCondition(field.showIf, fields)}` : 'immer';
+  if (field.fromRole?.onlyTaken === true) {
+    const input = 'nie gefragt, nur übernommen';
+    return {
+      input: field.showIf ? `${input}, ${when}` : input,
+      requirement: 'keine Eingabe',
+    };
+  }
+  const input = when;
   let requirement = field.voluntary ? 'freiwillige Angabe' : 'optional';
   if (field.required) requirement = 'Pflicht';
   else if (field.requiredIf)

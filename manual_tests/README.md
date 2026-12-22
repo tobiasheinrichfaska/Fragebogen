@@ -33,15 +33,15 @@ prüfen die automatischen Tests (siehe **Automatisiert** unten) – auch in Chro
 
 ## Testfälle
 
-| Datei                                            | Bereich                                                                                                                                                                                                                                         |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`01_start.md`](01_start.md)                     | Datei per Doppelklick öffnen (MT-01), dunkle Darstellung am echten Bildschirm (MT-03)                                                                                                                                                           |
-| [`02_ausfuellen.md`](02_ausfuellen.md)           | Tastatur und Kalender des Handys beim Datum (MT-118)                                                                                                                                                                                            |
-| [`03_abschluss.md`](03_abschluss.md)             | Unterschrift mit Finger und Stift auf Tablet oder Handy (MT-21)                                                                                                                                                                                 |
-| [`04_pdf.md`](04_pdf.md)                         | PDF im echten PDF-Programm (MT-30), mit Acrobat geändert (MT-33), Druck und Scan (MT-34), Fotos (MT-35), Link (MT-36), Teilen am Handy (MT-37), Kennwort in Chrome, Acrobat und Vorschau (MT-132)                                               |
-| [`05_kanzlei.md`](05_kanzlei.md)                 | Übergabe an Lohn und Gehalt: Import in DATEV (MT-68, MT-70)                                                                                                                                                                                     |
-| [`08_auslieferung.md`](08_auslieferung.md)       | Öffentliche App auf bunny.net (MT-80), Hilfeseiten am echten Handy (MT-81), Hochladen über Freigabe (MT-82), Testzone mit Anmeldung (MT-83), Tester einladen (MT-84), Testseite am echten Handy (MT-85), Startbildschirm und ohne Netz (MT-135) |
-| [`90_pdf_gegenproben.md`](90_pdf_gegenproben.md) | Gegenproben mit Acrobat, DATEV und „Drucken als PDF“, bei Gelegenheit, blockieren nichts                                                                                                                                                        |
+| Datei                                            | Bereich                                                                                                                                                                                                                                                   |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`01_start.md`](01_start.md)                     | Datei per Doppelklick öffnen (MT-01), dunkle Darstellung am echten Bildschirm (MT-03)                                                                                                                                                                     |
+| [`02_ausfuellen.md`](02_ausfuellen.md)           | Tastatur und Kalender des Handys beim Datum (MT-118)                                                                                                                                                                                                      |
+| [`03_abschluss.md`](03_abschluss.md)             | Unterschrift mit Finger und Stift auf Tablet oder Handy (MT-21)                                                                                                                                                                                           |
+| [`04_pdf.md`](04_pdf.md)                         | PDF im echten PDF-Programm (MT-30), mit Acrobat geändert (MT-33), Druck und Scan (MT-34), Fotos (MT-35), Link (MT-36), Teilen am Handy (MT-37), Kennwort in Chrome, Acrobat und Vorschau (MT-132)                                                         |
+| [`05_kanzlei.md`](05_kanzlei.md)                 | Übergabe an Lohn und Gehalt: Import in DATEV (MT-68, MT-70)                                                                                                                                                                                               |
+| [`08_auslieferung.md`](08_auslieferung.md)       | Öffentliche App auf bunny.net (MT-80), Hilfeseiten am echten Handy (MT-81), Veröffentlichen über den Workflow (MT-82), Testzone mit Anmeldung (MT-83), Tester einladen (MT-84), Testseite am echten Handy (MT-85), Startbildschirm und ohne Netz (MT-135) |
+| [`90_pdf_gegenproben.md`](90_pdf_gegenproben.md) | Gegenproben mit Acrobat, DATEV und „Drucken als PDF“, bei Gelegenheit, blockieren nichts                                                                                                                                                                  |
 
 ## Automatisiert (seit 08.11.2026)
 
@@ -89,7 +89,7 @@ ankommen.
   die App im Browser gespeichert hat; die Testergebnisse bleiben), „Bericht senden“ und „Tester
   einladen“.
 - **„Nicht im Testbereich“:** Manche Tests gehen nicht auf der Testseite – nur mit der
-  heruntergeladenen Datei, nur in Freigabe oder in einem privaten Fenster ohne Anmeldung (z. B.
+  heruntergeladenen Datei, nur auf GitHub oder in einem privaten Fenster ohne Anmeldung (z. B.
   MT-01, MT-82–84). In der Testübersicht steht bei ihnen „· nicht im Testbereich“, der Test nennt
   den Grund.
 - **„Fassung mit Entwürfen“** ist im Testbereich schon geladen; der Hinweis auf

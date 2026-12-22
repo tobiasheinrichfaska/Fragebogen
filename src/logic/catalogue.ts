@@ -166,8 +166,10 @@ function fieldKind(
   for (const rule of describeDateOrderRules(field, label)) kind += `, ${rule}`;
   if (field.options) {
     // An answer offered only under a condition says so (optionConditions.ts, 2026-11-13).
-    const shown = field.options.map((option) =>
-      option.showIf ? `${option.label} (nur wenn ${when(option.showIf)})` : option.label,
+    const shown = field.options.map(
+      (option) =>
+        (option.showIf ? `${option.label} (nur wenn ${when(option.showIf)})` : option.label) +
+        (option.exclusive === true ? ' (nur allein wählbar)' : ''),
     );
     kind += `: ${shown.join(', ')}`;
   }

@@ -22,6 +22,29 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Branch rule (CLAUDE.md, „Branches“): a pull request into main comes from test of this
+  # repository; any other turns red. The values reach the script as environment, never as code.
+  branches:
+    name: Zweigregel
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Zweigregel prüfen
+        env:
+          PR_BASE: ${{ github.base_ref }}
+          PR_HEAD: ${{ github.head_ref }}
+          REPO: ${{ github.repository }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: node deploy/branchRule.ts
+
   checks:
     name: Typen, Lint, Format, Unit-Tests
     runs-on: ubuntu-24.04
@@ -96,8 +119,10 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # Publishing, only for pushes to main and test. This job runs the app's code and holds only the
-  # read key of the private companion repository, never an upload password ...
+  # Publishing, only for pushes to main and test. This job runs the app's code and third-party build
+  # code (npm ci, the build) and holds the read key of the private companion repository and the
+  # package key, never an upload password. The package key keeps the public artifact closed to
+  # outsiders only: code running in this job could read it too (CLAUDE.md, Known Limitations) ...
   package:
     name: Paket zum Veröffentlichen
     needs: [checks, e2e, pdfa]
@@ -127,8 +152,10 @@ jobs:
           rm -rf companion
       - run: npm ci
       - name: Bauen
+        shell: bash
         run: |
           build="$(node deploy/publish/cli.ts target "$TARGET" | sed -n 's/^build=//p')"
+          test -n "$build" || { echo "Kein Build-Skript für $TARGET." >&2; exit 1; }
           npm run "$build"
       - name: Paket prüfen
         env:

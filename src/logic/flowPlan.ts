@@ -32,6 +32,8 @@ export interface FlowStep {
   fromRole?: string;
   /** The other station only proposes it (`fromRole.changeable`): asked with it, free to change. */
   proposed?: boolean;
+  /** Never asked (`fromRole.onlyTaken`): it holds only what the other station's part gives. */
+  onlyTaken?: boolean;
   /** Numbers of the questions this answer opens or makes required. */
   opens: number[];
   /** Help text of a decision point: it often says why the question comes first. */
@@ -157,11 +159,21 @@ function orderNotes(definition: FormDefinition): string[] {
   }
   for (const [key, taken] of bySource) {
     const [from = '', to = ''] = key.split('>');
-    const labels = taken.map((field) => `„${field.label}“`).join(', ');
+    const labelsOf = (list: readonly FieldDefinition[]) =>
+      list.map((field) => `„${field.label}“`).join(', ');
+    const asked = taken.filter((field) => field.fromRole?.onlyTaken !== true);
+    const never = taken.filter((field) => field.fromRole?.onlyTaken === true);
+    const target = roleLabel(definition, to);
     notes.push(
-      `Empfohlen: ${roleLabel(definition, from)} zuerst. Dann übernimmt der Fragebogen ${labels} ` +
-        `in den Teil „${roleLabel(definition, to)}“ und fragt dort nur, was dazu passt. Ist ` +
-        `„${roleLabel(definition, to)}“ zuerst dran, wird ${labels} dort gefragt.`,
+      `Empfohlen: ${roleLabel(definition, from)} zuerst. Dann übernimmt der Fragebogen ` +
+        `${labelsOf(taken)} in den Teil „${target}“ und fragt dort nur, was dazu passt.` +
+        (asked.length > 0
+          ? ` Ist „${target}“ zuerst dran, wird ${labelsOf(asked)} dort gefragt.`
+          : '') +
+        (never.length > 0
+          ? ` ${labelsOf(never)} wird dort nie gefragt; ist „${target}“ zuerst dran, bleibt ` +
+            'die Angabe leer.'
+          : ''),
     );
   }
   for (const role of definition.roles) {
@@ -208,6 +220,7 @@ function stationOf(definition: FormDefinition, role: RoleDefinition): FlowStatio
           }
         : {}),
       ...(field.fromRole?.changeable === true ? { proposed: true } : {}),
+      ...(field.fromRole?.onlyTaken === true ? { onlyTaken: true } : {}),
       opens: numbered([...(dependencies.get(field.id)?.enables ?? []), ...requiredBy(field.id)]),
       ...(field.help !== undefined &&
       ((dependencies.get(field.id)?.enables.length ?? 0) > 0 || requiredBy(field.id).length > 0)
