@@ -7,6 +7,7 @@ import {
   decodeStrokes,
   encodeStrokes,
   signatureShapeProblem,
+  isDot,
   strokesFull,
   strokesProblem,
   type Point,
@@ -84,6 +85,29 @@ describe('encodeStrokes / decodeStrokes', () => {
 });
 
 // Audit 2026-12-23 (cycle 8): the pad stopped drawing at its caps without a word.
+describe('isDot', () => {
+  it('is a touch that rests, not a stroke', () => {
+    expect(isDot([{ x: 900, y: 380 }])).toBe(true);
+    expect(isDot(Array.from({ length: 9 }, (_, i) => ({ x: 900 + (i % 3), y: 380 - i })))).toBe(
+      true,
+    );
+    expect(
+      isDot([
+        { x: 10, y: 20 },
+        { x: 40, y: 20 },
+      ]),
+    ).toBe(false);
+    // A line back to its start.
+    expect(
+      isDot([
+        { x: 10, y: 20 },
+        { x: 10, y: 60 },
+        { x: 10, y: 20 },
+      ]),
+    ).toBe(false);
+  });
+});
+
 describe('strokesFull', () => {
   const stroke = (points: number) => Array.from({ length: points }, () => ({ x: 1, y: 1 }));
   it('is reached with the last stroke or point that fits, which still encodes', () => {

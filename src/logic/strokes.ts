@@ -9,6 +9,9 @@ export const MAX_POINTS = 4000;
 export const MIN_SIGNATURE_POINTS = 5;
 export const MIN_SIGNATURE_WIDTH = 40;
 
+/** A touch that has moved no further than this rests (a palm, a dot), it does not draw. */
+const DOT_SIZE = 10;
+
 export interface Point {
   x: number;
   y: number;
@@ -27,6 +30,12 @@ function inBox({ x, y }: Point): boolean {
     x <= STROKE_BOX.width &&
     y <= STROKE_BOX.height
   );
+}
+
+/** Only a touch that rests so far: every point lies within a few units. */
+export function isDot(stroke: readonly Point[]): boolean {
+  const extent = (values: number[]) => Math.max(...values) - Math.min(...values);
+  return extent(stroke.map((p) => p.x)) <= DOT_SIZE && extent(stroke.map((p) => p.y)) <= DOT_SIZE;
 }
 
 /** No further stroke or point fits: the pad stops drawing there, and the screen says so. */

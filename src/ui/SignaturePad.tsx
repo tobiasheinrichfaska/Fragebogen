@@ -1,7 +1,7 @@
 // Drawing area for the signature (finger, pen or mouse). Points are stored in the fixed box
 // 1000 × 400 as integers — shape only, no timing or pressure (strokes.ts).
 import { useEffect, useRef, type PointerEvent } from 'react';
-import { MAX_POINTS, MAX_STROKES, STROKE_BOX, type Point } from '../logic/strokes';
+import { isDot, MAX_POINTS, MAX_STROKES, STROKE_BOX, type Point } from '../logic/strokes';
 
 interface Props {
   strokes: Point[][];
@@ -42,7 +42,10 @@ export function SignaturePad({ strokes, onChange }: Props) {
   const drawing = useRef<Point[][] | undefined>(undefined);
   // The one finger, pen or mouse that draws. Any other touch meanwhile (a resting palm) is ignored:
   // it would join the stroke or end it (audit 2026-12-23).
-  const active = useRef<number | undefined>(undefined);
+  const active = useRef<{ id: number; type: string } | undefined>(undefined);
+  // Touches that came while the active one still rests, with their points: the palm may touch the
+  // pad first, so the stroke belongs to the one that moves first.
+  const waiting = useRef(new Map<number, Point[]>());
 
   useEffect(() => {
     const element = canvas.current;
@@ -69,8 +72,26 @@ export function SignaturePad({ strokes, onChange }: Props) {
 
   const total = (all: readonly Point[][]) => all.reduce((sum, stroke) => sum + stroke.length, 0);
 
+  /** The pointer `next` draws from now on, `stroke` being its line so far; a resting dot goes. */
+  const takeOver = (next: { id: number; type: string }, stroke: Point[]): boolean => {
+    const before = drawing.current ?? strokes.map((s) => [...s]);
+    const last = active.current === undefined ? undefined : before.at(-1);
+    const kept = last && isDot(last) ? before.slice(0, -1) : before;
+    if (kept.length >= MAX_STROKES || total(kept) + stroke.length > MAX_POINTS) return false;
+    drawing.current = [...kept, stroke];
+    active.current = next;
+    if (canvas.current) draw(canvas.current, drawing.current);
+    return true;
+  };
+
   const finish = (event: PointerEvent<HTMLCanvasElement>) => {
-    if (event.pointerId !== active.current) return;
+    waiting.current.delete(event.pointerId);
+    const current = active.current;
+    if (event.pointerId !== current?.id) return;
+    // The palm lifted before the finger beside it moved: the finger goes on.
+    const [other] = waiting.current;
+    waiting.current.clear();
+    if (other && takeOver({ id: other[0], type: current.type }, other[1])) return;
     active.current = undefined;
     if (drawing.current) onChange(drawing.current);
     drawing.current = undefined;
@@ -82,21 +103,36 @@ export function SignaturePad({ strokes, onChange }: Props) {
       className="signature-pad"
       aria-label="Unterschriftsfeld: hier mit Finger, Stift oder Maus unterschreiben"
       onPointerDown={(event) => {
-        if (active.current !== undefined || strokes.length >= MAX_STROKES) return;
-        active.current = event.pointerId;
+        const current = active.current;
+        const stroke = drawing.current?.at(-1);
+        // A pen always goes before a touch; a second touch waits while the first one rests.
+        if (current && !(event.pointerType === 'pen' && current.type === 'touch')) {
+          if (current.type === 'touch' && stroke && isDot(stroke))
+            waiting.current.set(event.pointerId, [point(event)]);
+          return;
+        }
         event.currentTarget.setPointerCapture(event.pointerId);
-        drawing.current = [...strokes.map((s) => [...s]), [point(event)]];
-        if (canvas.current) draw(canvas.current, drawing.current);
+        waiting.current.clear();
+        takeOver({ id: event.pointerId, type: event.pointerType }, [point(event)]);
       }}
       onPointerMove={(event) => {
+        const next = point(event);
+        const waited = waiting.current.get(event.pointerId);
+        if (waited) {
+          waited.push(next);
+          if (isDot(waited)) return;
+          waiting.current.clear();
+          takeOver({ id: event.pointerId, type: event.pointerType }, waited);
+          return;
+        }
         const current = drawing.current;
-        if (event.pointerId !== active.current) return;
+        if (event.pointerId !== active.current?.id) return;
         if (!current || total(current) >= MAX_POINTS) return;
         const stroke = current[current.length - 1];
-        const next = point(event);
         const last = stroke?.[stroke.length - 1];
         if (!stroke || (last && last.x === next.x && last.y === next.y)) return;
         stroke.push(next);
+        if (waiting.current.size > 0 && !isDot(stroke)) waiting.current.clear();
         if (canvas.current) draw(canvas.current, current);
       }}
       onPointerUp={finish}

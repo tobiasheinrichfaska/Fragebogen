@@ -1,7 +1,7 @@
 // Former manual tests of manual_tests/03_abschluss.md, played in the test build (Tobias
 // 2026-11-08: only what a virtual browser cannot check stays a manual test).
 import { pathToFileURL } from 'node:url';
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   answerUntil,
   expectQuiet,
@@ -446,11 +446,13 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
 });
 
 // Audit 2026-12-23: a second touch joined the stroke of the first, so a resting palm put a zigzag
-// into the signature that was sealed.
+// into the signature that was sealed. Ignoring every second touch then lost the whole signature
+// when the palm came down first: the one that draws counts, not the one that touched first.
 test.describe('on a touch screen', () => {
   test.use({ hasTouch: true });
 
-  test('a resting palm neither joins nor ends the stroke of the finger', async ({ page }) => {
+  /** The signature pad with touches played as they come from the screen, pointer capture included. */
+  async function touchPad(page: Page) {
     const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
     await press(app, 'Weiter zum Abschluss');
     await press(app, CONFIRM_PERSON);
@@ -463,25 +465,26 @@ test.describe('on a touch screen', () => {
       x: box.x + box.width * fx,
       y: box.y + box.height * fy,
     });
-    // Played touches reach the page as they come from the screen, pointer capture included.
     const screen = await page.context().newCDPSession(page);
+    // touchStart and touchMove list every touch on the pad, touchEnd those that lift (none: all).
     const touch = (
       type: 'touchStart' | 'touchMove' | 'touchEnd',
       touchPoints: ReturnType<typeof at>[],
     ) => screen.send('Input.dispatchTouchEvent', { type, touchPoints });
-    const palm = at(2, 0.9, 0.9);
-    await touch('touchStart', [at(1, 0.05, 0.3)]);
-    await touch('touchMove', [at(1, 0.1, 0.6)]);
-    await touch('touchStart', [at(1, 0.1, 0.6), palm]);
-    await touch('touchMove', [at(1, 0.2, 0.3), at(2, 0.88, 0.85)]);
-    // The palm leaves first; the finger goes on.
-    await touch('touchEnd', [at(1, 0.2, 0.3)]);
-    await touch('touchMove', [at(1, 0.3, 0.6)]);
-    await touch('touchMove', [at(1, 0.4, 0.3)]);
-    await touch('touchEnd', []);
-
-    await expect(app.getByRole('button', { name: 'Unterschreiben und abschließen' })).toBeEnabled();
-    // Whether anything is drawn in the strip from … to (shares of the width).
+    const pen = (
+      type: 'mousePressed' | 'mouseMoved' | 'mouseReleased',
+      { x, y }: { x: number; y: number },
+    ) =>
+      screen.send('Input.dispatchMouseEvent', {
+        type,
+        x,
+        y,
+        button: 'left',
+        buttons: type === 'mouseReleased' ? 0 : 1,
+        clickCount: 1,
+        pointerType: 'pen',
+      });
+    /** Whether anything is drawn in the strip from … to (shares of the width). */
     const drawn = (from: number, to: number) =>
       pad.evaluate(
         (canvas, [a, b]) => {
@@ -493,6 +496,108 @@ test.describe('on a touch screen', () => {
         },
         [from, to] as const,
       );
+    const done = app.getByRole('button', { name: 'Unterschreiben und abschließen' });
+    return { found, app, at, touch, pen, drawn, done };
+  }
+
+  test('a resting palm neither joins nor ends the stroke of the finger', async ({ page }) => {
+    const { found, at, touch, drawn, done } = await touchPad(page);
+    const palm = at(2, 0.9, 0.9);
+    await touch('touchStart', [at(1, 0.05, 0.3)]);
+    await touch('touchMove', [at(1, 0.1, 0.6)]);
+    await touch('touchStart', [at(1, 0.1, 0.6), palm]);
+    await touch('touchMove', [at(1, 0.2, 0.3), at(2, 0.88, 0.85)]);
+    // The palm leaves first; the finger goes on.
+    await touch('touchEnd', [at(2, 0.88, 0.85)]);
+    await touch('touchMove', [at(1, 0.3, 0.6)]);
+    await touch('touchMove', [at(1, 0.4, 0.3)]);
+    await touch('touchEnd', []);
+
+    await expect(done).toBeEnabled();
+    expect(await drawn(0.04, 0.09)).toBe(true);
+    expect(await drawn(0.32, 0.42)).toBe(true);
+    expect(await drawn(0.5, 1)).toBe(false);
+    await expectQuiet(page, found);
+  });
+
+  test('a palm that touches the pad first does not keep the finger from signing', async ({
+    page,
+  }) => {
+    const { found, app, at, touch, drawn, done } = await touchPad(page);
+    const palm = at(2, 0.9, 0.9);
+    await touch('touchStart', [palm]);
+    for (const left of [0.05, 0.35]) {
+      await touch('touchStart', [palm, at(1, left, 0.3)]);
+      for (const [dx, y] of [
+        [0.05, 0.6],
+        [0.1, 0.3],
+        [0.15, 0.6],
+        [0.2, 0.3],
+      ] as const) {
+        await touch('touchMove', [palm, at(1, left + dx, y)]);
+      }
+      await touch('touchEnd', [at(1, left + 0.2, 0.3)]);
+    }
+    await touch('touchEnd', []);
+
+    expect(await drawn(0.04, 0.09)).toBe(true);
+    expect(await drawn(0.2, 0.26)).toBe(true);
+    expect(await drawn(0.27, 0.33)).toBe(false);
+    expect(await drawn(0.34, 0.39)).toBe(true);
+    expect(await drawn(0.5, 0.56)).toBe(true);
+    expect(await drawn(0.6, 1)).toBe(false);
+    await done.click();
+    await expect.poll(() => heading(app)).toBe('Beschäftigte Person: abgeschlossen');
+    await expectQuiet(page, found);
+  });
+
+  test('a palm that lands before the finger has moved does not take its stroke', async ({
+    page,
+  }) => {
+    const { found, at, touch, drawn, done } = await touchPad(page);
+    const palm = at(2, 0.9, 0.9);
+    await touch('touchStart', [at(1, 0.05, 0.3)]);
+    await touch('touchStart', [at(1, 0.05, 0.3), palm]);
+    await touch('touchMove', [at(1, 0.2, 0.6), palm]);
+    await touch('touchMove', [at(1, 0.4, 0.3), palm]);
+    await touch('touchEnd', [at(1, 0.4, 0.3)]);
+    await touch('touchEnd', []);
+
+    await expect(done).toBeEnabled();
+    expect(await drawn(0.04, 0.09)).toBe(true);
+    expect(await drawn(0.32, 0.42)).toBe(true);
+    expect(await drawn(0.5, 1)).toBe(false);
+    await expectQuiet(page, found);
+  });
+
+  test('a palm that leaves before the finger has moved hands the stroke over', async ({ page }) => {
+    const { found, at, touch, drawn, done } = await touchPad(page);
+    const palm = at(2, 0.9, 0.9);
+    await touch('touchStart', [palm]);
+    await touch('touchStart', [palm, at(1, 0.05, 0.3)]);
+    await touch('touchEnd', [palm]);
+    await touch('touchMove', [at(1, 0.2, 0.6)]);
+    await touch('touchMove', [at(1, 0.4, 0.3)]);
+    await touch('touchEnd', []);
+
+    await expect(done).toBeEnabled();
+    expect(await drawn(0.04, 0.09)).toBe(true);
+    expect(await drawn(0.32, 0.42)).toBe(true);
+    expect(await drawn(0.5, 1)).toBe(false);
+    await expectQuiet(page, found);
+  });
+
+  test('a pen draws at once although the palm lies on the pad', async ({ page }) => {
+    const { found, at, touch, pen, drawn, done } = await touchPad(page);
+    await touch('touchStart', [at(2, 0.9, 0.9)]);
+    await pen('mousePressed', at(1, 0.05, 0.3));
+    await pen('mouseMoved', at(1, 0.2, 0.6));
+    await touch('touchMove', [at(2, 0.8, 0.8)]);
+    await pen('mouseMoved', at(1, 0.4, 0.3));
+    await pen('mouseReleased', at(1, 0.4, 0.3));
+    await touch('touchEnd', []);
+
+    await expect(done).toBeEnabled();
     expect(await drawn(0.04, 0.09)).toBe(true);
     expect(await drawn(0.32, 0.42)).toBe(true);
     expect(await drawn(0.5, 1)).toBe(false);
