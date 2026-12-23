@@ -178,6 +178,9 @@ describe('a photographed page in dim light', () => {
     ['in pale print', () => [180, 120]],
     ['with ink that fades in the lower half', (y) => [180, y < 0.5 ? 90 : 120]],
     ['with a slight gradient of light', (y) => [220 - 45 * y, 100 + 20 * y]],
+    // On white paper ink above the mid-grey was white for both cuts.
+    ['of white paper with ink that fades in the lower half', (y) => [255, y < 0.5 ? 60 : 135]],
+    ['of white paper with ink above the mid-grey', () => [255, 135]],
   ])('reads all six codes of a page %s', (_, light) => {
     const six = [1, 2, 3, 4, 5, 6].map((n) =>
       Uint8Array.from({ length: 300 }, (_, i) => (i * 37 + n * 11 + (i >> 5)) & 0xff),
