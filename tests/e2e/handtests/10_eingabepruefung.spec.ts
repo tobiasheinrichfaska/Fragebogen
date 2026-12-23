@@ -231,6 +231,37 @@ test('„Zurück“ keeps what the step has typed, or says why it cannot', async
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-23: the dot set again after a correction threw the cursor to the end, and the next
+// Backspace deleted the year.
+test('the cursor stays where a date is corrected', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-07T10:00:00+01:00'));
+  const { found, app } = await openTestApp(page, 'sofortmeldung-person-ab-geburtsdatum');
+  await expect.poll(() => heading(app)).toBe(BIRTH);
+  const date = input(app);
+  const caretTo = (position: number) =>
+    date.evaluate((element, to) => {
+      const field = element as HTMLInputElement;
+      field.focus();
+      field.setSelectionRange(to, to);
+    }, position);
+
+  // Typed on the German keypad of an iPhone: the comma leads on behind the dot.
+  await date.pressSequentially('17,05,1990');
+  await expect(date).toHaveValue('17.05.1990');
+  await caretTo('17.'.length);
+  await page.keyboard.press('Backspace');
+  await expect(date).toHaveValue('17.05.1990');
+  await page.keyboard.press('Backspace');
+  await expect(date).toHaveValue('1.05.1990');
+  await page.keyboard.type('8');
+  await expect(date).toHaveValue('18.05.1990');
+  // Delete at the dot goes on behind it.
+  await page.keyboard.press('Delete');
+  await page.keyboard.press('Delete');
+  await expect(date).toHaveValue('18.5.1990');
+  await expectQuiet(page, found);
+});
+
 test('MT-134: a birth date typed with a two-digit year gets its century', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-07T10:00:00+01:00'));
   const { found, app } = await openTestApp(page, 'sofortmeldung-person-ab-geburtsdatum');

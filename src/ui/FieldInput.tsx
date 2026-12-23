@@ -2,7 +2,6 @@
 // "Weiter" (normalising every keystroke would fight the person); choices answer immediately.
 import type { ChangeEvent } from 'react';
 import { answerSuggestions } from '../logic/answerSuggestions';
-import { groupsOf } from '../logic/display';
 import type { PartData } from '../logic/form';
 import type {
   ChoiceOption,
@@ -42,15 +41,19 @@ function numberPlaceholder(field: FieldDefinition): string {
 }
 
 /**
- * Puts the grouped text into the input at once, with the cursor where it was; set by React
+ * Puts the text with its groups or dots into the input at once, with the cursor where it was; set by React
  * afterwards, the text would throw the cursor to its end (audit 2026-12-23).
  */
-function keepCaret(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, shown: string) {
+function keepCaret(
+  type: FieldType,
+  event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  shown: string,
+) {
   const input = event.target;
   const typed = input.value;
   const { inputType } = event.nativeEvent as InputEvent;
   const forward = inputType === 'deleteContentForward';
-  const caret = caretAfterTyping(typed, input.selectionStart ?? typed.length, shown, forward);
+  const caret = caretAfterTyping(type, typed, input.selectionStart ?? typed.length, shown, forward);
   input.value = shown;
   input.setSelectionRange(caret, caret);
 }
@@ -237,7 +240,7 @@ export function FieldInput({
     onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const typed = event.target.value;
       const shown = typedText(field.type, typed);
-      if (groupsOf(field.type) !== undefined && shown !== typed) keepCaret(event, shown);
+      if (shown !== typed) keepCaret(field.type, event, shown);
       onText(shown);
     },
   };
