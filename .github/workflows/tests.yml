@@ -37,7 +37,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
-      - run: npm test
+      # The unit tests, measured (thresholds in vite.config.ts; Tobias 2026-12-23).
+      - run: npm run test:coverage
 
   e2e:
     name: E2E in Chromium, Firefox und WebKit
@@ -97,13 +98,33 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # MT-132 step 9 (Tobias 2026-12-23): PDFKit, the framework behind Apple's Preview, asks for the
+  # password of a protected PDF, refuses a wrong one and draws the first page.
+  pdfkit:
+    name: PDF mit Kennwort in PDFKit (Vorschau am Mac)
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: PDF schreiben
+        run: PROTECTED_OUT="$RUNNER_TEMP/kennwort" npx vitest run tests/io/pdf.test.ts
+      - name: Mit PDFKit öffnen
+        run: >-
+          swift tests/support/pdfkit.swift
+          "$RUNNER_TEMP/kennwort/geschuetzt.pdf" "$RUNNER_TEMP/kennwort/geschuetzt.json"
+
   # Publishing, only for pushes to main and test. This job runs the app's code and third-party build
   # code (npm ci, the build) and holds the read key of the private companion repository and the
   # package key, never an upload password. The package key keeps the public artifact closed to
   # outsiders only: code running in this job could read it too (CLAUDE.md, Known Limitations) ...
   package:
     name: Paket zum Veröffentlichen
-    needs: [checks, e2e, pdfa]
+    needs: [checks, e2e, pdfa, pdfkit]
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/test')
     runs-on: ubuntu-24.04
     timeout-minutes: 20

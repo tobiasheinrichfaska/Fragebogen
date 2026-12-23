@@ -6,8 +6,20 @@ import { join } from 'node:path';
 
 /** Writes `bytes` as `name` into the folder PDFA_OUT names; does nothing without it. */
 export function keepForPdfa(name: string, bytes: Uint8Array): void {
-  const folder = process.env.PDFA_OUT;
+  keep(process.env.PDFA_OUT, name, bytes);
+}
+
+/**
+ * The same for the protected PDF (PROTECTED_OUT), which claims no PDF/A: Apple's PDFKit opens it in
+ * the job „pdfkit“ (pdfkit.swift) with the facts written next to it.
+ */
+export function keepProtected(name: string, bytes: Uint8Array, facts: object): void {
+  keep(process.env.PROTECTED_OUT, `${name}.pdf`, bytes);
+  keep(process.env.PROTECTED_OUT, `${name}.json`, JSON.stringify(facts));
+}
+
+function keep(folder: string | undefined, name: string, content: Uint8Array | string): void {
   if (folder === undefined || folder === '') return;
   mkdirSync(folder, { recursive: true });
-  writeFileSync(join(folder, name), bytes);
+  writeFileSync(join(folder, name), content);
 }

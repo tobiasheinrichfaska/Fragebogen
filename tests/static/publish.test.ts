@@ -282,7 +282,7 @@ describe('workflow', () => {
     workflow.split(/^ {2}(?=[a-z0-9]+:$)/m).find((part) => part.startsWith(`${name}:`)) ?? '';
 
   it('publishes only after every check, never for a pull request', () => {
-    expect(job('package')).toContain('needs: [checks, e2e, pdfa]');
+    expect(job('package')).toContain('needs: [checks, e2e, pdfa, pdfkit]');
     expect(job('package')).toContain("github.event_name != 'pull_request'");
     expect(job('publish')).toContain('needs: package');
   });

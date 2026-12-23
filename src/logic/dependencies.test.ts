@@ -7,7 +7,7 @@ import {
   registeredFrom,
 } from '../../tests/support/formFiles';
 import { forEachLeaf } from './conditions';
-import { fieldDependencies } from './dependencies';
+import { fieldDependencies, followUpLevels } from './dependencies';
 import type { FieldDefinition } from './model';
 
 describe('fieldDependencies', () => {
@@ -68,5 +68,26 @@ describe('fieldDependencies against the former search', () => {
         .map((other) => other.id);
       expect(dependencies.get(field.id)?.enables, field.id).toEqual(formerEnables);
     }
+  });
+});
+
+describe('followUpLevels', () => {
+  const dependencies = fieldDependencies(chainForm().definition);
+  const chain = ['weitereBeschaeftigung', 'weitereArt', 'weitereFirma', 'weitereStunden'];
+
+  it('counts every asked question on the way', () => {
+    expect([...followUpLevels(dependencies, new Set(chain)).values()]).toEqual([0, 1, 2, 3]);
+  });
+
+  it('adds nothing for a question never asked, but keeps what that one rests on', () => {
+    const without = (id: string) => new Set(chain.filter((other) => other !== id));
+    const first = followUpLevels(dependencies, without('weitereBeschaeftigung'));
+    expect([...first]).toEqual([
+      ['weitereArt', 0],
+      ['weitereFirma', 1],
+      ['weitereStunden', 2],
+    ]);
+    const middle = followUpLevels(dependencies, without('weitereArt'));
+    expect(middle.get('weitereFirma')).toBe(1);
   });
 });

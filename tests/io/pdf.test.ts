@@ -33,7 +33,7 @@ import {
   employerOnly,
   sofortmeldung,
 } from '../support/sofortmeldungSession';
-import { keepForPdfa } from '../support/pdfaOut';
+import { keepForPdfa, keepProtected } from '../support/pdfaOut';
 
 const font = (name: string) =>
   new Uint8Array(readFileSync(new URL(`../../assets/fonts/${name}`, import.meta.url)));
@@ -221,6 +221,12 @@ describe('questionnaire PDF with a password (Tobias 2026-11-06)', () => {
       },
       FONTS,
     );
+    keepProtected('geschuetzt', written.bytes, {
+      password: PASSWORD,
+      wrong: 'k7qm-2xrp-9fhb',
+      pages: written.pages,
+      text: 'Sofortmeldung',
+    });
   }, 60_000);
 
   it('is encrypted with AES-256 and claims no PDF/A, which forbids encryption', () => {

@@ -292,3 +292,7 @@ prüft ein automatischer Test (`tests/e2e/webApp.spec.ts`). Hier geht es um die 
 - _Nicht offensichtlich:_ Ohne Netz startet die Fassung, die beim letzten Besuch mit Netz
   gespeichert wurde. Mit Netz kommt die App immer vom Server.
 - Gespeichert ist nur die App selbst, nie eine Antwort.
+- _Nicht offensichtlich:_ Konnte das Gerät die App nicht speichern (Speicher voll oder gesperrt),
+  steht das auf ihrer Startseite: „Ohne Internet startet diese App auf diesem Gerät nicht: …“. Der
+  Hinweis kommt nur in der App vom Start- bzw. Home-Bildschirm, nicht im Browser-Tab; ein
+  automatischer Test prüft ihn. Der misslungene Start selbst zeigt nur die Fehlerseite des Browsers.

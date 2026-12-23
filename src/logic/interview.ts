@@ -6,7 +6,7 @@
 // Answers that no longer apply stay in the draft (they come back if the condition holds again)
 // and are only dropped at signing; the summary lists them so this never happens unseen.
 import { dateOrderProblems, type DateOrderProblem } from './dateOrder';
-import { fieldDependencies } from './dependencies';
+import { fieldDependencies, followUpLevels } from './dependencies';
 import { editValue, suggestedText } from './display';
 import {
   activeInfoBlocks,
@@ -38,7 +38,7 @@ export type InterviewStep =
       key: string;
       fieldId: FieldId;
       sectionId: string;
-      /** 0 = independent; n = rests on an answer of level n-1 (indentation). */
+      /** 0 = follows no question asked here; n = follows one of level n-1 (follow-up mark). */
       level: number;
       required: boolean;
       state: QuestionState;
@@ -64,32 +64,32 @@ export function interviewSteps(
   fixed: ReadonlySet<FieldId> = new Set(),
 ): InterviewStep[] {
   const states = fieldStates(definition, role, draft.data);
-  const dependencies = fieldDependencies(definition);
   const deferred = new Set(draft.deferred ?? []);
+  const isAsked = (field: FieldDefinition) =>
+    field.role === role &&
+    states.get(field.id)?.visible === true &&
+    !fixed.has(field.id) &&
+    field.fromRole?.onlyTaken !== true;
+  const levels = followUpLevels(
+    fieldDependencies(definition),
+    new Set(definition.sections.flatMap((s) => s.fields.filter(isAsked).map((field) => field.id))),
+  );
   const questions: InterviewStep[] = definition.sections.flatMap((section) =>
-    section.fields
-      .filter(
-        (field) =>
-          field.role === role &&
-          states.get(field.id)?.visible === true &&
-          !fixed.has(field.id) &&
-          field.fromRole?.onlyTaken !== true,
-      )
-      .flatMap((field): InterviewStep[] => {
-        const level = dependencies.get(field.id)?.level ?? 0;
-        return [
-          {
-            kind: 'question',
-            key: `question:${field.id}`,
-            fieldId: field.id,
-            sectionId: section.id,
-            level,
-            required: states.get(field.id)?.required === true,
-            state: questionState(draft, deferred, field.id),
-          },
-          ...pageSteps(field, draft.data[field.id], section.id, level),
-        ];
-      }),
+    section.fields.filter(isAsked).flatMap((field): InterviewStep[] => {
+      const level = levels.get(field.id) ?? 0;
+      return [
+        {
+          kind: 'question',
+          key: `question:${field.id}`,
+          fieldId: field.id,
+          sectionId: section.id,
+          level,
+          required: states.get(field.id)?.required === true,
+          state: questionState(draft, deferred, field.id),
+        },
+        ...pageSteps(field, draft.data[field.id], section.id, level),
+      ];
+    }),
   );
   // A conditional notice follows the last asked question its condition reads; -1 = in front.
   const anchorOf = (fieldIds: readonly FieldId[]): number =>

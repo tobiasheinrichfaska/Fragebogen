@@ -1,5 +1,5 @@
 // Start: new questionnaire (latest published version of each form), open a file, delete all data.
-import { useRef } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import { APP_CONFIG } from '../config';
 import {
   isTestVersion,
@@ -8,8 +8,10 @@ import {
   type RegisteredForm,
 } from '../logic/formRegistry';
 import { DRAFT_HASHES } from '../io/bundledForms';
+import { offlineStartState, onOfflineStart, openedAsApp } from '../io/webApp';
+import { offlineStartNote } from '../logic/webApp';
 import { describeValidity } from '../logic/validity';
-import { Card } from './common';
+import { Banner, Card } from './common';
 import { TEST_AREA } from './testbereich/catalogue';
 import { resumeAllowed } from '../logic/resume';
 
@@ -39,8 +41,13 @@ export function StartScreen({
 }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const latest = latestForms(registry);
+  const offlineNote = offlineStartNote(
+    openedAsApp(),
+    useSyncExternalStore(onOfflineStart, offlineStartState),
+  );
   return (
     <>
+      {offlineNote !== undefined && <Banner message={{ tone: 'info', text: offlineNote }} />}
       <Card title="Neuer Fragebogen">
         {latest.length === 0 && (
           <p className="muted">Es sind noch keine Formulare veröffentlicht.</p>
@@ -76,6 +83,8 @@ export function StartScreen({
           type="file"
           accept=".pdf,.json,application/pdf,application/json,image/*"
           className="visually-hidden"
+          tabIndex={-1}
+          aria-hidden="true"
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) onOpen(file);
