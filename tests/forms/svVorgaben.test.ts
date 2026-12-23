@@ -14,7 +14,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ANLAGE_16 } from '../support/anlage16';
-import { readJson } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import {
   actual,
   assess,
@@ -868,6 +868,47 @@ describe('bAV "beides" with two contracts', () => {
     ['the whole contribution', '100.00', { value: '101', check: true }],
   ])('second subsidy %s', (_label, subsidy, expected) => {
     expect(proposed(subsidy)).toMatchObject(expected);
+  });
+});
+
+// Audit 2026-12-23: the same blank subsidy at the JAEG. The rule „über der JAEG“ did not hold with
+// the contract taken off, and its doubt was lost: KV 1 without a check instead of 9.
+describe('bAV "beides" with a blank subsidy near the JAEG', () => {
+  const personalfragebogen120 = registeredFrom(
+    readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')),
+  );
+  const proposed = (pay: string, subsidy: string | null) =>
+    assess(
+      person('festeStelle'),
+      employer('svpflichtig', monthly(pay), {
+        agBav: 'beides',
+        agBavVertraege: [
+          { rowId: 'r1', bavWeg: 'direktversicherung', bavBeitrag: '100.00', bavZuschuss: subsidy },
+        ],
+      }),
+      personalfragebogen120,
+    );
+
+  it.each([
+    ['blank', '6500.00', null, { value: '1111', check: true }],
+    ['the whole contribution', '6500.00', '100.00', { value: '9111', check: true }],
+    ['0 €', '6500.00', '0.00', { value: '1111', check: false }],
+    // Far from the limit the answer is the same either way.
+    ['blank', '3000.00', null, { value: '1111', check: false }],
+  ])('subsidy %s at %s €', (_label, pay, subsidy, expected) => {
+    expect(proposed(pay, subsidy).bgr).toMatchObject(expected);
+  });
+
+  it('names the contract without a stated subsidy only where it decides', () => {
+    const note = 'Ein Vertrag ohne Angabe zum Zuschuss des Arbeitgebers';
+    expect(proposed('6500.00', null).bgr?.detail.join(' ')).toContain(note);
+    expect(proposed('3000.00', null).bgr?.detail.join(' ')).not.toContain(note);
+  });
+
+  it('asks for a check of the Übergangsbereich when only the unstated contract leaves it', () => {
+    expect(proposed('2050.00', null).uebergang).toMatchObject({ value: '1', check: true });
+    expect(proposed('650.00', null).uebergang).toMatchObject({ value: '0', check: true });
+    expect(proposed('3000.00', null).uebergang).toMatchObject({ value: '0', check: false });
   });
 });
 

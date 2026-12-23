@@ -254,6 +254,27 @@ const ownPay = (fixed: FieldValue | undefined, expected: FieldValue | undefined)
 /** Trailing arguments of the pay tests: kind of bAV, the contracts' contribution and subsidy. */
 const UMWANDLUNG_ARGS: readonly FieldType[] = ['choice', 'money', 'money'];
 
+/** What a proposal says that rests on a contract without a stated subsidy ("beides"). */
+export const UNSTATED_SUBSIDY_NOTE =
+  'Ein Vertrag ohne Angabe zum Zuschuss des Arbeitgebers ist dabei ganz als Entgeltumwandlung gerechnet; bitte prüfen, ob der Arbeitgeber ihn finanziert.';
+
+/**
+ * The arguments of a pay test with every unstated subsidy of "beides" read the other way: the
+ * employer pays the whole contract. Other tests and other kinds of bAV: unchanged.
+ */
+function employerFinanced(
+  types: readonly FieldType[],
+  args: readonly FieldValue[],
+): readonly FieldValue[] {
+  const at = args.findIndex(
+    (value, i) => value === 'beides' && UMWANDLUNG_ARGS.every((type, k) => types[i + k] === type),
+  );
+  const [contributions, subsidies] = [args[at + 1], args[at + 2]];
+  if (at < 0 || !Array.isArray(contributions) || !Array.isArray(subsidies)) return args;
+  const paid = contributions.map((amount, i) => subsidies[i] ?? amount) as FieldValue;
+  return args.map((value, i) => (i === at + 2 ? paid : value));
+}
+
 /**
  * Entgeltumwandlung (Geringfügigkeits-Richtlinien 2026, example 14): the converted pay — the
  * contribution minus the employer's subsidy — is no Arbeitsentgelt up to 4 % of the BBG RV
@@ -299,11 +320,7 @@ function umwandlung(
         ? []
         : [
             `Entgeltumwandlung ${euro(deducted)} im Monat abgezogen: kein Arbeitsentgelt bis 4 % der Beitragsbemessungsgrenze der Rentenversicherung (${euro(cap)}; § 14 Abs. 1 S. 2 SGB IV, § 1 Abs. 1 S. 1 Nr. 9 SvEV; Geringfügigkeits-Richtlinien Beispiel 14).`,
-            ...(unstated
-              ? [
-                  'Ein Vertrag ohne Angabe zum Zuschuss des Arbeitgebers ist dabei ganz als Entgeltumwandlung gerechnet; bitte prüfen, ob der Arbeitgeber ihn finanziert.',
-                ]
-              : []),
+            ...(unstated ? [UNSTATED_SUBSIDY_NOTE] : []),
           ],
   };
 }
@@ -1939,16 +1956,22 @@ export function valuesOf(questionnaire: Questionnaire, definition: FormDefinitio
   return { valueOf, argumentOf };
 }
 
-/** Whether a condition and named test hold, with the test's facts. */
+/**
+ * Whether a condition and named test hold, with the test's facts. `employerPays`: contracts without
+ * a stated subsidy read as the employer's own instead of converted pay (`umwandlung`).
+ */
 export function ruleHolds(
   rule: Pick<CheckHint, 'when' | 'test'>,
   values: Values,
+  employerPays = false,
 ): { holds: boolean; detail: string[]; uncertain: boolean } {
   if (rule.when && !evaluateCondition(rule.when, values.valueOf)) {
     return { holds: false, detail: [], uncertain: false };
   }
   if (!rule.test) return { holds: true, detail: [], uncertain: false };
-  const outcome = HINT_TESTS[rule.test.fn]?.run(rule.test.args.map(values.argumentOf));
+  const test = HINT_TESTS[rule.test.fn];
+  const args = rule.test.args.map(values.argumentOf);
+  const outcome = test?.run(employerPays ? employerFinanced(test.args, args) : args);
   return {
     holds: outcome?.holds === true,
     detail: outcome?.detail ?? [],

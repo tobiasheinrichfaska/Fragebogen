@@ -4,7 +4,14 @@
 // — never sealed, never decided by the app. A special case (exclusion) gives none at all.
 import { formatGermanDate, isIsoDate } from './dates';
 import { fieldLabel } from './form';
-import { describeHint, activeExclusions, rolesOf, ruleHolds, valuesOf } from './hints';
+import {
+  activeExclusions,
+  describeHint,
+  rolesOf,
+  ruleHolds,
+  UNSTATED_SUBSIDY_NOTE,
+  valuesOf,
+} from './hints';
 import type { Derivation, DerivationRule, FormDefinition, Questionnaire } from './model';
 
 export type DerivationStatus = 'proposed' | 'incomplete' | 'excluded' | 'none';
@@ -81,19 +88,31 @@ export function derive(
         `Es fehlt noch der Teil ${missing.map((role) => `„${role.label}“`).join(' und ')}.`,
       );
     }
-    for (const rule of rules) {
-      const outcome = ruleHolds(rule, values);
-      if (!outcome.holds) continue;
-      const value =
-        rule.valueFrom === undefined ? rule.value : (values.valueOf(rule.valueFrom) ?? undefined);
-      if (typeof value !== 'string') continue;
-      return result(derivation, 'proposed', rule.reason, {
-        value,
-        check: rule.check === true || outcome.uncertain,
-        detail: outcome.detail,
-      });
-    }
-    return result(derivation, 'none', 'Keine Regel passt – bitte selbst bestimmen.');
+    const first = (employerPays: boolean) => {
+      for (const rule of rules) {
+        const outcome = ruleHolds(rule, values, employerPays);
+        if (!outcome.holds) continue;
+        const value =
+          rule.valueFrom === undefined ? rule.value : (values.valueOf(rule.valueFrom) ?? undefined);
+        if (typeof value === 'string') return { rule, outcome, value };
+      }
+      return undefined;
+    };
+    const found = first(false);
+    if (!found) return result(derivation, 'none', 'Keine Regel passt – bitte selbst bestimmen.');
+    const { rule, outcome, value } = found;
+    // The doubt of an earlier rule that just does not hold counts as well, but only where it decides:
+    // the bAV contract without a stated subsidy, read as the employer's, gives another value (audit
+    // 2026-12-23, at the JAEG).
+    const depends = first(true)?.value !== value;
+    return result(derivation, 'proposed', rule.reason, {
+      value,
+      check: rule.check === true || outcome.uncertain || depends,
+      detail:
+        depends && !outcome.detail.includes(UNSTATED_SUBSIDY_NOTE)
+          ? [...outcome.detail, UNSTATED_SUBSIDY_NOTE]
+          : outcome.detail,
+    });
   };
   const byId = new Map(derivations.map((derivation) => [derivation.id, derivation]));
   // A joined proposal: every part must give a value; the parts' reasons become its facts.
