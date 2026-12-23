@@ -47,6 +47,7 @@ import { outsideValidityAdviceFor } from '../logic/validity';
 import { Banner, Card, Explainer, NoticeText, type BannerMessage } from './common';
 import { MasterDataLink } from './MasterDataLink';
 import { isTextLike, takesStepFocus, typedSince } from './fieldKinds';
+import { focusHeading, focusIsLost } from './focus';
 import { FieldInput } from './FieldInput';
 import { TableStep } from './TableStep';
 import { usePendingCommit, usePendingRef, type PendingRef } from './pendingCommit';
@@ -112,10 +113,8 @@ export function InterviewScreen(props: Props) {
     mounted.current = true;
     if (!first && shownStep.current === step?.key) return;
     shownStep.current = step?.key;
-    const active = document.activeElement;
-    const lost = active === null || active === document.body;
-    if (!takesStepFocus(first, lost, screen.current?.contains(active) === true)) return;
-    screen.current?.querySelector<HTMLElement>('.card h2')?.focus({ preventScroll: true });
+    const inside = screen.current?.contains(document.activeElement) === true;
+    if (takesStepFocus(first, focusIsLost(), inside)) focusHeading(screen.current);
   }, [step?.key]);
   const progress = interviewProgress(steps);
   const role =

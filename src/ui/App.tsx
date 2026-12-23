@@ -55,6 +55,7 @@ import {
 } from '../logic/session';
 import { Banner, Card, type BannerMessage } from './common';
 import { DoneScreen } from './DoneScreen';
+import { focusHeading, focusIsLost } from './focus';
 import { InterviewScreen } from './InterviewScreen';
 import { KanzleiScreen } from './KanzleiScreen';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
@@ -309,10 +310,14 @@ function Workspace({
   // middle of its list, the signature page at its end).
   const page = `${screen.kind}|${session?.role ?? ''}|${session?.stepKey ?? ''}`;
   const shownPage = useRef(page);
+  const shownScreen = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (shownPage.current === page) return;
     shownPage.current = page;
     document.querySelector('main.shell')?.scrollIntoView?.({ block: 'start' });
+    // A screen that replaced the pressed button begins at its heading, as the steps of the interview
+    // do (which has taken the focus itself by now); never on opening the app (2026-12-23).
+    if (focusIsLost()) focusHeading(shownScreen.current);
   }, [page]);
 
   useEffect(() => {
@@ -669,110 +674,112 @@ function Workspace({
       {banner && <Banner message={banner} onClose={() => setBanner(undefined)} />}
       {passwordDialog}
 
-      {screen.kind === 'start' && (
-        <StartScreen
-          registry={registry}
-          onNew={startNew}
-          onOpen={(f) => void open(f)}
-          onKanzlei={() => {
-            setBanner(undefined);
-            setScreen({ kind: 'kanzlei' });
-          }}
-          onMasterDataLink={() => {
-            setBanner(undefined);
-            setScreen({ kind: 'stammdaten' });
-          }}
-          onClearAll={clearAll}
-        />
-      )}
-      {screen.kind === 'kanzlei' && (
-        <KanzleiScreen
-          registry={registry}
-          {...(start?.inbox ? { initialInbox: start.inbox } : {})}
-          {...(remembered.ok && remembered.data ? { remembered: remembered.data } : {})}
-          onBack={() => setScreen({ kind: 'start' })}
-        />
-      )}
-      {screen.kind === 'stammdaten' && (
-        <Card title="Stammdaten-Link erstellen oder ändern">
-          <MasterDataLinkForm
+      <div ref={shownScreen}>
+        {screen.kind === 'start' && (
+          <StartScreen
             registry={registry}
-            {...(remembered.ok && remembered.data ? { initial: remembered.data } : {})}
-            {...(remembered.ok && remembered.form ? { initialForm: remembered.form } : {})}
+            onNew={startNew}
+            onOpen={(f) => void open(f)}
+            onKanzlei={() => {
+              setBanner(undefined);
+              setScreen({ kind: 'kanzlei' });
+            }}
+            onMasterDataLink={() => {
+              setBanner(undefined);
+              setScreen({ kind: 'stammdaten' });
+            }}
+            onClearAll={clearAll}
           />
-          <div className="nav">
-            <button type="button" className="link" onClick={() => setScreen({ kind: 'start' })}>
-              Zur Startseite
-            </button>
-          </div>
-        </Card>
-      )}
-      {session && screen.kind === 'roles' && (
-        <RolesScreen
-          session={session}
-          onEnter={enter}
-          onNewVersion={(r) => continueRole(startNewVersion(session, r))}
-          onReopen={(r) => continueRole(reopen(session, r))}
-          onSaveInterim={saveInterim}
-          onTakeOver={(f) => void takeOverFile(f)}
-          onPdf={(password) => void pdf(password)}
-          pdfBusy={pdfBusy}
-          onClose={close}
-          onDiscard={discard}
-          transfer={transferOffer(
-            session.questionnaire,
-            session.form,
-            masterDataLinkBase(location.href, APP_CONFIG.appAddress),
-          )}
-          onLinkCopied={() => setSession(markSaved(session))}
-        />
-      )}
-      {session && screen.kind === 'interview' && (
-        <InterviewScreen
-          session={session}
-          forms={registry.forms.map((form) => form.definition)}
-          onSession={setSession}
-          onBanner={setBanner}
-          onSign={() => setScreen({ kind: 'sign' })}
-          onPause={(current) => {
-            setSession(leaveRole(current));
-            setScreen({ kind: 'roles' });
-          }}
-          onSaveInterim={saveInterim}
-          onDiscard={discard}
-        />
-      )}
-      {session && screen.kind === 'sign' && (
-        <SignatureScreen
-          session={session}
-          tracker={tracker}
-          onBack={() => setScreen({ kind: 'interview' })}
-          onSealed={(sealed, sealedRole, warnings) => {
-            setSession(sealed);
-            setScreen({ kind: 'done', role: sealedRole });
-            setBanner(
-              warnings.length > 0 ? { tone: 'warning', text: warnings.join(' ') } : undefined,
-            );
-          }}
-        />
-      )}
-      {session && screen.kind === 'done' && (
-        <DoneScreen
-          session={session}
-          role={screen.role}
-          onOverview={() => setScreen({ kind: 'roles' })}
-          onSaveInterim={saveInterim}
-          onPdf={(password) => void pdf(password)}
-          pdfBusy={pdfBusy}
-          pdfMade={pdfMadeFor === session}
-          transfer={transferOffer(
-            session.questionnaire,
-            session.form,
-            masterDataLinkBase(location.href, APP_CONFIG.appAddress),
-          )}
-          onLinkCopied={() => setSession(markSaved(session))}
-        />
-      )}
+        )}
+        {screen.kind === 'kanzlei' && (
+          <KanzleiScreen
+            registry={registry}
+            {...(start?.inbox ? { initialInbox: start.inbox } : {})}
+            {...(remembered.ok && remembered.data ? { remembered: remembered.data } : {})}
+            onBack={() => setScreen({ kind: 'start' })}
+          />
+        )}
+        {screen.kind === 'stammdaten' && (
+          <Card title="Stammdaten-Link erstellen oder ändern">
+            <MasterDataLinkForm
+              registry={registry}
+              {...(remembered.ok && remembered.data ? { initial: remembered.data } : {})}
+              {...(remembered.ok && remembered.form ? { initialForm: remembered.form } : {})}
+            />
+            <div className="nav">
+              <button type="button" className="link" onClick={() => setScreen({ kind: 'start' })}>
+                Zur Startseite
+              </button>
+            </div>
+          </Card>
+        )}
+        {session && screen.kind === 'roles' && (
+          <RolesScreen
+            session={session}
+            onEnter={enter}
+            onNewVersion={(r) => continueRole(startNewVersion(session, r))}
+            onReopen={(r) => continueRole(reopen(session, r))}
+            onSaveInterim={saveInterim}
+            onTakeOver={(f) => void takeOverFile(f)}
+            onPdf={(password) => void pdf(password)}
+            pdfBusy={pdfBusy}
+            onClose={close}
+            onDiscard={discard}
+            transfer={transferOffer(
+              session.questionnaire,
+              session.form,
+              masterDataLinkBase(location.href, APP_CONFIG.appAddress),
+            )}
+            onLinkCopied={() => setSession(markSaved(session))}
+          />
+        )}
+        {session && screen.kind === 'interview' && (
+          <InterviewScreen
+            session={session}
+            forms={registry.forms.map((form) => form.definition)}
+            onSession={setSession}
+            onBanner={setBanner}
+            onSign={() => setScreen({ kind: 'sign' })}
+            onPause={(current) => {
+              setSession(leaveRole(current));
+              setScreen({ kind: 'roles' });
+            }}
+            onSaveInterim={saveInterim}
+            onDiscard={discard}
+          />
+        )}
+        {session && screen.kind === 'sign' && (
+          <SignatureScreen
+            session={session}
+            tracker={tracker}
+            onBack={() => setScreen({ kind: 'interview' })}
+            onSealed={(sealed, sealedRole, warnings) => {
+              setSession(sealed);
+              setScreen({ kind: 'done', role: sealedRole });
+              setBanner(
+                warnings.length > 0 ? { tone: 'warning', text: warnings.join(' ') } : undefined,
+              );
+            }}
+          />
+        )}
+        {session && screen.kind === 'done' && (
+          <DoneScreen
+            session={session}
+            role={screen.role}
+            onOverview={() => setScreen({ kind: 'roles' })}
+            onSaveInterim={saveInterim}
+            onPdf={(password) => void pdf(password)}
+            pdfBusy={pdfBusy}
+            pdfMade={pdfMadeFor === session}
+            transfer={transferOffer(
+              session.questionnaire,
+              session.form,
+              masterDataLinkBase(location.href, APP_CONFIG.appAddress),
+            )}
+            onLinkCopied={() => setSession(markSaved(session))}
+          />
+        )}
+      </div>
 
       <footer className="footer">
         {APP_NAME} {APP_VERSION}

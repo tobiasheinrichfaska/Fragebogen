@@ -222,7 +222,9 @@ test('MT-11: a new step takes the focus, the arrow keys move between the answers
 // screen reader (Tobias 2026-12-23). How NVDA or VoiceOver words and orders it stays the manual test.
 test('MT-136: every step gives a screen reader the name, role and state to read out', async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium hands out its accessibility tree');
   const { found, app } = await openTestApp(page, 'sofortmeldung-arbeitgeber-zusammenfassung');
   const cdp = await page.context().newCDPSession(page);
   /** The focused element as a screen reader gets it. */
@@ -281,11 +283,47 @@ test('MT-136: every step gives a screen reader the name, role and state to read 
 
   await reach(app.getByRole('button', { name: /^Unterbrechen – zur Übersicht/ }));
   await page.keyboard.press('Enter');
-  await expect.poll(() => heading(app)).toBe('Wer füllt jetzt aus?');
+  await reads({ role: 'heading', name: 'Wer füllt jetzt aus?' });
   await reach(roleRow(app, 'Arbeitgeber').getByRole('button', { name: 'Weitermachen' }));
   await page.keyboard.press('Enter');
   // The first step after opening takes the focus too: the question left open.
   await reads({ role: 'heading', name: 'Welche Personalnummer hat die Person? (freiwillig)' });
+  await expectQuiet(page, found);
+});
+
+// 2026-12-23: outside the interview the focus was lost with the button pressed, and a screen reader
+// started at the top of the page again.
+test('MT-136: every screen takes the focus lost with the button pressed', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-arbeitgeber-zusammenfassung');
+  const focused = (title: string) =>
+    expect(app.getByRole('heading', { name: title, exact: true })).toBeFocused();
+  const go = async (label: string | RegExp, title: string) => {
+    await app.getByRole('button', { name: label }).focus();
+    await page.keyboard.press('Enter');
+    await focused(title);
+  };
+  await go(/^Unterbrechen – zur Übersicht/, 'Wer füllt jetzt aus?');
+  await go('Weitermachen', 'Welche Personalnummer hat die Person? (freiwillig)');
+  await go(SUMMARY_LINK, 'Zusammenfassung');
+  await go('Weiter zum Abschluss', 'Abschließen: Arbeitgeber');
+  await go('Zurück zur Zusammenfassung', 'Zusammenfassung');
+  await go('Weiter zum Abschluss', 'Abschließen: Arbeitgeber');
+  await press(app, 'Ich bestätige die Angaben des Arbeitgebers.');
+  await press(app, 'Ohne Unterschrift abschließen');
+  await go('Abschließen', 'Arbeitgeber: abgeschlossen');
+  await go(/zur Übersicht$/i, 'Wer füllt jetzt aus?');
+  await go('Fragebogen schließen', 'Neuer Fragebogen');
+  await go(/^Eingänge zusammenführen/, 'Kanzlei: Eingänge zusammenführen');
+  await go('Zur Startseite', 'Neuer Fragebogen');
+  await go(/^Stammdaten-Link erstellen/, 'Stammdaten-Link erstellen oder ändern');
+  await go('Zur Startseite', 'Neuer Fragebogen');
+  await expectQuiet(page, found);
+});
+
+test('MT-136: opening the app leaves the focus at the top of the page', async ({ page }) => {
+  const { found, app } = await openApp(page);
+  await expect(app.getByRole('heading', { name: 'Neuer Fragebogen' })).toBeVisible();
+  await expect(page.locator('body')).toBeFocused();
   await expectQuiet(page, found);
 });
 
