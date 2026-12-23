@@ -2,6 +2,7 @@
 // employment follows the kind of pay. Fictitious data.
 import { join } from 'node:path';
 import { derive, proposalLine } from '../../src/logic/derivations';
+import { visibleFields } from '../../src/logic/form';
 import { checkHints } from '../../src/logic/hints';
 import type { FieldValue, Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
@@ -28,6 +29,12 @@ const answers = (entgelt: string, abweichend = true): Record<string, FieldValue>
   agEntgeltArt: entgelt,
 });
 
+const change: Record<string, FieldValue> = {
+  agAnlass: 'aenderung',
+  agBeschaeftigungsbeginn: '05.01.2027',
+  agEntgeltArt: 'monatsentgelt',
+};
+
 const proposal = (values: Record<string, FieldValue>) =>
   derive(employer(values), form.definition).find((r) => r.id === 'svBeginn');
 const hints = (values: Record<string, FieldValue>) =>
@@ -49,9 +56,26 @@ describe('Personalfragebogen 1.3.0 — start of the employment', () => {
   });
 
   it('takes the day of the change for a change', () => {
-    expect(proposal({ ...answers('monatsentgelt'), agAnlass: 'aenderung' })?.value).toBe(
-      '2027-01-05',
+    expect(proposal(change)?.value).toBe('2027-01-05');
+  });
+
+  // Audit 2026-12-23: a contract of 2020 got hints on a partial month and on pay from its start.
+  it('asks a change neither for the start of the contract nor notes that it differs', () => {
+    expect(
+      visibleFields(form.definition, 'arbeitgeber', { agAnlass: 'aenderung' }).map((f) => f.id),
+    ).not.toContain('agVertragsbeginnAbweichend');
+    // Also with the answers given before the reason was set to a change.
+    const q = ok(
+      setValue(employer(answers('monatsentgelt')), form, 'arbeitgeber', 'agAnlass', 'aenderung'),
     );
+    const noted = checkHints(q, form.definition).map((h) => h.id);
+    for (const id of [
+      'vertragsbeginnWeichtAb',
+      'monatsentgeltErstAbArbeit',
+      'vertragsbeginnAnderesJahr',
+    ]) {
+      expect(noted).not.toContain(id);
+    }
   });
 
   it('refuses a contract that starts after the first working day', () => {
