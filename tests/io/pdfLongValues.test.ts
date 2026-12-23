@@ -10,6 +10,7 @@ import { writeQuestionnairePdf, type PdfFonts } from '../../src/io/pdfWriter';
 import { buildStartPoint, parseStartPoint, type StartPoint } from '../../src/logic/startPoints';
 import { DRAFTS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { keepForPdfa } from '../support/pdfaOut';
+import { pieces } from '../support/pdfPieces';
 import { completeSofortmeldung, sofortmeldung } from '../support/sofortmeldungSession';
 import beispiel from '../fixtures/forms/beispiel/1.0.0.json';
 import { createQuestionnaire, sealPart, startPart } from '../../src/logic/questionnaire';
@@ -89,28 +90,6 @@ async function pdfWith(people: number, text?: string, wageTypes?: string, lastMo
     FONTS,
   );
   return written.bytes;
-}
-
-interface Piece {
-  page: number;
-  y: number;
-  text: string;
-  font: string;
-}
-
-/** Every piece of text, its height on the page and its font, page by page. */
-async function pieces(bytes: Uint8Array): Promise<Piece[]> {
-  const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
-  const found: Piece[] = [];
-  for (let page = 1; page <= doc.numPages; page++) {
-    const content = await (await doc.getPage(page)).getTextContent();
-    for (const item of content.items) {
-      if ('str' in item && item.str.trim() !== '') {
-        found.push({ page, y: item.transform[5] ?? 0, text: item.str, font: item.fontName });
-      }
-    }
-  }
-  return found;
 }
 
 /** The readable part: everything before the Prüfblatt. */

@@ -3,6 +3,7 @@
 // condition and named test hold gives the value and its reason. Only a proposal for the recipient
 // — never sealed, never decided by the app. A special case (exclusion) gives none at all.
 import { formatGermanDate, isIsoDate } from './dates';
+import { fieldLabel } from './form';
 import { describeHint, activeExclusions, rolesOf, ruleHolds, valuesOf } from './hints';
 import type { Derivation, DerivationRule, FormDefinition, Questionnaire } from './model';
 
@@ -130,9 +131,7 @@ export function describeRule(rule: DerivationRule, definition: FormDefinition): 
     rule.when || rule.test
       ? describeHint({ id: 'rule', message: rule.reason, ...rule }, definition)
       : 'sonst';
-  const from = definition.sections
-    .flatMap((section) => section.fields)
-    .find((field) => field.id === rule.valueFrom);
-  const value = rule.value ?? `Angabe „${from?.label ?? rule.valueFrom ?? ''}“`;
+  const from = rule.valueFrom === undefined ? '' : fieldLabel(definition, rule.valueFrom);
+  const value = rule.value ?? `Angabe „${from}“`;
   return `${value}: ${when} – ${rule.reason}${rule.check ? ' (prüfen)' : ''}`;
 }

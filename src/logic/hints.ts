@@ -5,7 +5,14 @@
 import { describeCondition, evaluateCondition, forEachLeaf } from './conditions';
 import { ageOn, dayNumber, formatGermanDate, isIsoDate, MONTH_NAMES } from './dates';
 import { displayValue } from './display';
-import { fieldsById, ownerOfField, roleLabel, takenOverValue, visibility } from './form';
+import {
+  fieldLabelIn,
+  fieldsById,
+  ownerOfField,
+  roleLabel,
+  takenOverValue,
+  visibility,
+} from './form';
 import { canonicalize } from './jcs';
 import {
   berufsmaessigNachVorbeschaeftigungen,
@@ -2138,7 +2145,7 @@ export function describeHint(hint: CheckHint, definition: FormDefinition): strin
     parts.push(hint.test && 'any' in hint.when ? `(${when})` : when);
   }
   if (hint.test) {
-    const labels = hint.test.args.map((id) => fields.get(id)?.label ?? id);
+    const labels = hint.test.args.map((id) => fieldLabelIn(fields, id));
     parts.push(HINT_TESTS[hint.test.fn]?.describe(labels) ?? hint.test.fn);
   }
   return `wenn ${parts.join(' und ')}`;

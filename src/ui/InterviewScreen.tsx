@@ -622,37 +622,29 @@ function SummaryStep({
             lassen Sie sie leer.
           </p>
           <ul>
-            {voluntaryDeferred.map((id) => {
-              const required = summary.missingRequired.includes(id);
-              return (
-                <li key={id}>
-                  <span>
-                    {label(id)}
-                    {required && <span className="muted"> (Pflicht)</span>}
-                  </span>
-                  <button
-                    type="button"
-                    className="link"
-                    onClick={() => onSession(editFromSummary(session, id))}
-                  >
-                    beantworten
-                  </button>
-                  {!required && (
-                    <button
-                      type="button"
-                      className="link"
-                      onClick={() => {
-                        const result = leaveEmpty(session, id);
-                        if (result.ok) onSession(result.session);
-                        else onBanner({ tone: 'error', text: result.message });
-                      }}
-                    >
-                      leer lassen
-                    </button>
-                  )}
-                </li>
-              );
-            })}
+            {voluntaryDeferred.map((id) => (
+              <li key={id}>
+                <span>{label(id)}</span>
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => onSession(editFromSummary(session, id))}
+                >
+                  beantworten
+                </button>
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    const result = leaveEmpty(session, id);
+                    if (result.ok) onSession(result.session);
+                    else onBanner({ tone: 'error', text: result.message });
+                  }}
+                >
+                  leer lassen
+                </button>
+              </li>
+            ))}
           </ul>
         </div>
       )}
