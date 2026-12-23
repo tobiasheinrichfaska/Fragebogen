@@ -166,3 +166,13 @@ describe('nothing typed is dropped and no button does nothing, cycle 8', () => {
     expect(buttons).toHaveLength(2);
   });
 });
+
+// Audit 2026-12-23, cycle 9 (auditor B): a protected interim link said „Kennwort oben“ with no
+// password above it, and „ändern“ was out of reach.
+describe('the chosen protection on the overview, cycle 9', () => {
+  it('shows wherever a link is offered, not only once the PDF can be made', () => {
+    expect(source('RolesScreen.tsx')).toContain(
+      "{((anySealed && blockers.length === 0) || transfer.kind === 'link') && protection.status}",
+    );
+  });
+});

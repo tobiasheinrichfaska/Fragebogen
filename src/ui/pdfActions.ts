@@ -14,6 +14,7 @@ import {
   editClues,
   EDIT_CLUE_MESSAGES,
   imageFileToRgba,
+  pageLimitNote,
   passwordIssue,
   readPdfText,
   renderPdfPages,
@@ -384,6 +385,9 @@ export async function openPdfOrImage(
     }
     const { text, password } = read;
     const lines = decodeDataLines(text.lines);
+    // Pages beyond the limit are not read: said with every outcome (audit 2026-12-23, cycle 9).
+    const limit = pageLimitNote(text.pages);
+    const limitNotes = limit === undefined ? [] : [limit];
     if (lines.ok) {
       const clues = editClues(bytes, text.producer).map((clue) => EDIT_CLUE_MESSAGES[clue]);
       return fromPackageText(
@@ -393,6 +397,7 @@ export async function openPdfOrImage(
         [
           'Geprüft wurden die Datenseiten, nicht der sichtbare Text.',
           ...(password === undefined ? [] : ['Die PDF war mit einem Kennwort geschützt.']),
+          ...limitNotes,
         ],
         clues,
       );
@@ -400,12 +405,21 @@ export async function openPdfOrImage(
     if (lines.issue !== 'notFound') {
       return {
         kind: 'error',
-        message: { tone: 'error', text: DATA_LINES_MESSAGES[lines.issue], detail: lines.detail },
+        message: {
+          tone: 'error',
+          text: DATA_LINES_MESSAGES[lines.issue],
+          detail: [...lines.detail, ...limitNotes],
+        },
       };
     }
     // No text data pages: a scan or a print-to-PDF. Look for the QR codes on the pages.
     const payloads = (await renderPdfPages(library, bytes, readQrCodes, password)).flat();
-    return fromQr([...collected, ...payloads], registry, arrival, DATA_LINES_MESSAGES.notFound);
+    return fromQr(
+      [...collected, ...payloads],
+      registry,
+      arrival,
+      [DATA_LINES_MESSAGES.notFound, ...limitNotes].join(' '),
+    );
   } catch (error) {
     return { kind: 'error', message: unreadableFile(error) };
   }

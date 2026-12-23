@@ -173,7 +173,8 @@ export function RolesScreen(props: Props) {
             }}
           />
         )}
-        {anySealed && blockers.length === 0 && protection.status}
+        {/* Also with an interim link: its password and „ändern“ stand here (cycle 9). */}
+        {((anySealed && blockers.length === 0) || transfer.kind === 'link') && protection.status}
         <div className="nav">
           <button type="button" onClick={onSaveInterim}>
             Zwischenstand speichern
