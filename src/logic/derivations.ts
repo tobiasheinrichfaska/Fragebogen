@@ -6,10 +6,10 @@ import { formatGermanDate, isIsoDate } from './dates';
 import { fieldLabel } from './form';
 import {
   activeExclusions,
+  BAV_READINGS,
   describeHint,
   rolesOf,
   ruleHolds,
-  UNSTATED_SUBSIDY_NOTE,
   valuesOf,
 } from './hints';
 import type { Derivation, DerivationRule, FormDefinition, Questionnaire } from './model';
@@ -88,9 +88,9 @@ export function derive(
         `Es fehlt noch der Teil ${missing.map((role) => `„${role.label}“`).join(' und ')}.`,
       );
     }
-    const first = (employerPays: boolean) => {
+    const first = (read?: (typeof BAV_READINGS)[number]['read']) => {
       for (const rule of rules) {
-        const outcome = ruleHolds(rule, values, employerPays);
+        const outcome = ruleHolds(rule, values, read);
         if (!outcome.holds) continue;
         const value =
           rule.valueFrom === undefined ? rule.value : (values.valueOf(rule.valueFrom) ?? undefined);
@@ -98,20 +98,20 @@ export function derive(
       }
       return undefined;
     };
-    const found = first(false);
+    const found = first();
     if (!found) return result(derivation, 'none', 'Keine Regel passt – bitte selbst bestimmen.');
     const { rule, outcome, value } = found;
     // The doubt of an earlier rule that just does not hold counts as well, but only where it decides:
-    // the bAV contract without a stated subsidy, read as the employer's, gives another value (audit
-    // 2026-12-23, at the JAEG).
-    const depends = first(true)?.value !== value;
+    // the bAV contract without a stated subsidy read as the employer's, or the employer's part kept
+    // out of the 4 %, gives another value (audit 2026-12-23, at the JAEG).
+    const doubts = BAV_READINGS.filter(({ read }) => first(read)?.value !== value);
     return result(derivation, 'proposed', rule.reason, {
       value,
-      check: rule.check === true || outcome.uncertain || depends,
-      detail:
-        depends && !outcome.detail.includes(UNSTATED_SUBSIDY_NOTE)
-          ? [...outcome.detail, UNSTATED_SUBSIDY_NOTE]
-          : outcome.detail,
+      check: rule.check === true || outcome.uncertain || doubts.length > 0,
+      detail: [
+        ...outcome.detail,
+        ...doubts.map(({ note }) => note).filter((note) => !outcome.detail.includes(note)),
+      ],
     });
   };
   const byId = new Map(derivations.map((derivation) => [derivation.id, derivation]));

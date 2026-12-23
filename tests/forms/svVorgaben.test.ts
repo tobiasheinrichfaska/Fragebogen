@@ -934,6 +934,91 @@ describe('Entgeltumwandlung with an employer subsidy above the 4 % near the JAEG
   });
 });
 
+// Audit 2026-12-23: the forms do not hand the Durchführungsweg to the pay tests. Unterstützungskasse and
+// Direktzusage have a 4 % limit of their own, and what the employer pays there is no pay at all; the
+// other three share one limit, and the employer's part above it is pay. Where the two readings differ
+// the proposal asks for a check.
+describe('bAV contracts whose limit depends on the Durchführungsweg', () => {
+  const personalfragebogen120 = registeredFrom(
+    readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')),
+  );
+  const contracts = (art: string, ...rows: [string, string, string | null][]): Answers => ({
+    agBav: art,
+    agBavVertraege: rows.map(([bavWeg, bavBeitrag, bavZuschuss], i) => ({
+      rowId: `r${String(i + 1)}`,
+      bavWeg,
+      bavBeitrag,
+      bavZuschuss,
+    })),
+  });
+  const proposed = (art: 'svpflichtig' | 'minijob', pay: string, bavAnswers: Answers) =>
+    assess(
+      person(art === 'minijob' ? 'minijob' : 'festeStelle'),
+      employer(art, monthly(pay), bavAnswers),
+      personalfragebogen120,
+    );
+  const ownLimit = 'Unterstützungskasse und Direktzusage haben eine eigene Grenze';
+
+  const besideUnterstuetzungskasse = (converted: string) =>
+    contracts(
+      'beides',
+      ['direktversicherung', converted, '0.00'],
+      ['unterstuetzungskasse', '300.00', '300.00'],
+    );
+
+  it('asks for a check where an employer-paid Unterstützungskasse may leave the 338 € alone', () => {
+    // 2.100 € − 338 € = 1.762 €: inside the Übergangsbereich.
+    const range = proposed('svpflichtig', '2100.00', besideUnterstuetzungskasse('338.00'));
+    expect(range.uebergang?.check).toBe(true);
+    expect(range.uebergang?.detail.join(' ')).toContain(ownLimit);
+    // 900 € − 330 € = 570 €: a Minijob.
+    const minijob = proposed('minijob', '900.00', besideUnterstuetzungskasse('330.00'));
+    expect(minijob.pgr?.check).toBe(true);
+    expect(minijob.bgr?.check).toBe(true);
+    expect(minijob.bgr?.detail.join(' ')).toContain(ownLimit);
+    // 12 × 6.262 € = 75.144 €: below the JAEG.
+    const jaeg = proposed('svpflichtig', '6600.00', besideUnterstuetzungskasse('338.00'));
+    expect(jaeg.bgr?.check).toBe(true);
+    expect(jaeg.bgr?.detail.join(' ')).toContain(ownLimit);
+  });
+
+  const EMPLOYER_EXCESS: [string, Answers][] = [
+    ['subsidy', contracts('umwandlung', ['direktversicherung', '500.00', '400.00'])],
+    [
+      'contract of the employer beside converted pay',
+      contracts(
+        'beides',
+        ['direktversicherung', '400.00', '400.00'],
+        ['direktversicherung', '100.00', '0.00'],
+      ),
+    ],
+    ['employer only', contracts('arbeitgeber', ['direktversicherung', '400.00', '400.00'])],
+    ['employer only, subsidy blank', contracts('arbeitgeber', ['pensionskasse', '400.00', null])],
+  ];
+
+  // 400 € − 338 € = 62 € are Arbeitsentgelt: 12 × 6.482 € = 77.784 €, above the 77.400 €.
+  it.each(EMPLOYER_EXCESS)('adds the 62 € above the limit to the pay: %s', (_label, bavAnswers) => {
+    const { bgr } = proposed('svpflichtig', '6420.00', bavAnswers);
+    expect(bgr).toMatchObject({ value: '9111', check: true });
+    const facts = bgr?.detail.join(' ').replace(/\u00a0/g, ' ');
+    expect(facts).toContain('62,00 € im Monat hinzugerechnet');
+    expect(facts).toContain(ownLimit);
+  });
+
+  it.each(EMPLOYER_EXCESS)('asks for no check far from the limits: %s', (_label, bavAnswers) => {
+    const { bgr } = proposed('svpflichtig', '3000.00', bavAnswers);
+    expect(bgr).toMatchObject({ value: '1111', check: false });
+  });
+
+  it('leaves the pay alone while the employer stays within the 4 %', () => {
+    const within = contracts('arbeitgeber', ['direktversicherung', '338.00', '338.00']);
+    expect(proposed('svpflichtig', '6450.00', within).bgr).toMatchObject({
+      value: '1111',
+      check: false,
+    });
+  });
+});
+
 const PROOF_SHORT: Record<string, string> = {
   'am Original geprüft': 'O',
   abgeleitet: 'A',
