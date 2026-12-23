@@ -390,13 +390,22 @@ function enterRoleAsIs(session: Session, role: RoleId): SessionResult {
   );
 }
 
+/**
+ * The notices the role confirmed in this session, also in its new draft: the summary shows them as
+ * confirmed, so „Zwischenstand speichern“ has to keep them (audit 2026-12-23, cycle 7).
+ */
+function withConfirmedNotices(session: Session, role: RoleId, q: Questionnaire): Questionnaire {
+  return withAcknowledged(q, role, session.acknowledged[role] ?? []);
+}
+
 /** A change after sealing: the next version starts from the sealed data, at the summary. */
 export function startNewVersion(session: Session, role: RoleId): SessionResult {
   const base = leaveRole(session);
   return withAdopted(
-    fromTransition(base, startPart(base.questionnaire, base.form, role), (q) =>
-      atSummary({ ...base, questionnaire: q }, role),
-    ),
+    fromTransition(base, startPart(base.questionnaire, base.form, role), (q) => ({
+      ...atSummary({ ...base, questionnaire: q }, role),
+      questionnaire: withConfirmedNotices(base, role, q),
+    })),
     role,
   );
 }
@@ -405,9 +414,10 @@ export function startNewVersion(session: Session, role: RoleId): SessionResult {
 export function reopen(session: Session, role: RoleId): SessionResult {
   const base = leaveRole(session);
   return withAdopted(
-    fromTransition(base, reopenPart(base.questionnaire, base.form, role), (q) =>
-      atSummary({ ...base, questionnaire: q }, role),
-    ),
+    fromTransition(base, reopenPart(base.questionnaire, base.form, role), (q) => ({
+      ...atSummary({ ...base, questionnaire: q }, role),
+      questionnaire: withConfirmedNotices(base, role, q),
+    })),
     role,
   );
 }

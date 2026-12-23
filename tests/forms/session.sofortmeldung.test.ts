@@ -205,6 +205,24 @@ describe('session — Sofortmeldung on one device', () => {
     expect(second.stepKey).toBe('summary');
   });
 
+  // Regression (audit 2026-12-23, cycle 7): the reopened or new draft lacked the confirmations the
+  // session still showed, so „Zwischenstand speichern“ wrote a file without them.
+  it('keeps the confirmed notices in the draft of a reopened part and of a new version', () => {
+    const confirmed = ['datenschutz', 'mitfuehrungspflicht'];
+    const fromFile = (s: Session) =>
+      sessionFromFile(
+        { questionnaire: s.questionnaire, form, origin: 'published' },
+        { ...T_PERSON, source: 'file' as const, fileSha256: 'c'.repeat(64) },
+      ).acknowledged.person;
+    const signed = personSigns(fresh());
+    const reopened = must(reopen(signed, 'person'));
+    expect(reopened.acknowledged.person).toEqual(confirmed);
+    expect(fromFile(reopened)).toEqual(confirmed);
+    const second = must(startNewVersion(employerSeals(signed), 'person'));
+    expect(second.acknowledged.person).toEqual(confirmed);
+    expect(fromFile(second)).toEqual(confirmed);
+  });
+
   it('shows the guardian as required once a minor has signed, and the guardian binds the person', () => {
     let s = personSigns(fresh(), { ...PERSON, geburtsdatum: '01.03.2010' });
     expect(roleStates(s).find((r) => r.role.id === 'vertretung')?.requirement).toMatchObject({

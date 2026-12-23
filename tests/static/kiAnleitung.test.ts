@@ -69,6 +69,14 @@ describe('docs/ki-anleitung-formulare.md', () => {
     expect(values.filter((key) => !named(key))).toEqual([]);
   });
 
+  // Audit 2026-12-23 (cycle 7): the guide named `test` without its shape, which the decoder takes
+  // only as { fn, args }.
+  it('shows how a check hint names its test', () => {
+    const shown = /"test": \{ "fn": "(\w+)", "args": \["\w+"(?:, "\w+")*\] \}/.exec(doc);
+    expect(shown?.[1]).toBeDefined();
+    expect(Object.keys(HINT_TESTS)).toContain(shown?.[1]);
+  });
+
   it('shows a valid definition as its example', () => {
     const example = /```json\n([\s\S]*?)\n```/.exec(doc)?.[1];
     expect(example).toBeDefined();

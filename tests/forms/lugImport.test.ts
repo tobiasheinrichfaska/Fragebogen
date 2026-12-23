@@ -336,6 +336,38 @@ describe('import file', () => {
     expect((other('türkisch').text ?? '').split('\r\n')).toContain('1001;17.05.1990;w;163;');
   });
 
+  // Regression (audit 2026-12-23, cycle 7): an input not yet entered further down the list used to
+  // win over the free entry before it — under `optional` the free entry then vanished silently.
+  it.each([false, true])(
+    'names a free entry although a later input of `first` is not entered (optional: %s)',
+    (optional) => {
+      const raw = structuredClone(mappingsRaw) as unknown as Record<string, unknown>[];
+      const fields = (raw[0]?.records as { fields: { name: string; values: unknown[] }[] }[])
+        .flatMap((record) => record.fields)
+        .filter((field) => field.name === 'Nationalitaet(Schluessel;Zusatz)');
+      expect(fields).toHaveLength(1);
+      (fields[0] as { values: unknown[] }).values[0] = {
+        first: [{ field: 'andereStaatsangehoerigkeit', code: 'schluessel' }, { input: 'lohnart' }],
+        ...(optional ? { optional: true } : {}),
+      };
+      const parsed = parseExportMappings(raw);
+      if (!parsed.ok) throw new Error(JSON.stringify(parsed.issues));
+      const result = buildLugImport(
+        questionnaire({
+          ...PERSON,
+          deutscheStaatsangehoerigkeit: false,
+          andereStaatsangehoerigkeit: 'sowjetisch',
+        }),
+        definition,
+        parsed.mappings[0] as ExportMapping,
+        { mandantennummer: '123', mode: 'neu' },
+      );
+      expect(result.problems.join(' ')).toContain(
+        '„sowjetisch“ steht nicht in der Liste – bitte von Hand eintragen',
+      );
+    },
+  );
+
   it('takes a value only while its condition holds, else the next source of `first`', () => {
     const withStart = (start: unknown): ExportMapping => {
       const raw = structuredClone(mappingsRaw) as unknown as Record<string, unknown>[];

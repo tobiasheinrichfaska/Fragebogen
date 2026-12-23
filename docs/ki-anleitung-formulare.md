@@ -228,8 +228,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `showWhileFilling: true` zeigt ihn zusätzlich der ausfüllenden Person – gleich nach einer Antwort,
   die er liest, und oben in ihrer Zusammenfassung („Bitte prüfen“, mit „ändern“). Nur für Hinweise,
   die ausschließlich Antworten **einer** Rolle lesen und auf die diese Person selbst reagieren kann
-  (z. B. Versicherungsnummer passt nicht zum Geburtsnamen); nie für Notizen der Kanzlei. `test` ist eine benannte Prüfung
-  mit festen Feldtypen: `regelaltersgrenzeErreicht`, `regelaltersgrenzeNichtErreicht`,
+  (z. B. Versicherungsnummer passt nicht zum Geburtsnamen); nie für Notizen der Kanzlei. `test` ist eine benannte Prüfung,
+  geschrieben als `"test": { "fn": "spaeterAls", "args": ["austrittsdatum", "eintrittsdatum"] }` – `fn`
+  ist ihr Name, `args` sind die Feld-IDs in der hier genannten Reihenfolge; andere Schlüssel sind nicht
+  erlaubt. Die Prüfungen mit ihren festen Feldtypen: `regelaltersgrenzeErreicht`, `regelaltersgrenzeNichtErreicht`,
   `regelaltersgrenzeInnerhalbEinesJahres` (Geburtsdatum, Stichtag); `spaeterAls` (Datum, Datum: das
   erste liegt nach dem zweiten); `inSpaeteremMonat` (Datum, Datum: das erste liegt in einem späteren
   Kalendermonat; nennt den Monatsersten, ab dem es wirkt – für die Rentenversicherung);
