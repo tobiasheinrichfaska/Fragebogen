@@ -62,6 +62,10 @@ export function SignaturePad({ strokes, onChange }: Props) {
   // The other touches while none is clearly a stroke, with their points: the palm may touch the pad
   // first and slide a little, so the stroke belongs to the one that travels further.
   const waiting = useRef(new Map<number, Touch>());
+  // Touches that came and lifted while the active one only rested: a finger's dots beside the hand
+  // that lay there first, or a hand's tap beside the finger that then draws. Drawn meanwhile, they
+  // are kept or dropped once that is clear (settle, dropTaps).
+  const tapped = useRef<Touch[]>([]);
   const landings = useRef(0);
 
   useEffect(() => {
@@ -71,7 +75,7 @@ export function SignaturePad({ strokes, onChange }: Props) {
       const rect = element.getBoundingClientRect();
       element.width = Math.round(rect.width * devicePixelRatio);
       element.height = Math.round(rect.height * devicePixelRatio);
-      draw(element, drawing.current ?? strokes);
+      draw(element, [...(drawing.current ?? strokes), ...tapped.current.map((t) => t.points)]);
     };
     resize();
     window.addEventListener('resize', resize);
@@ -100,15 +104,39 @@ export function SignaturePad({ strokes, onChange }: Props) {
   };
   const rests = (points: readonly Point[]) => isDot(points) || travel(points) <= RESTING;
 
+  const taps = () => tapped.current.map((touch) => touch.points);
+  const redraw = (all: readonly Point[][]) => {
+    if (canvas.current) draw(canvas.current, [...all, ...taps()]);
+  };
+
+  /** The active touch is a real stroke, so it was the finger: what tapped after it was the hand. */
+  const dropTaps = (current: Touch) => {
+    tapped.current = tapped.current.filter((touch) => touch.landed < current.landed);
+  };
+
+  /** Between two strokes: how far a waiting hand drifted so far says nothing about the next one. */
+  const forgetDrift = () => {
+    for (const touch of waiting.current.values()) touch.points = touch.points.slice(-1);
+  };
+
+  /** The finished drawing: taps later than a touch that only rested take the place of its line. */
+  const settle = (all: Point[][], current: Touch): Point[][] => {
+    const hand =
+      rests(current.points) && tapped.current.some((touch) => touch.landed > current.landed);
+    return [...all.slice(0, -1), ...taps(), ...(hand ? [] : [current.points])];
+  };
+
   /** `next` draws from now on, its points being the line so far; the line of a resting touch goes. */
   const takeOver = (next: Touch): boolean => {
     const before = drawing.current ?? strokes.map((s) => [...s]);
     const last = active.current?.points;
     const kept = last && rests(last) ? before.slice(0, -1) : before;
-    if (kept.length >= MAX_STROKES || total(kept) + next.points.length > MAX_POINTS) return false;
+    const all = [...kept, ...taps()];
+    if (all.length >= MAX_STROKES || total(all) + next.points.length > MAX_POINTS) return false;
     drawing.current = [...kept, next.points];
     active.current = next;
-    if (canvas.current) draw(canvas.current, drawing.current);
+    if (!rests(next.points)) dropTaps(next);
+    redraw(drawing.current);
     return true;
   };
 
@@ -126,8 +154,21 @@ export function SignaturePad({ strokes, onChange }: Props) {
     else if (current) waiting.current.set(current.id, current);
   };
 
+  /** A waiting touch lifted: remembered while the touch that landed before it still rests. */
+  const rememberTap = (touch: Touch) => {
+    const all = drawing.current;
+    if (!all || !active.current || touch.landed < active.current.landed) return;
+    // The resting touch's line makes room for it.
+    if (all.length + tapped.current.length > MAX_STROKES) return;
+    if (total([...all, ...taps()]) + touch.points.length > MAX_POINTS) return;
+    tapped.current.push(touch);
+    redraw(all);
+  };
+
   const finish = (event: PointerEvent<HTMLCanvasElement>) => {
+    const lifted = waiting.current.get(event.pointerId);
     waiting.current.delete(event.pointerId);
+    if (lifted && event.type === 'pointerup') rememberTap(lifted);
     const current = active.current;
     if (event.pointerId !== current?.id) return;
     // The palm lifted before the finger that came after it moved: the finger goes on.
@@ -138,9 +179,11 @@ export function SignaturePad({ strokes, onChange }: Props) {
       waiting.current.delete(other.id);
       return;
     }
+    if (drawing.current) onChange(settle(drawing.current, current));
     active.current = undefined;
-    if (drawing.current) onChange(drawing.current);
     drawing.current = undefined;
+    tapped.current = [];
+    forgetDrift();
   };
 
   return (
@@ -164,7 +207,11 @@ export function SignaturePad({ strokes, onChange }: Props) {
           return;
         }
         event.currentTarget.setPointerCapture(event.pointerId);
-        if (touch.type !== 'touch') waiting.current.clear();
+        if (!current) forgetDrift();
+        if (touch.type !== 'touch') {
+          waiting.current.clear();
+          tapped.current = [];
+        }
         takeOver(touch);
       }}
       onPointerMove={(event) => {
@@ -177,12 +224,15 @@ export function SignaturePad({ strokes, onChange }: Props) {
         const current = drawing.current;
         const stroke = active.current?.points;
         if (!stroke || event.pointerId !== active.current?.id) return;
-        if (!current || total(current) >= MAX_POINTS) return;
+        if (!current || total([...current, ...taps()]) >= MAX_POINTS) return;
         const last = stroke[stroke.length - 1];
         if (last && last.x === next.x && last.y === next.y) return;
         stroke.push(next);
-        if (waiting.current.size > 0 && !rests(stroke)) waiting.current.clear();
-        if (canvas.current) draw(canvas.current, current);
+        if (waiting.current.size + tapped.current.length > 0 && !rests(stroke)) {
+          waiting.current.clear();
+          dropTaps(active.current);
+        }
+        redraw(current);
       }}
       onPointerUp={finish}
       onPointerCancel={finish}

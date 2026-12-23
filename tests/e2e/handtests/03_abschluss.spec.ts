@@ -685,5 +685,97 @@ test.describe('on a touch screen', () => {
       expect(await drawn(0.7, 1)).toBe(false);
       await expectQuiet(page, found);
     });
+
+    // Audit 2026-12-23: the way a palm drifted between two strokes counted against the second one.
+    test('a palm that keeps drifting does not take the next stroke', async ({ page }) => {
+      const { found, at, touch, drawn, done } = await touchPad(page);
+      const comma = at(1, 0.1, 0.5);
+      const palm = at(2, 0.8, 0.8);
+      await touch('touchStart', [comma]);
+      await touch('touchMove', [shifted(comma, 6)]);
+      await touch('touchStart', [shifted(comma, 6), palm]);
+      await touch('touchMove', [shifted(comma, 12), palm]);
+      await touch('touchEnd', [shifted(comma, 12)]);
+      for (let px = 2; px <= 18; px += 2) await touch('touchMove', [shifted(palm, px)]);
+      const next = at(1, 0.4, 0.3);
+      await touch('touchStart', [shifted(palm, 18), next]);
+      for (let step = 1; step <= 35; step++) {
+        const y = next.y + (step % 10 < 5 ? step % 5 : 5 - (step % 5)) * 4;
+        await touch('touchMove', [
+          shifted(palm, 18 + Math.min(step, 6) * 2),
+          { ...shifted(next, step * 2), y },
+        ]);
+      }
+      await touch('touchEnd', []);
+
+      await expect(done).toBeEnabled();
+      expect(await drawn(0.09, 0.14)).toBe(true);
+      expect(await drawn(0.39, 0.45)).toBe(true);
+      expect(await drawn(0.54, 0.61)).toBe(true);
+      expect(await drawn(0.7, 1)).toBe(false);
+      await expectQuiet(page, found);
+    });
+
+    // Audit 2026-12-23: what the finger did while the hand already lay there was dropped, and the
+    // hand's own dot or line went into the signature instead.
+    for (const [what, slide, way] of [
+      ['a dot', 0, 0],
+      ['a short stroke', 10, 14],
+    ] as const) {
+      test(`${what} of the finger counts, not the hand that already rests`, async ({ page }) => {
+        const { found, at, touch, drawn } = await touchPad(page);
+        const palm = at(2, 0.8, 0.8);
+        const finger = at(1, 0.4, 0.2);
+        await touch('touchStart', [palm]);
+        if (slide > 0) await touch('touchMove', [shifted(palm, slide)]);
+        // Twice, like the dots of an umlaut.
+        for (const start of [finger, shifted(finger, 40)]) {
+          await touch('touchStart', [shifted(palm, slide), start]);
+          if (way > 0) await touch('touchMove', [shifted(palm, slide), shifted(start, way)]);
+          await touch('touchEnd', [shifted(start, way)]);
+        }
+        await touch('touchEnd', []);
+
+        expect(await drawn(0.38, 0.45)).toBe(true);
+        expect(await drawn(0.5, 0.57)).toBe(true);
+        expect(await drawn(0.7, 1)).toBe(false);
+        await expectQuiet(page, found);
+      });
+    }
+
+    test('a dot and the stroke after it both stay beside a resting hand', async ({ page }) => {
+      const { found, at, touch, drawn, done } = await touchPad(page);
+      const palm = at(2, 0.8, 0.8);
+      await touch('touchStart', [palm]);
+      await touch('touchStart', [palm, at(1, 0.4, 0.2)]);
+      await touch('touchEnd', [at(1, 0.4, 0.2)]);
+      await touch('touchStart', [palm, at(1, 0.05, 0.3)]);
+      await touch('touchMove', [palm, at(1, 0.07, 0.4)]);
+      await touch('touchMove', [palm, at(1, 0.3, 0.6)]);
+      await touch('touchEnd', []);
+
+      await expect(done).toBeEnabled();
+      expect(await drawn(0.04, 0.09)).toBe(true);
+      expect(await drawn(0.38, 0.42)).toBe(true);
+      expect(await drawn(0.7, 1)).toBe(false);
+      await expectQuiet(page, found);
+    });
+
+    test('a palm that only taps before the finger moves leaves no dot', async ({ page }) => {
+      const { found, at, touch, drawn, done } = await touchPad(page);
+      const palm = at(2, 0.8, 0.8);
+      await touch('touchStart', [at(1, 0.05, 0.3)]);
+      await touch('touchStart', [at(1, 0.05, 0.3), palm]);
+      await touch('touchEnd', [palm]);
+      await touch('touchMove', [at(1, 0.2, 0.6)]);
+      await touch('touchMove', [at(1, 0.4, 0.3)]);
+      await touch('touchEnd', []);
+
+      await expect(done).toBeEnabled();
+      expect(await drawn(0.04, 0.09)).toBe(true);
+      expect(await drawn(0.32, 0.41)).toBe(true);
+      expect(await drawn(0.7, 1)).toBe(false);
+      await expectQuiet(page, found);
+    });
   });
 });
