@@ -10,6 +10,7 @@ import {
   parseExportMappings,
   subFields,
   type ExportMapping,
+  type ExportValue,
 } from '../../src/logic/exportMapping';
 import { buildLugImport, neededInputs } from '../../src/logic/lugImport';
 import type { Questionnaire } from '../../src/logic/model';
@@ -116,6 +117,81 @@ describe('export mapping', () => {
       '"D(x;y)" has 2 sub-field(s), 1 value(s) given',
       '"weitereJobs" is a table',
     ]);
+  });
+
+  // Audit 2026-12-23 (finding 9): a date without format went into the file as 2026-11-02.
+  it('wants a date written as date or month', () => {
+    const withDate = structuredClone(definition) as typeof definition;
+    withDate.derivations = [
+      ...(withDate.derivations ?? []),
+      {
+        id: 'eintritt',
+        label: 'Eintritt',
+        rules: [{ valueFrom: 'agBeschaeftigungsbeginn', reason: 'Beginn' }],
+      },
+    ];
+    const values: ExportValue[] = [
+      { field: 'geburtsdatum' },
+      { derivation: 'eintritt' },
+      {
+        first: [
+          { field: 'familienname', when: { field: 'vorname', answered: true } },
+          { field: 'geburtsdatum' },
+        ],
+      },
+      { field: 'geburtsdatum', format: 'date' },
+      { field: 'agBeschaeftigungsbeginn', format: 'month' },
+      { derivation: 'eintritt', format: 'date' },
+      { first: [{ field: 'geburtsdatum' }], format: 'date' },
+      { first: [{ field: 'geburtsdatum', format: 'date' }] },
+      { field: 'geburtsdatum', slice: [0, 4] },
+      { field: 'familienname' },
+    ];
+    const broken: ExportMapping = {
+      ...mapping(),
+      employee: { ...mapping().employee, start: { field: 'agBeschaeftigungsbeginn' } },
+      records: [
+        { mask: 'X', fields: values.map((value, i) => ({ name: `F${i}`, values: [value] })) },
+      ],
+    };
+    const issues = checkExportMapping(broken, withDate);
+    expect(issues).toEqual(
+      ['$.employee.start', ...[0, 1, 2].map((i) => `$.records[0].fields[${i}].values[0]`)].map(
+        (path) => ({ path, message: 'a date needs format "date" (or "month")' }),
+      ),
+    );
+  });
+
+  // Audit 2026-12-23 (cycle 3, finding 4): a month field went into the file as 2026-11, too.
+  it('wants a month written as date or month', () => {
+    expect(
+      definition.sections.flatMap((s) => s.fields).find((f) => f.id === 'brancheSeit')?.type,
+    ).toBe('month');
+    const withMonth = structuredClone(definition) as typeof definition;
+    withMonth.derivations = [
+      ...(withMonth.derivations ?? []),
+      { id: 'seit', label: 'Seit', rules: [{ valueFrom: 'brancheSeit', reason: 'Seit' }] },
+    ];
+    const values: ExportValue[] = [
+      { field: 'brancheSeit' },
+      { derivation: 'seit' },
+      { first: [{ field: 'brancheSeit' }] },
+      { field: 'brancheSeit', format: 'month' },
+      { derivation: 'seit', format: 'month' },
+      { field: 'brancheSeit', slice: [0, 4] },
+    ];
+    const broken: ExportMapping = {
+      ...mapping(),
+      records: [
+        { mask: 'X', fields: values.map((value, i) => ({ name: `F${i}`, values: [value] })) },
+      ],
+    };
+    expect(checkExportMapping(broken, withMonth)).toEqual(
+      [0, 1, 2].map((i) => ({
+        path: `$.records[0].fields[${i}].values[0]`,
+        message: 'a date needs format "date" (or "month")',
+      })),
+    );
   });
 
   it('checks inputs: references, the fields they show and their conditions', () => {
@@ -259,6 +335,45 @@ describe('import file', () => {
     expect(free.text ?? '').not.toContain(';w;000');
     expect((other('türkisch').text ?? '').split('\r\n')).toContain('1001;17.05.1990;w;163;');
   });
+
+  // Regression (audit 2026-12-23, cycle 7): an input not yet entered further down the list used to
+  // win over the free entry before it — under `optional` the free entry then vanished silently.
+  // Cycle 8: the same under `optional` with the input first — an optional value never asks for it.
+  it.each([
+    { optional: false, inputFirst: false },
+    { optional: true, inputFirst: false },
+    { optional: true, inputFirst: true },
+  ])(
+    'names a free entry although an input of `first` is not entered (%o)',
+    ({ optional, inputFirst }) => {
+      const raw = structuredClone(mappingsRaw) as unknown as Record<string, unknown>[];
+      const fields = (raw[0]?.records as { fields: { name: string; values: unknown[] }[] }[])
+        .flatMap((record) => record.fields)
+        .filter((field) => field.name === 'Nationalitaet(Schluessel;Zusatz)');
+      expect(fields).toHaveLength(1);
+      (fields[0] as { values: unknown[] }).values[0] = {
+        first: inputFirst
+          ? [{ input: 'lohnart' }, { field: 'andereStaatsangehoerigkeit', code: 'schluessel' }]
+          : [{ field: 'andereStaatsangehoerigkeit', code: 'schluessel' }, { input: 'lohnart' }],
+        ...(optional ? { optional: true } : {}),
+      };
+      const parsed = parseExportMappings(raw);
+      if (!parsed.ok) throw new Error(JSON.stringify(parsed.issues));
+      const result = buildLugImport(
+        questionnaire({
+          ...PERSON,
+          deutscheStaatsangehoerigkeit: false,
+          andereStaatsangehoerigkeit: 'sowjetisch',
+        }),
+        definition,
+        parsed.mappings[0] as ExportMapping,
+        { mandantennummer: '123', mode: 'neu' },
+      );
+      expect(result.problems.join(' ')).toContain(
+        '„sowjetisch“ steht nicht in der Liste – bitte von Hand eintragen',
+      );
+    },
+  );
 
   it('takes a value only while its condition holds, else the next source of `first`', () => {
     const withStart = (start: unknown): ExportMapping => {

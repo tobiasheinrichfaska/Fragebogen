@@ -14,6 +14,7 @@ import type { Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { keepForPdfa } from '../support/pdfaOut';
+import { pageEnds, pieces } from '../support/pdfPieces';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
 const font = (name: string) =>
@@ -115,4 +116,60 @@ describe('Erfassungsblatt as PDF', () => {
       expect(raw).not.toContain(forbidden);
     }
   });
+});
+
+// Audit 2026-12-23 (cycle 6): a heading reserved only its own height, so with the page nearly full
+// it was drawn and its first row moved to the next page. Headings are bold, rows are not.
+describe('Erfassungsblatt — where a page ends', () => {
+  const entries = { mandantennummer: '123', mode: 'neu' as const, inputs: { lohnart: '2000' } };
+  const base = buildLugImport(questionnaire, form.definition, mapping, entries);
+  const sheetWith = (rows: number, list: 'problems' | 'notes' | 'none') =>
+    writeSheetPdf(
+      {
+        questionnaire,
+        definition: form.definition,
+        mapping,
+        result: {
+          ...base,
+          // Rows of one mask push the next heading line by line over the end of the page.
+          sheet: [
+            ...Array.from({ length: rows }, (_, i) => ({
+              mask: 'Beispiel|Füllung',
+              field: `Zeile ${i + 1}`,
+              value: 'x',
+            })),
+            { mask: 'Beispiel|Danach', field: 'Erste Zeile danach', value: 'y' },
+          ],
+          problems: list === 'problems' ? ['Beispiel – Feld: selbst erfassen'] : [],
+          notes: list === 'notes' ? ['Beispiel – Feld: bitte prüfen'] : [],
+        },
+        inputs: [],
+        mandant: '123',
+        mode: 'neu',
+        config: {},
+        created: { local: '2026-10-31T10:00:00.000+01:00', utc: '2026-10-31T09:00:00.000Z' },
+      },
+      FONTS,
+    );
+
+  it('never ends a page with a heading', async () => {
+    const ends: string[] = [];
+    let pagesSeen = 1;
+    for (const list of ['none', 'problems', 'notes'] as const) {
+      for (let rows = 30; rows <= 60; rows++) {
+        const written = await sheetWith(rows, list);
+        pagesSeen = Math.max(pagesSeen, written.pages);
+        const found = await pieces(written.bytes);
+        const bold = found.find((piece) => piece.text === 'Grundlage')?.font;
+        // Without the heading's font the check below would pass empty.
+        expect(bold, `${rows} rows`).toBeDefined();
+        for (const end of pageEnds(found).slice(0, -1)) {
+          if (end.font === bold) ends.push(`${list}, ${rows} rows: „${end.text}“ ends a page`);
+        }
+      }
+    }
+    // The sweep crossed a page break, or it proved nothing.
+    expect(pagesSeen).toBeGreaterThan(1);
+    expect(ends).toEqual([]);
+  }, 300_000);
 });

@@ -150,10 +150,15 @@ function resolverFor(
     if (value.first !== undefined) {
       const results = value.first.map(resolve);
       // The first value wins. A value that cannot be exported (e.g. a free entry without a list
-      // code) ends the search, so a fallback never hides it; an input not yet entered does not.
-      const found = results.find((r) => 'text' in r || 'problem' in r);
+      // code) ends the search, so a fallback never hides it; an input not yet entered does not —
+      // it is asked for only when it comes before that value, never from behind it.
+      const end = results.findIndex((r) => 'text' in r || 'problem' in r);
+      const found = results[end];
       if (found && 'text' in found) return found;
-      return results.find((r) => 'missing' in r) ?? found ?? { empty: true };
+      const before = end === -1 ? results : results.slice(0, end);
+      // An optional value never asks for its input, so the input must not hide the problem either.
+      const asked = value.optional === true ? undefined : before.find((r) => 'missing' in r);
+      return asked ?? found ?? { empty: true };
     }
     if (value.input !== undefined) {
       const input = inputs.get(value.input);

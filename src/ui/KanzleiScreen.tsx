@@ -11,12 +11,14 @@ import { proposalLine } from '../logic/derivations';
 import { displayValue } from '../logic/display';
 import { mappingFor } from '../logic/exportMapping';
 import { fileNameFor } from '../logic/fileNames';
-import { fieldsById } from '../logic/form';
+import { fieldLabelIn, fieldsById } from '../logic/form';
 import type { FormRegistry } from '../logic/formRegistry';
 import { hintLine } from '../logic/hints';
 import {
   addToInbox,
   decide,
+  decisionsOfGroup,
+  describeDecision,
   EMPTY_INBOX,
   filesOfGroup,
   inboxRegistry,
@@ -35,7 +37,7 @@ import {
 } from '../logic/merge';
 import type { MasterData } from '../logic/masterData';
 import type { FormDefinition, MergeDecision } from '../logic/model';
-import { BLOCKER_MESSAGES } from '../logic/requirements';
+import { blockerLine } from '../logic/requirements';
 import { sessionFromFile } from '../logic/session';
 import { formatLocalDateTime } from '../logic/time';
 import { Banner, Card, type BannerMessage } from './common';
@@ -43,7 +45,8 @@ import { FormView } from './FormView';
 import { LugExport } from './LugExport';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
 import { usePasswordDialog } from './usePasswordDialog';
-import { createPdf, openAnyFile } from './pdfActions';
+import { createPdf, openAnyFile, unreadableFile } from './pdfActions';
+import { withDetail } from '../logic/issues';
 
 interface Props {
   registry: FormRegistry;
@@ -92,49 +95,55 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
     let codes = collected;
     const added: FileReport[] = [];
     const taken: InboxFile[] = [];
-    // One after the other: photos of one print-out add up their QR codes.
-    for (const file of files) {
-      const { result, fileSha256, received } = await openAnyFile(
-        file,
-        registry,
-        codes,
-        askPassword,
-      );
-      if (result.kind === 'partial') {
-        codes = result.collected;
-        added.push({ name: file.name, message: result.message });
-        continue;
+    try {
+      // One after the other: photos of one print-out add up their QR codes.
+      for (const file of files) {
+        let opened: Awaited<ReturnType<typeof openAnyFile>>;
+        try {
+          opened = await openAnyFile(file, registry, codes, askPassword);
+        } catch (error) {
+          // A file that cannot be read is reported and the next one is still read (cycle 5, 12).
+          added.push({ name: file.name, message: unreadableFile(error) });
+          continue;
+        }
+        const { result, fileSha256, received } = opened;
+        if (result.kind === 'partial') {
+          codes = result.collected;
+          added.push({ name: file.name, message: result.message });
+          continue;
+        }
+        codes = [];
+        if (result.kind === 'error' || fileSha256 === undefined) {
+          added.push({ name: file.name, message: result.message });
+          continue;
+        }
+        const { questionnaire, form, origin } = result.session;
+        const entry: InboxFile = {
+          name: file.name,
+          fileSha256,
+          questionnaire,
+          form,
+          origin,
+          received,
+        };
+        const fresh = addToInbox(next, entry);
+        next = fresh.inbox;
+        if (!fresh.duplicate) taken.push(entry);
+        added.push({
+          name: file.name,
+          message: fresh.duplicate
+            ? { tone: 'info', text: 'Diese Datei ist schon eingelesen; sie zählt einmal.' }
+            : result.message,
+        });
       }
-      codes = [];
-      if (result.kind === 'error' || fileSha256 === undefined) {
-        added.push({ name: file.name, message: result.message });
-        continue;
-      }
-      const { questionnaire, form, origin } = result.session;
-      const entry: InboxFile = {
-        name: file.name,
-        fileSha256,
-        questionnaire,
-        form,
-        origin,
-        received,
-      };
-      const fresh = addToInbox(next, entry);
-      next = fresh.inbox;
-      if (!fresh.duplicate) taken.push(entry);
-      added.push({
-        name: file.name,
-        message: fresh.duplicate
-          ? { tone: 'info', text: 'Diese Datei ist schon eingelesen; sie zählt einmal.' }
-          : result.message,
-      });
+    } finally {
+      // Added to the inbox as it is now: a decision or removal made while the files were read stays
+      // (audit 2026-11-14: the inbox of the start was put back).
+      setInbox((current) => taken.reduce((acc, entry) => addToInbox(acc, entry).inbox, current));
+      setCollected(codes);
+      setReports((current) => [...current, ...added]);
+      setBusy(false);
     }
-    // Added to the inbox as it is now: a decision or removal made while the files were read stays
-    // (audit 2026-11-14: the inbox of the start was put back).
-    setInbox((current) => taken.reduce((acc, entry) => addToInbox(acc, entry).inbox, current));
-    setCollected(codes);
-    setReports((current) => [...current, ...added]);
-    setBusy(false);
   };
 
   // Writing the PDF stands the page still for seconds: locked meanwhile, so a second click does not
@@ -306,12 +315,9 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
         // Same form for every file of a group, else it is a formMismatch conflict.
         const definition = forms.byHash(groupFiles[0]?.form.definitionHash ?? '')?.definition;
         const title = definition?.title ?? 'Fragebogen';
-        const decisions = inbox.decisions.filter((d) =>
-          d.kind === 'link'
-            ? d.questionnaireIds.some((id) => group.sourceIds.includes(id))
-            : group.sourceIds.includes(d.questionnaireId),
-        );
-        const ready = group.questionnaire !== undefined;
+        const decisions = decisionsOfGroup(group, inbox);
+        const { questionnaire } = group;
+        const ready = questionnaire !== undefined;
         return (
           <Card
             key={group.questionnaireId}
@@ -338,9 +344,8 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
                 message={{
                   tone: 'info',
                   text: 'Hinweise zur Zusammenführung:',
-                  detail: group.notes.map(
-                    (note) =>
-                      `${MERGE_NOTE_MESSAGES[note.code]}${note.detail.length ? ` (${note.detail.join(', ')})` : ''}`,
+                  detail: group.notes.map((note) =>
+                    withDetail(MERGE_NOTE_MESSAGES[note.code], note.detail),
                   ),
                 }}
               />
@@ -377,10 +382,7 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
                 message={{
                   tone: 'warning',
                   text: 'Es fehlt noch:',
-                  detail: group.gaps.map(
-                    (g) =>
-                      `${BLOCKER_MESSAGES[g.code]}${g.detail.length ? ` (${g.detail.join(', ')})` : ''}`,
-                  ),
+                  detail: group.gaps.map(blockerLine),
                 }}
               />
             )}
@@ -418,7 +420,11 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
                 >
                   {viewing === group.questionnaireId ? 'Formular schließen' : 'Formular ansehen'}
                 </button>
-                <button type="button" onClick={() => void write(group, 'json')}>
+                <button
+                  type="button"
+                  disabled={writing !== undefined}
+                  onClick={() => void write(group, 'json')}
+                >
                   Daten speichern (JSON)
                 </button>
                 <button
@@ -436,14 +442,13 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
             {viewing === group.questionnaireId && group.questionnaire && definition && (
               <FormView questionnaire={group.questionnaire} definition={definition} />
             )}
-            {ready &&
-              group.questionnaire &&
+            {questionnaire &&
               definition &&
               EXPORT_MAPPINGS.filter((mapping) => mappingFor(mapping, definition)).map(
                 (mapping) => (
                   <LugExport
                     key={mapping.title}
-                    questionnaire={group.questionnaire as NonNullable<typeof group.questionnaire>}
+                    questionnaire={questionnaire}
                     definition={definition}
                     mapping={mapping}
                   />
@@ -454,26 +459,6 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
       })}
     </>
   );
-}
-
-function describeDecision(
-  decision: MergeDecision,
-  definition: FormDefinition | undefined,
-  inbox: Inbox,
-): string {
-  if (decision.kind === 'link') {
-    return `Zusammengeführt: Fragebogen ${decision.questionnaireIds.map((id) => id.slice(0, 8)).join(' und ')}.`;
-  }
-  const role = definition?.roles.find((r) => r.id === decision.role)?.label ?? decision.role;
-  const from = inbox.files.flatMap((file) =>
-    (file.questionnaire.parts[decision.role] ?? [])
-      .filter((part) => part.seal?.contentHash === decision.contentHash)
-      .map((part) => ({ file: file.name, signed: part.seal?.payload.systemNote.signedAtLocal })),
-  );
-  const first = from[0];
-  return first?.signed === undefined
-    ? `${role}: Es gilt die Fassung ${decision.contentHash.slice(0, 12)} …`
-    : `${role}: Es gilt die Fassung vom ${formatLocalDateTime(first.signed)} (aus ${from.map((f) => f.file).join(', ')}).`;
 }
 
 function ConflictView({
@@ -519,7 +504,7 @@ function ConflictView({
               const field = fields.get(row.fieldId);
               return (
                 <tr key={row.fieldId}>
-                  <th scope="row">{field?.label ?? row.fieldId}</th>
+                  <th scope="row">{fieldLabelIn(fields, row.fieldId)}</th>
                   {row.values.map((value, i) => (
                     <td key={conflict.candidates[i]?.contentHash ?? i}>
                       {field ? displayValue(field, value) : JSON.stringify(value)}

@@ -1,9 +1,13 @@
 // Dienstwagen 1.1.0, audit follow-up: order of the dates, plausible limits, the contradiction in
 // the special cases, and the person without an erste Tätigkeitsstätte. Fictitious data.
 import { join } from 'node:path';
+import { formCatalogue } from '../../src/logic/catalogue';
 import { derive } from '../../src/logic/derivations';
+import { checkFormDefinition } from '../../src/logic/formDefinition';
 import { checkHints } from '../../src/logic/hints';
-import type { FieldDefinition, FieldValue } from '../../src/logic/model';
+import { issueMessage } from '../../src/logic/issues';
+import type { FieldDefinition, FieldValue, FormDefinition } from '../../src/logic/model';
+import { transitionMessage } from '../../src/logic/session';
 import {
   createQuestionnaire,
   setValue,
@@ -105,6 +109,45 @@ describe('Dienstwagen — limits', () => {
     expect(hintIds({ agSonderfaelle: ['fahrtenbuch', 'fahrer'] })).toEqual(
       expect.arrayContaining(['sonderfallFahrtenbuch', 'sonderfallFahrer']),
     );
+  });
+
+  // Audit 2026-12-22 (finding 11): the message named „keiner davon“ whatever the option is called.
+  it('names the option that stands alone in the refusal', () => {
+    const refused = tryValues('arbeitgeber', { agSonderfaelle: ['keine', 'fahrtenbuch'] });
+    if (refused.ok) throw new Error('accepted');
+    expect(transitionMessage(form, refused).message).toBe(
+      'Bitte „keiner davon“ nur allein wählen.',
+    );
+    const renamed = structuredClone(field('agSonderfaelle'));
+    const keine = renamed.options?.find((option) => option.id === 'keine');
+    if (keine) keine.label = 'Nichts davon';
+    expect(issueMessage('choice.exclusive', renamed)).toBe(
+      'Bitte „Nichts davon“ nur allein wählen.',
+    );
+    expect(formCatalogue(form, 'draft')).toContain('keiner davon (nur allein wählbar)');
+  });
+
+  it('allows an exclusive option only once and only in a multiple choice', () => {
+    const changed = (change: (definition: FormDefinition) => void) => {
+      const copy = structuredClone(form.definition) as FormDefinition;
+      change(copy);
+      return checkFormDefinition(copy).map((issue) => issue.message);
+    };
+    const find = (definition: FormDefinition, id: string) =>
+      definition.sections.flatMap((s) => s.fields).find((f) => f.id === id);
+    expect(changed(() => undefined)).toEqual([]);
+    expect(
+      changed((d) => {
+        const option = find(d, 'agSonderfaelle')?.options?.find((o) => o.id === 'fahrtenbuch');
+        if (option) option.exclusive = true;
+      }),
+    ).toContain('at most one exclusive option');
+    expect(
+      changed((d) => {
+        const option = find(d, 'agAntrieb')?.options?.[0];
+        if (option) option.exclusive = true;
+      }),
+    ).toContain('only a multiple choice has an exclusive option');
   });
 });
 

@@ -7,6 +7,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   APP,
   download,
+  escape,
   expectQuiet,
   formFields,
   heading,
@@ -41,7 +42,6 @@ const FIELDS = formFields('personalfragebogen', true) as (ReturnType<typeof form
 })[];
 type Field = (typeof FIELDS)[number];
 
-const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const fieldById = (id: string): Field => {
   const field = FIELDS.find((f) => f.id === id);
   if (!field) throw new Error(`no field ${id}`);
@@ -56,7 +56,7 @@ const PATTERNS = FIELDS.map((field) => ({
   re: new RegExp(
     `^${(field.question ?? field.label)
       .split(/\{[a-zA-Z0-9]+\}/)
-      .map(escapeRe)
+      .map(escape)
       .join('„[^“]*“')}$`,
   ),
 }));
@@ -145,7 +145,7 @@ async function toSummary(app: Locator): Promise<void> {
 /** A row of the own part in the summary (other roles' parts are shown below, read only). */
 const row = (app: Locator, label: string) =>
   app.locator('.summary-section:not(.other-role) .summary-row').filter({
-    has: app.page().locator('dt', { hasText: new RegExp(`^${escapeRe(label)}$`) }),
+    has: app.page().locator('dt', { hasText: new RegExp(`^${escape(label)}$`) }),
   });
 
 async function change(app: Locator, label: string): Promise<void> {
@@ -154,7 +154,7 @@ async function change(app: Locator, label: string): Promise<void> {
 
 const roleRow = (app: Locator, label: string) =>
   app.locator('li.role').filter({
-    has: app.page().locator('strong', { hasText: new RegExp(`^${escapeRe(label)}$`) }),
+    has: app.page().locator('strong', { hasText: new RegExp(`^${escape(label)}$`) }),
   });
 
 /** A message of the app (the test build always shows its preview note too). */
@@ -561,7 +561,7 @@ test('MT-52: the flow plan lists each station’s questions in interview order, 
   const link = page.locator('main > ol a', { hasText: FORM });
   const id = (await link.getAttribute('href'))?.slice(1) ?? '';
   await link.click();
-  await expect(page).toHaveURL(new RegExp(`#${escapeRe(id)}$`));
+  await expect(page).toHaveURL(new RegExp(`#${escape(id)}$`));
   await expect(page.locator(`h2[id="${id}"]`)).toBeInViewport();
   const below = (selector: string) => page.locator(`h2[id="${id}"] ~ ${selector}`).first();
   await expect(below('p:has(strong)')).toHaveText(
@@ -584,7 +584,7 @@ test('MT-52: the flow plan lists each station’s questions in interview order, 
 
   const stepOf = (id: string) =>
     steps.filter({
-      has: page.locator('.q', { hasText: new RegExp(`^${escapeRe(question(id))}$`) }),
+      has: page.locator('.q', { hasText: new RegExp(`^${escape(question(id))}$`) }),
     });
   const tax = stepOf('steuerart');
   const kind = stepOf('artLautVereinbarung');
@@ -852,7 +852,7 @@ test('MT-58: firm attributes travel in the master-data link and open their per-p
 /** A master datum on the link page, by its question. */
 const masterEntry = (form: Locator, text: string) =>
   form.locator('.master-entry').filter({
-    has: form.page().locator('.master-question', { hasText: new RegExp(`^${escapeRe(text)}$`) }),
+    has: form.page().locator('.master-question', { hasText: new RegExp(`^${escape(text)}$`) }),
   });
 const linkOf = (form: Locator) => form.getByLabel('Stammdaten-Link');
 

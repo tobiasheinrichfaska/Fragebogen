@@ -1,0 +1,47 @@
+# Branch rule (CLAUDE.md, „Branches“): a pull request into main comes from test of this repository;
+# any other turns red. Its own workflow (audit 2026-12-23, findings 1 and 2): it runs again when a
+# pull request is retargeted (`edited`), and the rule comes from the base commit, never from the
+# pull request itself — a pull request cannot loosen the rule it is judged by. The values reach the
+# script as environment, never as code. Limit: GitHub reads this workflow file from the pull
+# request (CLAUDE.md, Known Limitations).
+name: Zweigregel
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zweigregel-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  branches:
+    name: Zweigregel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: deploy
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Zweigregel prüfen
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref }}
+          REPO: ${{ github.repository }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        shell: bash
+        run: |
+          # Until the rule has reached the base branch there is none to judge by.
+          if [ ! -f deploy/branchRule.ts ]; then
+            echo "Die Basis „$PR_BASE“ hat noch keine Zweigregel."
+            exit 0
+          fi
+          node deploy/branchRule.ts

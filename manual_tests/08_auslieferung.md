@@ -34,62 +34,68 @@
    - **Danach:** Ein Hinweis auf eine fehlende Skript-Regel im Header ist erwartbar (sie steht im
      Meta-Tag).
 
-## MT-82: Hochladen über Freigabe
+## MT-82: Veröffentlichen über den Workflow
 
-**Testbereich:** nein – nur Tobias: die Schritte 1 und 11 im privaten Repo Freigabe auf GitHub, die
-Schritte 2 bis 10 in der Testzone, die übrigen in einem privaten Fenster.
+**Testbereich:** nein – nur Tobias: die Schritte 1, 2 und 12 bis 14 auf GitHub in diesem Repo, die
+Schritte 3 bis 11 in der Testzone, die übrigen in einem privaten Fenster.
 
-**Voraussetzungen:** Ein Merge auf `main` dieses Repos, dessen Check „Tests“ grün ist, und ein
-Testerzugang für die Testzone. Seit dem 15.11.2026 lädt nur noch Freigabe hoch (GitHub Actions); den
-Fragebogen lädt kein Werkzeug mehr per SFTP zu IONOS. Ob Freigabe beim Bauen die privaten Dateien aus
-`Fragebogen-privat` einspielt, ist nicht dokumentiert; ohne sie entsteht ohne Warnung eine neutrale
-Fassung (ohne Zugangshinweis, Impressum, Datenschutz und Übergabe an Lohn und Gehalt). Die Schritte
-unten prüfen das bei jedem Ausrollen.
+**Voraussetzungen:** Ein Pull Request in `test` mit grünem Check „Tests“ und ein Testerzugang für die
+Testzone. Seit dem 19.12.2026 veröffentlicht der Workflow „Tests“ dieses Repos selbst: ein Push auf
+`test` in die Testzone, ein Push auf `main` in die öffentliche App. Freigabe lädt den Fragebogen nicht
+mehr hoch (sein Zeitplan dafür ist aus). Der Workflow packt nichts ohne die privaten Dateien aus
+`Fragebogen-privat`; die Schritte unten prüfen trotzdem am Gerät, dass die Kanzlei-Fassung online ist.
 
 **Schritte:**
 
-1. Den nächsten Lauf von „Testbereiche aktualisieren“ in Freigabe abwarten (alle zwei Stunden
-   zwischen 6 und 20 Uhr) und seine Zusammenfassung öffnen.
-   - **Danach:** Sie nennt den Fragebogen mit dem Commit des Merges. Der Lauf ist grün. _Nicht
-     offensichtlich:_ Nach dem Ausrollen prüft der Lauf selbst, dass die Testzone ohne Anmeldung mit
-     401 antwortet.
-2. Die Testzone angemeldet öffnen und die geänderte Stelle ansehen.
+1. Den Pull Request in `test` mergen.
+   - **Danach:** Unter „Actions“ startet ein Lauf „Tests“ für den Push auf `test`.
+2. Diesen Lauf öffnen und abwarten, bis er fertig ist.
+   - **Danach:** Alle Jobs sind grün, zuletzt „Paket zum Veröffentlichen“ und „Veröffentlichen“. Im
+     Job „Veröffentlichen“ steht „ohne Anmeldung 401 (vor dem Hochladen)“, „Hochgeladen: …“, je
+     Datei „identisch“ und „ohne Anmeldung 401 (nach dem Hochladen)“. _Nicht offensichtlich:_ Die
+     Jobs zum Veröffentlichen kommen erst nach den drei Prüf-Jobs, der Lauf dauert also so lange wie
+     die E2E-Tests; ein Pull Request veröffentlicht nie etwas.
+3. Die Testzone angemeldet öffnen und die geänderte Stelle ansehen.
    - **Danach:** Die Testzone zeigt den neuen Stand. _Nicht offensichtlich:_ Solange das Gerät
      online ist, lässt der Service Worker jede Anfrage durch, und das CDN hebt nichts auf; Neuladen
      holt den Stand vom Server. Der Browser hebt aber eine Kopie der App für den Start ohne Netz
      auf, dazu die Ergebnisse der Testseite und den gemerkten Zugangshinweis.
-3. Auf der Testseite oben **„App vollständig zurücksetzen“** klicken.
+4. Auf der Testseite oben **„App vollständig zurücksetzen“** klicken.
    - **Danach:** Die Rückfrage „App vollständig zurücksetzen?“.
-4. **„Zurücksetzen“** klicken.
+5. **„Zurücksetzen“** klicken.
    - **Danach:** Die App zeigt „Bitte bestätigen“ mit dem Zugangshinweis der Kanzlei. Darunter
-     stehen „Impressum“ und „Datenschutz“. _Nicht offensichtlich:_ Fehlt eins davon, hat Freigabe
-     ohne die privaten Dateien gebaut – bitte melden.
-5. Den Zugangshinweis ankreuzen.
-6. „Antwort für die Zukunft merken“ ankreuzen.
-7. **„Weiter“** klicken.
+     stehen „Impressum“ und „Datenschutz“. _Nicht offensichtlich:_ Fehlt eins davon, wurde ohne die
+     privaten Dateien gebaut – bitte melden.
+6. Den Zugangshinweis ankreuzen.
+7. „Antwort für die Zukunft merken“ ankreuzen.
+8. **„Weiter“** klicken.
    - **Danach:** Die Startseite der App. Unten stehen „Impressum“, „Datenschutz“ und „Tester
      einladen“.
-8. Auf der Testseite auf
+9. Auf der Testseite auf
    [Kanzlei mit vollständigem Personalfragebogen öffnen](start:kanzlei-personalfragebogen-vollstaendig)
    klicken.
    - **Danach:** Die Rückfrage „Vorbereiteten Stand laden?“.
-9. **„Laden“** klicken.
-   - **Danach:** Die App zeigt die Kanzlei-Station mit einem eingelesenen Personalfragebogen.
-10. In der Kanzlei-Station nach unten scrollen.
+10. **„Laden“** klicken.
+    - **Danach:** Die App zeigt die Kanzlei-Station mit einem eingelesenen Personalfragebogen.
+11. In der Kanzlei-Station nach unten scrollen.
     - **Danach:** Der Abschnitt „Übergabe an DATEV Lohn und Gehalt“ steht da. _Nicht
       offensichtlich:_ Fehlt er, wurde ohne die Zuordnung aus `Fragebogen-privat` gebaut – bitte
       melden.
-11. Nur wenn die öffentliche App den Stand bekommen soll: in Freigabe den Lauf für die öffentliche
-    App des Fragebogens von Hand starten.
-    - **Danach:** Der Lauf ist grün.
-12. Die öffentliche Adresse in einem privaten Fenster öffnen.
+12. Nur wenn die öffentliche App den Stand bekommen soll: einen Pull Request von `test` nach `main`
+    öffnen.
+    - **Danach:** Der Check „Zweigregel“ ist grün. _Nicht offensichtlich:_ Ein Pull Request nach
+      `main` aus einem anderen Zweig als `test` macht ihn rot. Wird das Ziel eines offenen Pull
+      Requests geändert (z. B. von `test` auf `main`), läuft der Check von selbst neu.
+13. Den Pull Request mergen und den Lauf „Tests“ für den Push auf `main` abwarten.
+    - **Danach:** Alle Jobs sind grün; im Job „Veröffentlichen“ steht je Datei „identisch“.
+14. Die öffentliche Adresse in einem privaten Fenster öffnen.
     - **Danach:** Der neue Stand erscheint sofort, ohne dass jemand den Zwischenspeicher des CDN
       leeren muss. Die App zeigt „Bitte bestätigen“ mit dem Zugangshinweis; darunter stehen
       „Impressum“ und „Datenschutz“. Fehlt eins davon: bitte melden.
-13. Den Zugangshinweis ankreuzen.
-14. **„Weiter“** klicken.
+15. Den Zugangshinweis ankreuzen.
+16. **„Weiter“** klicken.
     - **Danach:** Die Startseite der App; unten der Link „Testbereich (für Tester)“.
-15. **„Testbereich (für Tester)“** klicken.
+17. **„Testbereich (für Tester)“** klicken.
     - **Danach:** Der Browser fragt nach Benutzername und Passwort der Testzone. Eine Fehlerseite
       (404) ist ein Fehler: bitte melden. _Nicht offensichtlich:_ Die Live-Datei vom 15.11.2026
       führt noch auf `…/test/` und damit auf eine Fehlerseite; erst eine Live-Fassung mit der neuen
@@ -179,7 +185,7 @@ Sperren: eine Cloud-Sitzung mit dem Repo Testumgebung und, wenn es eilt, Zugriff
 
 **Einstieg:** Der Testbereich selbst – Sie sind schon da.
 
-**Voraussetzungen:** Die Testzone ist aktuell (Freigabe rollt `main` von selbst aus). Ein echtes
+**Voraussetzungen:** Die Testzone ist aktuell (der Workflow veröffentlicht sie nach jedem grünen Push auf `test`). Ein echtes
 Handy (iPhone oder Android), wenn vorhanden auch ein iPad. Die Testseite ist seit dem 15.11.2026 die
 gemeinsame aus „Testumgebung“; ihr Verhalten prüfen die Tests dort, die Anbindung an den Fragebogen
 (Handtests, vorbereitete Stände, Neustart, Zurücksetzen, Bericht, die Ansicht am Handy nachgestellt)

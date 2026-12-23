@@ -437,7 +437,9 @@ export function adoptFromOtherRoles(
     const before = data[id];
     const copy = preset[id] === 'otherRole';
     if (source === undefined || source === null) {
-      if (copy) {
+      // A never asked field holds nothing but what was taken over — also in a new version, which
+      // starts from the signed data without the marks.
+      if (copy || (field.fromRole.onlyTaken === true && before !== undefined)) {
         Reflect.deleteProperty(data, id);
         Reflect.deleteProperty(preset, id);
         withdrawn.push(id);

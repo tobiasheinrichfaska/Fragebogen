@@ -6,6 +6,13 @@ import { MAX_IMAGE_PIXELS } from '../logic/imageSize';
 import type { RgbaImage } from './qr';
 
 export const MAX_PDF_PAGES = 80;
+
+/** What the import says when a PDF has more pages than are read; undefined when all were read. */
+export function pageLimitNote(pages: number): string | undefined {
+  return pages > MAX_PDF_PAGES
+    ? `Gelesen wurden nur die ersten ${MAX_PDF_PAGES} von ${pages} Seiten.`
+    : undefined;
+}
 const APP_PRODUCER = /^Fragebogen \d+\.\d+\.\d+/;
 
 interface TextItemLike {
@@ -181,7 +188,7 @@ export async function renderPdfPages<T>(
       canvas.width = Math.round(viewport.width);
       canvas.height = Math.round(viewport.height);
       const context = canvas.getContext('2d', { willReadFrequently: true });
-      if (!context) continue;
+      if (!context) throw new Error('Canvas not available');
       context.fillStyle = '#ffffff';
       context.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvasContext: context, viewport, canvas }).promise;

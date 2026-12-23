@@ -303,7 +303,7 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
   );
 }
 
-function EntryInput({
+export function EntryInput({
   entry,
   raw,
   error,
@@ -331,6 +331,8 @@ function EntryInput({
         onText={onChange}
         onChoose={onChange}
         onSubmit={() => undefined}
+        selectOnArrow
+        {...(error === undefined ? {} : { errorId: `${id}-error` })}
       />
       {chosen && (
         <p className="clear-choice">
@@ -340,7 +342,7 @@ function EntryInput({
         </p>
       )}
       {error !== undefined && (
-        <p className="field-error" role="alert">
+        <p className="field-error" role="alert" id={`${id}-error`}>
           {error}
         </p>
       )}

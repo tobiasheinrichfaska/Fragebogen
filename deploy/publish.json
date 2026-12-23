@@ -23,7 +23,8 @@
       "outDir": "dist-test",
       "zone": "fragebogentest-storage",
       "protected": true,
-      "markers": []
+      "markers": [],
+      "needs": ["config/export.local.json"]
     }
   }
 }

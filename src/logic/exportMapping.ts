@@ -460,6 +460,44 @@ function inputIdsIn(value: ExportValue): string[] {
   ];
 }
 
+/** Field types stored as ISO 8601 (YYYY-MM-DD, YYYY-MM). */
+const ISO_DATE_TYPES: ReadonlySet<string> = new Set(['date', 'month']);
+
+/**
+ * Whether the value would write a stored date as it is (ISO 8601) — the program expects TT.MM.JJJJ
+ * or MM/JJJJ (audit 2026-12-23, finding 9; months too, cycle 3 finding 4). A date or month field, a
+ * proposal with a rule taking its value from one, or a `first` with such a member; `slice` or `map`
+ * make it no date any more.
+ */
+function writesRawDate(
+  value: ExportValue,
+  fields: ReadonlyMap<string, FieldDefinition>,
+  definition: FormDefinition,
+): boolean {
+  if (value.format === 'date' || value.format === 'month') return false;
+  if (value.slice !== undefined || value.map !== undefined) return false;
+  const isoDate = (id: string) => ISO_DATE_TYPES.has(fields.get(id)?.type ?? '');
+  if (value.field !== undefined) return isoDate(value.field);
+  if (value.derivation !== undefined) {
+    const derivation = (definition.derivations ?? []).find((d) => d.id === value.derivation);
+    return (derivation?.rules ?? []).some(
+      (rule) => rule.valueFrom !== undefined && isoDate(rule.valueFrom),
+    );
+  }
+  return (value.first ?? []).some((inner) => writesRawDate(inner, fields, definition));
+}
+
+function rawDateProblem(
+  value: ExportValue,
+  path: string,
+  fields: ReadonlyMap<string, FieldDefinition>,
+  definition: FormDefinition,
+): DecodeIssue[] {
+  return writesRawDate(value, fields, definition)
+    ? [{ path, message: 'a date needs format "date" (or "month")' }]
+    : [];
+}
+
 function valueProblems(
   value: ExportValue,
   path: string,
@@ -557,6 +595,7 @@ export function checkExportMapping(
   });
   for (const [key, value] of Object.entries(mapping.employee)) {
     issues.push(...valueProblems(value, `$.employee.${key}`, fields, definition, inputs));
+    issues.push(...rawDateProblem(value, `$.employee.${key}`, fields, definition));
   }
   mapping.records.forEach((record, r) => {
     if (record.when) checkCondition(record.when, `$.records[${r}].when`);
@@ -577,6 +616,7 @@ export function checkExportMapping(
             definition,
             inputs,
           ),
+          ...rawDateProblem(value, `$.records[${r}].fields[${f}].values[${v}]`, fields, definition),
         );
       });
     });

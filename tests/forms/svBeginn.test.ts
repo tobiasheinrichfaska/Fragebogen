@@ -1,7 +1,7 @@
 // Draft 1.3.0: a contract that starts before the first working day. The proposal for the start of the
 // employment follows the kind of pay. Fictitious data.
 import { join } from 'node:path';
-import { derive } from '../../src/logic/derivations';
+import { derive, proposalLine } from '../../src/logic/derivations';
 import { checkHints } from '../../src/logic/hints';
 import type { FieldValue, Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
@@ -35,23 +35,22 @@ const hints = (values: Record<string, FieldValue>) =>
 
 describe('Personalfragebogen 1.3.0 — start of the employment', () => {
   it.each([
-    ['monatsentgelt', true, '04.01.2027'],
-    ['ausbildungsverguetung', true, '04.01.2027'],
-    ['stundenlohn', true, '05.01.2027'],
-    ['pauschale', true, '05.01.2027'],
-    ['keines', true, 'prüfen'],
-    ['monatsentgelt', false, '05.01.2027'],
-  ])('%s, differing contract start: %s', (entgelt, abweichend, expected) => {
-    expect(proposal(answers(entgelt, abweichend))).toMatchObject({
-      status: 'proposed',
-      value: expected,
-      check: abweichend,
-    });
+    ['monatsentgelt', true, '2027-01-04', '04.01.2027'],
+    ['ausbildungsverguetung', true, '2027-01-04', '04.01.2027'],
+    ['stundenlohn', true, '2027-01-05', '05.01.2027'],
+    ['pauschale', true, '2027-01-05', '05.01.2027'],
+    ['keines', true, 'prüfen', 'prüfen'],
+    ['monatsentgelt', false, '2027-01-05', '05.01.2027'],
+  ])('%s, differing contract start: %s', (entgelt, abweichend, stored, shown) => {
+    const found = proposal(answers(entgelt, abweichend));
+    expect(found).toMatchObject({ status: 'proposed', value: stored, check: abweichend });
+    // Audit 2026-12-22 (finding 10): the value stays a stored date, the Kanzlei reads it in German.
+    expect(found && proposalLine(found)).toMatch(new RegExp(`^[^:]+: ${shown} – `));
   });
 
   it('takes the day of the change for a change', () => {
     expect(proposal({ ...answers('monatsentgelt'), agAnlass: 'aenderung' })?.value).toBe(
-      '05.01.2027',
+      '2027-01-05',
     );
   });
 

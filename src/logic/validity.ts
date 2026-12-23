@@ -3,7 +3,7 @@
 // valid on that day. The reference date is a required, always available date or month field; a
 // value outside the period blocks signing the part that holds it and passing the questionnaire on.
 import { formatGermanDate } from './dates';
-import { fieldsById } from './form';
+import { fieldLabel, fieldsById } from './form';
 import { compareVersions } from './formRegistry';
 import type { FieldDefinition, FormDefinition, FormValidity, RoleId } from './model';
 import type { PartData } from './form';
@@ -44,12 +44,11 @@ export function describeRevised(definition: Pick<FormDefinition, 'revised'>): st
 export function describeValidity(definition: FormDefinition): string | undefined {
   const validity = definition.validity;
   if (!validity) return undefined;
-  const field = referenceField(definition);
   const range =
     validity.until === undefined
       ? `ab ${formatGermanDate(validity.from)}`
       : `vom ${formatGermanDate(validity.from)} bis ${formatGermanDate(validity.until)}`;
-  return `gilt für „${field?.label ?? validity.field}“ ${range}`;
+  return `gilt für „${fieldLabel(definition, validity.field)}“ ${range}`;
 }
 
 /**

@@ -166,16 +166,21 @@ Sie stehen bei „Wer füllt jetzt aus?“.
      zusätzlich weitergegeben werden muss.
 2. **„Mit Kennwort schützen“** klicken und das angezeigte Kennwort auf einem Zettel notieren.
    - **Danach:** Das Kennwort steht im Fenster, mit „Kopieren“ und „Neues Kennwort“.
-3. **„Mit diesem Kennwort weiter“** klicken.
+3. **„Kopieren“** klicken.
+   - **Danach:** Unter dem Kennwort steht „Kennwort kopiert.“
+4. **„Neues Kennwort“** klicken und das neue Kennwort statt des alten notieren.
+   - **Danach:** Ein anderes Kennwort steht im Fenster. _Nicht offensichtlich:_ „Kennwort kopiert.“
+     ist verschwunden – kopiert war das alte Kennwort, nicht dieses.
+5. **„Mit diesem Kennwort weiter“** klicken.
    - **Danach:** Grün: „PDF „Sofortmeldung_…_Weitergabe.pdf“ erstellt, mit Kennwort geschützt – …“;
      unter „Stand“ steht das Kennwort mit „ändern“.
-4. Die heruntergeladene PDF direkt im Browser öffnen (Chrome oder Edge).
+6. Die heruntergeladene PDF direkt im Browser öffnen (Chrome oder Edge).
    - **Danach:** Der Browser fragt nach einem Kennwort.
-5. Das Kennwort genau wie notiert eingeben: klein und mit Bindestrichen.
+7. Das Kennwort genau wie notiert eingeben: klein und mit Bindestrichen.
    - **Danach:** Die PDF zeigt die Angaben des Arbeitgebers wie ohne Kennwort.
-6. Dieselbe PDF in Acrobat Reader öffnen und das Kennwort eingeben.
+8. Dieselbe PDF in Acrobat Reader öffnen und das Kennwort eingeben.
    - **Danach:** Acrobat Reader fragt nach dem Kennwort und zeigt die PDF damit an.
-7. Am Mac: dieselbe PDF in der Vorschau öffnen und das Kennwort eingeben.
+9. Am Mac: dieselbe PDF in der Vorschau öffnen und das Kennwort eingeben.
    - **Danach:** Die Vorschau fragt nach dem Kennwort und zeigt die PDF damit an.
 
 **Erwartet:**

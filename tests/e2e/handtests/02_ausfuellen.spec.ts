@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import {
   answerUntil,
+  APP,
   download,
+  escape,
   expectQuiet,
   formFields,
   heading,
@@ -56,7 +58,6 @@ const summaryRow = (app: Locator, label: string) =>
   app
     .locator('.summary-row')
     .filter({ has: app.page().locator('dt', { hasText: new RegExp(`^${escape(label)}$`) }) });
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const change = (app: Locator, label: string) =>
   step(app, () => summaryRow(app, label).getByRole('button', { name: 'ändern' }).click());
 const toSummary = async (app: Locator) => {
@@ -172,6 +173,51 @@ test('MT-11: the published version asks the Wirtschaftsbereich only once it has 
   await expectClean(page, found);
 });
 
+// Audit 2026-12-23 (findings 5 and 6, cycle 3 finding 3): with the keyboard or a screen reader the
+// focus was lost on every step, the first included, and only Tab moved between the answers.
+test('MT-11: a new step takes the focus, the arrow keys move between the answers', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page);
+  await press(app, SOFORT);
+  await tap(app, 'Ich bin: Arbeitgeber');
+  const title = app.locator('.card h2').first();
+  // The button pressed went with the overview: the first step takes the lost focus (cycle 3, 3).
+  await expect(title).toBeFocused();
+  expect(await type(app, 'Beispiel Bau GmbH')).toBe('Wie lautet die Betriebsnummer?');
+  await expect(title).toBeFocused();
+  expect(await type(app, '12345671')).toBe('In welchem Wirtschaftsbereich arbeitet die Person?');
+  await expect(title).toBeFocused();
+
+  const options = app.locator('.question [role=radio]');
+  const count = await options.count();
+  await expect(options.first()).toHaveAttribute('tabindex', '0');
+  await expect(options.nth(1)).toHaveAttribute('tabindex', '-1');
+  await options.first().focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(options.nth(1)).toBeFocused();
+  // Only the focus moves: a choice moves on at once, so it waits for Space or Enter.
+  await expect(options.nth(1)).toHaveAttribute('aria-checked', 'false');
+  await expect(options.nth(1)).toHaveAttribute('tabindex', '0');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await expect(options.nth(count - 1)).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(options.first()).toBeFocused();
+  expect(await heading(app)).toBe('In welchem Wirtschaftsbereich arbeitet die Person?');
+  expect(await step(app, () => page.keyboard.press('Enter'))).toBe(
+    'Wie lautet der Familienname der beschäftigten Person?',
+  );
+  await expect(title).toBeFocused();
+  await tap(app, 'Zurück');
+  await expect(app.getByRole('radio', { name: 'Baugewerbe' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await expect(app.getByRole('radio', { name: 'Baugewerbe' })).toHaveAttribute('tabindex', '0');
+  await expectQuiet(page, found);
+});
+
 test('MT-12: invalid input is named at the field, the date mask helps typing', async ({ page }) => {
   const { found, app } = await openTestApp(page);
   await press(app, SOFORT);
@@ -182,6 +228,9 @@ test('MT-12: invalid input is named at the field, the date mask helps typing', a
   await input.fill('1234567');
   await press(app, 'Weiter');
   await expect(error).toHaveText('Die Betriebsnummer hat genau 8 Ziffern.');
+  // Audit 2026-12-23 (finding 6): a screen reader reads the message with the field.
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expect(input).toHaveAttribute('aria-describedby', (await error.getAttribute('id')) ?? '-');
   expect(await heading(app)).toBe('Wie lautet die Betriebsnummer?');
   expect(await type(app, '12345671')).toBe('In welchem Wirtschaftsbereich arbeitet die Person?');
   await expect(error).toHaveCount(0);
@@ -197,6 +246,7 @@ test('MT-12: invalid input is named at the field, the date mask helps typing', a
   const mask = app.locator('.question .mask');
   await input.fill('');
   await expect(error).toHaveCount(0);
+  await expect(input).not.toHaveAttribute('aria-invalid');
   await expect(mask).toHaveText('TT.MM.JJJJ');
   // A keypad with digits and a separator on phones (the iPhone offers no dot on its number pad).
   await expect(input).toHaveAttribute('inputmode', 'decimal');
@@ -808,7 +858,6 @@ test('MT-27: discarding asks every time, also right after an interim file', asyn
 
 // The hosted app (https) is the only one that keeps an interrupted questionnaire; Playwright serves
 // the public build at that address itself, nothing goes on the network.
-const APP = fileURLToPath(new URL('../../../dist/index.html', import.meta.url));
 const ORIGIN = 'https://fragebogen.test';
 const STORED = 'fragebogen-angefangen';
 

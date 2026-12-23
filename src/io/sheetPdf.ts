@@ -57,6 +57,8 @@ export async function writeSheetPdf(
 
   const layout = new Layout(doc, fonts);
   const small = { size: 8.5, color: MUTED } as const;
+  // A heading takes the first line under it along, so it never ends a page alone.
+  const line = 8.5 * 1.35;
   const { employee } = result;
   layout.text(`Erfassungsblatt ${mapping.title}`, { font: fonts.bold, size: 16, gap: 2 });
   layout.text(
@@ -84,7 +86,7 @@ export async function writeSheetPdf(
     { ...small, gap: 6 },
   );
 
-  layout.heading('Grundlage', 10);
+  layout.heading('Grundlage', 10, line);
   const sealed = definition.roles.filter((role) => latestSealed(questionnaire, role.id)?.seal);
   if (sealed.length === 0) layout.text('Grundlage: noch kein abgeschlossener Teil.', { size: 8.5 });
   for (const role of sealed) {
@@ -95,7 +97,7 @@ export async function writeSheetPdf(
   }
 
   if (input.inputs.length > 0) {
-    layout.heading('Von der Kanzlei eingetragen', 10);
+    layout.heading('Von der Kanzlei eingetragen', 10, line);
     for (const needed of input.inputs) {
       const shown = needed.input.options?.find((o) => o.value === needed.value);
       layout.text(
@@ -112,10 +114,6 @@ export async function writeSheetPdf(
   const valueWidth = A4[0] - 2 * MARGIN - labelWidth - 8;
   let mask: string | undefined;
   for (const row of result.sheet) {
-    if (row.mask !== mask) {
-      mask = row.mask;
-      layout.heading(row.mask.split('|').join(' › '), 9.5);
-    }
     const value = row.problem ? `– (${row.problem})` : row.value || '–';
     const valueLines = wrap(printable(value), fonts.sans, 9, valueWidth);
     const noteLines =
@@ -125,6 +123,10 @@ export async function writeSheetPdf(
     const labelLines = wrap(printable(row.field), fonts.sans, 8.5, labelWidth - 6);
     const height =
       Math.max(valueLines.length * 12 + noteLines.length * 10, labelLines.length * 11.5) + 3;
+    if (row.mask !== mask) {
+      mask = row.mask;
+      layout.heading(row.mask.split('|').join(' › '), 9.5, height);
+    }
     layout.ensure(height);
     labelLines.forEach((line, i) => {
       layout.page.drawText(line, {
@@ -157,15 +159,15 @@ export async function writeSheetPdf(
   }
 
   if (result.problems.length > 0) {
-    layout.heading(`Nicht übertragen – in ${mapping.title} selbst erfassen`, 10);
+    layout.heading(`Nicht übertragen – in ${mapping.title} selbst erfassen`, 10, line);
     for (const problem of result.problems) layout.text(`– ${problem}`, { size: 8.5 });
   }
   if (result.notes.length > 0) {
-    layout.heading('Übertragen, bitte im Importprotokoll prüfen', 10);
+    layout.heading('Übertragen, bitte im Importprotokoll prüfen', 10, line);
     for (const note of result.notes) layout.text(`– ${note}`, { size: 8.5 });
   }
   if ((mapping.howTo ?? []).length > 0) {
-    layout.heading('Einspielen', 10);
+    layout.heading('Einspielen', 10, line);
     for (const step of mapping.howTo ?? []) layout.text(step, { size: 8.5 });
   }
 

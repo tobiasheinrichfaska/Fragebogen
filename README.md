@@ -4,7 +4,10 @@ Fragebögen als **eine einzige HTML-Datei**, die vollständig lokal im Browser l
 Server und keine Übertragung; nur die Online-Fassung merkt sich einen angefangenen Fragebogen
 höchstens 7 Tage im Browser.
 
-> **Status:** in Entwicklung (v0.1.0, Projektgerüst). Noch keine Fragebögen nutzbar.
+> **Status:** im Einsatz und in Weiterentwicklung (App-Version 0.1.0). Veröffentlicht und genutzt
+> werden: Personalfragebogen (Angaben für die Lohnabrechnung), Personalfragebogen (Angaben für die
+> Sofortmeldung), SEPA-Basislastschriftmandat, Zustimmung zur elektronischen Übermittlung der
+> Steuererklärungen und Dienstwagen: Überlassung. Weitere Fragebögen sind in Arbeit.
 
 ## Worum es geht
 
@@ -43,8 +46,8 @@ Mieterselbstauskunft.
 
 ## Datenschutz
 
-- Die App sendet nichts. Eine strenge Content-Security-Policy verbietet Netzverbindungen; sie kommt
-  mit Schritt 10.
+- Die App sendet nichts. Eine strenge Content-Security-Policy in der HTML-Datei verbietet
+  Netzverbindungen.
 - Einen Zwischenstand speichern Sie ausdrücklich als Datei. Nur die Online-Fassung (https) merkt
   sich ungesicherte Angaben im Browser dieses Geräts, damit eine versehentliche Unterbrechung nichts
   kostet – bis die PDF oder ein Zwischenstand gespeichert ist, der Fragebogen verworfen wird, oder
@@ -55,7 +58,7 @@ Mieterselbstauskunft.
 
 ## Entwicklung
 
-Voraussetzung: Node.js ≥ 22.
+Voraussetzung: Node.js ≥ 22.18.
 
 ```bash
 npm install

@@ -1,7 +1,7 @@
 // Result type and user-facing issue codes of input normalisation and validation. The logic layer
 // returns codes; the UI shows ISSUE_MESSAGES (German product text).
 
-import { MAX_ROWS } from './model';
+import { MAX_ROWS, type ChoiceOption } from './model';
 
 export type IssueCode =
   | 'text.illFormed'
@@ -140,7 +140,7 @@ export const ISSUE_MESSAGES: Readonly<Record<IssueCode, string>> = {
     'Diese Betriebsnummer gibt es nicht: Die ersten drei Ziffern sind 001 bis 099 oder größer als 110.',
   'betriebsnummer.checksum': 'Die Betriebsnummer stimmt nicht (Prüfziffer).',
   'choice.unknown': 'Bitte eine der angebotenen Möglichkeiten wählen.',
-  'choice.exclusive': 'Bitte „keiner davon“ nur allein wählen.',
+  'choice.exclusive': 'Bitte „{exclusive}“ nur allein wählen.',
   'choice.notInList':
     'Diese Angabe steht nicht in der amtlichen Liste. Bitte einen Eintrag aus den Vorschlägen wählen.',
   'rows.tooMany': 'Die Tabelle hat zu viele Zeilen (höchstens {maxRows}).',
@@ -172,12 +172,19 @@ export interface IssueBounds {
   step?: number;
   minDate?: string;
   maxDate?: string;
+  /** The field's options: the one chosen only alone is named. */
+  options?: readonly ChoiceOption[];
 }
 
 const germanNumber = (value: number | undefined) =>
   value === undefined ? '' : String(value).replace('.', ',');
 const germanDay = (value: string | undefined) =>
   value === undefined ? '' : value === 'today' ? 'heute' : value.split('-').reverse().join('.');
+
+/** A message with its details in brackets, as people read it: „Text (a, b)“; none, no brackets. */
+export function withDetail(text: string, detail: readonly string[]): string {
+  return detail.length > 0 ? `${text} (${detail.join(', ')})` : text;
+}
 
 /** The German message of an issue, with the field's bounds filled in (e.g. „Höchstens 30 Zeichen.“). */
 export function issueMessage(issue: IssueCode, bounds: IssueBounds = {}): string {
@@ -188,5 +195,9 @@ export function issueMessage(issue: IssueCode, bounds: IssueBounds = {}): string
     .replace('{max}', germanNumber(bounds.max))
     .replace('{step}', germanNumber(bounds.step))
     .replace('{minDate}', germanDay(bounds.minDate))
-    .replace('{maxDate}', germanDay(bounds.maxDate));
+    .replace('{maxDate}', germanDay(bounds.maxDate))
+    .replace(
+      '{exclusive}',
+      bounds.options?.find((option) => option.exclusive === true)?.label ?? 'diese Antwort',
+    );
 }

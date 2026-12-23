@@ -23,6 +23,7 @@ import { TesterInvite } from './testbereich/TesterInvite';
 import { buildPackage, packageText } from '../logic/dataPackage';
 import type { Inbox } from '../logic/kanzlei';
 import { fileNameFor } from '../logic/fileNames';
+import { roleOf } from '../logic/form';
 import type { FormRegistry, RegisteredForm } from '../logic/formRegistry';
 import {
   MASTER_DATA_LINK_MESSAGES,
@@ -604,7 +605,11 @@ function Workspace({
   };
 
   const role = session?.role;
-  const roleLabel = session?.form.definition.roles.find((r) => r.id === role)?.label;
+  // Stays undefined without a role: the line below shows the label only when there is one.
+  const roleLabel =
+    session === undefined || role === undefined
+      ? undefined
+      : roleOf(session.form.definition, role)?.label;
 
   // Clients only (Tobias 2026-11-13): nothing of the app before the notice is confirmed.
   if (accessOpen && APP_CONFIG.accessNotice !== undefined) {

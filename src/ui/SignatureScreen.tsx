@@ -7,8 +7,9 @@ import { deviceNow, newNonce, systemNoteFor, type InputTracker } from '../io/env
 import { SIGNATURE_POLICY_LABELS } from '../logic/catalogue';
 import { roleOf, TYPED_NAME_MAX } from '../logic/form';
 import { seal, signingOverview, type OverviewSection, type Session } from '../logic/session';
-import { encodeStrokes, type Point } from '../logic/strokes';
+import { encodeStrokes, strokesFull, type Point } from '../logic/strokes';
 import { Banner, Card, type BannerMessage } from './common';
+import { RadioButtons } from './RadioButtons';
 import { SignaturePad } from './SignaturePad';
 
 type Method = 'drawn' | 'typed' | 'none';
@@ -109,20 +110,17 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
       </label>
 
       {methods.length > 1 && (
-        <div className="choices choices-inline" role="radiogroup" aria-label="Art des Abschlusses">
-          {methods.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              role="radio"
-              aria-checked={method === m.id}
-              className={method === m.id ? 'choice chosen' : 'choice'}
-              onClick={() => setMethod(m.id)}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
+        <RadioButtons
+          className="choices choices-inline"
+          aria-label="Art des Abschlusses"
+          options={methods.map((m) => ({ key: m.id, label: m.label }))}
+          chosen={method}
+          onChoose={(key) => {
+            const chosen = methods.find((m) => m.id === key);
+            if (chosen) setMethod(chosen.id);
+          }}
+          selectOnArrow
+        />
       )}
 
       {method === 'drawn' && (
@@ -131,6 +129,12 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
           <button type="button" className="link" onClick={() => setStrokes([])}>
             Unterschrift löschen
           </button>
+          {strokesFull(strokes) && (
+            <p className="field-error" role="alert">
+              Das Unterschriftsfeld nimmt keinen weiteren Strich auf. Ist die Unterschrift nicht
+              vollständig, bitte „Unterschrift löschen“ wählen und neu unterschreiben.
+            </p>
+          )}
         </div>
       )}
       {method === 'typed' && (

@@ -211,6 +211,26 @@ test('MT-106: a birth date outside the bounds', async ({ page }) => {
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-23 (cycle 8): „Zurück“ used to drop what the step had typed, without a word.
+test('„Zurück“ keeps what the step has typed, or says why it cannot', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-07T10:00:00+01:00'));
+  const { found, app } = await openTestApp(page, 'sofortmeldung-person-ab-geburtsdatum');
+  await expect.poll(() => heading(app)).toBe(BIRTH);
+  await input(app).fill('17.05.1990');
+  await press(app, 'Zurück');
+  await expect.poll(() => heading(app)).not.toBe(BIRTH);
+  await press(app, 'Weiter');
+  await expect.poll(() => heading(app)).toBe(BIRTH);
+  await expect(input(app)).toHaveValue('17.05.1990');
+  await input(app).fill('31.12.1875');
+  await press(app, 'Zurück');
+  await expect(app.locator('.question .field-error')).toHaveText(
+    'Das Datum liegt zu weit zurück – frühestens 01.01.1876.',
+  );
+  await expect.poll(() => heading(app)).toBe(BIRTH);
+  await expectQuiet(page, found);
+});
+
 test('MT-134: a birth date typed with a two-digit year gets its century', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-07T10:00:00+01:00'));
   const { found, app } = await openTestApp(page, 'sofortmeldung-person-ab-geburtsdatum');

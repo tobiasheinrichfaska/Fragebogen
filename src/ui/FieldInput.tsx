@@ -23,7 +23,8 @@ import {
 } from '../logic/options';
 import { CalendarInput } from './CalendarInput';
 import { DateEntry } from './DateEntry';
-import { INPUT_MODE, isTextLike } from './fieldKinds';
+import { errorLink, INPUT_MODE, isTextLike } from './fieldKinds';
+import { RadioButtons } from './RadioButtons';
 import { SearchSelect } from './SearchSelect';
 
 // Dates and months show their mask instead (logic/typing.ts); it stays the placeholder for screen readers.
@@ -50,6 +51,10 @@ interface Props {
   context?: { definition: FormDefinition; data: PartData };
   /** The answers offered now (optionConditions.ts); all options of the field without it. */
   options?: readonly ChoiceOption[];
+  /** Id of the error message shown for the field, while there is one. */
+  errorId?: string;
+  /** The arrow keys choose (a table cell); in the interview they only move, a choice moves on. */
+  selectOnArrow?: boolean;
 }
 
 export function FieldInput({
@@ -62,7 +67,10 @@ export function FieldInput({
   onSubmit,
   context,
   options,
+  errorId,
+  selectOnArrow = false,
 }: Props) {
+  const invalid = errorLink(errorId);
   if (field.type === 'calendar') {
     const month = field.monthFrom === undefined ? undefined : context?.data[field.monthFrom];
     return (
@@ -72,6 +80,7 @@ export function FieldInput({
         value={value}
         month={typeof month === 'string' ? month : undefined}
         onChoose={onChoose}
+        {...invalid}
       />
     );
   }
@@ -92,28 +101,24 @@ export function FieldInput({
         onSubmit={onSubmit}
         placeholder="Tippen oder aus der Liste wählen"
         labelledBy={`${id}-label`}
+        {...invalid}
       />
     );
   }
   if (field.type === 'boolean') {
     return (
-      <div className="choices choices-inline" role="radiogroup" aria-labelledby={`${id}-label`}>
-        {[
-          { label: 'Ja', raw: true },
-          { label: 'Nein', raw: false },
-        ].map((option) => (
-          <button
-            key={option.label}
-            type="button"
-            role="radio"
-            aria-checked={value === option.raw}
-            className={value === option.raw ? 'choice chosen' : 'choice'}
-            onClick={() => onChoose(option.raw)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <RadioButtons
+        className="choices choices-inline"
+        aria-labelledby={`${id}-label`}
+        {...invalid}
+        selectOnArrow={selectOnArrow}
+        options={[
+          { key: 'true', label: 'Ja' },
+          { key: 'false', label: 'Nein' },
+        ]}
+        chosen={typeof value === 'boolean' ? String(value) : undefined}
+        onChoose={(key) => onChoose(key === 'true')}
+      />
     );
   }
   if (field.type === 'text' && field.suggestionsFrom !== undefined) {
@@ -141,6 +146,7 @@ export function FieldInput({
           }}
           placeholder="Tippen und aus der Liste wählen"
           labelledBy={`${id}-label`}
+          {...invalid}
         />
         {free && <p className="warning-text">{ISSUE_MESSAGES['list.freeEntry']}</p>}
       </>
@@ -158,31 +164,29 @@ export function FieldInput({
         onSubmit={onSubmit}
         placeholder="Tippen und aus der Liste wählen"
         labelledBy={`${id}-label`}
+        {...invalid}
       />
     );
   }
   if (field.type === 'choice') {
     return (
-      <div className="choices" role="radiogroup" aria-labelledby={`${id}-label`}>
-        {(options ?? field.options ?? []).map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            role="radio"
-            aria-checked={value === option.id}
-            className={value === option.id ? 'choice chosen' : 'choice'}
-            onClick={() => onChoose(option.id)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <RadioButtons
+        aria-labelledby={`${id}-label`}
+        {...invalid}
+        selectOnArrow={selectOnArrow}
+        options={(options ?? field.options ?? []).map((option) => ({
+          key: option.id,
+          label: option.label,
+        }))}
+        chosen={typeof value === 'string' ? value : undefined}
+        onChoose={onChoose}
+      />
     );
   }
   if (field.type === 'multiChoice') {
     const chosen = new Set(Array.isArray(value) ? value.map(String) : []);
     return (
-      <div className="choices" role="group" aria-labelledby={`${id}-label`}>
+      <div className="choices" role="group" aria-labelledby={`${id}-label`} {...invalid}>
         {(options ?? field.options ?? []).map((option) => (
           <label key={option.id} className={chosen.has(option.id) ? 'choice chosen' : 'choice'}>
             <input
@@ -211,6 +215,7 @@ export function FieldInput({
     spellCheck: false,
     autoCorrect: 'off',
     'aria-labelledby': `${id}-label`,
+    ...invalid,
     // The length limit is enforced while typing; normalisation refuses longer text from elsewhere.
     ...(field.maxLength === undefined ? {} : { maxLength: field.maxLength }),
     onChange: (event: { target: { value: string } }) =>

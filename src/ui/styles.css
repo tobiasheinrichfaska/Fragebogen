@@ -208,6 +208,11 @@ button.wide {
   text-align: left;
 }
 
+/* A heading the interview focuses on a new step is no control: no ring (audit 2026-12-23). */
+h2[tabindex='-1']:focus {
+  outline: none;
+}
+
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,

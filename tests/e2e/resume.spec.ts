@@ -4,8 +4,8 @@
 // to continue them; continuing brings the answers back; discarding leaves nothing behind. Under
 // file:// the other specs' guards keep proving that nothing is stored.
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { APP, TEST_APP } from './app';
 import { rememberAccess, webAppFile } from './guards';
 import { sealed, type ResumeRecord } from '../../src/logic/resume';
 import { APP_STORAGE, storageKey } from '../../src/logic/storageKeys';
@@ -16,7 +16,6 @@ const withoutCheck = (record: ResumeRecord): Omit<ResumeRecord, 'check'> => {
   return body;
 };
 
-const APP = fileURLToPath(new URL('../../dist/index.html', import.meta.url));
 const ORIGIN = 'https://fragebogen.test';
 
 async function serve(page: Page): Promise<string[]> {
@@ -36,8 +35,6 @@ async function serve(page: Page): Promise<string[]> {
   page.on('dialog', (dialog) => void dialog.accept());
   return foreign;
 }
-
-const TEST_APP = fileURLToPath(new URL('../../dist-test/index.html', import.meta.url));
 
 /** The public app at / and the test folder at /test/ under one origin, as on the web server. */
 async function serveBoth(page: Page): Promise<string[]> {

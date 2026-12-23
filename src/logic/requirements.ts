@@ -7,7 +7,15 @@ import { AGE_OF_MAJORITY, ageOn, compareIsoDates, formatGermanDate, isIsoDate } 
 import { activeExclusions } from './hints';
 import { describeValidity, outsideValidity, validityRole } from './validity';
 import { describeCondition, evaluateCondition } from './conditions';
-import { fieldsById, missingRequired, signerName, triggerRoleOf, visibility } from './form';
+import {
+  fieldLabel,
+  fieldsById,
+  missingRequired,
+  roleLabel,
+  signerName,
+  triggerRoleOf,
+  visibility,
+} from './form';
 import { registryOf, type RegisteredForm } from './formRegistry';
 import type {
   FormDefinition,
@@ -21,6 +29,7 @@ import type {
 } from './model';
 import { currentPart, latestSealed } from './questionnaire';
 import { verifyQuestionnaire } from './verify';
+import { withDetail } from './issues';
 
 export type RequirementReason =
   | 'always'
@@ -185,6 +194,11 @@ export interface Blocker {
   detail: readonly string[];
 }
 
+/** A blocker or gap as people read it: its message, the details in brackets. */
+export function blockerLine(blocker: Blocker): string {
+  return withDetail(BLOCKER_MESSAGES[blocker.code], blocker.detail);
+}
+
 /** Everything that prevents passing the questionnaire on; empty means it may be transmitted. */
 export function transmissionBlockers(
   questionnaire: Questionnaire,
@@ -198,7 +212,7 @@ export function transmissionBlockers(
   const add = (code: BlockerCode, role?: RoleId, detail: readonly string[] = []) => {
     blockers.push({ code, ...(role === undefined ? {} : { role }), detail });
   };
-  const label = (role: RoleId) => definition.roles.find((r) => r.id === role)?.label ?? role;
+  const label = (role: RoleId) => roleLabel(definition, role);
 
   const roles = Object.keys(questionnaire.parts);
   if (!roles.some((role) => latestSealed(questionnaire, role))) add('nothingSealed');
@@ -242,13 +256,6 @@ export function transmissionBlockers(
       excluded.map((e) => e.message),
     );
   return blockers;
-}
-
-function fieldLabel(definition: FormDefinition, fieldId: string): string {
-  return (
-    definition.sections.flatMap((section) => section.fields).find((field) => field.id === fieldId)
-      ?.label ?? fieldId
-  );
 }
 
 /** Blocker codes per kind of conditional role: the guardian keeps its own wording. */
@@ -319,7 +326,7 @@ export function completenessGaps(questionnaire: Questionnaire, form: RegisteredF
     if (role.requiredIf || role.prefills === true || currentPart(questionnaire, role.id)) continue;
     gaps.push({ code: 'roleMissing', role: role.id, detail: [role.label] });
   }
-  const label = (role: RoleId) => definition.roles.find((r) => r.id === role)?.label ?? role;
+  const label = (role: RoleId) => roleLabel(definition, role);
   for (const [a, b] of definition.partLinks ?? []) {
     const sealA = latestSealed(questionnaire, a)?.seal;
     const sealB = latestSealed(questionnaire, b)?.seal;

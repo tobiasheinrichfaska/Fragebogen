@@ -21,6 +21,8 @@ export interface Target {
   /** A test area must answer 401 without login, before and after an upload. */
   readonly protected: boolean;
   readonly markers: readonly MarkerSource[];
+  /** Files this build needs besides `PublishConfig.needs`, e.g. the payroll mapping of the test area. */
+  readonly needs?: readonly string[];
 }
 
 export interface PublishConfig {
@@ -57,6 +59,40 @@ export function buildProblems(config: PublishConfig, paths: readonly string[]): 
       ? paths.some((path) => path.startsWith(rule.path))
       : paths.includes(rule.path);
     if (!present) problems.push(`Im Build fehlt: ${rule.path}`);
+  }
+  return problems;
+}
+
+/** How `packProblems` reads the checkout: the private files and the built ones. */
+export interface PackSource {
+  readonly exists: (path: string) => boolean;
+  /** A marker source, as text. */
+  readonly text: (path: string) => string;
+  /** A built file, relative to the target's `outDir`. */
+  readonly built: (path: string) => Uint8Array;
+}
+
+/** What keeps a built target from being packed; empty when it may be published. */
+export function packProblems(
+  config: PublishConfig,
+  target: Target,
+  paths: readonly string[],
+  source: PackSource,
+): string[] {
+  const problems = [...config.needs, ...(target.needs ?? [])]
+    .filter((need) => !source.exists(need))
+    .map((need) => `Pflichtdatei fehlt (Begleit-Repo nicht geholt?): ${need}`);
+  problems.push(...buildProblems(config, paths));
+  for (const marker of target.markers) {
+    const markers = source.exists(marker.file) ? markersOf(source.text(marker.file)) : undefined;
+    if (!markers || markers.length === 0) {
+      problems.push(`Markerquelle fehlt oder ist ohne Marker: ${marker.label}`);
+      continue;
+    }
+    for (const path of paths) {
+      if (containsMarker(source.built(path), markers))
+        problems.push(`${path} enthält ${marker.label}`);
+    }
   }
   return problems;
 }

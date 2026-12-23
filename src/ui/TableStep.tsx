@@ -4,7 +4,7 @@
 // of the table (Tobias 2026-11-01: Urlaub und Krankheit je Person) shows its own columns for the rows
 // of the first page and adds or removes none; a column whose row condition does not hold is not
 // shown, and last month's value (carryFrom) is shown, never typed.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { displayValue, editValue } from '../logic/display';
 import { pageColumns, type InterviewStep } from '../logic/interview';
 import { issueMessage } from '../logic/issues';
@@ -26,11 +26,10 @@ import {
   nextStep,
   previousStep,
   skipToMissing,
-  stepsFor,
   type Session,
 } from '../logic/session';
 import { Card, Explainer } from './common';
-import { isTextLike } from './fieldKinds';
+import { isTextLike, rowAfterRemoval } from './fieldKinds';
 import { FieldInput } from './FieldInput';
 import { usePendingCommit, type PendingRef } from './pendingCommit';
 
@@ -43,6 +42,8 @@ interface Props {
   session: Session;
   field: FieldDefinition;
   step: Extract<InterviewStep, { kind: 'question' }>;
+  /** The interview's steps, computed once per render of the screen (stepsFor). */
+  steps: readonly InterviewStep[];
   onSession: (session: Session) => void;
   /** Where the screen's links find the table's commit (B1). */
   pending?: PendingRef;
@@ -75,11 +76,21 @@ function storedCells(field: FieldDefinition, row: Row): Record<string, FieldValu
   );
 }
 
-export function TableStep({ session, field, step, onSession, pending }: Props) {
+export function TableStep({ session, field, step, steps, onSession, pending }: Props) {
   const part =
     session.role === undefined ? undefined : currentPart(session.questionnaire, session.role);
   const [rows, setRows] = useState<Row[]>(() => rowsOf(field, part?.data[field.id]));
+  // The rows the step began with: every change sets a new list.
+  const [untouched] = useState(rows);
   const [error, setError] = useState<{ row?: number; column?: string; text: string } | undefined>();
+  // The pressed "entfernen" goes with its row; without this the focus would fall to the page.
+  const focusAfterRemoval = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const target = focusAfterRemoval.current;
+    if (target === undefined) return;
+    focusAfterRemoval.current = undefined;
+    document.getElementById(target)?.focus();
+  }, [rows]);
   const page = field.pages?.find((candidate) => candidate.id === step.page);
   const columns = pageColumns(field, step.page);
   const label = field.rowLabel ?? 'Zeile';
@@ -154,7 +165,12 @@ export function TableStep({ session, field, step, onSession, pending }: Props) {
     if (committed) onSession(move(committed));
   };
   const next = () => leave(nextStep);
-  const choice = nextChoice(session);
+  // "Zurück" keeps the rows typed here, half-filled ones too (audit 2026-12-23, cycle 8).
+  const back = () => {
+    const committed = rows === untouched ? session : commitRows(false);
+    if (committed) onSession(previousStep(committed));
+  };
+  const choice = nextChoice(session, steps);
 
   const titleOf = (row: Row) => {
     const stored = storedCells(field, row);
@@ -166,11 +182,12 @@ export function TableStep({ session, field, step, onSession, pending }: Props) {
     return parts.join(' · ');
   };
 
-  const first = stepsFor(session)[0]?.key === session.stepKey;
+  const first = steps[0]?.key === session.stepKey;
+  const headingId = `field-${field.id}-${step.page ?? 'main'}-label`;
   return (
     <Card>
       <div className="question">
-        <h2 id={`field-${field.id}-${step.page ?? 'main'}-label`}>
+        <h2 id={headingId} tabIndex={-1}>
           {page ? page.question : (field.question ?? field.label)}
           {step.required ? '' : <span className="muted"> (freiwillig)</span>}
         </h2>
@@ -183,7 +200,12 @@ export function TableStep({ session, field, step, onSession, pending }: Props) {
           const stored = storedCells(field, row);
           const title = titleOf(row);
           return (
-            <fieldset key={row.rowId} className="table-row">
+            <fieldset
+              key={row.rowId}
+              id={`field-${field.id}-${row.rowId}-row`}
+              className="table-row"
+              tabIndex={-1}
+            >
               <legend>
                 {label} {index + 1}
                 {title === '' ? '' : `: ${title}`}
@@ -216,9 +238,13 @@ export function TableStep({ session, field, step, onSession, pending }: Props) {
                         onChoose={(value) => update(index, column.id, value)}
                         onSubmit={next}
                         context={context}
+                        selectOnArrow
+                        {...(error?.row === index && error.column === column.id
+                          ? { errorId: `${id}-error` }
+                          : {})}
                       />
                       {error?.row === index && error.column === column.id && (
-                        <p className="field-error" role="alert">
+                        <p className="field-error" role="alert" id={`${id}-error`}>
                           {error.text}
                         </p>
                       )}
@@ -230,7 +256,14 @@ export function TableStep({ session, field, step, onSession, pending }: Props) {
                   type="button"
                   className="link"
                   onClick={() => {
-                    setRows(rows.filter((_, i) => i !== index));
+                    const remaining = rows.filter((_, i) => i !== index);
+                    const neighbour = rowAfterRemoval(
+                      remaining.map((candidate) => candidate.rowId),
+                      index,
+                    );
+                    focusAfterRemoval.current =
+                      neighbour === undefined ? headingId : `field-${field.id}-${neighbour}-row`;
+                    setRows(remaining);
                     setError(undefined);
                   }}
                 >
@@ -257,12 +290,7 @@ export function TableStep({ session, field, step, onSession, pending }: Props) {
         )}
       </div>
       <div className="nav">
-        <button
-          type="button"
-          className="back"
-          disabled={first}
-          onClick={() => onSession(previousStep(session))}
-        >
+        <button type="button" className="back" disabled={first} onClick={back}>
           Zurück
         </button>
         {!page && rows.length === 0 && step.state !== 'deferred' && (

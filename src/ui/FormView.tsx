@@ -1,6 +1,7 @@
 // Form view for the Kanzlei (read only): every section with its answers, who answered, and which
 // signature covers them — a footnote marks a value changed in a later version of its role.
 import { displayValue } from '../logic/display';
+import { roleLabel } from '../logic/form';
 import type { FormDefinition, Questionnaire } from '../logic/model';
 import { signatureLayout } from '../logic/provenance';
 import { formatLocalDateTime } from '../logic/time';
@@ -21,7 +22,6 @@ export function FormView({
 }) {
   const layout = signatureLayout(questionnaire, definition);
   const provenance = new Map(layout.fields.map((field) => [field.fieldId, field]));
-  const roleLabel = (id: string) => definition.roles.find((role) => role.id === id)?.label ?? id;
   return (
     <div className="form-view">
       <FormScope definition={definition} />
@@ -41,7 +41,7 @@ export function FormView({
                       {displayValue(field, item?.value)}
                       {item?.footnote !== undefined && <sup> ({item.footnote})</sup>}
                     </dd>
-                    <dd className="muted">{roleLabel(field.role)}</dd>
+                    <dd className="muted">{roleLabel(definition, field.role)}</dd>
                   </div>
                 );
               })}
@@ -69,7 +69,7 @@ export function FormView({
               <li key={`${receipt.fileSha256}-${receipt.receivedAtUtc}`}>
                 {receipt.station} ({receipt.source === 'datev' ? 'DATEV-Ablage' : 'App'}):{' '}
                 {formatLocalDateTime(receipt.receivedAtLocal)}, Datei {receipt.fileName} –{' '}
-                {receipt.parts.map((p) => roleLabel(p.role)).join(', ')}
+                {receipt.parts.map((p) => roleLabel(definition, p.role)).join(', ')}
               </li>
             ))}
           </ul>

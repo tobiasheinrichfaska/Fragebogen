@@ -7,6 +7,7 @@ import {
   decodeStrokes,
   encodeStrokes,
   signatureShapeProblem,
+  strokesFull,
   strokesProblem,
   type Point,
 } from './strokes';
@@ -79,6 +80,25 @@ describe('encodeStrokes / decodeStrokes', () => {
     ['1001,0', 'outside the box'],
   ])('rejects the non-canonical or invalid text %j (%s)', (text) => {
     expect(decodeStrokes(text).ok).toBe(false);
+  });
+});
+
+// Audit 2026-12-23 (cycle 8): the pad stopped drawing at its caps without a word.
+describe('strokesFull', () => {
+  const stroke = (points: number) => Array.from({ length: points }, () => ({ x: 1, y: 1 }));
+  it('is reached with the last stroke or point that fits, which still encodes', () => {
+    const manyStrokes = Array.from({ length: MAX_STROKES }, () => stroke(2));
+    const manyPoints = [stroke(MAX_POINTS)];
+    expect(strokesFull(manyStrokes)).toBe(true);
+    expect(strokesFull(manyPoints)).toBe(true);
+    expect(strokesProblem(manyStrokes)).toBeUndefined();
+    expect(strokesProblem(manyPoints)).toBeUndefined();
+  });
+
+  it('is not reached before', () => {
+    expect(strokesFull([])).toBe(false);
+    expect(strokesFull(Array.from({ length: MAX_STROKES - 1 }, () => stroke(2)))).toBe(false);
+    expect(strokesFull([stroke(MAX_POINTS - 1)])).toBe(false);
   });
 });
 

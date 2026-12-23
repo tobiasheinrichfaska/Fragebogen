@@ -6,7 +6,14 @@
 import type { FormOrigin } from './dataPackage';
 import { dateOrderMessage } from './dateOrder';
 import { isIsoDate } from './dates';
-import { activeInfoBlocks, fieldsById, sealableData } from './form';
+import {
+  activeInfoBlocks,
+  fieldLabelIn,
+  fieldsById,
+  infoBlocksOfRole,
+  roleLabel,
+  sealableData,
+} from './form';
 import type { RegisteredForm } from './formRegistry';
 import {
   interviewSteps,
@@ -21,6 +28,7 @@ import {
   type InterviewSummary,
 } from './interview';
 import { ISSUE_MESSAGES, issueMessage, type IssueCode } from './issues';
+import { canonicalize } from './jcs';
 import { applyMasterData, type MasterData, type MasterDataFills } from './masterData';
 import { displayValue } from './display';
 import { activeExclusions, fillingHints } from './hints';
@@ -107,7 +115,7 @@ export function transitionMessage(
   result: Extract<Transition, { ok: false }>,
 ): { message: string; detail: string[] } {
   const fields = fieldsById(form.definition);
-  const label = (id: string) => fields.get(id)?.label ?? id;
+  const label = (id: string) => fieldLabelIn(fields, id);
   if (result.code === 'invalidValue') {
     const [fieldId = '', issue = ''] = result.detail;
     const text =
@@ -125,10 +133,9 @@ export function transitionMessage(
   }
   if (result.code === 'fixedByOtherRole') {
     const [fieldId = '', from = ''] = result.detail;
-    const role = form.definition.roles.find((candidate) => candidate.id === from);
     return {
       message: TRANSITION_MESSAGES.fixedByOtherRole,
-      detail: [label(fieldId), role?.label ?? from],
+      detail: [label(fieldId), roleLabel(form.definition, from)],
     };
   }
   const detail =
@@ -213,7 +220,12 @@ export function takeOver(
       ...session,
       questionnaire,
       acknowledged,
-      dirty: session.dirty || applied > 0,
+      // Ending a preselection or confirming a notice changes the file as well (audit 2026-12-23).
+      dirty:
+        session.dirty ||
+        applied > 0 ||
+        (questionnaire !== session.questionnaire &&
+          canonicalize(questionnaire) !== canonicalize(session.questionnaire)),
     },
     applied,
     lines,
@@ -231,11 +243,20 @@ export function sessionFromFile(
   }
   // Confirmed notices of open drafts come back from the file (Part.acknowledged).
   const acknowledged: Record<RoleId, readonly string[]> = {};
+  // Only notices of the role: an id from a hand-edited file would refuse every seal, and no step
+  // could take it back (audit 2026-12-23, cycle 8).
+  let questionnaire = loaded.questionnaire;
   for (const role of Object.keys(loaded.questionnaire.parts)) {
     const part = currentPart(loaded.questionnaire, role);
-    if (part?.status === 'draft' && part.acknowledged) acknowledged[role] = [...part.acknowledged];
+    if (part?.status !== 'draft' || !part.acknowledged) continue;
+    const known = new Set(infoBlocksOfRole(loaded.form.definition, role).map((b) => b.id));
+    const ids = part.acknowledged.filter((id) => known.has(id));
+    if (ids.length > 0) acknowledged[role] = ids;
+    if (ids.length !== part.acknowledged.length) {
+      questionnaire = withAcknowledged(questionnaire, role, ids);
+    }
   }
-  return { ...loaded, acknowledged, arrivals, dirty: false };
+  return { ...loaded, questionnaire, acknowledged, arrivals, dirty: false };
 }
 
 export type PartState = 'missing' | 'draft' | 'sealed' | 'signed';
@@ -344,7 +365,7 @@ function withAdopted(result: SessionResult, role: RoleId): SessionResult {
     ...adoption.withdrawn.map((id) => {
       const field = fields.get(id);
       const from = field?.fromRole?.role;
-      const label = definition.roles.find((r) => r.id === from)?.label ?? from ?? '';
+      const label = from === undefined ? '' : roleLabel(definition, from);
       return field
         ? `Der Teil „${label}“ gibt „${field.label}“ nicht mehr vor; die übernommene Angabe ist entfernt.`
         : id;
@@ -385,13 +406,22 @@ function enterRoleAsIs(session: Session, role: RoleId): SessionResult {
   );
 }
 
+/**
+ * The notices the role confirmed in this session, also in its new draft: the summary shows them as
+ * confirmed, so „Zwischenstand speichern“ has to keep them (audit 2026-12-23, cycle 7).
+ */
+function withConfirmedNotices(session: Session, role: RoleId, q: Questionnaire): Questionnaire {
+  return withAcknowledged(q, role, session.acknowledged[role] ?? []);
+}
+
 /** A change after sealing: the next version starts from the sealed data, at the summary. */
 export function startNewVersion(session: Session, role: RoleId): SessionResult {
   const base = leaveRole(session);
   return withAdopted(
-    fromTransition(base, startPart(base.questionnaire, base.form, role), (q) =>
-      atSummary({ ...base, questionnaire: q }, role),
-    ),
+    fromTransition(base, startPart(base.questionnaire, base.form, role), (q) => ({
+      ...atSummary({ ...base, questionnaire: q }, role),
+      questionnaire: withConfirmedNotices(base, role, q),
+    })),
     role,
   );
 }
@@ -400,9 +430,10 @@ export function startNewVersion(session: Session, role: RoleId): SessionResult {
 export function reopen(session: Session, role: RoleId): SessionResult {
   const base = leaveRole(session);
   return withAdopted(
-    fromTransition(base, reopenPart(base.questionnaire, base.form, role), (q) =>
-      atSummary({ ...base, questionnaire: q }, role),
-    ),
+    fromTransition(base, reopenPart(base.questionnaire, base.form, role), (q) => ({
+      ...atSummary({ ...base, questionnaire: q }, role),
+      questionnaire: withConfirmedNotices(base, role, q),
+    })),
     role,
   );
 }
@@ -429,7 +460,7 @@ export function fixedFields(session: Session): ReadonlyMap<FieldId, string> {
   const { definition } = session.form;
   const labels = new Map<FieldId, string>();
   for (const [id, { from }] of fixedByOtherRoles(session.questionnaire, definition, session.role)) {
-    labels.set(id, definition.roles.find((role) => role.id === from)?.label ?? from);
+    labels.set(id, roleLabel(definition, from));
   }
   return labels;
 }
@@ -446,8 +477,11 @@ export function stepsFor(session: Session): InterviewStep[] {
   );
 }
 
-export function currentStep(session: Session): InterviewStep | undefined {
-  const steps = stepsFor(session);
+/** `steps`: the session's `stepsFor`, where the caller has them already (one render, one list). */
+export function currentStep(
+  session: Session,
+  steps: readonly InterviewStep[] = stepsFor(session),
+): InterviewStep | undefined {
   return steps.find((step) => step.key === session.stepKey) ?? steps[0];
 }
 
@@ -463,8 +497,7 @@ export function editFromSummary(session: Session, fieldId: FieldId): Session {
 }
 
 /** Where "Weiter" leads from the current step (after a summary edit: its follow-ups, then back). */
-function nextTarget(session: Session): InterviewStep | undefined {
-  const steps = stepsFor(session);
+function nextTarget(session: Session, steps: readonly InterviewStep[]): InterviewStep | undefined {
   const key = session.stepKey ?? '';
   if (session.editing !== undefined && steps.some((step) => step.key === key)) {
     return stepAfterEdit(session.form.definition, steps, key, session.editing);
@@ -473,7 +506,7 @@ function nextTarget(session: Session): InterviewStep | undefined {
 }
 
 export function nextStep(session: Session): Session {
-  const next = nextTarget(session);
+  const next = nextTarget(session, stepsFor(session));
   if (!next) return session;
   if (session.editing !== undefined && next.kind !== 'summary') {
     return { ...session, stepKey: next.key };
@@ -494,16 +527,16 @@ export interface NextChoice {
   skip?: InterviewStep;
 }
 
-export function nextChoice(session: Session): NextChoice {
-  const next = nextTarget(session);
+/** `steps` as in currentStep. */
+export function nextChoice(
+  session: Session,
+  steps: readonly InterviewStep[] = stepsFor(session),
+): NextChoice {
+  const next = nextTarget(session, steps);
   const backToSummary = session.editing !== undefined && next?.kind === 'summary';
   if (backToSummary) {
     // Catching up from the summary: on to the next missing answer or notice, wherever it is.
-    const missing = missingStepAround(
-      stepsFor(session),
-      session.stepKey ?? '',
-      unconfirmedNotices(session),
-    );
+    const missing = missingStepAround(steps, session.stepKey ?? '', unconfirmedNotices(session));
     return {
       ...(next ? { next } : {}),
       backToSummary,
@@ -513,7 +546,7 @@ export function nextChoice(session: Session): NextChoice {
   if (next?.kind !== 'question' || next.state !== 'answered') {
     return { ...(next ? { next } : {}), backToSummary };
   }
-  return { next, backToSummary, skip: nextMissingStep(stepsFor(session), session.stepKey ?? '') };
+  return { next, backToSummary, skip: nextMissingStep(steps, session.stepKey ?? '') };
 }
 
 /**
@@ -794,7 +827,7 @@ export function proposedBy(session: Session, fieldId: FieldId): string | undefin
   const from = fieldsById(definition).get(fieldId)?.fromRole;
   if (from?.changeable !== true) return undefined;
   if (presetOf(currentPart(session.questionnaire, role), fieldId) !== 'otherRole') return undefined;
-  return definition.roles.find((other) => other.id === from.role)?.label ?? from.role;
+  return roleLabel(definition, from.role);
 }
 
 /** Whether the answer to this question is still the one the master-data link filled in. */

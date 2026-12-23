@@ -33,17 +33,19 @@ import { encodeDataLines } from '../logic/dataPages';
 import { formatGermanDate } from '../logic/dates';
 import { describeInputTypes, displayValue } from '../logic/display';
 import { fileNameFor } from '../logic/fileNames';
-import { activeInfoBlocks } from '../logic/form';
+import { roleLabel } from '../logic/form';
 import { isTestVersion, registryOf, type RegisteredForm } from '../logic/formRegistry';
 import type { FieldDefinition, FieldValue, Questionnaire } from '../logic/model';
+import { printedNotices, shadedRoleLabels } from '../logic/pdfContent';
 import { signatureLayout } from '../logic/provenance';
 import { qrPayloads } from '../logic/qrParts';
 import { latestSealed } from '../logic/questionnaire';
-import { BLOCKER_MESSAGES, completenessGaps, roleRequirement } from '../logic/requirements';
+import { blockerLine, completenessGaps } from '../logic/requirements';
 import { decodeStrokes } from '../logic/strokes';
 import { formatLocalDateTime } from '../logic/time';
 import { FINDING_MESSAGES, LEVEL_LABELS, verifyQuestionnaire } from '../logic/verify';
 import { QR_GAP_MODULES, qrMatrix } from './qr';
+import { withDetail } from '../logic/issues';
 
 export interface PdfFonts {
   sans: Uint8Array;
@@ -315,12 +317,7 @@ export async function writeQuestionnairePdf(
   layout.text(
     complete
       ? 'Vollständig: alle erforderlichen Teile liegen vor und sind verknüpft.'
-      : `Zur Weitergabe an die nächste Station. Noch offen: ${gaps
-          .map(
-            (g) =>
-              `${BLOCKER_MESSAGES[g.code]}${g.detail.length ? ` (${g.detail.join(', ')})` : ''}`,
-          )
-          .join(' ')}`,
+      : `Zur Weitergabe an die nächste Station. Noch offen: ${gaps.map(blockerLine).join(' ')}`,
     { font: fonts.bold, size: 9.5, gap: 4 },
   );
   layout.text(
@@ -347,20 +344,7 @@ export async function writeQuestionnairePdf(
     ]);
     layout.y -= 16;
   }
-  // Only roles whose answers are printed: an adult's questionnaire has no guardian part.
-  const others = definition.roles
-    .filter(
-      (role) =>
-        role.id !== firstRole &&
-        definition.sections.some((section) =>
-          section.fields.some(
-            (field) =>
-              field.role === role.id &&
-              latestSealed(questionnaire, role.id)?.data[field.id] !== undefined,
-          ),
-        ),
-    )
-    .map((role) => role.label);
+  const others = shadedRoleLabels(definition, questionnaire);
   if (others.length > 0) {
     layout.text(`Grau hinterlegte Angaben stammen von: ${others.join(', ')}.`, {
       size: 8,
@@ -493,27 +477,10 @@ export async function writeQuestionnairePdf(
     // Title, its line about the confirmation and the first line of the text stay together.
     const NOTICE_START = 9.5 * 1.35 + 2 * 8 * 1.35;
     layout.heading('Hinweise', 11, NOTICE_START);
-    for (const block of definition.infoBlocks) {
-      const part = latestSealed(questionnaire, block.role);
-      // A conditional notice only where it applied to the role's sealed answers; none of a role
-      // the questionnaire surely does not need (no spouse at an Einzelveranlagung).
-      const applies =
-        !block.showIf ||
-        (part !== undefined &&
-          activeInfoBlocks(definition, block.role, part.data).some((b) => b.id === block.id));
-      const roleDefinition = definition.roles.find((r) => r.id === block.role);
-      const requirement =
-        roleDefinition && roleRequirement(definition, questionnaire, roleDefinition);
-      const notNeeded =
-        part === undefined &&
-        requirement !== undefined &&
-        !requirement.required &&
-        requirement.reason !== 'pending';
-      if (!applies || notNeeded) continue;
-      const acknowledged = part?.seal?.payload.acknowledgements.some(
-        (a) => a.infoBlockId === block.id,
-      );
-      const role = definition.roles.find((r) => r.id === block.role)?.label ?? block.role;
+    for (const { block, roleLabel: role, acknowledged } of printedNotices(
+      definition,
+      questionnaire,
+    )) {
       layout.ensure(NOTICE_START);
       layout.text(block.title, { font: fonts.bold, size: 9.5 });
       layout.text(
@@ -624,9 +591,9 @@ export async function writeQuestionnairePdf(
     { font: fonts.bold, size: 9 },
   );
   for (const part of verdict.parts) {
-    const role = definition.roles.find((r) => r.id === part.role)?.label ?? part.role;
+    const role = roleLabel(definition, part.role);
     layout.text(
-      `${role}, Fassung ${part.version ?? '–'}: ${LEVEL_LABELS[part.level]}${part.confirmations.length ? ` (bestätigt durch ${part.confirmations.map((c) => (c.kind === 'seal' ? (definition.roles.find((r) => r.id === c.role)?.label ?? c.role) : c.station)).join(', ')})` : ''}`,
+      `${role}, Fassung ${part.version ?? '–'}: ${LEVEL_LABELS[part.level]}${part.confirmations.length ? ` (bestätigt durch ${part.confirmations.map((c) => (c.kind === 'seal' ? roleLabel(definition, c.role) : c.station)).join(', ')})` : ''}`,
       { size: 8.5 },
     );
     layout.text(`  ${part.contentHash ?? ''}`, { font: fonts.mono, size: 7, color: MUTED });
@@ -637,10 +604,9 @@ export async function writeQuestionnairePdf(
     });
   }
   for (const finding of [...verdict.findings, ...verdict.parts.flatMap((p) => p.findings)]) {
-    layout.text(
-      `Hinweis: ${FINDING_MESSAGES[finding.code]}${finding.detail.length ? ` (${finding.detail.join(', ')})` : ''}`,
-      { size: 8 },
-    );
+    layout.text(`Hinweis: ${withDetail(FINDING_MESSAGES[finding.code], finding.detail)}`, {
+      size: 8,
+    });
   }
   for (const receipt of questionnaire.receipts) {
     layout.text(

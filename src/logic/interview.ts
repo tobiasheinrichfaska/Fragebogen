@@ -55,6 +55,7 @@ export interface DraftView {
 
 /**
  * `fixed`: fields another role decided (fromRole) — they are not asked; the summary shows them.
+ * A field that is only taken over (`fromRole.onlyTaken`) is never asked.
  */
 export function interviewSteps(
   definition: FormDefinition,
@@ -69,7 +70,10 @@ export function interviewSteps(
     section.fields
       .filter(
         (field) =>
-          field.role === role && states.get(field.id)?.visible === true && !fixed.has(field.id),
+          field.role === role &&
+          states.get(field.id)?.visible === true &&
+          !fixed.has(field.id) &&
+          field.fromRole?.onlyTaken !== true,
       )
       .flatMap((field): InterviewStep[] => {
         const level = dependencies.get(field.id)?.level ?? 0;

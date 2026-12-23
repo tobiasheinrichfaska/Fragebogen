@@ -6,7 +6,14 @@
 // its condition holds, and every value that cannot be taken over is reported with its reason.
 import { evaluateCondition } from './conditions';
 import { addMonths, isIsoMonth } from './dates';
-import { fieldsById, fieldsOfRole, infoBlocksOfRole, noticeHash } from './form';
+import {
+  fieldLabelIn,
+  fieldsById,
+  fieldsOfRole,
+  infoBlocksOfRole,
+  noticeHash,
+  roleLabel,
+} from './form';
 import type { RegisteredForm } from './formRegistry';
 import type {
   FieldDefinition,
@@ -131,6 +138,8 @@ export function prefillFrom(
       const value = from.data[field.id];
       if (
         field.carryOver === false ||
+        // Never asked: it holds only what the other role's part gives, never another file's value.
+        field.fromRole?.onlyTaken === true ||
         !origin ||
         origin.role !== role.id ||
         origin.type !== field.type ||
@@ -204,10 +213,10 @@ export function describePrefill(
   definition: FormDefinition,
 ): { applied: number; lines: string[] } {
   const fields = fieldsById(definition);
-  const label = (id: FieldId) => fields.get(id)?.label ?? id;
+  const label = (id: FieldId) => fieldLabelIn(fields, id);
   const lines: string[] = [];
   for (const report of reports) {
-    const role = definition.roles.find((r) => r.id === report.role)?.label ?? report.role;
+    const role = roleLabel(definition, report.role);
     if (report.untouched !== undefined) {
       lines.push(`${role}: ${report.untouched}`);
       continue;
