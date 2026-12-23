@@ -259,7 +259,8 @@ const UMWANDLUNG_ARGS: readonly FieldType[] = ['choice', 'money', 'money'];
  * contribution minus the employer's subsidy — is no Arbeitsentgelt up to 4 % of the BBG RV
  * (§ 14 Abs. 1 S. 2 SGB IV, § 1 Abs. 1 S. 1 Nr. 9 SvEV) and lowers the pay for the Minijob limit, the
  * Übergangsbereich and the JAEG. Contributions above the 4 % (shared with the employer-financed
- * ones) or a missing amount: uncertain.
+ * ones) or a missing amount: uncertain. With "beides" a contract without a stated subsidy may be the
+ * employer's own: it counts as converted, uncertain.
  */
 function umwandlung(
   kind: FieldValue | undefined,
@@ -273,14 +274,17 @@ function umwandlung(
   let converted = 0;
   let total = 0;
   let uncertain = false;
+  let unstated = false;
   amounts.forEach((value, i) => {
     const amount = cents(value ?? null);
     if (amount === undefined) {
       uncertain = true;
       return;
     }
+    const subsidy = cents(subsidies[i] ?? null);
+    if (kind === 'beides' && subsidy === undefined && amount > 0) unstated = true;
     total += amount;
-    converted += Math.max(0, amount - (cents(subsidies[i] ?? null) ?? 0));
+    converted += Math.max(0, amount - (subsidy ?? 0));
   });
   const year = yearOf(on);
   const bbg = year === undefined ? undefined : cents(RECHENGROESSEN[year]?.bbgRvMonat ?? '');
@@ -289,12 +293,17 @@ function umwandlung(
   const deducted = Math.min(converted, cap);
   return {
     cents: deducted,
-    uncertain: uncertain || total > cap,
+    uncertain: uncertain || unstated || total > cap,
     notes:
       deducted === 0
         ? []
         : [
             `Entgeltumwandlung ${euro(deducted)} im Monat abgezogen: kein Arbeitsentgelt bis 4 % der Beitragsbemessungsgrenze der Rentenversicherung (${euro(cap)}; § 14 Abs. 1 S. 2 SGB IV, § 1 Abs. 1 S. 1 Nr. 9 SvEV; Geringfügigkeits-Richtlinien Beispiel 14).`,
+            ...(unstated
+              ? [
+                  'Ein Vertrag ohne Angabe zum Zuschuss des Arbeitgebers ist dabei ganz als Entgeltumwandlung gerechnet; bitte prüfen, ob der Arbeitgeber ihn finanziert.',
+                ]
+              : []),
           ],
   };
 }

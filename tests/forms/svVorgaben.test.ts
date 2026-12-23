@@ -842,6 +842,35 @@ describe('limits of 2026 to the cent', () => {
   });
 });
 
+// Audit 2026-12-23: the subsidy of the second contract left blank, the app took the employer's own
+// contribution for converted pay and proposed 109 / 6100 without a check.
+describe('bAV "beides" with two contracts', () => {
+  const proposed = (secondSubsidy: string | null) =>
+    assess(
+      person('minijob'),
+      employer('minijob', monthly('700.00'), {
+        agBav: 'beides',
+        agBavVertraege: [
+          { rowId: 'r1', bavWeg: 'direktversicherung', bavBeitrag: '100.00', bavZuschuss: '15.00' },
+          {
+            rowId: 'r2',
+            bavWeg: 'direktversicherung',
+            bavBeitrag: '100.00',
+            bavZuschuss: secondSubsidy,
+          },
+        ],
+      }),
+    ).pgr;
+
+  it.each([
+    ['blank', null, { value: '109', check: true }],
+    ['0 €', '0.00', { value: '109', check: false }],
+    ['the whole contribution', '100.00', { value: '101', check: true }],
+  ])('second subsidy %s', (_label, subsidy, expected) => {
+    expect(proposed(subsidy)).toMatchObject(expected);
+  });
+});
+
 const PROOF_SHORT: Record<string, string> = {
   'am Original geprüft': 'O',
   abgeleitet: 'A',
