@@ -912,6 +912,28 @@ describe('bAV "beides" with a blank subsidy near the JAEG', () => {
   });
 });
 
+// Audit 2026-12-23: the 4 % are one limit for all contributions together. The subsidy uses its share,
+// the app took off the full 338 € beside it and stayed below the JAEG: KV 1 without a check.
+describe('Entgeltumwandlung with an employer subsidy above the 4 % near the JAEG', () => {
+  const personalfragebogen120 = registeredFrom(
+    readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')),
+  );
+
+  it.each([
+    // 388,70 € − 338 € = 50,70 € are Arbeitsentgelt again: 12 × 6.462,70 € = 77.552,40 €.
+    ['6750.00', { value: '9111', check: true }],
+    // 12 × 6.412,70 € = 76.952,40 €, below the 77.400 €.
+    ['6700.00', { value: '1111', check: false }],
+  ])('%s € with 388,70 €, of which 50,70 € subsidy', (pay, expected) => {
+    const { bgr } = assess(
+      person('festeStelle'),
+      employer('svpflichtig', monthly(pay), bav('umwandlung', '388.70', '50.70')),
+      personalfragebogen120,
+    );
+    expect(bgr).toMatchObject(expected);
+  });
+});
+
 const PROOF_SHORT: Record<string, string> = {
   'am Original geprüft': 'O',
   abgeleitet: 'A',

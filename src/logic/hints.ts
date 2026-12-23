@@ -279,9 +279,10 @@ function employerFinanced(
  * Entgeltumwandlung (Geringfügigkeits-Richtlinien 2026, example 14): the converted pay — the
  * contribution minus the employer's subsidy — is no Arbeitsentgelt up to 4 % of the BBG RV
  * (§ 14 Abs. 1 S. 2 SGB IV, § 1 Abs. 1 S. 1 Nr. 9 SvEV) and lowers the pay for the Minijob limit, the
- * Übergangsbereich and the JAEG. Contributions above the 4 % (shared with the employer-financed
- * ones) or a missing amount: uncertain. With "beides" a contract without a stated subsidy may be the
- * employer's own: it counts as converted, uncertain.
+ * Übergangsbereich and the JAEG. The 4 % are one limit for all contributions together: what the
+ * employer pays uses its share, so everything above it stays pay (audit 2026-12-23). Contributions
+ * above the 4 % or a missing amount: uncertain. With "beides" a contract without a stated subsidy
+ * may be the employer's own: it counts as converted, uncertain.
  */
 function umwandlung(
   kind: FieldValue | undefined,
@@ -311,7 +312,7 @@ function umwandlung(
   const bbg = year === undefined ? undefined : cents(RECHENGROESSEN[year]?.bbgRvMonat ?? '');
   if (bbg === undefined) return { cents: 0, uncertain: true, notes: [] };
   const cap = Math.round(bbg * 0.04);
-  const deducted = Math.min(converted, cap);
+  const deducted = Math.max(0, converted - Math.max(0, total - cap));
   return {
     cents: deducted,
     uncertain: uncertain || unstated || total > cap,
