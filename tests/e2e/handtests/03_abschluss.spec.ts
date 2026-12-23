@@ -696,13 +696,14 @@ test.describe('on a touch screen', () => {
       await touch('touchStart', [shifted(comma, 6), palm]);
       await touch('touchMove', [shifted(comma, 12), palm]);
       await touch('touchEnd', [shifted(comma, 12)]);
-      for (let px = 2; px <= 18; px += 2) await touch('touchMove', [shifted(palm, px)]);
+      // Further than a hand that settles (20 px): the pause alone made it the one that draws.
+      for (let px = 2; px <= 30; px += 2) await touch('touchMove', [shifted(palm, px)]);
       const next = at(1, 0.4, 0.3);
-      await touch('touchStart', [shifted(palm, 18), next]);
+      await touch('touchStart', [shifted(palm, 30), next]);
       for (let step = 1; step <= 35; step++) {
         const y = next.y + (step % 10 < 5 ? step % 5 : 5 - (step % 5)) * 4;
         await touch('touchMove', [
-          shifted(palm, 18 + Math.min(step, 6) * 2),
+          shifted(palm, 30 + Math.min(step, 6) * 2),
           { ...shifted(next, step * 2), y },
         ]);
       }
@@ -758,6 +759,65 @@ test.describe('on a touch screen', () => {
       expect(await drawn(0.04, 0.09)).toBe(true);
       expect(await drawn(0.38, 0.42)).toBe(true);
       expect(await drawn(0.7, 1)).toBe(false);
+      await expectQuiet(page, found);
+    });
+
+    // Audit 2026-12-23: of a hand that lies there with two contacts, the one that lifts first counted
+    // as a dot of the finger.
+    test('a hand with two contacts leaves no dot when one of them lifts', async ({ page }) => {
+      const { found, at, touch, drawn, done } = await touchPad(page);
+      const heel = at(2, 0.85, 0.85);
+      const edge = at(3, 0.7, 0.8);
+      await touch('touchStart', [heel]);
+      await touch('touchStart', [heel, edge]);
+      await touch('touchEnd', [edge]);
+      await touch('touchStart', [heel, at(1, 0.05, 0.3)]);
+      await touch('touchMove', [heel, at(1, 0.07, 0.4)]);
+      await touch('touchMove', [heel, at(1, 0.3, 0.6)]);
+      await touch('touchEnd', []);
+
+      await expect(done).toBeEnabled();
+      expect(await drawn(0.04, 0.09)).toBe(true);
+      expect(await drawn(0.25, 0.31)).toBe(true);
+      expect(await drawn(0.6, 1)).toBe(false);
+      await expectQuiet(page, found);
+    });
+
+    // Audit 2026-12-23: the palm's dot took the place of a comma or a t-bar drawn meanwhile.
+    test('a palm that brushes the pad during a short stroke does not replace it', async ({
+      page,
+    }) => {
+      const { found, at, touch, drawn } = await touchPad(page);
+      const palm = at(2, 0.8, 0.8);
+      const comma = at(1, 0.1, 0.3);
+      await touch('touchStart', [comma]);
+      for (const px of [5, 10, 15]) await touch('touchMove', [shifted(comma, px)]);
+      await touch('touchStart', [shifted(comma, 15), palm]);
+      await touch('touchEnd', [palm]);
+      await touch('touchMove', [shifted(comma, 17)]);
+      await touch('touchEnd', []);
+
+      expect(await drawn(0.09, 0.15)).toBe(true);
+      expect(await drawn(0.7, 1)).toBe(false);
+      await expectQuiet(page, found);
+    });
+
+    test('a palm that slid and leaves before the finger moves does not cost its stroke', async ({
+      page,
+    }) => {
+      const { found, at, touch, drawn } = await touchPad(page);
+      const palm = at(2, 0.8, 0.8);
+      const slid = shifted(palm, 10);
+      await touch('touchStart', [palm]);
+      await touch('touchMove', [slid]);
+      await touch('touchStart', [slid, at(1, 0.05, 0.3)]);
+      await touch('touchEnd', [slid]);
+      await touch('touchMove', [at(1, 0.2, 0.6)]);
+      await touch('touchMove', [at(1, 0.4, 0.3)]);
+      await touch('touchEnd', []);
+
+      expect(await drawn(0.04, 0.09)).toBe(true);
+      expect(await drawn(0.32, 0.41)).toBe(true);
       await expectQuiet(page, found);
     });
 

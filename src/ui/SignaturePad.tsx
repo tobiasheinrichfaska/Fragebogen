@@ -21,6 +21,12 @@ interface Touch {
  * box's units would not do: on a phone 10 of them (isDot) are about 3 pixels.
  */
 const RESTING = 20;
+/**
+ * After a short stroke the touch still waiting beside it is the hand, and it moves on with the
+ * writing: only what goes further than this, in CSS pixels, is a stroke (a finger whose palm lifted
+ * right after it had landed).
+ */
+const MOVING_ON = 80;
 /** A second touch draws once it travelled this much further than the first one. */
 const FURTHER = 1.5;
 
@@ -67,6 +73,8 @@ export function SignaturePad({ strokes, onChange }: Props) {
   // are kept or dropped once that is clear (settle, dropTaps).
   const tapped = useRef<Touch[]>([]);
   const landings = useRef(0);
+  // The resting touch that last gave its line to the active one: the hand.
+  const hand = useRef<Touch | undefined>(undefined);
 
   useEffect(() => {
     const element = canvas.current;
@@ -109,9 +117,22 @@ export function SignaturePad({ strokes, onChange }: Props) {
     if (canvas.current) draw(canvas.current, [...all, ...taps()]);
   };
 
-  /** The active touch is a real stroke, so it was the finger: what tapped after it was the hand. */
+  /** How near a touch came to where another one landed and moved, in CSS pixels. */
+  const distance = (a: Touch, b: Touch): number =>
+    Math.min(...a.points.flatMap((p) => b.points.map((q) => travel([p, q]))));
+
+  /**
+   * The active touch is a real stroke, so it was the finger: what tapped after it was the hand, and
+   * so was an earlier tap beside the resting hand (its second contact, audit 2026-12-23).
+   */
   const dropTaps = (current: Touch) => {
-    tapped.current = tapped.current.filter((touch) => touch.landed < current.landed);
+    const rested = hand.current;
+    tapped.current = tapped.current.filter(
+      (touch) =>
+        touch.landed < current.landed &&
+        (!rested || distance(touch, current) < distance(touch, rested)),
+    );
+    hand.current = undefined;
   };
 
   /** Between two strokes: how far a waiting hand drifted so far says nothing about the next one. */
@@ -119,22 +140,30 @@ export function SignaturePad({ strokes, onChange }: Props) {
     for (const touch of waiting.current.values()) touch.points = touch.points.slice(-1);
   };
 
-  /** The finished drawing: taps later than a touch that only rested take the place of its line. */
+  /**
+   * The finished drawing: taps later than a touch that only rested take the place of its line —
+   * unless it went clearly further than each of them, a short stroke with the palm's tap beside it.
+   */
   const settle = (all: Point[][], current: Touch): Point[][] => {
-    const hand =
-      rests(current.points) && tapped.current.some((touch) => touch.landed > current.landed);
-    return [...all.slice(0, -1), ...taps(), ...(hand ? [] : [current.points])];
+    const later = tapped.current.filter((touch) => touch.landed > current.landed);
+    const drew =
+      !isDot(current.points) &&
+      later.every((touch) => travel(current.points) > FURTHER * travel(touch.points));
+    if (drew) tapped.current = tapped.current.filter((touch) => !later.includes(touch));
+    const rested = !drew && later.length > 0 && rests(current.points);
+    return [...all.slice(0, -1), ...taps(), ...(rested ? [] : [current.points])];
   };
 
   /** `next` draws from now on, its points being the line so far; the line of a resting touch goes. */
   const takeOver = (next: Touch): boolean => {
     const before = drawing.current ?? strokes.map((s) => [...s]);
-    const last = active.current?.points;
-    const kept = last && rests(last) ? before.slice(0, -1) : before;
+    const last = active.current;
+    const kept = last && rests(last.points) ? before.slice(0, -1) : before;
     const all = [...kept, ...taps()];
     if (all.length >= MAX_STROKES || total(all) + next.points.length > MAX_POINTS) return false;
     drawing.current = [...kept, next.points];
     active.current = next;
+    hand.current = last;
     if (!rests(next.points)) dropTaps(next);
     redraw(drawing.current);
     return true;
@@ -144,8 +173,7 @@ export function SignaturePad({ strokes, onChange }: Props) {
   const moveWaiting = (touch: Touch, next: Point) => {
     touch.points.push(next);
     const current = active.current;
-    // Beside a finished stroke only the hand is left, so a little sliding is no stroke.
-    if (current ? isDot(touch.points) : rests(touch.points)) return;
+    if (current ? isDot(touch.points) : travel(touch.points) <= MOVING_ON) return;
     if (current && travel(touch.points) <= FURTHER * travel(current.points)) return;
     if (!takeOver(touch)) return;
     waiting.current.delete(touch.id);
@@ -181,6 +209,7 @@ export function SignaturePad({ strokes, onChange }: Props) {
     }
     if (drawing.current) onChange(settle(drawing.current, current));
     active.current = undefined;
+    hand.current = undefined;
     drawing.current = undefined;
     tapped.current = [];
     forgetDrift();
