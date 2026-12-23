@@ -444,3 +444,58 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
   await expect(app.locator('.question input').first()).toHaveValue('');
   await expectQuiet(page, found);
 });
+
+// Audit 2026-12-23: a second touch joined the stroke of the first, so a resting palm put a zigzag
+// into the signature that was sealed.
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true });
+
+  test('a resting palm neither joins nor ends the stroke of the finger', async ({ page }) => {
+    const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
+    await press(app, 'Weiter zum Abschluss');
+    await press(app, CONFIRM_PERSON);
+    const pad = app.locator('canvas.signature-pad');
+    await pad.scrollIntoViewIfNeeded();
+    const box = await pad.boundingBox();
+    if (!box) throw new Error('no signature pad');
+    const at = (id: number, fx: number, fy: number) => ({
+      id,
+      x: box.x + box.width * fx,
+      y: box.y + box.height * fy,
+    });
+    // Played touches reach the page as they come from the screen, pointer capture included.
+    const screen = await page.context().newCDPSession(page);
+    const touch = (
+      type: 'touchStart' | 'touchMove' | 'touchEnd',
+      touchPoints: ReturnType<typeof at>[],
+    ) => screen.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const palm = at(2, 0.9, 0.9);
+    await touch('touchStart', [at(1, 0.05, 0.3)]);
+    await touch('touchMove', [at(1, 0.1, 0.6)]);
+    await touch('touchStart', [at(1, 0.1, 0.6), palm]);
+    await touch('touchMove', [at(1, 0.2, 0.3), at(2, 0.88, 0.85)]);
+    // The palm leaves first; the finger goes on.
+    await touch('touchEnd', [at(1, 0.2, 0.3)]);
+    await touch('touchMove', [at(1, 0.3, 0.6)]);
+    await touch('touchMove', [at(1, 0.4, 0.3)]);
+    await touch('touchEnd', []);
+
+    await expect(app.getByRole('button', { name: 'Unterschreiben und abschließen' })).toBeEnabled();
+    // Whether anything is drawn in the strip from … to (shares of the width).
+    const drawn = (from: number, to: number) =>
+      pad.evaluate(
+        (canvas, [a, b]) => {
+          const c = canvas as HTMLCanvasElement;
+          const left = Math.round(c.width * a);
+          const width = Math.round(c.width * (b - a));
+          const data = c.getContext('2d')?.getImageData(left, 0, width, c.height).data;
+          return data?.some((value, i) => i % 4 === 3 && value > 0) ?? false;
+        },
+        [from, to] as const,
+      );
+    expect(await drawn(0.04, 0.09)).toBe(true);
+    expect(await drawn(0.32, 0.42)).toBe(true);
+    expect(await drawn(0.5, 1)).toBe(false);
+    await expectQuiet(page, found);
+  });
+});

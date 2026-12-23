@@ -40,6 +40,9 @@ function draw(canvas: HTMLCanvasElement, strokes: readonly (readonly Point[])[])
 export function SignaturePad({ strokes, onChange }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const drawing = useRef<Point[][] | undefined>(undefined);
+  // The one finger, pen or mouse that draws. Any other touch meanwhile (a resting palm) is ignored:
+  // it would join the stroke or end it (audit 2026-12-23).
+  const active = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const element = canvas.current;
@@ -66,19 +69,28 @@ export function SignaturePad({ strokes, onChange }: Props) {
 
   const total = (all: readonly Point[][]) => all.reduce((sum, stroke) => sum + stroke.length, 0);
 
+  const finish = (event: PointerEvent<HTMLCanvasElement>) => {
+    if (event.pointerId !== active.current) return;
+    active.current = undefined;
+    if (drawing.current) onChange(drawing.current);
+    drawing.current = undefined;
+  };
+
   return (
     <canvas
       ref={canvas}
       className="signature-pad"
       aria-label="Unterschriftsfeld: hier mit Finger, Stift oder Maus unterschreiben"
       onPointerDown={(event) => {
-        if (strokes.length >= MAX_STROKES) return;
+        if (active.current !== undefined || strokes.length >= MAX_STROKES) return;
+        active.current = event.pointerId;
         event.currentTarget.setPointerCapture(event.pointerId);
         drawing.current = [...strokes.map((s) => [...s]), [point(event)]];
         if (canvas.current) draw(canvas.current, drawing.current);
       }}
       onPointerMove={(event) => {
         const current = drawing.current;
+        if (event.pointerId !== active.current) return;
         if (!current || total(current) >= MAX_POINTS) return;
         const stroke = current[current.length - 1];
         const next = point(event);
@@ -87,14 +99,8 @@ export function SignaturePad({ strokes, onChange }: Props) {
         stroke.push(next);
         if (canvas.current) draw(canvas.current, current);
       }}
-      onPointerUp={() => {
-        if (drawing.current) onChange(drawing.current);
-        drawing.current = undefined;
-      }}
-      onPointerCancel={() => {
-        if (drawing.current) onChange(drawing.current);
-        drawing.current = undefined;
-      }}
+      onPointerUp={finish}
+      onPointerCancel={finish}
     />
   );
 }
