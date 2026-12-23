@@ -87,7 +87,8 @@ Arbeitgeber hat alles ausgefüllt, aber noch nicht abgeschlossen.
    - **Danach:** Die Zusammenfassung erscheint, der Bildschirmleser liest „Zusammenfassung“ vor.
 8. Mit <kbd>Tab</kbd> zum Knopf **„Unterbrechen – zur Übersicht (Angaben bleiben erhalten)“**
    gehen und <kbd>Enter</kbd> drücken.
-   - **Danach:** Die Übersicht „Wer füllt jetzt aus?“ erscheint.
+   - **Danach:** Die Übersicht erscheint, und der Bildschirmleser liest ihre Überschrift „Wer füllt
+     jetzt aus?“ vor, nicht den Seitenanfang.
 9. Mit <kbd>Tab</kbd> zum Knopf **„Weitermachen“** beim Arbeitgeber gehen und <kbd>Enter</kbd>
    drücken.
    - **Danach:** _Nicht offensichtlich:_ Auch der erste Schritt nach dem Öffnen bekommt den Fokus –

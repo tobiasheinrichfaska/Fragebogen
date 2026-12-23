@@ -119,7 +119,7 @@ export function NoticeText({ text }: { text: string }) {
 export function Card({ title, children }: { title?: ReactNode; children: ReactNode }) {
   return (
     <section className="card">
-      {/* Focusable for the interview, which moves the focus to a new step's heading. */}
+      {/* Focusable: a new screen or step of the interview begins at its heading (focus.ts). */}
       {title !== undefined && <h2 tabIndex={-1}>{title}</h2>}
       {children}
     </section>
