@@ -1,6 +1,13 @@
 import type { FieldDefinition, FieldType } from './model';
 import { normalizeDate } from './normalize';
-import { fromPicker, maskRest, pickerBounds, pickerValue, typedText } from './typing';
+import {
+  caretAfterTyping,
+  fromPicker,
+  maskRest,
+  pickerBounds,
+  pickerValue,
+  typedText,
+} from './typing';
 
 // iPhone test report 2026-11-04: the keypad has digits and a comma only, and people typed no
 // separator because nothing showed that the dots appear by themselves.
@@ -89,6 +96,39 @@ describe('typedText', () => {
     for (const keys of ['02112026', '1,2,2026', '17,05,1990', '29022028']) {
       expect(normalizeDate(typedText('date', keys)).ok).toBe(true);
     }
+  });
+});
+
+// Audit 2026-12-23: after a correction in the middle the cursor stood at the end.
+describe('caretAfterTyping', () => {
+  /** The text with the cursor as "|" after typing left `raw`. */
+  const after = (raw: string, forward = false) => {
+    const caret = raw.indexOf('|');
+    const text = raw.replace('|', '');
+    const shown = typedText('iban', text);
+    const at = caretAfterTyping(text, caret, shown, forward);
+    return `${shown.slice(0, at)}|${shown.slice(at)}`;
+  };
+
+  it('stays behind the character typed or before the one removed', () => {
+    expect(after('DE89 3|04 0044 0532 0130 00')).toBe('DE89 3|040 0440 5320 1300 0');
+    expect(after('DE89 38|040 0440 5320 1300 0')).toBe('DE89 38|04 0044 0532 0130 00');
+    expect(after('dE89 3704|')).toBe('DE89 3704|');
+    expect(after('d|E89')).toBe('D|E89');
+  });
+
+  it('stays at the end while typing there and after pasting', () => {
+    expect(after('DE893|')).toBe('DE89 3|');
+    expect(after('DE89370400440532013000|')).toBe('DE89 3704 0044 0532 0130 00|');
+    expect(after('|')).toBe('|');
+  });
+
+  it('is not held by the space between two groups', () => {
+    // Backspace took the space: the next one takes the digit before it.
+    expect(after('DE89|3704')).toBe('DE89| 3704');
+    // Delete took the space: the next one takes the digit behind it.
+    expect(after('DE89|3704', true)).toBe('DE89 |3704');
+    expect(after('DE89 3704|', true)).toBe('DE89 3704|');
   });
 });
 

@@ -44,6 +44,26 @@ export function typedText(type: FieldType, text: string): string {
 }
 
 /**
+ * Where the cursor belongs once the grouped text (`shown`) replaces the one just typed: behind the
+ * same characters, spaces not counted. Before a space between two groups, so that the next Backspace
+ * takes a character — behind it after Delete (`forward`), for the same reason.
+ */
+export function caretAfterTyping(
+  typed: string,
+  caret: number,
+  shown: string,
+  forward = false,
+): number {
+  let left = typed.slice(0, caret).replace(/\s/g, '').length;
+  let at = 0;
+  while (at < shown.length && left > 0) {
+    if (shown[at] !== ' ') left--;
+    at++;
+  }
+  return forward && shown[at] === ' ' ? at + 1 : at;
+}
+
+/**
  * The part of the mask still to type ("021" → "M.JJJJ"), or undefined when the text does not
  * follow the mask (one-digit day, pasted ISO date) — then no mask is shown.
  */

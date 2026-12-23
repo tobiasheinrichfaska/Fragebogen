@@ -1,6 +1,8 @@
 // One input per field type. Text-like fields keep the typed text locally and hand it over on
 // "Weiter" (normalising every keystroke would fight the person); choices answer immediately.
+import type { ChangeEvent } from 'react';
 import { answerSuggestions } from '../logic/answerSuggestions';
+import { groupsOf } from '../logic/display';
 import type { PartData } from '../logic/form';
 import type {
   ChoiceOption,
@@ -10,7 +12,7 @@ import type {
   FormDefinition,
 } from '../logic/model';
 import { stepHalfSteps } from '../logic/normalize';
-import { TYPED_MASKS, typedText } from '../logic/typing';
+import { caretAfterTyping, TYPED_MASKS, typedText } from '../logic/typing';
 import { ISSUE_MESSAGES } from '../logic/issues';
 import {
   listOptionFor,
@@ -37,6 +39,20 @@ const PLACEHOLDER: Partial<Record<FieldType, string>> = {
 function numberPlaceholder(field: FieldDefinition): string {
   const decimals = field.decimals ?? 0;
   return decimals === 0 ? '0' : `0,${'0'.repeat(decimals)}`;
+}
+
+/**
+ * Puts the grouped text into the input at once, with the cursor where it was; set by React
+ * afterwards, the text would throw the cursor to its end (audit 2026-12-23).
+ */
+function keepCaret(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, shown: string) {
+  const input = event.target;
+  const typed = input.value;
+  const { inputType } = event.nativeEvent as InputEvent;
+  const forward = inputType === 'deleteContentForward';
+  const caret = caretAfterTyping(typed, input.selectionStart ?? typed.length, shown, forward);
+  input.value = shown;
+  input.setSelectionRange(caret, caret);
 }
 
 interface Props {
@@ -218,8 +234,12 @@ export function FieldInput({
     ...invalid,
     // The length limit is enforced while typing; normalisation refuses longer text from elsewhere.
     ...(field.maxLength === undefined ? {} : { maxLength: field.maxLength }),
-    onChange: (event: { target: { value: string } }) =>
-      onText(typedText(field.type, event.target.value)),
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const typed = event.target.value;
+      const shown = typedText(field.type, typed);
+      if (groupsOf(field.type) !== undefined && shown !== typed) keepCaret(event, shown);
+      onText(shown);
+    },
   };
   if (field.multiline) return <textarea {...common} rows={4} />;
   if (field.textFormat === 'halbeSchritte') {
