@@ -8,6 +8,22 @@ interface Props {
   onChange: (strokes: Point[][]) => void;
 }
 
+/** A touch on the pad; `landed` counts the touches in the order they came. */
+interface Touch {
+  id: number;
+  type: string;
+  landed: number;
+  points: Point[];
+}
+
+/**
+ * A touch that travelled no further than this, in CSS pixels, may still be a hand that settles. The
+ * box's units would not do: on a phone 10 of them (isDot) are about 3 pixels.
+ */
+const RESTING = 20;
+/** A second touch draws once it travelled this much further than the first one. */
+const FURTHER = 1.5;
+
 function draw(canvas: HTMLCanvasElement, strokes: readonly (readonly Point[])[]): void {
   const context = canvas.getContext('2d');
   if (!context) return;
@@ -42,10 +58,11 @@ export function SignaturePad({ strokes, onChange }: Props) {
   const drawing = useRef<Point[][] | undefined>(undefined);
   // The one finger, pen or mouse that draws. Any other touch meanwhile (a resting palm) is ignored:
   // it would join the stroke or end it (audit 2026-12-23).
-  const active = useRef<{ id: number; type: string } | undefined>(undefined);
-  // Touches that came while the active one still rests, with their points: the palm may touch the
-  // pad first, so the stroke belongs to the one that moves first.
-  const waiting = useRef(new Map<number, Point[]>());
+  const active = useRef<Touch | undefined>(undefined);
+  // The other touches while none is clearly a stroke, with their points: the palm may touch the pad
+  // first and slide a little, so the stroke belongs to the one that travels further.
+  const waiting = useRef(new Map<number, Touch>());
+  const landings = useRef(0);
 
   useEffect(() => {
     const element = canvas.current;
@@ -72,26 +89,55 @@ export function SignaturePad({ strokes, onChange }: Props) {
 
   const total = (all: readonly Point[][]) => all.reduce((sum, stroke) => sum + stroke.length, 0);
 
-  /** The pointer `next` draws from now on, `stroke` being its line so far; a resting dot goes. */
-  const takeOver = (next: { id: number; type: string }, stroke: Point[]): boolean => {
+  /** How far a touch travelled, in CSS pixels. */
+  const travel = (points: readonly Point[]): number => {
+    const rect = canvas.current?.getBoundingClientRect();
+    const extent = (values: number[]) => Math.max(...values) - Math.min(...values);
+    return Math.hypot(
+      (extent(points.map((p) => p.x)) / STROKE_BOX.width) * (rect?.width ?? 0),
+      (extent(points.map((p) => p.y)) / STROKE_BOX.height) * (rect?.height ?? 0),
+    );
+  };
+  const rests = (points: readonly Point[]) => isDot(points) || travel(points) <= RESTING;
+
+  /** `next` draws from now on, its points being the line so far; the line of a resting touch goes. */
+  const takeOver = (next: Touch): boolean => {
     const before = drawing.current ?? strokes.map((s) => [...s]);
-    const last = active.current === undefined ? undefined : before.at(-1);
-    const kept = last && isDot(last) ? before.slice(0, -1) : before;
-    if (kept.length >= MAX_STROKES || total(kept) + stroke.length > MAX_POINTS) return false;
-    drawing.current = [...kept, stroke];
+    const last = active.current?.points;
+    const kept = last && rests(last) ? before.slice(0, -1) : before;
+    if (kept.length >= MAX_STROKES || total(kept) + next.points.length > MAX_POINTS) return false;
+    drawing.current = [...kept, next.points];
     active.current = next;
     if (canvas.current) draw(canvas.current, drawing.current);
     return true;
+  };
+
+  /** A waiting touch moved: it draws once it is clearly the one that signs. */
+  const moveWaiting = (touch: Touch, next: Point) => {
+    touch.points.push(next);
+    const current = active.current;
+    // Beside a finished stroke only the hand is left, so a little sliding is no stroke.
+    if (current ? isDot(touch.points) : rests(touch.points)) return;
+    if (current && travel(touch.points) <= FURTHER * travel(current.points)) return;
+    if (!takeOver(touch)) return;
+    waiting.current.delete(touch.id);
+    // Still open which one is the hand: the other may take the stroke back.
+    if (!rests(touch.points)) waiting.current.clear();
+    else if (current) waiting.current.set(current.id, current);
   };
 
   const finish = (event: PointerEvent<HTMLCanvasElement>) => {
     waiting.current.delete(event.pointerId);
     const current = active.current;
     if (event.pointerId !== current?.id) return;
-    // The palm lifted before the finger beside it moved: the finger goes on.
-    const [other] = waiting.current;
-    waiting.current.clear();
-    if (other && takeOver({ id: other[0], type: current.type }, other[1])) return;
+    // The palm lifted before the finger that came after it moved: the finger goes on.
+    const other = isDot(current.points)
+      ? [...waiting.current.values()].find((touch) => touch.landed > current.landed)
+      : undefined;
+    if (other && takeOver(other)) {
+      waiting.current.delete(other.id);
+      return;
+    }
     active.current = undefined;
     if (drawing.current) onChange(drawing.current);
     drawing.current = undefined;
@@ -104,35 +150,38 @@ export function SignaturePad({ strokes, onChange }: Props) {
       aria-label="Unterschriftsfeld: hier mit Finger, Stift oder Maus unterschreiben"
       onPointerDown={(event) => {
         const current = active.current;
-        const stroke = drawing.current?.at(-1);
+        const touch: Touch = {
+          id: event.pointerId,
+          type: event.pointerType,
+          landed: landings.current++,
+          points: [point(event)],
+        };
         // A pen always goes before a touch; a second touch waits while the first one rests.
-        if (current && !(event.pointerType === 'pen' && current.type === 'touch')) {
-          if (current.type === 'touch' && stroke && isDot(stroke))
-            waiting.current.set(event.pointerId, [point(event)]);
+        if (current && !(touch.type === 'pen' && current.type === 'touch')) {
+          if (current.type === 'touch' && rests(current.points)) {
+            waiting.current.set(touch.id, touch);
+          }
           return;
         }
         event.currentTarget.setPointerCapture(event.pointerId);
-        waiting.current.clear();
-        takeOver({ id: event.pointerId, type: event.pointerType }, [point(event)]);
+        if (touch.type !== 'touch') waiting.current.clear();
+        takeOver(touch);
       }}
       onPointerMove={(event) => {
         const next = point(event);
         const waited = waiting.current.get(event.pointerId);
         if (waited) {
-          waited.push(next);
-          if (isDot(waited)) return;
-          waiting.current.clear();
-          takeOver({ id: event.pointerId, type: event.pointerType }, waited);
+          moveWaiting(waited, next);
           return;
         }
         const current = drawing.current;
-        if (event.pointerId !== active.current?.id) return;
+        const stroke = active.current?.points;
+        if (!stroke || event.pointerId !== active.current?.id) return;
         if (!current || total(current) >= MAX_POINTS) return;
-        const stroke = current[current.length - 1];
-        const last = stroke?.[stroke.length - 1];
-        if (!stroke || (last && last.x === next.x && last.y === next.y)) return;
+        const last = stroke[stroke.length - 1];
+        if (last && last.x === next.x && last.y === next.y) return;
         stroke.push(next);
-        if (waiting.current.size > 0 && !isDot(stroke)) waiting.current.clear();
+        if (waiting.current.size > 0 && !rests(stroke)) waiting.current.clear();
         if (canvas.current) draw(canvas.current, current);
       }}
       onPointerUp={finish}

@@ -603,4 +603,87 @@ test.describe('on a touch screen', () => {
     expect(await drawn(0.5, 1)).toBe(false);
     await expectQuiet(page, found);
   });
+
+  // Audit 2026-12-23: a hand that settles slides some pixels, on a narrow phone far more than a dot
+  // of the signature's box: the palm then drew and every stroke of the finger was lost.
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+    const shifted = <T extends { x: number }>(point: T, px: number): T => ({
+      ...point,
+      x: point.x + px,
+    });
+
+    for (const slide of [5, 10]) {
+      test(`a palm that slides ${slide} px does not keep the finger from signing`, async ({
+        page,
+      }) => {
+        const { found, at, touch, drawn, done } = await touchPad(page);
+        const palm = at(2, 0.8, 0.8);
+        const [slid, settled] = [shifted(palm, slide), shifted(palm, slide + slide / 2)];
+        await touch('touchStart', [palm]);
+        await touch('touchMove', [slid]);
+        await touch('touchStart', [slid, at(1, 0.05, 0.3)]);
+        await touch('touchMove', [settled, at(1, 0.05, 0.3)]);
+        for (const [x, y] of [
+          [0.15, 0.6],
+          [0.25, 0.3],
+          [0.4, 0.6],
+        ] as const) {
+          await touch('touchMove', [settled, at(1, x, y)]);
+        }
+        await touch('touchEnd', [at(1, 0.4, 0.6)]);
+        // The next stroke, the palm still lying there and moving a little.
+        await touch('touchStart', [settled, at(1, 0.45, 0.3)]);
+        await touch('touchMove', [slid, at(1, 0.45, 0.3)]);
+        await touch('touchMove', [slid, at(1, 0.6, 0.6)]);
+        await touch('touchEnd', []);
+
+        await expect(done).toBeEnabled();
+        expect(await drawn(0.04, 0.09)).toBe(true);
+        expect(await drawn(0.32, 0.41)).toBe(true);
+        expect(await drawn(0.44, 0.5)).toBe(true);
+        expect(await drawn(0.55, 0.61)).toBe(true);
+        expect(await drawn(0.7, 1)).toBe(false);
+        await expectQuiet(page, found);
+      });
+    }
+
+    test('a palm that lands second and slides first gives the stroke back', async ({ page }) => {
+      const { found, at, touch, drawn, done } = await touchPad(page);
+      const palm = at(2, 0.8, 0.8);
+      const slid = shifted(palm, 6);
+      await touch('touchStart', [at(1, 0.05, 0.3)]);
+      await touch('touchStart', [at(1, 0.05, 0.3), palm]);
+      await touch('touchMove', [at(1, 0.05, 0.3), slid]);
+      await touch('touchMove', [at(1, 0.2, 0.6), slid]);
+      await touch('touchMove', [at(1, 0.4, 0.3), slid]);
+      await touch('touchEnd', []);
+
+      await expect(done).toBeEnabled();
+      expect(await drawn(0.04, 0.09)).toBe(true);
+      expect(await drawn(0.32, 0.41)).toBe(true);
+      expect(await drawn(0.7, 1)).toBe(false);
+      await expectQuiet(page, found);
+    });
+
+    test('a short stroke stays when a palm lies beside it', async ({ page }) => {
+      const { found, at, touch, drawn } = await touchPad(page);
+      const palm = at(2, 0.8, 0.8);
+      const comma = at(1, 0.1, 0.5);
+      await touch('touchStart', [comma]);
+      await touch('touchMove', [shifted(comma, 8)]);
+      await touch('touchStart', [shifted(comma, 8), palm]);
+      await touch('touchEnd', [shifted(comma, 8)]);
+      await touch('touchMove', [shifted(palm, 6)]);
+      // A dot of the finger beside the resting palm.
+      await touch('touchStart', [shifted(palm, 6), at(1, 0.4, 0.5)]);
+      await touch('touchEnd', [at(1, 0.4, 0.5)]);
+      await touch('touchEnd', []);
+
+      expect(await drawn(0.09, 0.14)).toBe(true);
+      expect(await drawn(0.38, 0.42)).toBe(true);
+      expect(await drawn(0.7, 1)).toBe(false);
+      await expectQuiet(page, found);
+    });
+  });
 });
