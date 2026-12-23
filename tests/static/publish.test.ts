@@ -212,15 +212,29 @@ describe('upload', () => {
   const live = targetOf(config, 'live');
   const test = targetOf(config, 'test');
 
-  it('uploads only what changed, the app last, and deletes nothing', async () => {
+  it('uploads only what changed, the app and then its service worker last, and deletes nothing', async () => {
     const { env, zone, puts } = fake({
       'icon-192.png': new TextEncoder().encode('icon-192.png'),
       'old.html': new Uint8Array([1]),
     });
     await publish(config, live, HOST, files, 'pw', env);
     expect(puts).not.toContain('icon-192.png');
-    expect(puts.slice(-2)).toEqual(['sw.js', 'index.html']);
+    expect(puts.slice(-2)).toEqual(['index.html', 'sw.js']);
     expect(zone.has('old.html')).toBe(true);
+  });
+
+  // Audit 2026-12-23: a worker installed beside the old app stored that app as its offline copy.
+  it('leaves the old service worker online when the app cannot be uploaded', async () => {
+    const { env, puts } = fake();
+    const failing: Environment = {
+      ...env,
+      fetch: (url, init) =>
+        init?.method === 'PUT' && url.endsWith('/index.html') && !url.includes('/hilfe/')
+          ? Promise.resolve(new Response('', { status: 500 }))
+          : env.fetch(url, init),
+    };
+    await expect(publish(config, live, HOST, files, 'pw', failing)).rejects.toThrow();
+    expect(puts).not.toContain('sw.js');
   });
 
   it('uploads nothing into a test area that answers without login', async () => {
