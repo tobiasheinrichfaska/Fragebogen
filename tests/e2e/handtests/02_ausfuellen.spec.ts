@@ -218,6 +218,77 @@ test('MT-11: a new step takes the focus, the arrow keys move between the answers
   await expectQuiet(page, found);
 });
 
+// The way of MT-136 with the keyboard alone, read from the accessibility tree Chromium hands to a
+// screen reader (Tobias 2026-12-23). How NVDA or VoiceOver words and orders it stays the manual test.
+test('MT-136: every step gives a screen reader the name, role and state to read out', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-arbeitgeber-zusammenfassung');
+  const cdp = await page.context().newCDPSession(page);
+  /** The focused element as a screen reader gets it. */
+  const read = async () => {
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+    const values = nodes
+      .filter((node) => !node.ignored && node.role?.value !== 'RootWebArea')
+      .map((node) => ({
+        role: node.role?.value as unknown,
+        name: node.name?.value as unknown,
+        description: node.description?.value as unknown,
+        ...Object.fromEntries((node.properties ?? []).map((p) => [p.name, p.value.value])),
+      }));
+    return values.find((node) => 'focused' in node && node.focused === true);
+  };
+  const reads = (wanted: Readonly<Record<string, unknown>>) =>
+    expect.poll(read).toMatchObject(wanted);
+  const reach = (button: Locator) => button.focus();
+  const BRANCH = 'In welchem Wirtschaftsbereich arbeitet die Person?';
+  const NUMBER = 'Wie lautet die Betriebsnummer?';
+  const ERROR = 'Die Betriebsnummer hat genau 8 Ziffern.';
+
+  await reach(summaryRow(app, 'Wirtschaftsbereich').getByRole('button', { name: 'ändern' }));
+  await page.keyboard.press('Enter');
+  await reads({ role: 'heading', name: BRANCH });
+  await page.keyboard.press('Tab');
+  await reads({ role: 'radio', name: 'Baugewerbe', checked: 'true' });
+  // „1 von 12“: the answers form one named group.
+  const group = app.getByRole('radiogroup', { name: BRANCH });
+  await expect(group.getByRole('radio')).toHaveCount(12);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await reads({ role: 'radio', name: 'Personenbeförderungsgewerbe', checked: 'false' });
+  await page.keyboard.press('Space');
+  await reads({ role: 'heading', name: 'Zusammenfassung' });
+
+  await reach(
+    summaryRow(app, 'Betriebsnummer des Arbeitgebers').getByRole('button', { name: 'ändern' }),
+  );
+  await page.keyboard.press('Enter');
+  await reads({ role: 'heading', name: NUMBER });
+  await page.keyboard.press('Tab');
+  await reads({ role: 'textbox', name: NUMBER, invalid: 'false' });
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Enter');
+  // Read out at once (an assertive live region) and again with the field.
+  await expect(app.getByRole('alert')).toHaveText(ERROR);
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await reads({ role: 'textbox', name: NUMBER, invalid: 'true', description: ERROR });
+  await page.keyboard.press('End');
+  await page.keyboard.type('1');
+  await page.keyboard.press('Enter');
+  await reads({ role: 'heading', name: 'Zusammenfassung' });
+
+  await reach(app.getByRole('button', { name: /^Unterbrechen – zur Übersicht/ }));
+  await page.keyboard.press('Enter');
+  await expect.poll(() => heading(app)).toBe('Wer füllt jetzt aus?');
+  await reach(roleRow(app, 'Arbeitgeber').getByRole('button', { name: 'Weitermachen' }));
+  await page.keyboard.press('Enter');
+  // The first step after opening takes the focus too: the question left open.
+  await reads({ role: 'heading', name: 'Welche Personalnummer hat die Person? (freiwillig)' });
+  await expectQuiet(page, found);
+});
+
 test('MT-12: invalid input is named at the field, the date mask helps typing', async ({ page }) => {
   const { found, app } = await openTestApp(page);
   await press(app, SOFORT);

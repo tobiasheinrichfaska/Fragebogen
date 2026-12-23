@@ -18,6 +18,7 @@
     "preview": "vite preview --port 5178 --strictPort",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "test:e2e": "npm run build && npm run build:test && playwright test",
     "test:e2e:alle": "npm run build && npm run build:test && playwright test -c playwright.alle.config.ts",
     "catalogue": "node deploy/stampRevised.ts && vitest run tests/forms/catalogue.test.ts tests/forms/flowPlan.test.ts tests/forms/svQualitaet.test.ts tests/forms/svVorgaben.test.ts tests/hilfe/hilfeSeiten.test.ts --update",
@@ -40,12 +41,14 @@
     "react-dom": "^19.2.6"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.61.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "@vitest/coverage-v8": "4.1.12",
     "eslint": "^10.3.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.1.1",

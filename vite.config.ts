@@ -214,5 +214,15 @@ export default defineConfig(({ mode }) => ({
     // fails with "Linked modules must use the same context" (2026-10-30).
     pool: 'forks',
     globals: true,
+    // `npm run test:coverage` (the CI; it needs more memory). The UI is left out: only the
+    // end-to-end tests run it, in the built file, where nothing is measured.
+    coverage: {
+      provider: 'v8',
+      include: ['src/logic/**/*.ts', 'src/io/**/*.ts', 'src/build/**/*.ts', 'deploy/**/*.ts'],
+      exclude: ['**/*.test.ts'],
+      reporter: ['text', 'text-summary'],
+      // Just below the first measurement in the CI (2026-12-23: 93.46, 88.49, 95.78, 95.68).
+      thresholds: { statements: 93, branches: 88, functions: 95, lines: 95 },
+    },
   },
 }));

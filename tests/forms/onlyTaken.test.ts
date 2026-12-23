@@ -1,6 +1,7 @@
 // `fromRole.onlyTaken` (Tobias 2026-12-20): another role's decision a role's conditions read,
 // without ever asking that role. Shown on Dienstwagen 1.1.0. Fictitious data.
 import { join } from 'node:path';
+import { fieldDependencies } from '../../src/logic/dependencies';
 import { describeFieldRules, fieldsById, visibleFields } from '../../src/logic/form';
 import { checkFormDefinition } from '../../src/logic/formDefinition';
 import { interviewSteps } from '../../src/logic/interview';
@@ -164,6 +165,21 @@ describe('a field that is only taken over', () => {
     expect(asked).not.toContain('fahrtenErlaubt');
     expect(asked).not.toContain('arbeitgeberTaetigkeitsstaette');
     expect(asked).toContain('familienname');
+  });
+
+  // Audit 2026-12-23 (cycle 2, finding 7): three questions of the person looked like follow-ups,
+  // though the answers they rest on are the employer's and the person never sees those questions.
+  it('does not make the questions resting on it look like follow-ups', () => {
+    const data = { fahrtenErlaubt: true, arbeitgeberTaetigkeitsstaette: 'ja' };
+    const steps = interviewSteps(form.definition, 'person', { data: data as never });
+    const dependencies = fieldDependencies(form.definition);
+    const resting = steps.filter(
+      (step) =>
+        step.kind === 'question' &&
+        (dependencies.get(step.fieldId)?.availableThrough ?? []).some((id) => id in data),
+    );
+    expect(resting.length).toBeGreaterThan(0);
+    for (const step of resting) expect(step).toMatchObject({ level: 0 });
   });
 });
 

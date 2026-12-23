@@ -97,6 +97,46 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # The next two run for pull requests only and hold up no publication (Tobias 2026-12-23): measuring
+  # takes about 14 minutes instead of 3, and a macOS runner may be long in coming.
+
+  # The unit tests again, measured; red below the thresholds in vite.config.ts.
+  coverage:
+    name: Testabdeckung
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:coverage
+
+  # MT-132: PDFKit, the framework behind Apple's Preview, asks for the password of a protected PDF,
+  # refuses a wrong one and draws the first page.
+  pdfkit:
+    name: PDF mit Kennwort in PDFKit (Vorschau am Mac)
+    if: github.event_name != 'push'
+    # Intel: on 2026-12-23 no arm64 runner took the job within 15 minutes.
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: PDF schreiben
+        run: PROTECTED_OUT="$RUNNER_TEMP/kennwort" npx vitest run tests/io/pdf.test.ts
+      - name: Mit PDFKit öffnen
+        run: >-
+          swift tests/support/pdfkit.swift
+          "$RUNNER_TEMP/kennwort/geschuetzt.pdf" "$RUNNER_TEMP/kennwort/geschuetzt.json"
+
   # Publishing, only for pushes to main and test. This job runs the app's code and third-party build
   # code (npm ci, the build) and holds the read key of the private companion repository and the
   # package key, never an upload password. The package key keeps the public artifact closed to

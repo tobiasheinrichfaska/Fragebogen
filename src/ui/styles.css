@@ -844,7 +844,6 @@ textarea {
   padding: 0 calc(0.75rem + 1px);
   font-size: 1.1rem;
   color: var(--muted);
-  opacity: 0.8;
   white-space: pre;
   overflow: hidden;
   pointer-events: none;

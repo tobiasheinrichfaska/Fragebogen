@@ -157,7 +157,7 @@ Messenger oder Cloud-Speicher).
 **Einstieg:** [Nur Arbeitgeber abgeschlossen öffnen](start:sofortmeldung-arbeitgeber-abgeschlossen) –
 Sie stehen bei „Wer füllt jetzt aus?“.
 
-**Voraussetzungen:** Chrome oder Edge; wenn vorhanden auch Acrobat Reader und am Mac die Vorschau.
+**Voraussetzungen:** Chrome oder Edge; wenn vorhanden auch Acrobat Reader.
 
 **Schritte:**
 
@@ -180,11 +180,11 @@ Sie stehen bei „Wer füllt jetzt aus?“.
    - **Danach:** Die PDF zeigt die Angaben des Arbeitgebers wie ohne Kennwort.
 8. Dieselbe PDF in Acrobat Reader öffnen und das Kennwort eingeben.
    - **Danach:** Acrobat Reader fragt nach dem Kennwort und zeigt die PDF damit an.
-9. Am Mac: dieselbe PDF in der Vorschau öffnen und das Kennwort eingeben.
-   - **Danach:** Die Vorschau fragt nach dem Kennwort und zeigt die PDF damit an.
 
 **Erwartet:**
 
+- Die Vorschau am Mac braucht keinen Handtest: Ein automatischer Test öffnet eine solche PDF bei
+  GitHub auf einem Mac mit PDFKit, der Technik hinter der Vorschau.
 - Öffnet ein PDF-Programm die PDF auch mit dem richtigen Kennwort nicht, bitte Programm und Version
   melden. Bekannt: Die in Windows eingebaute PDF-Schnittstelle, die manche ältere Programme nutzen,
   kann AES-256 nicht öffnen.

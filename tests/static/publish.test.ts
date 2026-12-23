@@ -287,6 +287,13 @@ describe('workflow', () => {
     expect(job('publish')).toContain('needs: package');
   });
 
+  // Tobias 2026-12-23: a slow measurement and a macOS runner that is long in coming.
+  it('leaves the slow jobs to the pull request', () => {
+    for (const name of ['coverage', 'pdfkit']) {
+      expect(job(name)).toContain("if: github.event_name != 'push'");
+    }
+  });
+
   it('keeps the upload password away from the app code', () => {
     expect(job('package')).not.toContain('BUNNY_STORAGE_PASSWORT');
     expect(job('publish')).not.toContain('DEPLOY_KEY');

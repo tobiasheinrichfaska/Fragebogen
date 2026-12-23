@@ -7,11 +7,21 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { WEB_APP_FILES } from '../../src/logic/webApp';
+import { OFFLINE_START_FAILED, WEB_APP_FILES } from '../../src/logic/webApp';
 import { APP, openApp, TEST_APP } from './app';
 import { rememberAccess } from './guards';
 
 const ORIGIN = 'https://fragebogen.test';
+
+/** As if opened from the home screen: the display mode of an installed app. */
+const asInstalledApp = (page: Page) =>
+  page.addInitScript(() => {
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (query) =>
+      query === '(display-mode: standalone)'
+        ? ({ ...real(query), matches: true } as MediaQueryList)
+        : real(query);
+  });
 
 interface Served {
   /** Paths the browser asked for, in order. */
@@ -112,6 +122,43 @@ test.describe('at an https address', () => {
       await context.setOffline(false);
       expect(served.foreign).toEqual([]);
       expect(served.errors).toEqual([]);
+    });
+
+    test('says nothing about the offline start once the app is stored', async ({
+      browserName,
+      context,
+      page,
+    }) => {
+      test.skip(browserName !== 'chromium', 'only Chromium routes a service worker’s requests');
+      await serveBuild(context, page, APP);
+      await asInstalledApp(page);
+      await page.goto(`${ORIGIN}/`);
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+      });
+      await expect(page.locator('#root main')).toContainText('Neuer Fragebogen');
+      await expect(page.getByText(OFFLINE_START_FAILED)).toHaveCount(0);
+    });
+
+    // Tobias 2026-12-23: „können wir einen Hinweis zeigen, wenn der Start fehlschlug?“
+    test('says in the installed app that it could not be stored, in a tab nothing', async ({
+      context,
+      page,
+    }) => {
+      await serveBuild(context, page, APP);
+      await context.addInitScript(() => {
+        // As a browser with blocked storage does it.
+        navigator.serviceWorker.register = () => Promise.reject(new Error('SecurityError'));
+      });
+      await page.goto(`${ORIGIN}/`);
+      await expect(page.locator('#root main')).toContainText('Neuer Fragebogen');
+      await expect(page.getByText(OFFLINE_START_FAILED)).toHaveCount(0);
+
+      await asInstalledApp(page);
+      await page.reload();
+      await expect(
+        page.getByRole('status').filter({ hasText: OFFLINE_START_FAILED }),
+      ).toBeVisible();
     });
   });
 });

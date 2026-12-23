@@ -569,6 +569,18 @@ test('MT-34: a full-page scan of the QR page at 300 dpi reads every code', async
 
 test('MT-35: photos of the codes are collected until all are read', async ({ page }, testInfo) => {
   test.slow();
+  // Every photo takes a while to decode, the one opened first the longest: the next is opened while
+  // it is still being read (CI 2026-12-23: the codes of the second photo were lost, 4 of 13 read).
+  await page.addInitScript(() => {
+    const decode = window.createImageBitmap.bind(window) as (file: Blob) => Promise<ImageBitmap>;
+    let wait = 3000;
+    window.createImageBitmap = (async (file: Blob) => {
+      const mine = wait;
+      wait = Math.max(0, wait - 1000);
+      await new Promise((resolve) => setTimeout(resolve, mine));
+      return decode(file);
+    }) as typeof window.createImageBitmap;
+  });
   const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
   const { path } = await createPdf(page, app, testInfo);
   keepOnFailure(testInfo, path);

@@ -71,10 +71,10 @@ Arbeitgeber hat alles ausgefüllt, aber noch nicht abgeschlossen.
    - **Danach:** Der Fokus steht auf der gewählten Antwort „Baugewerbe“; der Bildschirmleser sagt
      „Optionsfeld, aktiviert“ (oder ähnlich) und „1 von 12“.
 3. Zweimal <kbd>Pfeil nach unten</kbd> drücken.
-   - **Danach:** Der Fokus wandert zu „Personenbeförderung“. _Nicht offensichtlich:_ Die Pfeile
+   - **Danach:** Der Fokus wandert zu „Personenbeförderungsgewerbe“. _Nicht offensichtlich:_ Die Pfeile
      wählen noch nichts aus – die Frage bleibt stehen, „Baugewerbe“ bleibt gewählt.
 4. <kbd>Leertaste</kbd> drücken.
-   - **Danach:** „Personenbeförderung“ ist gewählt, und die App geht zurück zur Zusammenfassung;
+   - **Danach:** „Personenbeförderungsgewerbe“ ist gewählt, und die App geht zurück zur Zusammenfassung;
      der Bildschirmleser liest „Zusammenfassung“ vor.
 5. Mit <kbd>Tab</kbd> zum Knopf **„ändern“** bei der „Betriebsnummer des Arbeitgebers“ gehen,
    <kbd>Enter</kbd> drücken, im Feld eine Ziffer löschen und <kbd>Enter</kbd> drücken.
@@ -91,12 +91,13 @@ Arbeitgeber hat alles ausgefüllt, aber noch nicht abgeschlossen.
 9. Mit <kbd>Tab</kbd> zum Knopf **„Weitermachen“** beim Arbeitgeber gehen und <kbd>Enter</kbd>
    drücken.
    - **Danach:** _Nicht offensichtlich:_ Auch der erste Schritt nach dem Öffnen bekommt den Fokus –
-     der Bildschirmleser liest „Zusammenfassung“ vor, nicht den Seitenanfang.
+     der Bildschirmleser liest die noch offene Frage „Welche Personalnummer hat die Person?“ vor,
+     nicht den Seitenanfang.
 
 **Erwartet:**
 
-- Dass der Fokus auf die neue Frage springt (auch auf den ersten Schritt), die Pfeiltasten wandern
-  und die Fehlermeldung am Feld hängt, prüft ein automatischer Test. Hier zählt, was ein echter
+- Alle neun Schritte geht auch ein automatischer Test durch und prüft, welchen Namen, welche Rolle
+  und welchen Zustand der Browser einem Bildschirmleser übergibt. Hier zählt nur, was ein echter
   Bildschirmleser daraus vorliest.
 - _Nicht offensichtlich:_ In einer Tabelle (z. B. „Andere Beschäftigungen“ im
   Personalfragebogen) wählen die Pfeiltasten bei einer Auswahl sofort aus – dort führt eine

@@ -212,6 +212,8 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
           multiple
           accept=".pdf,.json,application/pdf,application/json,image/*"
           className="visually-hidden"
+          tabIndex={-1}
+          aria-hidden="true"
           onChange={(event) => {
             const files = [...(event.target.files ?? [])];
             event.target.value = '';

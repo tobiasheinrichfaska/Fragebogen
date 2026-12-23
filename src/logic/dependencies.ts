@@ -1,7 +1,7 @@
 // Which answers rest on others. A field with showIf becomes available only through other answers;
 // level 0 is independent, level n rests on at least one answer of level n-1 (the deepest counts).
 // requiredIf only decides whether an answer is required, not whether it can be given, so it is
-// listed separately. Used by the interview (indentation, summary) and the catalogue (tree).
+// listed separately. Used by the interview (follow-ups after a change) and the catalogue (tree).
 import { forEachLeaf } from './conditions';
 import type { Condition, FieldDefinition, FieldId, FormDefinition } from './model';
 
@@ -60,4 +60,28 @@ export function fieldDependencies(
       },
     ]),
   );
+}
+
+/**
+ * How deep each asked question sits below other asked questions (the follow-up mark of the
+ * interview). An answer this person is never asked for — taken over, decided by another role, not
+ * available — adds no level: nobody saw the question before (Tobias 2026-12-23). What it rests on
+ * itself still counts.
+ */
+export function followUpLevels(
+  dependencies: ReadonlyMap<FieldId, FieldDependency>,
+  asked: ReadonlySet<FieldId>,
+): ReadonlyMap<FieldId, number> {
+  const levels = new Map<FieldId, number>();
+  // Definitions are checked to be acyclic, so this recursion terminates.
+  const levelOf = (id: FieldId): number => {
+    const known = levels.get(id);
+    if (known !== undefined) return known;
+    const level = (dependencies.get(id)?.availableThrough ?? [])
+      .filter((parent) => dependencies.has(parent))
+      .reduce((deepest, p) => Math.max(deepest, levelOf(p) + (asked.has(p) ? 1 : 0)), 0);
+    levels.set(id, level);
+    return level;
+  };
+  return new Map([...asked].map((id) => [id, levelOf(id)]));
 }

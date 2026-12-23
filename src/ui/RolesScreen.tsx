@@ -134,6 +134,8 @@ export function RolesScreen(props: Props) {
               type="file"
               accept=".pdf,.json,application/pdf,application/json,image/*"
               className="visually-hidden"
+              tabIndex={-1}
+              aria-hidden="true"
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 if (file) onTakeOver(file);
