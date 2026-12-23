@@ -126,6 +126,42 @@ test('an answer given right before the page closes is kept', async ({ page }) =>
   await expect(page.locator('main')).toContainText('Sofort Bau GmbH');
 });
 
+// Audit 2026-12-23: the offer stays above every screen; one tap replaced a questionnaire begun
+// meanwhile, which nothing had kept.
+test('"Fortsetzen" asks before it replaces answers given meanwhile', async ({ page }) => {
+  await serve(page);
+  await startEmployer(page);
+  await expect.poll(() => stored(page)).not.toBeNull();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: OFFER })).toBeVisible();
+
+  await page
+    .getByRole('button', { name: /Personalfragebogen: Angaben für die Sofortmeldung/ })
+    .click();
+  await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
+  await page.locator('.question input').first().fill('Neue Firma GmbH');
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+
+  const asked: string[] = [];
+  page.removeAllListeners('dialog');
+  page.once('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.getByRole('button', { name: 'Fortsetzen' }).click();
+  await expect.poll(() => asked).toEqual([expect.stringContaining('gehen verloren')]);
+  await expect(page.getByRole('heading', { name: OFFER })).toBeVisible();
+  await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+  await expect(page.locator('main')).toContainText('Neue Firma GmbH');
+
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: 'Fortsetzen' }).click();
+  await page.getByRole('button', { name: 'Weitermachen' }).click();
+  await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+  await expect(page.locator('main')).toContainText('Beispiel Bau GmbH');
+  await expect(page.locator('main')).not.toContainText('Neue Firma GmbH');
+});
+
 test('discarding removes it from the browser; nothing is offered again', async ({ page }) => {
   await serve(page);
   await startEmployer(page);
@@ -243,8 +279,12 @@ for (const answer of ['Fortsetzen', 'Löschen'] as const) {
     await page.reload();
     await expect(page.getByRole('heading', { name: OFFER })).toBeVisible();
     expect(fragment(page)).toBe(LINK);
+    const asked: string[] = [];
+    page.on('dialog', (dialog) => asked.push(dialog.message()));
     await page.getByRole('button', { name: answer, exact: true }).click();
     await expect.poll(() => fragment(page)).toBe('');
+    // Nothing was answered in the questionnaire the link opened: „Fortsetzen“ does not ask.
+    expect(asked).toHaveLength(answer === 'Löschen' ? 1 : 0);
   });
 }
 

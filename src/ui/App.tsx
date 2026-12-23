@@ -584,6 +584,17 @@ function Workspace({
 
   const continueResumed = () => {
     if (!offer) return;
+    // The offer stays above every screen: answers given meanwhile are kept nowhere yet. What a link
+    // opened and nobody touched may go.
+    if (
+      session?.dirty &&
+      session !== received?.session &&
+      !confirm(
+        'Nicht gespeicherte Angaben des geöffneten Fragebogens gehen verloren. Den angefangenen Fragebogen fortsetzen?',
+      )
+    ) {
+      return;
+    }
     const text = resumePackageText(offer, (hash) => registry.byHash(hash)?.definition);
     if (text === undefined) {
       clearResume();
