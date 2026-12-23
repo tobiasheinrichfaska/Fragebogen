@@ -23,6 +23,11 @@ export function roleOf(definition: FormDefinition, role: RoleId): RoleDefinition
   return definition.roles.find((candidate) => candidate.id === role);
 }
 
+/** The role's label, its id where the definition has no such role. */
+export function roleLabel(definition: FormDefinition, role: RoleId): string {
+  return roleOf(definition, role)?.label ?? role;
+}
+
 /** Top-level fields owned by the role, in form order. */
 export function fieldsOfRole(definition: FormDefinition, role: RoleId): FieldDefinition[] {
   return definition.sections.flatMap((section) =>

@@ -4,6 +4,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import {
   download,
+  escape,
   expectQuiet,
   formFields,
   heading,
@@ -103,8 +104,6 @@ const PERSON: Readonly<Record<string, string>> = {
   berufsabschluss: 'bachelor',
   sozialkasseBetrieb: 'nein',
 };
-
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // A heading as the app shows it: `{id}` placeholders hold an earlier answer („…“).
 const headingOf = (field: (typeof FIELDS)[number]) =>

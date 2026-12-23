@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import {
   answerUntil,
+  APP,
   download,
+  escape,
   expectQuiet,
   formFields,
   heading,
@@ -56,7 +58,6 @@ const summaryRow = (app: Locator, label: string) =>
   app
     .locator('.summary-row')
     .filter({ has: app.page().locator('dt', { hasText: new RegExp(`^${escape(label)}$`) }) });
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const change = (app: Locator, label: string) =>
   step(app, () => summaryRow(app, label).getByRole('button', { name: 'ändern' }).click());
 const toSummary = async (app: Locator) => {
@@ -172,8 +173,8 @@ test('MT-11: the published version asks the Wirtschaftsbereich only once it has 
   await expectClean(page, found);
 });
 
-// Audit 2026-12-23 (findings 5 and 6): with the keyboard or a screen reader the focus was lost on
-// every step, and only Tab moved between the answers of a choice.
+// Audit 2026-12-23 (findings 5 and 6, cycle 3 finding 3): with the keyboard or a screen reader the
+// focus was lost on every step, the first included, and only Tab moved between the answers.
 test('MT-11: a new step takes the focus, the arrow keys move between the answers', async ({
   page,
 }) => {
@@ -181,6 +182,8 @@ test('MT-11: a new step takes the focus, the arrow keys move between the answers
   await press(app, SOFORT);
   await tap(app, 'Ich bin: Arbeitgeber');
   const title = app.locator('.card h2').first();
+  // The button pressed went with the overview: the first step takes the lost focus (cycle 3, 3).
+  await expect(title).toBeFocused();
   expect(await type(app, 'Beispiel Bau GmbH')).toBe('Wie lautet die Betriebsnummer?');
   await expect(title).toBeFocused();
   expect(await type(app, '12345671')).toBe('In welchem Wirtschaftsbereich arbeitet die Person?');
@@ -855,7 +858,6 @@ test('MT-27: discarding asks every time, also right after an interim file', asyn
 
 // The hosted app (https) is the only one that keeps an interrupted questionnaire; Playwright serves
 // the public build at that address itself, nothing goes on the network.
-const APP = fileURLToPath(new URL('../../../dist/index.html', import.meta.url));
 const ORIGIN = 'https://fragebogen.test';
 const STORED = 'fragebogen-angefangen';
 

@@ -7,7 +7,14 @@ import { AGE_OF_MAJORITY, ageOn, compareIsoDates, formatGermanDate, isIsoDate } 
 import { activeExclusions } from './hints';
 import { describeValidity, outsideValidity, validityRole } from './validity';
 import { describeCondition, evaluateCondition } from './conditions';
-import { fieldsById, missingRequired, signerName, triggerRoleOf, visibility } from './form';
+import {
+  fieldsById,
+  missingRequired,
+  roleLabel,
+  signerName,
+  triggerRoleOf,
+  visibility,
+} from './form';
 import { registryOf, type RegisteredForm } from './formRegistry';
 import type {
   FormDefinition,
@@ -185,6 +192,12 @@ export interface Blocker {
   detail: readonly string[];
 }
 
+/** A blocker or gap as people read it: its message, the details in brackets. */
+export function blockerLine(blocker: Blocker): string {
+  const detail = blocker.detail.length ? ` (${blocker.detail.join(', ')})` : '';
+  return `${BLOCKER_MESSAGES[blocker.code]}${detail}`;
+}
+
 /** Everything that prevents passing the questionnaire on; empty means it may be transmitted. */
 export function transmissionBlockers(
   questionnaire: Questionnaire,
@@ -198,7 +211,7 @@ export function transmissionBlockers(
   const add = (code: BlockerCode, role?: RoleId, detail: readonly string[] = []) => {
     blockers.push({ code, ...(role === undefined ? {} : { role }), detail });
   };
-  const label = (role: RoleId) => definition.roles.find((r) => r.id === role)?.label ?? role;
+  const label = (role: RoleId) => roleLabel(definition, role);
 
   const roles = Object.keys(questionnaire.parts);
   if (!roles.some((role) => latestSealed(questionnaire, role))) add('nothingSealed');
@@ -319,7 +332,7 @@ export function completenessGaps(questionnaire: Questionnaire, form: RegisteredF
     if (role.requiredIf || role.prefills === true || currentPart(questionnaire, role.id)) continue;
     gaps.push({ code: 'roleMissing', role: role.id, detail: [role.label] });
   }
-  const label = (role: RoleId) => definition.roles.find((r) => r.id === role)?.label ?? role;
+  const label = (role: RoleId) => roleLabel(definition, role);
   for (const [a, b] of definition.partLinks ?? []) {
     const sealA = latestSealed(questionnaire, a)?.seal;
     const sealB = latestSealed(questionnaire, b)?.seal;

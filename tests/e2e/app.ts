@@ -54,7 +54,8 @@ export async function expectQuiet(page: Page, found: Guard): Promise<void> {
   expect(await page.evaluate(() => window.__cspViolations ?? [])).toEqual([]);
 }
 
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** `text` as a literal part of a regular expression. */
+export const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Clicks the first enabled button or label whose text starts with the word(s) `text`: "Weiter"
@@ -80,7 +81,7 @@ export async function toOverview(scope: Locator | Page): Promise<void> {
 }
 
 /** The heading of the current step (its own text, without the badge or help next to it). */
-export async function heading(scope: Locator): Promise<string> {
+export async function heading(scope: Locator | Page): Promise<string> {
   return scope
     .locator('.card h2')
     .first()

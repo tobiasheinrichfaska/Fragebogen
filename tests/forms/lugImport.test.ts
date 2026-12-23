@@ -162,6 +162,38 @@ describe('export mapping', () => {
     );
   });
 
+  // Audit 2026-12-23 (cycle 3, finding 4): a month field went into the file as 2026-11, too.
+  it('wants a month written as date or month', () => {
+    expect(
+      definition.sections.flatMap((s) => s.fields).find((f) => f.id === 'brancheSeit')?.type,
+    ).toBe('month');
+    const withMonth = structuredClone(definition) as typeof definition;
+    withMonth.derivations = [
+      ...(withMonth.derivations ?? []),
+      { id: 'seit', label: 'Seit', rules: [{ valueFrom: 'brancheSeit', reason: 'Seit' }] },
+    ];
+    const values: ExportValue[] = [
+      { field: 'brancheSeit' },
+      { derivation: 'seit' },
+      { first: [{ field: 'brancheSeit' }] },
+      { field: 'brancheSeit', format: 'month' },
+      { derivation: 'seit', format: 'month' },
+      { field: 'brancheSeit', slice: [0, 4] },
+    ];
+    const broken: ExportMapping = {
+      ...mapping(),
+      records: [
+        { mask: 'X', fields: values.map((value, i) => ({ name: `F${i}`, values: [value] })) },
+      ],
+    };
+    expect(checkExportMapping(broken, withMonth)).toEqual(
+      [0, 1, 2].map((i) => ({
+        path: `$.records[0].fields[${i}].values[0]`,
+        message: 'a date needs format "date" (or "month")',
+      })),
+    );
+  });
+
   it('checks inputs: references, the fields they show and their conditions', () => {
     const base = mapping();
     const broken: ExportMapping = {

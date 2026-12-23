@@ -2,7 +2,7 @@
 // still blocks passing it on and what the recipient still misses.
 import { useRef } from 'react';
 import {
-  BLOCKER_MESSAGES,
+  blockerLine,
   completenessGaps,
   PASS_ON_TEXTS,
   requirementText,
@@ -152,10 +152,7 @@ export function RolesScreen(props: Props) {
             message={{
               tone: 'warning',
               text: PASS_ON_TEXTS.blocked,
-              detail: blockers.map(
-                (b) =>
-                  `${BLOCKER_MESSAGES[b.code]}${b.detail.length ? ` (${b.detail.join(', ')})` : ''}`,
-              ),
+              detail: blockers.map(blockerLine),
             }}
           />
         )}
@@ -164,10 +161,7 @@ export function RolesScreen(props: Props) {
             message={{
               tone: 'info',
               text: PASS_ON_TEXTS.gaps,
-              detail: gaps.map(
-                (g) =>
-                  `${BLOCKER_MESSAGES[g.code]}${g.detail.length ? ` (${g.detail.join(', ')})` : ''}`,
-              ),
+              detail: gaps.map(blockerLine),
             }}
           />
         )}

@@ -4,7 +4,7 @@
 import { describeCondition, forEachLeaf } from './conditions';
 import { fieldDependencies } from './dependencies';
 import { placeholderIds } from './display';
-import { describeFieldRules, fieldsById, fieldsOfRole } from './form';
+import { describeFieldRules, fieldsById, fieldsOfRole, roleLabel } from './form';
 import type { RegisteredForm } from './formRegistry';
 import { describeHint } from './hints';
 import { REFERENCE_LISTS } from './options';
@@ -99,10 +99,6 @@ function leaves(condition: Condition | undefined): FieldId[] {
   const ids: FieldId[] = [];
   if (condition) forEachLeaf(condition, '$', (leaf) => ids.push(leaf.field));
   return ids;
-}
-
-function roleLabel(definition: FormDefinition, id: string): string {
-  return definition.roles.find((role) => role.id === id)?.label ?? id;
 }
 
 function shown(definition: FormDefinition, text: string): string {

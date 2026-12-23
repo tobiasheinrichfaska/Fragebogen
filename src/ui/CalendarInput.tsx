@@ -21,13 +21,15 @@ interface Props {
   /** `YYYY-MM` from the field named by `monthFrom`; undefined while it is unanswered. */
   month: string | undefined;
   onChoose: (raw: string[]) => void;
+  'aria-invalid'?: true;
+  'aria-describedby'?: string;
 }
 
 function letter(label: string): string {
   return label.trim().charAt(0).toLocaleUpperCase('de-DE');
 }
 
-export function CalendarInput({ field, id, value, month, onChoose }: Props) {
+export function CalendarInput({ field, id, value, month, onChoose, ...invalid }: Props) {
   const marks = field.options ?? [];
   const entries = calendarEntries(value);
   if (month === undefined || !isIsoMonth(month)) {
@@ -44,7 +46,7 @@ export function CalendarInput({ field, id, value, month, onChoose }: Props) {
         Tippen Sie auf einen Tag:{' '}
         {marks.map((mark) => `${letter(mark.label)} ${mark.label}`).join(' → ')} → leer.
       </p>
-      <table aria-labelledby={`${id}-label`}>
+      <table aria-labelledby={`${id}-label`} {...invalid}>
         <caption>
           {MONTH_NAMES[Number(monthNumber) - 1]} {year}
         </caption>

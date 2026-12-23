@@ -20,6 +20,7 @@ import type { Part, Questionnaire } from './model';
 import { createQuestionnaire, sealPart, setValue, startPart } from './questionnaire';
 import {
   BLOCKER_MESSAGES,
+  blockerLine,
   completenessGaps,
   PASS_ON_TEXTS,
   roleRequirement,
@@ -303,6 +304,19 @@ describe('BLOCKER_MESSAGES', () => {
   it('has a German sentence for every blocker', () => {
     for (const message of Object.values(BLOCKER_MESSAGES))
       expect(message).toMatch(/^[A-ZÄÖÜ].*\.$/);
+  });
+});
+
+// One text for the overview, the Kanzlei, the PDF and its refusal (audit 2026-12-23, finding 8).
+describe('blockerLine', () => {
+  it('is the message alone without details', () => {
+    expect(blockerLine({ code: 'nothingSealed', detail: [] })).toBe(BLOCKER_MESSAGES.nothingSealed);
+  });
+
+  it('names the details in brackets, comma-separated', () => {
+    expect(
+      blockerLine({ code: 'requiredFieldMissing', role: 'person', detail: ['Person', 'Vorname'] }),
+    ).toBe('In einem abgeschlossenen Teil fehlen Pflichtangaben. (Person, Vorname)');
   });
 });
 

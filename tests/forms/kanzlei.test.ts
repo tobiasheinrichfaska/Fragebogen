@@ -3,6 +3,8 @@
 import {
   addToInbox,
   decide,
+  decisionsOfGroup,
+  describeDecision,
   EMPTY_INBOX,
   filesOfGroup,
   KANZLEI_STATION,
@@ -28,6 +30,7 @@ import {
 } from '../../src/logic/session';
 import { verifyQuestionnaire } from '../../src/logic/verify';
 import { mergeHashOf } from '../../src/logic/mergeRecord';
+import { formatLocalDateTime } from '../../src/logic/time';
 import { NONCE_PERSON_V2, note, STROKES } from '../support/sample';
 import {
   completeSofortmeldung,
@@ -324,5 +327,61 @@ describe('Kanzlei inbox', () => {
     expect(after.groups).toHaveLength(1);
     expect(after.proposals).toEqual([]);
     expect(after.groups[0]?.gaps.map((gap) => gap.code)).toEqual(['partsNotLinked']);
+  });
+});
+
+// Moved out of KanzleiScreen into the logic layer (audit 2026-12-23, cycle 3 finding 7).
+describe('the decisions of a group', () => {
+  it('belong to every group a link names and to the group a choice was made in', () => {
+    const inbox = inboxOf(
+      file(employerOnly().questionnaire, 'arbeitgeber.pdf', 1),
+      file(personOnly(), 'person.pdf', 2),
+    );
+    const ids = mergeInbox(inbox, published).proposals[0]?.questionnaireIds ?? [];
+    const link = { kind: 'link' as const, questionnaireIds: [...ids] };
+    const choice = {
+      kind: 'chooseVersion' as const,
+      questionnaireId: personOnly().questionnaireId,
+      role: 'person',
+      contentHash: 'b'.repeat(64),
+    };
+    const decided = decide(decide(inbox, choice), link);
+    const groups = mergeInbox({ ...inbox, decisions: [choice] }, published).groups;
+    const person = groups.find((g) => g.sourceIds.includes(choice.questionnaireId));
+    const employer = groups.find((g) => !g.sourceIds.includes(choice.questionnaireId));
+    if (!person || !employer) throw new Error('two groups expected');
+    expect(decisionsOfGroup(person, decided)).toEqual([choice, link]);
+    expect(decisionsOfGroup(employer, decided)).toEqual([link]);
+    expect(decisionsOfGroup(employer, inbox)).toEqual([]);
+  });
+
+  it('read with the role, the time the chosen version was signed and the files it came in', () => {
+    const one = file(completeSofortmeldung().questionnaire, 'eins.pdf', 1);
+    const again = file(completeSofortmeldung().questionnaire, 'nochmal.pdf', 2);
+    const inbox = inboxOf(one, again, file(otherPersonVersion(), 'zwei.pdf', 3));
+    const chosen = one.questionnaire.parts.person?.at(-1)?.seal;
+    if (!chosen) throw new Error('no person seal');
+    const decision = {
+      kind: 'chooseVersion' as const,
+      questionnaireId: one.questionnaire.questionnaireId,
+      role: 'person',
+      contentHash: chosen.contentHash,
+    };
+    const role = sofortmeldung.definition.roles.find((r) => r.id === 'person')?.label;
+    expect(describeDecision(decision, sofortmeldung.definition, inbox)).toBe(
+      `${role}: Es gilt die Fassung vom ${formatLocalDateTime(chosen.payload.systemNote.signedAtLocal)} (aus eins.pdf, nochmal.pdf).`,
+    );
+    // A version no file carries, a form not known: the hash and the role id.
+    const unknown = { ...decision, contentHash: 'b'.repeat(64) };
+    expect(describeDecision(unknown, undefined, inbox)).toBe(
+      `person: Es gilt die Fassung ${'b'.repeat(12)} …`,
+    );
+    expect(
+      describeDecision(
+        { kind: 'link', questionnaireIds: ['1234567890', 'abcdefghij'] },
+        sofortmeldung.definition,
+        inbox,
+      ),
+    ).toBe('Zusammengeführt: Fragebogen 12345678 und abcdefgh.');
   });
 });

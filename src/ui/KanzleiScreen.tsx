@@ -17,6 +17,8 @@ import { hintLine } from '../logic/hints';
 import {
   addToInbox,
   decide,
+  decisionsOfGroup,
+  describeDecision,
   EMPTY_INBOX,
   filesOfGroup,
   inboxRegistry,
@@ -35,7 +37,7 @@ import {
 } from '../logic/merge';
 import type { MasterData } from '../logic/masterData';
 import type { FormDefinition, MergeDecision } from '../logic/model';
-import { BLOCKER_MESSAGES } from '../logic/requirements';
+import { blockerLine } from '../logic/requirements';
 import { sessionFromFile } from '../logic/session';
 import { formatLocalDateTime } from '../logic/time';
 import { Banner, Card, type BannerMessage } from './common';
@@ -306,11 +308,7 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
         // Same form for every file of a group, else it is a formMismatch conflict.
         const definition = forms.byHash(groupFiles[0]?.form.definitionHash ?? '')?.definition;
         const title = definition?.title ?? 'Fragebogen';
-        const decisions = inbox.decisions.filter((d) =>
-          d.kind === 'link'
-            ? d.questionnaireIds.some((id) => group.sourceIds.includes(id))
-            : group.sourceIds.includes(d.questionnaireId),
-        );
+        const decisions = decisionsOfGroup(group, inbox);
         const ready = group.questionnaire !== undefined;
         return (
           <Card
@@ -377,10 +375,7 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
                 message={{
                   tone: 'warning',
                   text: 'Es fehlt noch:',
-                  detail: group.gaps.map(
-                    (g) =>
-                      `${BLOCKER_MESSAGES[g.code]}${g.detail.length ? ` (${g.detail.join(', ')})` : ''}`,
-                  ),
+                  detail: group.gaps.map(blockerLine),
                 }}
               />
             )}
@@ -454,26 +449,6 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
       })}
     </>
   );
-}
-
-function describeDecision(
-  decision: MergeDecision,
-  definition: FormDefinition | undefined,
-  inbox: Inbox,
-): string {
-  if (decision.kind === 'link') {
-    return `Zusammengeführt: Fragebogen ${decision.questionnaireIds.map((id) => id.slice(0, 8)).join(' und ')}.`;
-  }
-  const role = definition?.roles.find((r) => r.id === decision.role)?.label ?? decision.role;
-  const from = inbox.files.flatMap((file) =>
-    (file.questionnaire.parts[decision.role] ?? [])
-      .filter((part) => part.seal?.contentHash === decision.contentHash)
-      .map((part) => ({ file: file.name, signed: part.seal?.payload.systemNote.signedAtLocal })),
-  );
-  const first = from[0];
-  return first?.signed === undefined
-    ? `${role}: Es gilt die Fassung ${decision.contentHash.slice(0, 12)} …`
-    : `${role}: Es gilt die Fassung vom ${formatLocalDateTime(first.signed)} (aus ${from.map((f) => f.file).join(', ')}).`;
 }
 
 function ConflictView({

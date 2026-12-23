@@ -26,7 +26,6 @@ import {
   nextStep,
   previousStep,
   skipToMissing,
-  stepsFor,
   type Session,
 } from '../logic/session';
 import { Card, Explainer } from './common';
@@ -43,6 +42,8 @@ interface Props {
   session: Session;
   field: FieldDefinition;
   step: Extract<InterviewStep, { kind: 'question' }>;
+  /** The interview's steps, computed once per render of the screen (stepsFor). */
+  steps: readonly InterviewStep[];
   onSession: (session: Session) => void;
   /** Where the screen's links find the table's commit (B1). */
   pending?: PendingRef;
@@ -75,7 +76,7 @@ function storedCells(field: FieldDefinition, row: Row): Record<string, FieldValu
   );
 }
 
-export function TableStep({ session, field, step, onSession, pending }: Props) {
+export function TableStep({ session, field, step, steps, onSession, pending }: Props) {
   const part =
     session.role === undefined ? undefined : currentPart(session.questionnaire, session.role);
   const [rows, setRows] = useState<Row[]>(() => rowsOf(field, part?.data[field.id]));
@@ -154,7 +155,7 @@ export function TableStep({ session, field, step, onSession, pending }: Props) {
     if (committed) onSession(move(committed));
   };
   const next = () => leave(nextStep);
-  const choice = nextChoice(session);
+  const choice = nextChoice(session, steps);
 
   const titleOf = (row: Row) => {
     const stored = storedCells(field, row);
@@ -166,7 +167,7 @@ export function TableStep({ session, field, step, onSession, pending }: Props) {
     return parts.join(' · ');
   };
 
-  const first = stepsFor(session)[0]?.key === session.stepKey;
+  const first = steps[0]?.key === session.stepKey;
   return (
     <Card>
       <div className="question">
@@ -216,6 +217,7 @@ export function TableStep({ session, field, step, onSession, pending }: Props) {
                         onChoose={(value) => update(index, column.id, value)}
                         onSubmit={next}
                         context={context}
+                        selectOnArrow
                         {...(error?.row === index && error.column === column.id
                           ? { errorId: `${id}-error` }
                           : {})}

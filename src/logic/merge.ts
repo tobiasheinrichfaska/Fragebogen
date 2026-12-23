@@ -12,6 +12,7 @@
 // The result is again a questionnaire, so merging is associative: merging a merged file with
 // further files equals merging all original files at once.
 import { comparable, contradictions, type Contradiction } from './consistency';
+import { roleLabel } from './form';
 import type { FormRegistry } from './formRegistry';
 import { derive, type DerivationResult } from './derivations';
 import { checkHints, type HintResult } from './hints';
@@ -288,7 +289,7 @@ function mergeGroup(
   }
   const registered = registry.byHash(form.definitionHash);
   const definition = registered?.definition;
-  const label = (role: RoleId) => definition?.roles.find((r) => r.id === role)?.label ?? role;
+  const label = (role: RoleId) => (definition ? roleLabel(definition, role) : role);
   if (containerIds.length > 1) notes.push({ code: 'linked', detail: containerIds });
 
   const versions = collectVersions(items, notes, label);

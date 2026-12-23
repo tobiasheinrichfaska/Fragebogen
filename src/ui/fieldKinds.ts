@@ -49,6 +49,15 @@ export function tabbableRadio(focused: number | undefined, chosen: number): numb
   return focused ?? (chosen >= 0 ? chosen : 0);
 }
 
+/**
+ * Whether a step just shown takes the focus to its heading: when the focus was lost (the pressed
+ * button went with the old screen), or on a later step when it was inside the interview — never
+ * away from elsewhere (audit 2026-12-23, cycle 2 finding 5, cycle 3 finding 3).
+ */
+export function takesStepFocus(first: boolean, lost: boolean, inside: boolean): boolean {
+  return lost || (!first && inside);
+}
+
 /** How an input names its error message: invalid and described by it, while there is one. */
 export function errorLink(errorId: string | undefined): {
   'aria-invalid'?: true;

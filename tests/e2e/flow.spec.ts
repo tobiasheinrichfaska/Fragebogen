@@ -2,37 +2,14 @@
 // the Sofortmeldung, the person signs with the mouse, the PDF is created and opened again, and the
 // Kanzlei reads it in and writes the PDF for the personnel file. Guards: no request leaves the
 // device, no CSP violation, no console error, nothing left in the browser's storage.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { protect, requestLink, toOverview } from './app';
+import { APP, escape, formFields, heading, protect, requestLink, sign, toOverview } from './app';
 import { expectClean, guard, rememberAccess, webAppFile } from './guards';
 
-const APP = fileURLToPath(new URL('../../dist/index.html', import.meta.url));
 // The app starts the newest published version; its labels drive the steps.
-const SOFORT_DIR = fileURLToPath(new URL('../../forms/sofortmeldung/', import.meta.url));
-const versionKey = (file: string) =>
-  file
-    .slice(0, -'.json'.length)
-    .split('.')
-    .map((part) => part.padStart(6, '0'))
-    .join('.');
-const NEWEST = readdirSync(SOFORT_DIR)
-  .filter((file) => file.endsWith('.json'))
-  .sort((a, b) => (versionKey(a) < versionKey(b) ? -1 : 1))
-  .at(-1);
-const FORM = JSON.parse(readFileSync(join(SOFORT_DIR, NEWEST ?? ''), 'utf8')) as {
-  sections: {
-    fields: {
-      id: string;
-      type: string;
-      label: string;
-      question?: string;
-      options?: { id: string; label: string }[];
-    }[];
-  }[];
-};
+const FORM_FIELDS = formFields('sofortmeldung', false);
 
 // Fictitious data only.
 const ANSWERS: Readonly<Record<string, string>> = {
@@ -65,32 +42,22 @@ const ANSWERS: Readonly<Record<string, string>> = {
 
 // The heading as the app shows it: `{id}` placeholders filled with the earlier answer („…“).
 const FIELDS = new Map(
-  FORM.sections
-    .flatMap((section) => section.fields)
-    .map((field) => [
-      (field.question ?? field.label).replace(
-        / ?\{([a-zA-Z0-9]+)\}/g,
-        (match, id: string) => `${match.startsWith(' ') ? ' ' : ''}„${ANSWERS[id] ?? ''}“`,
-      ),
-      field,
-    ]),
+  FORM_FIELDS.map((field) => [
+    (field.question ?? field.label).replace(
+      / ?\{([a-zA-Z0-9]+)\}/g,
+      (match, id: string) => `${match.startsWith(' ') ? ' ' : ''}„${ANSWERS[id] ?? ''}“`,
+    ),
+    field,
+  ]),
 );
 
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
+// Unlike press in app.ts, any text after the words matches ("Weiter" also "Weitere …").
 async function press(page: Page, text: string): Promise<void> {
   await page
     .locator('button:not([disabled]), label')
     .filter({ hasText: new RegExp(`^\\s*${escape(text)}`) })
     .first()
     .click();
-}
-
-async function heading(page: Page): Promise<string> {
-  return page
-    .locator('.card h2')
-    .first()
-    .evaluate((element) => element.childNodes[0]?.textContent?.trim() ?? '');
 }
 
 /** Answers every step of the interview with ANSWERS until the summary (or the question stopAt). */
@@ -126,33 +93,7 @@ async function answerUntilSummary(page: Page, stopAt?: string): Promise<void> {
   throw new Error('the summary was not reached');
 }
 
-async function sign(page: Page): Promise<void> {
-  const pad = page.locator('canvas.signature-pad');
-  await pad.scrollIntoViewIfNeeded();
-  const box = await pad.boundingBox();
-  if (!box) throw new Error('no signature pad');
-  const path: [number, number][] = [
-    [0.1, 0.6],
-    [0.2, 0.3],
-    [0.3, 0.7],
-    [0.4, 0.35],
-    [0.5, 0.65],
-    [0.6, 0.4],
-    [0.7, 0.6],
-  ];
-  for (const [i, [fx, fy]] of path.entries()) {
-    const x = box.x + box.width * fx;
-    const y = box.y + box.height * fy;
-    if (i === 0) {
-      await page.mouse.move(x, y);
-      await page.mouse.down();
-    } else {
-      await page.mouse.move(x, y, { steps: 4 });
-    }
-  }
-  await page.mouse.up();
-}
-
+// Unlike download in app.ts: the page as scope, and this file's press.
 async function download(page: Page, button: string, path: string): Promise<string> {
   const [file] = await Promise.all([
     page.waitForEvent('download'),

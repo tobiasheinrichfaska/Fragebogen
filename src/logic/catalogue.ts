@@ -8,7 +8,7 @@ import { formatGermanDate } from './dates';
 import { placeholderIds } from './display';
 import { describeHint } from './hints';
 import { fieldDependencies } from './dependencies';
-import { describeFieldRules, fieldsById } from './form';
+import { describeFieldRules, fieldsById, roleLabel } from './form';
 import { isTestVersion, type RegisteredForm } from './formRegistry';
 import { describeRule } from './derivations';
 import { optionsOf, REFERENCE_LISTS } from './options';
@@ -110,10 +110,6 @@ function table(header: readonly string[], rows: readonly (readonly string[])[]):
 
 function fieldLabel(definition: FormDefinition, id: string): string {
   return fieldsById(definition).get(id)?.label ?? id;
-}
-
-function roleLabel(definition: FormDefinition, id: string): string {
-  return definition.roles.find((role) => role.id === id)?.label ?? id;
 }
 
 function initialLabel(field: FieldDefinition, initial: boolean | string): string {

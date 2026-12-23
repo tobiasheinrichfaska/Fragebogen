@@ -14,6 +14,8 @@ import { describePrefill, prefillFrom } from '../../src/logic/prefill';
 import {
   answer,
   enterRole,
+  markSaved,
+  seal,
   startSession,
   takeOver,
   type SessionResult,
@@ -21,7 +23,15 @@ import {
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { definitionHash } from '../../src/logic/formRegistry';
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
-import { NONCE_PERSON, ok, personSealInput, PERSON_VALUES, tableForm } from '../support/sample';
+import {
+  NONCE_EMPLOYER,
+  NONCE_PERSON,
+  note,
+  ok,
+  personSealInput,
+  PERSON_VALUES,
+  tableForm,
+} from '../support/sample';
 import {
   completeSofortmeldung,
   employerOnly,
@@ -275,6 +285,84 @@ describe('describePrefill and takeOver', () => {
     expect(taken.applied).toBeGreaterThan(10);
     expect(taken.session.dirty).toBe(true);
     expect(taken.session.questionnaire.questionnaireId).toBe(OTHER_ID);
+  });
+
+  // Audit 2026-12-23 (finding 5): a takeover that only made a preselection an answer changed the
+  // questionnaire, yet the session stayed "saved" — closing it lost that change without asking.
+  describe('the session is changed exactly when the questionnaire is', () => {
+    const from = () => ({
+      questionnaire: completeSofortmeldung().questionnaire,
+      form: sofortmeldung,
+      altered: false,
+    });
+    /** The employer sealed, the person's answers all given here — only preselections left. */
+    const answeredHere = () => {
+      let s = must(
+        enterRole(
+          startSession(sofortmeldung, '8d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a'),
+          'arbeitgeber',
+        ),
+      );
+      for (const [id, raw] of Object.entries({
+        agFirma: 'Beispiel Bau GmbH',
+        agBetriebsnummer: '12345671',
+        agFamilienname: 'Müller-Lüdenscheidt',
+        agVorname: 'Jürgen',
+        agBeschaeftigungsbeginn: '02.11.2026',
+      })) {
+        s = must(answer(s, id, raw));
+      }
+      const at = { local: '2026-10-30T08:30:00.000+01:00', utc: '2026-10-30T07:30:00.000Z' };
+      s = must(
+        seal(s, {
+          nonce: NONCE_EMPLOYER,
+          systemNote: note(at.local, at.utc, ['keyboard']),
+          now: at,
+        }),
+      );
+      s = must(enterRole(s, 'person'));
+      // The same answers as completeSofortmeldung's person.
+      for (const [id, raw] of Object.entries({
+        familienname: 'Müller-Lüdenscheidt',
+        vorname: 'Jürgen',
+        geburtsdatum: '17.05.1990',
+        geburtsort: 'Musterstadt',
+        geburtsland: 'Deutschland',
+        geschlecht: 'maennlich',
+        staatsangehoerigkeit: 'deutsch',
+        versicherungsnummer: '65 170590 M 520',
+        strasse: 'Musterweg 1',
+        anschriftZusatz: 'Hinterhaus',
+        postleitzahl: '12345',
+        wohnort: 'Musterstadt',
+      })) {
+        s = must(answer(s, id, raw));
+      }
+      return markSaved(s);
+    };
+
+    it('marks it changed when the takeover only ends a preselection', () => {
+      const target = answeredHere();
+      expect(presetOf(currentPart(target.questionnaire, 'person'), 'anschriftAusland')).toBe(
+        'initial',
+      );
+      const taken = takeOver(target, from());
+      if (!taken.ok) throw new Error(taken.message);
+      expect(taken.applied).toBe(0);
+      expect(presetOf(currentPart(taken.session.questionnaire, 'person'), 'anschriftAusland')).toBe(
+        undefined,
+      );
+      expect(taken.session.dirty).toBe(true);
+    });
+
+    it('leaves it saved when the takeover changes nothing', () => {
+      const target = answeredHere();
+      const once = takeOver(target, from());
+      if (!once.ok) throw new Error(once.message);
+      const again = takeOver(markSaved(once.session), from());
+      if (!again.ok) throw new Error(again.message);
+      expect(again.session.dirty).toBe(false);
+    });
   });
 });
 

@@ -5,12 +5,14 @@
 // "bestätigt" (level 2) by the Kanzlei. Pure: files arrive decoded, with their arrival time, from
 // the io layer.
 import type { FormOrigin } from './dataPackage';
+import { roleLabel } from './form';
 import { registryOf, type FormRegistry, type RegisteredForm } from './formRegistry';
 import { canonicalize } from './jcs';
 import { mergeSources, type MergeGroup, type MergeResult } from './merge';
 import { mergeHashOf } from './mergeRecord';
-import type { MergeDecision, Questionnaire, RoleId, Sha256Hex } from './model';
+import type { FormDefinition, MergeDecision, Questionnaire, RoleId, Sha256Hex } from './model';
 import { addReceipt, TRANSITION_MESSAGES } from './questionnaire';
+import { formatLocalDateTime } from './time';
 
 export const KANZLEI_STATION = 'Kanzlei';
 
@@ -114,6 +116,36 @@ export function filesOfGroup(group: MergeGroup, inbox: Inbox): InboxFile[] {
           ? -1
           : 1,
     );
+}
+
+/** The human decisions that concern a group: a link naming one of its questionnaires, a choice in one. */
+export function decisionsOfGroup(group: MergeGroup, inbox: Inbox): MergeDecision[] {
+  return inbox.decisions.filter((d) =>
+    d.kind === 'link'
+      ? d.questionnaireIds.some((id) => group.sourceIds.includes(id))
+      : group.sourceIds.includes(d.questionnaireId),
+  );
+}
+
+/** A decision as the Kanzlei reads it under „Ihre Entscheidungen“; `definition`: the group's form. */
+export function describeDecision(
+  decision: MergeDecision,
+  definition: FormDefinition | undefined,
+  inbox: Inbox,
+): string {
+  if (decision.kind === 'link') {
+    return `Zusammengeführt: Fragebogen ${decision.questionnaireIds.map((id) => id.slice(0, 8)).join(' und ')}.`;
+  }
+  const role = definition ? roleLabel(definition, decision.role) : decision.role;
+  const from = inbox.files.flatMap((file) =>
+    (file.questionnaire.parts[decision.role] ?? [])
+      .filter((part) => part.seal?.contentHash === decision.contentHash)
+      .map((part) => ({ file: file.name, signed: part.seal?.payload.systemNote.signedAtLocal })),
+  );
+  const first = from[0];
+  return first?.signed === undefined
+    ? `${role}: Es gilt die Fassung ${decision.contentHash.slice(0, 12)} …`
+    : `${role}: Es gilt die Fassung vom ${formatLocalDateTime(first.signed)} (aus ${from.map((f) => f.file).join(', ')}).`;
 }
 
 /**

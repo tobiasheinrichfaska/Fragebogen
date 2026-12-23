@@ -29,7 +29,7 @@ import { registryOf, type FormRegistry } from '../logic/formRegistry';
 import { sha256Hex } from '../logic/hash';
 import { pdfPasswordCandidates } from '../logic/passwords';
 import { assembleQrPayloads, QR_MESSAGES } from '../logic/qrParts';
-import { BLOCKER_MESSAGES, transmissionBlockers } from '../logic/requirements';
+import { blockerLine, transmissionBlockers } from '../logic/requirements';
 import { markSaved, sessionFromFile, type Arrival, type Session } from '../logic/session';
 import {
   parseTransferFragment,
@@ -71,9 +71,7 @@ export async function createPdf(
       message: {
         tone: 'error',
         text: 'Die PDF kann noch nicht erstellt werden:',
-        detail: blockers.map(
-          (b) => `${BLOCKER_MESSAGES[b.code]}${b.detail.length ? ` (${b.detail.join(', ')})` : ''}`,
-        ),
+        detail: blockers.map(blockerLine),
       },
     };
   }

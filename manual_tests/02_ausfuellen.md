@@ -85,8 +85,20 @@ Arbeitgeber hat alles ausgefüllt, aber noch nicht abgeschlossen.
      die Fehlermeldung mit der Frage vor.
 7. Die gelöschte Ziffer wieder eintippen und <kbd>Enter</kbd> drücken.
    - **Danach:** Die Zusammenfassung erscheint, der Bildschirmleser liest „Zusammenfassung“ vor.
+8. Mit <kbd>Tab</kbd> zum Knopf **„Unterbrechen – zur Übersicht (Angaben bleiben erhalten)“**
+   gehen und <kbd>Enter</kbd> drücken.
+   - **Danach:** Die Übersicht „Wer füllt jetzt aus?“ erscheint.
+9. Mit <kbd>Tab</kbd> zum Knopf **„Weitermachen“** beim Arbeitgeber gehen und <kbd>Enter</kbd>
+   drücken.
+   - **Danach:** _Nicht offensichtlich:_ Auch der erste Schritt nach dem Öffnen bekommt den Fokus –
+     der Bildschirmleser liest „Zusammenfassung“ vor, nicht den Seitenanfang.
 
 **Erwartet:**
 
-- Dass der Fokus auf die neue Frage springt, die Pfeiltasten wandern und die Fehlermeldung am Feld
-  hängt, prüft ein automatischer Test. Hier zählt, was ein echter Bildschirmleser daraus vorliest.
+- Dass der Fokus auf die neue Frage springt (auch auf den ersten Schritt), die Pfeiltasten wandern
+  und die Fehlermeldung am Feld hängt, prüft ein automatischer Test. Hier zählt, was ein echter
+  Bildschirmleser daraus vorliest.
+- _Nicht offensichtlich:_ In einer Tabelle (z. B. „Andere Beschäftigungen“ im
+  Personalfragebogen) wählen die Pfeiltasten bei einer Auswahl sofort aus – dort führt eine
+  Antwort nicht gleich weiter. Ein Fehler im Kalender der Monatsmeldung wird wie bei einem Feld als
+  „ungültig“ vorgelesen.

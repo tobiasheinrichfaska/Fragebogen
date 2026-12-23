@@ -53,6 +53,8 @@ interface Props {
   options?: readonly ChoiceOption[];
   /** Id of the error message shown for the field, while there is one. */
   errorId?: string;
+  /** The arrow keys choose (a table cell); in the interview they only move, a choice moves on. */
+  selectOnArrow?: boolean;
 }
 
 export function FieldInput({
@@ -66,6 +68,7 @@ export function FieldInput({
   context,
   options,
   errorId,
+  selectOnArrow = false,
 }: Props) {
   const invalid = errorLink(errorId);
   if (field.type === 'calendar') {
@@ -77,6 +80,7 @@ export function FieldInput({
         value={value}
         month={typeof month === 'string' ? month : undefined}
         onChoose={onChoose}
+        {...invalid}
       />
     );
   }
@@ -107,6 +111,7 @@ export function FieldInput({
         className="choices choices-inline"
         aria-labelledby={`${id}-label`}
         {...invalid}
+        selectOnArrow={selectOnArrow}
         options={[
           { key: 'true', label: 'Ja' },
           { key: 'false', label: 'Nein' },
@@ -168,6 +173,7 @@ export function FieldInput({
       <RadioButtons
         aria-labelledby={`${id}-label`}
         {...invalid}
+        selectOnArrow={selectOnArrow}
         options={(options ?? field.options ?? []).map((option) => ({
           key: option.id,
           label: option.label,
