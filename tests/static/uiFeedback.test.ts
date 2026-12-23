@@ -7,7 +7,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { MasterDataEntry } from '../../src/logic/masterDataCatalog';
 import { answer, enterRole, startSession, stepsFor, type Session } from '../../src/logic/session';
-import { copyFeedback, keyedLines, rowAfterRemoval } from '../../src/ui/fieldKinds';
+import { copyFeedback, keyedLines, rowAfterRemoval, typedSince } from '../../src/ui/fieldKinds';
 import { EntryInput } from '../../src/ui/MasterDataLinkForm';
 import { unreadableFile } from '../../src/ui/pdfActions';
 import { TableStep } from '../../src/ui/TableStep';
@@ -135,5 +135,34 @@ describe('repeated lines of a message (finding 13)', () => {
     const common = source('common.tsx');
     expect(common).not.toMatch(/key=\{line\}/);
     expect(common.match(/keyedLines\(/g)).toHaveLength(2);
+  });
+});
+
+// Audit 2026-12-23, cycle 8 (auditor B, findings 1–3). The screens themselves: tests/e2e.
+describe('nothing typed is dropped and no button does nothing, cycle 8', () => {
+  it('lets „Zurück“ take over what a question or a table has typed', () => {
+    expect(typedSince('', 'Müller')).toBe(true);
+    expect(typedSince('Müller', '')).toBe(true);
+    expect(typedSince('Vorschlag', 'Vorschlag')).toBe(false);
+    const interview = source('InterviewScreen.tsx');
+    expect(interview).toContain('if (typedSince(first.text, text)) leave(previousStep);');
+    expect(interview).toContain('onBack={back}');
+    expect(interview).toContain('onClick={onBack ?? (() => onSession(previousStep(session)))}');
+    const table = source('TableStep.tsx');
+    expect(table).toMatch(/className="back"\s+disabled=\{first\}\s+onClick=\{back\}/);
+    expect(table).toContain('rows === untouched ? session : commitRows(false)');
+  });
+
+  it('says when the signature pad takes no further stroke', () => {
+    expect(source('SignatureScreen.tsx')).toMatch(
+      /\{strokesFull\(strokes\) && \(\s+<p className="field-error" role="alert">/,
+    );
+  });
+
+  it('locks „Daten speichern (JSON)“ while a file is written, like the PDF button', () => {
+    const buttons = source('KanzleiScreen.tsx').match(
+      /disabled=\{writing !== undefined\}\s+onClick=\{\(\) => void write\(group, '(?:json|pdf)'\)\}/g,
+    );
+    expect(buttons).toHaveLength(2);
   });
 });

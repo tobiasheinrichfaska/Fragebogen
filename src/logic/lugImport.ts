@@ -156,7 +156,9 @@ function resolverFor(
       const found = results[end];
       if (found && 'text' in found) return found;
       const before = end === -1 ? results : results.slice(0, end);
-      return before.find((r) => 'missing' in r) ?? found ?? { empty: true };
+      // An optional value never asks for its input, so the input must not hide the problem either.
+      const asked = value.optional === true ? undefined : before.find((r) => 'missing' in r);
+      return asked ?? found ?? { empty: true };
     }
     if (value.input !== undefined) {
       const input = inputs.get(value.input);

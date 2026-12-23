@@ -316,7 +316,8 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
         const definition = forms.byHash(groupFiles[0]?.form.definitionHash ?? '')?.definition;
         const title = definition?.title ?? 'Fragebogen';
         const decisions = decisionsOfGroup(group, inbox);
-        const ready = group.questionnaire !== undefined;
+        const { questionnaire } = group;
+        const ready = questionnaire !== undefined;
         return (
           <Card
             key={group.questionnaireId}
@@ -419,7 +420,11 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
                 >
                   {viewing === group.questionnaireId ? 'Formular schließen' : 'Formular ansehen'}
                 </button>
-                <button type="button" onClick={() => void write(group, 'json')}>
+                <button
+                  type="button"
+                  disabled={writing !== undefined}
+                  onClick={() => void write(group, 'json')}
+                >
                   Daten speichern (JSON)
                 </button>
                 <button
@@ -437,14 +442,13 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
             {viewing === group.questionnaireId && group.questionnaire && definition && (
               <FormView questionnaire={group.questionnaire} definition={definition} />
             )}
-            {ready &&
-              group.questionnaire &&
+            {questionnaire &&
               definition &&
               EXPORT_MAPPINGS.filter((mapping) => mappingFor(mapping, definition)).map(
                 (mapping) => (
                   <LugExport
                     key={mapping.title}
-                    questionnaire={group.questionnaire as NonNullable<typeof group.questionnaire>}
+                    questionnaire={questionnaire}
                     definition={definition}
                     mapping={mapping}
                   />

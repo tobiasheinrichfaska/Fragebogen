@@ -7,7 +7,7 @@ import { deviceNow, newNonce, systemNoteFor, type InputTracker } from '../io/env
 import { SIGNATURE_POLICY_LABELS } from '../logic/catalogue';
 import { roleOf, TYPED_NAME_MAX } from '../logic/form';
 import { seal, signingOverview, type OverviewSection, type Session } from '../logic/session';
-import { encodeStrokes, type Point } from '../logic/strokes';
+import { encodeStrokes, strokesFull, type Point } from '../logic/strokes';
 import { Banner, Card, type BannerMessage } from './common';
 import { RadioButtons } from './RadioButtons';
 import { SignaturePad } from './SignaturePad';
@@ -129,6 +129,12 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
           <button type="button" className="link" onClick={() => setStrokes([])}>
             Unterschrift löschen
           </button>
+          {strokesFull(strokes) && (
+            <p className="field-error" role="alert">
+              Das Unterschriftsfeld nimmt keinen weiteren Strich auf. Ist die Unterschrift nicht
+              vollständig, bitte „Unterschrift löschen“ wählen und neu unterschreiben.
+            </p>
+          )}
         </div>
       )}
       {method === 'typed' && (

@@ -80,6 +80,8 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
   const part =
     session.role === undefined ? undefined : currentPart(session.questionnaire, session.role);
   const [rows, setRows] = useState<Row[]>(() => rowsOf(field, part?.data[field.id]));
+  // The rows the step began with: every change sets a new list.
+  const [untouched] = useState(rows);
   const [error, setError] = useState<{ row?: number; column?: string; text: string } | undefined>();
   // The pressed "entfernen" goes with its row; without this the focus would fall to the page.
   const focusAfterRemoval = useRef<string | undefined>(undefined);
@@ -163,6 +165,11 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
     if (committed) onSession(move(committed));
   };
   const next = () => leave(nextStep);
+  // "Zurück" keeps the rows typed here, half-filled ones too (audit 2026-12-23, cycle 8).
+  const back = () => {
+    const committed = rows === untouched ? session : commitRows(false);
+    if (committed) onSession(previousStep(committed));
+  };
   const choice = nextChoice(session, steps);
 
   const titleOf = (row: Row) => {
@@ -283,12 +290,7 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
         )}
       </div>
       <div className="nav">
-        <button
-          type="button"
-          className="back"
-          disabled={first}
-          onClick={() => onSession(previousStep(session))}
-        >
+        <button type="button" className="back" disabled={first} onClick={back}>
           Zurück
         </button>
         {!page && rows.length === 0 && step.state !== 'deferred' && (

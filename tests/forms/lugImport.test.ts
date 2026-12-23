@@ -338,16 +338,23 @@ describe('import file', () => {
 
   // Regression (audit 2026-12-23, cycle 7): an input not yet entered further down the list used to
   // win over the free entry before it — under `optional` the free entry then vanished silently.
-  it.each([false, true])(
-    'names a free entry although a later input of `first` is not entered (optional: %s)',
-    (optional) => {
+  // Cycle 8: the same under `optional` with the input first — an optional value never asks for it.
+  it.each([
+    { optional: false, inputFirst: false },
+    { optional: true, inputFirst: false },
+    { optional: true, inputFirst: true },
+  ])(
+    'names a free entry although an input of `first` is not entered (%o)',
+    ({ optional, inputFirst }) => {
       const raw = structuredClone(mappingsRaw) as unknown as Record<string, unknown>[];
       const fields = (raw[0]?.records as { fields: { name: string; values: unknown[] }[] }[])
         .flatMap((record) => record.fields)
         .filter((field) => field.name === 'Nationalitaet(Schluessel;Zusatz)');
       expect(fields).toHaveLength(1);
       (fields[0] as { values: unknown[] }).values[0] = {
-        first: [{ field: 'andereStaatsangehoerigkeit', code: 'schluessel' }, { input: 'lohnart' }],
+        first: inputFirst
+          ? [{ input: 'lohnart' }, { field: 'andereStaatsangehoerigkeit', code: 'schluessel' }]
+          : [{ field: 'andereStaatsangehoerigkeit', code: 'schluessel' }, { input: 'lohnart' }],
         ...(optional ? { optional: true } : {}),
       };
       const parsed = parseExportMappings(raw);

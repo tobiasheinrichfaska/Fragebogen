@@ -6,7 +6,14 @@
 import type { FormOrigin } from './dataPackage';
 import { dateOrderMessage } from './dateOrder';
 import { isIsoDate } from './dates';
-import { activeInfoBlocks, fieldLabelIn, fieldsById, roleLabel, sealableData } from './form';
+import {
+  activeInfoBlocks,
+  fieldLabelIn,
+  fieldsById,
+  infoBlocksOfRole,
+  roleLabel,
+  sealableData,
+} from './form';
 import type { RegisteredForm } from './formRegistry';
 import {
   interviewSteps,
@@ -236,11 +243,20 @@ export function sessionFromFile(
   }
   // Confirmed notices of open drafts come back from the file (Part.acknowledged).
   const acknowledged: Record<RoleId, readonly string[]> = {};
+  // Only notices of the role: an id from a hand-edited file would refuse every seal, and no step
+  // could take it back (audit 2026-12-23, cycle 8).
+  let questionnaire = loaded.questionnaire;
   for (const role of Object.keys(loaded.questionnaire.parts)) {
     const part = currentPart(loaded.questionnaire, role);
-    if (part?.status === 'draft' && part.acknowledged) acknowledged[role] = [...part.acknowledged];
+    if (part?.status !== 'draft' || !part.acknowledged) continue;
+    const known = new Set(infoBlocksOfRole(loaded.form.definition, role).map((b) => b.id));
+    const ids = part.acknowledged.filter((id) => known.has(id));
+    if (ids.length > 0) acknowledged[role] = ids;
+    if (ids.length !== part.acknowledged.length) {
+      questionnaire = withAcknowledged(questionnaire, role, ids);
+    }
   }
-  return { ...loaded, acknowledged, arrivals, dirty: false };
+  return { ...loaded, questionnaire, acknowledged, arrivals, dirty: false };
 }
 
 export type PartState = 'missing' | 'draft' | 'sealed' | 'signed';

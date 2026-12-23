@@ -223,6 +223,38 @@ describe('session — Sofortmeldung on one device', () => {
     expect(fromFile(second)).toEqual(confirmed);
   });
 
+  // Regression (audit 2026-12-23, cycle 8): an id that is no notice of the role, from a hand-edited
+  // file, used to refuse every seal ("Dieser Hinweis gehört nicht zu dieser Rolle") for good.
+  it('takes only the notices of the role from a file', () => {
+    let s = fill(must(enterRole(fresh(), 'person')), PERSON);
+    s = acknowledge(acknowledge(s, 'datenschutz', true), 'mitfuehrungspflicht', true);
+    const draft = s.questionnaire.parts.person?.at(-1);
+    if (!draft) throw new Error('no draft');
+    const edited = {
+      ...s.questionnaire,
+      parts: {
+        ...s.questionnaire.parts,
+        person: [{ ...draft, acknowledged: ['datenschutz', 'gibtsnicht', 'mitfuehrungspflicht'] }],
+      },
+    };
+    const loaded = sessionFromFile(
+      { questionnaire: edited, form, origin: 'published' },
+      { ...T_PERSON, source: 'file' as const, fileSha256: 'c'.repeat(64) },
+    );
+    expect(loaded.acknowledged.person).toEqual(['datenschutz', 'mitfuehrungspflicht']);
+    expect(loaded.questionnaire.parts.person?.at(-1)?.acknowledged).toEqual([
+      'datenschutz',
+      'mitfuehrungspflicht',
+    ]);
+    const sealed = seal(must(enterRole(loaded, 'person')), {
+      nonce: NONCE_PERSON,
+      systemNote: note(T_PERSON.local, T_PERSON.utc, ['touch']),
+      signature: { method: 'drawn', strokes: STROKES },
+      now: T_PERSON,
+    });
+    expect(sealed).toMatchObject({ ok: true });
+  });
+
   it('shows the guardian as required once a minor has signed, and the guardian binds the person', () => {
     let s = personSigns(fresh(), { ...PERSON, geburtsdatum: '01.03.2010' });
     expect(roleStates(s).find((r) => r.role.id === 'vertretung')?.requirement).toMatchObject({

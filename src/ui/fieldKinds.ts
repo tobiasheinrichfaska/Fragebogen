@@ -72,6 +72,11 @@ export interface CopyState {
   outcome: 'ok' | 'manual';
 }
 
+/** Whether the person changed the text a step began with ("Zurück" takes over only that). */
+export function typedSince(began: string, text: string): boolean {
+  return text !== began;
+}
+
 /**
  * The feedback a copy button shows for the text it shows now: none once the text changed, so a new
  * password never reads as "kopiert" (audit 2026-12-23 cycle 5, finding 4).

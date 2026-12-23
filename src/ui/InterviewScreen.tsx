@@ -46,7 +46,7 @@ import {
 import { outsideValidityAdviceFor } from '../logic/validity';
 import { Banner, Card, Explainer, NoticeText, type BannerMessage } from './common';
 import { MasterDataLink } from './MasterDataLink';
-import { isTextLike, takesStepFocus } from './fieldKinds';
+import { isTextLike, takesStepFocus, typedSince } from './fieldKinds';
 import { FieldInput } from './FieldInput';
 import { TableStep } from './TableStep';
 import { usePendingCommit, usePendingRef, type PendingRef } from './pendingCommit';
@@ -232,6 +232,7 @@ function Nav({
   session,
   steps,
   onSession,
+  onBack,
   onNext,
   onSkip,
   onDefer,
@@ -240,6 +241,8 @@ function Nav({
 }: Steps & {
   session: Session;
   onSession: (s: Session) => void;
+  /** "Zurück" of a step that takes its typed input over first. */
+  onBack?: () => void;
   onNext?: () => void;
   /** Like onNext, but ends at the next missing answer (the step commits its input first). */
   onSkip?: () => void;
@@ -257,7 +260,7 @@ function Nav({
         type="button"
         className="back"
         disabled={first}
-        onClick={() => onSession(previousStep(session))}
+        onClick={onBack ?? (() => onSession(previousStep(session)))}
       >
         Zurück
       </button>
@@ -354,6 +357,12 @@ function QuestionStep({
     onSession(move(current));
   };
   const next = () => leave(nextStep);
+  // "Zurück" keeps what was typed here, like the links that leave the step (audit 2026-12-23,
+  // cycle 8); an untouched step goes back as it is, so a proposal is not answered by passing it.
+  const back = () => {
+    if (typedSince(first.text, text)) leave(previousStep);
+    else onSession(previousStep(session));
+  };
 
   // A yes/no or single choice is the whole answer: it moves on at once (back is one click away).
   // Several options stay on the step until "Weiter".
@@ -470,6 +479,7 @@ function QuestionStep({
         session={session}
         steps={steps}
         onSession={onSession}
+        onBack={back}
         onNext={next}
         onSkip={() => leave(skipToMissing)}
         {...(empty && step.state !== 'deferred' ? { onDefer: putBack } : {})}

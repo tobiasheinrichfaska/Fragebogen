@@ -29,6 +29,14 @@ function inBox({ x, y }: Point): boolean {
   );
 }
 
+/** No further stroke or point fits: the pad stops drawing there, and the screen says so. */
+export function strokesFull(strokes: Strokes): boolean {
+  return (
+    strokes.length >= MAX_STROKES ||
+    strokes.reduce((sum, stroke) => sum + stroke.length, 0) >= MAX_POINTS
+  );
+}
+
 /** Why strokes cannot be encoded, or undefined when they are fine. */
 export function strokesProblem(strokes: Strokes): string | undefined {
   if (strokes.length === 0) return 'no stroke';
