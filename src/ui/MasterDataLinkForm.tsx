@@ -331,6 +331,7 @@ export function EntryInput({
         onText={onChange}
         onChoose={onChange}
         onSubmit={() => undefined}
+        selectOnArrow
         {...(error === undefined ? {} : { errorId: `${id}-error` })}
       />
       {chosen && (

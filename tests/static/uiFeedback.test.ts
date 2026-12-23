@@ -176,3 +176,14 @@ describe('the chosen protection on the overview, cycle 9', () => {
     );
   });
 });
+
+// Audit 2026-12-23, cycle 11: outside the interview the arrow keys choose (RadioButtons), but the
+// Stammdaten-Link form did not say so, so there they only moved the focus.
+describe('radio keys outside the interview, cycle 11', () => {
+  it('lets the arrows choose wherever a choice does not move on at once', () => {
+    for (const name of ['MasterDataLinkForm.tsx', 'TableStep.tsx', 'SignatureScreen.tsx']) {
+      expect(source(name)).toMatch(/^\s+selectOnArrow$/m);
+    }
+    expect(source('InterviewScreen.tsx')).not.toContain('selectOnArrow');
+  });
+});
