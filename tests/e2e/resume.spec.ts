@@ -220,7 +220,9 @@ test.describe('the test folder keeps its own browser memory', () => {
 // questionnaire is answered (iOS Safari reloads without asking), and a link the app cannot follow
 // leaves it too, so the same link opened again moves the fragment and starts anew.
 const LINK = '#stammdaten=1&formular=sofortmeldung&firma=Beispiel+Bau+GmbH';
-const fragment = (page: Page) => page.evaluate(() => location.hash);
+// Not read inside the page: the link makes it start anew, and an evaluation running at that moment
+// fails with the page it ran in (WebKit in the CI, 2026-12-23).
+const fragment = (page: Page) => new URL(page.url()).hash;
 
 for (const answer of ['Fortsetzen', 'Löschen'] as const) {
   test(`a master-data link stays in the address bar until the offer is answered (${answer})`, async ({
@@ -231,10 +233,10 @@ for (const answer of ['Fortsetzen', 'Löschen'] as const) {
     await expect.poll(() => stored(page)).not.toBeNull();
     await page.goto(`${ORIGIN}/${LINK}`);
     await expect(page.getByRole('heading', { name: OFFER })).toBeVisible();
-    expect(await fragment(page)).toBe(LINK);
+    expect(fragment(page)).toBe(LINK);
     await page.reload();
     await expect(page.getByRole('heading', { name: OFFER })).toBeVisible();
-    expect(await fragment(page)).toBe(LINK);
+    expect(fragment(page)).toBe(LINK);
     await page.getByRole('button', { name: answer, exact: true }).click();
     await expect.poll(() => fragment(page)).toBe('');
   });
