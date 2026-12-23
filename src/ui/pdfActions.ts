@@ -145,10 +145,15 @@ export async function createSheetPdf(
   }
 }
 
-export type OpenResult =
+/**
+ * `codesDone`: the QR codes collected so far were put together or do not fit together; the next
+ * photo starts anew. Any other file leaves them as they are (audit 2026-12-23).
+ */
+export type OpenResult = { codesDone?: boolean } & (
   | { kind: 'session'; session: Session; altered: boolean; message: BannerMessage }
   | { kind: 'partial'; collected: Uint8Array[]; message: BannerMessage }
-  | { kind: 'error'; message: BannerMessage };
+  | { kind: 'error'; message: BannerMessage }
+);
 
 /**
  * Decodes and verifies a package text; the message says what was checked and what was found.
@@ -230,10 +235,11 @@ export function fromQr(
 ): OpenResult {
   const assembled = assembleQrPayloads(payloads);
   if (assembled.ok) {
-    return fromPackageText(assembled.text, registry, arrival, [
+    const opened = fromPackageText(assembled.text, registry, arrival, [
       'Gelesen aus den QR-Codes eines Ausdrucks. Das Original bleibt die elektronische Datei.',
       ...(assembled.ignored > 0 ? [QR_MESSAGES.foreignCodes] : []),
     ]);
+    return { ...opened, codesDone: true };
   }
   if (assembled.issue === 'missing') {
     return {
@@ -248,6 +254,7 @@ export function fromQr(
   }
   return {
     kind: 'error',
+    codesDone: true,
     message: {
       tone: 'error',
       text: assembled.issue === 'noCodes' ? notFound : QR_MESSAGES[assembled.issue],

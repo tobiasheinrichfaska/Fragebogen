@@ -112,7 +112,8 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
           added.push({ name: file.name, message: result.message });
           continue;
         }
-        codes = [];
+        // A file between two photos of one print-out leaves their codes (audit 2026-12-23).
+        if (result.codesDone) codes = [];
         if (result.kind === 'error' || fileSha256 === undefined) {
           added.push({ name: file.name, message: result.message });
           continue;

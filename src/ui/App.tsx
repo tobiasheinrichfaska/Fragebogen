@@ -476,7 +476,7 @@ function Workspace({
         setBanner(opened.message);
         return undefined;
       }
-      collected.current = [];
+      if (opened.codesDone || opened.kind === 'session') collected.current = [];
       if (opened.kind === 'error') {
         setBanner(opened.message);
         return undefined;
