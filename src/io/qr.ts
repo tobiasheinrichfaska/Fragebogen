@@ -16,6 +16,11 @@ export const QR_ERROR_CORRECTION = 'M';
  */
 export const QR_GAP_MODULES = 12;
 const MAX_CELLS = 60;
+/** Dark or not (darkMask): the mid-grey, or the share of the paper's grey where that is less. */
+const MID_GREY = 128;
+const DARK_SHARE = 0.65;
+/** Blocks along the image's shorter side, each with a paper grey of its own. */
+const PAPER_BLOCKS = 12;
 
 /** true = dark module; rows of the square matrix without quiet zone. */
 export function qrMatrix(payload: Uint8Array): boolean[][] {
@@ -61,8 +66,8 @@ export function readQrCodes(image: RgbaImage): Uint8Array[] {
 }
 
 /**
- * One cell, four ways: as it is (jsQR binarises locally), in black and white by the image's
- * mid-grey, at half size, enlarged by half. On full-page scans at 200, 300 and 600 dpi each of the
+ * One cell, four ways: as it is (jsQR binarises locally), in black and white
+ * (darkMask), at half size, enlarged by half. On full-page scans at 200, 300 and 600 dpi each of the
  * first three alone missed codes, the three together none of 330 (probe 2026-11-08;
  * tests/io/qrScan.test.ts). Photos with about four pixels per module still lost a code now and then
  * (MT-35 on the Kanzlei PC, 2026-11-14: 11 of 12): jsQR samples the modules at a phase that falls
@@ -170,16 +175,50 @@ function enlarged(image: RgbaImage, factor: number): RgbaImage {
   return { data, width, height };
 }
 
-/** 1 for a dark pixel (luminance below the image's mid-grey), 0 otherwise. */
+/**
+ * 1 for a dark pixel, 0 otherwise. Dark is measured against the paper around the pixel: on a dim or
+ * half-shaded photo the paper itself lies below the mid-grey (audit 2026-12-23), so each block takes
+ * its brightest pixel as the paper. At a shadow's edge the darker neighbour block counts. A block
+ * without any paper (ink, a dark table) is measured against half the brightest of the image instead,
+ * so it stays dark. In good light the mid-grey 128 holds as before.
+ */
 function darkMask(image: RgbaImage): Uint8Array {
   const { data, width, height } = image;
+  const side = Math.max(1, Math.ceil(Math.min(width, height) / PAPER_BLOCKS));
+  const columns = Math.ceil(width / side);
+  const rows = Math.ceil(height / side);
+  const grey = new Float32Array(width * height);
+  const paper = new Float32Array(columns * rows);
+  let brightest = 0;
+  for (let y = 0, i = 0; y < height; y++) {
+    const row = Math.floor(y / side) * columns;
+    for (let x = 0; x < width; x++, i++) {
+      const luminance =
+        0.299 * (data[i * 4] ?? 255) +
+        0.587 * (data[i * 4 + 1] ?? 255) +
+        0.114 * (data[i * 4 + 2] ?? 255);
+      grey[i] = luminance;
+      const block = row + Math.floor(x / side);
+      if (luminance > (paper[block] ?? 0)) paper[block] = luminance;
+      if (luminance > brightest) brightest = luminance;
+    }
+  }
+  const limits = paper.map((_, block) => {
+    const [column, row] = [block % columns, Math.floor(block / columns)];
+    let around = brightest;
+    for (let r = Math.max(0, row - 1); r <= Math.min(rows - 1, row + 1); r++) {
+      for (let c = Math.max(0, column - 1); c <= Math.min(columns - 1, column + 1); c++) {
+        around = Math.min(around, paper[r * columns + c] ?? brightest);
+      }
+    }
+    return Math.min(MID_GREY, DARK_SHARE * Math.max(around, brightest / 2));
+  });
   const mask = new Uint8Array(width * height);
-  for (let i = 0; i < mask.length; i++) {
-    const luminance =
-      0.299 * (data[i * 4] ?? 255) +
-      0.587 * (data[i * 4 + 1] ?? 255) +
-      0.114 * (data[i * 4 + 2] ?? 255);
-    mask[i] = luminance < 128 ? 1 : 0;
+  for (let y = 0, i = 0; y < height; y++) {
+    const row = Math.floor(y / side) * columns;
+    for (let x = 0; x < width; x++, i++) {
+      mask[i] = (grey[i] ?? 255) < (limits[row + Math.floor(x / side)] ?? MID_GREY) ? 1 : 0;
+    }
   }
   return mask;
 }
