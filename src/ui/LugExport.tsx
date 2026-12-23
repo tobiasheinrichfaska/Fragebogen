@@ -12,7 +12,13 @@ import {
   type ExportMapping,
 } from '../logic/exportMapping';
 import { importFileName } from '../logic/fileNames';
-import { buildLugImport, neededInputs, type NeededInput, type SheetRow } from '../logic/lugImport';
+import {
+  buildLugImport,
+  inputText,
+  neededInputs,
+  type NeededInput,
+  type SheetRow,
+} from '../logic/lugImport';
 import type { FormDefinition, Questionnaire } from '../logic/model';
 import { Banner, type BannerMessage } from './common';
 import { createSheetPdf } from './pdfActions';
@@ -272,12 +278,11 @@ function InputPicker({
   onValue: (value: string) => void;
 }) {
   const options = needed.input.options ?? [];
-  const chosen = options.find((option) => option.value === needed.value);
-  const [text, setText] = useState(chosen ? `${chosen.value} – ${chosen.label}` : needed.value);
+  const [typedText, setTypedText] = useState<string | undefined>();
   return (
     <SearchSelect
       options={options}
-      text={text}
+      text={inputText(needed, typedText)}
       labelledBy={`input-${needed.input.id}`}
       show={(option) => `${option.value} – ${option.label}`}
       placeholder={
@@ -286,12 +291,12 @@ function InputPicker({
           : 'Tippen, um die Liste zu filtern'
       }
       onText={(typed) => {
-        setText(typed);
+        setTypedText(typed);
         // Typed digits count as an entry where digits are allowed; anything else needs a pick.
         onValue(needed.input.digits && /^\d+$/.test(typed.trim()) ? typed.trim() : '');
       }}
       onPick={(option) => {
-        setText(`${option.value} – ${option.label}`);
+        setTypedText(`${option.value} – ${option.label}`);
         onValue(option.value);
       }}
     />

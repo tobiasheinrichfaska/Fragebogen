@@ -72,6 +72,16 @@ export interface NeededInput {
   context: { label: string; value: string }[];
 }
 
+/**
+ * What the box of an input with a list shows: the typed text, else the value in use — a part read in
+ * later may bring it or change it.
+ */
+export function inputText(needed: NeededInput, typed: string | undefined): string {
+  if (typed !== undefined) return typed;
+  const chosen = needed.input.options?.find((option) => option.value === needed.value);
+  return chosen ? `${chosen.value} – ${chosen.label}` : needed.value;
+}
+
 const baseName = (name: string) => {
   const open = name.indexOf('(');
   return open < 0 ? name : name.slice(0, open).trim();
