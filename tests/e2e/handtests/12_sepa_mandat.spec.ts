@@ -937,6 +937,47 @@ test('MT-129: the account holder changes the IBAN the Kanzlei prefilled', async 
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-23: the links that leave a step took an untouched proposal over as an answer, so the
+// date of the day before was signed after an interruption.
+test('a proposal nobody touched is not answered by leaving the step', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-06T10:00:00+01:00'));
+  const { found, app } = await openTestApp(page, 'sepa-kanzlei-konto-vorbelegt');
+  const proposed = 'Vorschlag aus Ihren Angaben – Sie können ihn ändern.';
+  await asAccountHolder(app);
+  await at(app, OWNER_ART);
+  await next(app);
+  await next(app, 'Nein');
+  await next(app, 'Nein');
+  for (let i = 0; i < 5; i++) await next(app);
+  await at(app, 'Wer unterschreibt das Mandat?');
+  await next(app);
+  await next(app);
+  const date = await heading(app);
+  await expect(input(app)).toHaveValue('06.11.2026');
+  await expect(note(app)).toHaveText(proposed);
+  await press(app, 'Unterbrechen');
+  await page.clock.setFixedTime(new Date('2026-11-07T10:00:00+01:00'));
+  await press(app, 'Weitermachen');
+  await at(app, date);
+  await expect(input(app)).toHaveValue('07.11.2026');
+  await expect(note(app)).toHaveText(proposed);
+
+  await press(app, 'Zur Zusammenfassung');
+  await at(app, 'Zusammenfassung');
+  await expect(app.locator('.summary-section:not(.other-role)').first()).toBeVisible();
+  await expect(app).not.toContainText('07.11.2026');
+
+  // What was typed is still taken over.
+  await backTo(app, date);
+  await input(app).fill('05.11.2026');
+  await press(app, 'Unterbrechen');
+  await press(app, 'Weitermachen');
+  await backTo(app, date);
+  await expect(input(app)).toHaveValue('05.11.2026');
+  await expect(note(app)).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
 // Audit 2026-12-23: the groups set while typing threw the cursor to the end after every change in
 // the middle, so a wrong digit could not be corrected where it stands. On the iPhone as well.
 test('the cursor stays where a character of the IBAN is corrected @webkit', async ({ page }) => {
