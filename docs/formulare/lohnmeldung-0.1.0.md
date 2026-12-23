@@ -16,9 +16,9 @@
 
 ## Rollen
 
-| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext |
-| --- | --- | --- | --- | --- |
-| Arbeitgeber (arbeitgeber) | Pflicht | immer | aus „Meldende Person“ | Ich bestätige, dass diese Meldung für den Abrechnungsmonat vollständig und richtig ist. |
+| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext | Überschrift beim Ausfüllen |
+| --- | --- | --- | --- | --- | --- |
+| Arbeitgeber (arbeitgeber) | Pflicht | immer | aus „Meldende Person“ | Ich bestätige, dass diese Meldung für den Abrechnungsmonat vollständig und richtig ist. | Monatsmeldung des Arbeitgebers |
 
 ## Felder
 
@@ -51,6 +51,7 @@
 | – Urlaub und Krankheit (maFehltage) | Arbeitgeber | Kalender: Urlaub, halber Urlaubstag, krank; wird nicht aus einer anderen Datei übernommen | immer | optional | Urlaubskonto und Entgeltfortzahlung (§ 11 BUrlG, § 3 EFZG); nur die Art der Fehlzeit, keine Diagnose |
 | – Ausgefallene Stunden Urlaub (maUrlaubStunden)<br>Hilfe: Laut Dienstplan; nur bei Stundenlohn. | Arbeitgeber | Zahl, 2 Nachkommastellen, in Std., höchstens 744; wird nicht aus einer anderen Datei übernommen | erst wenn bei „Art der Vergütung“ „Stundenlohn“ gewählt ist<br>Warum: Bei Stundenlohn rechnet die Lohnabrechnung mit den ausgefallenen Stunden; bei festem Entgelt genügen die Tage. | optional | Urlaubsentgelt bei Stundenlohn (§ 11 BUrlG) |
 | – Ausgefallene Stunden Krankheit (maKrankStunden)<br>Hilfe: Die Stunden, die laut Plan gearbeitet worden wären; nur bei Stundenlohn. | Arbeitgeber | Zahl, 2 Nachkommastellen, in Std., höchstens 744; wird nicht aus einer anderen Datei übernommen | erst wenn bei „Art der Vergütung“ „Stundenlohn“ gewählt ist<br>Warum: Bei Stundenlohn wird die Entgeltfortzahlung nach den ausgefallenen Stunden berechnet; bei festem Entgelt genügen die Tage. | optional | Entgeltfortzahlung bei Stundenlohn nach dem Lohnausfallprinzip (§ 4 Abs. 1 EFZG) |
+| – Weitere Seite der Tabelle (fehltage)<br>Frage: Urlaub und Krankheit in diesem Monat<br>Hilfe: Tippen Sie je Person auf die Tage: einmal für Urlaub (U), zweimal für einen halben Urlaubstag (H), dreimal für krank (K), viermal wieder leer. Nur die Art – nie eine Diagnose. | Arbeitgeber | Spalten: „Urlaub und Krankheit“, „Ausgefallene Stunden Urlaub“, „Ausgefallene Stunden Krankheit“ | sobald die Tabelle Zeilen hat | – | – |
 
 ### 3. Werte des Abrechnungsmonats
 

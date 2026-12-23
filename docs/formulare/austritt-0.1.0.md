@@ -16,9 +16,9 @@
 
 ## Rollen
 
-| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext |
-| --- | --- | --- | --- | --- |
-| Arbeitgeber (arbeitgeber) | Pflicht | immer | aus „Angaben gemacht von“ | Ich bestätige, dass die Angaben zum Ende der Beschäftigung richtig und vollständig sind, soweit sie heute feststehen. Steht eine offene Angabe fest oder ändert sich etwas, etwa durch eine Klage oder einen Vergleich, ergänze ich den Fragebogen als neue Fassung. |
+| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext | Überschrift beim Ausfüllen |
+| --- | --- | --- | --- | --- | --- |
+| Arbeitgeber (arbeitgeber) | Pflicht | immer | aus „Angaben gemacht von“ | Ich bestätige, dass die Angaben zum Ende der Beschäftigung richtig und vollständig sind, soweit sie heute feststehen. Steht eine offene Angabe fest oder ändert sich etwas, etwa durch eine Klage oder einen Vergleich, ergänze ich den Fragebogen als neue Fassung. | Angaben des Arbeitgebers zum Ende der Beschäftigung |
 
 ## Felder
 

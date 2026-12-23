@@ -258,7 +258,23 @@ function fieldRows(definition: FormDefinition, field: FieldDefinition, prefix = 
     requirement,
     field.purpose,
   ];
-  return [own, ...(field.columns ?? []).flatMap((column) => fieldRows(definition, column, '– '))];
+  const columns = field.columns ?? [];
+  // A further page asks its columns under a question and help text of its own.
+  const pages = (field.pages ?? []).map((page) => [
+    [
+      `– Weitere Seite der Tabelle (${page.id})`,
+      `Frage: ${shownPlaceholders(definition, page.question)}`,
+      ...(page.help === undefined ? [] : [`Hilfe: ${shownPlaceholders(definition, page.help)}`]),
+    ].join('\n'),
+    roleLabel(definition, field.role),
+    `Spalten: ${page.columns
+      .map((id) => `„${columns.find((column) => column.id === id)?.label ?? id}“`)
+      .join(', ')}`,
+    'sobald die Tabelle Zeilen hat',
+    '–',
+    '–',
+  ]);
+  return [own, ...columns.flatMap((column) => fieldRows(definition, column, '– ')), ...pages];
 }
 
 /**
@@ -353,6 +369,7 @@ export function formCatalogue(form: RegisteredForm, status: CatalogueStatus): st
         'Erforderlich',
         'Name der unterzeichnenden Person',
         'Bestätigungstext',
+        'Überschrift beim Ausfüllen',
       ],
       definition.roles.map((role) => [
         `${role.label} (${role.id})`,
@@ -362,6 +379,7 @@ export function formCatalogue(form: RegisteredForm, status: CatalogueStatus): st
           ? '–'
           : `aus „${fieldLabel(definition, role.signerNameField)}“`,
         role.confirmationText,
+        role.stationHeading,
       ]),
     ),
     '',

@@ -153,24 +153,36 @@ function orderNotes(definition: FormDefinition): string[] {
     const key = `${field.fromRole.role}>${field.role}`;
     bySource.set(key, [...(bySource.get(key) ?? []), field]);
   }
-  for (const [key, taken] of bySource) {
+  for (const [key, all] of bySource) {
     const [from = '', to = ''] = key.split('>');
     const labelsOf = (list: readonly FieldDefinition[]) =>
       list.map((field) => `„${field.label}“`).join(', ');
+    const taken = all.filter((field) => field.fromRole?.changeable !== true);
+    const proposed = all.filter((field) => field.fromRole?.changeable === true);
     const asked = taken.filter((field) => field.fromRole?.onlyTaken !== true);
     const never = taken.filter((field) => field.fromRole?.onlyTaken === true);
+    const source = roleLabel(definition, from);
     const target = roleLabel(definition, to);
-    notes.push(
-      `Empfohlen: ${roleLabel(definition, from)} zuerst. Dann übernimmt der Fragebogen ` +
-        `${labelsOf(taken)} in den Teil „${target}“ und fragt dort nur, was dazu passt.` +
-        (asked.length > 0
-          ? ` Ist „${target}“ zuerst dran, wird ${labelsOf(asked)} dort gefragt.`
-          : '') +
-        (never.length > 0
-          ? ` ${labelsOf(never)} wird dort nie gefragt; ist „${target}“ zuerst dran, bleibt ` +
-            'die Angabe leer.'
-          : ''),
-    );
+    if (taken.length > 0) {
+      notes.push(
+        `Empfohlen: ${source} zuerst. Dann übernimmt der Fragebogen ` +
+          `${labelsOf(taken)} in den Teil „${target}“ und fragt dort nur, was dazu passt.` +
+          (asked.length > 0
+            ? ` Ist „${target}“ zuerst dran, wird ${labelsOf(asked)} dort gefragt.`
+            : '') +
+          (never.length > 0
+            ? ` ${labelsOf(never)} wird dort nie gefragt; ist „${target}“ zuerst dran, bleibt ` +
+              'die Angabe leer.'
+            : ''),
+      );
+    }
+    // A proposal is no reason for an order: it is asked either way, often in both directions.
+    if (proposed.length > 0) {
+      notes.push(
+        `Liegt der abgeschlossene Teil „${source}“ schon vor, steht im Teil „${target}“ schon da: ` +
+          `${labelsOf(proposed)}. Gefragt wird es trotzdem und bleibt änderbar.`,
+      );
+    }
   }
   for (const role of definition.roles) {
     if (role.requiredIf) {

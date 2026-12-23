@@ -16,10 +16,10 @@
 
 ## Rollen
 
-| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext |
-| --- | --- | --- | --- | --- |
-| Arbeitgeber (arbeitgeber) | Pflicht | immer | – | Ich bestätige die Angaben zu Fahrzeug und Überlassung. |
-| Beschäftigte Person (person) | Pflicht | immer | – | Ich versichere, dass meine Angaben richtig sind. Einen Umzug oder einen Wechsel der Tätigkeitsstätte teile ich meinem Arbeitgeber unverzüglich mit. |
+| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext | Überschrift beim Ausfüllen |
+| --- | --- | --- | --- | --- | --- |
+| Arbeitgeber (arbeitgeber) | Pflicht | immer | – | Ich bestätige die Angaben zu Fahrzeug und Überlassung. | Angaben des Arbeitgebers |
+| Beschäftigte Person (person) | Pflicht | immer | – | Ich versichere, dass meine Angaben richtig sind. Einen Umzug oder einen Wechsel der Tätigkeitsstätte teile ich meinem Arbeitgeber unverzüglich mit. | Angaben der beschäftigten Person |
 
 ## Felder
 

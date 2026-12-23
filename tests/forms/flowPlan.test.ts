@@ -99,6 +99,35 @@ describe('flow plan of the Personalfragebogen', () => {
     expect(order).toContain('„Art der Lohnsteuer“');
   });
 
+  // Audit 2026-12-23: names proposed both ways gave two recommendations that contradict each other.
+  it('never recommends both stations of a pair first', () => {
+    for (const { form } of allVersions) {
+      const { definition } = form;
+      const order = flowPlan(form).order;
+      const first = (from: string, to: string) =>
+        order.some(
+          (note) => note.startsWith(`Empfohlen: ${from} zuerst.`) && note.includes(`Teil „${to}“`),
+        );
+      for (const { label: a } of definition.roles) {
+        for (const { label: b } of definition.roles) {
+          if (a === b) continue;
+          expect(first(a, b) && first(b, a), `${definition.id} ${definition.version}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('says a proposed answer is asked in any case', () => {
+    const form = registeredFrom(readJson(join(FORMS_DIR, 'sofortmeldung', '1.1.0.json')));
+    const order = flowPlan(form).order;
+    expect(order.join('\n')).not.toContain('Empfohlen');
+    expect(order).toContain(
+      'Liegt der abgeschlossene Teil „Arbeitgeber“ schon vor, steht im Teil „Beschäftigte ' +
+        'Person“ schon da: „Familienname“, „Vornamen“. Gefragt wird es trotzdem und bleibt ' +
+        'änderbar.',
+    );
+  });
+
   it('explains when the legal guardian is needed', () => {
     const guardian = flowPlan(personal).stations.find((s) => s.role.id === 'vertretung');
     expect(guardian?.needed).toContain('unter 18');
