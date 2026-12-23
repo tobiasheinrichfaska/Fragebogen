@@ -2,7 +2,7 @@
 // date of the questionnaire, e.g. the first working day — an entry in October 2026 needs a version
 // valid on that day. The reference date is a required, always available date or month field; a
 // value outside the period blocks signing the part that holds it and passing the questionnaire on.
-import { formatGermanDate } from './dates';
+import { formatGermanDate, isIsoDate, isIsoMonth } from './dates';
 import { fieldLabel, fieldsById } from './form';
 import { compareVersions } from './formRegistry';
 import type { FieldDefinition, FormDefinition, FormValidity, RoleId } from './model';
@@ -25,12 +25,14 @@ export function validityRole(definition: FormDefinition): RoleId | undefined {
   return referenceField(definition)?.role;
 }
 
+/** As people read it; a value that is no date or month (a crafted file) as it stands. */
 function shown(field: FieldDefinition | undefined, value: string): string {
   if (field?.type === 'month') {
+    if (!isIsoMonth(value)) return value;
     const [year = '', month = ''] = value.split('-');
     return `${month}.${year}`;
   }
-  return formatGermanDate(value);
+  return isIsoDate(value) ? formatGermanDate(value) : value;
 }
 
 /** "zuletzt überarbeitet am 04.11.2026 um 17:20" — or undefined for versions frozen without one. */
