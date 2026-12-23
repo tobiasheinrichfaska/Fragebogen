@@ -4,7 +4,7 @@
 // of the table (Tobias 2026-11-01: Urlaub und Krankheit je Person) shows its own columns for the rows
 // of the first page and adds or removes none; a column whose row condition does not hold is not
 // shown, and last month's value (carryFrom) is shown, never typed.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { displayValue, editValue } from '../logic/display';
 import { pageColumns, type InterviewStep } from '../logic/interview';
 import { issueMessage } from '../logic/issues';
@@ -29,7 +29,7 @@ import {
   type Session,
 } from '../logic/session';
 import { Card, Explainer } from './common';
-import { isTextLike } from './fieldKinds';
+import { isTextLike, rowAfterRemoval } from './fieldKinds';
 import { FieldInput } from './FieldInput';
 import { usePendingCommit, type PendingRef } from './pendingCommit';
 
@@ -81,6 +81,14 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
     session.role === undefined ? undefined : currentPart(session.questionnaire, session.role);
   const [rows, setRows] = useState<Row[]>(() => rowsOf(field, part?.data[field.id]));
   const [error, setError] = useState<{ row?: number; column?: string; text: string } | undefined>();
+  // The pressed "entfernen" goes with its row; without this the focus would fall to the page.
+  const focusAfterRemoval = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const target = focusAfterRemoval.current;
+    if (target === undefined) return;
+    focusAfterRemoval.current = undefined;
+    document.getElementById(target)?.focus();
+  }, [rows]);
   const page = field.pages?.find((candidate) => candidate.id === step.page);
   const columns = pageColumns(field, step.page);
   const label = field.rowLabel ?? 'Zeile';
@@ -168,10 +176,11 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
   };
 
   const first = steps[0]?.key === session.stepKey;
+  const headingId = `field-${field.id}-${step.page ?? 'main'}-label`;
   return (
     <Card>
       <div className="question">
-        <h2 id={`field-${field.id}-${step.page ?? 'main'}-label`} tabIndex={-1}>
+        <h2 id={headingId} tabIndex={-1}>
           {page ? page.question : (field.question ?? field.label)}
           {step.required ? '' : <span className="muted"> (freiwillig)</span>}
         </h2>
@@ -184,7 +193,12 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
           const stored = storedCells(field, row);
           const title = titleOf(row);
           return (
-            <fieldset key={row.rowId} className="table-row">
+            <fieldset
+              key={row.rowId}
+              id={`field-${field.id}-${row.rowId}-row`}
+              className="table-row"
+              tabIndex={-1}
+            >
               <legend>
                 {label} {index + 1}
                 {title === '' ? '' : `: ${title}`}
@@ -235,7 +249,14 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
                   type="button"
                   className="link"
                   onClick={() => {
-                    setRows(rows.filter((_, i) => i !== index));
+                    const remaining = rows.filter((_, i) => i !== index);
+                    const neighbour = rowAfterRemoval(
+                      remaining.map((candidate) => candidate.rowId),
+                      index,
+                    );
+                    focusAfterRemoval.current =
+                      neighbour === undefined ? headingId : `field-${field.id}-${neighbour}-row`;
+                    setRows(remaining);
                     setError(undefined);
                   }}
                 >

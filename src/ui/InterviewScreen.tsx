@@ -4,7 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { todayIso } from '../logic/clock';
 import { describeDateOrderProblem } from '../logic/dateOrder';
 import { displayValue, fillPlaceholders } from '../logic/display';
-import { fieldStates, fieldsById, fieldsOfRole, roleLabel, roleOf } from '../logic/form';
+import {
+  fieldLabelIn,
+  fieldStates,
+  fieldsById,
+  fieldsOfRole,
+  roleLabel,
+  roleOf,
+} from '../logic/form';
 import { fillingHints } from '../logic/hints';
 import { initialInput, interviewProgress, progressLine } from '../logic/interview';
 import { availableOptions } from '../logic/optionConditions';
@@ -488,7 +495,7 @@ function SummaryStep({
   const part = role === undefined ? undefined : currentPart(session.questionnaire, role);
   if (!summary || role === undefined || !part) return null;
   const fields = fieldsById(definition);
-  const label = (id: string) => fields.get(id)?.label ?? id;
+  const label = (id: string) => fieldLabelIn(fields, id);
   const fixed = fixedFields(session);
   const states = fieldStates(definition, role, part.data);
   const visible = new Set([

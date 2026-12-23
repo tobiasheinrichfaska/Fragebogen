@@ -1,6 +1,7 @@
 // A link as text to bookmark or send (master data, or a questionnaire passed on), with a copy
 // button and inline feedback; also the password of a protected link.
 import { useState } from 'react';
+import { copyFeedback, type CopyState } from './fieldKinds';
 
 export function MasterDataLink({
   url,
@@ -13,7 +14,8 @@ export function MasterDataLink({
   copiedText?: string;
   onCopied?: () => void;
 }) {
-  const [copied, setCopied] = useState<'ok' | 'manual' | undefined>();
+  const [copied, setCopied] = useState<CopyState | undefined>();
+  const feedback = copyFeedback(copied, url);
   return (
     <>
       <div className="master-link">
@@ -23,18 +25,18 @@ export function MasterDataLink({
           onClick={() => {
             navigator.clipboard.writeText(url).then(
               () => {
-                setCopied('ok');
+                setCopied({ text: url, outcome: 'ok' });
                 onCopied?.();
               },
-              () => setCopied('manual'),
+              () => setCopied({ text: url, outcome: 'manual' }),
             );
           }}
         >
           Kopieren
         </button>
       </div>
-      {copied === 'ok' && <p className="muted">{copiedText}</p>}
-      {copied === 'manual' && <p className="muted">Bitte markieren und kopieren.</p>}
+      {feedback === 'ok' && <p className="muted">{copiedText}</p>}
+      {feedback === 'manual' && <p className="muted">Bitte markieren und kopieren.</p>}
     </>
   );
 }

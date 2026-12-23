@@ -5,7 +5,7 @@
 import { describeCondition, evaluateCondition, forEachLeaf } from './conditions';
 import { ageOn, dayNumber, formatGermanDate, isIsoDate, MONTH_NAMES } from './dates';
 import { displayValue } from './display';
-import { fieldsById, ownerOfField, roleOf, takenOverValue, visibility } from './form';
+import { fieldsById, ownerOfField, roleLabel, takenOverValue, visibility } from './form';
 import { canonicalize } from './jcs';
 import {
   berufsmaessigNachVorbeschaeftigungen,
@@ -2068,8 +2068,8 @@ function fromRoleHints(
       };
       if (cameAt(field.role) < cameAt(from.role)) continue;
     }
-    const ownRole = roleOf(definition, field.role)?.label ?? field.role;
-    const fromRole = roleOf(definition, from.role)?.label ?? from.role;
+    const ownRole = roleLabel(definition, field.role);
+    const fromRole = roleLabel(definition, from.role);
     // The history is read from sealed versions only: the newest sealed one decides (hidden values
     // are dropped at sealing), an open draft of a new one does not count yet (loop 3 of the audit).
     const sealed = (questionnaire.parts[from.role] ?? []).filter((part) => part.seal);

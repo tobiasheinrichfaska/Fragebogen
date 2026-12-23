@@ -6,7 +6,7 @@
 import type { FormOrigin } from './dataPackage';
 import { dateOrderMessage } from './dateOrder';
 import { isIsoDate } from './dates';
-import { activeInfoBlocks, fieldsById, roleLabel, sealableData } from './form';
+import { activeInfoBlocks, fieldLabelIn, fieldsById, roleLabel, sealableData } from './form';
 import type { RegisteredForm } from './formRegistry';
 import {
   interviewSteps,
@@ -108,7 +108,7 @@ export function transitionMessage(
   result: Extract<Transition, { ok: false }>,
 ): { message: string; detail: string[] } {
   const fields = fieldsById(form.definition);
-  const label = (id: string) => fields.get(id)?.label ?? id;
+  const label = (id: string) => fieldLabelIn(fields, id);
   if (result.code === 'invalidValue') {
     const [fieldId = '', issue = ''] = result.detail;
     const text =

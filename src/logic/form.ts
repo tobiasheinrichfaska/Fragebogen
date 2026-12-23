@@ -41,7 +41,6 @@ export function ownerOfField(definition: FormDefinition, fieldId: FieldId): Role
     .find((field) => field.id === fieldId)?.role;
 }
 
-/** At least two letters: a typed signature must be a name, not a mark. */
 /** The role whose latest sealed part decides a conditional role (definition rule: exactly one). */
 export function triggerRoleOf(
   definition: FormDefinition,
@@ -56,6 +55,7 @@ export function triggerRoleOf(
   return owner;
 }
 
+/** At least two letters: a typed signature must be a name, not a mark. */
 export function typedNameIsPlausible(name: string): boolean {
   return (name.match(/\p{L}/gu) ?? []).length >= 2;
 }
@@ -222,6 +222,16 @@ export function fieldsById(definition: FormDefinition): ReadonlyMap<FieldId, Fie
   return new Map(
     definition.sections.flatMap((section) => section.fields).map((field) => [field.id, field]),
   );
+}
+
+/** A top-level field's label, its id where the definition has no such field. */
+export function fieldLabel(definition: FormDefinition, id: FieldId): string {
+  return fieldLabelIn(fieldsById(definition), id);
+}
+
+/** The same with the fields already looked up (`fieldsById`), for many labels of one form. */
+export function fieldLabelIn(fields: ReadonlyMap<FieldId, FieldDefinition>, id: FieldId): string {
+  return fields.get(id)?.label ?? id;
 }
 
 /** The field's rules in German, for hints on screen and the catalogue overview. */

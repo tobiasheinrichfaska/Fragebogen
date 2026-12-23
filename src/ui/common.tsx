@@ -5,6 +5,7 @@ import { downloadFile, shareFile, type OutFile } from '../io/files';
 import { explainerUrl } from '../logic/appConfig';
 import type { FormDefinition } from '../logic/model';
 import { describeValidity } from '../logic/validity';
+import { keyedLines } from './fieldKinds';
 
 export interface BannerMessage {
   tone: 'error' | 'warning' | 'info' | 'success';
@@ -42,8 +43,8 @@ export function Banner({ message, onClose }: { message: BannerMessage; onClose?:
         <p>{message.text}</p>
         {message.detail && message.detail.length > 0 && (
           <ul>
-            {message.detail.map((line) => (
-              <li key={line}>{line}</li>
+            {keyedLines(message.detail).map(({ key, line }) => (
+              <li key={key}>{line}</li>
             ))}
           </ul>
         )}
@@ -103,8 +104,8 @@ export function NoticeText({ text }: { text: string }) {
         if (lines.every((line) => line.startsWith('- '))) {
           return (
             <ul key={i}>
-              {lines.map((line) => (
-                <li key={line}>{line.slice(2)}</li>
+              {keyedLines(lines).map(({ key, line }) => (
+                <li key={key}>{line.slice(2)}</li>
               ))}
             </ul>
           );

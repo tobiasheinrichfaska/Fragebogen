@@ -39,6 +39,7 @@ import {
 } from '../logic/transferLink';
 import { FINDING_MESSAGES, verifyQuestionnaire } from '../logic/verify';
 import type { BannerMessage } from './common';
+import { withDetail } from '../logic/issues';
 
 function dataUrlBytes(url: string): Uint8Array {
   const binary = atob(url.slice(url.indexOf(',') + 1));
@@ -182,7 +183,7 @@ export function fromPackageText(
     registry: registryOf([decoded.form]),
   });
   const findings = [...verdict.findings, ...verdict.parts.flatMap((part) => part.findings)].map(
-    (f) => `${FINDING_MESSAGES[f.code]}${f.detail.length ? ` (${f.detail.join(', ')})` : ''}`,
+    (f) => withDetail(FINDING_MESSAGES[f.code], f.detail),
   );
   const tone =
     verdict.level === 'invalid'
@@ -406,13 +407,11 @@ export async function openPdfOrImage(
     const payloads = (await renderPdfPages(library, bytes, readQrCodes, password)).flat();
     return fromQr([...collected, ...payloads], registry, arrival, DATA_LINES_MESSAGES.notFound);
   } catch (error) {
-    return {
-      kind: 'error',
-      message: {
-        tone: 'error',
-        text: 'Die Datei lässt sich nicht lesen.',
-        detail: [String(error)],
-      },
-    };
+    return { kind: 'error', message: unreadableFile(error) };
   }
+}
+
+/** What a reader that failed unexpectedly shows: the file cannot be read, and why. */
+export function unreadableFile(error: unknown): BannerMessage {
+  return { tone: 'error', text: 'Die Datei lässt sich nicht lesen.', detail: [String(error)] };
 }

@@ -8,7 +8,7 @@ import { formatGermanDate } from './dates';
 import { placeholderIds } from './display';
 import { describeHint } from './hints';
 import { fieldDependencies } from './dependencies';
-import { describeFieldRules, fieldsById, roleLabel } from './form';
+import { describeFieldRules, fieldLabel, fieldLabelIn, fieldsById, roleLabel } from './form';
 import { isTestVersion, type RegisteredForm } from './formRegistry';
 import { describeRule } from './derivations';
 import { optionsOf, REFERENCE_LISTS } from './options';
@@ -108,10 +108,6 @@ function table(header: readonly string[], rows: readonly (readonly string[])[]):
   return [row(header), row(header.map(() => '---')), ...rows.map(row)];
 }
 
-function fieldLabel(definition: FormDefinition, id: string): string {
-  return fieldsById(definition).get(id)?.label ?? id;
-}
-
 function initialLabel(field: FieldDefinition, initial: boolean | string): string {
   if (typeof initial === 'boolean') return initial ? 'Ja' : 'Nein';
   return optionsOf(field).find((option) => option.id === initial)?.label ?? initial;
@@ -198,7 +194,7 @@ function fieldKind(
 function shownPlaceholders(definition: FormDefinition, text: string): string {
   const fields = fieldsById(definition);
   return placeholderIds(text).reduce(
-    (out, id) => out.replace(`{${id}}`, `„‹${fields.get(id)?.label ?? id}›“`),
+    (out, id) => out.replace(`{${id}}`, `„‹${fieldLabelIn(fields, id)}›“`),
     text,
   );
 }
@@ -255,7 +251,7 @@ function fieldRows(definition: FormDefinition, field: FieldDefinition, prefix = 
     roleLabel(definition, field.role),
     fieldKind(
       field,
-      (id) => fieldsById(definition).get(id)?.label ?? id,
+      (id) => fieldLabel(definition, id),
       (condition) => describeCondition(condition, fieldsById(definition)),
     ),
     availability,

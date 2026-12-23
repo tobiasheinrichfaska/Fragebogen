@@ -2,7 +2,7 @@
 // when the questionnaire holds only a few values, Tobias 2026-11-05). Once every needed part is
 // done, the PDF comes first and handing on steps back (Tobias 2026-11-12).
 import { describeInputTypes } from '../logic/display';
-import { roleOf } from '../logic/form';
+import { roleLabel } from '../logic/form';
 import { latestSealed } from '../logic/questionnaire';
 import { allPartsDone, type Session } from '../logic/session';
 import { formatLocalDateTime } from '../logic/time';
@@ -36,7 +36,6 @@ export function DoneScreen({
   transfer,
   onLinkCopied,
 }: Props) {
-  const definition = roleOf(session.form.definition, role);
   const part = latestSealed(session.questionnaire, role);
   const note = part?.seal?.payload.systemNote;
   const protection = useProtection();
@@ -54,7 +53,7 @@ export function DoneScreen({
     </button>
   );
   return (
-    <Card title={`${definition?.label ?? role}: abgeschlossen`}>
+    <Card title={`${roleLabel(session.form.definition, role)}: abgeschlossen`}>
       <p>
         {part?.status === 'signed' ? 'Unterschrieben' : 'Abgeschlossen'}
         {note

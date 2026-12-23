@@ -8,6 +8,7 @@ import { activeExclusions } from './hints';
 import { describeValidity, outsideValidity, validityRole } from './validity';
 import { describeCondition, evaluateCondition } from './conditions';
 import {
+  fieldLabel,
   fieldsById,
   missingRequired,
   roleLabel,
@@ -28,6 +29,7 @@ import type {
 } from './model';
 import { currentPart, latestSealed } from './questionnaire';
 import { verifyQuestionnaire } from './verify';
+import { withDetail } from './issues';
 
 export type RequirementReason =
   | 'always'
@@ -194,8 +196,7 @@ export interface Blocker {
 
 /** A blocker or gap as people read it: its message, the details in brackets. */
 export function blockerLine(blocker: Blocker): string {
-  const detail = blocker.detail.length ? ` (${blocker.detail.join(', ')})` : '';
-  return `${BLOCKER_MESSAGES[blocker.code]}${detail}`;
+  return withDetail(BLOCKER_MESSAGES[blocker.code], blocker.detail);
 }
 
 /** Everything that prevents passing the questionnaire on; empty means it may be transmitted. */
@@ -255,13 +256,6 @@ export function transmissionBlockers(
       excluded.map((e) => e.message),
     );
   return blockers;
-}
-
-function fieldLabel(definition: FormDefinition, fieldId: string): string {
-  return (
-    definition.sections.flatMap((section) => section.fields).find((field) => field.id === fieldId)
-      ?.label ?? fieldId
-  );
 }
 
 /** Blocker codes per kind of conditional role: the guardian keeps its own wording. */

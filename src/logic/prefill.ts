@@ -6,7 +6,14 @@
 // its condition holds, and every value that cannot be taken over is reported with its reason.
 import { evaluateCondition } from './conditions';
 import { addMonths, isIsoMonth } from './dates';
-import { fieldsById, fieldsOfRole, infoBlocksOfRole, noticeHash, roleLabel } from './form';
+import {
+  fieldLabelIn,
+  fieldsById,
+  fieldsOfRole,
+  infoBlocksOfRole,
+  noticeHash,
+  roleLabel,
+} from './form';
 import type { RegisteredForm } from './formRegistry';
 import type {
   FieldDefinition,
@@ -206,7 +213,7 @@ export function describePrefill(
   definition: FormDefinition,
 ): { applied: number; lines: string[] } {
   const fields = fieldsById(definition);
-  const label = (id: FieldId) => fields.get(id)?.label ?? id;
+  const label = (id: FieldId) => fieldLabelIn(fields, id);
   const lines: string[] = [];
   for (const report of reports) {
     const role = roleLabel(definition, report.role);

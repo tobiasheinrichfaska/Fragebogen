@@ -66,6 +66,36 @@ export function errorLink(errorId: string | undefined): {
   return errorId === undefined ? {} : { 'aria-invalid': true, 'aria-describedby': errorId };
 }
 
+/** A copy attempt and the text it was for. */
+export interface CopyState {
+  text: string;
+  outcome: 'ok' | 'manual';
+}
+
+/**
+ * The feedback a copy button shows for the text it shows now: none once the text changed, so a new
+ * password never reads as "kopiert" (audit 2026-12-23 cycle 5, finding 4).
+ */
+export function copyFeedback(
+  copied: CopyState | undefined,
+  text: string,
+): CopyState['outcome'] | undefined {
+  return copied?.text === text ? copied.outcome : undefined;
+}
+
+/**
+ * The row that takes the focus once a row is removed: the one moving up into its place, else the
+ * new last one; undefined when no row is left (audit 2026-12-23 cycle 5, finding 6).
+ */
+export function rowAfterRemoval(remaining: readonly string[], index: number): string | undefined {
+  return remaining[Math.min(index, remaining.length - 1)];
+}
+
+/** Lines that may repeat, each with a React key of its position and text (cycle 5, finding 13). */
+export function keyedLines(lines: readonly string[]): { key: string; line: string }[] {
+  return lines.map((line, index) => ({ key: `${index}:${line}`, line }));
+}
+
 /** Whether a buttons-chosen answer exists, so "Auswahl aufheben" has something to take back. */
 export function hasChoice(textLike: boolean, raw: unknown): boolean {
   return !textLike && raw !== null && !(Array.isArray(raw) && raw.length === 0);

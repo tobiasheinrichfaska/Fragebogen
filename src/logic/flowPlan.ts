@@ -4,7 +4,7 @@
 import { describeCondition, forEachLeaf } from './conditions';
 import { fieldDependencies } from './dependencies';
 import { placeholderIds } from './display';
-import { describeFieldRules, fieldsById, fieldsOfRole, roleLabel } from './form';
+import { describeFieldRules, fieldLabelIn, fieldsById, fieldsOfRole, roleLabel } from './form';
 import type { RegisteredForm } from './formRegistry';
 import { describeHint } from './hints';
 import { REFERENCE_LISTS } from './options';
@@ -104,7 +104,7 @@ function leaves(condition: Condition | undefined): FieldId[] {
 function shown(definition: FormDefinition, text: string): string {
   const fields = fieldsById(definition);
   return placeholderIds(text).reduce(
-    (out, id) => out.replace(`{${id}}`, `„‹${fields.get(id)?.label ?? id}›“`),
+    (out, id) => out.replace(`{${id}}`, `„‹${fieldLabelIn(fields, id)}›“`),
     text,
   );
 }

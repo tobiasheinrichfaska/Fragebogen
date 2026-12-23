@@ -181,6 +181,11 @@ const germanNumber = (value: number | undefined) =>
 const germanDay = (value: string | undefined) =>
   value === undefined ? '' : value === 'today' ? 'heute' : value.split('-').reverse().join('.');
 
+/** A message with its details in brackets, as people read it: „Text (a, b)“; none, no brackets. */
+export function withDetail(text: string, detail: readonly string[]): string {
+  return detail.length > 0 ? `${text} (${detail.join(', ')})` : text;
+}
+
 /** The German message of an issue, with the field's bounds filled in (e.g. „Höchstens 30 Zeichen.“). */
 export function issueMessage(issue: IssueCode, bounds: IssueBounds = {}): string {
   return ISSUE_MESSAGES[issue]

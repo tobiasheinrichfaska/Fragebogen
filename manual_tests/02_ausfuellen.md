@@ -102,3 +102,7 @@ Arbeitgeber hat alles ausgefüllt, aber noch nicht abgeschlossen.
   Personalfragebogen) wählen die Pfeiltasten bei einer Auswahl sofort aus – dort führt eine
   Antwort nicht gleich weiter. Ein Fehler im Kalender der Monatsmeldung wird wie bei einem Feld als
   „ungültig“ vorgelesen.
+- _Nicht offensichtlich:_ Wird in einer Tabelle eine Zeile mit „… entfernen“ entfernt, steht der
+  Fokus danach auf der Zeile, die nachrückt (bei der letzten Zeile auf der neuen letzten, ohne Zeile
+  auf der Frage); der Bildschirmleser liest deren Überschrift vor, z. B. „Kind 2“. Auf der Seite
+  „Stammdaten-Link“ wird ein falscher Wert ebenso als „ungültig“ mit seiner Meldung vorgelesen.

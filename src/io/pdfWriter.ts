@@ -45,6 +45,7 @@ import { decodeStrokes } from '../logic/strokes';
 import { formatLocalDateTime } from '../logic/time';
 import { FINDING_MESSAGES, LEVEL_LABELS, verifyQuestionnaire } from '../logic/verify';
 import { QR_GAP_MODULES, qrMatrix } from './qr';
+import { withDetail } from '../logic/issues';
 
 export interface PdfFonts {
   sans: Uint8Array;
@@ -603,10 +604,9 @@ export async function writeQuestionnairePdf(
     });
   }
   for (const finding of [...verdict.findings, ...verdict.parts.flatMap((p) => p.findings)]) {
-    layout.text(
-      `Hinweis: ${FINDING_MESSAGES[finding.code]}${finding.detail.length ? ` (${finding.detail.join(', ')})` : ''}`,
-      { size: 8 },
-    );
+    layout.text(`Hinweis: ${withDetail(FINDING_MESSAGES[finding.code], finding.detail)}`, {
+      size: 8,
+    });
   }
   for (const receipt of questionnaire.receipts) {
     layout.text(

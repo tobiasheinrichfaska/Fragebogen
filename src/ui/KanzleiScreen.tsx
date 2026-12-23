@@ -11,7 +11,7 @@ import { proposalLine } from '../logic/derivations';
 import { displayValue } from '../logic/display';
 import { mappingFor } from '../logic/exportMapping';
 import { fileNameFor } from '../logic/fileNames';
-import { fieldsById } from '../logic/form';
+import { fieldLabelIn, fieldsById } from '../logic/form';
 import type { FormRegistry } from '../logic/formRegistry';
 import { hintLine } from '../logic/hints';
 import {
@@ -45,7 +45,8 @@ import { FormView } from './FormView';
 import { LugExport } from './LugExport';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
 import { usePasswordDialog } from './usePasswordDialog';
-import { createPdf, openAnyFile } from './pdfActions';
+import { createPdf, openAnyFile, unreadableFile } from './pdfActions';
+import { withDetail } from '../logic/issues';
 
 interface Props {
   registry: FormRegistry;
@@ -94,49 +95,55 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
     let codes = collected;
     const added: FileReport[] = [];
     const taken: InboxFile[] = [];
-    // One after the other: photos of one print-out add up their QR codes.
-    for (const file of files) {
-      const { result, fileSha256, received } = await openAnyFile(
-        file,
-        registry,
-        codes,
-        askPassword,
-      );
-      if (result.kind === 'partial') {
-        codes = result.collected;
-        added.push({ name: file.name, message: result.message });
-        continue;
+    try {
+      // One after the other: photos of one print-out add up their QR codes.
+      for (const file of files) {
+        let opened: Awaited<ReturnType<typeof openAnyFile>>;
+        try {
+          opened = await openAnyFile(file, registry, codes, askPassword);
+        } catch (error) {
+          // A file that cannot be read is reported and the next one is still read (cycle 5, 12).
+          added.push({ name: file.name, message: unreadableFile(error) });
+          continue;
+        }
+        const { result, fileSha256, received } = opened;
+        if (result.kind === 'partial') {
+          codes = result.collected;
+          added.push({ name: file.name, message: result.message });
+          continue;
+        }
+        codes = [];
+        if (result.kind === 'error' || fileSha256 === undefined) {
+          added.push({ name: file.name, message: result.message });
+          continue;
+        }
+        const { questionnaire, form, origin } = result.session;
+        const entry: InboxFile = {
+          name: file.name,
+          fileSha256,
+          questionnaire,
+          form,
+          origin,
+          received,
+        };
+        const fresh = addToInbox(next, entry);
+        next = fresh.inbox;
+        if (!fresh.duplicate) taken.push(entry);
+        added.push({
+          name: file.name,
+          message: fresh.duplicate
+            ? { tone: 'info', text: 'Diese Datei ist schon eingelesen; sie zählt einmal.' }
+            : result.message,
+        });
       }
-      codes = [];
-      if (result.kind === 'error' || fileSha256 === undefined) {
-        added.push({ name: file.name, message: result.message });
-        continue;
-      }
-      const { questionnaire, form, origin } = result.session;
-      const entry: InboxFile = {
-        name: file.name,
-        fileSha256,
-        questionnaire,
-        form,
-        origin,
-        received,
-      };
-      const fresh = addToInbox(next, entry);
-      next = fresh.inbox;
-      if (!fresh.duplicate) taken.push(entry);
-      added.push({
-        name: file.name,
-        message: fresh.duplicate
-          ? { tone: 'info', text: 'Diese Datei ist schon eingelesen; sie zählt einmal.' }
-          : result.message,
-      });
+    } finally {
+      // Added to the inbox as it is now: a decision or removal made while the files were read stays
+      // (audit 2026-11-14: the inbox of the start was put back).
+      setInbox((current) => taken.reduce((acc, entry) => addToInbox(acc, entry).inbox, current));
+      setCollected(codes);
+      setReports((current) => [...current, ...added]);
+      setBusy(false);
     }
-    // Added to the inbox as it is now: a decision or removal made while the files were read stays
-    // (audit 2026-11-14: the inbox of the start was put back).
-    setInbox((current) => taken.reduce((acc, entry) => addToInbox(acc, entry).inbox, current));
-    setCollected(codes);
-    setReports((current) => [...current, ...added]);
-    setBusy(false);
   };
 
   // Writing the PDF stands the page still for seconds: locked meanwhile, so a second click does not
@@ -336,9 +343,8 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
                 message={{
                   tone: 'info',
                   text: 'Hinweise zur Zusammenführung:',
-                  detail: group.notes.map(
-                    (note) =>
-                      `${MERGE_NOTE_MESSAGES[note.code]}${note.detail.length ? ` (${note.detail.join(', ')})` : ''}`,
+                  detail: group.notes.map((note) =>
+                    withDetail(MERGE_NOTE_MESSAGES[note.code], note.detail),
                   ),
                 }}
               />
@@ -494,7 +500,7 @@ function ConflictView({
               const field = fields.get(row.fieldId);
               return (
                 <tr key={row.fieldId}>
-                  <th scope="row">{field?.label ?? row.fieldId}</th>
+                  <th scope="row">{fieldLabelIn(fields, row.fieldId)}</th>
                   {row.values.map((value, i) => (
                     <td key={conflict.candidates[i]?.contentHash ?? i}>
                       {field ? displayValue(field, value) : JSON.stringify(value)}

@@ -1,12 +1,15 @@
 import { beispielForm, logicForm } from '../../tests/support/sample';
 import {
   describeFieldRules,
+  fieldLabel,
+  fieldLabelIn,
   fieldStates,
   fieldsById,
   fieldsOfRole,
   infoBlocksOfRole,
   missingRequired,
   noticeHash,
+  roleLabel,
   roleOf,
   sealableData,
   visibleFields,
@@ -43,6 +46,29 @@ describe('roles and fields', () => {
     ]);
     expect(fieldsOfRole(definition, 'vertretung')).toEqual([]);
     expect(ids(infoBlocksOfRole(definition, 'person'))).toEqual(['datenschutz']);
+  });
+});
+
+describe('labels of roles and fields (audit 2026-12-23 cycle 5, findings 7 and 8)', () => {
+  const { definition } = beispielForm();
+  const agNachname = fieldsOfRole(definition, 'arbeitgeber')[0];
+
+  it('names a role by its label, an unknown one by its id', () => {
+    expect(roleLabel(definition, 'arbeitgeber')).toBe(roleOf(definition, 'arbeitgeber')?.label);
+    expect(roleLabel(definition, 'kanzlei')).toBe('kanzlei');
+  });
+
+  it('names a top-level field by its label, an unknown one by its id', () => {
+    expect(agNachname?.id).toBe('agNachname');
+    expect(fieldLabel(definition, 'agNachname')).toBe(agNachname?.label);
+    expect(fieldLabel(definition, 'gibtEsNicht')).toBe('gibtEsNicht');
+  });
+
+  it('reads the same from fields looked up once', () => {
+    const fields = fieldsById(definition);
+    expect(fieldLabelIn(fields, 'agNachname')).toBe(fieldLabel(definition, 'agNachname'));
+    expect(fieldLabelIn(fields, 'gibtEsNicht')).toBe('gibtEsNicht');
+    expect(fieldLabelIn(new Map(), 'agNachname')).toBe('agNachname');
   });
 });
 

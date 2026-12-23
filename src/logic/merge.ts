@@ -12,7 +12,7 @@
 // The result is again a questionnaire, so merging is associative: merging a merged file with
 // further files equals merging all original files at once.
 import { comparable, contradictions, type Contradiction } from './consistency';
-import { roleLabel } from './form';
+import { fieldLabel, roleLabel } from './form';
 import type { FormRegistry } from './formRegistry';
 import { derive, type DerivationResult } from './derivations';
 import { checkHints, type HintResult } from './hints';
@@ -445,8 +445,7 @@ function describeChain(
   definition: FormDefinition | undefined,
   notes: MergeNote[],
 ): void {
-  const fieldLabel = (id: FieldId) =>
-    definition?.sections.flatMap((s) => s.fields).find((f) => f.id === id)?.label ?? id;
+  const labelOf = (id: FieldId) => (definition ? fieldLabel(definition, id) : id);
   for (const entry of resolved.chain) {
     if (entry.sources.size > 1) {
       notes.push({
@@ -459,7 +458,7 @@ function describeChain(
   resolved.chain.forEach((entry, i) => {
     const previous = resolved.chain[i - 1];
     if (!previous) return;
-    const changed = changedFields(previous.part, entry.part).map(fieldLabel);
+    const changed = changedFields(previous.part, entry.part).map(labelOf);
     notes.push({
       code: 'newerVersionWins',
       role,

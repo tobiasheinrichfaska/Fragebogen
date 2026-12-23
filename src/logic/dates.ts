@@ -93,7 +93,6 @@ export function formatGermanDate(date: IsoDate): string {
   return `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${String(year).padStart(4, '0')}`;
 }
 
-/** True when the person is under 18 on `onDate` — then the legal guardian must co-sign. */
 /** A calendar month `YYYY-MM` (stored form of `month` fields). */
 const ISO_MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;
 
@@ -124,6 +123,7 @@ export const MONTH_NAMES = [
   'Dezember',
 ] as const;
 
+/** True when the person is under 18 on `onDate` — then the legal guardian must co-sign. */
 export function isMinorOn(birthDate: IsoDate, onDate: IsoDate): boolean {
   return ageOn(birthDate, onDate) < AGE_OF_MAJORITY;
 }
