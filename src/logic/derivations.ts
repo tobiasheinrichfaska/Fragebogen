@@ -4,7 +4,17 @@
 // — never sealed, never decided by the app. A special case (exclusion) gives none at all.
 import { formatGermanDate, isIsoDate } from './dates';
 import { fieldLabel } from './form';
-import { describeHint, activeExclusions, rolesOf, ruleHolds, valuesOf } from './hints';
+import {
+  activeExclusions,
+  BAV_READINGS,
+  describeHint,
+  rolesOf,
+  ruleHolds,
+  valuesOf,
+  withBav,
+  WITHOUT_BAV_NOTE,
+  type Reading,
+} from './hints';
 import type { Derivation, DerivationRule, FormDefinition, Questionnaire } from './model';
 
 export type DerivationStatus = 'proposed' | 'incomplete' | 'excluded' | 'none';
@@ -63,6 +73,7 @@ export function derive(
   if (derivations.length === 0) return [];
   const excluded = activeExclusions(questionnaire, definition);
   const values = valuesOf(questionnaire, definition);
+  const filled = withBav(definition, values);
   const single = (derivation: Derivation): DerivationResult => {
     if (excluded.length > 0) {
       return result(derivation, 'excluded', 'Sonderfall – bitte selbst beurteilen.', {
@@ -81,19 +92,35 @@ export function derive(
         `Es fehlt noch der Teil ${missing.map((role) => `„${role.label}“`).join(' und ')}.`,
       );
     }
-    for (const rule of rules) {
-      const outcome = ruleHolds(rule, values);
-      if (!outcome.holds) continue;
-      const value =
-        rule.valueFrom === undefined ? rule.value : (values.valueOf(rule.valueFrom) ?? undefined);
-      if (typeof value !== 'string') continue;
-      return result(derivation, 'proposed', rule.reason, {
-        value,
-        check: rule.check === true || outcome.uncertain,
-        detail: outcome.detail,
-      });
-    }
-    return result(derivation, 'none', 'Keine Regel passt – bitte selbst bestimmen.');
+    const first = (read?: Reading) => {
+      for (const rule of rules) {
+        const outcome = ruleHolds(rule, values, read);
+        if (!outcome.holds) continue;
+        const value =
+          rule.valueFrom === undefined ? rule.value : (values.valueOf(rule.valueFrom) ?? undefined);
+        if (typeof value === 'string') return { rule, outcome, value };
+      }
+      return undefined;
+    };
+    const found = first();
+    if (!found) return result(derivation, 'none', 'Keine Regel passt – bitte selbst bestimmen.');
+    const { rule, outcome, value } = found;
+    // The doubt of an earlier rule that just does not hold counts as well, but only where it decides:
+    // the bAV contract without a stated subsidy read as the employer's, or the employer's part kept
+    // out of the 4 %, gives another value (audit 2026-12-23, at the JAEG).
+    // A frozen form version may leave the bAV out of a pay test: then the value with it is compared.
+    const complete = first(filled)?.value;
+    const notes = [
+      ...(complete === value ? [] : [WITHOUT_BAV_NOTE]),
+      ...BAV_READINGS.filter(
+        ({ read }) => first((types, args) => read(types, filled(types, args)))?.value !== complete,
+      ).map(({ note }) => note),
+    ];
+    return result(derivation, 'proposed', rule.reason, {
+      value,
+      check: rule.check === true || outcome.uncertain || notes.length > 0,
+      detail: [...outcome.detail, ...notes.filter((note) => !outcome.detail.includes(note))],
+    });
   };
   const byId = new Map(derivations.map((derivation) => [derivation.id, derivation]));
   // A joined proposal: every part must give a value; the parts' reasons become its facts.

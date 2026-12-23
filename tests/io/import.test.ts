@@ -1,12 +1,26 @@
 // What the import reports (ui/pdfActions.ts): verified package, altered part, form only in the
 // file, QR codes from several photos. Fictitious data.
-import { fromPackageText, fromQr, openPdfOrImage } from '../../src/ui/pdfActions';
+import { fromPackageText, fromQr, fromResumeText, openPdfOrImage } from '../../src/ui/pdfActions';
 import { buildPackage, packageText } from '../../src/logic/dataPackage';
 import { encodeDataLines } from '../../src/logic/dataPages';
 import { registryOf } from '../../src/logic/formRegistry';
 import { qrPayloads } from '../../src/logic/qrParts';
-import type { Arrival } from '../../src/logic/session';
-import { completeSofortmeldung, sofortmeldung } from '../support/sofortmeldungSession';
+import { resumePackageText, resumeRecord } from '../../src/logic/resume';
+import {
+  acknowledge,
+  answer,
+  enterRole,
+  seal,
+  type Arrival,
+  type Session,
+  type SessionResult,
+} from '../../src/logic/session';
+import { note, NONCE_PERSON, STROKES } from '../support/sample';
+import {
+  completeSofortmeldung,
+  employerOnly,
+  sofortmeldung,
+} from '../support/sofortmeldungSession';
 
 const ARRIVAL: Arrival = {
   local: '2026-10-30T12:00:00.000+01:00',
@@ -105,6 +119,42 @@ describe('import report', () => {
       expect(all.message.detail?.[0]).toContain('QR-Codes eines Ausdrucks');
   });
 
+  // Audit 2026-12-23: a code left over from a photo of another questionnaire made the app refuse a
+  // complete scan as „verschiedene Fragebögen“ and drop its codes.
+  describe('with a code left over from another questionnaire', () => {
+    const codesOf = (s: Session) => {
+      const id = s.questionnaire.questionnaireId;
+      const block = encodeDataLines(packageText(buildPackage(s.questionnaire, s.form)), id);
+      return qrPayloads(block.compressed, id, block.sha256);
+    };
+    const [scan, other] = [codesOf(completeSofortmeldung()), codesOf(employerOnly())];
+    const left = other.slice(0, 1);
+    const read = (payloads: Uint8Array[], earlier: Uint8Array[]) =>
+      fromQr(payloads, published, ARRIVAL, 'nicht gefunden', earlier);
+
+    it('opens a complete scan and keeps the left-over code', () => {
+      const result = read(scan, left);
+      expect(result.kind).toBe('session');
+      expect(result.codesDone ?? false).toBe(false);
+      expect(read(other.slice(1), left)).toMatchObject({ kind: 'session', codesDone: true });
+    });
+
+    it('collects the first photo of the new print-out alone', () => {
+      const first = read(scan.slice(0, 1), left);
+      expect(first).toMatchObject({ kind: 'partial', collected: scan.slice(0, 1) });
+      if (first.kind !== 'partial') return;
+      expect(first.message.text).toContain(`1 von ${scan.length} gelesen`);
+      expect(read(scan.slice(1), first.collected).kind).toBe('session');
+    });
+
+    it('still refuses a file that mixes questionnaires itself', () => {
+      expect(read([...scan, ...left], left)).toMatchObject({
+        kind: 'error',
+        message: { text: expect.stringContaining('verschiedenen Fragebögen') as string },
+      });
+    });
+  });
+
   it('says what was not found when a picture holds no code of this app', () => {
     expect(
       fromQr([new TextEncoder().encode('hallo')], published, ARRIVAL, 'nicht gefunden'),
@@ -140,5 +190,50 @@ describe('a photo that claims a huge picture', () => {
         text: 'Das Bild ist mit 30.000 × 30.000 Pixeln zu groß zum Lesen (höchstens 100 Megapixel). Bitte ein Foto in normaler Auflösung oder einen Scan mit höchstens 600 dpi verwenden.',
       },
     });
+  });
+});
+
+// Audit 2026-12-23: the arrival of the continued questionnaire carried a UTC time as local time, so
+// the seal of the next part was refused („Ein Eingangsvermerk ist ungültig.“).
+describe('an interrupted questionnaire continued', () => {
+  it('lets the next role sign when another part is sealed already', () => {
+    const must = (result: SessionResult): Session => {
+      if (!result.ok) throw new Error(`${result.message} ${result.detail.join(', ')}`);
+      return result.session;
+    };
+    const kept = employerOnly();
+    const record = resumeRecord({
+      title: kept.form.definition.title,
+      definitionHash: kept.form.definitionHash,
+      questionnaire: kept.questionnaire,
+      savedAt: '2026-10-30T07:40:00.000Z',
+    });
+    const packed = resumePackageText(record, (hash) => published.byHash(hash)?.definition);
+    const opened = fromResumeText(packed ?? '', published);
+    if (opened.kind !== 'session') throw new Error(opened.message.text);
+    let s = must(enterRole(opened.session, 'person'));
+    for (const [id, raw] of Object.entries({
+      familienname: 'Musterfrau',
+      vorname: 'Erika',
+      geburtsdatum: '17.05.1990',
+      geburtsort: 'Musterstadt',
+      geburtsland: 'Deutschland',
+      geschlecht: 'weiblich',
+      staatsangehoerigkeit: 'deutsch',
+      strasse: 'Musterweg 1',
+      postleitzahl: '12345',
+      wohnort: 'Musterstadt',
+    })) {
+      s = must(answer(s, id, raw));
+    }
+    s = acknowledge(acknowledge(s, 'datenschutz', true), 'mitfuehrungspflicht', true);
+    const at = { local: '2026-10-30T09:00:00.000+01:00', utc: '2026-10-30T08:00:00.000Z' };
+    const sealed = seal(s, {
+      nonce: NONCE_PERSON,
+      systemNote: note(at.local, at.utc, ['touch']),
+      signature: { method: 'drawn', strokes: STROKES },
+      now: at,
+    });
+    expect(sealed.ok ? [] : [sealed.message, ...sealed.detail]).toEqual([]);
   });
 });

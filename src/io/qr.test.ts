@@ -136,3 +136,106 @@ describe('a photographed code with about four pixels per module', () => {
     expect(missed).toEqual([]);
   }, 60_000);
 });
+
+// Audit 2026-12-23: a pixel counted as dark below a fixed grey of 128, so on a dim photo the paper
+// itself was dark, the page could not be cut into cells and no code was found.
+describe('a photographed page in dim light', () => {
+  const payloads = [1, 2, 3, 4].map((n) =>
+    Uint8Array.from({ length: 700 }, (_, i) => (i * 37 + n * 11 + (i >> 5)) & 0xff),
+  );
+  const page = rasterize(payloads.map(qrMatrix), 3, 2);
+  const sorted = (all: readonly Uint8Array[]) => all.map((b) => Array.from(b).join()).sort();
+
+  /** The page with the greys of paper and ink that `light` gives for each pixel. */
+  function lit(light: (x: number, y: number) => readonly [number, number]): RgbaImage {
+    const data = new Uint8ClampedArray(page.data);
+    for (let y = 0; y < page.height; y++) {
+      for (let x = 0; x < page.width; x++) {
+        const at = (y * page.width + x) * 4;
+        const [paper, ink] = light(x, y);
+        data[at] = data[at + 1] = data[at + 2] = page.data[at] === 0 ? ink : paper;
+      }
+    }
+    return { ...page, data };
+  }
+
+  it.each([
+    [255, 0],
+    [150, 30],
+    [125, 30],
+    [115, 20],
+    [70, 15],
+    // Pale print: the ink lies above the share of the paper's grey, but below the mid-grey.
+    [170, 112],
+    [150, 100],
+  ])('reads all four codes on paper of grey %i with ink of grey %i', (paper, ink) => {
+    expect(sorted(readQrCodes(lit(() => [paper, ink])))).toEqual(sorted(payloads));
+  });
+
+  // Uneven toner or light: some codes lie below the share of the paper's grey, the others only below
+  // the mid-grey, and one code found kept the others from being tried.
+  it.each<[string, (y: number) => readonly [number, number]]>([
+    ['in pale print', () => [180, 120]],
+    ['with ink that fades in the lower half', (y) => [180, y < 0.5 ? 90 : 120]],
+    ['with a slight gradient of light', (y) => [220 - 45 * y, 100 + 20 * y]],
+    // On white paper ink above the mid-grey was white for both cuts.
+    ['of white paper with ink that fades in the lower half', (y) => [255, y < 0.5 ? 60 : 135]],
+    ['of white paper with ink above the mid-grey', () => [255, 135]],
+  ])('reads all six codes of a page %s', (_, light) => {
+    const six = [1, 2, 3, 4, 5, 6].map((n) =>
+      Uint8Array.from({ length: 300 }, (_, i) => (i * 37 + n * 11 + (i >> 5)) & 0xff),
+    );
+    const pale = rasterize(six.map(qrMatrix), 3, 3);
+    pale.data.forEach((value, i) => {
+      if (i % 4 === 3) return;
+      const [paper, ink] = light(Math.floor(i / 4 / pale.width) / pale.height);
+      pale.data[i] = value === 0 ? ink : paper;
+    });
+    expect(sorted(readQrCodes(pale))).toEqual(sorted(six));
+  });
+
+  // The edge between two rows of codes, and across a row or a column of them.
+  it.each([0.25, 0.4, 0.5, 0.6, 0.75])(
+    'reads them with a shadow from %f of the page on',
+    (edge) => {
+      const [bright, shadow] = [
+        [220, 30],
+        [110, 20],
+      ] as const;
+      const below = lit((_, y) => (y < page.height * edge ? bright : shadow));
+      expect(sorted(readQrCodes(below))).toEqual(sorted(payloads));
+      const beside = lit((x) => (x < page.width * edge ? bright : shadow));
+      expect(sorted(readQrCodes(beside))).toEqual(sorted(payloads));
+    },
+  );
+
+  it('reads them with light that falls off across the page', () => {
+    const slope = lit((x, y) => {
+      const paper = 230 - 150 * ((x + y) / (page.width + page.height));
+      return [paper, paper * 0.2];
+    });
+    expect(sorted(readQrCodes(slope))).toEqual(sorted(payloads));
+  });
+
+  it('does not take a dark table for paper: it stays one dark area', () => {
+    // The table takes the left quarter; a code of its own lies on the sheet beside it.
+    const single = rasterize([qrMatrix(payloads[0] ?? new Uint8Array())], 3);
+    const table = Math.round(single.width / 3);
+    const width = single.width + table;
+    const data = new Uint8ClampedArray(width * single.height * 4).fill(255);
+    for (let y = 0; y < single.height; y++) {
+      for (let x = 0; x < width; x++) {
+        const at = (y * width + x) * 4;
+        // Wood grain: stripes of two dark greys.
+        const grey =
+          x < table
+            ? 25 + (y % 9 < 4 ? 0 : 25)
+            : single.data[(y * single.width + x - table) * 4] === 0
+              ? 30
+              : 200;
+        data[at] = data[at + 1] = data[at + 2] = grey;
+      }
+    }
+    expect(readQrCodes({ data, width, height: single.height })).toEqual([payloads[0]]);
+  });
+});

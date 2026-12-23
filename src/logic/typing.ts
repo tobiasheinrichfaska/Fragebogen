@@ -44,6 +44,33 @@ export function typedText(type: FieldType, text: string): string {
 }
 
 /**
+ * Where the cursor belongs once the text with its groups or dots (`shown`) replaces the one just
+ * typed: behind the same characters, separators not counted. Before a separator set there, so that
+ * the next Backspace takes a character — behind it after Delete (`forward`), for the same reason. In
+ * a date the dot or comma just typed counts: the cursor stands behind its dot.
+ */
+export function caretAfterTyping(
+  type: FieldType,
+  typed: string,
+  caret: number,
+  shown: string,
+  forward = false,
+): number {
+  const dotted = TYPED_MASKS[type] !== undefined;
+  if (dotted && caret === typed.length) return shown.length;
+  const separator = dotted ? /[.,]/g : /\s/g;
+  const before = typed.slice(0, caret);
+  let left = before.replace(separator, '').length;
+  let at = 0;
+  while (at < shown.length && left > 0) {
+    if (shown[at] !== (dotted ? '.' : ' ')) left--;
+    at++;
+  }
+  const behind = forward || (dotted && /[.,]$/.test(before));
+  return behind && shown[at] === (dotted ? '.' : ' ') ? at + 1 : at;
+}
+
+/**
  * The part of the mask still to type ("021" → "M.JJJJ"), or undefined when the text does not
  * follow the mask (one-digit day, pasted ISO date) — then no mask is shown.
  */

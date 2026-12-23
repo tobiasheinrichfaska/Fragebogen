@@ -9,6 +9,8 @@ import {
   signatureShapeProblem,
   strokesFull,
   strokesProblem,
+  withoutRestingHands,
+  type PadStroke,
   type Point,
 } from './strokes';
 
@@ -80,6 +82,75 @@ describe('encodeStrokes / decodeStrokes', () => {
     ['1001,0', 'outside the box'],
   ])('rejects the non-canonical or invalid text %j (%s)', (text) => {
     expect(decodeStrokes(text).ok).toBe(false);
+  });
+});
+
+describe('withoutRestingHands', () => {
+  const stroke = (points: [number, number][], touch = true): PadStroke => ({
+    points: points.map(([x, y]) => ({ x, y })),
+    touch,
+    beside: [],
+  });
+  const together = (a: PadStroke, b: PadStroke) => {
+    a.beside.push(b);
+    b.beside.push(a);
+  };
+  const line = (touch = true) =>
+    stroke(
+      [
+        [10, 20],
+        [60, 90],
+      ],
+      touch,
+    );
+  /** Trembles by exactly the allowance. */
+  const still = (touch = true) =>
+    stroke(
+      [
+        [900, 380],
+        [910, 370],
+      ],
+      touch,
+    );
+
+  it('drops a motionless touch that was down together with a stroke, by finger or pen', () => {
+    for (const touch of [true, false]) {
+      const [hand, drawn] = [still(), line(touch)];
+      together(hand, drawn);
+      expect(withoutRestingHands([hand, drawn])).toEqual([drawn]);
+      expect(withoutRestingHands([drawn, hand])).toEqual([drawn]);
+      // Also when the stroke itself is not among them.
+      expect(withoutRestingHands([hand])).toEqual([]);
+    }
+  });
+
+  it('keeps a dot that was alone, or beside other motionless touches only', () => {
+    const [dot, hand, drawn] = [still(), still(), line()];
+    together(dot, hand);
+    together(hand, drawn);
+    expect(withoutRestingHands([dot, hand, drawn])).toEqual([dot, drawn]);
+  });
+
+  it('keeps every touch that drew, in order: a hand that drifts too, and a line back to its start', () => {
+    const drifted = stroke([
+      [900, 380],
+      [911, 380],
+    ]);
+    const back = stroke([
+      [10, 20],
+      [10, 60],
+      [10, 20],
+    ]);
+    const drawn = line();
+    together(drifted, drawn);
+    together(back, drawn);
+    expect(withoutRestingHands([drawn, back, drifted])).toEqual([drawn, back, drifted]);
+  });
+
+  it('keeps a dot of the pen or mouse', () => {
+    const [dot, drawn] = [still(false), line()];
+    together(dot, drawn);
+    expect(withoutRestingHands([dot, drawn])).toEqual([dot, drawn]);
   });
 });
 

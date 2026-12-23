@@ -105,6 +105,32 @@ describe('the end later than the end of the fixed term', () => {
     );
   });
 
+  // Audit 2026-12-23: the contract names only the expected end there, a later one is normal.
+  it('says nothing for a term fixed by its purpose', () => {
+    const zweck = { ...BEFRISTUNG, agBefristungsart: 'zweck' };
+    expect(
+      hintIds(
+        draftWith({
+          ...zweck,
+          agBefristungUrspruenglichBis: '30.11.2026',
+          agBefristungVerlaengert: false,
+        }),
+      ),
+    ).not.toContain('endeNachBefristung');
+    expect(
+      hintIds(
+        draftWith({
+          ...zweck,
+          agBefristungUrspruenglichBis: '30.06.2026',
+          agBefristungVerlaengert: true,
+          agBefristungAbschluss: '01.01.2026',
+          agBefristungVerlaengertAm: '01.05.2026',
+          agBefristetBis: '30.11.2026',
+        }),
+      ),
+    ).not.toContain('endeNachBefristungVerlaengert');
+  });
+
   it('says nothing for another kind of ending', () => {
     expect(hintIds(draftWith(KUENDIGUNG))).not.toContain('endeNachBefristung');
   });

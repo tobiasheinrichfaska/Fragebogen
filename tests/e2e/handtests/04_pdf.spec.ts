@@ -611,6 +611,52 @@ test('MT-35: photos of the codes are collected until all are read', async ({ pag
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-23: any other file between two photos threw the codes read so far away.
+test('photos of a print-out stay collected when another file comes in between', async ({
+  page,
+}, testInfo) => {
+  test.slow();
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const { path } = await createPdf(page, app, testInfo);
+  keepOnFailure(testInfo, path);
+  const { pages, maker } = await qrPageImages(path, PHOTO);
+  const [firstPage, ...furtherPages] = pages;
+  if (!firstPage) throw new Error('no QR page');
+  const cut = belowFirstCodeRow(firstPage, PHOTO);
+  const [topRow = '', ...rest] = [
+    strip(maker, firstPage, 0, cut),
+    strip(maker, firstPage, cut, firstPage.height),
+    ...furtherPages,
+  ].map((image, i) =>
+    keepOnFailure(testInfo, savePng(image, testInfo.outputPath(`foto-${i + 1}.png`))),
+  );
+  const broken = testInfo.outputPath('kaputt.png');
+  writeFileSync(broken, 'kein Bild');
+
+  await press(stand(app), 'Fragebogen schließen');
+  await openFile(page, app, topRow);
+  await qrProgress(app);
+  await openFile(page, app, broken);
+  await expect(app.locator('.banner-error')).toContainText('Die Datei lässt sich nicht lesen.');
+  for (const photo of rest) await openFile(page, app, photo);
+  await expect(app.locator('.banner').filter({ hasText: VERIFIED })).toContainText(FROM_PAPER);
+
+  // The Kanzlei inbox: the PDF between the photos is a file of its own.
+  await press(stand(app), 'Fragebogen schließen');
+  await press(app, 'Eingänge zusammenführen');
+  await app
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles([topRow, path, ...rest]);
+  await expect(app.locator('ul.inbox > li')).toHaveCount(2);
+
+  // A print-out read completely is done: the next one starts without its codes.
+  await press(app, 'Zur Startseite');
+  await openFile(page, app, topRow);
+  await qrProgress(app);
+  await expectQuiet(page, found);
+});
+
 const appAddress = existsSync(KANZLEI_CONFIG)
   ? (JSON.parse(readFileSync(KANZLEI_CONFIG, 'utf8')) as { appAddress?: unknown }).appAddress
   : undefined;

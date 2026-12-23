@@ -4,6 +4,7 @@
 // where it exists, read its values at run time and never print them; importing the file into the
 // payroll program stays a manual test.
 import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
@@ -17,7 +18,12 @@ import {
   press,
   toOverview,
 } from '../app';
+import { buildPackage, packageText } from '../../../src/logic/dataPackage';
+import type { Questionnaire } from '../../../src/logic/model';
+import { buildStartPoint, isFormStart, parseStartPoint } from '../../../src/logic/startPoints';
+import { newestPublished, readJson } from '../../support/formFiles';
 
+const START_DIR = fileURLToPath(new URL('../../../manual_tests/startpunkte/', import.meta.url));
 const MAPPING = fileURLToPath(new URL('../../../config/export.local.json', import.meta.url));
 
 // The person's part of the Sofortmeldung, fictitious.
@@ -263,6 +269,47 @@ test('MT-40: the same file chosen again counts once', async ({ page }, testInfo)
     'vollstaendig.pdf: Diese Datei ist schon eingelesen; sie zählt einmal.',
   );
   await expectQuiet(page, found);
+});
+
+// Audit 2026-12-23: "Zur Startseite" and closing the tab dropped the inbox without a question.
+test('leaving a Kanzlei station with files read in asks first', async ({ page }, testInfo) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const pdf = await download(page, app, 'PDF erstellen', testInfo.outputPath('vollstaendig.pdf'));
+  await press(app, 'Fragebogen schließen');
+  await press(app, 'Eingänge zusammenführen');
+  let agree = false;
+  const asked: { type: string; message: string }[] = [];
+  page.removeAllListeners('dialog');
+  page.on('dialog', (dialog) => {
+    asked.push({ type: dialog.type(), message: dialog.message() });
+    void (agree ? dialog.accept() : dialog.dismiss());
+  });
+
+  // An empty inbox loses nothing.
+  await press(app, 'Zur Startseite');
+  await press(app, 'Eingänge zusammenführen');
+  expect(asked).toEqual([]);
+
+  const list = inboxCard(app).locator('ul.inbox > li');
+  await fileInput(app).setInputFiles(pdf.path);
+  await expect(list).toHaveCount(1);
+  await press(app, 'Zur Startseite');
+  await expect
+    .poll(() => asked)
+    .toEqual([{ type: 'confirm', message: expect.stringContaining('gehen verloren') }]);
+  await expect(list).toHaveCount(1);
+  await page.close({ runBeforeUnload: true });
+  await expect.poll(() => asked.map((dialog) => dialog.type)).toEqual(['confirm', 'beforeunload']);
+  await expect(list).toHaveCount(1);
+
+  agree = true;
+  await press(app, 'Zur Startseite');
+  await expect(inboxCard(app)).toHaveCount(0);
+  await expectQuiet(page, found);
+  // Left on purpose: closing the tab asks nothing any more.
+  await page.close({ runBeforeUnload: true });
+  await expect.poll(() => page.isClosed()).toBe(true);
+  expect(asked.map((dialog) => dialog.type)).toEqual(['confirm', 'beforeunload', 'confirm']);
 });
 
 test('MT-41: the form view, the PDF for the personnel file and the JSON of the Kanzlei', async ({
@@ -772,5 +819,60 @@ test('MT-72: Kinderfreibeträge in half steps with − and +', async ({ page }) 
   await input.fill('4,5');
   await press(app, 'Weiter');
   await expect.poll(() => heading(app)).not.toBe(asked);
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-23: the box kept its first text, so it stayed empty while the import file already
+// carried the insurer of the part read in later.
+test('the insurer box follows a part read in later', async ({ page }) => {
+  test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+  const insurerInput = pfbMapping().inputs?.find((input) => input.options && input.digits);
+  if (!insurerInput) throw new Error('the mapping has no insurer input');
+  const NOW = { local: '2026-11-08T10:00:00.000+01:00', utc: '2026-11-08T09:00:00.000Z' };
+  await page.clock.setFixedTime(new Date(NOW.utc));
+  const parsed = parseStartPoint(readJson(join(START_DIR, 'personalfragebogen-vollstaendig.json')));
+  if (!parsed.ok || !isFormStart(parsed.point)) throw new Error('no form start point');
+  const form = newestPublished('personalfragebogen');
+  const built = buildStartPoint(parsed.point, form, {
+    questionnaireId: '3f2b8c1e-5d4a-4b6f-9a1c-2e7d8f9a0b1c',
+    nonce: () => '0123456789abcdef0123456789abcdef',
+    now: NOW,
+    systemNote: {
+      signedAtLocal: NOW.local,
+      signedAtUtc: NOW.utc,
+      timeZone: 'Europe/Berlin',
+      os: 'Windows',
+      browser: 'Edge',
+      browserVersion: '140',
+      uaSource: 'ua-ch',
+      language: 'de-DE',
+      inputTypes: ['keyboard'],
+      appVersion: '0.1.0',
+    },
+  });
+  if (!built.ok) throw new Error(built.problems.join(', '));
+  const whole = built.session.questionnaire;
+  const employerOnly = { ...whole, parts: { arbeitgeber: whole.parts.arbeitgeber ?? [] } };
+  const file = (name: string, questionnaire: Questionnaire) => ({
+    name,
+    mimeType: 'application/json',
+    buffer: Buffer.from(packageText(buildPackage(questionnaire, form))),
+  });
+
+  const { found, app } = await openTestApp(page);
+  await press(app, 'Eingänge zusammenführen');
+  await fileInput(app).setInputFiles(file('arbeitgeber.json', employerOnly));
+  const group = card(app, new RegExp(`^${PFB} · `));
+  const box = group
+    .locator('.export-input')
+    .filter({ hasText: insurerInput.label })
+    .getByRole('combobox');
+  // The card stays the same one: what was typed into it survives the second file.
+  const mandant = group.locator('.export-numbers input').first();
+  await mandant.fill('4711');
+  await expect(box).toHaveValue('');
+  await fileInput(app).setInputFiles(file('vollstaendig.json', whole));
+  await expect(mandant).toHaveValue('4711');
+  await expect(box).toHaveValue(/^\d{8} – /);
   await expectQuiet(page, found);
 });

@@ -406,7 +406,10 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
       weitererMinijobNebenHauptbeschaeftigung: 12,
     };
     const jaeg = calls.filter(
-      (call) => (HINT_TESTS[call.fn]?.optional ?? 0) > 0 || call.fn in LATER,
+      (call) =>
+        // Its optional arguments are the bAV, not the JAEG (audit 2026-12-23).
+        call.fn !== 'hoechstensGeringverdienergrenze' &&
+        ((HINT_TESTS[call.fn]?.optional ?? 0) > 0 || call.fn in LATER),
     );
     expect(jaeg.length).toBeGreaterThanOrEqual(13);
     for (const call of jaeg) {

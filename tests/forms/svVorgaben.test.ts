@@ -14,7 +14,8 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ANLAGE_16 } from '../support/anlage16';
-import { readJson } from '../support/formFiles';
+import type { RegisteredForm } from '../../src/logic/formRegistry';
+import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import {
   actual,
   assess,
@@ -839,6 +840,288 @@ describe('limits of 2026 to the cent', () => {
     const r = assess(limit.person, limit.employer);
     expect(r.skipped).toEqual([]);
     expect(actual(r)).toEqual({ pgr: limit.pgr, bgr: limit.bgr, uebergang: limit.uebergang });
+  });
+});
+
+// Audit 2026-12-23: the subsidy of the second contract left blank, the app took the employer's own
+// contribution for converted pay and proposed 109 / 6100 without a check.
+describe('bAV "beides" with two contracts', () => {
+  const proposed = (secondSubsidy: string | null) =>
+    assess(
+      person('minijob'),
+      employer('minijob', monthly('700.00'), {
+        agBav: 'beides',
+        agBavVertraege: [
+          { rowId: 'r1', bavWeg: 'direktversicherung', bavBeitrag: '100.00', bavZuschuss: '15.00' },
+          {
+            rowId: 'r2',
+            bavWeg: 'direktversicherung',
+            bavBeitrag: '100.00',
+            bavZuschuss: secondSubsidy,
+          },
+        ],
+      }),
+    ).pgr;
+
+  it.each([
+    ['blank', null, { value: '109', check: true }],
+    ['0 €', '0.00', { value: '109', check: false }],
+    ['the whole contribution', '100.00', { value: '101', check: true }],
+  ])('second subsidy %s', (_label, subsidy, expected) => {
+    expect(proposed(subsidy)).toMatchObject(expected);
+  });
+});
+
+// Audit 2026-12-23: the same blank subsidy at the JAEG. The rule „über der JAEG“ did not hold with
+// the contract taken off, and its doubt was lost: KV 1 without a check instead of 9.
+describe('bAV "beides" with a blank subsidy near the JAEG', () => {
+  const personalfragebogen120 = registeredFrom(
+    readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')),
+  );
+  const proposed = (pay: string, subsidy: string | null) =>
+    assess(
+      person('festeStelle'),
+      employer('svpflichtig', monthly(pay), {
+        agBav: 'beides',
+        agBavVertraege: [
+          { rowId: 'r1', bavWeg: 'direktversicherung', bavBeitrag: '100.00', bavZuschuss: subsidy },
+        ],
+      }),
+      personalfragebogen120,
+    );
+
+  it.each([
+    ['blank', '6500.00', null, { value: '1111', check: true }],
+    ['the whole contribution', '6500.00', '100.00', { value: '9111', check: true }],
+    ['0 €', '6500.00', '0.00', { value: '1111', check: false }],
+    // Far from the limit the answer is the same either way.
+    ['blank', '3000.00', null, { value: '1111', check: false }],
+  ])('subsidy %s at %s €', (_label, pay, subsidy, expected) => {
+    expect(proposed(pay, subsidy).bgr).toMatchObject(expected);
+  });
+
+  it('names the contract without a stated subsidy only where it decides', () => {
+    const note = 'Ein Vertrag ohne Angabe zum Zuschuss des Arbeitgebers';
+    expect(proposed('6500.00', null).bgr?.detail.join(' ')).toContain(note);
+    expect(proposed('3000.00', null).bgr?.detail.join(' ')).not.toContain(note);
+  });
+
+  it('asks for a check of the Übergangsbereich when only the unstated contract leaves it', () => {
+    expect(proposed('2050.00', null).uebergang).toMatchObject({ value: '1', check: true });
+    expect(proposed('650.00', null).uebergang).toMatchObject({ value: '0', check: true });
+    expect(proposed('3000.00', null).uebergang).toMatchObject({ value: '0', check: false });
+  });
+});
+
+// Audit 2026-12-23: the 4 % are one limit for all contributions together. The subsidy uses its share,
+// the app took off the full 338 € beside it and stayed below the JAEG: KV 1 without a check.
+describe('Entgeltumwandlung with an employer subsidy above the 4 % near the JAEG', () => {
+  const personalfragebogen120 = registeredFrom(
+    readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')),
+  );
+
+  it.each([
+    // 388,70 € − 338 € = 50,70 € are Arbeitsentgelt again: 12 × 6.462,70 € = 77.552,40 €.
+    ['6750.00', { value: '9111', check: true }],
+    // 12 × 6.412,70 € = 76.952,40 €, below the 77.400 €.
+    ['6700.00', { value: '1111', check: false }],
+  ])('%s € with 388,70 €, of which 50,70 € subsidy', (pay, expected) => {
+    const { bgr } = assess(
+      person('festeStelle'),
+      employer('svpflichtig', monthly(pay), bav('umwandlung', '388.70', '50.70')),
+      personalfragebogen120,
+    );
+    expect(bgr).toMatchObject(expected);
+  });
+});
+
+// Audit 2026-12-23: the forms do not hand the Durchführungsweg to the pay tests. Unterstützungskasse and
+// Direktzusage have a 4 % limit of their own, and what the employer pays there is no pay at all; the
+// other three share one limit, and the employer's part above it is pay. Where the two readings differ
+// the proposal asks for a check.
+describe('bAV contracts whose limit depends on the Durchführungsweg', () => {
+  const personalfragebogen120 = registeredFrom(
+    readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')),
+  );
+  const contracts = (art: string, ...rows: [string, string, string | null][]): Answers => ({
+    agBav: art,
+    agBavVertraege: rows.map(([bavWeg, bavBeitrag, bavZuschuss], i) => ({
+      rowId: `r${String(i + 1)}`,
+      bavWeg,
+      bavBeitrag,
+      bavZuschuss,
+    })),
+  });
+  const proposed = (art: 'svpflichtig' | 'minijob', pay: string, bavAnswers: Answers) =>
+    assess(
+      person(art === 'minijob' ? 'minijob' : 'festeStelle'),
+      employer(art, monthly(pay), bavAnswers),
+      personalfragebogen120,
+    );
+  const ownLimit = 'Unterstützungskasse und Direktzusage haben eine eigene Grenze';
+
+  const besideUnterstuetzungskasse = (converted: string) =>
+    contracts(
+      'beides',
+      ['direktversicherung', converted, '0.00'],
+      ['unterstuetzungskasse', '300.00', '300.00'],
+    );
+
+  it('asks for a check where an employer-paid Unterstützungskasse may leave the 338 € alone', () => {
+    // 2.100 € − 338 € = 1.762 €: inside the Übergangsbereich.
+    const range = proposed('svpflichtig', '2100.00', besideUnterstuetzungskasse('338.00'));
+    expect(range.uebergang?.check).toBe(true);
+    expect(range.uebergang?.detail.join(' ')).toContain(ownLimit);
+    // 900 € − 330 € = 570 €: a Minijob.
+    const minijob = proposed('minijob', '900.00', besideUnterstuetzungskasse('330.00'));
+    expect(minijob.pgr?.check).toBe(true);
+    expect(minijob.bgr?.check).toBe(true);
+    expect(minijob.bgr?.detail.join(' ')).toContain(ownLimit);
+    // 12 × 6.262 € = 75.144 €: below the JAEG.
+    const jaeg = proposed('svpflichtig', '6600.00', besideUnterstuetzungskasse('338.00'));
+    expect(jaeg.bgr?.check).toBe(true);
+    expect(jaeg.bgr?.detail.join(' ')).toContain(ownLimit);
+  });
+
+  const EMPLOYER_EXCESS: [string, Answers][] = [
+    ['subsidy', contracts('umwandlung', ['direktversicherung', '500.00', '400.00'])],
+    [
+      'contract of the employer beside converted pay',
+      contracts(
+        'beides',
+        ['direktversicherung', '400.00', '400.00'],
+        ['direktversicherung', '100.00', '0.00'],
+      ),
+    ],
+    ['employer only', contracts('arbeitgeber', ['direktversicherung', '400.00', '400.00'])],
+    ['employer only, subsidy blank', contracts('arbeitgeber', ['pensionskasse', '400.00', null])],
+  ];
+
+  // 400 € − 338 € = 62 € are Arbeitsentgelt: 12 × 6.482 € = 77.784 €, above the 77.400 €.
+  it.each(EMPLOYER_EXCESS)('adds the 62 € above the limit to the pay: %s', (_label, bavAnswers) => {
+    const { bgr } = proposed('svpflichtig', '6420.00', bavAnswers);
+    expect(bgr).toMatchObject({ value: '9111', check: true });
+    const facts = bgr?.detail.join(' ').replace(/\u00a0/g, ' ');
+    expect(facts).toContain('62,00 € im Monat hinzugerechnet');
+    expect(facts).toContain(ownLimit);
+  });
+
+  it.each(EMPLOYER_EXCESS)('asks for no check far from the limits: %s', (_label, bavAnswers) => {
+    const { bgr } = proposed('svpflichtig', '3000.00', bavAnswers);
+    expect(bgr).toMatchObject({ value: '1111', check: false });
+  });
+
+  it('leaves the pay alone while the employer stays within the 4 %', () => {
+    const within = contracts('arbeitgeber', ['direktversicherung', '338.00', '338.00']);
+    expect(proposed('svpflichtig', '6450.00', within).bgr).toMatchObject({
+      value: '1111',
+      check: false,
+    });
+  });
+});
+
+// Audit 2026-12-23: a Direktversicherung and an Unterstützungskasse each have their own 4 % for
+// converted pay; the app took off 338 € for both together and asked for no check.
+describe('converted pay in two contracts with a 4 % limit each', () => {
+  const personalfragebogen120 = registeredFrom(
+    readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')),
+  );
+  const proposed = (art: 'svpflichtig' | 'minijob', pay: string, second: string, weg: string) =>
+    assess(
+      person(art === 'minijob' ? 'minijob' : 'festeStelle'),
+      employer(art, monthly(pay), {
+        agBav: 'umwandlung',
+        agBavVertraege: [
+          { rowId: 'r1', bavWeg: 'direktversicherung', bavBeitrag: '250.00', bavZuschuss: '0.00' },
+          { rowId: 'r2', bavWeg: weg, bavBeitrag: second, bavZuschuss: '0.00' },
+        ],
+      }),
+      personalfragebogen120,
+    );
+  const note = 'jeweils eine eigene Grenze von 4 %';
+
+  it('asks for a check where 350 € instead of 338 € decide', () => {
+    // 953 € − 350 € = 603 €: a Minijob; 2.350 € − 350 € = 2.000 €: inside the Übergangsbereich.
+    const main = proposed('svpflichtig', '953.00', '100.00', 'unterstuetzungskasse');
+    expect(main.pgr).toMatchObject({ value: '101', check: true });
+    expect(main.pgr?.detail.join(' ')).toContain(note);
+    const minijob = proposed('minijob', '953.00', '100.00', 'unterstuetzungskasse');
+    expect(minijob.bgr).toMatchObject({ value: '1111', check: true });
+    const range = proposed('svpflichtig', '2350.00', '100.00', 'unterstuetzungskasse');
+    expect(range.uebergang).toMatchObject({ value: '0', check: true });
+    expect(range.uebergang?.detail.join(' ')).toContain(note);
+  });
+
+  it('asks for no check within the 338 € or far from the limits', () => {
+    // 942 € − 338 € = 604 €.
+    const within = proposed('svpflichtig', '942.00', '88.00', 'direktversicherung');
+    expect(within.pgr).toMatchObject({ value: '101', check: false });
+    const far = proposed('svpflichtig', '3000.00', '100.00', 'unterstuetzungskasse');
+    expect(far.pgr).toMatchObject({ value: '101', check: false });
+    expect(far.uebergang).toMatchObject({ value: '0', check: false });
+  });
+});
+
+// Audit 2026-12-23: the Geringverdienergrenze (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV: Arbeitsentgelt up to
+// 325 €) read the gross pay. The draft hands over the bAV; the published versions cannot, so there
+// the proposal asks for a check.
+describe('bAV at the Geringverdienergrenze', () => {
+  const published = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')));
+  const draft = registeredFrom(readJson(join(DRAFTS_DIR, 'personalfragebogen', '1.3.0.json')));
+  const internship = (form: RegisteredForm, pay: Answers, bavAnswers: Answers) =>
+    assess(
+      person('praktikum', { praktikumArt: 'pflicht' }),
+      employer('praktikum', pay, { agPraktikumArt: 'pflichtVorNach', ...bavAnswers }),
+      form,
+    ).pgr;
+  const training = (form: RegisteredForm, pay: string, bavAnswers: Answers) =>
+    assess(
+      person('ausbildung'),
+      employer('ausbildung', azubi(pay), { agAusserbetrieblich: false, ...bavAnswers }),
+      form,
+    ).pgr;
+  const note = 'ohne die betriebliche Altersversorgung gerechnet';
+
+  it.each([
+    // 395 € − 100 € = 295 €.
+    ['converted pay', '395.00', bav('umwandlung', '100.00', '0.00'), '105', '121'],
+    ['converted pay to the cent', '425.00', bav('umwandlung', '100.00', '0.00'), '105', '121'],
+    // 300 € + (400 € − 338 €) = 362 €.
+    ['employer above the 4 %', '300.00', bav('arbeitgeber', '400.00', '400.00'), '121', '105'],
+  ])('%s: the published form asks, the draft computes', (_label, pay, bavAnswers, old, now) => {
+    const before = internship(published, monthly(pay), bavAnswers);
+    expect(before).toMatchObject({ value: old, check: true });
+    expect(before?.detail.join(' ')).toContain(note);
+    const after = internship(draft, monthly(pay), bavAnswers);
+    expect(after).toMatchObject({ value: now });
+    expect(after?.detail.join(' ')).not.toContain(note);
+  });
+
+  it('also with an expected pay and a training pay', () => {
+    const converted = bav('umwandlung', '100.00', '0.00');
+    expect(internship(published, hourly('395.00'), converted)).toMatchObject({ check: true });
+    expect(internship(draft, hourly('395.00'), converted)).toMatchObject({
+      value: '121',
+      check: false,
+    });
+    expect(training(published, '395.00', converted)).toMatchObject({ value: '102', check: true });
+    expect(training(draft, '395.00', converted)).toMatchObject({ value: '121', check: false });
+  });
+
+  it.each([
+    ['published', published],
+    ['draft', draft],
+  ])('asks for no check where the bAV decides nothing: %s', (_label, form) => {
+    const converted = bav('umwandlung', '100.00', '0.00');
+    expect(internship(form, monthly('425.01'), converted)).toMatchObject({
+      value: '105',
+      check: false,
+    });
+    expect(internship(form, monthly('300.00'), converted)).toMatchObject({
+      value: '121',
+      check: false,
+    });
+    expect(internship(form, monthly('395.00'), {})).toMatchObject({ value: '105', check: false });
   });
 });
 

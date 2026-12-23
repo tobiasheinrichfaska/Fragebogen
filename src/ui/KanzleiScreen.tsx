@@ -2,7 +2,7 @@
 // the app must not decide itself (which questionnaires belong together, which version counts),
 // see contradictions and gaps, and write the merged result — PDF for the Personalakte, JSON for
 // the next run. All rules are in logic/kanzlei.ts and logic/merge.ts.
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { APP_VERSION } from '../appInfo';
 import { EXPORT_MAPPINGS } from '../config';
 import { downloadFile } from '../io/files';
@@ -54,6 +54,8 @@ interface Props {
   remembered?: MasterData;
   /** Inputs prepared by a start point of the test area. */
   initialInbox?: Inbox;
+  /** Whether the inbox holds files of this visit: they are lost when the station is left. */
+  onFilled: (filled: boolean) => void;
   onBack: () => void;
 }
 
@@ -68,7 +70,7 @@ const PART_STATUS = {
   draft: 'Entwurf',
 } as const;
 
-export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Props) {
+export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, onBack }: Props) {
   const [inbox, setInbox] = useState<Inbox>(initialInbox ?? EMPTY_INBOX);
   const [reports, setReports] = useState<FileReport[]>(() =>
     (initialInbox?.files ?? []).map((file) => ({
@@ -88,6 +90,9 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
   const merged = useMemo(() => mergeInbox(inbox, registry), [inbox, registry]);
   const forms = useMemo(() => inboxRegistry(registry, inbox), [inbox, registry]);
   const fileName = (sha: string) => inbox.files.find((f) => f.fileSha256 === sha)?.name ?? sha;
+
+  const filled = inbox !== initialInbox && inbox.files.length > 0;
+  useEffect(() => onFilled(filled), [onFilled, filled]);
 
   const addFiles = async (files: readonly File[]) => {
     setBusy(true);
@@ -112,7 +117,8 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onBack }: Pr
           added.push({ name: file.name, message: result.message });
           continue;
         }
-        codes = [];
+        // A file between two photos of one print-out leaves their codes (audit 2026-12-23).
+        if (result.codesDone) codes = [];
         if (result.kind === 'error' || fileSha256 === undefined) {
           added.push({ name: file.name, message: result.message });
           continue;

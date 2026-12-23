@@ -9,6 +9,7 @@ import type { Plugin } from 'vite';
 import { withCsp } from './src/build/csp';
 import { readHelpContent, writeHelpPages } from './src/build/helpFiles';
 import { writeWebAppFiles } from './src/build/webApp';
+import { privateIssues, readPrivateJson } from './src/build/privateJson';
 import { escapeReplacementChar } from './src/build/replacementChar';
 import { legalLinks, parseAppConfig, type AppConfig } from './src/logic/appConfig';
 import { parseExportMappings } from './src/logic/exportMapping';
@@ -140,23 +141,28 @@ function helpPages(config: AppConfig): Plugin {
 
 // Kanzlei branding stays out of the public repo: config/kanzlei.local.json (gitignored) wins over
 // the neutral example. An invalid file stops the build instead of shipping a broken link.
-const localConfig = new URL('./config/kanzlei.local.json', import.meta.url);
-const configFile = existsSync(localConfig)
-  ? localConfig
-  : new URL('./config/kanzlei.example.json', import.meta.url);
-const kanzleiConfig = parseAppConfig(JSON.parse(readFileSync(configFile, 'utf8')));
+// Neither error quotes the file: the log of a published build is public (privateJson.ts).
+const inCi = Boolean(process.env.CI);
+const LOCAL_CONFIG = 'config/kanzlei.local.json';
+const localConfig = new URL(LOCAL_CONFIG, import.meta.url);
+const kanzleiConfig = parseAppConfig(
+  existsSync(localConfig)
+    ? readPrivateJson(localConfig, LOCAL_CONFIG)
+    : JSON.parse(readFileSync(new URL('./config/kanzlei.example.json', import.meta.url), 'utf8')),
+);
 if (!kanzleiConfig.ok) {
-  throw new Error(`Invalid Kanzlei configuration: ${JSON.stringify(kanzleiConfig.issues)}`);
+  throw new Error(privateIssues('Kanzlei configuration', kanzleiConfig.issues, inCi));
 }
 
 // Mappings to payroll programs name the programs' fields and stay out of the public repo as well:
 // config/export.local.json (gitignored) or none. An invalid file stops the build.
-const localExport = new URL('./config/export.local.json', import.meta.url);
+const LOCAL_EXPORT = 'config/export.local.json';
+const localExport = new URL(LOCAL_EXPORT, import.meta.url);
 const exportMappings = parseExportMappings(
-  existsSync(localExport) ? JSON.parse(readFileSync(localExport, 'utf8')) : [],
+  existsSync(localExport) ? readPrivateJson(localExport, LOCAL_EXPORT) : [],
 );
 if (!exportMappings.ok) {
-  throw new Error(`Invalid export mapping: ${JSON.stringify(exportMappings.issues)}`);
+  throw new Error(privateIssues(LOCAL_EXPORT, exportMappings.issues, inCi));
 }
 
 export default defineConfig(({ mode }) => ({

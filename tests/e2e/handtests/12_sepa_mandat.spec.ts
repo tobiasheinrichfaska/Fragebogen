@@ -937,6 +937,96 @@ test('MT-129: the account holder changes the IBAN the Kanzlei prefilled', async 
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-23: the links that leave a step took an untouched proposal over as an answer, so the
+// date of the day before was signed after an interruption.
+test('a proposal nobody touched is not answered by leaving the step', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-06T10:00:00+01:00'));
+  const { found, app } = await openTestApp(page, 'sepa-kanzlei-konto-vorbelegt');
+  const proposed = 'Vorschlag aus Ihren Angaben – Sie können ihn ändern.';
+  await asAccountHolder(app);
+  await at(app, OWNER_ART);
+  await next(app);
+  await next(app, 'Nein');
+  await next(app, 'Nein');
+  for (let i = 0; i < 5; i++) await next(app);
+  await at(app, 'Wer unterschreibt das Mandat?');
+  await next(app);
+  await next(app);
+  const date = await heading(app);
+  await expect(input(app)).toHaveValue('06.11.2026');
+  await expect(note(app)).toHaveText(proposed);
+  await press(app, 'Unterbrechen');
+  await page.clock.setFixedTime(new Date('2026-11-07T10:00:00+01:00'));
+  await press(app, 'Weitermachen');
+  await at(app, date);
+  await expect(input(app)).toHaveValue('07.11.2026');
+  await expect(note(app)).toHaveText(proposed);
+
+  await press(app, 'Zur Zusammenfassung');
+  await at(app, 'Zusammenfassung');
+  await expect(app.locator('.summary-section:not(.other-role)').first()).toBeVisible();
+  await expect(app).not.toContainText('07.11.2026');
+
+  // What was typed is still taken over.
+  await backTo(app, date);
+  await input(app).fill('05.11.2026');
+  await press(app, 'Unterbrechen');
+  await press(app, 'Weitermachen');
+  await backTo(app, date);
+  await expect(input(app)).toHaveValue('05.11.2026');
+  await expect(note(app)).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-23: the groups set while typing threw the cursor to the end after every change in
+// the middle, so a wrong digit could not be corrected where it stands. On the iPhone as well.
+test('the cursor stays where a character of the IBAN is corrected @webkit', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sepa-kanzlei-konto-vorbelegt');
+  await asAccountHolder(app);
+  await at(app, OWNER_ART);
+  await next(app);
+  await next(app, 'Nein');
+  await next(app, 'Nein');
+  for (let i = 0; i < 4; i++) await next(app);
+  await at(app, 'Von welchem Konto soll abgebucht werden?');
+  const iban = input(app);
+  await expect(iban).toHaveValue('DE89 3704 0044 0532 0130 00');
+  const caretTo = (position: number) =>
+    iban.evaluate((element, to) => {
+      const field = element as HTMLInputElement;
+      field.focus();
+      field.setSelectionRange(to, to);
+    }, position);
+  const caret = () => iban.evaluate((element) => (element as HTMLInputElement).selectionStart);
+
+  await caretTo('DE89 37'.length);
+  await page.keyboard.press('Backspace');
+  await expect(iban).toHaveValue('DE89 3040 0440 5320 1300 0');
+  expect(await caret()).toBe('DE89 3'.length);
+  await page.keyboard.type('8');
+  await expect(iban).toHaveValue('DE89 3804 0044 0532 0130 00');
+  expect(await caret()).toBe('DE89 38'.length);
+
+  // The space between two groups holds neither Backspace nor Delete.
+  await caretTo('DE89 '.length);
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await expect(iban).toHaveValue('DE83 8040 0440 5320 1300 0');
+  await page.keyboard.type('9');
+  await expect(iban).toHaveValue('DE89 3804 0044 0532 0130 00');
+  await caretTo('DE89'.length);
+  await page.keyboard.press('Delete');
+  await page.keyboard.press('Delete');
+  await expect(iban).toHaveValue('DE89 8040 0440 5320 1300 0');
+
+  // Typed from the start the cursor stays at the end, small letters included.
+  await iban.press('ControlOrMeta+a');
+  await page.keyboard.type('de02120300000000202051');
+  await expect(iban).toHaveValue('DE02 1203 0000 0000 2020 51');
+  expect(await caret()).toBe('DE02 1203 0000 0000 2020 51'.length);
+  await expectQuiet(page, found);
+});
+
 test('MT-131: the Kanzlei part passes on as a link with a password', async ({
   page,
   context,

@@ -254,12 +254,128 @@ const ownPay = (fixed: FieldValue | undefined, expected: FieldValue | undefined)
 /** Trailing arguments of the pay tests: kind of bAV, the contracts' contribution and subsidy. */
 const UMWANDLUNG_ARGS: readonly FieldType[] = ['choice', 'money', 'money'];
 
+/** What a proposal says that rests on a contract without a stated subsidy ("beides"). */
+const UNSTATED_SUBSIDY_NOTE =
+  'Ein Vertrag ohne Angabe zum Zuschuss des Arbeitgebers ist dabei ganz als Entgeltumwandlung gerechnet; bitte prüfen, ob der Arbeitgeber ihn finanziert.';
+
+/** What a proposal says that rests on one 4 % limit for all contracts, whatever their kind. */
+const OWN_LIMIT_NOTE =
+  'Unterstützungskasse und Direktzusage haben eine eigene Grenze von 4 %, und was der Arbeitgeber dort zahlt, ist kein Arbeitsentgelt; gerechnet ist mit einer gemeinsamen Grenze für alle Verträge – bitte den Durchführungsweg prüfen.';
+
+/** What a proposal says when converted pay in several contracts may have two limits of 4 %. */
+const TWO_LIMITS_NOTE =
+  'Eine Entgeltumwandlung in eine Direktversicherung, eine Pensionskasse oder einen Pensionsfonds und eine in eine Unterstützungskasse oder Direktzusage haben jeweils eine eigene Grenze von 4 %; gerechnet ist mit einer gemeinsamen Grenze für alle Verträge – bitte den Durchführungsweg prüfen.';
+
+/** What a proposal says whose rule in this (frozen) form version reads the gross pay only. */
+export const WITHOUT_BAV_NOTE =
+  'Das Entgelt ist hier ohne die betriebliche Altersversorgung gerechnet; mit ihr (umgewandeltes Entgelt ist bis 4 % der Beitragsbemessungsgrenze der Rentenversicherung kein Arbeitsentgelt, ein Beitrag des Arbeitgebers darüber schon) ergibt sich ein anderer Vorschlag – bitte prüfen.';
+
+/** Where the answers about the bAV start among the arguments of a pay test; -1 without them. */
+const umwandlungAt = (
+  types: readonly FieldType[],
+  args: readonly FieldValue[],
+  kinds: readonly string[],
+) =>
+  args.findIndex(
+    (value, i) =>
+      typeof value === 'string' &&
+      kinds.includes(value) &&
+      UMWANDLUNG_ARGS.every((type, k) => types[i + k] === type),
+  );
+
+/** The arguments of a named test read another way, for answers that leave it open. */
+export type Reading = (
+  types: readonly FieldType[],
+  args: readonly FieldValue[],
+) => readonly FieldValue[];
+
+/**
+ * The arguments of a pay test with every unstated subsidy of "beides" read the other way: the
+ * employer pays the whole contract. Other tests and other kinds of bAV: unchanged.
+ */
+const employerFinanced: Reading = (types, args) => {
+  const at = umwandlungAt(types, args, ['beides']);
+  const [contributions, subsidies] = [args[at + 1], args[at + 2]];
+  if (at < 0 || !Array.isArray(contributions) || !Array.isArray(subsidies)) return args;
+  const paid = contributions.map((amount, i) => subsidies[i] ?? amount) as FieldValue;
+  return args.map((value, i) => (i === at + 2 ? paid : value));
+};
+
+/**
+ * The arguments of a pay test with the employer's part taken out of the limit, as for an
+ * Unterstützungskasse or Direktzusage it pays: only converted pay counts against the 4 %. The forms
+ * do not hand the Durchführungsweg to the tests (audit 2026-12-23).
+ */
+const ownLimit: Reading = (types, args) => {
+  const at = umwandlungAt(types, args, ['arbeitgeber', 'umwandlung', 'beides']);
+  if (at < 0) return args;
+  if (args[at] === 'arbeitgeber') return args.map((value, i) => (i === at ? 'keine' : value));
+  const [contributions, subsidies] = [args[at + 1], args[at + 2]];
+  if (!Array.isArray(contributions) || !Array.isArray(subsidies)) return args;
+  const converted = contributions.map((value, i) => {
+    const amount = cents(value);
+    if (amount === undefined) return value;
+    return (Math.max(0, amount - (cents(subsidies[i] ?? null) ?? 0)) / 100).toFixed(2);
+  }) as FieldValue;
+  const none = contributions.map(() => '0.00') as FieldValue;
+  return args.map((value, i) => (i === at + 1 ? converted : i === at + 2 ? none : value));
+};
+
+/** Kind of bAV that stands for converted pay with two limits of 4 %, only within `twoLimits`. */
+const TWO_LIMITS = 'zweiGrenzen';
+
+/**
+ * The arguments of a pay test with two limits of 4 % for converted pay, as for a Direktversicherung
+ * beside an Unterstützungskasse (§ 1 Abs. 1 S. 1 Nr. 9 SvEV, § 14 Abs. 1 S. 2 SGB IV; audit
+ * 2026-12-23). One contract has one limit: unchanged.
+ */
+const twoLimits: Reading = (types, args) => {
+  const at = umwandlungAt(types, args, ['umwandlung', 'beides']);
+  const contributions = args[at + 1];
+  if (at < 0 || !Array.isArray(contributions) || contributions.length < 2) return args;
+  return args.map((value, i) => (i === at ? TWO_LIMITS : value));
+};
+
+/** The other ways to read the bAV answers; a proposal that differs in one needs a check. */
+export const BAV_READINGS: readonly { read: Reading; note: string }[] = [
+  { read: employerFinanced, note: UNSTATED_SUBSIDY_NOTE },
+  { read: ownLimit, note: OWN_LIMIT_NOTE },
+  { read: twoLimits, note: TWO_LIMITS_NOTE },
+];
+
+/**
+ * Completes a pay test that got its start day and bAV arguments after a form version was frozen
+ * (`optional`) with the fields the form's Minijob rule names; everything else stays as it is.
+ */
+export function withBav(definition: FormDefinition, values: Values): Reading {
+  const ids = (definition.derivations ?? [])
+    .flatMap((derivation) => derivation.rules ?? [])
+    .find((rule) => rule.test?.fn === 'geringfuegigEntlohnt')?.test?.args;
+  const added: readonly FieldType[] = ['date', ...UMWANDLUNG_ARGS];
+  const start = MINIJOB_ARGS.indexOf('date');
+  return (types, args) =>
+    ids === undefined ||
+    types.length !== args.length + added.length ||
+    !added.every((type, k) => types[args.length + k] === type)
+      ? args
+      : [
+          ...args,
+          ...[ids[start], ...ids.slice(-UMWANDLUNG_ARGS.length)].map((id) =>
+            id === undefined ? null : values.argumentOf(id),
+          ),
+        ];
+}
+
 /**
  * Entgeltumwandlung (Geringfügigkeits-Richtlinien 2026, example 14): the converted pay — the
  * contribution minus the employer's subsidy — is no Arbeitsentgelt up to 4 % of the BBG RV
  * (§ 14 Abs. 1 S. 2 SGB IV, § 1 Abs. 1 S. 1 Nr. 9 SvEV) and lowers the pay for the Minijob limit, the
- * Übergangsbereich and the JAEG. Contributions above the 4 % (shared with the employer-financed
- * ones) or a missing amount: uncertain.
+ * Übergangsbereich and the JAEG. The 4 % are one limit for all contributions together: what the
+ * employer pays uses its share, so everything above it stays pay, and what the employer alone pays
+ * above it is added to the pay (`cents` below 0; audit 2026-12-23). An Unterstützungskasse or
+ * Direktzusage has a limit of its own: `ownLimit`. Contributions above the 4 % or a missing amount:
+ * uncertain. With "beides" a contract without a stated subsidy may be the employer's own: it counts
+ * as converted, uncertain.
  */
 function umwandlung(
   kind: FieldValue | undefined,
@@ -267,39 +383,56 @@ function umwandlung(
   zuschuss: FieldValue | undefined,
   on: FieldValue | undefined,
 ): { cents: number; uncertain: boolean; notes: string[] } {
-  if (kind !== 'umwandlung' && kind !== 'beides') return { cents: 0, uncertain: false, notes: [] };
+  const employerOnly = kind === 'arbeitgeber';
+  if (kind !== 'umwandlung' && kind !== 'beides' && kind !== TWO_LIMITS && !employerOnly) {
+    return { cents: 0, uncertain: false, notes: [] };
+  }
   const amounts = Array.isArray(beitrag) ? beitrag : [];
   const subsidies = Array.isArray(zuschuss) ? zuschuss : [];
   let converted = 0;
   let total = 0;
   let uncertain = false;
+  let unstated = false;
   amounts.forEach((value, i) => {
     const amount = cents(value ?? null);
     if (amount === undefined) {
       uncertain = true;
       return;
     }
+    const subsidy = cents(subsidies[i] ?? null);
+    if (kind === 'beides' && subsidy === undefined && amount > 0) unstated = true;
     total += amount;
-    converted += Math.max(0, amount - (cents(subsidies[i] ?? null) ?? 0));
+    if (!employerOnly) converted += Math.max(0, amount - (subsidy ?? 0));
   });
   const year = yearOf(on);
   const bbg = year === undefined ? undefined : cents(RECHENGROESSEN[year]?.bbgRvMonat ?? '');
   if (bbg === undefined) return { cents: 0, uncertain: true, notes: [] };
   const cap = Math.round(bbg * 0.04);
-  const deducted = Math.min(converted, cap);
+  const deducted =
+    kind === TWO_LIMITS ? Math.min(converted, 2 * cap) : converted - Math.max(0, total - cap);
+  const limit = `4 % der Beitragsbemessungsgrenze der Rentenversicherung (${euro(cap)}`;
   return {
     cents: deducted,
-    uncertain: uncertain || total > cap,
-    notes:
-      deducted === 0
-        ? []
-        : [
-            `Entgeltumwandlung ${euro(deducted)} im Monat abgezogen: kein Arbeitsentgelt bis 4 % der Beitragsbemessungsgrenze der Rentenversicherung (${euro(cap)}; § 14 Abs. 1 S. 2 SGB IV, § 1 Abs. 1 S. 1 Nr. 9 SvEV; Geringfügigkeits-Richtlinien Beispiel 14).`,
-          ],
+    // Only the employer's contributions: `ownLimit` tells where the excess decides.
+    uncertain: !employerOnly && (uncertain || unstated || total > cap),
+    notes: [
+      ...(deducted > 0
+        ? [
+            `Entgeltumwandlung ${euro(deducted)} im Monat abgezogen: kein Arbeitsentgelt bis ${limit}; § 14 Abs. 1 S. 2 SGB IV, § 1 Abs. 1 S. 1 Nr. 9 SvEV; Geringfügigkeits-Richtlinien Beispiel 14).`,
+          ]
+        : []),
+      ...(deducted < 0
+        ? [
+            `Beiträge des Arbeitgebers zur betrieblichen Altersversorgung ${euro(-deducted)} im Monat hinzugerechnet: Arbeitsentgelt über ${limit}; § 1 Abs. 1 S. 1 Nr. 9 SvEV).`,
+          ]
+        : []),
+      ...(deducted !== 0 && unstated ? [UNSTATED_SUBSIDY_NOTE] : []),
+      ...(deducted !== Math.min(converted, cap) ? [OWN_LIMIT_NOTE] : []),
+    ],
   };
 }
 
-/** The monthly pay after an Entgeltumwandlung, with its note. */
+/** The monthly pay after an Entgeltumwandlung or an employer's excess, with its note. */
 function payOf(
   fixed: FieldValue | undefined,
   expected: FieldValue | undefined,
@@ -1722,17 +1855,23 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
     },
   },
   // Not without pay: DEÜV Anlage 2 (121) "Dies gilt nicht für Auszubildende ohne Arbeitsentgelt".
+  // The bAV counts since 2026-12-23 (audit): published versions hand over the pay only (`withBav`).
   hoechstensGeringverdienergrenze: {
-    args: ['money'],
-    describe: ([pay = '']) =>
-      `„${pay}“ (bei einer Tabelle die erste Zeile) über 0 € und höchstens 325 € im Monat beträgt`,
-    run: ([pay]) => {
-      const amount = firstAmount(pay);
-      if (amount === undefined) return undefined;
+    args: ['money', 'date', ...UMWANDLUNG_ARGS],
+    optional: 1 + UMWANDLUNG_ARGS.length,
+    describe: ([pay = '', , kind]) =>
+      `„${pay}“ (bei einer Tabelle die erste Zeile${kind === undefined ? '' : `; nach Abzug einer Entgeltumwandlung laut „${kind}“`}) über 0 € und höchstens 325 € im Monat beträgt`,
+    run: ([pay, on, kind, beitrag, zuschuss]) => {
+      const gross = firstAmount(pay);
+      if (gross === undefined) return undefined;
+      const off = umwandlung(kind, beitrag, zuschuss, on);
+      const amount = Math.max(0, gross - off.cents);
       const max = cents(GERINGVERDIENERGRENZE) ?? 0;
       return {
-        holds: amount > 0 && amount <= max,
-        detail: [`${euro(amount)} im Monat; Geringverdienergrenze: ${euro(max)}.`],
+        holds: gross > 0 && amount <= max,
+        // Pay converted completely: whether that is "ohne Arbeitsentgelt" stays open.
+        ...(off.uncertain || (gross > 0 && amount === 0) ? { uncertain: true } : {}),
+        detail: [`${euro(amount)} im Monat; Geringverdienergrenze: ${euro(max)}.`, ...off.notes],
       };
     },
   },
@@ -1930,16 +2069,22 @@ export function valuesOf(questionnaire: Questionnaire, definition: FormDefinitio
   return { valueOf, argumentOf };
 }
 
-/** Whether a condition and named test hold, with the test's facts. */
+/**
+ * Whether a condition and named test hold, with the test's facts. `read`: the test's arguments read
+ * another way (`BAV_READINGS`).
+ */
 export function ruleHolds(
   rule: Pick<CheckHint, 'when' | 'test'>,
   values: Values,
+  read: Reading = (_types, args) => args,
 ): { holds: boolean; detail: string[]; uncertain: boolean } {
   if (rule.when && !evaluateCondition(rule.when, values.valueOf)) {
     return { holds: false, detail: [], uncertain: false };
   }
   if (!rule.test) return { holds: true, detail: [], uncertain: false };
-  const outcome = HINT_TESTS[rule.test.fn]?.run(rule.test.args.map(values.argumentOf));
+  const test = HINT_TESTS[rule.test.fn];
+  const args = rule.test.args.map(values.argumentOf);
+  const outcome = test?.run(read(test.args, args));
   return {
     holds: outcome?.holds === true,
     detail: outcome?.detail ?? [],

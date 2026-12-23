@@ -12,7 +12,7 @@ import {
   type ExportMapping,
   type ExportValue,
 } from '../../src/logic/exportMapping';
-import { buildLugImport, neededInputs } from '../../src/logic/lugImport';
+import { buildLugImport, inputText, neededInputs } from '../../src/logic/lugImport';
 import type { Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
@@ -717,5 +717,32 @@ describe('Windows-1252', () => {
 
   it('names characters it cannot encode instead of replacing them', () => {
     expect(encodeWindows1252('Łódź')).toEqual({ ok: false, unsupported: ['Ł', 'ź'] });
+  });
+});
+
+// Audit 2026-12-23: the box kept its first text while the sheet and the file used the new number.
+describe('the box of an input with a list', () => {
+  const insurer = (q: Questionnaire) => {
+    const found = neededInputs(q, definition, mapping(), {}).find((n) => n.input.id === 'kasse');
+    if (!found) throw new Error('no insurer input');
+    return found;
+  };
+  const person = (krankenkasse: string) =>
+    insurer(
+      filled('person', { ...PERSON, krankenkasse }, createQuestionnaire(QUESTIONNAIRE_ID, form)),
+    );
+
+  it('shows the value in use until something is typed', () => {
+    const tk = person('Techniker Krankenkasse');
+    expect(tk.value).toMatch(/^\d{8}$/);
+    expect(inputText(tk, undefined)).toBe(tk.value);
+    expect(inputText({ ...tk, value: '87654321' }, undefined)).toBe('87654321 – Beispiel-Kasse');
+    expect(inputText(person('Eine freie Eingabe'), undefined)).toBe('');
+  });
+
+  it('keeps what was typed, an emptied box too', () => {
+    const tk = person('Techniker Krankenkasse');
+    expect(inputText(tk, 'Beisp')).toBe('Beisp');
+    expect(inputText(tk, '')).toBe('');
   });
 });

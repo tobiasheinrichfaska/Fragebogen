@@ -1,7 +1,7 @@
 // Former manual tests of manual_tests/03_abschluss.md, played in the test build (Tobias
 // 2026-11-08: only what a virtual browser cannot check stays a manual test).
 import { pathToFileURL } from 'node:url';
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   answerUntil,
   expectQuiet,
@@ -443,4 +443,211 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
   await expect.poll(() => heading(app)).toBe('Wie lautet die Betriebsnummer?');
   await expect(app.locator('.question input').first()).toHaveValue('');
   await expectQuiet(page, found);
+});
+
+// Audit 2026-12-23: a second touch joined the stroke of the first, so a resting palm put a zigzag
+// into the signature that was sealed. The rule since: every pointer draws its own stroke, only a
+// motionless touch beside a stroke is left out, and after a pen touches are ignored.
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true });
+
+  /** The signature pad with touches played as they come from the screen, pointer capture included. */
+  async function touchPad(page: Page) {
+    const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
+    await press(app, 'Weiter zum Abschluss');
+    await press(app, CONFIRM_PERSON);
+    const pad = app.locator('canvas.signature-pad');
+    await pad.scrollIntoViewIfNeeded();
+    const box = await pad.boundingBox();
+    if (!box) throw new Error('no signature pad');
+    const at = (id: number, fx: number, fy: number) => ({
+      id,
+      x: box.x + box.width * fx,
+      y: box.y + box.height * fy,
+    });
+    const screen = await page.context().newCDPSession(page);
+    // touchStart and touchMove list every touch on the pad, touchEnd those that lift (none: all).
+    const touch = (
+      type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+      touchPoints: ReturnType<typeof at>[],
+    ) => screen.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const pen = (
+      type: 'mousePressed' | 'mouseMoved' | 'mouseReleased',
+      { x, y }: { x: number; y: number },
+    ) =>
+      screen.send('Input.dispatchMouseEvent', {
+        type,
+        x,
+        y,
+        button: 'left',
+        buttons: type === 'mouseReleased' ? 0 : 1,
+        clickCount: 1,
+        pointerType: 'pen',
+      });
+    /** Whether anything is drawn in the strip from … to (shares of the width). */
+    const drawn = (from: number, to: number) =>
+      pad.evaluate(
+        (canvas, [a, b]) => {
+          const c = canvas as HTMLCanvasElement;
+          const left = Math.round(c.width * a);
+          const width = Math.round(c.width * (b - a));
+          const data = c.getContext('2d')?.getImageData(left, 0, width, c.height).data;
+          return data?.some((value, i) => i % 4 === 3 && value > 0) ?? false;
+        },
+        [from, to] as const,
+      );
+    /** Without a real click, which scrolls the page and moves the pad away from `at`. */
+    const clear = () =>
+      app
+        .getByRole('button', { name: 'Unterschrift löschen' })
+        .evaluate((button: HTMLElement) => button.click());
+    const done = app.getByRole('button', { name: 'Unterschreiben und abschließen' });
+    return { found, app, at, touch, pen, drawn, clear, done };
+  }
+
+  const ZIGZAG = [
+    [0.05, 0.3],
+    [0.12, 0.6],
+    [0.2, 0.3],
+    [0.3, 0.6],
+    [0.4, 0.3],
+  ] as const;
+
+  test('two touches that draw at once each leave their own stroke', async ({ page }) => {
+    const { found, at, touch, drawn, done } = await touchPad(page);
+    const pair = (y: number, step: number) => [at(1, 0.05 + step, y), at(2, 0.6 + step, y)];
+    await touch('touchStart', pair(0.3, 0));
+    await touch('touchMove', pair(0.6, 0.1));
+    await touch('touchMove', pair(0.3, 0.2));
+    // One lifts, the other goes on.
+    await touch('touchEnd', [at(2, 0.8, 0.3)]);
+    await touch('touchMove', [at(1, 0.35, 0.6)]);
+    await touch('touchEnd', []);
+
+    await expect(done).toBeEnabled();
+    expect(await drawn(0.04, 0.09)).toBe(true);
+    expect(await drawn(0.3, 0.36)).toBe(true);
+    // No line from one to the other.
+    expect(await drawn(0.38, 0.57)).toBe(false);
+    expect(await drawn(0.59, 0.64)).toBe(true);
+    expect(await drawn(0.75, 0.81)).toBe(true);
+    await expectQuiet(page, found);
+  });
+
+  for (const [when, lands, leaves] of [
+    ['before the stroke and leaves before the finger moves', -1, 0],
+    ['before the stroke and stays', -1, 9],
+    ['as the finger lands and leaves at once', 0, 0],
+    ['during the stroke and leaves first', 2, 3],
+    ['during the stroke and stays', 2, 9],
+  ] as const) {
+    test(`a resting palm leaves nothing: it lands ${when}`, async ({ page }) => {
+      const { found, app, at, touch, drawn, done } = await touchPad(page);
+      const palm = at(2, 0.9, 0.9);
+      if (lands < 0) await touch('touchStart', [palm]);
+      for (const [i, [x, y]] of ZIGZAG.entries()) {
+        const finger = at(1, x, y);
+        const resting = lands < i && i <= leaves;
+        await touch(i === 0 ? 'touchStart' : 'touchMove', resting ? [finger, palm] : [finger]);
+        if (lands === i) await touch('touchStart', [finger, palm]);
+        if (leaves === i) await touch('touchEnd', [palm]);
+      }
+      await touch('touchEnd', [at(1, 0.4, 0.3)]);
+      if (leaves > 4) await touch('touchEnd', []);
+
+      expect(await drawn(0.04, 0.09)).toBe(true);
+      expect(await drawn(0.32, 0.41)).toBe(true);
+      expect(await drawn(0.5, 1)).toBe(false);
+      await done.click();
+      await expect.poll(() => heading(app)).toBe('Beschäftigte Person: abgeschlossen');
+      await expectQuiet(page, found);
+    });
+  }
+
+  test('an i-dot beside a resting hand stays, the hand goes with the next stroke', async ({
+    page,
+  }) => {
+    const { found, at, touch, drawn, done } = await touchPad(page);
+    const palm = at(2, 0.9, 0.9);
+    const dot = at(1, 0.5, 0.2);
+    await touch('touchStart', [palm]);
+    await touch('touchStart', [palm, dot]);
+    await touch('touchEnd', [dot]);
+    await expect(done).toBeEnabled();
+    await touch('touchStart', [palm, at(1, 0.05, 0.3)]);
+    for (const [x, y] of ZIGZAG.slice(1)) await touch('touchMove', [palm, at(1, x, y)]);
+    await touch('touchEnd', []);
+
+    expect(await drawn(0.04, 0.09)).toBe(true);
+    expect(await drawn(0.32, 0.41)).toBe(true);
+    expect(await drawn(0.48, 0.52)).toBe(true);
+    expect(await drawn(0.6, 1)).toBe(false);
+    await expectQuiet(page, found);
+  });
+
+  test('a hand that drifts leaves a line of its own, and clearing removes it', async ({ page }) => {
+    const { found, at, touch, drawn, clear, done } = await touchPad(page);
+    await touch('touchStart', [at(2, 0.9, 0.9)]);
+    await touch('touchStart', [at(2, 0.9, 0.9), at(1, 0.05, 0.3)]);
+    await touch('touchMove', [at(2, 0.8, 0.8), at(1, 0.4, 0.6)]);
+    await touch('touchEnd', [at(1, 0.4, 0.6)]);
+    expect(await drawn(0.04, 0.41)).toBe(true);
+    expect(await drawn(0.45, 0.75)).toBe(false);
+    expect(await drawn(0.79, 0.91)).toBe(true);
+
+    // Cleared while the hand still lies there: nothing of it comes back.
+    await clear();
+    await touch('touchMove', [at(2, 0.7, 0.7)]);
+    await touch('touchEnd', []);
+    expect(await drawn(0, 1)).toBe(false);
+    await expect(done).toBeDisabled();
+    await expectQuiet(page, found);
+  });
+
+  test('a cancelled touch keeps what it drew, and the next one starts afresh', async ({ page }) => {
+    const { found, at, touch, drawn, done } = await touchPad(page);
+    await touch('touchStart', [at(1, 0.05, 0.3)]);
+    await touch('touchMove', [at(1, 0.2, 0.6)]);
+    await touch('touchCancel', []);
+    await expect(done).toBeEnabled();
+    await touch('touchStart', [at(1, 0.6, 0.3)]);
+    await touch('touchMove', [at(1, 0.8, 0.6)]);
+    await touch('touchEnd', []);
+
+    expect(await drawn(0.04, 0.21)).toBe(true);
+    expect(await drawn(0.25, 0.55)).toBe(false);
+    expect(await drawn(0.59, 0.81)).toBe(true);
+    await expectQuiet(page, found);
+  });
+
+  test('once a pen has touched the pad, the hand is ignored until it is cleared', async ({
+    page,
+  }) => {
+    const { found, at, touch, pen, drawn, clear, done } = await touchPad(page);
+    // The hand rests first and drifts while the pen draws.
+    await touch('touchStart', [at(2, 0.9, 0.9)]);
+    await pen('mousePressed', at(1, 0.05, 0.3));
+    await pen('mouseMoved', at(1, 0.2, 0.6));
+    await touch('touchMove', [at(2, 0.8, 0.8)]);
+    await pen('mouseMoved', at(1, 0.4, 0.3));
+    await pen('mouseReleased', at(1, 0.4, 0.3));
+    await touch('touchEnd', []);
+    // And again after the pen has lifted.
+    await touch('touchStart', [at(2, 0.7, 0.9)]);
+    await touch('touchMove', [at(2, 0.9, 0.7)]);
+    await touch('touchEnd', []);
+
+    await expect(done).toBeEnabled();
+    expect(await drawn(0.04, 0.09)).toBe(true);
+    expect(await drawn(0.32, 0.42)).toBe(true);
+    expect(await drawn(0.5, 1)).toBe(false);
+
+    await clear();
+    await touch('touchStart', [at(1, 0.6, 0.3)]);
+    await touch('touchMove', [at(1, 0.8, 0.6)]);
+    await touch('touchEnd', []);
+    expect(await drawn(0, 0.5)).toBe(false);
+    expect(await drawn(0.59, 0.81)).toBe(true);
+    await expectQuiet(page, found);
+  });
 });

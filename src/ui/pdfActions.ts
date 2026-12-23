@@ -92,7 +92,8 @@ export async function createPdf(
     );
     const file = handOut(result.fileName, result.bytes, 'application/pdf');
     return {
-      session: markSaved(session),
+      // On a phone nothing is written yet: saved only once shared or stored (Banner, onDelivered).
+      session: file.delivery.download ? markSaved(session) : session,
       message: {
         file,
         tone: 'success',
@@ -144,10 +145,15 @@ export async function createSheetPdf(
   }
 }
 
-export type OpenResult =
+/**
+ * `codesDone`: the QR codes collected so far were put together or do not fit together; the next
+ * photo starts anew. Any other file leaves them as they are (audit 2026-12-23).
+ */
+export type OpenResult = { codesDone?: boolean } & (
   | { kind: 'session'; session: Session; altered: boolean; message: BannerMessage }
   | { kind: 'partial'; collected: Uint8Array[]; message: BannerMessage }
-  | { kind: 'error'; message: BannerMessage };
+  | { kind: 'error'; message: BannerMessage }
+);
 
 /**
  * Decodes and verifies a package text; the message says what was checked and what was found.
@@ -212,24 +218,42 @@ export function fromPackageText(
   };
 }
 
-/** Reassembles QR payloads (with those of earlier photos); missing parts ask for another file. */
+/** The questionnaire this browser kept, continued: opened like a file, its parts from this device. */
+export function fromResumeText(text: string, registry: FormRegistry): OpenResult {
+  const { local, utc } = deviceNow();
+  return fromPackageText(text, registry, { local, utc, source: 'same-device' }, [
+    'Angefangener Fragebogen aus diesem Browser fortgesetzt.',
+  ]);
+}
+
+/**
+ * Reassembles the QR payloads of a file with those of `earlier` photos; missing parts ask for another
+ * file. Codes left over from another questionnaire do not count against this file: it is read alone,
+ * and a file that needs no other one leaves them as they are (audit 2026-12-23).
+ */
 export function fromQr(
   payloads: Uint8Array[],
   registry: FormRegistry,
   arrival: Arrival,
   notFound: string,
+  earlier: readonly Uint8Array[] = [],
 ): OpenResult {
-  const assembled = assembleQrPayloads(payloads);
+  const joined = [...earlier, ...payloads];
+  const assembled = assembleQrPayloads(joined);
+  if (!assembled.ok && assembled.issue === 'mixed' && earlier.length > 0) {
+    return { ...fromQr(payloads, registry, arrival, notFound), codesDone: false };
+  }
   if (assembled.ok) {
-    return fromPackageText(assembled.text, registry, arrival, [
+    const opened = fromPackageText(assembled.text, registry, arrival, [
       'Gelesen aus den QR-Codes eines Ausdrucks. Das Original bleibt die elektronische Datei.',
       ...(assembled.ignored > 0 ? [QR_MESSAGES.foreignCodes] : []),
     ]);
+    return { ...opened, codesDone: true };
   }
   if (assembled.issue === 'missing') {
     return {
       kind: 'partial',
-      collected: payloads,
+      collected: joined,
       message: {
         tone: 'info',
         text: `QR-Codes: ${assembled.found ?? 0} von ${assembled.total ?? '?'} gelesen. Bitte ein weiteres Foto oder einen Scan mit den fehlenden Codes öffnen.`,
@@ -239,6 +263,7 @@ export function fromQr(
   }
   return {
     kind: 'error',
+    codesDone: true,
     message: {
       tone: 'error',
       text: assembled.issue === 'noCodes' ? notFound : QR_MESSAGES[assembled.issue],
@@ -370,7 +395,7 @@ export async function openPdfOrImage(
       if (huge)
         return { kind: 'error', message: { tone: 'error', text: imageTooLargeMessage(huge) } };
       const image = await imageFileToRgba(file);
-      return fromQr([...collected, ...readQrCodes(image)], registry, arrival, QR_MESSAGES.noCodes);
+      return fromQr(readQrCodes(image), registry, arrival, QR_MESSAGES.noCodes, collected);
     }
     const library = await pdfjs();
     const read = await readPdfAsked(library, bytes, file.name, ask);
@@ -415,10 +440,11 @@ export async function openPdfOrImage(
     // No text data pages: a scan or a print-to-PDF. Look for the QR codes on the pages.
     const payloads = (await renderPdfPages(library, bytes, readQrCodes, password)).flat();
     return fromQr(
-      [...collected, ...payloads],
+      payloads,
       registry,
       arrival,
       [DATA_LINES_MESSAGES.notFound, ...limitNotes].join(' '),
+      collected,
     );
   } catch (error) {
     return { kind: 'error', message: unreadableFile(error) };

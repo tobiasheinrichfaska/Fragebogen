@@ -317,9 +317,11 @@ function QuestionStep({
   );
   const [text, setText] = useState(first.text);
   const [error, setError] = useState<string | undefined>();
-  // Before the early return, like every hook: the links of the screen take the typed text over.
+  // Before the early return, like every hook: the links of the screen take the typed text over; a
+  // proposal is not answered by passing it, as with "Zurück" (audit 2026-12-23).
   usePendingCommit(pending, () => {
     if (!field || !isTextLike(field)) return session;
+    if (first.suggested && !typedSince(first.text, text)) return session;
     const result = answer(session, field.id, text.trim() === '' ? null : text);
     if (!result.ok) {
       setError(result.message);

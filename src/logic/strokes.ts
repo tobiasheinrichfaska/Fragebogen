@@ -9,6 +9,9 @@ export const MAX_POINTS = 4000;
 export const MIN_SIGNATURE_POINTS = 5;
 export const MIN_SIGNATURE_WIDTH = 40;
 
+/** A pointer that stayed within this many units is motionless (a dot, a resting hand). */
+const DOT_SIZE = 10;
+
 export interface Point {
   x: number;
   y: number;
@@ -26,6 +29,32 @@ function inBox({ x, y }: Point): boolean {
     y >= 0 &&
     x <= STROKE_BOX.width &&
     y <= STROKE_BOX.height
+  );
+}
+
+/** One pointer's stroke on the pad, still being drawn or already lifted. */
+export interface PadStroke {
+  points: Point[];
+  touch: boolean;
+  /** Every stroke whose pointer was down at the same time at some moment. */
+  beside: PadStroke[];
+}
+
+function isDot(stroke: readonly Point[]): boolean {
+  const extent = (values: number[]) => Math.max(...values) - Math.min(...values);
+  return extent(stroke.map((p) => p.x)) <= DOT_SIZE && extent(stroke.map((p) => p.y)) <= DOT_SIZE;
+}
+
+/**
+ * The strokes that count, in their order: a motionless touch that was down together with a pointer
+ * that drew is a resting hand. Nothing else is guessed (decided 2026-12-23, after six rounds of
+ * rules that told a finger from a palm): a hand that drifts leaves a line, and the person clears
+ * the pad.
+ */
+export function withoutRestingHands(strokes: readonly PadStroke[]): PadStroke[] {
+  return strokes.filter(
+    ({ points, touch, beside }) =>
+      !(touch && isDot(points) && beside.some((other) => !isDot(other.points))),
   );
 }
 

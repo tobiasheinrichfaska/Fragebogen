@@ -1,5 +1,6 @@
-// Uploads a built app into a bunny.net storage zone: only what changed, the app last, nothing is
-// ever deleted, and the result is read back. Network and waiting are passed in (offline tests).
+// Uploads a built app into a bunny.net storage zone: only what changed, the app and then its
+// service worker last, nothing is ever deleted, and the result is read back. Network and waiting are
+// passed in (offline tests).
 import { createHash } from 'node:crypto';
 import { buildProblems, readsBack, stages, urlPath } from './plan.ts';
 import type { PublishConfig, Target } from './plan.ts';

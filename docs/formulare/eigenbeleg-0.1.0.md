@@ -16,9 +16,9 @@
 
 ## Rollen
 
-| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext |
-| --- | --- | --- | --- | --- |
-| Ausstellende Person (aussteller) | Pflicht | immer | aus „Ausgestellt von“ | Ich versichere, dass der Vorgang so stattgefunden hat, wie ich ihn beschrieben habe, und dass meine Angaben richtig sind. Bei einer Ausgabe ohne Originalbeleg versichere ich, dass mir kein verwendbarer Originalbeleg vorliegt und ich die Ausgabe nicht ein zweites Mal einreiche. |
+| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext | Überschrift beim Ausfüllen |
+| --- | --- | --- | --- | --- | --- |
+| Ausstellende Person (aussteller) | Pflicht | immer | aus „Ausgestellt von“ | Ich versichere, dass der Vorgang so stattgefunden hat, wie ich ihn beschrieben habe, und dass meine Angaben richtig sind. Bei einer Ausgabe ohne Originalbeleg versichere ich, dass mir kein verwendbarer Originalbeleg vorliegt und ich die Ausgabe nicht ein zweites Mal einreiche. | Eigenbeleg des Unternehmens |
 
 ## Felder
 

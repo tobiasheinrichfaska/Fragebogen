@@ -119,9 +119,12 @@ export function containsMarker(content: Uint8Array, markers: readonly string[]):
   return markers.some((marker) => buffer.includes(marker, 0, 'utf8'));
 }
 
-/** Upload order in stages: pages and assets first, then the service worker, then the app. */
+/**
+ * Upload order in stages: pages and assets first, then the app, then the service worker — a worker
+ * stores the app it finds when it is installed, so it must never be online beside the old one.
+ */
 export function stages<T extends { readonly path: string }>(files: readonly T[]): T[][] {
-  const rank = (file: T) => (file.path === 'index.html' ? 2 : file.path === 'sw.js' ? 1 : 0);
+  const rank = (file: T) => (file.path === 'sw.js' ? 2 : file.path === 'index.html' ? 1 : 0);
   return [0, 1, 2].map((stage) => files.filter((file) => rank(file) === stage));
 }
 

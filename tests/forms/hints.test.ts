@@ -814,6 +814,20 @@ describe('Entgeltumwandlung in the pay tests', () => {
     expect(within('720.00', 'beides', ['140.00'], ['30.00'])?.holds).toBe(false);
   });
 
+  // Audit 2026-12-23: a contract the employer pays, its subsidy left blank, was taken off without a
+  // word, and a job of 615 € became a certain Minijob.
+  it('is uncertain with "beides" when a contract names no employer subsidy', () => {
+    const blank = within('700.00', 'beides', ['100.00', '100.00'], ['15.00', null as never]);
+    expect(blank).toMatchObject({ holds: true, uncertain: true });
+    expect(blank?.detail.join(' ')).toContain('ohne Angabe zum Zuschuss des Arbeitgebers');
+    const stated = within('700.00', 'beides', ['100.00', '100.00'], ['15.00', '0.00']);
+    expect(stated?.holds).toBe(true);
+    expect(stated?.uncertain).toBeUndefined();
+    expect(stated?.detail.join(' ')).not.toContain('ohne Angabe');
+    // Only converted pay: a blank subsidy means none.
+    expect(within('700.00', 'umwandlung', ['100.00'], [null as never])?.uncertain).toBeUndefined();
+  });
+
   it('takes off nothing for an employer-financed bAV or none', () => {
     expect(within('720.00', 'arbeitgeber', ['120.00'], ['120.00'])?.holds).toBe(false);
     expect(within('720.00', 'keine', [], [])?.holds).toBe(false);

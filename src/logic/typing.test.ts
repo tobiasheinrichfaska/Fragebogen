@@ -1,6 +1,13 @@
 import type { FieldDefinition, FieldType } from './model';
 import { normalizeDate } from './normalize';
-import { fromPicker, maskRest, pickerBounds, pickerValue, typedText } from './typing';
+import {
+  caretAfterTyping,
+  fromPicker,
+  maskRest,
+  pickerBounds,
+  pickerValue,
+  typedText,
+} from './typing';
 
 // iPhone test report 2026-11-04: the keypad has digits and a comma only, and people typed no
 // separator because nothing showed that the dots appear by themselves.
@@ -88,6 +95,70 @@ describe('typedText', () => {
   it('turns every typed date into one the check accepts', () => {
     for (const keys of ['02112026', '1,2,2026', '17,05,1990', '29022028']) {
       expect(normalizeDate(typedText('date', keys)).ok).toBe(true);
+    }
+  });
+});
+
+// Audit 2026-12-23: after a correction in the middle the cursor stood at the end.
+describe('caretAfterTyping', () => {
+  /** The text with the cursor as "|" after typing left `raw`. */
+  const after = (raw: string, forward = false, type: FieldType = 'iban') => {
+    const caret = raw.indexOf('|');
+    const text = raw.replace('|', '');
+    const shown = typedText(type, text);
+    const at = caretAfterTyping(type, text, caret, shown, forward);
+    return `${shown.slice(0, at)}|${shown.slice(at)}`;
+  };
+
+  it('stays behind the character typed or before the one removed', () => {
+    expect(after('DE89 3|04 0044 0532 0130 00')).toBe('DE89 3|040 0440 5320 1300 0');
+    expect(after('DE89 38|040 0440 5320 1300 0')).toBe('DE89 38|04 0044 0532 0130 00');
+    expect(after('dE89 3704|')).toBe('DE89 3704|');
+    expect(after('d|E89')).toBe('D|E89');
+  });
+
+  it('stays at the end while typing there and after pasting', () => {
+    expect(after('DE893|')).toBe('DE89 3|');
+    expect(after('DE89370400440532013000|')).toBe('DE89 3704 0044 0532 0130 00|');
+    expect(after('|')).toBe('|');
+  });
+
+  it('is not held by the space between two groups', () => {
+    // Backspace took the space: the next one takes the digit before it.
+    expect(after('DE89|3704')).toBe('DE89| 3704');
+    // Delete took the space: the next one takes the digit behind it.
+    expect(after('DE89|3704', true)).toBe('DE89 |3704');
+    expect(after('DE89 3704|', true)).toBe('DE89 3704|');
+  });
+
+  // Audit 2026-12-23: a date corrected in the middle still threw the cursor to its end, and the next
+  // Backspace deleted the year.
+  it('stays where a date or month is corrected', () => {
+    // Backspace and Delete at the dot, which comes back at once.
+    expect(after('17|05.1990', false, 'date')).toBe('17|.05.1990');
+    expect(after('17|05.1990', true, 'date')).toBe('17.|05.1990');
+    expect(after('17.05|1990', false, 'date')).toBe('17.05|.1990');
+    expect(after('03|2026', false, 'month')).toBe('03|.2026');
+    expect(after('03|2026', true, 'month')).toBe('03.|2026');
+    // A digit typed into the full day.
+    expect(after('12|7.05.1990', false, 'date')).toBe('12|.7.05.1990');
+  });
+
+  it('stands behind the dot of a comma just typed in a date', () => {
+    expect(after('17,|', false, 'date')).toBe('17.|');
+    expect(after('17,|05.1990', false, 'date')).toBe('17.|05.1990');
+    expect(after('17,|.05.1990', false, 'date')).toBe('17.|.05.1990');
+    expect(after('03,|2026', false, 'month')).toBe('03.|2026');
+  });
+
+  it('stays at the end while a date is typed key by key', () => {
+    for (const keys of ['17,05,1990', '17051990', '1,2,2026', '17.05.1990']) {
+      let shown = '';
+      for (const key of keys) {
+        const typed = shown + key;
+        shown = typedText('date', typed);
+        expect(caretAfterTyping('date', typed, typed.length, shown)).toBe(shown.length);
+      }
     }
   });
 });
