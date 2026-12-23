@@ -25,6 +25,7 @@ import type { Inbox } from '../logic/kanzlei';
 import { fileNameFor } from '../logic/fileNames';
 import { inTurn } from '../logic/inTurn';
 import { roleOf } from '../logic/form';
+import type { Questionnaire } from '../logic/model';
 import type { FormRegistry, RegisteredForm } from '../logic/formRegistry';
 import {
   MASTER_DATA_LINK_MESSAGES,
@@ -64,7 +65,7 @@ import { SignatureScreen } from './SignatureScreen';
 import { StartScreen } from './StartScreen';
 import {
   createPdf,
-  fromPackageText,
+  fromResumeText,
   fromTransferLink,
   fromTransferText,
   openAnyFile,
@@ -437,6 +438,15 @@ function Workspace({
     );
   };
 
+  /**
+   * A written file reached the person ("Teilen", "Speichern"): the questionnaire it shows counts as
+   * saved — not one that was changed or opened since.
+   */
+  const delivered = (written: Session) => () =>
+    setSession((now) =>
+      now && now.questionnaire === written.questionnaire ? markSaved(now) : now,
+    );
+
   const saveInterim = () => {
     if (!session) return;
     const { questionnaire, form } = session;
@@ -445,11 +455,15 @@ function Workspace({
       packageText(buildPackage(questionnaire, form)),
       'application/json',
     );
-    setSession(markSaved(session));
+    const { download } = file.delivery;
+    if (download) setSession(markSaved(session));
     setBanner({
       file,
+      onDelivered: delivered(session),
       tone: 'success',
-      text: 'Zwischenstand gespeichert. Die Datei enthält alle Angaben – bitte sicher aufbewahren.',
+      text: download
+        ? 'Zwischenstand gespeichert. Die Datei enthält alle Angaben – bitte sicher aufbewahren.'
+        : 'Zwischenstand erstellt. Bitte die Datei teilen oder speichern: Sie enthält alle Angaben – bitte sicher aufbewahren.',
     });
   };
 
@@ -508,7 +522,7 @@ function Workspace({
   // While the PDF is written the page stands still for seconds: the button says so and is locked
   // (Chrome evaluation 2026-11-13, part 3 B26). The session it was made for marks it as made (B11).
   const [pdfBusy, setPdfBusy] = useState(false);
-  const [pdfMadeFor, setPdfMadeFor] = useState<Session | undefined>();
+  const [pdfMadeFor, setPdfMadeFor] = useState<Questionnaire | undefined>();
   const pdf = async (password?: string) => {
     if (!session || pdfBusy) return;
     setPdfBusy(true);
@@ -516,11 +530,11 @@ function Workspace({
     await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
     try {
       const result = await createPdf(session, password);
-      setBanner(result.message);
+      setBanner({ ...result.message, onDelivered: delivered(session) });
       // Something done while the page stood still wins; the PDF shows the state it was made for.
       if (currentSession.current !== session) return;
       setSession(result.session);
-      if (result.message.tone === 'success') setPdfMadeFor(result.session);
+      if (result.message.tone === 'success') setPdfMadeFor(session.questionnaire);
     } finally {
       setPdfBusy(false);
     }
@@ -570,7 +584,6 @@ function Workspace({
 
   const continueResumed = () => {
     if (!offer) return;
-    const now = new Date().toISOString();
     const text = resumePackageText(offer, (hash) => registry.byHash(hash)?.definition);
     if (text === undefined) {
       clearResume();
@@ -581,12 +594,7 @@ function Workspace({
       });
       return;
     }
-    const opened = fromPackageText(
-      text,
-      registry,
-      { local: now, utc: now, source: 'same-device' },
-      ['Angefangener Fragebogen aus diesem Browser fortgesetzt.'],
-    );
+    const opened = fromResumeText(text, registry);
     setOffer(undefined);
     setResumeNote(undefined);
     if (opened.kind !== 'session') {
@@ -770,7 +778,7 @@ function Workspace({
             onSaveInterim={saveInterim}
             onPdf={(password) => void pdf(password)}
             pdfBusy={pdfBusy}
-            pdfMade={pdfMadeFor === session}
+            pdfMade={pdfMadeFor === session.questionnaire}
             transfer={transferOffer(
               session.questionnaire,
               session.form,

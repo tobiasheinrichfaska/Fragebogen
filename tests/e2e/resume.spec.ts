@@ -5,7 +5,7 @@
 // file:// the other specs' guards keep proving that nothing is stored.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { APP, TEST_APP } from './app';
+import { APP, protect, TEST_APP } from './app';
 import { rememberAccess, webAppFile } from './guards';
 import { sealed, type ResumeRecord } from '../../src/logic/resume';
 import { APP_STORAGE, storageKey } from '../../src/logic/storageKeys';
@@ -36,6 +36,10 @@ async function serve(page: Page): Promise<string[]> {
   return foreign;
 }
 
+/** The test folder opened at start points: the Sofortmeldung complete, or with its last signature open. */
+const COMPLETE = '?startpunkt=sofortmeldung-vollstaendig';
+const TO_SIGN = '?startpunkt=sofortmeldung-zum-unterschreiben';
+
 /** The public app at / and the test folder at /test/ under one origin, as on the web server. */
 async function serveBoth(page: Page): Promise<string[]> {
   await rememberAccess(page);
@@ -44,6 +48,8 @@ async function serveBoth(page: Page): Promise<string[]> {
     [`${ORIGIN}/index.html`, readFileSync(APP)],
     [`${ORIGIN}/test/`, readFileSync(TEST_APP)],
     [`${ORIGIN}/test/index.html`, readFileSync(TEST_APP)],
+    [`${ORIGIN}/test/${COMPLETE}`, readFileSync(TEST_APP)],
+    [`${ORIGIN}/test/${TO_SIGN}`, readFileSync(TEST_APP)],
   ]);
   const foreign: string[] = [];
   await page.route('**/*', (route) => {
@@ -250,4 +256,92 @@ test('a link with an error leaves the address bar, so the same link opened again
   await page.goto(`${ORIGIN}/#stammdaten=2&firma=X`);
   await expect(page.locator('main')).toContainText('Stammdaten-Link:');
   await expect.poll(() => fragment(page)).toBe('');
+});
+
+// Audit 2026-12-23: a phone that can share gets no download, only „Teilen“ and „Speichern“ — the
+// browser memory was cleared although the person had closed the share sheet and no file existed.
+test.describe('on a phone that shares files instead of downloading them', () => {
+  /** The share sheet: closed by the person until `window.__shareWorks` is set. */
+  const phone = (page: Page) =>
+    page.addInitScript(() => {
+      const media = window.matchMedia.bind(window);
+      window.matchMedia = (query: string) =>
+        query === '(pointer: coarse)'
+          ? ({ ...media(query), matches: true, media: query } as MediaQueryList)
+          : media(query);
+      Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: () =>
+          (window as { __shareWorks?: boolean }).__shareWorks
+            ? Promise.resolve()
+            : Promise.reject(new DOMException('closed', 'AbortError')),
+      });
+    });
+  const banner = (page: Page) => page.locator('.banner-success').filter({ hasText: 'Teilen' });
+
+  test('an interim file nobody took keeps the questionnaire in the browser', async ({ page }) => {
+    await phone(page);
+    await serve(page);
+    await startEmployer(page);
+    await page.getByRole('button', { name: /^Unterbrechen/ }).click();
+    await page.getByRole('button', { name: 'Zwischenstand speichern' }).click();
+    await banner(page).getByRole('button', { name: 'Teilen' }).click();
+    expect(await stored(page)).not.toBeNull();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: OFFER })).toBeVisible();
+  });
+
+  test('a PDF nobody took keeps it too; shared or saved, it leaves the browser', async ({
+    page,
+  }) => {
+    await phone(page);
+    await serveBoth(page);
+    await page.goto(`${ORIGIN}/test/${COMPLETE}`);
+    const app = page.locator('.tr-app');
+    const makePdf = async () => {
+      await app.getByRole('button', { name: 'PDF erstellen' }).click();
+      await protect(page, 'Ohne Kennwort', { ifAsked: true });
+      await expect(banner(page)).toBeVisible();
+    };
+    await expect.poll(() => storedInTestFolder(page)).not.toBeNull();
+    await makePdf();
+    await banner(page).getByRole('button', { name: 'Teilen' }).click();
+    expect(await storedInTestFolder(page)).not.toBeNull();
+
+    await page.evaluate(() => ((window as { __shareWorks?: boolean }).__shareWorks = true));
+    await banner(page).getByRole('button', { name: 'Teilen' }).click();
+    await expect.poll(() => storedInTestFolder(page)).toBeNull();
+
+    await page.goto(`${ORIGIN}/`);
+    await page.goto(`${ORIGIN}/test/${COMPLETE}`);
+    await expect.poll(() => storedInTestFolder(page)).not.toBeNull();
+    await makePdf();
+    await Promise.all([
+      page.waitForEvent('download'),
+      banner(page).getByRole('button', { name: 'Speichern' }).click(),
+    ]);
+    await expect.poll(() => storedInTestFolder(page)).toBeNull();
+  });
+});
+
+// Audit 2026-12-23: after „Fortsetzen“ no part could be signed once another one was sealed.
+test('a continued questionnaire with a sealed part can be completed', async ({ page }) => {
+  await serveBoth(page);
+  await page.goto(`${ORIGIN}/test/${TO_SIGN}`);
+  const app = page.locator('.tr-app');
+  await expect.poll(() => storedInTestFolder(page)).not.toBeNull();
+  await page.goto(`${ORIGIN}/test/`);
+  await app.getByRole('button', { name: 'Fortsetzen' }).click();
+  await app.getByRole('button', { name: 'Weitermachen' }).click();
+  await app
+    .getByRole('button', { name: /^Zur Zusammenfassung/ })
+    .first()
+    .click();
+  await app.getByRole('button', { name: 'Weiter zum Abschluss' }).click();
+  await app.locator('label.confirm input').check();
+  await app.getByText('Namen tippen').click();
+  await app.locator('label.typed-name input').fill('Erika Musterfrau');
+  await app.getByRole('button', { name: 'Unterschreiben und abschließen' }).click();
+  await expect(app.locator('.card h2').first()).toHaveText('Beschäftigte Person: abgeschlossen');
 });

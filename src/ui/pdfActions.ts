@@ -92,7 +92,8 @@ export async function createPdf(
     );
     const file = handOut(result.fileName, result.bytes, 'application/pdf');
     return {
-      session: markSaved(session),
+      // On a phone nothing is written yet: saved only once shared or stored (Banner, onDelivered).
+      session: file.delivery.download ? markSaved(session) : session,
       message: {
         file,
         tone: 'success',
@@ -210,6 +211,14 @@ export function fromPackageText(
       ],
     },
   };
+}
+
+/** The questionnaire this browser kept, continued: opened like a file, its parts from this device. */
+export function fromResumeText(text: string, registry: FormRegistry): OpenResult {
+  const { local, utc } = deviceNow();
+  return fromPackageText(text, registry, { local, utc, source: 'same-device' }, [
+    'Angefangener Fragebogen aus diesem Browser fortgesetzt.',
+  ]);
 }
 
 /** Reassembles QR payloads (with those of earlier photos); missing parts ask for another file. */

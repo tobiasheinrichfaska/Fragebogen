@@ -13,6 +13,8 @@ export interface BannerMessage {
   detail?: readonly string[];
   /** A file just written: "Teilen" / "Speichern" where its delivery offers them. */
   file?: OutFile;
+  /** Called once "Teilen" or "Speichern" has handed the file over (not when the person gave up). */
+  onDelivered?: () => void;
 }
 
 export function Banner({ message, onClose }: { message: BannerMessage; onClose?: () => void }) {
@@ -32,6 +34,12 @@ export function Banner({ message, onClose }: { message: BannerMessage; onClose?:
         ? 'Teilen hat nicht geklappt; die Datei wurde stattdessen heruntergeladen.'
         : undefined,
     );
+    if (outcome !== 'cancelled') message.onDelivered?.();
+  };
+  const save = () => {
+    if (!file) return;
+    downloadFile(file.name, file.content, file.mime);
+    message.onDelivered?.();
   };
   return (
     <div
@@ -56,10 +64,7 @@ export function Banner({ message, onClose }: { message: BannerMessage; onClose?:
               </button>
             )}
             {file.delivery.save && (
-              <button
-                type="button"
-                onClick={() => downloadFile(file.name, file.content, file.mime)}
-              >
+              <button type="button" onClick={save}>
                 Speichern
               </button>
             )}
