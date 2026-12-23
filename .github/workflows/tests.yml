@@ -37,8 +37,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
-      # The unit tests, measured (thresholds in vite.config.ts; Tobias 2026-12-23).
-      - run: npm run test:coverage
+      - run: npm test
 
   e2e:
     name: E2E in Chromium, Firefox und WebKit
@@ -98,11 +97,31 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # MT-132 step 9 (Tobias 2026-12-23): PDFKit, the framework behind Apple's Preview, asks for the
-  # password of a protected PDF, refuses a wrong one and draws the first page.
+  # The next two run for pull requests only and hold up no publication (Tobias 2026-12-23): measuring
+  # takes about 14 minutes instead of 3, and a macOS runner may be long in coming.
+
+  # The unit tests again, measured; red below the thresholds in vite.config.ts.
+  coverage:
+    name: Testabdeckung
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:coverage
+
+  # MT-132: PDFKit, the framework behind Apple's Preview, asks for the password of a protected PDF,
+  # refuses a wrong one and draws the first page.
   pdfkit:
     name: PDF mit Kennwort in PDFKit (Vorschau am Mac)
-    runs-on: macos-15
+    if: github.event_name != 'push'
+    # Intel: on 2026-12-23 no arm64 runner took the job within 15 minutes.
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -124,7 +143,7 @@ jobs:
   # outsiders only: code running in this job could read it too (CLAUDE.md, Known Limitations) ...
   package:
     name: Paket zum Veröffentlichen
-    needs: [checks, e2e, pdfa, pdfkit]
+    needs: [checks, e2e, pdfa]
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/test')
     runs-on: ubuntu-24.04
     timeout-minutes: 20

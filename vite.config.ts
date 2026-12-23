@@ -221,6 +221,8 @@ export default defineConfig(({ mode }) => ({
       include: ['src/logic/**/*.ts', 'src/io/**/*.ts', 'src/build/**/*.ts', 'deploy/**/*.ts'],
       exclude: ['**/*.test.ts'],
       reporter: ['text', 'text-summary'],
+      // Just below the first measurement in the CI (2026-12-23: 93.46, 88.49, 95.78, 95.68).
+      thresholds: { statements: 93, branches: 88, functions: 95, lines: 95 },
     },
   },
 }));
