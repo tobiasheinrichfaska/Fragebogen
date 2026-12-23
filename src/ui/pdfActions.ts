@@ -226,14 +226,23 @@ export function fromResumeText(text: string, registry: FormRegistry): OpenResult
   ]);
 }
 
-/** Reassembles QR payloads (with those of earlier photos); missing parts ask for another file. */
+/**
+ * Reassembles the QR payloads of a file with those of `earlier` photos; missing parts ask for another
+ * file. Codes left over from another questionnaire do not count against this file: it is read alone,
+ * and a file that needs no other one leaves them as they are (audit 2026-12-23).
+ */
 export function fromQr(
   payloads: Uint8Array[],
   registry: FormRegistry,
   arrival: Arrival,
   notFound: string,
+  earlier: readonly Uint8Array[] = [],
 ): OpenResult {
-  const assembled = assembleQrPayloads(payloads);
+  const joined = [...earlier, ...payloads];
+  const assembled = assembleQrPayloads(joined);
+  if (!assembled.ok && assembled.issue === 'mixed' && earlier.length > 0) {
+    return { ...fromQr(payloads, registry, arrival, notFound), codesDone: false };
+  }
   if (assembled.ok) {
     const opened = fromPackageText(assembled.text, registry, arrival, [
       'Gelesen aus den QR-Codes eines Ausdrucks. Das Original bleibt die elektronische Datei.',
@@ -244,7 +253,7 @@ export function fromQr(
   if (assembled.issue === 'missing') {
     return {
       kind: 'partial',
-      collected: payloads,
+      collected: joined,
       message: {
         tone: 'info',
         text: `QR-Codes: ${assembled.found ?? 0} von ${assembled.total ?? '?'} gelesen. Bitte ein weiteres Foto oder einen Scan mit den fehlenden Codes öffnen.`,
@@ -386,7 +395,7 @@ export async function openPdfOrImage(
       if (huge)
         return { kind: 'error', message: { tone: 'error', text: imageTooLargeMessage(huge) } };
       const image = await imageFileToRgba(file);
-      return fromQr([...collected, ...readQrCodes(image)], registry, arrival, QR_MESSAGES.noCodes);
+      return fromQr(readQrCodes(image), registry, arrival, QR_MESSAGES.noCodes, collected);
     }
     const library = await pdfjs();
     const read = await readPdfAsked(library, bytes, file.name, ask);
@@ -431,10 +440,11 @@ export async function openPdfOrImage(
     // No text data pages: a scan or a print-to-PDF. Look for the QR codes on the pages.
     const payloads = (await renderPdfPages(library, bytes, readQrCodes, password)).flat();
     return fromQr(
-      [...collected, ...payloads],
+      payloads,
       registry,
       arrival,
       [DATA_LINES_MESSAGES.notFound, ...limitNotes].join(' '),
+      collected,
     );
   } catch (error) {
     return { kind: 'error', message: unreadableFile(error) };

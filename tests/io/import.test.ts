@@ -119,6 +119,42 @@ describe('import report', () => {
       expect(all.message.detail?.[0]).toContain('QR-Codes eines Ausdrucks');
   });
 
+  // Audit 2026-12-23: a code left over from a photo of another questionnaire made the app refuse a
+  // complete scan as „verschiedene Fragebögen“ and drop its codes.
+  describe('with a code left over from another questionnaire', () => {
+    const codesOf = (s: Session) => {
+      const id = s.questionnaire.questionnaireId;
+      const block = encodeDataLines(packageText(buildPackage(s.questionnaire, s.form)), id);
+      return qrPayloads(block.compressed, id, block.sha256);
+    };
+    const [scan, other] = [codesOf(completeSofortmeldung()), codesOf(employerOnly())];
+    const left = other.slice(0, 1);
+    const read = (payloads: Uint8Array[], earlier: Uint8Array[]) =>
+      fromQr(payloads, published, ARRIVAL, 'nicht gefunden', earlier);
+
+    it('opens a complete scan and keeps the left-over code', () => {
+      const result = read(scan, left);
+      expect(result.kind).toBe('session');
+      expect(result.codesDone ?? false).toBe(false);
+      expect(read(other.slice(1), left)).toMatchObject({ kind: 'session', codesDone: true });
+    });
+
+    it('collects the first photo of the new print-out alone', () => {
+      const first = read(scan.slice(0, 1), left);
+      expect(first).toMatchObject({ kind: 'partial', collected: scan.slice(0, 1) });
+      if (first.kind !== 'partial') return;
+      expect(first.message.text).toContain(`1 von ${scan.length} gelesen`);
+      expect(read(scan.slice(1), first.collected).kind).toBe('session');
+    });
+
+    it('still refuses a file that mixes questionnaires itself', () => {
+      expect(read([...scan, ...left], left)).toMatchObject({
+        kind: 'error',
+        message: { text: expect.stringContaining('verschiedenen Fragebögen') as string },
+      });
+    });
+  });
+
   it('says what was not found when a picture holds no code of this app', () => {
     expect(
       fromQr([new TextEncoder().encode('hallo')], published, ARRIVAL, 'nicht gefunden'),
