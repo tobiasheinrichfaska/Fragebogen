@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.3.0",
-  "revised": "2026-12-23T16:43",
+  "revised": "2026-12-23T18:49",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -7405,7 +7405,7 @@
           },
           "test": {
             "fn": "hoechstensGeringverdienergrenze",
-            "args": ["avBetrag"]
+            "args": ["avBetrag", "agBeschaeftigungsbeginn", "agBav", "bavBeitrag", "bavZuschuss"]
           },
           "reason": "Ausbildung mit einer Vergütung bis zur Geringverdienergrenze: Der Arbeitgeber trägt die Beiträge allein (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV)."
         },
@@ -7457,7 +7457,13 @@
           },
           "test": {
             "fn": "hoechstensGeringverdienergrenze",
-            "args": ["agMonatsentgelt"]
+            "args": [
+              "agMonatsentgelt",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss"
+            ]
           },
           "reason": "Vorgeschriebenes Vor- oder Nachpraktikum mit einem Entgelt bis zur Geringverdienergrenze."
         },
@@ -7477,7 +7483,13 @@
           },
           "test": {
             "fn": "hoechstensGeringverdienergrenze",
-            "args": ["agErwartetMonat"]
+            "args": [
+              "agErwartetMonat",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss"
+            ]
           },
           "reason": "Vorgeschriebenes Vor- oder Nachpraktikum mit einem erwarteten Entgelt bis zur Geringverdienergrenze."
         },
