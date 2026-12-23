@@ -172,13 +172,21 @@ describe('a photographed page in dim light', () => {
     expect(sorted(readQrCodes(lit(() => [paper, ink])))).toEqual(sorted(payloads));
   });
 
-  it('reads all six codes of a page in pale print', () => {
+  // Uneven toner or light: some codes lie below the share of the paper's grey, the others only below
+  // the mid-grey, and one code found kept the others from being tried.
+  it.each<[string, (y: number) => readonly [number, number]]>([
+    ['in pale print', () => [180, 120]],
+    ['with ink that fades in the lower half', (y) => [180, y < 0.5 ? 90 : 120]],
+    ['with a slight gradient of light', (y) => [220 - 45 * y, 100 + 20 * y]],
+  ])('reads all six codes of a page %s', (_, light) => {
     const six = [1, 2, 3, 4, 5, 6].map((n) =>
       Uint8Array.from({ length: 300 }, (_, i) => (i * 37 + n * 11 + (i >> 5)) & 0xff),
     );
     const pale = rasterize(six.map(qrMatrix), 3, 3);
     pale.data.forEach((value, i) => {
-      if (i % 4 !== 3) pale.data[i] = value === 0 ? 120 : 180;
+      if (i % 4 === 3) return;
+      const [paper, ink] = light(Math.floor(i / 4 / pale.width) / pale.height);
+      pale.data[i] = value === 0 ? ink : paper;
     });
     expect(sorted(readQrCodes(pale))).toEqual(sorted(six));
   });

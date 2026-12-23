@@ -52,13 +52,15 @@ export function readQrCodes(image: RgbaImage): Uint8Array[] {
   const grey = greyOf(image);
   const dark = darkMask(grey, image.width, image.height);
   const found = readCells(image, dark);
-  if (found.length > 0) return found;
-  // Pale print can lie above the share of the paper's grey and still below the mid-grey.
+  // Pale print can lie above the share of the paper's grey and still below the mid-grey, on an
+  // unevenly lit or printed page some codes only.
   const plain = Uint8Array.from(grey, (value) => (value < MID_GREY ? 1 : 0));
   if (!sameBytes(plain, dark)) {
-    const pale = readCells(image, plain);
-    if (pale.length > 0) return pale;
+    for (const code of readCells(image, plain)) {
+      if (!found.some((known) => sameBytes(known, code))) found.push(code);
+    }
   }
+  if (found.length > 0) return found;
   const code = decode(crop(image, { left: 0, top: 0, width: image.width, height: image.height }));
   return code ? [code] : [];
 }
@@ -201,7 +203,7 @@ function greyOf({ data, width, height }: RgbaImage): Float32Array {
  * its brightest pixel as the paper. At a shadow's edge the darker neighbour block counts. A block
  * without any paper (ink, a dark table) is measured against half the brightest of the image instead,
  * so it stays dark. On paper brighter than about 197 the mid-grey 128 holds; below that the limit is
- * lower, so pale print there may be missed (readQrCodes then tries the mid-grey).
+ * lower, so pale print there may be missed (readQrCodes therefore also cuts at the mid-grey).
  */
 function darkMask(grey: Float32Array, width: number, height: number): Uint8Array {
   const side = Math.max(1, Math.ceil(Math.min(width, height) / PAPER_BLOCKS));
