@@ -49,18 +49,26 @@ interface Box {
 
 /** All distinct QR payloads in an image (RGBA). */
 export function readQrCodes(image: RgbaImage): Uint8Array[] {
-  const dark = darkMask(image);
+  const grey = greyOf(image);
+  const dark = darkMask(grey, image.width, image.height);
+  const found = readCells(image, dark);
+  if (found.length > 0) return found;
+  // Pale print can lie above the share of the paper's grey and still below the mid-grey.
+  const plain = Uint8Array.from(grey, (value) => (value < MID_GREY ? 1 : 0));
+  if (!sameBytes(plain, dark)) {
+    const pale = readCells(image, plain);
+    if (pale.length > 0) return pale;
+  }
+  const code = decode(crop(image, { left: 0, top: 0, width: image.width, height: image.height }));
+  return code ? [code] : [];
+}
+
+/** The distinct payloads of the cells the image falls into along the white of `dark`. */
+function readCells(image: RgbaImage, dark: Uint8Array): Uint8Array[] {
   const found: Uint8Array[] = [];
-  const add = (payload: Uint8Array) => {
-    if (!found.some((known) => sameBytes(known, payload))) found.push(payload);
-  };
   for (const cell of cells(dark, image.width, image.height).slice(0, MAX_CELLS)) {
     const code = decodeCell(image, dark, cell);
-    if (code) add(code);
-  }
-  if (found.length === 0) {
-    const code = decode(crop(image, { left: 0, top: 0, width: image.width, height: image.height }));
-    if (code) add(code);
+    if (code && !found.some((known) => sameBytes(known, code))) found.push(code);
   }
   return found;
 }
@@ -175,29 +183,36 @@ function enlarged(image: RgbaImage, factor: number): RgbaImage {
   return { data, width, height };
 }
 
+/** The luminance of every pixel. */
+function greyOf({ data, width, height }: RgbaImage): Float32Array {
+  const grey = new Float32Array(width * height);
+  for (let i = 0; i < grey.length; i++) {
+    grey[i] =
+      0.299 * (data[i * 4] ?? 255) +
+      0.587 * (data[i * 4 + 1] ?? 255) +
+      0.114 * (data[i * 4 + 2] ?? 255);
+  }
+  return grey;
+}
+
 /**
  * 1 for a dark pixel, 0 otherwise. Dark is measured against the paper around the pixel: on a dim or
  * half-shaded photo the paper itself lies below the mid-grey (audit 2026-12-23), so each block takes
  * its brightest pixel as the paper. At a shadow's edge the darker neighbour block counts. A block
  * without any paper (ink, a dark table) is measured against half the brightest of the image instead,
- * so it stays dark. In good light the mid-grey 128 holds as before.
+ * so it stays dark. On paper brighter than about 197 the mid-grey 128 holds; below that the limit is
+ * lower, so pale print there may be missed (readQrCodes then tries the mid-grey).
  */
-function darkMask(image: RgbaImage): Uint8Array {
-  const { data, width, height } = image;
+function darkMask(grey: Float32Array, width: number, height: number): Uint8Array {
   const side = Math.max(1, Math.ceil(Math.min(width, height) / PAPER_BLOCKS));
   const columns = Math.ceil(width / side);
   const rows = Math.ceil(height / side);
-  const grey = new Float32Array(width * height);
   const paper = new Float32Array(columns * rows);
   let brightest = 0;
   for (let y = 0, i = 0; y < height; y++) {
     const row = Math.floor(y / side) * columns;
     for (let x = 0; x < width; x++, i++) {
-      const luminance =
-        0.299 * (data[i * 4] ?? 255) +
-        0.587 * (data[i * 4 + 1] ?? 255) +
-        0.114 * (data[i * 4 + 2] ?? 255);
-      grey[i] = luminance;
+      const luminance = grey[i] ?? 255;
       const block = row + Math.floor(x / side);
       if (luminance > (paper[block] ?? 0)) paper[block] = luminance;
       if (luminance > brightest) brightest = luminance;

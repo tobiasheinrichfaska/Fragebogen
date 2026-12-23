@@ -165,8 +165,22 @@ describe('a photographed page in dim light', () => {
     [125, 30],
     [115, 20],
     [70, 15],
+    // Pale print: the ink lies above the share of the paper's grey, but below the mid-grey.
+    [170, 112],
+    [150, 100],
   ])('reads all four codes on paper of grey %i with ink of grey %i', (paper, ink) => {
     expect(sorted(readQrCodes(lit(() => [paper, ink])))).toEqual(sorted(payloads));
+  });
+
+  it('reads all six codes of a page in pale print', () => {
+    const six = [1, 2, 3, 4, 5, 6].map((n) =>
+      Uint8Array.from({ length: 300 }, (_, i) => (i * 37 + n * 11 + (i >> 5)) & 0xff),
+    );
+    const pale = rasterize(six.map(qrMatrix), 3, 3);
+    pale.data.forEach((value, i) => {
+      if (i % 4 !== 3) pale.data[i] = value === 0 ? 120 : 180;
+    });
+    expect(sorted(readQrCodes(pale))).toEqual(sorted(six));
   });
 
   // The edge between two rows of codes, and across a row or a column of them.
