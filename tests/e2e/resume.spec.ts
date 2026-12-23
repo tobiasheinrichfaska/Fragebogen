@@ -162,6 +162,52 @@ test('"Fortsetzen" asks before it replaces answers given meanwhile', async ({ pa
   await expect(page.locator('main')).not.toContainText('Neue Firma GmbH');
 });
 
+// Audit 2026-12-23: the inbox of the Kanzlei station lives nowhere else either.
+test('"Fortsetzen" asks before it leaves a Kanzlei inbox with files read in', async ({
+  page,
+}, testInfo) => {
+  await serve(page);
+  await startEmployer(page);
+  await page.getByRole('button', { name: /^Unterbrechen/ }).click();
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Zwischenstand speichern' }).click(),
+  ]);
+  const interim = testInfo.outputPath('zwischenstand.json');
+  await file.saveAs(interim);
+  await page.reload();
+  await startEmployer(page);
+  await expect.poll(() => stored(page)).not.toBeNull();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: OFFER })).toBeVisible();
+
+  await page.getByRole('button', { name: /^Eingänge zusammenführen/ }).click();
+  await page.locator('input[type=file]').first().setInputFiles(interim);
+  const inbox = page.locator('ul.inbox > li');
+  await expect(inbox).toHaveCount(1);
+  const asked: string[] = [];
+  page.removeAllListeners('dialog');
+  page.once('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.getByRole('button', { name: 'Fortsetzen' }).click();
+  await expect.poll(() => asked).toEqual([expect.stringContaining('gehen verloren')]);
+  await expect(page.getByRole('heading', { name: OFFER })).toBeVisible();
+  await expect(inbox).toHaveCount(1);
+
+  // Without a file in the inbox nothing is lost, so nothing is asked.
+  await inbox.getByRole('button', { name: 'entfernen' }).click();
+  await expect(inbox).toHaveCount(0);
+  page.on('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.getByRole('button', { name: 'Fortsetzen' }).click();
+  await expect(page.getByRole('button', { name: 'Weitermachen' })).toBeVisible();
+  expect(asked).toHaveLength(1);
+});
+
 test('discarding removes it from the browser; nothing is offered again', async ({ page }) => {
   await serve(page);
   await startEmployer(page);

@@ -272,6 +272,8 @@ function Workspace({
   // one's codes and lost them (2026-12-23, MT-35 in the CI).
   const collected = useRef<Uint8Array[]>([]);
   const [readInTurn] = useState(inTurn);
+  // Whether the Kanzlei station holds files read in, kept nowhere else.
+  const inboxFilled = useRef(false);
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   // The access notice of the local configuration, asked once per visit unless remembered.
   const [accessOpen, setAccessOpen] = useState(
@@ -584,8 +586,17 @@ function Workspace({
 
   const continueResumed = () => {
     if (!offer) return;
-    // The offer stays above every screen: answers given meanwhile are kept nowhere yet. What a link
-    // opened and nobody touched may go.
+    // The offer stays above every screen: answers given meanwhile are kept nowhere yet, nor is the
+    // inbox of the Kanzlei station. What a link opened and nobody touched may go.
+    if (
+      screen.kind === 'kanzlei' &&
+      inboxFilled.current &&
+      !confirm(
+        'Die eingelesenen Eingänge und Ihre Entscheidungen gehen verloren. Den angefangenen Fragebogen fortsetzen?',
+      )
+    ) {
+      return;
+    }
     if (
       session?.dirty &&
       session !== received?.session &&
@@ -715,6 +726,9 @@ function Workspace({
             registry={registry}
             {...(start?.inbox ? { initialInbox: start.inbox } : {})}
             {...(remembered.ok && remembered.data ? { remembered: remembered.data } : {})}
+            onFilled={(filled) => {
+              inboxFilled.current = filled;
+            }}
             onBack={() => setScreen({ kind: 'start' })}
           />
         )}
