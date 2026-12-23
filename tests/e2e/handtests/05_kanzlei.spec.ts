@@ -271,6 +271,47 @@ test('MT-40: the same file chosen again counts once', async ({ page }, testInfo)
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-23: "Zur Startseite" and closing the tab dropped the inbox without a question.
+test('leaving a Kanzlei station with files read in asks first', async ({ page }, testInfo) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const pdf = await download(page, app, 'PDF erstellen', testInfo.outputPath('vollstaendig.pdf'));
+  await press(app, 'Fragebogen schließen');
+  await press(app, 'Eingänge zusammenführen');
+  let agree = false;
+  const asked: { type: string; message: string }[] = [];
+  page.removeAllListeners('dialog');
+  page.on('dialog', (dialog) => {
+    asked.push({ type: dialog.type(), message: dialog.message() });
+    void (agree ? dialog.accept() : dialog.dismiss());
+  });
+
+  // An empty inbox loses nothing.
+  await press(app, 'Zur Startseite');
+  await press(app, 'Eingänge zusammenführen');
+  expect(asked).toEqual([]);
+
+  const list = inboxCard(app).locator('ul.inbox > li');
+  await fileInput(app).setInputFiles(pdf.path);
+  await expect(list).toHaveCount(1);
+  await press(app, 'Zur Startseite');
+  await expect
+    .poll(() => asked)
+    .toEqual([{ type: 'confirm', message: expect.stringContaining('gehen verloren') }]);
+  await expect(list).toHaveCount(1);
+  await page.close({ runBeforeUnload: true });
+  await expect.poll(() => asked.map((dialog) => dialog.type)).toEqual(['confirm', 'beforeunload']);
+  await expect(list).toHaveCount(1);
+
+  agree = true;
+  await press(app, 'Zur Startseite');
+  await expect(inboxCard(app)).toHaveCount(0);
+  await expectQuiet(page, found);
+  // Left on purpose: closing the tab asks nothing any more.
+  await page.close({ runBeforeUnload: true });
+  await expect.poll(() => page.isClosed()).toBe(true);
+  expect(asked.map((dialog) => dialog.type)).toEqual(['confirm', 'beforeunload', 'confirm']);
+});
+
 test('MT-41: the form view, the PDF for the personnel file and the JSON of the Kanzlei', async ({
   page,
 }, testInfo) => {

@@ -273,7 +273,7 @@ function Workspace({
   const collected = useRef<Uint8Array[]>([]);
   const [readInTurn] = useState(inTurn);
   // Whether the Kanzlei station holds files read in, kept nowhere else.
-  const inboxFilled = useRef(false);
+  const [inboxFilled, setInboxFilled] = useState(false);
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   // The access notice of the local configuration, asked once per visit unless remembered.
   const [accessOpen, setAccessOpen] = useState(
@@ -360,14 +360,17 @@ function Workspace({
     }
   }, [session, offer, storage, registry]);
 
+  // The inbox counts only while its station is open: leaving the station drops it.
+  const losesInbox = screen.kind === 'kanzlei' && inboxFilled;
+  const unsaved = session?.dirty === true || losesInbox;
   useEffect(() => {
-    if (!session?.dirty) return;
+    if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [session?.dirty]);
+  }, [unsaved]);
 
   const apply = (result: SessionResult, next: Screen): boolean => {
     if (!result.ok) {
@@ -584,13 +587,22 @@ function Workspace({
     setBanner({ tone: 'success', text: 'Der Fragebogen wurde verworfen.' });
   };
 
+  const leaveKanzlei = () => {
+    if (
+      losesInbox &&
+      !confirm('Die eingelesenen Eingänge und Ihre Entscheidungen gehen verloren. Zur Startseite?')
+    ) {
+      return;
+    }
+    setScreen({ kind: 'start' });
+  };
+
   const continueResumed = () => {
     if (!offer) return;
     // The offer stays above every screen: answers given meanwhile are kept nowhere yet, nor is the
     // inbox of the Kanzlei station. What a link opened and nobody touched may go.
     if (
-      screen.kind === 'kanzlei' &&
-      inboxFilled.current &&
+      losesInbox &&
       !confirm(
         'Die eingelesenen Eingänge und Ihre Entscheidungen gehen verloren. Den angefangenen Fragebogen fortsetzen?',
       )
@@ -726,10 +738,8 @@ function Workspace({
             registry={registry}
             {...(start?.inbox ? { initialInbox: start.inbox } : {})}
             {...(remembered.ok && remembered.data ? { remembered: remembered.data } : {})}
-            onFilled={(filled) => {
-              inboxFilled.current = filled;
-            }}
-            onBack={() => setScreen({ kind: 'start' })}
+            onFilled={setInboxFilled}
+            onBack={leaveKanzlei}
           />
         )}
         {screen.kind === 'stammdaten' && (
