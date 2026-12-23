@@ -23,6 +23,7 @@ import { TesterInvite } from './testbereich/TesterInvite';
 import { buildPackage, packageText } from '../logic/dataPackage';
 import type { Inbox } from '../logic/kanzlei';
 import { fileNameFor } from '../logic/fileNames';
+import { inTurn } from '../logic/inTurn';
 import { roleOf } from '../logic/form';
 import type { FormRegistry, RegisteredForm } from '../logic/formRegistry';
 import {
@@ -264,8 +265,11 @@ function Workspace({
   const [resumeNote, setResumeNote] = useState<BannerMessage | undefined>(
     () => RESUME_NOTES[resumeRead.kind],
   );
-  // QR codes read so far from photos of a print-out, until all parts are there.
-  const [collected, setCollected] = useState<Uint8Array[]>([]);
+  // QR codes read so far from photos of a print-out, until all parts are there. Files are read one
+  // after the other: a photo opened while the one before was still being read started without that
+  // one's codes and lost them (2026-12-23, MT-35 in the CI).
+  const collected = useRef<Uint8Array[]>([]);
+  const [readInTurn] = useState(inTurn);
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   // The access notice of the local configuration, asked once per visit unless remembered.
   const [accessOpen, setAccessOpen] = useState(
@@ -445,20 +449,21 @@ function Workspace({
   };
 
   /** Reads a PDF, interim file or photo; photos of a print-out are collected until complete. */
-  const readOpened = async (file: File): Promise<OpenResult | undefined> => {
-    const { result: opened } = await openAnyFile(file, registry, collected, askPassword);
-    if (opened.kind === 'partial') {
-      setCollected(opened.collected);
-      setBanner(opened.message);
-      return undefined;
-    }
-    setCollected([]);
-    if (opened.kind === 'error') {
-      setBanner(opened.message);
-      return undefined;
-    }
-    return opened;
-  };
+  const readOpened = (file: File): Promise<OpenResult | undefined> =>
+    readInTurn(async () => {
+      const { result: opened } = await openAnyFile(file, registry, collected.current, askPassword);
+      if (opened.kind === 'partial') {
+        collected.current = opened.collected;
+        setBanner(opened.message);
+        return undefined;
+      }
+      collected.current = [];
+      if (opened.kind === 'error') {
+        setBanner(opened.message);
+        return undefined;
+      }
+      return opened;
+    });
 
   const open = async (file: File) => {
     const opened = await readOpened(file);
