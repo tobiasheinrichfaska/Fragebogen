@@ -326,6 +326,59 @@ test('an unsealed part passes on as a Zwischenstand link and is continued elsewh
   expect(foreignThere).toEqual([]);
 });
 
+// Audit 2026-12-23, cycle 9: the protected Zwischenstand link said „Kennwort oben“ with no password
+// above it, and „ändern“ was out of reach while nothing was sealed.
+test('a protected Zwischenstand link stands under its password, which „ändern“ replaces', async ({
+  page,
+  browser,
+}) => {
+  const foreign = await serveHosted(page);
+  await page.goto(`${ORIGIN}/`);
+  await press(page, 'Personalfragebogen: Angaben für die Sofortmeldung');
+  await press(page, 'Ich bin: Arbeitgeber');
+  await answerUntilSummary(page);
+  await press(page, 'Unterbrechen – zur Übersicht (Angaben bleiben erhalten)');
+  const main = page.locator('main');
+  const password = (await requestLink(main, 'Mit Kennwort schützen')) ?? '';
+  expect(password).toMatch(/^[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/);
+  await expect(main).toContainText('Geschützt mit dem Kennwort oben');
+  const shown = main.getByLabel('Kennwort', { exact: true });
+  await expect(shown).toHaveValue(password);
+  const field = main.getByLabel('Link zum Zwischenstand');
+  await expect(field).toHaveValue(/#weitergabe=\d&pruef=[0-9a-f]{16}&daten=[A-Za-z0-9_-]+$/);
+  const first = await field.inputValue();
+
+  await main.getByRole('button', { name: 'ändern', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Mit Kennwort schützen?' });
+  await dialog.getByRole('button', { name: 'Mit Kennwort schützen', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Neues Kennwort' }).click();
+  const changed = await dialog.getByLabel('Kennwort', { exact: true }).inputValue();
+  expect(changed).not.toBe(password);
+  await dialog.getByRole('button', { name: 'Mit diesem Kennwort weiter' }).click();
+  await expect(shown).toHaveValue(changed);
+  await expect(field).not.toHaveValue(first);
+  const link = await field.inputValue();
+
+  const other = await browser.newContext();
+  const device = await other.newPage();
+  const foreignThere = await serveHosted(device);
+  await device.goto(link);
+  await expect(device.getByRole('heading', { name: 'Geschützter Link' })).toBeVisible();
+  const typed = device.getByLabel('Kennwort', { exact: true });
+  await typed.fill(password);
+  await press(device, 'Öffnen');
+  await expect(device.getByRole('alert')).toHaveText(
+    'Das Kennwort passt nicht zu diesem Link. Bitte prüfen Sie es und geben Sie es noch einmal ein.',
+  );
+  await typed.fill(changed);
+  await press(device, 'Öffnen');
+  await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
+  await expect(device.getByRole('button', { name: 'Weitermachen' })).toBeVisible();
+  await other.close();
+  expect(foreign).toEqual([]);
+  expect(foreignThere).toEqual([]);
+});
+
 test('a link passed on with a password opens only with it (Tobias 2026-11-06)', async ({
   page,
   browser,
