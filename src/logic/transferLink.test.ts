@@ -177,20 +177,22 @@ describe('compact links, version 3 (2026-11-24)', () => {
 
   it('refuses a changed answer: the rebuilt hashes no longer fit the content hash', () => {
     const signed = personSigned();
-    const parsed = parseTransferFragment(fragmentOf(signed));
-    if (parsed?.ok !== true || parsed.kind !== 'open') throw new Error('not parsed');
-    const forged = JSON.parse(parsed.questionnaireText) as Questionnaire;
+    // The answer changes in the compact text, as in a link: it carries no hashes, the reader rebuilds them.
+    const forged = JSON.parse(compactText(signed)) as Questionnaire;
     const part = Object.values(forged.parts)[0]?.[0];
     if (!part) throw new Error('no part');
     const id = Object.keys(part.data)[0] ?? '';
+    expect(part.seal?.payload.fieldHashes).toBeUndefined();
     part.data[id] = 'anders';
-    const opened = transferPackageText(JSON.stringify(forged), carried);
+    const expanded = expandText(JSON.stringify(forged));
+    if (expanded === undefined) throw new Error('not expanded');
+    const opened = transferPackageText(expanded, carried);
     if (!opened.ok) throw new Error(opened.issue);
     const decoded = decodePackage(JSON.parse(opened.text), beispielRegistry());
     if (!decoded.ok) throw new Error(JSON.stringify(decoded.issues));
-    expect(
-      verifyQuestionnaire(decoded.questionnaire, { registry: beispielRegistry() }).level,
-    ).not.toBe('ok');
+    const report = verifyQuestionnaire(decoded.questionnaire, { registry: beispielRegistry() });
+    expect(report.parts[0]?.level).toBe('invalid');
+    expect(report.parts[0]?.findings.map((finding) => finding.code)).toEqual(['payloadAltered']);
   });
 
   it('still reads links of versions 1 and 2, unchanged', () => {

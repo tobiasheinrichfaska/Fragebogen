@@ -344,6 +344,8 @@ describe('normalizeFieldValue', () => {
     const inputs: [FieldType, unknown][] = [
       ['text', ' a  b '],
       ['date', '1.2.2026'],
+      ['month', '3/2027'],
+      ['number', '37,5'],
       ['money', '1.234,5'],
       ['iban', 'de89 3704 0044 0532 0130 00'],
       ['taxId', '86 095 742 719'],
@@ -354,7 +356,7 @@ describe('normalizeFieldValue', () => {
       ['boolean', false],
     ];
     for (const [type, raw] of inputs) {
-      const definition = field(type, { options: OPTIONS });
+      const definition = field(type, { options: OPTIONS, decimals: 1 });
       const once = normalizeFieldValue(definition, raw);
       if (!once.ok) throw new Error(`${type} rejected ${String(raw)}`);
       expect(normalizeFieldValue(definition, once.value)).toEqual(once);
