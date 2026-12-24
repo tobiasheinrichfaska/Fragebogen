@@ -1,7 +1,9 @@
 // Ids named like members of Object.prototype (audit 2026-11-14): records are plain objects, so a role
 // or field called "constructor" read as `parts[role] ?? []` found the inherited function, and a file
-// with such an id decoded and verified, then made the Kanzlei merge throw (blank app). Such ids are
-// refused wherever an id is decoded — in a form definition and in a questionnaire file.
+// with such an id decoded and verified, then made the Kanzlei merge throw (blank app). As ids of
+// roles, sections, fields and notices (pattern `ID`) such names are refused, in a form definition and
+// in a questionnaire file. Form ids and option ids may be such a name: never look one up in a plain
+// object without checking that the key is its own.
 import beispiel from '../../tests/fixtures/forms/beispiel/1.0.0.json';
 import { QUESTIONNAIRE_ID, twoRoles } from '../../tests/support/sample';
 import { fileNameFor } from './fileNames';
