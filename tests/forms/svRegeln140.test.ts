@@ -1,0 +1,935 @@
+// Personalfragebogen 1.4.0: the SV proposals corrected after the audit of December 2026. Each case
+// names what 1.3.0 (published, frozen) proposes and what 1.4.0 must propose; the reasons stand in
+// docs/rechtliches.md. "(p)" = "bitte prüfen". Fictitious persons. Not legal advice.
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { visibleFields } from '../../src/logic/form';
+import { checkHints, HINT_TESTS } from '../../src/logic/hints';
+import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
+import { ANLAGE_16 } from '../support/anlage16';
+import { formVersion, readJson } from '../support/formFiles';
+import { ok, QUESTIONNAIRE_ID } from '../support/sample';
+import {
+  actual,
+  assess,
+  masked,
+  shownValue,
+  wanted,
+  type Answers,
+  type Expected,
+} from '../support/svCase';
+
+const form = formVersion('personalfragebogen', '1.4.0');
+const before = formVersion('personalfragebogen', '1.3.0');
+
+const person = (more: Answers = {}): Answers => ({
+  geburtsdatum: '1990-05-17',
+  status: 'arbeitnehmer',
+  grundsicherung: false,
+  elternzeitAnderswo: false,
+  bezugRente: false,
+  artLautVereinbarung: 'festeStelle',
+  weitereBeschaeftigung: false,
+  krankenversicherung: 'gesetzlich',
+  versorgungswerk: 'nein',
+  ...more,
+});
+const student = (more: Answers = {}) =>
+  person({
+    geburtsdatum: '2003-05-17',
+    status: 'student',
+    studienArt: 'vollzeit',
+    urlaubssemester: false,
+    fachsemester: '5',
+    ueber20hJahr: false,
+    ...more,
+  });
+const employer = (more: Answers = {}): Answers => ({
+  agAnlass: 'neueinstellung',
+  agBeschaeftigungsbeginn: '2026-03-01',
+  agEntgeltArt: 'monatsentgelt',
+  agMonatsentgelt: '2500.00',
+  agUeberJaeg: false,
+  agBeschaeftigungsart: 'svpflichtig',
+  agBefristet: false,
+  agArbeitszeitform: 'teilzeit',
+  agArbeitszeitmodell: 'wechselnd',
+  agWochenstunden: '18.00',
+  agBav: 'keine',
+  ...more,
+});
+const werkstudent = (more: Answers = {}) =>
+  employer({
+    agBeschaeftigungsart: 'werkstudent',
+    agNurSemesterferien: false,
+    agVorlesungszeitStunden: '18.00',
+    agMonatsentgelt: '1200.00',
+    ...more,
+  });
+const praktikum = (more: Answers = {}) =>
+  werkstudent({
+    agBeschaeftigungsart: 'praktikum',
+    agPraktikumArt: 'freiwillig',
+    agPraktikumBis: '2026-12-31',
+    ...more,
+  });
+const training = (more: Answers = {}) =>
+  employer({
+    agBeschaeftigungsart: 'ausbildung',
+    agAusserbetrieblich: false,
+    agArbeitszeitform: 'vollzeit',
+    ...more,
+  });
+const allowance = (amount: string): Answers => ({
+  agEntgeltArt: 'ausbildungsverguetung',
+  agAusbildungsverguetung: [{ rowId: 'r1', avJahr: '1', avBetrag: amount }],
+});
+const full = { bezugRente: true, rentenart: 'altersvoll', status: 'ruhestand' };
+const selfEmployed = { status: 'selbstaendig', selbstHauptberuf: true };
+const minijob = (more: Answers = {}) =>
+  employer({ agBeschaeftigungsart: 'minijob', agMonatsentgelt: '500.00', ...more });
+const vorruhestand = (more: Answers = {}): Answers => ({
+  agAnlass: 'neueinstellung',
+  agBeschaeftigungsbeginn: '2026-03-01',
+  agEntgeltArt: 'keines',
+  agUeberJaeg: false,
+  agBeschaeftigungsart: 'vorruhestand',
+  agVorruhestandBetrag: '3000.00',
+  ...more,
+});
+
+const proposals = (p: Answers, a: Answers, of = form) => {
+  const r = assess(p, a, of);
+  return `${shownValue(r.pgr)} · ${shownValue(r.bgr)}`;
+};
+const hints = (p: Answers, a: Answers, of = form) => {
+  let q = createQuestionnaire(QUESTIONNAIRE_ID, of);
+  for (const [role, answers] of [
+    ['person', p],
+    ['arbeitgeber', a],
+  ] as const) {
+    q = ok(startPart(q, of, role));
+    // Two passes: a follow-up may stand before the answer that opens it.
+    for (const pass of [1, 2]) {
+      for (const [id, raw] of Object.entries(answers)) {
+        const result = setValue(q, of, role, id, raw);
+        if (result.ok) q = result.questionnaire;
+        else if (pass === 2 && result.code !== 'fieldNotAvailable') throw new Error(id);
+      }
+    }
+  }
+  return checkHints(q, of.definition).map((h) => h.id);
+};
+
+type Row = [string, Answers, Answers, string, string];
+
+const CASES: Record<string, Row[]> = {
+  'hauptberuflich Selbständige sind nicht kv-pflichtig (§ 5 Abs. 5 SGB V)': [
+    ['gesetzlich', person(selfEmployed), employer(), '101 · 1111', '101 · 0110 (p)'],
+    [
+      'privat, unverändert',
+      person({ ...selfEmployed, krankenversicherung: 'privat' }),
+      employer(),
+      '101 · 0110 (p)',
+      '101 · 0110 (p)',
+    ],
+    [
+      'nur nebenbei selbständig',
+      person({ status: 'selbstaendig', selbstHauptberuf: false }),
+      employer(),
+      '101 · 1111',
+      '101 · 1111',
+    ],
+    ['im Minijob bleibt es bei 6', person(selfEmployed), minijob(), '109 · 6100', '109 · 6100'],
+  ],
+  'Geringverdienergrenze und „ohne Entgelt“ folgen dem Betrag, nicht der Entgeltart': [
+    [
+      'Ausbildung, Monatsentgelt 300 €',
+      person(),
+      training({ agMonatsentgelt: '300.00' }),
+      '102 · 1111',
+      '121 · 1111',
+    ],
+    [
+      'Ausbildung, Stundenlohn, 300 € erwartet',
+      person(),
+      training({
+        agEntgeltArt: 'stundenlohn',
+        agStundenlohn: '3.00',
+        agMonatsentgelt: null,
+        agErwartetMonat: '300.00',
+      }),
+      '102 · 1111',
+      '121 · 1111',
+    ],
+    [
+      'duales Studium, Monatsentgelt 325 €',
+      person(),
+      training({ agBeschaeftigungsart: 'dualesStudium', agMonatsentgelt: '325.00' }),
+      '102 · 1111',
+      '121 · 1111',
+    ],
+    [
+      'Ausbildung, 325,01 €',
+      person(),
+      training({ agMonatsentgelt: '325.01' }),
+      '102 · 1111',
+      '102 · 1111',
+    ],
+    [
+      'Ausbildung, 0 €',
+      person(),
+      training({ agMonatsentgelt: '0.00' }),
+      '102 · 1111',
+      '102 · 0110',
+    ],
+    [
+      'Ausbildung, „kein Arbeitsentgelt“',
+      person(),
+      training({ agEntgeltArt: 'keines', agMonatsentgelt: null }),
+      '102 · 1111',
+      '102 · 0110 (p)',
+    ],
+    [
+      'Vorpraktikum, Ausbildungsvergütung 300 €',
+      person(),
+      praktikum({
+        agPraktikumArt: 'pflichtVorNach',
+        agMonatsentgelt: null,
+        ...allowance('300.00'),
+      }),
+      '105 · 1111',
+      '121 · 1111',
+    ],
+    [
+      'Vorpraktikum, Ausbildungsvergütung 0 €',
+      person(),
+      praktikum({ agPraktikumArt: 'pflichtVorNach', agMonatsentgelt: null, ...allowance('0.00') }),
+      '105 · 1111',
+      '105 · 0110',
+    ],
+  ],
+  'Werkstudentenregel nur für ordentlich Studierende': [
+    [
+      'berufsbegleitend oder dual',
+      student({ studienArt: 'dual' }),
+      werkstudent(),
+      '106 · 0100',
+      '101 (p) · 1111 (p)',
+    ],
+    [
+      'Urlaubssemester',
+      student({ urlaubssemester: true }),
+      werkstudent(),
+      '106 · 0100',
+      '101 · 1111',
+    ],
+    ['Promotion', student({ studienArt: 'promotion' }), werkstudent(), '106 · 0100', '101 · 1111'],
+    ['kein Studium angegeben', person(), werkstudent(), '106 · 0100', '101 (p) · 1111 (p)'],
+    [
+      'Teilzeitstudium',
+      student({ studienArt: 'teilzeit' }),
+      werkstudent(),
+      '106 · 0100',
+      '106 (p) · 0100 (p)',
+    ],
+    [
+      'Teilzeitstudium, 25 Stunden',
+      student({ studienArt: 'teilzeit' }),
+      werkstudent({ agVorlesungszeitStunden: '25.00', agRandzeiten: false }),
+      '101 · 1111',
+      '101 · 1111',
+    ],
+    ['Vollzeitstudium, unverändert', student(), werkstudent(), '106 · 0100', '106 · 0100'],
+    [
+      'freiwilliges Praktikum im Urlaubssemester',
+      student({ urlaubssemester: true }),
+      praktikum(),
+      '106 (p) · 0100',
+      '101 · 1111',
+    ],
+    [
+      'Urlaubssemester, befreit für das Versorgungswerk',
+      student({ urlaubssemester: true, versorgungswerk: 'befreit' }),
+      werkstudent(),
+      '190 · 0000',
+      '101 · 1011',
+    ],
+    [
+      'mehr als 25 Fachsemester',
+      student({ fachsemester: '26' }),
+      werkstudent(),
+      '101 (p) · 1111',
+      '101 (p) · 1111 (p)',
+    ],
+  ],
+  'Regelaltersgrenze: frei erst nach Ablauf des Monats': [
+    [
+      'erreicht am 14.07.2026, Beginn 20.07.2026',
+      person({ ...full, geburtsdatum: '1960-03-15', ragErreicht: 'ja', rvVerzicht: 'nein' }),
+      employer({ agBeschaeftigungsbeginn: '2026-07-20' }),
+      '119 · 3321 (p)',
+      '120 · 3111',
+    ],
+    [
+      'erreicht am 01.01.2026, Beginn 02.01.2026',
+      person({ ...full, geburtsdatum: '1959-11-02', rvVerzicht: 'nein' }),
+      employer({ agBeschaeftigungsbeginn: '2026-01-02' }),
+      '119 · 3321 (p)',
+      '120 · 3111',
+    ],
+    [
+      'Beginn am Ersten des Folgemonats',
+      person({ ...full, geburtsdatum: '1960-03-15', ragErreicht: 'ja', rvVerzicht: 'nein' }),
+      employer({ agBeschaeftigungsbeginn: '2026-08-01' }),
+      '119 · 3321 (p)',
+      '119 · 3321',
+    ],
+    [
+      'mit Verzicht',
+      person({ ...full, geburtsdatum: '1960-03-15', ragErreicht: 'ja', rvVerzicht: 'ja' }),
+      employer({ agBeschaeftigungsbeginn: '2026-08-01' }),
+      '120 · 3121 (p)',
+      '120 · 3121',
+    ],
+    [
+      'Minijob im Monat des Erreichens',
+      person({ ...full, geburtsdatum: '1960-03-15', ragErreicht: 'ja', rvVerzicht: 'nein' }),
+      minijob({ agBeschaeftigungsbeginn: '2026-07-20' }),
+      '109 · 6500',
+      '109 · 6100',
+    ],
+    [
+      'Pension wegen Alters ist an keinen Monat gebunden',
+      person({
+        status: 'ruhestand',
+        bezugPension: true,
+        pensionArt: 'alter',
+        beamtBeihilfe: false,
+        geburtsdatum: '1960-03-15',
+        ragErreicht: 'ja',
+        rvVerzicht: 'nein',
+      }),
+      employer({ agBeschaeftigungsbeginn: '2026-07-20' }),
+      '119 · 3321 (p)',
+      '119 · 3311',
+    ],
+  ],
+  'Regelaltersgrenze: Das Geburtsdatum entscheidet, ein Widerspruch wird geprüft': [
+    [
+      'erreicht, Angabe „Nein“',
+      person({ ...full, geburtsdatum: '1960-03-15', ragErreicht: 'nein' }),
+      employer({ agBeschaeftigungsbeginn: '2026-09-01' }),
+      '120 · 3121 (p)',
+      '119 (p) · 3321 (p)',
+    ],
+    [
+      'erreicht, „Weiß ich nicht“',
+      person({ ...full, geburtsdatum: '1960-03-15', ragErreicht: 'unbekannt' }),
+      employer({ agBeschaeftigungsbeginn: '2026-09-01' }),
+      '120 · 3121 (p)',
+      '119 (p) · 3321 (p)',
+    ],
+    [
+      'noch nicht erreicht, Angabe „Ja“',
+      person({ ...full, geburtsdatum: '1960-08-15', ragErreicht: 'ja', rvVerzicht: 'nein' }),
+      employer({ agBeschaeftigungsbeginn: '2026-07-01' }),
+      '119 · 3311',
+      '120 (p) · 3111 (p)',
+    ],
+    [
+      'noch nicht erreicht, Angabe „Nein“: einig',
+      person({ ...full, geburtsdatum: '1960-08-15', ragErreicht: 'nein' }),
+      employer({ agBeschaeftigungsbeginn: '2026-07-01' }),
+      '120 · 3111',
+      '120 · 3111',
+    ],
+    [
+      'Minijob, erreicht, Angabe „Nein“',
+      person({
+        ...full,
+        geburtsdatum: '1960-03-15',
+        ragErreicht: 'nein',
+        artLautVereinbarung: 'minijob',
+        rvBefreiungWunsch: 'nein',
+      }),
+      minijob({ agBeschaeftigungsbeginn: '2026-09-01' }),
+      '109 · 6100',
+      '109 · 6500 (p)',
+    ],
+    [
+      'ohne Rente, erreicht, Angabe „Nein“: nach früherer Versicherung nicht gefragt',
+      person({ geburtsdatum: '1960-03-15', ragErreicht: 'nein' }),
+      employer({ agBeschaeftigungsbeginn: '2026-09-01' }),
+      '101 · 1121 (p)',
+      '101 · 1121 (p)',
+    ],
+  ],
+  'Studierende in einer versicherungspflichtig vorgesehenen Beschäftigung': [
+    [
+      'für das Versorgungswerk befreit, 18 Stunden',
+      student({ versorgungswerk: 'befreit' }),
+      employer({ agMonatsentgelt: '1200.00' }),
+      '101 · 1011',
+      '190 (p) · 0000 (p)',
+    ],
+    [
+      'befreit, als Minijob über der Grenze vorgesehen',
+      student({ versorgungswerk: 'befreit' }),
+      minijob({ agMonatsentgelt: '1200.00' }),
+      '101 (p) · 1011',
+      '190 (p) · 0000 (p)',
+    ],
+    [
+      'Wochenstunden unbekannt',
+      student(),
+      employer({
+        agMonatsentgelt: '1200.00',
+        agArbeitszeitmodell: 'anderes',
+        agWochenstunden: null,
+      }),
+      '101 · 1111',
+      '101 (p) · 1111 (p)',
+    ],
+    [
+      'Wochenstunden unbekannt, als Minijob über der Grenze vorgesehen',
+      student(),
+      minijob({
+        agMonatsentgelt: '1200.00',
+        agArbeitszeitmodell: 'anderes',
+        agWochenstunden: null,
+      }),
+      '101 (p) · 1111',
+      '101 (p) · 1111 (p)',
+    ],
+    [
+      'Wochenstunden unbekannt, aber Vollzeit',
+      student(),
+      employer({
+        agArbeitszeitmodell: 'anderes',
+        agWochenstunden: null,
+        agArbeitszeitform: 'vollzeit',
+      }),
+      '101 · 1111',
+      '101 · 1111',
+    ],
+    [
+      'Schicht: 72 Stunden in 4 Wochen = 18',
+      student(),
+      employer({
+        agMonatsentgelt: '1200.00',
+        agArbeitszeitmodell: 'schicht',
+        agWochenstunden: null,
+        agZyklusWochen: '4',
+        agStundenZyklus: '72.00',
+      }),
+      '101 · 1111',
+      '106 (p) · 0100 (p)',
+    ],
+    [
+      'Schicht: 96 Stunden in 4 Wochen = 24',
+      student(),
+      employer({
+        agMonatsentgelt: '1200.00',
+        agArbeitszeitmodell: 'schicht',
+        agWochenstunden: null,
+        agZyklusWochen: '4',
+        agStundenZyklus: '96.00',
+      }),
+      '101 · 1111',
+      '101 · 1111',
+    ],
+  ],
+  'Studierende in einer Aushilfe, die nicht kurzfristig ist': [
+    ['18 Stunden', student(), shortTerm(), '101 (p) · 1111', '106 (p) · 0100 (p)'],
+    [
+      '18 Stunden, befreit',
+      student({ versorgungswerk: 'befreit' }),
+      shortTerm(),
+      '101 (p) · 1011',
+      '190 (p) · 0000 (p)',
+    ],
+    [
+      '30 Stunden',
+      student(),
+      shortTerm({ agWochenstunden: '30.00' }),
+      '101 (p) · 1111',
+      '101 (p) · 1111',
+    ],
+    [
+      'kurzfristig bleibt kurzfristig',
+      student(),
+      shortTerm({
+        agKurzfristigBis: '2026-04-30',
+        agBefristetBis: '2026-04-30',
+        agKurzfristigArbeitstage: '40',
+      }),
+      '110 · 0000',
+      '110 · 0000',
+    ],
+  ],
+  'Werkstudent mit Minijob-Entgelt: arbeitslosenversicherungsfrei (§ 27 Abs. 2 SGB III)': [
+    [
+      'berufsbegleitend oder dual',
+      student({ studienArt: 'dual' }),
+      werkstudent({ agMonatsentgelt: '500.00' }),
+      '109 · 6100',
+      '109 · 6100',
+    ],
+    [
+      '25 Stunden',
+      student(),
+      werkstudent({
+        agMonatsentgelt: '500.00',
+        agVorlesungszeitStunden: '25.00',
+        agRandzeiten: false,
+      }),
+      '109 · 6110',
+      '109 · 6100',
+    ],
+  ],
+  'Vorruhestandsgeld: PV folgt der KV, 9 für freiwillig Versicherte': [
+    [
+      'privat',
+      person({ krankenversicherung: 'privat' }),
+      vorruhestand(),
+      '108 · 0101 (p)',
+      '108 · 0100 (p)',
+    ],
+    [
+      'über der JAEG, Firmenzahler',
+      person(),
+      vorruhestand({
+        agVorruhestandBetrag: '7000.00',
+        agUeberJaeg: true,
+        agFirmenzahler: 'firmenzahler',
+      }),
+      '108 · 3101 (p)',
+      '108 · 9101 (p)',
+    ],
+    [
+      'über der JAEG, Selbstzahler',
+      person(),
+      vorruhestand({
+        agVorruhestandBetrag: '7000.00',
+        agUeberJaeg: true,
+        agFirmenzahler: 'selbstzahler',
+      }),
+      '108 · 3101 (p)',
+      '108 · 0101 (p)',
+    ],
+    [
+      'über der JAEG ohne Angabe des Arbeitgebers',
+      person(),
+      vorruhestand({ agVorruhestandBetrag: '7000.00' }),
+      '108 · 3101 (p)',
+      '108 · 9101 (p)',
+    ],
+    [
+      'Beihilfe, gesetzlich versichert',
+      person({ status: 'beamter', beamtBeihilfe: true }),
+      vorruhestand(),
+      '108 · 3100 (p)',
+      '108 · 0100 (p)',
+    ],
+    [
+      'versicherungspflichtig, unverändert',
+      person(),
+      vorruhestand(),
+      '108 · 3101 (p)',
+      '108 · 3101 (p)',
+    ],
+  ],
+  'Pension wegen Dienstunfähigkeit: kein Krankengeld (§ 50 Abs. 1 S. 1 Nr. 2 SGB V)': [
+    [
+      'gesetzlich, ohne Beihilfe',
+      person({
+        status: 'ruhestand',
+        bezugPension: true,
+        pensionArt: 'dienstunfaehigkeit',
+        beamtBeihilfe: false,
+      }),
+      employer({ agMonatsentgelt: '2500.00' }),
+      '101 · 1111',
+      '101 · 3111',
+    ],
+    [
+      'mit Beihilfe, unverändert',
+      person({
+        status: 'ruhestand',
+        bezugPension: true,
+        pensionArt: 'dienstunfaehigkeit',
+        beamtBeihilfe: true,
+      }),
+      employer(),
+      '101 · 0110',
+      '101 · 0110',
+    ],
+  ],
+  'Entgelterhöhung über die JAEG: Pflicht bis zum Jahresende (§ 6 Abs. 4 SGB V)': [
+    ...(['nichtFreiwillig', 'unbekannt'].map((agFirmenzahler) => [
+      `Änderung, ${agFirmenzahler}`,
+      person(),
+      raise({ agFirmenzahler }),
+      '101 · 9111 (p)',
+      '101 · 1111 (p)',
+    ]) satisfies Row[]),
+    [
+      'Änderung, schon freiwillig versichert (Firmenzahler)',
+      person(),
+      raise({ agFirmenzahler: 'firmenzahler' }),
+      '101 · 9111',
+      '101 · 9111',
+    ],
+    [
+      'Neueinstellung, unverändert',
+      person(),
+      raise({ agAnlass: 'neueinstellung', agFirmenzahler: 'unbekannt' }),
+      '101 · 9111 (p)',
+      '101 · 9111 (p)',
+    ],
+  ],
+  'Minijob nach der Regelaltersgrenze, frühere Versicherung unbekannt': [
+    [
+      'Minijob',
+      person({
+        geburtsdatum: '1958-01-01',
+        status: 'haushalt',
+        rvNieVersichert: 'unbekannt',
+        artLautVereinbarung: 'minijob',
+        rvBefreiungWunsch: 'nein',
+      }),
+      minijob(),
+      '109 · 6100',
+      '109 · 6100 (p)',
+    ],
+    [
+      'Befreiung gewünscht: 5 gilt in jedem Fall',
+      person({
+        geburtsdatum: '1958-01-01',
+        status: 'haushalt',
+        rvNieVersichert: 'unbekannt',
+        artLautVereinbarung: 'minijob',
+        rvBefreiungWunsch: 'ja',
+      }),
+      minijob(),
+      '109 · 6500',
+      '109 · 6500',
+    ],
+  ],
+  'Freiwilligendienst neben Vollrente oder Pension: RV 3 steht nicht in Anlage 16': [
+    [
+      'Pension mit Beihilfe',
+      person({
+        status: 'ruhestand',
+        bezugPension: true,
+        pensionArt: 'alter',
+        beamtBeihilfe: true,
+        rvVerzicht: 'nein',
+      }),
+      employer({ agBeschaeftigungsart: 'freiwilligendienst', agMonatsentgelt: '500.00' }),
+      '123 · 0310',
+      '123 · 0310 (p)',
+    ],
+    [
+      'Altersvollrente',
+      person({ ...full, geburtsdatum: '1958-01-01', rvVerzicht: 'nein' }),
+      employer({ agBeschaeftigungsart: 'freiwilligendienst', agMonatsentgelt: '500.00' }),
+      '123 · 3321 (p)',
+      '123 · 3321 (p)',
+    ],
+  ],
+  'Ausbildung nach der Regelaltersgrenze: RV 3 und AV 2 stehen nicht in Anlage 16': [
+    [
+      'Altersvollrente',
+      person({ ...full, geburtsdatum: '1958-01-01', rvVerzicht: 'nein' }),
+      training({ agMonatsentgelt: '1000.00' }),
+      '102 · 3321 (p)',
+      '102 · 3321 (p)',
+    ],
+  ],
+  'Arbeitgeber sagt „über der JAEG“, die Rechnung liegt darunter': [
+    [
+      '6.400 €, Firmenzahler',
+      person(),
+      employer({ agMonatsentgelt: '6400.00', agUeberJaeg: true, agFirmenzahler: 'firmenzahler' }),
+      '101 · 1111',
+      '101 · 1111 (p)',
+    ],
+    [
+      '6.500 €, Firmenzahler: einig',
+      person(),
+      employer({ agMonatsentgelt: '6500.00', agUeberJaeg: true, agFirmenzahler: 'firmenzahler' }),
+      '101 · 9111',
+      '101 · 9111',
+    ],
+  ],
+  'Rente aus dem Ausland': [
+    ...(
+      [
+        ['altersvoll', '101 · 3111 (p)'],
+        ['emVoll', '101 · 3101 (p)'],
+        ['andere', '101 · 1111'],
+        ['unbekannt', '101 · 1111 (p)'],
+      ] as const
+    ).map(
+      ([auslandsrenteArt, now]) =>
+        [
+          auslandsrenteArt,
+          person({
+            geburtsdatum: '1963-01-01',
+            status: 'ruhestand',
+            bezugRente: true,
+            rentenart: 'ausland',
+            auslandsrenteArt,
+          }),
+          employer(),
+          '101 · 1111',
+          now,
+        ] satisfies Row,
+    ),
+  ],
+  '26-Wochen-Regel der Werkstudenten (Rundschreiben Tz. A 1.2.4 d)': [
+    [
+      '181 Tage davor, 97 Tage in den Ferien, Vollzeit',
+      over20('2025-11-01', '2026-04-30'),
+      holidays(),
+      '106 · 0100 (p)',
+      '101 (p) · 1111 (p)',
+    ],
+    [
+      'nur 31 Tage davor',
+      over20('2025-12-01', '2025-12-31'),
+      holidays(),
+      '106 · 0100 (p)',
+      '106 (p) · 0100 (p)',
+    ],
+    ['Ferien ohne frühere Zeiten, unverändert', student(), holidays(), '106 · 0100', '106 · 0100'],
+  ],
+};
+
+function shortTerm(more: Answers = {}): Answers {
+  return employer({
+    agBeschaeftigungsart: 'kurzfristig',
+    agMonatsentgelt: '1200.00',
+    agKurzfristigBis: '2026-07-31',
+    agKurzfristigArbeitstage: '90',
+    agRahmenvereinbarung: false,
+    agBefristet: true,
+    agBefristetBis: '2026-07-31',
+    ...more,
+  });
+}
+function raise(more: Answers): Answers {
+  return employer({
+    agAnlass: 'aenderung',
+    agBeschaeftigungsbeginn: '2026-07-01',
+    agMonatsentgelt: '7000.00',
+    agUeberJaeg: true,
+    ...more,
+  });
+}
+function over20(von: string, bis: string): Answers {
+  return student({
+    ueber20hJahr: true,
+    ueber20hZeiten: [
+      {
+        rowId: 'r1',
+        ueber20hVon: von,
+        ueber20hBis: bis,
+        ueber20hStunden: '25',
+        ueber20hFerien: false,
+      },
+    ],
+  });
+}
+function holidays(): Answers {
+  return werkstudent({
+    agNurSemesterferien: true,
+    agVorlesungszeitStunden: null,
+    agBeschaeftigungsbeginn: '2026-07-10',
+    agBefristet: true,
+    agBefristetBis: '2026-10-14',
+    agMonatsentgelt: '2800.00',
+    agArbeitszeitform: 'vollzeit',
+    agWochenstunden: '38.00',
+  });
+}
+
+describe.each(Object.entries(CASES))('%s', (_title, rows) => {
+  it.each(rows)('%s', (_name, p, a, was, now) => {
+    // The case stands as described: only the question of 1.4.0 is unknown to 1.3.0.
+    const known = Object.fromEntries(Object.entries(p).filter(([id]) => id !== 'auslandsrenteArt'));
+    expect(proposals(known, a, before), '1.3.0').toBe(was);
+    expect(proposals(p, a), '1.4.0').toBe(now);
+  });
+
+  it('proposes only combinations DEÜV Anlage 16 allows', () => {
+    for (const [name, p, a] of rows) {
+      const r = assess(p, a, form);
+      const allowed = ANLAGE_16[r.pgr?.value ?? ''];
+      // The annex knows neither RV 3 (§ 172 SGB VI) nor AV 2 (§ 346 SGB III) for these groups; the
+      // proposal follows the law and asks for a check, never silently.
+      if (/^(102|123)$/.test(r.pgr?.value ?? '') && /^.3/.test(r.bgr?.value ?? '')) {
+        expect(r.bgr?.check, name).toBe(true);
+        continue;
+      }
+      [...(r.bgr?.value ?? '')].forEach((digit, i) => {
+        expect(allowed?.[i], `${name}: ${r.pgr?.value ?? ''} · ${r.bgr?.value ?? ''}`).toContain(
+          digit,
+        );
+      });
+    }
+  });
+});
+
+describe('Übergangsbereich', () => {
+  const uebergang = (p: Answers, a: Answers, of = form) => shownValue(assess(p, a, of).uebergang);
+  const befreit = { versorgungswerk: 'befreit' };
+
+  it('is none for a student with the Werkstudentenregel and an exemption', () => {
+    const job = employer({ agMonatsentgelt: '1200.00' });
+    expect(uebergang(student(befreit), job, before)).toBe('1');
+    expect(uebergang(student(befreit), job)).toBe('0');
+    expect(uebergang(student(), job)).toBe('1');
+  });
+
+  it('is one for an exempt student whom the Werkstudentenregel does not cover', () => {
+    const p = student({ ...befreit, urlaubssemester: true });
+    expect(uebergang(p, werkstudent(), before)).toBe('0');
+    expect(uebergang(p, werkstudent())).toBe('1');
+  });
+});
+
+describe('check hints of 1.4.0', () => {
+  it('doubts the Werkstudentenregel for a dual study and in a voluntary internship', () => {
+    expect(hints(student({ studienArt: 'dual' }), werkstudent(), before)).not.toContain(
+      'werkstudentFraglich',
+    );
+    expect(hints(student({ studienArt: 'dual' }), werkstudent())).toContain('werkstudentFraglich');
+    expect(hints(student({ urlaubssemester: true }), praktikum())).toContain('werkstudentFraglich');
+    expect(hints(student(), werkstudent())).not.toContain('werkstudentFraglich');
+  });
+
+  it('names an employer’s „über der JAEG“ that the calculation does not confirm', () => {
+    const says = (agMonatsentgelt: string, agUeberJaeg = true) =>
+      hints(person(), employer({ agMonatsentgelt, agUeberJaeg, agFirmenzahler: 'firmenzahler' }));
+    expect(says('6400.00')).toContain('jaegNurAngegeben');
+    expect(says('6500.00')).not.toContain('jaegNurAngegeben');
+    expect(says('6400.00', false)).not.toContain('jaegNurAngegeben');
+  });
+
+  it('names the end of the year for a raise above the JAEG', () => {
+    expect(hints(person(), raise({ agFirmenzahler: 'unbekannt' }))).toContain('jaegAenderung');
+    expect(hints(person(), raise({ agFirmenzahler: 'firmenzahler' }))).not.toContain(
+      'jaegAenderung',
+    );
+    expect(hints(person(), raise({ agAnlass: 'neueinstellung' }))).not.toContain('jaegAenderung');
+  });
+
+  it('names the change of the reports after the month of the Regelaltersgrenze', () => {
+    const start = (agBeschaeftigungsbeginn: string) =>
+      hints(
+        person({ ...full, geburtsdatum: '1960-03-15', ragErreicht: 'ja', rvVerzicht: 'nein' }),
+        employer({ agBeschaeftigungsbeginn }),
+      );
+    expect(start('2026-07-20')).toContain('regelaltersgrenzeImMonat');
+    expect(start('2026-08-01')).not.toContain('regelaltersgrenzeImMonat');
+  });
+});
+
+describe('the question about a pension from abroad', () => {
+  const asked = (answers: Answers) =>
+    visibleFields(form.definition, 'person', answers as never).map((f) => f.id);
+
+  it('comes only with a pension from abroad', () => {
+    expect(asked({ bezugRente: true, rentenart: 'ausland' })).toContain('auslandsrenteArt');
+    expect(asked({ bezugRente: true, rentenart: 'altersvoll' })).not.toContain('auslandsrenteArt');
+    expect(asked({ bezugRente: false })).not.toContain('auslandsrenteArt');
+  });
+});
+
+describe('mehrAls26WochenUeber20Stunden', () => {
+  const run = (
+    spans: [string, string, string | null][],
+    start: string,
+    end: string | null,
+    own: [string | null, string | null] = ['vollzeit', null],
+  ) =>
+    HINT_TESTS.mehrAls26WochenUeber20Stunden?.run([
+      spans.map(([von]) => von),
+      spans.map(([, bis]) => bis),
+      spans.map(([, , hours]) => hours),
+      start,
+      end,
+      ...own,
+    ]);
+  const days = (outcome: ReturnType<typeof run>) =>
+    Number(/Zusammen (\d+)/.exec(outcome?.detail[0] ?? '')?.[1]);
+
+  it('counts example 3 of the Rundschreiben: 01.07.–30.09. and 01.03.–15.06.', () => {
+    const outcome = run(
+      [
+        ['2025-11-01', '2025-12-31', '18'],
+        ['2025-07-01', '2025-09-30', '25'],
+      ],
+      '2026-03-01',
+      '2026-06-15',
+      ['teilzeit', '25'],
+    );
+    expect(days(outcome)).toBe(92 + 107);
+    expect(outcome).toMatchObject({ holds: true, uncertain: true });
+  });
+
+  it('holds from the 183rd day on, counts overlaps once and only the last year', () => {
+    expect(run([['2026-01-01', '2026-06-30', '25']], '2026-07-01', '2026-07-01')?.holds).toBe(
+      false,
+    );
+    expect(run([['2026-01-01', '2026-06-30', '25']], '2026-07-01', '2026-07-02')?.holds).toBe(true);
+    const overlapping = run(
+      [
+        ['2026-01-01', '2026-03-31', '25'],
+        ['2026-02-01', '2026-03-31', '30'],
+      ],
+      '2026-03-01',
+      '2026-04-30',
+    );
+    expect(days(overlapping)).toBe(120);
+    expect(days(run([['2025-01-01', '2025-07-31', '25']], '2026-07-31', '2026-07-31'))).toBe(1);
+    expect(days(run([['2025-01-01', '2025-08-01', '25']], '2026-07-31', '2026-07-31'))).toBe(2);
+  });
+
+  it('says nothing without an end and does not hold for a job of at most 20 hours', () => {
+    expect(run([], '2026-07-01', null)).toBeUndefined();
+    const long: [string, string, string][] = [['2025-08-01', '2026-06-30', '25']];
+    expect(run(long, '2026-07-01', '2026-07-31', ['teilzeit', null])?.holds).toBe(false);
+    expect(run(long, '2026-07-01', '2026-07-31', ['vollzeit', '20'])?.holds).toBe(false);
+  });
+});
+
+// Every official and published example that 1.0.0 is tested with stays right in 1.4.0.
+const FIXTURES = fileURLToPath(new URL('../fixtures/sv-vorgaben/', import.meta.url));
+interface Example {
+  id: string;
+  erwartet: Expected;
+  person: Answers;
+  arbeitgeber: Answers;
+  nichtAbbildbar?: string;
+}
+const EXAMPLES = readdirSync(FIXTURES)
+  .filter((name) => name.endsWith('.json'))
+  .flatMap((name) => (readJson(join(FIXTURES, name)) as { faelle: Example[] }).faelle)
+  .filter((c) => c.nichtAbbildbar === undefined);
+
+describe('the examples of tests/fixtures/sv-vorgaben in 1.4.0', () => {
+  it.each(EXAMPLES.map((c) => [c.id, c] as const))('%s', (_id, c) => {
+    const app = actual(assess(c.person, c.arbeitgeber, form));
+    const expected = wanted(c.erwartet);
+    expect({
+      pgr: app.pgr,
+      bgr: masked(app.bgr, expected.bgr ?? ''),
+      ...(expected.uebergang === undefined ? {} : { uebergang: app.uebergang }),
+    }).toEqual(expected);
+  });
+});

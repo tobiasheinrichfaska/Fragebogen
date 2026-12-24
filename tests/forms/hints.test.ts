@@ -261,13 +261,18 @@ describe('check hints — definition rules', () => {
       'kurzfristigGegeben',
       'kurzfristigGegebenBisGeringfuegigkeitsgrenze',
       'listeneintragNichtGueltig',
+      'mehrAls26WochenUeber20Stunden',
       'minijobNebenHauptbeschaeftigung',
       'nichtKurzfristigGegeben',
       'nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze',
+      'nichtUeberMassgeblicheJahresarbeitsentgeltgrenze',
       'pluginHalberAnsatz',
       'plzAuslandFormat',
+      'regelaltersgrenzeBisMonatsende',
       'regelaltersgrenzeErreicht',
+      'regelaltersgrenzeImMonat',
       'regelaltersgrenzeInnerhalbEinesJahres',
+      'regelaltersgrenzeNachMonatsende',
       'regelaltersgrenzeNichtErreicht',
       'spaeterAls',
       'ueberBeitragsbemessungsgrenze',
@@ -575,13 +580,38 @@ describe('limited in advance to less than ten weeks', () => {
   });
 });
 
+// § 5 Abs. 4 S. 1 Nr. 1 SGB VI, § 28 Abs. 1 Nr. 1 SGB III: free only after the month in which the
+// Regelaltersgrenze is reached. Born 15.03.1960 → reached on 14.07.2026.
+describe('the month of the Regelaltersgrenze', () => {
+  it.each([
+    ['2026-06-30', true, false, false],
+    ['2026-07-01', true, true, false],
+    ['2026-07-31', true, true, false],
+    ['2026-08-01', false, false, true],
+  ])('%s', (on, until, within, after) => {
+    const holds = (fn: string) => HINT_TESTS[fn]?.run(['1960-03-15', on])?.holds;
+    expect(holds('regelaltersgrenzeBisMonatsende')).toBe(until);
+    expect(holds('regelaltersgrenzeImMonat')).toBe(within);
+    expect(holds('regelaltersgrenzeNachMonatsende')).toBe(after);
+  });
+
+  it('says nothing without a birth date', () => {
+    expect(HINT_TESTS.regelaltersgrenzeBisMonatsende?.run([null, '2026-07-01'])).toBeUndefined();
+  });
+});
+
 // 2026-11-03, group K (TK FI Studierende 2026, Beispiel 6 = KK-TK-04): a student whose job the
 // employer chose as Minijob or "sv-pflichtig" is a Werkstudent at most 20 hours a week with the other
 // jobs; the hours come from the working-time answers. Arguments: model, weekly hours, Monday–Sunday,
 // on-call weekly hours, monthly hours, yearly hours, fixed term, start, until, over 20 in the last 12
 // months, hours of the other jobs.
 describe('the Werkstudentenprivileg after the working time', () => {
-  const run = (model: string, hours: Record<string, string>, others: string[] = []) => {
+  const run = (
+    model: string,
+    hours: Record<string, string>,
+    others: string[] = [],
+    cycle: (string | null)[] = [],
+  ) => {
     const at = (key: string) => hours[key] ?? null;
     return HINT_TESTS.werkstudentenprivilegNachArbeitszeit?.run([
       model,
@@ -595,6 +625,7 @@ describe('the Werkstudentenprivileg after the working time', () => {
       null,
       false,
       others,
+      ...cycle,
     ] as never);
   };
 
@@ -615,6 +646,16 @@ describe('the Werkstudentenprivileg after the working time', () => {
     expect(run('monatsstunden', { monat: '100.00' })?.holds).toBe(false);
     expect(run('jahresarbeitszeit', { jahr: '1040.00' })?.detail[0]).toMatch(/^20 /);
     expect(run('gleitzeit', { woche: '20.50' })?.holds).toBe(false);
+  });
+
+  // Since the Personalfragebogen 1.4.0: hours and weeks of a shift cycle as the last two arguments.
+  it('reads the average of a shift cycle where the form hands it over', () => {
+    expect(run('schicht', {}, [], ['80.00', '4'])?.detail[0]).toMatch(/^20 /);
+    expect(run('schicht', {}, [], ['80.00', '4'])?.holds).toBe(true);
+    expect(run('schicht', {}, [], ['84.00', '4'])?.holds).toBe(false);
+    expect(run('schicht', {}, ['7.00'], ['60.00', '4'])?.holds).toBe(false);
+    expect(run('schicht', {}, [], [null, '4'])).toBeUndefined();
+    expect(run('schicht', {}, [], ['80.00', '0'])).toBeUndefined();
   });
 
   it('gives no proposal without hours, and none for shifts or partial retirement', () => {

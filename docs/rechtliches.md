@@ -252,8 +252,8 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
   nach der Regelaltersgrenze, wieder seit 2022); § 20 Abs. 1, § 28 Abs. 2, § 55 Abs. 1 S. 3 SGB XI (halber
   PV-Beitrag bei Beihilfe); § 20 Abs. 2, 2a SGB IV (Übergangsbereich bis 2.000 €, nicht für zur
   Berufsausbildung Beschäftigte); seit 03.11.2026 auch § 44 Abs. 2 SGB V und § 3 Abs. 3 EntgFG.
-  _Nicht verifiziert_ (nicht in den lokalen Texten): § 50 SGB V (kein Krankengeld bei voller
-  Erwerbsminderungsrente).
+  Seit 24.12.2026 am Text gelesen: § 50 SGB V (kein Krankengeld bei voller Erwerbsminderungsrente),
+  siehe Abschnitt 12.
 - **Kinder (Pflegeversicherung):** Das BZSt liefert nur „Elterneigenschaft ab …“ und „Anzahl Kinder
   unter 25 ab …“ — keine Namen, keine Geburtsdaten (§ 55a SGB XI). Daraus folgt Datensparsamkeit:
   Einzeldaten nur für **nicht abrufbare** Kinder. Nicht abrufbar sind laut den Gemeinsamen
@@ -406,7 +406,56 @@ Arbeitsentgelt“ (102 bzw. 105 mit 0110) oder Geringverdienst (121 mit 1111)?
   § 162 Nr. 1 SGB VI, § 342 SGB III). Bei 0110 besteht über die Beschäftigung keine Kranken- und
   Pflegeversicherung. Verbindlich entscheidet die Einzugsstelle.
 
+## 12. Vorschläge zur Sozialversicherung im Personalfragebogen 1.4.0 (Recherche 24.12.2026)
+
+Am Text gelesen, wenn nichts anderes dabei steht. „Prüfen“ heißt: Der Vorschlag nennt den Grund und
+verlangt eine Entscheidung der lohnabrechnenden Stelle.
+
+- **Hauptberuflich Selbständige:** in einer Beschäftigung daneben nicht krankenversicherungspflichtig
+  (§ 5 Abs. 5 SGB V) → KV 0, PV 0, prüfen (die Krankenkasse entscheidet, was hauptberuflich ist). PV 0
+  auch bei freiwilliger Versicherung: Merkblätter von Krankenkassen nennen 0110; Fußnote 2 zu DEÜV
+  Anlage 1 (PV-Ziffer bei freiwillig Versicherten) ließe sich anders lesen.
+- **Ausbildung und vorgeschriebenes Vor- oder Nachpraktikum:** Geringverdienergrenze (121) und „ohne
+  Arbeitsentgelt“ (0110) hängen am Betrag, nicht an der Art der Vergütung (DEÜV Anlage 2; Rundschreiben
+  Studenten und Praktikanten vom 23.11.2016, Teil C).
+- **Werkstudentenregel** (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 S. 1 Nr. 2 SGB III; Rundschreiben Teil A):
+  nicht bei Promotion (Tz. 1.2.2 d) und im Urlaubssemester (Tz. 1.3) → 101. Berufsbegleitend oder dual:
+  nicht, wenn Studium und Beschäftigung prägend zusammenhängen (Tz. 1.4, 2.4), sonst möglich (Tz.
+  1.2.4 e) → 101, prüfen. Teilzeitstudium: nur, wenn es mehr als die Hälfte eines Vollzeitstudiums
+  ausmacht (Tz. 1.4) → 106, prüfen. Mehr als 26 Wochen (182 Kalendertage) mit über 20 Stunden im Jahr,
+  vom Ende der Beschäftigung zurückgerechnet (Tz. 1.2.4 d) → 101, prüfen, weil vorgeschriebene
+  Zwischenpraktika nicht mitzählen. Mit Befreiung für das Versorgungswerk bleibt nur die
+  Unfallversicherung → 190 (DEÜV Anlage 2).
+- **Regelaltersgrenze:** Die Altersvollrente macht erst _nach Ablauf des Monats_ rentenversicherungsfrei,
+  in dem die Grenze erreicht wird (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI), ebenso das Alter in der
+  Arbeitslosenversicherung (§ 28 Abs. 1 Nr. 1 SGB III). Bis dahin 120 mit RV 1 und AV 1, ab dem
+  Folgemonat 119 mit RV 3 und AV 2. Das Geburtsdatum entscheidet; widerspricht die Angabe der Person,
+  heißt es „prüfen“. Früher erreichen die Grenze nur die Fälle des § 235 Abs. 2 SGB VI (Altersteilzeit vor
+  2007, Anpassungsgeld).
+- **Vorruhestandsgeld:** Es macht nur versicherungspflichtig, wer es vorher war (§ 5 Abs. 3 SGB V). KV 9 mit
+  Personengruppe 108 lässt DEÜV Anlage 16 zu; eine Quelle, die den Fall ausdrücklich nennt, wurde
+  _nicht gefunden_. Ohne gesetzliche Krankenversicherung PV 0 (§ 20 Abs. 1 SGB XI).
+- **Kein Krankengeld, ermäßigter Beitrag (KV 3):** Rente wegen voller Erwerbsminderung, Ruhegehalt nach
+  beamtenrechtlichen Grundsätzen, vergleichbare Renten eines ausländischen staatlichen Trägers (§ 50
+  Abs. 1 S. 1 Nr. 1, 2, 4, § 243 SGB V). Bei der ausländischen Rente prüfen, ob sie vergleichbar ist.
+  Entspricht sie einer vollen Erwerbsminderungsrente, ist auch die Arbeitslosenversicherung frei (§ 28
+  Abs. 1 Nr. 3 SGB III).
+- **Entgelterhöhung über die Jahresarbeitsentgeltgrenze:** Die Versicherungspflicht endet erst mit
+  Ablauf des Kalenderjahres, wenn auch die Grenze des nächsten Jahres überschritten wird (§ 6 Abs. 4
+  SGB V) → bei einer Änderung zunächst KV 1, prüfen.
+- **Arbeitgeberanteil (RV 3, AV 2) und DEÜV Anlage 16:** Neben Altersvollrente oder Versorgung zahlt der
+  Arbeitgeber die Hälfte weiter (§ 172 Abs. 1 SGB VI, § 346 Abs. 3 SGB III). Für die Personengruppen 102,
+  105, 108, 121 und 123 kennt Anlage 16 aber weder RV 3 noch (außer 123) AV 2. Eine Auflösung wurde
+  _nicht gefunden_; der Vorschlag folgt dem Gesetz und verlangt die Klärung mit der Einzugsstelle.
+
 ## Quellen
+
+- Zu Abschnitt 12 (abgerufen 24.12.2026): §§ 5, 6, 50, 243 SGB V
+  (https://www.gesetze-im-internet.de/sgb_5/), §§ 5, 172, 235 SGB VI
+  (https://www.gesetze-im-internet.de/sgb_6/), §§ 27, 28 SGB III
+  (https://www.gesetze-im-internet.de/sgb_3/), § 20 SGB XI
+  (https://www.gesetze-im-internet.de/sgb_11/__20.html); Gemeinsames Rundschreiben „Meldeverfahren zur
+  Sozialversicherung“, Anlagen 1, 2 und 16; Rundschreiben Studenten und Praktikanten vom 23.11.2016
 
 - DEÜV-Tabellen (abgerufen 30.10.2026 von www.gkv-datenaustausch.de, unverändert übernommen):
   Gemeinsames Rundschreiben „Meldeverfahren zur Sozialversicherung“ (Stand 17.06.2026), Anlage 6

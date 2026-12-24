@@ -1230,11 +1230,73 @@ const werkstudentenprivileg: HintTest = {
   },
 };
 
+/**
+ * More than 26 weeks (182 days) above 20 hours a week within a year, counted back from the end of
+ * this job, which counts with its own days (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d,
+ * example 3): then no Werkstudentenprivileg, not even in the semester breaks. Only for a job itself
+ * above 20 hours: full-time, or by its hours in the lecture period. A prescribed Zwischenpraktikum
+ * does not count and may be among the periods, so it always asks for a check. Arguments: start and
+ * end of the earlier periods and their weekly hours (columns), start and end of this job, full-time
+ * or part-time, hours in the lecture period.
+ */
+const mehrAls26WochenUeber20Stunden: HintTest = {
+  args: ['date', 'date', 'number', 'date', 'date', 'choice', 'number'],
+  describe: ([von = '', bis = '', , beginn = '', ende = '', form = '', stunden = '']) =>
+    `die Zeiten mit über 20 Wochenstunden von „${von}“ bis „${bis}“ und diese Beschäftigung von „${beginn}“ bis „${ende}“ (laut „${form}“ oder „${stunden}“ selbst über 20 Wochenstunden) in dem Jahr bis zu ihrem Ende zusammen mehr als 26 Wochen ergeben`,
+  run: ([von, bis, stunden, beginn, ende, form, eigene]) => {
+    const start = isoOrUndefined(beginn);
+    const end = isoOrUndefined(ende);
+    if (start === undefined || end === undefined || end < start) return undefined;
+    const own = numberOrUndefined(eigene);
+    const over = own === undefined ? form === 'vollzeit' : own > WERKSTUDENT_STUNDEN;
+    if (!over) return { holds: false, detail: [] };
+    const last = dayNumber(end);
+    // The same day a year earlier no longer lies in the year.
+    const first = last - 364;
+    const untils = column(bis);
+    const rates = column(stunden);
+    const spans = column(von)
+      .flatMap((value, i) => {
+        const from = isoOrUndefined(value);
+        const until = isoOrUndefined(untils[i]);
+        const rate = numberOrUndefined(rates[i]);
+        return from === undefined ||
+          until === undefined ||
+          (rate !== undefined && rate <= WERKSTUDENT_STUNDEN)
+          ? []
+          : [[dayNumber(from), dayNumber(until)] as const];
+      })
+      .concat([[dayNumber(start), last]])
+      .sort(([a], [b]) => a - b);
+    let days = 0;
+    let counted = first - 1;
+    for (const [from, until] of spans) {
+      const begin = Math.max(from, counted + 1);
+      const stop = Math.min(until, last);
+      if (stop < begin) continue;
+      days += stop - begin + 1;
+      counted = stop;
+    }
+    return {
+      holds: days > WERKSTUDENT_TAGE,
+      uncertain: true,
+      detail: [
+        `Zusammen ${days} Kalendertage mit mehr als 20 Wochenstunden im Jahr bis ${formatGermanDate(end)}, erlaubt sind ${WERKSTUDENT_TAGE} (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d); ein vorgeschriebenes Zwischenpraktikum zählt nicht mit.`,
+      ],
+    };
+  },
+};
+
 const WOCHEN_JE_MONAT = 52 / 12;
 
 /** Weekly hours of this job from the working-time answers; undefined where the model gives none. */
-function weeklyHours(model: FieldValue | undefined, values: readonly FieldValue[]) {
+function weeklyHours(
+  model: FieldValue | undefined,
+  values: readonly FieldValue[],
+  shifts: readonly (FieldValue | undefined)[] = [],
+) {
   const [woche, mo, di, mi, don, fr, sa, so, abruf, monat, jahr] = values.map(numberOrUndefined);
+  const [zyklus, wochen] = shifts.map(numberOrUndefined);
   const rounded = (value: number | undefined) =>
     value === undefined ? undefined : Math.round(value * 100) / 100;
   switch (model) {
@@ -1254,6 +1316,9 @@ function weeklyHours(model: FieldValue | undefined, values: readonly FieldValue[
       return rounded(monat === undefined ? undefined : monat / WOCHEN_JE_MONAT);
     case 'jahresarbeitszeit':
       return rounded(jahr === undefined ? undefined : jahr / 52);
+    // The average over a shift cycle, for a form that hands over its hours and weeks.
+    case 'schicht':
+      return rounded(zyklus === undefined || !wochen ? undefined : zyklus / wochen);
     default:
       return undefined;
   }
@@ -1264,7 +1329,8 @@ function weeklyHours(model: FieldValue | undefined, values: readonly FieldValue[
  * added to the other Minijobs (§ 8 Abs. 2 SGB IV): the Werkstudentenprivileg with the weekly hours of
  * the working-time answers and the other jobs (TK Fachinformation Studierende 2026, Beispiel 6;
  * Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a). Whether hours above 20 lie at weekends is
- * not asked here, so above 20 there is no privilege; without hours no proposal (undefined).
+ * not asked here, so above 20 there is no privilege; without hours no proposal (undefined). The
+ * last two arguments, hours and weeks of a shift cycle, came with the Personalfragebogen 1.4.0.
  */
 const werkstudentenprivilegNachArbeitszeit: HintTest = {
   args: [
@@ -1275,14 +1341,17 @@ const werkstudentenprivilegNachArbeitszeit: HintTest = {
     'date',
     'boolean',
     'number',
+    'number',
+    'number',
   ],
+  optional: 2,
   describe: ([modell = '', ...rest]) =>
     `nach den Wochenstunden laut „${modell}“ (mit „${rest[15] ?? ''}“) höchstens 20 Wochenstunden vorliegen und damit das Werkstudentenprivileg gilt`,
   run: (values) => {
     const [modell, ...rest] = values;
-    const own = weeklyHours(modell, rest.slice(0, 11));
+    const own = weeklyHours(modell, rest.slice(0, 11), rest.slice(16));
     if (own === undefined) return undefined;
-    const [befristet, beginn, bis, ueber20, andere] = rest.slice(11);
+    const [befristet, beginn, bis, ueber20, andere] = rest.slice(11, 16);
     return werkstudentenprivileg.run(
       [false, String(own), false, befristet, beginn, bis, ueber20, andere].map(
         (value) => value ?? null,
@@ -1889,6 +1958,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   plzAuslandFormat,
   werkstudentenprivileg,
   werkstudentenprivilegNachArbeitszeit,
+  mehrAls26WochenUeber20Stunden,
   geringfuegigEntlohnt,
   geringfuegigNebenKurzfristigen,
   weitererMinijobNebenJaegFreierHauptbeschaeftigung: weitererMinijobNebenJaegFrei(false),
@@ -1905,6 +1975,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   ueberGeringfuegigkeitsgrenze: geringfuegigkeit(false),
   imUebergangsbereich: uebergangsbereich,
   ueberMassgeblicheJahresarbeitsentgeltgrenze: massgeblicheJaeg,
+  nichtUeberMassgeblicheJahresarbeitsentgeltgrenze: negated(massgeblicheJaeg),
   ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung: jaegDieserBeschaeftigung,
   // A list entry (e.g. a health insurer after a merger) that is not valid on the reference day.
   listeneintragNichtGueltig: {
@@ -2082,6 +2153,23 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   regelaltersgrenzeNichtErreicht: ragTest(
     (reached, on) => reached > on,
     (birth, on) => `laut „${birth}“ die Regelaltersgrenze am „${on}“ noch nicht erreicht ist`,
+  ),
+  // The full pension frees from the RV and the age from the AV only after the month in which the
+  // Regelaltersgrenze is reached (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI, § 28 Abs. 1 Nr. 1 SGB III).
+  regelaltersgrenzeBisMonatsende: ragTest(
+    (reached, on) => on.slice(0, 7) <= reached.slice(0, 7),
+    (birth, on) =>
+      `laut „${birth}“ am „${on}“ der Monat, in dem die Regelaltersgrenze erreicht wird, noch nicht abgelaufen ist`,
+  ),
+  regelaltersgrenzeImMonat: ragTest(
+    (reached, on) => on.slice(0, 7) === reached.slice(0, 7),
+    (birth, on) =>
+      `laut „${birth}“ die Regelaltersgrenze in dem Monat erreicht wird, in dem „${on}“ liegt`,
+  ),
+  regelaltersgrenzeNachMonatsende: ragTest(
+    (reached, on) => on.slice(0, 7) > reached.slice(0, 7),
+    (birth, on) =>
+      `laut „${birth}“ am „${on}“ der Monat, in dem die Regelaltersgrenze erreicht wurde, abgelaufen ist`,
   ),
   regelaltersgrenzeInnerhalbEinesJahres: ragTest(
     (reached, on) => reached > on && reached <= oneYearLater(on),

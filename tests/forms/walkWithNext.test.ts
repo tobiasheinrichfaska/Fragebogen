@@ -213,7 +213,11 @@ describe('who the walks play', () => {
 
   it('finds the forms with a guardian', () => {
     expect(withGuardian.map(([name]) => name)).toEqual(
-      expect.arrayContaining(['personalfragebogen 1.3.0', 'sofortmeldung 1.1.0']),
+      expect.arrayContaining([
+        'personalfragebogen 1.3.0',
+        'personalfragebogen 1.4.0',
+        'sofortmeldung 1.1.0',
+      ]),
     );
   });
 

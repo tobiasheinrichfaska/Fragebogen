@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ANLAGE_16 } from '../support/anlage16';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
-import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, formVersion, readJson, registeredFrom } from '../support/formFiles';
 import {
   actual,
   assess,
@@ -1190,8 +1190,8 @@ describe('a one-off payment in a job of less than twelve months', () => {
     ],
   });
   const until = (bis: string): Answers => ({ agBefristet: true, agBefristetBis: bis });
-  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0'].map((version) =>
-    registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', `${version}.json`))),
+  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0'].map((version) =>
+    formVersion('personalfragebogen', version),
   );
 
   it.each(FORMS.map((form) => [form.definition.version, form] as const))(
@@ -1289,8 +1289,8 @@ describe('two short-term jobs that are subject to insurance together', () => {
 
 // Audit 2026-12-24: proposals that rested on something not looked at stood without „prüfen“.
 describe('gaps that left a proposal without a check', () => {
-  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0'].map((version) =>
-    registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', `${version}.json`))),
+  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0'].map((version) =>
+    formVersion('personalfragebogen', version),
   );
   const eachForm = it.each(FORMS.map((form) => [form.definition.version, form] as const));
   const job = (rowId: string, jobArt: string, pay: string, more: Answers = {}): Answers => ({

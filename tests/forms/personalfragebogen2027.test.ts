@@ -19,6 +19,7 @@ import {
 import {
   definitionFiles,
   DRAFTS_DIR,
+  formVersion,
   FORMS_DIR,
   readJson,
   registeredFrom,
@@ -388,7 +389,10 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
 
   // Audit 2026-11-15: the guard above read only the first call; a JAEG test that left the answer out
   // in a further rule would have been accepted, as the published 1.0.0 must be.
-  it('is passed to every JAEG test of 1.1.0, in hints, proposals and exclusions alike', () => {
+  it.each([
+    ['1.1.0', form110],
+    ['1.4.0', formVersion('personalfragebogen', '1.4.0')],
+  ])('is passed to every JAEG test of %s, in hints, proposals and exclusions alike', (_v, form) => {
     const calls: { fn: string; args: string[] }[] = [];
     const walk = (value: unknown): void => {
       if (Array.isArray(value)) value.forEach(walk);
@@ -400,7 +404,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
         Object.values(record).forEach(walk);
       }
     };
-    walk(form110.definition);
+    walk(form.definition);
     // The tests that read the JAEG take the answer about 31.12.2026: as their last, optional
     // argument, or — added for 1.1.0 only (audit 2026-11-16) — right after the JAEG arguments.
     const LATER: Readonly<Record<string, number>> = {
@@ -412,6 +416,8 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
         // Its optional arguments are the bAV, not the JAEG (audit 2026-12-23).
         call.fn !== 'hoechstensGeringverdienergrenze' &&
         call.fn !== 'keinArbeitsentgelt' &&
+        // Its optional arguments are the hours and weeks of a shift cycle (1.4.0).
+        call.fn !== 'werkstudentenprivilegNachArbeitszeit' &&
         ((HINT_TESTS[call.fn]?.optional ?? 0) > 0 || call.fn in LATER),
     );
     expect(jaeg.length).toBeGreaterThanOrEqual(13);

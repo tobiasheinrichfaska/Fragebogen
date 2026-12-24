@@ -235,7 +235,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   geschrieben als `"test": { "fn": "spaeterAls", "args": ["austrittsdatum", "eintrittsdatum"] }` – `fn`
   ist ihr Name, `args` sind die Feld-IDs in der hier genannten Reihenfolge; andere Schlüssel sind nicht
   erlaubt. Die Prüfungen mit ihren festen Feldtypen: `regelaltersgrenzeErreicht`, `regelaltersgrenzeNichtErreicht`,
-  `regelaltersgrenzeInnerhalbEinesJahres` (Geburtsdatum, Stichtag); `spaeterAls` (Datum, Datum: das
+  `regelaltersgrenzeInnerhalbEinesJahres`, `regelaltersgrenzeBisMonatsende`, `regelaltersgrenzeImMonat`,
+  `regelaltersgrenzeNachMonatsende` (Geburtsdatum, Stichtag; die letzten drei: der Stichtag liegt bis zum
+  Ende des Monats, in dem die Grenze erreicht wird, genau in ihm oder danach – die Versicherungsfreiheit
+  beginnt erst mit dem Folgemonat); `spaeterAls` (Datum, Datum: das
   erste liegt nach dem zweiten); `inSpaeteremMonat` (Datum, Datum: das erste liegt in einem späteren
   Kalendermonat; nennt den Monatsersten, ab dem es wirkt – für die Rentenversicherung);
   `belegSpaeterErstellt` (Datum, Datum: wie zuvor, nennt aber beide Monate – für Belege);
@@ -246,7 +249,12 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Arbeitszeitmodell, Wochenstunden, Stunden Montag bis Sonntag, Wochenstunden auf Abruf, Monats- und
   Jahresstunden, befristet, Beginn, befristet bis, über 20 Stunden in den letzten 12 Monaten, Stunden der
   weiteren Beschäftigungen: dasselbe mit den Wochenstunden laut Arbeitszeit, für Studierende in einer als
-  Minijob oder versicherungspflichtig gewählten Beschäftigung; ohne Stunden kein Ergebnis);
+  Minijob oder versicherungspflichtig gewählten Beschäftigung; ohne Stunden kein Ergebnis; dahinter, wenn
+  gewünscht, Stunden und Wochen eines Schichtzyklus: ihr Durchschnitt zählt dann bei Schichtarbeit);
+  `mehrAls26WochenUeber20Stunden` (die Spalten von, bis und Wochenstunden früherer Zeiten, dann Beginn,
+  befristet bis, Vollzeit oder Teilzeit und Wochenstunden der Vorlesungszeit dieser Beschäftigung: ist sie
+  selbst über 20 Stunden, ergeben alle Zeiten über 20 Stunden im Jahr bis zu ihrem Ende mehr als
+  182 Kalendertage – der Vorschlag verlangt immer eine Prüfung);
   `kurzfristigBefristetBisDreiMonate` (wie die
   Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate befristet und sonst kurzfristig); `kurzfristigGegeben`, `kurzfristigGegebenBisGeringfuegigkeitsgrenze` und
   `geringfuegigNebenKurzfristigen` (25 Felder: Beginn, Ende, Arbeitstage, Rahmenvereinbarung,
@@ -275,7 +283,8 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   die besondere Grenze nach § 6 Abs. 7 SGB V, wenn die Auswahl „ja“ ist; dahinter die drei Felder der
   Entgeltumwandlung, siehe unten, und zuletzt, wenn gewünscht, die Auswahl, ob die Person am 31.12.2026
   wegen Überschreitens der Grenze versicherungsfrei und privat versichert war: ab 2027 bei „ja“ die Grenze
-  nach § 6 Abs. 8 SGB V, ohne klare Antwort zwischen ihr und der allgemeinen „prüfen“);
+  nach § 6 Abs. 8 SGB V, ohne klare Antwort zwischen ihr und der allgemeinen „prüfen“); `nichtUeberMassgeblicheJahresarbeitsentgeltgrenze`
+  (dieselben Felder: das Gegenteil mit denselben Fakten);
   `weitererMinijobNebenJaegFreierHauptbeschaeftigung` und `weitererMinijobNebenJaegFreierHauptbeschaeftigungBisGrenze` (wie `geringfuegigEntlohnt`,
   dazu die Auswahl zum 31.12.2002 und, wenn gewünscht, die zum 31.12.2026 (§ 6 Abs. 8 SGB V): weiterer Minijob neben einer Hauptbeschäftigung über der Grenze, bzw.
   dazu die Minijobs zusammen in der Geringfügigkeitsgrenze); `weitererMinijobUeberJaeg` (dieselben
