@@ -602,7 +602,7 @@ export interface Part {
   signatureStrokes?: string;
   seal?: Seal;
   /**
-   * Drafts only: questions put back with "Weiß ich gerade nicht", in form order. Never sealed; a
+   * Drafts only: questions put back with "Vorerst überspringen", in form order. Never sealed; a
    * required one still has to be answered before signing.
    */
   deferred?: FieldId[];

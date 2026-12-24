@@ -190,7 +190,7 @@ export function stepBefore(
 
 /**
  * "Zur nächsten fehlenden Angabe" while revising: the next question after `key` without an answer
- * — voluntary ones and those put back with "Weiß ich gerade nicht" included (Tobias 2026-10-30) —
+ * — voluntary ones and those put back with "Vorerst überspringen" included (Tobias 2026-10-30) —
  * else the summary.
  */
 export function nextMissingStep(steps: readonly InterviewStep[], key: string): InterviewStep {
@@ -332,7 +332,7 @@ export function progressLine(progress: InterviewProgress, complete: boolean): st
 export interface InterviewSummary {
   /** Required, available and unanswered — deferred or not; signing is refused until answered. */
   missingRequired: FieldId[];
-  /** Available questions put back with "Weiß ich gerade nicht" (optional ones included). */
+  /** Available questions put back with "Vorerst überspringen" (optional ones included). */
   deferred: FieldId[];
   /** Answers kept in the draft whose condition no longer holds — they are not signed. */
   inactive: { fieldId: FieldId; reason: string }[];

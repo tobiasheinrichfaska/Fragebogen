@@ -3,7 +3,7 @@
 // part. If the person is under 18 on the day of their signature (the date of their own device),
 // the legal guardian must sign with their name and confirm exactly the current version of the
 // person's part. The io layer must refuse to write a transmission PDF while blockers exist.
-import { AGE_OF_MAJORITY, ageOn, compareIsoDates, formatGermanDate, isIsoDate } from './dates';
+import { ageOn, compareIsoDates, formatGermanDate, isIsoDate, isMinorOn } from './dates';
 import { activeExclusions } from './hints';
 import { describeValidity, outsideValidity, validityRole } from './validity';
 import { describeCondition, evaluateCondition } from './conditions';
@@ -97,7 +97,7 @@ export function roleRequirement(
     return { ...base, required: true, reason: 'ageUnknown', signingDate };
   }
   const age = ageOn(birthDate, signingDate);
-  const minor = age < AGE_OF_MAJORITY;
+  const minor = isMinorOn(birthDate, signingDate);
   return { ...base, required: minor, reason: minor ? 'minor' : 'adult', signingDate, age };
 }
 

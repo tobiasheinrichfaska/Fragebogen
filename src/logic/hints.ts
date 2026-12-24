@@ -245,9 +245,9 @@ function yearlyPay(monthly: number, oneOff: FieldValue, entitled: FieldValue) {
   return { yearly, facts };
 }
 
-/** The monthly pay: the fixed amount, else the expected one (only one is asked). */
 const UEBERGANGSBEREICH_OBERGRENZE_CENT = cents(UEBERGANGSBEREICH_OBERGRENZE) ?? 0;
 
+/** The monthly pay: the fixed amount, else the expected one (only one is asked). */
 const ownPay = (fixed: FieldValue | undefined, expected: FieldValue | undefined) =>
   cents(fixed ?? null) ?? cents(expected ?? null);
 
@@ -1862,7 +1862,8 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
     },
   },
   // Not without pay: DEÜV Anlage 2 (121) "Dies gilt nicht für Auszubildende ohne Arbeitsentgelt".
-  // The bAV counts since 2026-12-23 (audit): published versions hand over the pay only (`withBav`).
+  // The bAV counts since 2026-12-23 (audit): the Personalfragebogen up to 1.2.0 hands over the pay
+  // only (`withBav` adds the rest), 1.3.0 hands over the bAV itself.
   hoechstensGeringverdienergrenze: {
     args: ['money', 'date', ...UMWANDLUNG_ARGS],
     optional: 1 + UMWANDLUNG_ARGS.length,
@@ -2037,10 +2038,6 @@ export function rolesOf(
   return roles;
 }
 
-/**
- * The hints that hold for the questionnaire as it stands: each role's current part (the latest
- * version, a draft included), hidden fields counting as unanswered.
- */
 const currentPart = (questionnaire: Questionnaire, role: RoleId) =>
   questionnaire.parts[role]?.at(-1);
 
@@ -2141,6 +2138,10 @@ export function activeExclusions(
   return holding(definition.exclusions ?? [], valuesOf(questionnaire, definition), () => true);
 }
 
+/**
+ * The hints that hold for the questionnaire as it stands: each role's current part (the latest
+ * version, a draft included), hidden fields counting as unanswered.
+ */
 export function checkHints(questionnaire: Questionnaire, definition: FormDefinition): HintResult[] {
   const values = valuesOf(questionnaire, definition);
   const { valueOf } = values;

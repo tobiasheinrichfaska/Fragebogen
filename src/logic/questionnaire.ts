@@ -363,7 +363,7 @@ export function setValue(
   const [misordered] = dateOrderProblems(form.definition, role, updated.data, fieldId);
   if (misordered) return refuse('dateOrder', dateOrderDetail(misordered));
   const versions = [...versionsOf(questionnaire, role)];
-  // An answer ends "Weiß ich gerade nicht"; clearing a field keeps the mark.
+  // An answer ends "Vorerst überspringen"; clearing a field keeps the mark.
   versions[versions.length - 1] =
     value.value === null
       ? updated
@@ -407,7 +407,7 @@ export function fixedByOtherRoles(
 
 /**
  * Copies what other roles decide or propose (fromRole) into the role's draft, as the latest sealed
- * part of that role says, and ends "Weiß ich gerade nicht" on them. A copy is marked as such
+ * part of that role says, and ends "Vorerst überspringen" on them. A copy is marked as such
  * (Part.preset `otherRole`) and follows its source while nobody changes it: a newer value replaces
  * it, a value the source no longer gives takes it out again (`withdrawn`) — so a role that took
  * its seal back and changed its answer leaves no stale copy behind. A decision (fixed) replaces
@@ -494,7 +494,7 @@ function withDeferred(part: Part, deferred: readonly FieldId[]): Part {
 }
 
 /**
- * "Weiß ich gerade nicht": puts an available, unanswered question of the role's draft back. The
+ * "Vorerst überspringen": puts an available, unanswered question of the role's draft back. The
  * interview moves on and lists it again before signing; a required question must still be
  * answered then. The mark lives in the draft only (it survives saving the interim state) and is
  * never sealed.

@@ -1,4 +1,4 @@
-import { canonicalHash, isSha256Hex, sha256Hex } from './hash';
+import { SHA256_HEX, canonicalHash, sha256Hex } from './hash';
 
 describe('sha256Hex — FIPS 180-2 vectors', () => {
   it.each([
@@ -36,13 +36,13 @@ describe('canonicalHash', () => {
   });
 });
 
-describe('isSha256Hex', () => {
+describe('SHA256_HEX', () => {
   it.each([
     ['e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', true],
     ['E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855', false],
     ['e3b0', false],
     ['', false],
   ])('%s → %s', (value, expected) => {
-    expect(isSha256Hex(value)).toBe(expected);
+    expect(SHA256_HEX.test(value)).toBe(expected);
   });
 });
