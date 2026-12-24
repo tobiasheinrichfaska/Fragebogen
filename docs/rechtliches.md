@@ -296,12 +296,17 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
 - **„Schriftlich“ beim BMF:** Fahrtage der Einzelbewertung, Nutzungsverzicht, Kostenerklärung (BMF
   vom 03.03.2022). Ob die einfache elektronische Signatur das erfüllt, ist _nicht verifiziert_ —
   den Nutzungsverzicht vorerst auf Papier.
+- **Nur Fahrten zur ersten Tätigkeitsstätte erlaubt:** Der Ansatz mit 1 % entfällt, die 0,03 % je
+  Entfernungskilometer gelten selbständig weiter (BMF vom 03.03.2022 Rz. 11 und 19, Wortlaut gelesen
+  2026-12-24).
 - **Listenpreis:** inländischer Bruttolistenpreis bei Erstzulassung plus werkseitige
   Sonderausstattung, abgerundet auf volle 100 € (R 8.1 Abs. 9 Nr. 1 S. 6 LStR).
 - **Elektro 0,25 %:** keine CO2-Emission und Listenpreis höchstens 100.000 € bei Anschaffung nach
   dem 30.06.2025, 70.000 € vom 01.01.2024 bis 30.06.2025, 60.000 € davor (§ 52 Abs. 12 S. 4 bis 6
   EStG). Bei Arbeitnehmern entscheidet für den geringeren Ansatz die erstmalige Überlassung an eine
-  beschäftigte Person, nicht die Anschaffung (BMF vom 05.11.2021 Rz. 22, geprüft 2026-11-15). Ob das
+  beschäftigte Person, nicht die Anschaffung (BMF vom 05.11.2021 Rz. 22, Wortlaut gelesen
+  2026-12-24: „In diesen Fällen kommt es nicht auf den Zeitpunkt an, zu dem der Arbeitgeber dieses
+  Kraftfahrzeug angeschafft, hergestellt oder geleast hat.“ – auch für den Viertel-Ansatz). Ob das
   auch für die Preisgrenzen von 2024 und 2025 gilt, ist _nicht geklärt_ — der Entwurf fragt bei
   Fahrzeugen ohne CO2-Ausstoß deshalb auch die Anschaffung.
 - **Einzelbewertung der Fahrten Wohnung – erste Tätigkeitsstätte:** 0,002 % je Fahrt, höchstens

@@ -14,10 +14,11 @@ import {
   startPart,
   type Transition,
 } from '../../src/logic/questionnaire';
-import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
 const form = registeredFrom(readJson(join(FORMS_DIR, 'dienstwagen', '1.1.0.json')));
+const draft = registeredFrom(readJson(join(DRAFTS_DIR, 'dienstwagen', '1.2.0.json')));
 const fields = new Map(
   form.definition.sections.flatMap((section) => section.fields).map((f) => [f.id, f]),
 );
@@ -152,12 +153,11 @@ describe('Dienstwagen — limits', () => {
 });
 
 describe('Dienstwagen — the proposed rate', () => {
-  const rate = (values: Record<string, FieldValue>) => {
-    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'arbeitgeber'));
-    for (const [id, raw] of Object.entries(values))
-      q = ok(setValue(q, form, 'arbeitgeber', id, raw));
-    q = ok(startPart(q, form, 'person'));
-    return derive(q, form.definition).find((r) => r.id === 'ansatz');
+  const rate = (values: Record<string, FieldValue>, of = form) => {
+    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, of), of, 'arbeitgeber'));
+    for (const [id, raw] of Object.entries(values)) q = ok(setValue(q, of, 'arbeitgeber', id, raw));
+    q = ok(startPart(q, of, 'person'));
+    return derive(q, of.definition).find((r) => r.id === 'ansatz');
   };
   const electric = (anschaffung: string, preis: string) => ({
     agAntrieb: 'elektro',
@@ -191,6 +191,56 @@ describe('Dienstwagen — the proposed rate', () => {
   it('proposes 1 % for a combustion engine and nothing certain before 2019', () => {
     expect(rate({ agAntrieb: 'verbrenner' })).toMatchObject({ value: '1 %', check: false });
     expect(rate({ agAntrieb: 'elektro', agErstUeberlassung: '31.12.2018' })?.value).toBe('prüfen');
+  });
+
+  // Audit 2026-12-23 (finding 14): „über der Grenze“ stood there for any price. For employees the
+  // purchase does not matter, only the first hand-over (BMF 05.11.2021 Rz. 22).
+  it.each([
+    ['59.000', '0,25 %', 'innerhalb der Grenze'],
+    ['59.001', '0,5 %', 'über der Grenze'],
+  ])('electric, bought in 2018, first handed over in 2019, for %s', (preis, value, reason) => {
+    const values = { ...electric('31.12.2018', preis), agErstUeberlassung: '01.01.2019' };
+    for (const of of [form, draft]) {
+      const proposal = rate(values, of);
+      expect(proposal).toMatchObject({ value, check: true });
+      expect(proposal?.reason).toContain(reason);
+    }
+  });
+
+  // Audit 2026-12-23 (finding 13): 1 % stood there without „prüfen“ although private use is
+  // forbidden (BMF 03.03.2022 Rz. 19; the drives to work keep their 0,03 %, Rz. 11).
+  describe('1.2.0: private use forbidden', () => {
+    const banned = { agPrivatnutzung: false, agErsteTaetigkeitsstaette: 'ja' };
+    const cars: [string, Record<string, FieldValue>][] = [
+      ['combustion engine', { agAntrieb: 'verbrenner' }],
+      ['electric car', electric('01.07.2025', '40.000')],
+      ['electric car before 2019', electric('31.12.2018', '40.000')],
+    ];
+
+    it.each(cars)('proposes no rate for a %s', (_name, car) => {
+      const none = rate({ ...car, ...banned, agFahrtenWohnung: false }, draft);
+      expect(none).toMatchObject({ value: 'entfällt', check: true });
+      expect(none?.reason).not.toContain('0,03 %');
+      const drives = rate({ ...car, ...banned, agFahrtenWohnung: true }, draft);
+      expect(drives).toMatchObject({ value: 'entfällt', check: true });
+      expect(drives?.reason).toContain('0,03 %');
+    });
+
+    it.each(cars)('keeps the rate of 1.1.0 for a %s when private use is allowed', (_name, car) => {
+      const values = { ...car, agPrivatnutzung: true };
+      expect(rate(values, draft)).toEqual({
+        ...rate(values, form),
+        source: draft.definition.derivations?.[0]?.source,
+      });
+    });
+  });
+
+  it('1.2.0 differs from 1.1.0 only by the two rules for the ban and their source', () => {
+    const { derivations: before = [], ...old } = form.definition;
+    const { derivations: after = [], ...next } = draft.definition;
+    expect({ ...next, version: old.version, revised: old.revised }).toEqual(old);
+    expect(after[0]?.rules?.slice(2)).toEqual(before[0]?.rules);
+    expect({ ...after[0], rules: [], source: '' }).toEqual({ ...before[0], rules: [], source: '' });
   });
 });
 

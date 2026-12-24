@@ -1735,7 +1735,9 @@ const anderesKalenderjahr: HintTest = {
 };
 
 // Gross list price up to which a car without CO2 counts with a quarter, by day of acquisition
-// (§ 6 Abs. 1 Nr. 4 Satz 2 Nr. 3, § 52 Abs. 12 Satz 4 bis 6 EStG).
+// (§ 6 Abs. 1 Nr. 4 Satz 2 Nr. 3, § 52 Abs. 12 Satz 4 bis 6 EStG). For employees the first
+// hand-over decides whether the quarter applies, not the purchase (BMF 05.11.2021 Rz. 22), so a car
+// bought before 2019 has the lowest limit; the form's rules sort out a hand-over before 2019.
 const viertelAnsatz: HintTest = {
   args: ['money', 'money', 'date'],
   describe: ([preis = '', ausstattung = '', anschaffung = '']) =>
@@ -1746,9 +1748,7 @@ const viertelAnsatz: HintTest = {
     if (listenpreis === undefined || extra === undefined || typeof anschaffung !== 'string') {
       return undefined;
     }
-    if (anschaffung < '2019-01-01' || anschaffung > '2030-12-31') {
-      return { holds: false, detail: [], uncertain: true };
-    }
+    if (anschaffung > '2030-12-31') return { holds: false, detail: [], uncertain: true };
     const grenze = anschaffung > '2025-06-30' ? 100000 : anschaffung > '2023-12-31' ? 70000 : 60000;
     return {
       holds: listenpreis + extra <= grenze,
