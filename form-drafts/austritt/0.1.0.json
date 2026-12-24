@@ -1,7 +1,7 @@
 {
   "id": "austritt",
   "version": "0.1.0",
-  "revised": "2026-12-24T20:02",
+  "revised": "2026-12-24T21:02",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht.",
@@ -903,7 +903,7 @@
           "type": "choice",
           "label": "Abfindung oder ähnliche Leistung",
           "question": "Erhält die Person wegen des Endes eine Abfindung oder eine ähnliche Leistung?",
-          "help": "Dazu zählen auch Leistungen aus einem Sozialplan oder einem gerichtlichen Vergleich, Sachwerte und Beiträge zur Altersversorgung, die wegen des Endes gezahlt werden. Nicht dazu: Lohn, der noch aussteht, Jubiläumsgeld oder Treueprämien.",
+          "help": "Dazu zählen auch Leistungen aus einem Sozialplan oder einem gerichtlichen Vergleich, Sachwerte und Beiträge zur Altersversorgung, die wegen des Endes gezahlt werden. Nicht dazu: Lohn, der noch aussteht, Jubiläumsgeld oder Treueprämien. Ist die Person beim Ende mindestens 50 (vollendetes 50. Lebensjahr), zählen auch Beiträge nicht, die Sie unmittelbar an die gesetzliche Rentenversicherung (Ausgleich von Rentenabschlägen, § 187a SGB VI) oder an ein berufsständisches Versorgungswerk zahlen. Nennen Sie solche Beiträge mit Betrag am Schluss unter „Bemerkungen“.",
           "required": true,
           "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
           "because": "Nach dem Tod gibt es keine Abfindung wegen des Verlusts des Arbeitsplatzes.",
@@ -926,7 +926,7 @@
           "type": "money",
           "label": "Abfindung brutto",
           "question": "Wie hoch ist die Abfindung brutto?",
-          "help": "Auch bei einer Netto-Vereinbarung den Bruttobetrag. Steht die Höhe noch nicht fest, lassen Sie das Feld leer und tragen sie vor der letzten Abrechnung in der neuen Fassung nach.",
+          "help": "Auch bei einer Netto-Vereinbarung den Bruttobetrag. Beiträge zur Rentenversicherung oder zum Versorgungswerk, die nicht als Abfindung zählen (siehe vorige Frage), bitte nicht mitrechnen. Steht die Höhe noch nicht fest, lassen Sie das Feld leer und tragen sie vor der letzten Abrechnung in der neuen Fassung nach.",
           "required": false,
           "showIf": { "field": "agAbfindung", "equals": "ja" },
           "because": "Nur bei einer Abfindung.",
@@ -1728,7 +1728,7 @@
           }
         ]
       },
-      "message": "Abfindung bei Kündigung oder Aufhebungsvertrag: Prüfen, ob das Ende vor Ablauf der ordentlichen Kündigungsfrist des Arbeitgebers liegt – auch wenn die Person gekündigt hat; dann kann das Arbeitslosengeld ruhen. Nur zur Information für die Arbeitsbescheinigung.",
+      "message": "Abfindung bei Kündigung oder Aufhebungsvertrag: Prüfen, ob das Ende vor Ablauf der ordentlichen Kündigungsfrist des Arbeitgebers liegt – auch wenn die Person gekündigt hat; dann kann das Arbeitslosengeld ruhen. Nicht mitzurechnen sind Beiträge des Arbeitgebers unmittelbar an die Rentenversicherung (§ 187a SGB VI) oder an ein berufsständisches Versorgungswerk, wenn das Arbeitsverhältnis frühestens mit Vollendung des 50. Lebensjahres endet. Nur zur Information für die Arbeitsbescheinigung.",
       "source": "§ 158 SGB III"
     },
     {

@@ -159,6 +159,22 @@ describe('payments because of the end', () => {
     },
   );
 
+  it('leaves out contributions to the Rentenversicherung or a Versorgungswerk from 50 (§ 158 Abs. 1 S. 6, 7)', () => {
+    const help = fieldOf('agAbfindung')?.help ?? '';
+    expect(help).toContain('§ 187a SGB VI');
+    expect(help).toContain('Versorgungswerk');
+    expect(help).toContain('50. Lebensjahr');
+    expect(help).toContain('„Bemerkungen“');
+    expect(fieldOf('agBemerkungen')?.label).toBe('Bemerkungen');
+    expect(fieldOf('agAbfindungBrutto')?.help).toContain('nicht mitrechnen');
+    const hint = checkHints(
+      draftWith({ ...BASE, agAbfindung: 'ja', agAbfindungBrutto: '30.000,00' }),
+      form.definition,
+    ).find((h) => h.id === 'abfindungRuhen');
+    expect(hint?.message).toContain('§ 187a SGB VI');
+    expect(hint?.message).toContain('Versorgungswerk');
+  });
+
   it('takes an open Arbeitsentgelt after the end and then asks why', () => {
     const q = draftWith({ ...BASE, agEntgeltUeberEnde: 'offen' });
     expect(asked(q)).toContain('agUngewissGrund');
