@@ -6,12 +6,24 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { MasterDataEntry } from '../../src/logic/masterDataCatalog';
+import { currentPart } from '../../src/logic/questionnaire';
 import { answer, enterRole, startSession, stepsFor, type Session } from '../../src/logic/session';
 import { copyFeedback, keyedLines, rowAfterRemoval, typedSince } from '../../src/ui/fieldKinds';
+import { InterviewScreen } from '../../src/ui/InterviewScreen';
 import { EntryInput } from '../../src/ui/MasterDataLinkForm';
 import { unreadableFile } from '../../src/ui/pdfActions';
 import { TableStep } from '../../src/ui/TableStep';
+import { registeredFrom } from '../support/formFiles';
 import { QUESTIONNAIRE_ID, tableForm } from '../support/sample';
+
+// Keeps what the calendar was given, so that a test can tap a day.
+const calendar = vi.hoisted(() => ({ tap: undefined as ((raw: string[]) => void) | undefined }));
+vi.mock('../../src/ui/CalendarInput', () => ({
+  CalendarInput: (props: { onChoose: (raw: string[]) => void }) => {
+    calendar.tap = props.onChoose;
+    return null;
+  },
+}));
 
 const source = (name: string) => readFileSync(`src/ui/${name}`, 'utf8');
 const noop = () => undefined;
@@ -185,5 +197,56 @@ describe('radio keys outside the interview, cycle 11', () => {
       expect(source(name)).toMatch(/^\s+selectOnArrow$/m);
     }
     expect(source('InterviewScreen.tsx')).not.toContain('selectOnArrow');
+  });
+});
+
+// Audit 2026-12-24: a calendar as a question of its own moved on with the first day tapped.
+describe('a calendar as a question of its own', () => {
+  it('stays on its step after a tap, so that further days can be marked', () => {
+    const raw = structuredClone(tableForm().definition);
+    const owned = { role: 'person', required: false, purpose: 'Test' };
+    raw.sections[0]?.fields.push(
+      { ...owned, id: 'monat', type: 'month', label: 'Monat' },
+      {
+        ...owned,
+        id: 'abwesenheit',
+        type: 'calendar',
+        label: 'Abwesenheit',
+        monthFrom: 'monat',
+        options: [{ id: 'urlaub', label: 'Urlaub' }],
+      },
+    );
+    const started = enterRole(startSession(registeredFrom(raw), QUESTIONNAIRE_ID), 'person');
+    if (!started.ok) throw new Error(started.message);
+    const filled = answer(started.session, 'monat', '11.2026');
+    if (!filled.ok) throw new Error(filled.message);
+    let session: Session = { ...filled.session, stepKey: 'question:abwesenheit' };
+    const tap = (days: string[]) => {
+      calendar.tap = undefined;
+      renderToStaticMarkup(
+        createElement(InterviewScreen, {
+          session,
+          forms: [],
+          onSession: (next: Session) => {
+            session = next;
+          },
+          onBanner: noop,
+          onSign: noop,
+          onPause: noop,
+          onSaveInterim: noop,
+          onDiscard: noop,
+        }),
+      );
+      if (!calendar.tap) throw new Error('no calendar shown');
+      (calendar.tap as (raw: string[]) => void)(days);
+    };
+    tap(['2026-11-03:urlaub']);
+    expect(session.stepKey).toBe('question:abwesenheit');
+    tap(['2026-11-03:urlaub', '2026-11-04:urlaub']);
+    expect(session.stepKey).toBe('question:abwesenheit');
+    expect(currentPart(session.questionnaire, 'person')?.data['abwesenheit']).toEqual([
+      '2026-11-03:urlaub',
+      '2026-11-04:urlaub',
+    ]);
   });
 });

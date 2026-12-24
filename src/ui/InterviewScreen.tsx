@@ -372,11 +372,12 @@ function QuestionStep({
   };
 
   // A yes/no or single choice is the whole answer: it moves on at once (back is one click away).
-  // Several options stay on the step until "Weiter".
+  // Several options and the days of a calendar stay on the step until "Weiter".
   const choose = (raw: unknown) => {
     const committed = commit(raw);
     if (!committed) return;
-    onSession(field.type === 'multiChoice' ? committed : nextStep(committed));
+    const several = field.type === 'multiChoice' || field.type === 'calendar';
+    onSession(several ? committed : nextStep(committed));
   };
 
   const quickAnswer = (raw: string | null) => {
