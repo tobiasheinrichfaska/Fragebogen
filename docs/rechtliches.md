@@ -528,7 +528,7 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   weitere Beschäftigung und in der Aushilfe ohne Anzeichen für Berufsmäßigkeit. Wird die Beschäftigung
   doch beitragspflichtig, nennt ein Prüfhinweis die fehlende Angabe. Privat Versicherte werden nicht
   gefragt; schlägt die Tabelle für sie PV 1 vor, nennt die Begründung die Kinder. Ein Nachweis binnen
-  sechs Monaten wirkt zurück (§ 55 Abs. 3 SGB XI).
+  sechs Monaten wirkt zurück (§ 55 Abs. 3a S. 4 SGB XI).
 - **Gewählte Krankenkasse** (seit 1.4.0): Wer versicherungspflichtig wird, nennt dem Arbeitgeber die gewählte
   Kasse; ohne Angabe binnen zwei Wochen meldet dieser ihn bei der letzten an, ohne eine letzte bei einer
   wählbaren Kasse, und unterrichtet ihn in Textform (§ 175 Abs. 3 S. 1, 2 SGB V). Gefragt werden deshalb
