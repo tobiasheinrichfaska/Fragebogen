@@ -1,6 +1,7 @@
 // When a questionnaire may be passed on ("übermitteln") and what is still missing.
-// Nothing leaves a station half-done: no open draft, every required signature present, no altered
-// part. If the person is under 18 on the day of their signature (the date of their own device),
+// A hand-over (the transmission PDF, the link of a finished part) is never half-done: no open draft,
+// every required signature present, no altered part. The exception on purpose is the interim state:
+// its file and its link ("Zwischenstand", transferLink.ts) carry open drafts as they are. If the person is under 18 on the day of their signature (the date of their own device),
 // the legal guardian must sign with their name and confirm exactly the current version of the
 // person's part. The io layer must refuse to write a transmission PDF while blockers exist.
 import { ageOn, compareIsoDates, formatGermanDate, isIsoDate, isMinorOn } from './dates';

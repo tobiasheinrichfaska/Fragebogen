@@ -271,7 +271,7 @@ Code-Änderung.</p>
   <tr><td><code>help</code></td><td>string</td><td>nein</td><td>Kurze Hilfe zur Frage, z. B. wo eine Nummer steht</td></tr>
   <tr><td><code>required</code></td><td>boolean</td><td>ja</td><td>Immer Pflicht, solange das Feld verfügbar ist. Schließt <code>requiredIf</code> aus.</td></tr>
   <tr><td><code>requiredIf</code></td><td>Condition</td><td>nein</td><td>Pflicht nur, solange die Bedingung gilt, z. B. „Pflicht, wenn ‚Telefon‘ leer ist“</td></tr>
-  <tr><td><code>purpose</code></td><td>string</td><td>ja</td><td>Zweck der Erhebung; speist die Information nach Art. 13 DSGVO</td></tr>
+  <tr><td><code>purpose</code></td><td>string</td><td>ja</td><td>Zweck der Erhebung; steht im Feldkatalog für die Durchsicht, nicht in der App. Der Hinweis nach Art. 13 DSGVO wird von Hand geschrieben und muss ihn abdecken</td></tr>
   <tr><td><code>voluntary</code></td><td>boolean</td><td>nein</td><td>Freiwillige Angabe (z. B. Schwerbehinderung in den ersten 6 Monaten)</td></tr>
   <tr><td><code>multiline</code></td><td>boolean</td><td>nein</td><td>Nur <code>text</code>: Zeilenumbrüche bleiben erhalten (z. B. Bemerkungen); sonst wird aller Leerraum zu einem Leerzeichen</td></tr>
   <tr><td><code>options</code></td><td>ChoiceOption[] ({ id, label, showIf?, exclusive? })</td><td>nein</td><td>Auswahlmöglichkeiten; gespeichert wird die ID. <code>showIf</code> (seit 13.11.2026): angeboten nur, solange die Bedingung gilt; Blätter dürfen Felder anderer Rollen nennen (aus deren abgeschlossenem Teil; fehlt er, bleibt die Antwort angeboten) – <code>availableOptions</code> in <code>optionConditions.ts</code>. Eine früher gewählte Antwort bleibt gespeichert. <code>exclusive: true</code> (seit 20.12.2026): nur in einer Mehrfachauswahl, höchstens eine je Feld, nur allein wählbar („keiner davon“); zusammen mit einer anderen abgelehnt mit <code>choice.exclusive</code>, dessen Meldung die Bezeichnung dieser Antwort nennt</td></tr>
@@ -530,7 +530,7 @@ erforderlichen Rollen vorhanden und alle <code>partLinks</code> verknüpft.</p>
 <table>
   <tr><th>Sperre (<code>BlockerCode</code>)</th><th>Wann</th></tr>
   <tr><td><code>nothingSealed</code></td><td>Es gibt noch keinen gesiegelten Teil</td></tr>
-  <tr><td><code>draftOpen</code></td><td>Ein Teil ist ein Entwurf, auch eine neu geöffnete Fassung. Entwürfe werden nie übermittelt.</td></tr>
+  <tr><td><code>draftOpen</code></td><td>Ein Teil ist ein Entwurf, auch eine neu geöffnete Fassung. Entwürfe werden nie übermittelt, nur als Zwischenstand (Datei oder Link) weitergegeben.</td></tr>
   <tr><td><code>signatureMissing</code></td><td>Eine Rolle mit <code>signature: required</code> ist nur gesiegelt, nicht unterschrieben</td></tr>
   <tr><td><code>requiredFieldMissing</code></td><td>In einem gesiegelten Teil fehlt eine Pflichtangabe (immer oder per <code>requiredIf</code>); nur bei manipulierten Dateien oder geänderten Regeln möglich</td></tr>
   <tr><td><code>partInvalid</code></td><td>Die Prüfung stuft eine Fassung als „verändert oder fehlerhaft“ ein</td></tr>

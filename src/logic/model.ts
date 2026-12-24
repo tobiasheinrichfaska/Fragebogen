@@ -170,7 +170,10 @@ export interface FieldDefinition {
   required: boolean;
   /** Required only while this condition holds (and the field is available). */
   requiredIf?: Condition;
-  /** Why the field is collected; feeds the Art. 13 GDPR notice. */
+  /**
+   * Why the field is collected; listed in the field catalogue for the review. The person never sees
+   * it: the Art. 13 GDPR notice is an info block written by hand and must cover it.
+   */
   purpose: string;
   /** Answer is voluntary (e.g. severe disability during the first six months). */
   voluntary?: boolean;

@@ -35,7 +35,8 @@ Gib zurück:
 3. **Wer es weiß, füllt es aus.** Die Zuständigkeit liegt je Feld (`role`), nicht je Abschnitt:
    Entgelt, Arbeitszeit und Unterlagen kennt der Arbeitgeber; Lebensumstände kennt die Person.
 4. **Datensparsamkeit und Fragerecht.** Nur fragen, was für den Zweck nötig ist, und den Zweck je
-   Feld in `purpose` nennen (er speist den Datenschutzhinweis). Nie fragen: Schwangerschaft,
+   Feld in `purpose` nennen. Er steht nur im Feldkatalog; den Datenschutzhinweis (Art. 13 DSGVO)
+   schreiben Sie selbst als Hinweis, und er muss alle Zwecke abdecken. Nie fragen: Schwangerschaft,
    Gewerkschaft, Gesundheit, Religion oder Weltanschauung. Steuerklasse, Kinderfreibeträge und
    Kirchensteuermerkmal kommen aus den ELStAM und werden nicht gefragt. **Einzige Ausnahme:** als
    vorläufige Angaben für die erste Abrechnung, solange die ELStAM nicht abrufbar sind (§ 39c
