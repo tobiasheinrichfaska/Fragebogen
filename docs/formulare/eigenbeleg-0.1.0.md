@@ -117,7 +117,7 @@
 
 ## Abhängigkeiten
 
-Eingerückte Angaben beruhen auf der Angabe darüber und werden direkt nach ihr abgefragt. Fällt die Voraussetzung später weg, bleibt die Antwort bis zur Unterschrift erhalten (sie kommt zurück, wenn die Voraussetzung wieder gilt), wird aber nicht mit unterschrieben.
+Eingerückte Angaben beruhen auf der Angabe darüber und werden erst abgefragt, wenn diese sie öffnet, in der Reihenfolge des Formulars. Fällt die Voraussetzung später weg, bleibt die Antwort bis zur Unterschrift erhalten (sie kommt zurück, wenn die Voraussetzung wieder gilt), wird aber nicht mit unterschrieben.
 
 - Art des Vorgangs (Ausstellende Person; unabhängig)
   - Rechtsform des Unternehmens (Ausstellende Person; Ebene 1) – erst wenn bei „Art des Vorgangs“ „eine Privatentnahme: Geld, das für private Zwecke aus dem Betrieb genommen wurde“ oder „eine Einlage: privates Geld, das in den Betrieb gegeben wurde“ gewählt ist

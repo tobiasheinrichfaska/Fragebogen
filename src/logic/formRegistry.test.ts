@@ -89,9 +89,9 @@ describe('buildFormRegistry', () => {
     expect(message).toContain(canonicalHash(edited));
   });
 
-  it('refuses a published form that was removed', () => {
+  it('refuses a published form whose file was removed without its entry', () => {
     expect(issuesOf(buildFormRegistry([source(v100)], lockFor(v100, v110)))).toEqual([
-      'beispiel 1.1.0: published but missing — published forms are never removed',
+      'beispiel 1.1.0: published but missing — file and entry are only removed together',
     ]);
   });
 

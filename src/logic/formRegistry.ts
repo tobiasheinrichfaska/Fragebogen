@@ -1,7 +1,8 @@
 // Registry of the bundled form definitions, addressed by (id, version) and by definitionHash.
 // Published definitions are frozen: their hash is recorded in forms/published.json and must never
-// change, published entries are never removed, and a field id keeps its type and role across all
-// versions of a form. Questionnaires reference a definition by hash, so this is what keeps old
+// change, file and entry are only removed together, once no questionnaires with the version
+// circulate (forms/README.md, rule 3), and a field id keeps its type and role across all versions
+// of a form. Questionnaires reference a definition by hash, so this is what keeps old
 // questionnaires verifiable.
 import { Decoder, type DecodeIssue } from './decode';
 import { FORM_ID, SEMVER, parseFormDefinition } from './formDefinition';
@@ -148,7 +149,7 @@ export function buildFormRegistry(
       if (!form) {
         issues.push({
           path: key,
-          message: 'published but missing — published forms are never removed',
+          message: 'published but missing — file and entry are only removed together',
         });
       } else if (form.definitionHash !== entry.definitionHash) {
         issues.push({

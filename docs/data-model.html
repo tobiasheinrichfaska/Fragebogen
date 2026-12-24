@@ -346,8 +346,9 @@ Nur <code>showIf</code>-Abhängigkeiten müssen kreisfrei sein; gegenseitiges <c
 </table>
 
 <h3>PublishedForm (<code>forms/published.json</code>)</h3>
-<p>Liste der veröffentlichten Formularversionen. Ein Eintrag wird nie geändert und nie entfernt; eine Änderung am
-Formular ergibt eine neue Version. Jede mitgelieferte Definition muss hier mit unverändertem Hash stehen.</p>
+<p>Liste der veröffentlichten Formularversionen. Ein Eintrag wird nie geändert; eine Änderung am
+Formular ergibt eine neue Version. Datei und Eintrag dürfen gemeinsam entfernt werden, sobald keine Bögen mehr mit
+der Version unterwegs sind. Jede mitgelieferte Definition muss hier mit unverändertem Hash stehen.</p>
 <table>
   <tr><th>Feld</th><th>Typ</th><th>Pflicht</th><th>Bedeutung</th></tr>
   <tr><td><code>id</code></td><td>string (<code>^[a-z][a-z0-9]*(-[a-z0-9]+)*$</code>)</td><td>ja</td><td>Formular-ID, zugleich Ordnername unter <code>forms/</code></td></tr>

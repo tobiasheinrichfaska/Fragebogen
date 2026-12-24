@@ -854,7 +854,8 @@ const uebergangsbereich: HintTest = {
  * Arguments of the short-term tests: the employer's start, end, working days, framework agreement
  * and fixed term; the person's earlier jobs (kind, from, until, working days, monthly pay); the pay
  * (fixed, expected, one-off amounts and entitlement); the other current jobs (kind, monthly pay,
- * start, fixed until).
+ * start, fixed until); the bAV (kind, contribution, subsidy); agricultural business; the person's kind
+ * of pension, its start and the day the person left working life.
  */
 const KURZFRISTIG_ARGS: readonly FieldType[] = [
   'date',
@@ -1066,9 +1067,9 @@ const hours = (value: number) => String(value).replace('.', ',');
  * semester breaks, or at most 20 hours a week in the lecture period with the other jobs together;
  * above that only with the hours beyond 20 at weekends, evenings or nights (example 1: 18 + 7 at the
  * weekend) and fixed to at most 26 weeks (examples 1, 2, 4). Missing hours or end, or more than 20 hours elsewhere in the last 12 months (the 26-week rule,
- * Tz. A 1.2.4 d): holds, uncertain. Arguments: semester breaks only, hours, mostly at the edges of the
- * day, fixed term, start, fixed until, more than 20 hours in the last 12 months, hours of the other
- * jobs (column).
+ * Tz. A 1.2.4 d): holds, uncertain. Arguments: semester breaks only, hours, the hours beyond 20 at
+ * weekends, evenings or nights, fixed term, start, fixed until, more than 20 hours in the last 12
+ * months, hours of the other jobs (column).
  */
 const werkstudentenprivileg: HintTest = {
   args: ['boolean', 'number', 'boolean', 'boolean', 'date', 'date', 'boolean', 'number'],
@@ -1259,7 +1260,7 @@ const geringfuegigNebenKurzfristigen: HintTest = {
  * Minijob is not added to it there. `bisGrenze`: the Minijobs together also stay within the limit —
  * then no PV from this job, the employer pays the KV flat rate with a report of its own to the
  * Minijob-Zentrale (101 · 6000). Arguments as `geringfuegigEntlohnt`, then "privately insured on
- * 31.12.2002".
+ * 31.12.2002" and, optionally, the same on 31.12.2026 (§ 6 Abs. 8 SGB V).
  */
 function weitererMinijobNebenJaegFrei(bisGrenze: boolean): HintTest {
   return {

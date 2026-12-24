@@ -457,8 +457,8 @@ Key design decisions (details in `docs/plan.md`):
   (Knappschaft always; Privathaushalt, Seeschifffahrt, Landwirtschaft, Werkstatt per person).
 - **Interview** (Tobias 2026-10-29): the default input for person **and** employer; the Kanzlei
   uses the form view (step 9). One step per screen from the definition (no AI, no network):
-  notices first, then the available questions in form order (a follow-up right after the answer
-  that opens it), then the summary. `question` / `help` texts per field are part of the
+  notices first, then the available questions in form order (a follow-up at its place there,
+  once an earlier answer opens it), then the summary. `question` / `help` texts per field are part of the
   definition (hence before freezing). **"Vorerst überspringen"** (until 2026-11-01 "Weiß ich gerade
   nicht"; a button next to "Weiter" while the question has no answer) = `deferQuestion`; in the summary
   each skipped question offers "beantworten" and, if voluntary, "leer lassen" (`leaveQuestionEmpty`,

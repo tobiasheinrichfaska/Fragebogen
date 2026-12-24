@@ -286,7 +286,7 @@ function fieldRows(definition: FormDefinition, field: FieldDefinition, prefix = 
 
 /**
  * Answers that rest on others, as an indented list: a child sits under the parent of the deepest
- * level it depends on and is asked right after it.
+ * level it depends on. The list shows what opens what; the interview asks in form order.
  */
 function dependencyTree(definition: FormDefinition): string[] {
   const dependencies = fieldDependencies(definition);
@@ -317,9 +317,9 @@ function dependencyTree(definition: FormDefinition): string[] {
   if (roots.length === 0) return ['Alle Angaben sind unabhängig voneinander.'];
   for (const root of roots) visit(root.fieldId, 0);
   return [
-    'Eingerückte Angaben beruhen auf der Angabe darüber und werden direkt nach ihr abgefragt. Fällt ' +
-      'die Voraussetzung später weg, bleibt die Antwort bis zur Unterschrift erhalten (sie kommt ' +
-      'zurück, wenn die Voraussetzung wieder gilt), wird aber nicht mit unterschrieben.',
+    'Eingerückte Angaben beruhen auf der Angabe darüber und werden erst abgefragt, wenn diese sie ' +
+      'öffnet, in der Reihenfolge des Formulars. Fällt die Voraussetzung später ' +
+      'weg, bleibt die Antwort bis zur Unterschrift erhalten (sie kommt zurück, wenn die Voraussetzung wieder gilt), wird aber nicht mit unterschrieben.',
     '',
     ...lines,
     '',

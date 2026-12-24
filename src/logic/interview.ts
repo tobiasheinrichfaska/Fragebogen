@@ -1,8 +1,9 @@
 // The interview: one step at a time, generated from the form definition (no AI, no network).
 // Notices come first (inform before asking), then the role's available questions in form order —
-// a follow-up appears right after the answer that opens it, and so does a conditional notice (one
-// whose answers are fixed by another role stays in front) — and finally the summary before
-// signing. The steps are recomputed after every answer; the UI only keeps the current step's key.
+// a follow-up appears at its place there once an earlier answer opens it, a conditional notice right
+// after the last asked question it depends on (one whose answers are fixed by another role stays in
+// front) — and finally the summary before signing. The steps are recomputed after every answer; the UI
+// only keeps the current step's key.
 // Answers that no longer apply stay in the draft (they come back if the condition holds again)
 // and are only dropped at signing; the summary lists them so this never happens unseen.
 import { dateOrderProblems, type DateOrderProblem } from './dateOrder';

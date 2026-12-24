@@ -268,7 +268,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   weiteren Beschäftigungen – der zuerst aufgenommene Minijob neben einer Hauptbeschäftigung zählt nicht;
   die besondere Grenze nach § 6 Abs. 7 SGB V, wenn die Auswahl „ja“ ist);
   `weitererMinijobNebenJaegFreierHauptbeschaeftigung` und `weitererMinijobNebenJaegFreierHauptbeschaeftigungBisGrenze` (wie `geringfuegigEntlohnt`,
-  dazu die Auswahl zum 31.12.2002: weiterer Minijob neben einer Hauptbeschäftigung über der Grenze, bzw.
+  dazu die Auswahl zum 31.12.2002 und, wenn gewünscht, die zum 31.12.2026 (§ 6 Abs. 8 SGB V): weiterer Minijob neben einer Hauptbeschäftigung über der Grenze, bzw.
   dazu die Minijobs zusammen in der Geringfügigkeitsgrenze); `weitererMinijobUeberJaeg` (dieselben
   Felder: weiterer Minijob, der eine Hauptbeschäftigung unter der Grenze erst über die
   Jahresarbeitsentgeltgrenze hebt – zunächst krankenversicherungspflichtig);
