@@ -271,12 +271,13 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   weiteren Beschäftigungen; Art, Beitrag und Zuschuss der betrieblichen Altersversorgung;
   landwirtschaftlicher Betrieb; Rentenart und Rentenbeginn; nicht mehr berufstätig seit: Zeitgrenze,
   Regelmäßigkeit und Berufsmäßigkeit einer kurzfristigen Beschäftigung – frühere Beschäftigungen vor
-  dem Ausscheiden aus dem Berufsleben zählen nicht –, sonst Minijob; dahinter, wenn gewünscht, vier weitere:
+  dem Ausscheiden aus dem Berufsleben zählen nicht –, sonst Minijob; dahinter, wenn gewünscht, sechs weitere:
   Ersteintritt bei diesem Arbeitgeber und Anlass – fehlt die frühere Zeit bei den früheren Beschäftigungen, verlangt der
-  Vorschlag eine Prüfung –, Elternzeit, Spalte „im anderen Minijob von der Rentenversicherung befreit“);
+  Vorschlag eine Prüfung –, Elternzeit, Spalte „im anderen Minijob von der Rentenversicherung befreit“,
+  Art der Rente aus dem Ausland und Beginn der Pension wegen Alters – beide für das Ausscheiden);
   `geringfuegigNebenKurzfristigenUndBefreitemMinijob` und `geringfuegigNebenKurzfristigenOhneAnderenMinijob` (alle
-  29 Felder: ebenso, und ein anderer laufender Minijob ist befreit bzw. es gibt keinen);
-  `geringfuegigNebenKurzfristigenVerzichtNachBeginn` (alle 29 Felder und ein Datum: ebenso ein Minijob, und
+  31 Felder: ebenso, und ein anderer laufender Minijob ist befreit bzw. es gibt keinen);
+  `geringfuegigNebenKurzfristigenVerzichtNachBeginn` (alle 31 Felder und ein Datum: ebenso ein Minijob, und
   die Verzichtserklärung ging nach dem Beginn ein); `nichtKurzfristigGegeben` und
   `nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze` (dieselben 25 Felder: das Gegenteil der beiden
   Aushilfe-Tests mit denselben Fakten, damit ein Vorschlag 101 den Grund nennt); `unstaendigStattKurzfristig` und
@@ -294,7 +295,8 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   wenn gewünscht, Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss: die am Beginn gültige Zeile ist 0 €; zur
   Altersversorgung gilt dasselbe wie bei `keinArbeitsentgelt`); `ueberBeitragsbemessungsgrenze` (Betrag, Betrag, Datum: eigenes Monatsentgelt, Entgelte
   weiterer Beschäftigungen – darf eine Tabellenspalte sein, sie wird summiert – und der Stichtag,
-  dessen Jahr die Rechengrößen bestimmt); `ueberMassgeblicheJahresarbeitsentgeltgrenze` (Betrag,
+  dessen Jahr die Rechengrößen bestimmt, dazu, wenn gewünscht, die Spalte Art der weiteren
+  Beschäftigungen: Beamtenbezüge und kurzfristige Beschäftigungen zählen dann nicht mit); `ueberMassgeblicheJahresarbeitsentgeltgrenze` (Betrag,
   Betrag, Betrag, Betrag, Ja/Nein, Auswahl, Datum, Auswahl, Datum: festes bzw. erwartetes Monatsentgelt,
   Entgelte weiterer Beschäftigungen, Einmalzahlungen mit Anspruch, Stichtag, dazu Art und Beginn der
   weiteren Beschäftigungen – der zuerst aufgenommene Minijob neben einer Hauptbeschäftigung zählt nicht;

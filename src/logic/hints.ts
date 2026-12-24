@@ -119,22 +119,30 @@ function euro(amount: number): string {
   return `${euros.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${rest} €`;
 }
 
+/** Kinds of other jobs whose pay no contributions are due from: nothing to apportion with. */
+const OHNE_BEITRAEGE: readonly FieldValue[] = ['beamter', 'kurzfristig'];
+
 /**
  * Own monthly pay plus the monthly pay of other jobs (a table column, summed; may be empty) against
  * a Rechengröße of the year of the start date. A year without data is a hint of its own kind: it
- * holds and says so, never guesses.
+ * holds and says so, never guesses. Optional, the kinds of the other jobs: civil servants' and
+ * short-term ones are left out (§ 22 Abs. 2 SGB IV), and without any other one it never holds.
  */
 function overLimit(
   limit: (year: string) => { monthly: number; label: string } | undefined,
   describe: (labels: readonly string[]) => string,
 ): HintTest {
   return {
-    args: ['money', 'money', 'date'],
+    args: ['money', 'money', 'date', 'choice'],
+    optional: 1,
     describe,
-    run: ([own, others, on]) => {
+    run: ([own, others, on, arts]) => {
       const mine = cents(own ?? null);
       if (mine === undefined || typeof on !== 'string' || !isIsoDate(on)) return undefined;
-      const together = mine + (cents(others ?? null) ?? 0);
+      const kinds = column(arts);
+      const counted = (_value: FieldValue, i: number) => !OHNE_BEITRAEGE.includes(kinds[i] ?? null);
+      if (kinds.length > 0 && !kinds.some(counted)) return { holds: false, detail: [] };
+      const together = mine + (cents(column(others).filter(counted)) ?? 0);
       const year = on.slice(0, 4);
       const found = limit(year);
       if (!found) {
@@ -1194,7 +1202,8 @@ const uebergangsbereich: HintTest = {
  * start, fixed until); the bAV (kind, contribution, subsidy); agricultural business; the person's kind
  * of pension, its start and the day the person left working life. Since the Personalfragebogen 1.4.0,
  * optional: the first entry with this employer, new or changed employment, parental leave and the
- * exemption from the RV in the other current jobs.
+ * exemption from the RV in the other current jobs, the kind of a pension from abroad and the start of
+ * a Pension wegen Alters.
  */
 const KURZFRISTIG_ARGS: readonly FieldType[] = [
   'date',
@@ -1224,14 +1233,16 @@ const KURZFRISTIG_ARGS: readonly FieldType[] = [
   'choice',
   'boolean',
   'choice',
+  'choice',
+  'date',
 ];
-const KURZFRISTIG_OPTIONAL = 4;
+const KURZFRISTIG_OPTIONAL = 6;
 /** The same with one more date behind them (`mitDatum`). */
 const KURZFRISTIG_DATUM_ARGS: readonly FieldType[] = [...KURZFRISTIG_ARGS, 'date'];
 /** Whether a test names the job and the others like the short-term tests, at the same places. */
 const readsShortTerm = (args: readonly FieldType[] | undefined) =>
   args === KURZFRISTIG_ARGS || args === KURZFRISTIG_DATUM_ARGS;
-/** Where these four begin among `KURZFRISTIG_ARGS`. */
+/** Where these six begin among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_LATER = KURZFRISTIG_ARGS.length - KURZFRISTIG_OPTIONAL;
 /** Where the one-off amounts stand among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_ONE_OFF = 12;
@@ -1274,10 +1285,15 @@ function shortTermFacts(values: readonly FieldValue[]): ShortTermFacts | 'noYear
     renteSeit,
     ausgeschiedenSeit,
   ] = values.slice(10);
+  const [auslandsrenteArt, pensionSeit] = values.slice(KURZFRISTIG_LATER + 4);
   const start = isoOrUndefined(beginn);
   if (start === undefined) return undefined;
   const limitValue = RECHENGROESSEN[start.slice(0, 4)]?.geringfuegigkeitsgrenzeMonat;
   if (limitValue === undefined) return 'noYear';
+  const altersrente =
+    rentenart === 'altersvoll' ||
+    rentenart === 'versorgungswerkAlter' ||
+    auslandsrenteArt === 'altersvoll';
   const job: ShortTermJob = {
     beginn: start,
     bis: isoOrUndefined(bis),
@@ -1297,10 +1313,13 @@ function shortTermFacts(values: readonly FieldValue[]): ShortTermFacts | 'noYear
         : [],
     ),
     landwirtschaft: landwirtschaft === true,
-    // Out of working life (GfR B 2.3.3.3): since the start of a full old-age pension, or since the
-    // day a person in the household names.
+    // Out of working life (GfR B 2.3.3.3, "z. B. Bezieher einer Vollrente wegen Alters"): since the
+    // start of an old-age pension — not a partial one —, or since the day a person in the household
+    // names.
     ausscheiden:
-      rentenart === 'altersvoll' ? isoOrUndefined(renteSeit) : isoOrUndefined(ausgeschiedenSeit),
+      [altersrente ? renteSeit : undefined, pensionSeit]
+        .flatMap((value) => isoOrUndefined(value) ?? [])
+        .sort()[0] ?? isoOrUndefined(ausgeschiedenSeit),
   };
   const mine = payOf(fixed, expected, kind, beitrag, zuschuss, beginn).cents;
   const yearly = mine === undefined ? undefined : yearlyPay(mine, oneOff ?? null, entitled ?? null);
@@ -2592,8 +2611,8 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
               label: `Beitragsbemessungsgrenze Krankenversicherung (Pflegeversicherung: ${euro(pv)}; ${rest})`,
             };
     },
-    ([own = '', others = '', on = '']) =>
-      `„${own}“ und „${others}“ zusammen die Beitragsbemessungsgrenze der Kranken- oder Pflegeversicherung des Jahres von „${on}“ übersteigen`,
+    ([own = '', others = '', on = '', art]) =>
+      `„${own}“ und „${others}“${art === undefined ? '' : ` (ohne Bezüge als Beamtin oder Beamter und kurzfristige Beschäftigungen laut „${art}“)`} zusammen die Beitragsbemessungsgrenze der Kranken- oder Pflegeversicherung des Jahres von „${on}“ übersteigen`,
   ),
   regelaltersgrenzeErreicht: ragTest(
     (reached, on) => reached <= on,

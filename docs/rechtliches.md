@@ -479,7 +479,12 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Prüfhinweis, weil ein Ferienjob frei bleibt.
 - **Pflichtpraktikum während des Studiums** (190 · 0000): setzt die Einschreibung voraus (§ 6 Abs. 1 Nr. 3
   SGB V, § 27 Abs. 4 S. 1 Nr. 2 SGB III, § 5 Abs. 3 SGB VI). Nennt die Person kein Studium → prüfen; als
-  Vor- oder Nachpraktikum wäre es 105 · 1111.
+  Vor- oder Nachpraktikum wäre es 105 · 1111. Frei sind nur ordentliche Studierende (Rundschreiben
+  Studenten und Praktikanten vom 23.11.2016, Tz. A 1.2.2, 1.4, 2.1, 3.3); im Urlaubssemester bleibt es
+  dabei. Teilzeitstudium (es muss mehr als die Hälfte eines Vollzeitstudiums ausmachen) oder mehr als 25
+  Fachsemester (widerlegbare Vermutung) → 190 · 0000, prüfen. Promotions- und duale Studierende gehören
+  nicht dazu → mit Entgelt 101 · 1111, prüfen, ohne 190 · 0000, prüfen. Einen Schlüssel für das
+  versicherungspflichtige Pflichtpraktikum nennt das Rundschreiben _nicht_.
 - **Regelaltersgrenze:** Die Altersvollrente macht erst _nach Ablauf des Monats_ rentenversicherungsfrei,
   in dem die Grenze erreicht wird (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI), ebenso das Alter in der
   Arbeitslosenversicherung (§ 28 Abs. 1 Nr. 1 SGB III). Bis dahin 120 mit RV 1 und AV 1, ab dem
@@ -499,6 +504,15 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Entgelterhöhung über die Jahresarbeitsentgeltgrenze → KV 3, prüfen. Eine Befristung auf weniger als zehn
   Wochen (§ 44 Abs. 2 S. 1 Nr. 3 SGB V) führt auch bei ihnen zu KV 3, prüfen. Beim Praktikum zählt dafür
   auch das angegebene Ende, wenn der Arbeitgeber das Arbeitsverhältnis nicht als befristet bezeichnet.
+- **Teilrente wegen Alters von mehr als zwei Dritteln der Vollrente:** Ab dem 01.01.2027 schließt auch sie das
+  Krankengeld aus (§ 50 Abs. 1 S. 1 Nr. 1 SGB V, geändert durch das GKV-Beitragssatzstabilisierungsgesetz,
+  BGBl. 2026 I Nr. 228) → KV 3 bei einem Beginn ab 2027; Höhe unbekannt → KV 1, prüfen. Bei einem Beginn
+  2026 gilt KV 1, und der Grund nennt den Wechsel zum 01.01.2027. Der Wortlaut im Bundesgesetzblatt war
+  nicht abrufbar; Grenze und Stichtag stammen aus Zusammenfassungen (buzer.de; lohn-info.de unter
+  Berufung auf summa summarum 3/2026 der Rentenversicherung).
+- **Andere Rente eines Versorgungswerks:** Entspricht sie ihrer Art nach einer Rente wegen voller
+  Erwerbsminderung (etwa wegen Berufsunfähigkeit), besteht kein Krankengeld (§ 44 Abs. 2 S. 1 Nr. 4 SGB V)
+  → KV 3, prüfen; bei einer anderen Rente, etwa für Hinterbliebene, 1.
 - **Entgelterhöhung über die Jahresarbeitsentgeltgrenze:** Die Versicherungspflicht endet erst mit
   Ablauf des Kalenderjahres, wenn auch die Grenze des nächsten Jahres überschritten wird (§ 6 Abs. 4
   SGB V) → bei einer Änderung zunächst KV 1 (ohne Anspruch auf Krankengeld 3), prüfen.
@@ -519,6 +533,9 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   → auch ein nicht vorgeschriebenes Praktikum bis drei Monate ist dann nicht kurzfristig (B 2.4) → 101.
   Vor einer geplanten festen Arbeit und im Urlaubssemester nennt es nur die TK (Fachinformation, April
   2026); die Richtlinien nennen beides nicht → 101, prüfen. Vorhaben nach der Schule offen → 110, prüfen.
+  Frühere Beschäftigungen zählen bei Personen, die aus dem Berufsleben ausgeschieden sind, erst danach (B
+  2.3.3.3; die Altersvollrente steht dort nur als Beispiel): ebenso ab dem Beginn der Altersrente eines
+  Versorgungswerks, einer Pension wegen Alters oder einer vollen Altersrente aus dem Ausland.
 - **Unständige Beschäftigung** (auf weniger als eine Woche befristet, Personengruppen 117 und 118, DEÜV Anlage 2):
   Auch eine als kurzfristige Aushilfe vorgesehene Beschäftigung ist es, wenn sie weder kurzfristig noch ein
   Minijob ist (Fall BA-01) → Sonderfall, gesperrt. Dasselbe gilt für Werkstudenten und nicht vorgeschriebene

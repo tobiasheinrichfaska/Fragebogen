@@ -1,6 +1,8 @@
 // Personalfragebogen draft 1.4.0: the special cases of the audit of December 2026 — insured in
 // another state, a waiver of the freedom from the RV that arrives after the start, Minijobs in a
-// private household under another name, Vorruhestandsgeld without any contribution. "(p)" = "bitte
+// private household under another name, Vorruhestandsgeld without any contribution, partial pensions
+// from 2027, pensions of a Versorgungswerk, prescribed internships of students who are none in the
+// sense of the law, helpers after retirement, civil servants with a second job. "(p)" = "bitte
 // prüfen". Fictitious persons. Not legal advice.
 import { proposalLine } from '../../src/logic/derivations';
 import { ANLAGE_16 } from '../support/anlage16';
@@ -265,5 +267,193 @@ describe('Vorruhestandsgeld in the Übergangsbereich', () => {
     expect(uebergang(person())).toBe('1');
     expect(uebergang(person(privat))).toBe('1');
     expect(uebergang(person({ versorgungswerk: 'befreit' }))).toBe('1');
+  });
+});
+
+describe('partial old-age pension above two thirds from 2027 (§ 50 Abs. 1 S. 1 Nr. 1 SGB V)', () => {
+  const teilrente = (more: Answers = {}) =>
+    person({ status: 'ruhestand', bezugRente: true, rentenart: 'altersteil', ...more });
+  const old = { geburtsdatum: '1955-05-17' };
+  const from = (day: string) => employer({ agBeschaeftigungsbeginn: day });
+  const high = (answer: string): Answers => ({ teilrenteUeberZweiDrittel: answer });
+
+  it.each<[string, Answers, string, string]>([
+    ['2027, above', high('ja'), '2027-02-01', '101 · 3111'],
+    ['2027, above, after the age limit', { ...high('ja'), ...old }, '2027-02-01', '101 · 3121'],
+    ['2027, not above', high('nein'), '2027-02-01', '101 · 1111'],
+    ['2027, unknown', high('unbekannt'), '2027-02-01', '101 · 1111 (p)'],
+    ['last day of 2026, above', high('ja'), '2026-12-31', '101 · 1111'],
+    ['first day of 2027, above', high('ja'), '2027-01-01', '101 · 3111'],
+    // Insured only because of this job: still to check, but without Krankengeld either.
+    [
+      '2027, above, not insured so far',
+      { ...high('ja'), krankenversicherung: 'keine' },
+      '2027-02-01',
+      '101 · 3111 (p)',
+    ],
+  ])('%s', (_name, p, day, expected) => {
+    expect(proposals(teilrente(p), from(day))).toBe(expected);
+  });
+
+  it('names the change of 01.01.2027 for a start in 2026, unless the pension stays below', () => {
+    const text = (answer: string) => reasons(teilrente(high(answer)), from('2026-03-01'))[1];
+    expect(text('ja')).toContain('01.01.2027');
+    expect(text('unbekannt')).toContain('01.01.2027');
+    expect(text('nein')).not.toContain('01.01.2027');
+  });
+});
+
+describe('another pension of a Versorgungswerk (§ 44 Abs. 2 S. 1 Nr. 4 SGB V)', () => {
+  const rente = (more: Answers = {}) =>
+    person({ bezugRente: true, rentenart: 'versorgungswerkAndere', ...more });
+
+  it.each<[string, Answers, string]>([
+    ['insured', {}, '101 · 3111 (p)'],
+    ['exempt from the RV', { versorgungswerk: 'befreit' }, '101 · 3011 (p)'],
+    ['not insured so far', { krankenversicherung: 'keine' }, '101 · 3111 (p)'],
+  ])('is without Krankengeld, to be checked: %s', (_name, p, expected) => {
+    expect(proposals(rente(p), employer())).toBe(expected);
+    expect(reasons(rente(p), employer())[1]).toContain('§ 44 Abs. 2');
+  });
+});
+
+describe('prescribed internship of a student who may be none', () => {
+  const pflicht = (more: Answers = {}) => praktikum({ agPraktikumArt: 'pflichtStudium', ...more });
+
+  it.each<[string, Answers, Answers, string]>([
+    ['full-time', {}, {}, '190 · 0000'],
+    ['Urlaubssemester', { urlaubssemester: true }, {}, '190 · 0000'],
+    ['part-time', { studienArt: 'teilzeit' }, {}, '190 (p) · 0000 (p)'],
+    ['30th semester', { fachsemester: '30' }, {}, '190 (p) · 0000 (p)'],
+    ['dual', { studienArt: 'dual' }, {}, '101 (p) · 1111 (p)'],
+    ['doctorate', { studienArt: 'promotion' }, {}, '101 (p) · 1111'],
+    ['dual, unpaid', { studienArt: 'dual' }, { agEntgeltArt: 'keines' }, '190 (p) · 0000 (p)'],
+    [
+      'doctorate, unpaid',
+      { studienArt: 'promotion' },
+      { agEntgeltArt: 'keines' },
+      '190 (p) · 0000 (p)',
+    ],
+  ])('%s', (_name, p, a, expected) => {
+    expect(proposals(student(p), pflicht(a))).toBe(expected);
+  });
+
+  it('is that of a pensioner next to an old-age pension', () => {
+    const pension: Answers = {
+      geburtsdatum: '1955-05-17',
+      bezugRente: true,
+      rentenart: 'altersvoll',
+    };
+    const of = (studienArt: string) => proposals(student({ ...pension, studienArt }), pflicht());
+    // Whether a dual student is free all the same stays open: to check, as in every internship.
+    expect(of('dual')).toBe('119 (p) · 3321 (p)');
+    expect(of('promotion')).toBe('119 · 3321');
+    expect(of('vollzeit')).toBe('190 · 0000');
+  });
+
+  it('is in the Übergangsbereich where it is insured', () => {
+    const uebergang = (studienArt: string) =>
+      shownValue(assess(student({ studienArt }), pflicht(), form).uebergang);
+    expect(uebergang('promotion')).toBe('1');
+    expect(uebergang('vollzeit')).toBe('0');
+  });
+
+  it('is named in a check hint, but not for a full-time student', () => {
+    for (const p of [
+      { studienArt: 'dual' },
+      { studienArt: 'teilzeit' },
+      { studienArt: 'promotion' },
+      { fachsemester: '30' },
+    ]) {
+      expect(hints(student(p), pflicht())).toContain('werkstudentFraglich');
+    }
+    expect(hints(student(), pflicht())).not.toContain('werkstudentFraglich');
+    expect(hints(student({ urlaubssemester: true }), pflicht())).not.toContain(
+      'werkstudentFraglich',
+    );
+  });
+});
+
+describe('short-term job after retirement (Geringfügigkeits-Richtlinien B 2.3.3.3)', () => {
+  const retired = (more: Answers) =>
+    person({
+      geburtsdatum: '1955-05-17',
+      status: 'ruhestand',
+      artLautVereinbarung: 'aushilfe',
+      vorbeschJahr: true,
+      vorbeschaeftigungen: [
+        {
+          rowId: 'r1',
+          vbArt: 'mehr',
+          vbVon: '2026-01-01',
+          vbBis: '2026-03-31',
+          vbArbeitgeber: 'Muster GmbH',
+        },
+      ],
+      ...more,
+    });
+  const job = shortTerm({
+    agBeschaeftigungsbeginn: '2026-05-01',
+    agKurzfristigBis: '2026-06-30',
+    agBefristetBis: '2026-06-30',
+    agKurzfristigArbeitstage: '40',
+  });
+  const rente = (since: string, more: Answers = {}): Answers => ({
+    bezugRente: true,
+    renteSeit: since,
+    ...more,
+  });
+  const pension = (since: string): Answers => ({
+    bezugPension: true,
+    beamtBeihilfe: false,
+    pensionArt: 'alter',
+    pensionSeit: since,
+  });
+
+  it.each<[string, (since: string) => Answers]>([
+    ['full pension', (since) => rente(since, { rentenart: 'altersvoll' })],
+    ['Versorgungswerk', (since) => rente(since, { rentenart: 'versorgungswerkAlter' })],
+    ['abroad', (since) => rente(since, { rentenart: 'ausland', auslandsrenteArt: 'altersvoll' })],
+    ['Pension', pension],
+  ])('counts only the work since the start of the pension: %s', (_name, since) => {
+    expect(proposals(retired(since('2026-04-01')), job)).toBe('110 · 0000');
+    expect(proposals(retired(since('2025-04-01')), job)).not.toContain('110');
+  });
+
+  it('still counts all of it next to a partial pension', () => {
+    const teil = rente('2026-04-01', { rentenart: 'altersteil' });
+    expect(proposals(retired(teil), job)).not.toContain('110');
+  });
+});
+
+describe('several jobs above the Beitragsbemessungsgrenze', () => {
+  const other = (jobArt: string, jobEntgeltMonat = '4000.00') =>
+    person({
+      weitereBeschaeftigung: true,
+      weitereJobs: [
+        {
+          rowId: 'r1',
+          jobArbeitgeber: 'Muster GmbH',
+          jobArt,
+          jobEntgeltMonat,
+          jobSeit: '2020-01-01',
+        },
+      ],
+    });
+  const named = (p: Answers, pay: string) => [
+    hints(p, employer({ agMonatsentgelt: pay })).includes('mehrfachUeberBbgMonatsentgelt'),
+    hints(p, employer({ agEntgeltArt: 'stundenlohn', agErwartetMonat: pay })).includes(
+      'mehrfachUeberBbgErwartet',
+    ),
+  ];
+
+  it('adds up what is subject to contributions', () => {
+    expect(named(other('svpflichtig'), '2000.00')).toEqual([true, true]);
+  });
+
+  it.each(['beamter', 'kurzfristig'])('leaves out: %s', (art) => {
+    expect(named(other(art), '2000.00')).toEqual([false, false]);
+    // Nothing to apportion either where this job alone is above the limit.
+    expect(named(other(art), '7000.00')).toEqual([false, false]);
   });
 });

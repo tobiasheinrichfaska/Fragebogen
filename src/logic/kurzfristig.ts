@@ -32,7 +32,7 @@ export interface ShortTermJob {
   /** Agricultural business (GfR B 2.3.4): 15 weeks or 90 working days. */
   landwirtschaft?: boolean;
   /**
-   * The day the person left working life (start of a full old-age pension, or the household since):
+   * The day the person left working life (start of an old-age pension, or the household since):
    * earlier jobs count for Berufsmäßigkeit only from then on (B 2.3.3.3, example 49).
    */
   ausscheiden?: IsoDate | undefined;
