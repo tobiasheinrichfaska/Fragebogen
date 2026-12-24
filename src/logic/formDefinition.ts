@@ -1055,6 +1055,9 @@ function fieldShapes({ fields, roleIds, report }: CheckContext): void {
     }
     calendarShape(field, path, fields, report);
     tablePages(field, path, report);
+    if (!isColumn && field.carryFrom !== undefined) {
+      report(`${path}.carryFrom`, 'only table columns have carryFrom');
+    }
     if (field.optionsFrom !== undefined) {
       const at = `${path}.optionsFrom`;
       if (field.type !== 'choice') report(at, 'only choice fields take options from a list');
