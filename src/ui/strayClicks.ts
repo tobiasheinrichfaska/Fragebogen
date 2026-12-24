@@ -1,5 +1,6 @@
 // The second click of a double click lands on the page the first one led to: it answered a question
-// the person never saw (audit 2026-12-24). The app's frame drops such clicks.
+// the person never saw (audit 2026-12-24). The app's frame drops such clicks, also on the pages
+// before the workspace (access notice, password of a link).
 import { useCallback, useEffect, useRef } from 'react';
 
 /** Longest usual time between the clicks of a double click; the browser counts them (`detail`). */

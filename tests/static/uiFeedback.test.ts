@@ -118,7 +118,7 @@ describe('focus after removing a table row (finding 6)', () => {
     expect(shown).toMatch(/<fieldset[^>]*id="field-kinder-r1-row"[^>]*tabindex="-1"/);
     expect(shown).toMatch(/<h2[^>]*id="field-kinder-main-label"[^>]*tabindex="-1"/);
     const table = source('TableStep.tsx');
-    expect(table).toContain('focusAfterRemoval.current =');
+    expect(table).toContain('focusAfterChange.current =');
     expect(table).toContain('document.getElementById(target)?.focus()');
   });
 });

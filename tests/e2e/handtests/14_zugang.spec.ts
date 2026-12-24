@@ -53,6 +53,19 @@ test.describe('with the notice of the local configuration', () => {
     expect(foreign).toEqual([]);
   });
 
+  test('a double click on „Weiter“ opens the start page, never a questionnaire on it', async ({
+    page,
+  }) => {
+    await serve(page);
+    await page.goto(`${ORIGIN}/`);
+    await page.getByRole('checkbox', { name: notice }).check();
+    // Without the pause a hand makes, the page behind is not drawn yet at the second click.
+    await page.getByRole('button', { name: 'Weiter', exact: true }).dblclick({ delay: 80 });
+    await expect(start(page)).toBeVisible();
+    await page.waitForTimeout(600);
+    await expect(start(page)).toBeVisible();
+  });
+
   test('asked again on the next visit unless „Antwort für die Zukunft merken“ was ticked', async ({
     page,
   }) => {

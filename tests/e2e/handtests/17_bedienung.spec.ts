@@ -721,6 +721,26 @@ test('a double click answers one question, never the next one too', async ({ pag
   await expectQuiet(page, found);
 });
 
+test('a double click on the page that asks the password of a link opens no questionnaire', async ({
+  page,
+}) => {
+  // Never opened here, so any bytes will do.
+  const link = lockedTransferFragment({
+    salt: new Uint8Array(TRANSFER_LOCK.saltBytes),
+    iv: new Uint8Array(TRANSFER_LOCK.ivBytes),
+    ciphertext: new Uint8Array(64),
+  });
+  if (!link.ok) throw new Error('link too long');
+  const { found, app } = await openApp(page, link.fragment);
+  await app.getByRole('button', { name: 'Ohne diesen Link weiter' }).dblclick({ delay: 80 });
+  await expect.poll(() => heading(app)).toBe('Neuer Fragebogen');
+  await page.waitForTimeout(600);
+  expect(await heading(app)).toBe('Neuer Fragebogen');
+  await press(app, SOFORT);
+  await expect.poll(() => heading(app)).toBe('Wer füllt jetzt aus?');
+  await expectQuiet(page, found);
+});
+
 test.describe('on a tablet', () => {
   test.use({ viewport: { width: 800, height: 1100 }, hasTouch: true });
 

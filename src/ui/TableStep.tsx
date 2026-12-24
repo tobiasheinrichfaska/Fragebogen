@@ -12,6 +12,7 @@ import type { FieldDefinition, FieldValue } from '../logic/model';
 import {
   canAddRow,
   columnShown,
+  maxRowsOf,
   missingCells,
   nextRowId,
   normalizeFieldValue,
@@ -99,12 +100,13 @@ export function TableStep({
   const [error, setError] = useState<
     { rowId?: string; column?: string; text: string } | undefined
   >();
-  // The pressed "entfernen" goes with its row; without this the focus would fall to the page.
-  const focusAfterRemoval = useRef<string | undefined>(undefined);
+  // The pressed "entfernen" goes with its row, "Weitere Zeile" with the last row the table takes;
+  // without this the focus would fall to the page.
+  const focusAfterChange = useRef<string | undefined>(undefined);
   useEffect(() => {
-    const target = focusAfterRemoval.current;
+    const target = focusAfterChange.current;
     if (target === undefined) return;
-    focusAfterRemoval.current = undefined;
+    focusAfterChange.current = undefined;
     document.getElementById(target)?.focus();
   }, [rows]);
   // The button is below the last row: a refused cell is brought into sight and takes the focus.
@@ -296,7 +298,7 @@ export function TableStep({
                       remaining.map((candidate) => candidate.rowId),
                       index,
                     );
-                    focusAfterRemoval.current =
+                    focusAfterChange.current =
                       neighbour === undefined ? headingId : `field-${field.id}-${neighbour}-row`;
                     setRows(remaining);
                     setError(undefined);
@@ -311,12 +313,21 @@ export function TableStep({
         {!page && canAddRow(field, rows.length) && (
           <button
             type="button"
-            onClick={() => setRows([...rows, { rowId: nextRowId(rows), cells: {} }])}
+            onClick={() => {
+              const rowId = nextRowId(rows);
+              if (!canAddRow(field, rows.length + 1)) {
+                focusAfterChange.current = `field-${field.id}-${rowId}-row`;
+              }
+              setRows([...rows, { rowId, cells: {} }]);
+            }}
           >
             {rows.length === 0
               ? `${label} hinzufügen`
               : `Weitere Zeile: ${label} ${rows.length + 1}`}
           </button>
+        )}
+        {!page && !canAddRow(field, rows.length) && (
+          <p className="muted">Mehr als {maxRowsOf(field)} Zeilen sind hier nicht möglich.</p>
         )}
         {error && error.column === undefined && (
           <p className="field-error" role="alert">

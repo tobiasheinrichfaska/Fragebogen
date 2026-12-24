@@ -194,8 +194,13 @@ function LinkGate({ registry }: { registry: FormRegistry }) {
   const [skipped, setSkipped] = useState(false);
   const [accessOpen, setAccessOpen] = useState(accessNeeded);
   const asksPassword = locked !== undefined && unlocked === undefined && !skipped;
-  useReplacedFocus(asksPassword ? `password|${accessOpen}` : 'workspace');
-  if (asksPassword) {
+  const page = asksPassword ? `password|${accessOpen}` : 'workspace';
+  useReplacedFocus(page);
+  const strayClicks = useStrayClicks(page);
+  const shown = () => {
+    if (!asksPassword) {
+      return <Workspace registry={registry} {...(unlocked === undefined ? {} : { unlocked })} />;
+    }
     if (accessOpen && APP_CONFIG.accessNotice !== undefined) {
       return (
         <AccessPage notice={APP_CONFIG.accessNotice} onConfirmed={() => setAccessOpen(false)} />
@@ -211,8 +216,8 @@ function LinkGate({ registry }: { registry: FormRegistry }) {
         }}
       />
     );
-  }
-  return <Workspace registry={registry} {...(unlocked === undefined ? {} : { unlocked })} />;
+  };
+  return <div {...strayClicks}>{shown()}</div>;
 }
 
 /** The banner a fresh start shows: start point, bookmark link that opened a form, or a link error. */
@@ -367,7 +372,8 @@ function Workspace({
   const page = `${screen.kind}|${session?.role ?? ''}|${session?.stepKey ?? ''}|${draftsDropped}`;
   const shownPage = useRef(page);
   const shownScreen = useRef<HTMLDivElement>(null);
-  const strayClicks = useStrayClicks(page);
+  // The workspace behind the access notice is a new page for a double click too.
+  const strayClicks = useStrayClicks(`${accessOpen}|${page}`);
   useEffect(() => {
     if (shownPage.current === page) return;
     shownPage.current = page;
@@ -743,7 +749,7 @@ function Workspace({
   }
 
   return (
-    <main className="shell">
+    <main className="shell" {...strayClicks}>
       {DRAFT_PREVIEW && (
         <Banner
           message={{
@@ -774,7 +780,7 @@ function Workspace({
       )}
       {passwordDialog}
 
-      <div ref={shownScreen} {...strayClicks}>
+      <div ref={shownScreen}>
         {screen.kind === 'start' && (
           <StartScreen
             registry={registry}
