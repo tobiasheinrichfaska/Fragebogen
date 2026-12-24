@@ -289,7 +289,8 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   dieser Beschäftigung); `imUebergangsbereich` (dieselben Felder wie `geringfuegigEntlohnt`: eigenes Entgelt mit
   Einmalzahlungen und nur die Entgelte versicherungspflichtiger weiterer Beschäftigungen – ohne Beamtenbezüge,
   kurzfristige Beschäftigungen und den zuerst aufgenommenen Minijob neben einer Hauptbeschäftigung – im Monat
-  über der Minijob-Grenze und höchstens 2.000 €); `andereBeschaeftigungAusbildung` (Auswahl-Spalte: eine
+  über der Minijob-Grenze und höchstens 2.000 €; liegt das Entgelt erst mit den kurzfristigen Beschäftigungen
+  darüber, zählen sie mit, und der Vorschlag verlangt eine Prüfung); `andereBeschaeftigungAusbildung` (Auswahl-Spalte: eine
   weitere Beschäftigung ist eine Ausbildung); `ab55Jahren` (Geburtsdatum, Stichtag); `anderesKalenderjahr` (Datum, Datum: in verschiedenen Jahren); `viertelAnsatz` (Listenpreis, Sonderausstattung, Anschaffung: Bruttolistenpreis bis zur Grenze des Viertel-Ansatzes); `pluginHalberAnsatz` (CO2, elektrische Reichweite, erste Überlassung: Bedingung des halben Ansatzes); `listeneintragNichtGueltig` (Textfeld mit Vorschlagsliste, Datum: der gewählte Listeneintrag gilt an diesem Tag nicht, z. B. eine Krankenkasse nach einer Fusion); `kuerzerAlsZehnWochen` (Datum, Datum, Spalte
   Art der anderen Beschäftigungen, Elternzeit: weniger als 70 Tage einschließlich und keine Hauptbeschäftigung
   daneben, außer sie ruht in der Elternzeit); `versicherungsnummerWeichtAb` (Versicherungsnummer, Geburtsdatum,

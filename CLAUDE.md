@@ -989,6 +989,14 @@ Key design decisions (details in `docs/plan.md`):
   audit rounds of such heuristics each brought new defects. A hand that slides leaves a visible
   line, and an i-dot set while the hand slides is dropped; the person clears the pad and signs
   again. Real devices not checked.
+- **One-off payments in a job of less than twelve months (audit 2026-12-24):** the pay tests spread
+  them over twelve months, GfR B 2.2.1 over the months of the job. The proposal keeps its value, but
+  says „prüfen“ and names the other value where the shorter time gives one (`shorterThanAYear`,
+  every form version; not the JAEG). Not checked: whether the payment's month lies within the job;
+  the check hints about the Minijob limit still read twelve months.
+- **Two short-term jobs subject to insurance together (audit 2026-12-24):** the Übergangsbereich counts
+  the other short-term job (1 with „prüfen“) only where this job alone is within the Minijob limit
+  (GfR example 4d). Above it, its pay is left out as before.
 - **bAV in the pay tests (audit loop 2026-12-23):** the published Personalfragebogen does not hand
   the Durchführungsweg to the pay tests, although Direktversicherung and Unterstützungskasse or
   Direktzusage each have their own 4 %. Where the proposal hangs on it, it says „prüfen“; so

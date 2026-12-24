@@ -10,6 +10,7 @@ import {
   describeHint,
   rolesOf,
   ruleHolds,
+  shorterThanAYear,
   valuesOf,
   withBav,
   WITHOUT_BAV_NOTE,
@@ -74,6 +75,7 @@ export function derive(
   const excluded = activeExclusions(questionnaire, definition);
   const values = valuesOf(questionnaire, definition);
   const filled = withBav(definition, values);
+  const term = shorterThanAYear(definition, values);
   const single = (derivation: Derivation): DerivationResult => {
     if (excluded.length > 0) {
       return result(derivation, 'excluded', 'Sonderfall – bitte selbst beurteilen.', {
@@ -109,12 +111,17 @@ export function derive(
     // the bAV contract without a stated subsidy read as the employer's, or the employer's part kept
     // out of the 4 %, gives another value (audit 2026-12-23, at the JAEG).
     // A frozen form version may leave the bAV out of a pay test: then the value with it is compared.
+    // The same for a term of less than a year, which no pay test gets (audit 2026-12-24).
     const complete = first(filled)?.value;
+    const inTerm = term && first((types, args) => term.read(types, filled(types, args)))?.value;
     const notes = [
       ...(complete === value ? [] : [WITHOUT_BAV_NOTE]),
       ...BAV_READINGS.filter(
         ({ read }) => first((types, args) => read(types, filled(types, args)))?.value !== complete,
       ).map(({ note }) => note),
+      ...(term === undefined || inTerm === undefined || inTerm === complete
+        ? []
+        : [term.note(shownValue(inTerm))]),
     ];
     return result(derivation, 'proposed', rule.reason, {
       value,

@@ -374,6 +374,53 @@ export function withBav(definition: FormDefinition, values: Values): Reading {
 }
 
 /**
+ * The pay tests of the Minijob limit and the Übergangsbereich for a job fixed in advance to less than
+ * twelve months: its limit is that of its months (GfR 2026 B 2.2.1, example 7c), counted as calendar
+ * months from the first of the starting one. Spreading a one-off payment over `months` instead of
+ * twelve is the same comparison, so each amount is read as twelve times its share of a month. The
+ * JAEG stays a yearly amount: its test is left alone. Undefined without such an end. The forms name
+ * the end only in the short-term rules (audit 2026-12-24).
+ */
+export function shorterThanAYear(
+  definition: FormDefinition,
+  values: Values,
+): { read: Reading; note: (value: string) => string } | undefined {
+  const ends: IsoDate[] = [];
+  let start: IsoDate | undefined;
+  for (const { test } of (definition.derivations ?? []).flatMap((d) => d.rules ?? [])) {
+    if (test === undefined || HINT_TESTS[test.fn]?.args !== KURZFRISTIG_ARGS) continue;
+    const [from, until] = test.args.slice(0, 2).map((id) => isoOrUndefined(values.argumentOf(id)));
+    start ??= from;
+    if (until !== undefined) ends.push(until);
+  }
+  const end = ends.sort()[0];
+  if (start === undefined || end === undefined || end < start) return undefined;
+  const index = (date: IsoDate) => Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7));
+  const months = index(end) - index(start) + 1;
+  if (months >= 12) return undefined;
+  const spread = (amount: FieldValue) => {
+    const value = cents(amount);
+    return value === undefined ? amount : ((value * 12) / months / 100).toFixed(2);
+  };
+  return {
+    read: (types, args) => {
+      const at =
+        types === KURZFRISTIG_ARGS
+          ? KURZFRISTIG_ONE_OFF
+          : MINIJOB_START.every((type, i) => types[i] === type)
+            ? MINIJOB_ONE_OFF
+            : -1;
+      const oneOff = args[at];
+      return Array.isArray(oneOff)
+        ? args.map((value, i) => (i === at ? oneOff.map(spread) : value))
+        : args;
+    },
+    note: (value) =>
+      `Die Einmalzahlungen mit Anspruch sind hier über zwölf Monate gerechnet; auf die Monate der Beschäftigung verteilt (${months} ${months === 1 ? 'Monat' : 'Monate'}, Geringfügigkeits-Richtlinien B 2.2.1) ergibt sich „${value}“ – bitte prüfen.`,
+  };
+}
+
+/**
  * Entgeltumwandlung (Geringfügigkeits-Richtlinien 2026, example 14): the converted pay — the
  * contribution minus the employer's subsidy — is no Arbeitsentgelt up to 4 % of the BBG RV
  * (§ 14 Abs. 1 S. 2 SGB IV, § 1 Abs. 1 S. 1 Nr. 9 SvEV) and lowers the pay for the Minijob limit, the
@@ -657,6 +704,10 @@ const MINIJOB_ARGS: readonly FieldType[] = [
   'date',
   ...UMWANDLUNG_ARGS,
 ];
+/** Where the one-off amounts stand, in every test that begins like `MINIJOB_START`. */
+const MINIJOB_ONE_OFF = 2;
+/** Fixed and expected pay, one-off amounts and entitlement, start: the JAEG tests begin otherwise. */
+const MINIJOB_START = MINIJOB_ARGS.slice(0, 5);
 
 /**
  * Whether this job is a Minijob once the other jobs are counted (Tobias 2026-11-01: "es sollen am
@@ -801,7 +852,9 @@ function insuredOtherPay(
 /**
  * Übergangsbereich (§ 20 Abs. 2 SGB IV): the regular monthly pay — yearly view divided by twelve —
  * with the pay of the other jobs subject to insurance (`insuredOtherPay`) above the Minijob limit
- * and at most 2.000 €. A year without data holds, uncertain.
+ * and at most 2.000 €. A year without data holds, uncertain. So does a job that gets above the Minijob
+ * limit only with the short-term ones: the forms' earlier rules sort out Minijobs and short-term jobs,
+ * so here both are subject to insurance (GfR 2026 B 2.3.3, example 4d; audit 2026-12-24).
  */
 const uebergangsbereich: HintTest = {
   args: MINIJOB_ARGS,
@@ -831,13 +884,25 @@ const uebergangsbereich: HintTest = {
       };
     }
     const limit = cents(lower) ?? 0;
-    const others = insuredOtherPay(
-      mine,
-      limit,
-      otherJobs(arts ?? null, pays ?? null, starts ?? null),
-    );
+    const jobs = otherJobs(arts ?? null, pays ?? null, starts ?? null);
+    const others = insuredOtherPay(mine, limit, jobs);
     const { yearly, facts } = yearlyPay(mine + others.cents, oneOff ?? null, entitled ?? null);
     const monthly = yearly / 12;
+    const shortTerm = jobs.rows.reduce(
+      (sum, row) => (row.art === 'kurzfristig' ? sum + (row.cents ?? 0) : sum),
+      0,
+    );
+    const together = monthly + shortTerm;
+    if (monthly <= limit && together > limit && together <= UEBERGANGSBEREICH_OBERGRENZE_CENT) {
+      return {
+        holds: true,
+        uncertain: true,
+        detail: [
+          `${facts}, im Monat ${euro(Math.round(monthly))}; einschließlich kurzfristiger Beschäftigungen ${euro(Math.round(together))} im Monat; Übergangsbereich ${year}: über ${euro(limit)} bis ${euro(UEBERGANGSBEREICH_OBERGRENZE_CENT)}. Das gilt, solange auch diese versicherungspflichtig sind (Geringfügigkeits-Richtlinien B 2.3.3, Beispiel 4d).`,
+          ...pay.notes,
+        ],
+      };
+    }
     return {
       holds: monthly > limit && monthly <= UEBERGANGSBEREICH_OBERGRENZE_CENT,
       ...(others.uncertain || pay.uncertain ? { uncertain: true } : {}),
@@ -882,6 +947,8 @@ const KURZFRISTIG_ARGS: readonly FieldType[] = [
   'date',
   'date',
 ];
+/** Where the one-off amounts stand among `KURZFRISTIG_ARGS`. */
+const KURZFRISTIG_ONE_OFF = 12;
 
 const isoOrUndefined = (value: FieldValue | undefined) =>
   typeof value === 'string' && isIsoDate(value) ? value : undefined;

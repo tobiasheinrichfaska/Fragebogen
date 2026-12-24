@@ -34,7 +34,7 @@
 | GFR-04b | GfR 2026, Bsp. 4b | Aushilfe in der Elternzeit, Durchschnitt 765 € | 101 · 3111 · ÜB 1 | S O, PGR O, BGR O, ÜB A | 101 (p) · 3111 (p) · ÜB 1 | gleich |
 | GFR-04c | GfR 2026, Bsp. 4c | Ausbildungsuchender Schulentlassener, zwei Aushilfen im selben Monat | 109 · 6100 · ÜB 0 | S O, PGR O, BGR O, ÜB A | 109 (p) · 6100 · ÜB 0 | gleich |
 | GFR-04dA | GfR 2026, Bsp. 4d | ALG-Bezieher, Aushilfe 600 € einmal wöchentlich | 110 · 0000 · ÜB 0 | S O, PGR O, BGR O, ÜB A | 110 · 0000 · ÜB 0 | gleich |
-| GFR-04dB | GfR 2026, Bsp. 4d | Zweite Aushilfe neben laufender Aushilfe: Entgelte zusammen über der Grenze | 101 · 1101; ab 16.10.2026: 110 · 0000 | S O, PGR O, BGR O | 101 (p) · 1101 (p) · ÜB 0 | gleich |
+| GFR-04dB | GfR 2026, Bsp. 4d | Zweite Aushilfe neben laufender Aushilfe: Entgelte zusammen über der Grenze | 101 · 1101; ab 16.10.2026: 110 · 0000 | S O, PGR O, BGR O | 101 (p) · 1101 (p) · ÜB 1 (p) | gleich |
 | GFR-06 | GfR 2026, Bsp. 6 | 600 € plus vertragliches Weihnachtsgeld | 101 · 1111 · ÜB 1 | S O, PGR O, BGR O, ÜB A | 101 (p) · 1111 · ÜB 1 | gleich |
 | GFR-07a | GfR 2026, Bsp. 7a | Mindestlohn, schwankende Stunden, Jahresprognose bis zur Grenze | 109 · 6100 · ÜB 0 | S O, PGR O, BGR O, ÜB A | 109 · 6100 · ÜB 0 | gleich |
 | GFR-07c | GfR 2026, Bsp. 7c | Erheblich schwankendes Entgelt: zwei Zeiträume | 101 · 1111; ab 01.09.2026: 109 · 6100 | S O, PGR O, BGR O | 109 (p) · 6100 · ÜB 0 | nicht abbildbar |

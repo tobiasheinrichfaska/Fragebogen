@@ -1175,6 +1175,114 @@ describe('bAV at the Geringverdienergrenze', () => {
   });
 });
 
+// Audit 2026-12-24: a job fixed in advance to less than twelve months has the limit of its months only
+// (GfR 2026 B 2.2.1, example 7c); the pay tests spread a one-off payment over twelve months. Where
+// the shorter time gives another value, the proposal asks for a check and names that value.
+describe('a one-off payment in a job of less than twelve months', () => {
+  const NOTE = 'auf die Monate der Beschäftigung verteilt';
+  const urlaubsgeld = (betrag: string): Answers => ({
+    agEinmalzahlungen: [
+      { rowId: 'r1', ezArt: 'urlaubsgeld', ezBetrag: betrag, ezMonat: '07', ezAnspruch: true },
+    ],
+  });
+  const until = (bis: string): Answers => ({ agBefristet: true, agBefristetBis: bis });
+  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0'].map((version) =>
+    registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', `${version}.json`))),
+  );
+
+  it.each(FORMS.map((form) => [form.definition.version, form] as const))(
+    'asks for a check above the limit of the months (Personalfragebogen %s)',
+    (_version, form) => {
+      // 5 × 590 + 150 = 3.100 € against 5 × 603 = 3.015 €; over twelve months 7.230 € against 7.236 €.
+      const r = assess(
+        person('minijob'),
+        employer('minijob', monthly('590.00'), {
+          ...urlaubsgeld('150.00'),
+          ...until('2026-07-31'),
+        }),
+        form,
+      );
+      expect(r.pgr).toMatchObject({ value: '109', check: true });
+      expect(r.pgr?.detail.join(' ')).toContain(`${NOTE} (5 Monate`);
+      expect(r.pgr?.detail.join(' ')).toContain('ergibt sich „101“');
+      expect(r.bgr).toMatchObject({ value: '6100', check: true });
+      expect(r.uebergang).toMatchObject({ value: '0', check: true });
+      expect(r.uebergang?.detail.join(' ')).toContain('ergibt sich „1“');
+    },
+  );
+
+  it('asks for a check at the upper edge of the Übergangsbereich', () => {
+    // (5 × 1.950 + 500) / 5 = 2.050 €.
+    const r = assess(
+      person('festeStelle'),
+      employer('svpflichtig', monthly('1950.00'), {
+        ...urlaubsgeld('500.00'),
+        ...until('2026-07-31'),
+      }),
+    );
+    expect(r.uebergang).toMatchObject({ value: '1', check: true });
+    expect(r.pgr).toMatchObject({ value: '101', check: false });
+  });
+
+  it.each([
+    ['exactly the limit of five months', '590.00', '65.00', '2026-07-31'],
+    ['twelve months', '590.00', '150.00', '2027-02-28'],
+    ['no one-off payment', '603.00', '0.00', '2026-07-31'],
+  ])('asks for no check: %s', (_label, pay, betrag, bis) => {
+    const r = assess(
+      person('minijob'),
+      employer('minijob', monthly(pay), { ...urlaubsgeld(betrag), ...until(bis) }),
+    );
+    expect(r.pgr).toMatchObject({ value: '109', check: false });
+    expect(r.uebergang).toMatchObject({ value: '0', check: false });
+  });
+
+  it('leaves the JAEG in the yearly view', () => {
+    // 12 × 6.400 + 400 = 77.200 € stays below 77.400 €; spread over five months it would not.
+    const r = assess(
+      person('festeStelle'),
+      employer('svpflichtig', monthly('6400.00'), {
+        ...urlaubsgeld('400.00'),
+        ...until('2026-07-31'),
+      }),
+    );
+    expect(r.bgr).toMatchObject({ value: '1111', check: false });
+  });
+});
+
+// Audit 2026-12-24, GfR 2026 example 4d, employer B: two short-term jobs of a person who is berufsmäßig,
+// 440 € and 600 €. Both are subject to insurance, so their 1.040 € lie in the Übergangsbereich; the app
+// left the other one out and said 0 for „über 2.000 €“, without a check.
+describe('two short-term jobs that are subject to insurance together', () => {
+  const official = CASES.find((c) => c.id === 'GFR-04dB');
+  const withOther = (pay: string) =>
+    assess(
+      {
+        ...official?.person,
+        weitereJobs: (official?.person?.weitereJobs as Answers[]).map((row) => ({
+          ...row,
+          jobEntgeltMonat: pay,
+        })),
+      },
+      official?.arbeitgeber ?? {},
+    );
+
+  it('proposes the Übergangsbereich with a check', () => {
+    const { pgr, uebergang } = withOther('600.00');
+    expect(pgr).toMatchObject({ value: '101', check: true });
+    expect(uebergang).toMatchObject({ value: '1', check: true });
+    expect(uebergang?.detail.join(' ')).toContain('1.040,00 € im Monat');
+  });
+
+  it('says 0 above 2.000 € together and for a job that is short-term after all', () => {
+    expect(withOther('1600.00').uebergang).toMatchObject({ value: '0' });
+    // 440 + 100 € stay within the Minijob limit: 110.
+    const within = withOther('100.00');
+    expect(within.pgr).toMatchObject({ value: '110' });
+    expect(within.uebergang).toMatchObject({ value: '0' });
+  });
+});
+
 const PROOF_SHORT: Record<string, string> = {
   'am Original geprüft': 'O',
   abgeleitet: 'A',
