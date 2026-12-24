@@ -447,6 +447,34 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Arbeitgeber die Hälfte weiter (§ 172 Abs. 1 SGB VI, § 346 Abs. 3 SGB III). Für die Personengruppen 102,
   105, 108, 121 und 123 kennt Anlage 16 aber weder RV 3 noch (außer 123) AV 2. Eine Auflösung wurde
   _nicht gefunden_; der Vorschlag folgt dem Gesetz und verlangt die Klärung mit der Einzugsstelle.
+- **Berufsmäßigkeit** (nur über der Geringfügigkeitsgrenze, Geringfügigkeits-Richtlinien 2026 B 2.3.3):
+  arbeit- oder ausbildungsuchend gemeldet (B 2.3.3.5), Elternzeit oder unbezahlter Urlaub, gleich bei
+  welchem Arbeitgeber (B 2.3.3.4), zwischen Schule und Ausbildung, dualem Studium oder Dienst (B 2.3.3.2)
+  → auch ein nicht vorgeschriebenes Praktikum bis drei Monate ist dann nicht kurzfristig (B 2.4) → 101.
+  Vor einer geplanten festen Arbeit und im Urlaubssemester nennt es nur die TK (Fachinformation, April
+  2026); die Richtlinien nennen beides nicht → 101, prüfen. Vorhaben nach der Schule offen → 110, prüfen.
+- **Zeitgrenze:** Es zählt das Kalenderjahr des Beginns, auch mit Zeiten bei demselben Arbeitgeber (B
+  2.3.2); bei einer Verlängerung die ganze Zeit (B 3.2). Zeigt der Ersteintritt eine Zeit, die bei den
+  früheren Beschäftigungen fehlt → 110, prüfen.
+- **Minijobs in der Elternzeit:** Die ruhende Hauptbeschäftigung zählt nicht mit, die Minijobs werden
+  zusammengerechnet (B 2.2.2.4). Hat sie ein Entgelt, heißt es „prüfen“: Dann läuft sie vielleicht weiter.
+- **Befreiung im Minijob** (§ 6 Abs. 1b SGB VI; B 2.2.4.1, 2.2.4.4): gilt für alle laufenden und später
+  aufgenommenen Minijobs und endet mit dem letzten → RV 5, wenn ein anderer laufender Minijob befreit ist;
+  „schon befreit“ ohne anderen Minijob → RV 1, prüfen (Ausnahme: derselbe Arbeitgeber, unter zwei
+  Monaten). Im nicht vorgeschriebenen Praktikum während des Studiums fällt kein Pauschalbeitrag an (§ 172
+  Abs. 3 S. 2 SGB VI) → RV 0.
+- **Arbeitslosenversicherung im Minijob:** frei, auch wenn er mit der Hauptbeschäftigung zusammengerechnet
+  wird (§ 27 Abs. 2 SGB III) → AV 0 auch für Werkstudenten und Praktika.
+- **Versorgungswerk:** Beitragsfrei ist erst, wer befreit _ist_; beantragt → RV 1, prüfen, mit Rückwirkung
+  bei einem Antrag binnen drei Monaten (§ 6 Abs. 4 SGB VI). Neben Altersrente oder Pension zahlt der
+  Arbeitgeber seinen Anteil trotz Befreiung (§ 172 Abs. 1, 3 SGB VI) → RV 3, im Minijob 5. Altersrente des
+  Versorgungswerks vor der Regelaltersgrenze → 101 mit RV 0, prüfen, weil es auf die Altersgrenze des
+  Versorgungswerks ankommt (TK, Beratungsblatt Beschäftigung von Rentner:innen, 3.2, Fußnote 6).
+  Vorgezogene gesetzliche Vollrente und befreit → 101 mit RV 0 (120 kennt nur RV 1, DEÜV Anlage 16).
+- **Tätigkeitsschlüssel, Stelle 9** (Bundesagentur für Arbeit, Schlüsselverzeichnis, Stand März 2024, 3.5):
+  Ausbildung befristet; Altersteilzeit im Blockmodell durchgehend Vollzeit, außer es war vorher Teilzeit,
+  im Teilzeitmodell Teilzeit. Ob die früheren Stunden Vollzeit waren, richtet sich nach dem Betrieb: ab 40
+  Stunden angenommen, darunter prüfen. Praktikum mit festem Ende: befristet nach der Definition dort.
 
 ## Quellen
 
@@ -455,7 +483,11 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   (https://www.gesetze-im-internet.de/sgb_6/), §§ 27, 28 SGB III
   (https://www.gesetze-im-internet.de/sgb_3/), § 20 SGB XI
   (https://www.gesetze-im-internet.de/sgb_11/__20.html); Gemeinsames Rundschreiben „Meldeverfahren zur
-  Sozialversicherung“, Anlagen 1, 2 und 16; Rundschreiben Studenten und Praktikanten vom 23.11.2016
+  Sozialversicherung“, Anlagen 1, 2 und 16; Rundschreiben Studenten und Praktikanten vom 23.11.2016;
+  Geringfügigkeits-Richtlinien 2026; TK, Fachinformation Beschäftigung von Studierenden und Praktikanten
+  (Stand April 2026) und Beratungsblatt Beschäftigung von Rentner:innen (Suchnummer 2031416); pronova
+  BKK, Übersicht Rentenarten und Schlüssel; Bundesagentur für Arbeit, Schlüsselverzeichnis für die Angaben
+  zur Tätigkeit (Ausgabe 2010, Stand März 2024)
 
 - DEÜV-Tabellen (abgerufen 30.10.2026 von www.gkv-datenaustausch.de, unverändert übernommen):
   Gemeinsames Rundschreiben „Meldeverfahren zur Sozialversicherung“ (Stand 17.06.2026), Anlage 6

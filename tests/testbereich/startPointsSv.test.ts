@@ -37,9 +37,24 @@ function must(result: SessionResult): Session {
   return result.session;
 }
 
+/**
+ * The start point serves the newest version in the test area (startPoints.test.ts); the published
+ * 1.0.0 judged here does not know the questions a later version added.
+ */
+const ADDED_LATER: readonly string[] = ['ruhendeBeschaeftigung'];
+const askedIn100 = (start: StartPoint): StartPoint => ({
+  ...start,
+  parts: start.parts.map((part) => ({
+    ...part,
+    answers: Object.fromEntries(
+      Object.entries(part.answers).filter(([id]) => !ADDED_LATER.includes(id)),
+    ),
+  })),
+});
+
 /** The tester's answers in the open role, then its seal, then what the Kanzlei is proposed. */
 function run(start: StartPoint, answers: Readonly<Record<string, unknown>>) {
-  const built = buildStartPoint(start, svForm, ENV);
+  const built = buildStartPoint(askedIn100(start), svForm, ENV);
   if (!built.ok) throw new Error(built.problems.join('\n'));
   let s = Object.entries(answers).reduce(
     (at, [id, raw]) => must(answer(at, id, raw)),

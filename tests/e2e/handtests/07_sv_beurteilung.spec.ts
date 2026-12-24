@@ -469,7 +469,7 @@ test('MT-64: a private insurance asks for the exemption, the 31.12.2002 and the 
 
 for (const [art, extra] of [
   ['minijob', { steuerart: 'pauschal2', rvBefreiungWunsch: 'nein' }],
-  ['aushilfe', { steuerart: 'pauschal25', vorbeschJahr: 'Nein' }],
+  ['aushilfe', { steuerart: 'pauschal25', ruhendeBeschaeftigung: 'Nein', vorbeschJahr: 'Nein' }],
 ] as const) {
   test(`MT-64: with ${art} as the agreement nothing asks for the exemption or 31.12.2002`, async ({
     page,

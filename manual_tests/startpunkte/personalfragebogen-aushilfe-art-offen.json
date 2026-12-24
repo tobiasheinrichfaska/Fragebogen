@@ -29,6 +29,7 @@
         "grundsicherung": false,
         "elternzeitAnderswo": false,
         "artLautVereinbarung": "aushilfe",
+        "ruhendeBeschaeftigung": "nein",
         "weitereBeschaeftigung": false,
         "krankenversicherung": "gesetzlich",
         "krankenkasse": "Techniker Krankenkasse",

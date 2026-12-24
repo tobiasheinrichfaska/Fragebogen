@@ -256,21 +256,26 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   selbst über 20 Stunden, ergeben alle Zeiten über 20 Stunden im Jahr bis zu ihrem Ende mehr als
   182 Kalendertage – der Vorschlag verlangt immer eine Prüfung);
   `kurzfristigBefristetBisDreiMonate` (wie die
-  Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate befristet und sonst kurzfristig); `kurzfristigGegeben`, `kurzfristigGegebenBisGeringfuegigkeitsgrenze` und
+  Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
+  (dieselben Felder: ebenso, für berufsmäßig Beschäftigte nur mit einem Entgelt bis zur Minijob-Grenze); `kurzfristigGegeben`, `kurzfristigGegebenBisGeringfuegigkeitsgrenze` und
   `geringfuegigNebenKurzfristigen` (25 Felder: Beginn, Ende, Arbeitstage, Rahmenvereinbarung,
   befristet; die Spalten Art, von, bis, Arbeitstage, Entgelt der früheren Beschäftigungen; festes und
   erwartetes Entgelt, Einmalzahlungen und Anspruch; die Spalten Art, Entgelt, seit, befristet bis der
   weiteren Beschäftigungen; Art, Beitrag und Zuschuss der betrieblichen Altersversorgung;
   landwirtschaftlicher Betrieb; Rentenart und Rentenbeginn; nicht mehr berufstätig seit: Zeitgrenze,
   Regelmäßigkeit und Berufsmäßigkeit einer kurzfristigen Beschäftigung – frühere Beschäftigungen vor
-  dem Ausscheiden aus dem Berufsleben zählen nicht –, sonst Minijob); `nichtKurzfristigGegeben` und
+  dem Ausscheiden aus dem Berufsleben zählen nicht –, sonst Minijob; dahinter, wenn gewünscht, vier weitere:
+  Ersteintritt bei diesem Arbeitgeber und Anlass – fehlt die frühere Zeit bei den früheren Beschäftigungen, verlangt der
+  Vorschlag eine Prüfung –, Elternzeit, Spalte „im anderen Minijob von der Rentenversicherung befreit“);
+  `geringfuegigNebenKurzfristigenUndBefreitemMinijob` und `geringfuegigNebenKurzfristigenOhneAnderenMinijob` (alle
+  29 Felder: ebenso, und ein anderer laufender Minijob ist befreit bzw. es gibt keinen); `nichtKurzfristigGegeben` und
   `nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze` (dieselben 25 Felder: das Gegenteil der beiden
   Aushilfe-Tests mit denselben Fakten, damit ein Vorschlag 101 den Grund nennt); `kuerzerAlsEineWoche` (Datum, Datum: vom ersten bis zum zweiten
   weniger als sieben Tage); `hoechstensGeringfuegigkeitsgrenze` und `ueberGeringfuegigkeitsgrenze` (Betrag, Betrag, Betrag,
   Ja/Nein, Datum: festes Monatsentgelt, erwarteter Monatsverdienst – es zählt der beantwortete –,
   Spalte der Einmalzahlungen und Spalte „Anspruch“ derselben Tabelle, Stichtag; zwölf Monate plus
   Einmalzahlungen mit Anspruch höchstens bzw. mehr als das Zwölffache der Minijob-Grenze des
-  Jahres); `geringfuegigEntlohnt` (wie `hoechstensGeringfuegigkeitsgrenze`, dazu die Spalten Art, Monatsentgelt und Beginn der weiteren Beschäftigungen: neben einer Hauptbeschäftigung bleibt nur der zuerst aufgenommene Minijob frei, ohne sie zählen alle Minijobs zusammen, § 8 Abs. 2 SGB IV); `minijobNebenHauptbeschaeftigung` (dieselben Felder: Entgelt bis zur Grenze und eine Hauptbeschäftigung – arbeitslosenversicherungsfrei auch als zweiter Minijob); `hoechstensGeringverdienergrenze` (Betrag, dazu Beginn der Beschäftigung, Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge; ohne diese vier rechnet der Test ohne sie und der Vorschlag verlangt eine Prüfung, wo sie entscheiden: über 0 € und bis 325 €, bei einer Tabellenspalte die
+  Jahres); `geringfuegigEntlohnt` (wie `hoechstensGeringfuegigkeitsgrenze`, dazu die Spalten Art, Monatsentgelt und Beginn der weiteren Beschäftigungen: neben einer Hauptbeschäftigung bleibt nur der zuerst aufgenommene Minijob frei, ohne sie zählen alle Minijobs zusammen, § 8 Abs. 2 SGB IV; dahinter, wenn gewünscht, Ja/Nein „in Elternzeit“: Die ruhende Hauptbeschäftigung zählt dann nicht); `geringfuegigEntlohntNebenBefreitemMinijob` und `geringfuegigEntlohntOhneAnderenMinijob` (dieselben Felder mit der Elternzeit und der Spalte „von der Rentenversicherung befreit“: ein Minijob, und ein anderer laufender ist befreit bzw. es gibt keinen anderen, § 6 Abs. 1b SGB VI); `minijobNebenHauptbeschaeftigung` (dieselben Felder: Entgelt bis zur Grenze und eine Hauptbeschäftigung – arbeitslosenversicherungsfrei auch als zweiter Minijob); `hoechstensGeringverdienergrenze` (Betrag, dazu Beginn der Beschäftigung, Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge; ohne diese vier rechnet der Test ohne sie und der Vorschlag verlangt eine Prüfung, wo sie entscheiden: über 0 € und bis 325 €, bei einer Tabellenspalte die
   erste Zeile); `keinArbeitsentgelt` (Betrag, Betrag, dazu, wenn gewünscht, Beginn der Beschäftigung, Art der betrieblichen
   Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge: der erste beantwortete Betrag ist 0 €, mit diesen
   vier auch nach Abzug der Entgeltumwandlung; die mitgelieferten Formulare lassen die vier bewusst weg, weil

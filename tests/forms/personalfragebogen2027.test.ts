@@ -418,6 +418,11 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
         call.fn !== 'keinArbeitsentgelt' &&
         // Its optional arguments are the hours and weeks of a shift cycle (1.4.0).
         call.fn !== 'werkstudentenprivilegNachArbeitszeit' &&
+        // Theirs are earlier time with this employer, parental leave and other Minijobs (1.4.0).
+        !/^(nichtK|k)urzfristigGegeben|^kurzfristigBefristet|^geringfuegig(Entlohnt|NebenKurz)/.test(
+          call.fn,
+        ) &&
+        call.fn !== 'imUebergangsbereich' &&
         ((HINT_TESTS[call.fn]?.optional ?? 0) > 0 || call.fn in LATER),
     );
     expect(jaeg.length).toBeGreaterThanOrEqual(13);

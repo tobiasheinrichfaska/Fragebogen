@@ -360,6 +360,7 @@ export function withBav(definition: FormDefinition, values: Values): Reading {
     .find((rule) => rule.test?.fn === 'geringfuegigEntlohnt')?.test?.args;
   const added: readonly FieldType[] = ['date', ...UMWANDLUNG_ARGS];
   const start = MINIJOB_ARGS.indexOf('date');
+  const bav = ids?.slice(MINIJOB_ARGS.length - UMWANDLUNG_ARGS.length, MINIJOB_ARGS.length) ?? [];
   return (types, args) =>
     ids === undefined ||
     types.length !== args.length + added.length ||
@@ -367,9 +368,7 @@ export function withBav(definition: FormDefinition, values: Values): Reading {
       ? args
       : [
           ...args,
-          ...[ids[start], ...ids.slice(-UMWANDLUNG_ARGS.length)].map((id) =>
-            id === undefined ? null : values.argumentOf(id),
-          ),
+          ...[ids[start], ...bav].map((id) => (id === undefined ? null : values.argumentOf(id))),
         ];
 }
 
@@ -696,6 +695,45 @@ function otherJobs(arts: FieldValue, pays: FieldValue, starts: FieldValue): Othe
   return { rows, haupt: rows.some((row) => HAUPTBESCHAEFTIGUNG.has(row.art)) };
 }
 
+/**
+ * The kinds of the other jobs with the main one at rest left out: in parental leave there is no main
+ * employment a Minijob could stand beside (GfR 2026 B 2.2.2.4). The person may still work there, so
+ * pay in that row asks for a check; with two main jobs it is open which one rests: both stay.
+ */
+function withoutResting(
+  arts: FieldValue | undefined,
+  pays: FieldValue | undefined,
+  leave: FieldValue | undefined,
+): { arts: FieldValue; notes: string[]; uncertain: boolean } {
+  const kinds = column(arts);
+  const mains = kinds.flatMap((art, i) =>
+    typeof art === 'string' && HAUPTBESCHAEFTIGUNG.has(art) ? [i] : [],
+  );
+  const [at] = mains;
+  if (leave !== true || at === undefined) {
+    return { arts: arts ?? null, notes: [], uncertain: false };
+  }
+  if (mains.length > 1) {
+    return {
+      arts: arts ?? null,
+      notes: [
+        'In Elternzeit mit mehreren Hauptbeschäftigungen: Welche ruht, ist offen – bitte prüfen.',
+      ],
+      uncertain: true,
+    };
+  }
+  const paid = cents(column(pays)[at] ?? null) !== 0;
+  return {
+    arts: kinds.map((art, i) => (i === at ? RUHEND : art)) as FieldValue,
+    notes: [
+      `Die Hauptbeschäftigung ruht in der Elternzeit und zählt nicht mit (Geringfügigkeits-Richtlinien B 2.2.2.4)${paid ? '; arbeitet die Person dort in Teilzeit weiter, zählt sie – bitte prüfen' : ''}.`,
+    ],
+    uncertain: paid,
+  };
+}
+/** Stands for the kind of a job at rest: neither a main employment nor a Minijob. */
+const RUHEND = 'ruhend';
+
 const MINIJOB_ARGS: readonly FieldType[] = [
   'money',
   'money',
@@ -711,6 +749,10 @@ const MINIJOB_ARGS: readonly FieldType[] = [
 const MINIJOB_ONE_OFF = 2;
 /** Fixed and expected pay, one-off amounts and entitlement, start: the JAEG tests begin otherwise. */
 const MINIJOB_START = MINIJOB_ARGS.slice(0, 5);
+/** With „in parental leave“ as the last, optional argument (since the Personalfragebogen 1.4.0). */
+const MINIJOB_LEAVE_ARGS: readonly FieldType[] = [...MINIJOB_ARGS, 'boolean'];
+const leaveText = (leave: string | undefined) =>
+  leave === undefined ? '' : ` (bei „${leave}“ zählt die ruhende Hauptbeschäftigung nicht)`;
 
 /**
  * Whether this job is a Minijob once the other jobs are counted (Tobias 2026-11-01: "es sollen am
@@ -720,7 +762,8 @@ const MINIJOB_START = MINIJOB_ARGS.slice(0, 5);
  * Minijobs together stay within the limit. Unknown pay or start of another job: uncertain.
  */
 const geringfuegigEntlohnt: HintTest = {
-  args: MINIJOB_ARGS,
+  args: MINIJOB_LEAVE_ARGS,
+  optional: 1,
   describe: ([
     fixed = '',
     expected = '',
@@ -729,16 +772,35 @@ const geringfuegigEntlohnt: HintTest = {
     on = '',
     art = '',
     pay = '',
+    ,
+    ,
+    ,
+    ,
+    leave,
   ]) =>
-    `zwölfmal „${fixed}“ bzw. „${expected}“ mit „${oneOff}“ (nur bei „${entitled}“) höchstens das Zwölffache der Geringfügigkeitsgrenze des Jahres von „${on}“ beträgt und – laut „${art}“ und „${pay}“ – neben einer Hauptbeschäftigung kein anderer Minijob früher begann bzw. ohne Hauptbeschäftigung alle Minijobs zusammen die Grenze einhalten`,
-  run: ([fixed, expected, oneOff, entitled, on, arts, pays, starts, kind, beitrag, zuschuss]) => {
+    `zwölfmal „${fixed}“ bzw. „${expected}“ mit „${oneOff}“ (nur bei „${entitled}“) höchstens das Zwölffache der Geringfügigkeitsgrenze des Jahres von „${on}“ beträgt und – laut „${art}“ und „${pay}“ – neben einer Hauptbeschäftigung kein anderer Minijob früher begann bzw. ohne Hauptbeschäftigung alle Minijobs zusammen die Grenze einhalten${leaveText(leave)}`,
+  run: ([
+    fixed,
+    expected,
+    oneOff,
+    entitled,
+    on,
+    arts,
+    pays,
+    starts,
+    kind,
+    beitrag,
+    zuschuss,
+    leave,
+  ]) => {
     const own = geringfuegigkeit(true).run(
       [fixed, expected, oneOff, entitled, on, kind, beitrag, zuschuss].map(
         (value) => value ?? null,
       ),
     );
     if (!own || !own.holds || own.uncertain) return own;
-    const jobs = otherJobs(arts ?? null, pays ?? null, starts ?? null);
+    const rest = withoutResting(arts, pays, leave);
+    const jobs = otherJobs(rest.arts, pays ?? null, starts ?? null);
     const minijobs = jobs.rows.filter((row) => row.art === 'minijob');
     if (minijobs.length === 0) return own;
     const start = typeof on === 'string' ? on : '';
@@ -747,9 +809,10 @@ const geringfuegigEntlohnt: HintTest = {
       const earlier = minijobs.some((row) => row.seit !== undefined && row.seit < start);
       return {
         holds: !earlier,
-        uncertain: unknown,
+        uncertain: unknown || rest.uncertain,
         detail: [
           ...own.detail,
+          ...rest.notes,
           earlier
             ? 'Neben der Hauptbeschäftigung begann ein anderer Minijob früher; nur der zuerst aufgenommene bleibt frei, dieser wird mit der Hauptbeschäftigung zusammengerechnet (§ 8 Abs. 2 SGB IV).'
             : 'Neben der Hauptbeschäftigung ist dies der zuerst aufgenommene Minijob; er bleibt frei.',
@@ -773,14 +836,58 @@ const geringfuegigEntlohnt: HintTest = {
       cents(RECHENGROESSEN[start.slice(0, 4)]?.geringfuegigkeitsgrenzeMonat ?? '0') ?? 0;
     return {
       holds: together <= limit,
-      uncertain: unknown,
+      uncertain: unknown || rest.uncertain,
       detail: [
         ...own.detail,
+        ...rest.notes,
         `Minijobs zusammen ${euro(together)} im Monat; ${together <= limit ? 'innerhalb' : 'über'} der Geringfügigkeitsgrenze von ${euro(limit)} – sie werden zusammengerechnet (§ 8 Abs. 2 SGB IV).`,
       ],
     };
   },
 };
+
+/** Whether another current job is a Minijob, and exempt from the RV where that is asked for. */
+const andererMinijob = (arts: FieldValue | undefined, exempt?: FieldValue) =>
+  column(arts).some(
+    (art, i) => art === 'minijob' && (exempt === undefined || column(exempt)[i] === 'ja'),
+  );
+
+/**
+ * A Minijob test with the exemption from the RV in the other Minijobs: `nebenBefreitem` — one of them
+ * is exempt, which works for every Minijob taken up later; `ohneAnderen` — there is none, so an
+ * exemption of an earlier one has ended (GfR 2026 B 2.2.4.1, 2.2.4.4). `artAt`, `befreitAt`: where
+ * the columns stand among the arguments.
+ */
+function mitAnderemMinijob(
+  test: HintTest,
+  args: readonly FieldType[],
+  mode: 'nebenBefreitem' | 'ohneAnderen',
+  artAt: number,
+  befreitAt: number,
+): HintTest {
+  return {
+    args,
+    describe: (labels) =>
+      `${test.describe(labels.slice(0, befreitAt))} und ${mode === 'nebenBefreitem' ? `laut „${labels[befreitAt] ?? ''}“ ein anderer Minijob von der Rentenversicherung befreit ist` : `laut „${labels[artAt] ?? ''}“ kein anderer Minijob besteht`}`,
+    run: (values) => {
+      const outcome = test.run(values.slice(0, befreitAt));
+      if (!outcome?.holds) return outcome;
+      const holds =
+        mode === 'nebenBefreitem'
+          ? andererMinijob(values[artAt], values[befreitAt] ?? null)
+          : !andererMinijob(values[artAt]);
+      return holds ? outcome : { holds: false, detail: [] };
+    },
+  };
+}
+const minijobMitAnderem = (mode: 'nebenBefreitem' | 'ohneAnderen') =>
+  mitAnderemMinijob(
+    geringfuegigEntlohnt,
+    [...MINIJOB_LEAVE_ARGS, 'choice'],
+    mode,
+    MINIJOB_ARGS.indexOf('choice'),
+    MINIJOB_LEAVE_ARGS.length,
+  );
 
 /**
  * A Minijob next to a main employment: free in the unemployment insurance even when it is added to
@@ -860,7 +967,8 @@ function insuredOtherPay(
  * so here both are subject to insurance (GfR 2026 B 2.3.3, example 4d; audit 2026-12-24).
  */
 const uebergangsbereich: HintTest = {
-  args: MINIJOB_ARGS,
+  args: MINIJOB_LEAVE_ARGS,
+  optional: 1,
   describe: ([
     fixed = '',
     expected = '',
@@ -869,9 +977,27 @@ const uebergangsbereich: HintTest = {
     on = '',
     art = '',
     pay = '',
+    ,
+    ,
+    ,
+    ,
+    leave,
   ]) =>
-    `„${fixed}“ bzw. „${expected}“ mit „${oneOff}“ (nur bei „${entitled}“) und „${pay}“ der laut „${art}“ versicherungspflichtigen anderen Beschäftigungen im Monat über der Geringfügigkeitsgrenze des Jahres von „${on}“ und höchstens bei 2.000 € liegen`,
-  run: ([fixed, expected, oneOff, entitled, on, arts, pays, starts, kind, beitrag, zuschuss]) => {
+    `„${fixed}“ bzw. „${expected}“ mit „${oneOff}“ (nur bei „${entitled}“) und „${pay}“ der laut „${art}“ versicherungspflichtigen anderen Beschäftigungen im Monat über der Geringfügigkeitsgrenze des Jahres von „${on}“ und höchstens bei 2.000 € liegen${leaveText(leave)}`,
+  run: ([
+    fixed,
+    expected,
+    oneOff,
+    entitled,
+    on,
+    arts,
+    pays,
+    starts,
+    kind,
+    beitrag,
+    zuschuss,
+    leave,
+  ]) => {
     const pay = payOf(fixed, expected, kind, beitrag, zuschuss, on);
     const mine = pay.cents;
     const year = yearOf(on);
@@ -887,7 +1013,8 @@ const uebergangsbereich: HintTest = {
       };
     }
     const limit = cents(lower) ?? 0;
-    const jobs = otherJobs(arts ?? null, pays ?? null, starts ?? null);
+    const rest = withoutResting(arts, pays, leave);
+    const jobs = otherJobs(rest.arts, pays ?? null, starts ?? null);
     const others = insuredOtherPay(mine, limit, jobs);
     const { yearly, facts } = yearlyPay(mine + others.cents, oneOff ?? null, entitled ?? null);
     const monthly = yearly / 12;
@@ -903,15 +1030,17 @@ const uebergangsbereich: HintTest = {
         detail: [
           `${facts}, im Monat ${euro(Math.round(monthly))}; einschließlich kurzfristiger Beschäftigungen ${euro(Math.round(together))} im Monat; Übergangsbereich ${year}: über ${euro(limit)} bis ${euro(UEBERGANGSBEREICH_OBERGRENZE_CENT)}. Das gilt, solange auch diese versicherungspflichtig sind (Geringfügigkeits-Richtlinien B 2.3.3, Beispiel 4d).`,
           ...pay.notes,
+          ...rest.notes,
         ],
       };
     }
     return {
       holds: monthly > limit && monthly <= UEBERGANGSBEREICH_OBERGRENZE_CENT,
-      ...(others.uncertain || pay.uncertain ? { uncertain: true } : {}),
+      ...(others.uncertain || pay.uncertain || rest.uncertain ? { uncertain: true } : {}),
       detail: [
         `${facts}, im Monat ${euro(Math.round(monthly))}; Übergangsbereich ${year}: über ${euro(limit)} bis ${euro(UEBERGANGSBEREICH_OBERGRENZE_CENT)}.`,
         ...pay.notes,
+        ...rest.notes,
         ...others.notes,
       ],
     };
@@ -923,7 +1052,9 @@ const uebergangsbereich: HintTest = {
  * and fixed term; the person's earlier jobs (kind, from, until, working days, monthly pay); the pay
  * (fixed, expected, one-off amounts and entitlement); the other current jobs (kind, monthly pay,
  * start, fixed until); the bAV (kind, contribution, subsidy); agricultural business; the person's kind
- * of pension, its start and the day the person left working life.
+ * of pension, its start and the day the person left working life. Since the Personalfragebogen 1.4.0,
+ * optional: the first entry with this employer, new or changed employment, parental leave and the
+ * exemption from the RV in the other current jobs.
  */
 const KURZFRISTIG_ARGS: readonly FieldType[] = [
   'date',
@@ -949,9 +1080,18 @@ const KURZFRISTIG_ARGS: readonly FieldType[] = [
   'choice',
   'date',
   'date',
+  'date',
+  'choice',
+  'boolean',
+  'choice',
 ];
+const KURZFRISTIG_OPTIONAL = 4;
+/** Where these four begin among `KURZFRISTIG_ARGS`. */
+const KURZFRISTIG_LATER = KURZFRISTIG_ARGS.length - KURZFRISTIG_OPTIONAL;
 /** Where the one-off amounts stand among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_ONE_OFF = 12;
+/** Where the kinds of the other current jobs stand among `KURZFRISTIG_ARGS`. */
+const KURZFRISTIG_JOB_ART = 14;
 
 const isoOrUndefined = (value: FieldValue | undefined) =>
   typeof value === 'string' && isIsoDate(value) ? value : undefined;
@@ -1038,6 +1178,32 @@ function shortTermFacts(values: readonly FieldValue[]): ShortTermFacts | 'noYear
 }
 
 /**
+ * Earlier time with this same employer that nobody entered: it counts for the time limit like any
+ * other of the calendar year, and an extension goes on from the first day (GfR 2026 B 2.3.2, B 3.2).
+ * The first entry tells of it — for a new employment only within the year of the start, for a change
+ * always —, but neither its days nor whether it was short-term. Covered once an earlier job of the
+ * person holds that day.
+ */
+function fruehereZeitHier(
+  job: ShortTermJob,
+  ersteintritt: FieldValue | undefined,
+  anlass: FieldValue | undefined,
+): string | undefined {
+  const first = isoOrUndefined(ersteintritt);
+  if (first === undefined || first >= job.beginn) return undefined;
+  const year = job.beginn.slice(0, 4);
+  if (anlass !== 'aenderung' && first.slice(0, 4) !== year) return undefined;
+  const newYear = `${year}-01-01`;
+  const day = first > newYear ? first : newYear;
+  const entered = job.frueher.some(
+    (row) => row.von !== undefined && row.von <= day && (row.bis === undefined || row.bis >= day),
+  );
+  return entered
+    ? undefined
+    : `Laut Ersteintritt war die Person schon ab ${formatGermanDate(first)} bei diesem Arbeitgeber beschäftigt; diese Zeit steht nicht bei den früheren Beschäftigungen. War sie kurzfristig, zählt sie für die Zeitgrenze mit, ebenso bei einer Verlängerung die Zeit seit dem Beginn (Geringfügigkeits-Richtlinien B 2.3.2, B 3.2).`;
+}
+
+/**
  * Whether the job chosen as short-term is one (Geringfügigkeits-Richtlinien 2026 B 2.3): within the
  * time limit, not regular and — where Berufsmäßigkeit matters — not above the pay limit counting the
  * short-term jobs running at the same time or in the same month (B 2.3.3, examples 4c, 4d).
@@ -1046,13 +1212,18 @@ function shortTermFacts(values: readonly FieldValue[]): ShortTermFacts | 'noYear
  * facts: holds, uncertain (the employer's choice stands, with a check). `werkstudent`: a Werkstudent
  * job with a fixed term of at most three months is also short-term and then reported as 110
  * (Rundschreiben Studenten und Praktikanten Tz. C 1); the working days are not asked there, so only
- * the three months count.
+ * the three months count. `werkstudentBisGrenze`: the same for a person berufsmäßig by status.
  */
-function kurzfristigkeit(mode: 'gegeben' | 'bisGrenze' | 'werkstudent'): HintTest {
+function kurzfristigkeit(
+  mode: 'gegeben' | 'bisGrenze' | 'werkstudent' | 'werkstudentBisGrenze',
+): HintTest {
+  const dreiMonate = mode === 'werkstudent' || mode === 'werkstudentBisGrenze';
+  const bisGrenze = mode === 'bisGrenze' || mode === 'werkstudentBisGrenze';
   return {
     args: KURZFRISTIG_ARGS,
+    optional: KURZFRISTIG_OPTIONAL,
     describe: ([beginn = '', bis = '', tage = '', rahmen = '', , vbArt = '', ...rest]) =>
-      `die Aushilfe von „${beginn}“ bis „${bis}“ (mit „${tage}“, „${rahmen}“, den früheren Beschäftigungen laut „${vbArt}“ und den laufenden Aushilfen laut „${rest[8] ?? ''}“) die Zeitgrenze von drei Monaten oder 70 Arbeitstagen einhält, nicht regelmäßig ist und ${mode === 'gegeben' ? 'nicht nach den früheren Beschäftigungen berufsmäßig mit einem Entgelt über der Geringfügigkeitsgrenze ist' : 'mit den gleichzeitigen oder im selben Monat liegenden Aushilfen höchstens die Geringfügigkeitsgrenze erreicht'}`,
+      `die Aushilfe von „${beginn}“ bis „${bis}“ (mit „${tage}“, „${rahmen}“, den früheren Beschäftigungen laut „${vbArt}“ und den laufenden Aushilfen laut „${rest[8] ?? ''}“${rest[19] === undefined ? '' : `; eine nicht genannte Zeit bei diesem Arbeitgeber seit „${rest[19]}“ ist zu prüfen`}) die Zeitgrenze von drei Monaten oder 70 Arbeitstagen einhält, nicht regelmäßig ist und ${bisGrenze ? 'mit den gleichzeitigen oder im selben Monat liegenden Aushilfen höchstens die Geringfügigkeitsgrenze erreicht' : 'nicht nach den früheren Beschäftigungen berufsmäßig mit einem Entgelt über der Geringfügigkeitsgrenze ist'}${dreiMonate ? '; sie dauert höchstens drei Monate' : ''}`,
     run: (values) => {
       const facts = shortTermFacts(values);
       if (facts === undefined) return undefined;
@@ -1064,10 +1235,7 @@ function kurzfristigkeit(mode: 'gegeben' | 'bisGrenze' | 'werkstudent'): HintTes
         };
       }
       const { job, limit, own, parallel } = facts;
-      if (
-        mode === 'werkstudent' &&
-        (job.bis === undefined || job.bis > endOfMonths(job.beginn, 3))
-      ) {
+      if (dreiMonate && (job.bis === undefined || job.bis > endOfMonths(job.beginn, 3))) {
         return { holds: false, detail: [] };
       }
       const time = zeitgrenze(job);
@@ -1086,8 +1254,7 @@ function kurzfristigkeit(mode: 'gegeben' | 'bisGrenze' | 'werkstudent'): HintTes
         );
       }
       // A short-term job is fixed in advance (GfR B 2.3, 2.4); "befristet: Nein" rules it out.
-      const open =
-        mode !== 'werkstudent' && job.befristet === false && job.rahmenvereinbarung !== true;
+      const open = !dreiMonate && job.befristet === false && job.rahmenvereinbarung !== true;
       if (open) {
         detail.push(
           'Nicht im Voraus befristet: keine kurzfristige Beschäftigung (Geringfügigkeits-Richtlinien B 2.3, 2.4).',
@@ -1095,8 +1262,13 @@ function kurzfristigkeit(mode: 'gegeben' | 'bisGrenze' | 'werkstudent'): HintTes
       }
       let notShortTerm = time.status === 'ueberschritten' || regular || open;
       let uncertain = time.status === 'offen';
+      const hier = fruehereZeitHier(job, values[KURZFRISTIG_LATER], values[KURZFRISTIG_LATER + 1]);
+      if (hier !== undefined && !notShortTerm) {
+        uncertain = true;
+        detail.push(hier);
+      }
       let berufsmaessig = false;
-      if (mode !== 'bisGrenze') {
+      if (!bisGrenze) {
         const earlier = berufsmaessigNachVorbeschaeftigungen(job, limit);
         if (payOver || own === undefined) detail.push(...earlier.detail);
         if (earlier.holds && payOver) berufsmaessig = true;
@@ -1124,6 +1296,7 @@ function kurzfristigkeit(mode: 'gegeben' | 'bisGrenze' | 'werkstudent'): HintTes
 function negated(test: HintTest): HintTest {
   return {
     args: test.args,
+    ...(test.optional === undefined ? {} : { optional: test.optional }),
     describe: (labels) => `nicht zutrifft, dass ${test.describe(labels)}`,
     run: (values) => {
       const outcome = test.run(values);
@@ -1367,6 +1540,7 @@ const werkstudentenprivilegNachArbeitszeit: HintTest = {
  */
 const geringfuegigNebenKurzfristigen: HintTest = {
   args: KURZFRISTIG_ARGS,
+  optional: KURZFRISTIG_OPTIONAL,
   describe: ([beginn = '']) =>
     `das Entgelt mit den gleichzeitig laufenden Aushilfen die Geringfügigkeitsgrenze des Jahres von „${beginn}“ einhält und die Beschäftigung neben den anderen ein Minijob ist`,
   run: (values) => {
@@ -1407,10 +1581,19 @@ const geringfuegigNebenKurzfristigen: HintTest = {
         kind,
         beitrag,
         zuschuss,
+        values[KURZFRISTIG_LATER + 2],
       ].map((value) => value ?? null),
     );
   },
 };
+const kurzfristigAlsMinijobMitAnderem = (mode: 'nebenBefreitem' | 'ohneAnderen') =>
+  mitAnderemMinijob(
+    geringfuegigNebenKurzfristigen,
+    KURZFRISTIG_ARGS,
+    mode,
+    KURZFRISTIG_JOB_ART,
+    KURZFRISTIG_LATER + 3,
+  );
 
 /**
  * A second or further Minijob next to a main job whose pay is above the Jahresarbeitsentgeltgrenze
@@ -1960,12 +2143,19 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   werkstudentenprivilegNachArbeitszeit,
   mehrAls26WochenUeber20Stunden,
   geringfuegigEntlohnt,
+  geringfuegigEntlohntNebenBefreitemMinijob: minijobMitAnderem('nebenBefreitem'),
+  geringfuegigEntlohntOhneAnderenMinijob: minijobMitAnderem('ohneAnderen'),
   geringfuegigNebenKurzfristigen,
+  geringfuegigNebenKurzfristigenUndBefreitemMinijob:
+    kurzfristigAlsMinijobMitAnderem('nebenBefreitem'),
+  geringfuegigNebenKurzfristigenOhneAnderenMinijob: kurzfristigAlsMinijobMitAnderem('ohneAnderen'),
   weitererMinijobNebenJaegFreierHauptbeschaeftigung: weitererMinijobNebenJaegFrei(false),
   weitererMinijobUeberJaeg,
   weitererMinijobNebenHauptbeschaeftigung,
   weitererMinijobNebenJaegFreierHauptbeschaeftigungBisGrenze: weitererMinijobNebenJaegFrei(true),
   kurzfristigBefristetBisDreiMonate: kurzfristigkeit('werkstudent'),
+  kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze:
+    kurzfristigkeit('werkstudentBisGrenze'),
   kurzfristigGegeben: kurzfristigkeit('gegeben'),
   kurzfristigGegebenBisGeringfuegigkeitsgrenze: kurzfristigkeit('bisGrenze'),
   nichtKurzfristigGegeben: negated(kurzfristigkeit('gegeben')),
