@@ -1,7 +1,6 @@
 // Former manual tests of manual_tests/12_sepa_mandat.md (SEPA-Mandat 1.1.0), played in the test build;
 // the links passed on to another device are opened at an https address in a fresh browser context,
 // as in flow.spec.ts (Tobias 2026-11-08: only what a virtual browser cannot check stays manual).
-import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import {
@@ -10,14 +9,16 @@ import {
   expectQuiet,
   heading,
   openApp,
+  openHosted,
   openTestApp,
+  ORIGIN,
   pdfPages,
   press,
   requestLink,
   TEST_APP,
   toOverview,
 } from '../app';
-import { expectClean, guard, webAppFile } from '../guards';
+import { expectClean } from '../guards';
 
 const KANZLEI = 'Kanzlei (Zahlungsempfänger)';
 const KANZLEI_PART = `Angaben: ${KANZLEI} (abgeschlossen, nur lesen)`;
@@ -133,45 +134,6 @@ async function copy(
   await scope.getByRole('button', { name: 'Kopieren' }).click();
   await expect(scope).toContainText('Link kopiert.');
   return scope.page().evaluate(() => navigator.clipboard.readText());
-}
-
-const ORIGIN = 'https://fragebogen.test';
-
-/**
- * A build at an https address, served by Playwright itself (anything else is refused), with the
- * guards of console and CSP: a link to pass on needs an address another device can open. `to` is
- * a path or a whole link.
- */
-async function openHosted(
-  page: Page,
-  build: string,
-  to = '/',
-): Promise<{ app: Locator; quiet: () => Promise<void> }> {
-  const html = readFileSync(build);
-  const found = await guard(page);
-  const foreign: string[] = [];
-  await page.route('**/*', (route) => {
-    const url = route.request().url().split('#')[0]?.split('?')[0] ?? '';
-    if (url === `${ORIGIN}/`) {
-      return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
-    }
-    const file = webAppFile(url, { [`${ORIGIN}/`]: build });
-    if (file) return route.fulfill(file);
-    if (!/^(data|blob):/.test(url)) foreign.push(url);
-    return route.abort();
-  });
-  await page.goto(to.startsWith(ORIGIN) ? to : `${ORIGIN}${to}`);
-  const app = page.locator(build === TEST_APP ? '.tr-app' : '#root');
-  await expect(app.locator('main')).toBeVisible();
-  return {
-    app,
-    quiet: async () => {
-      expect(foreign).toEqual([]);
-      expect(found.external.filter((url) => !url.startsWith(`${ORIGIN}/`))).toEqual([]);
-      expect(found.errors).toEqual([]);
-      expect(await page.evaluate(() => window.__cspViolations ?? [])).toEqual([]);
-    },
-  };
 }
 
 test('MT-119: the Kanzlei makes a master-data link for the mandate', async ({
@@ -869,6 +831,12 @@ test('MT-128: two account holders, each alone — one signature with a name', as
   // Signed again with the other holder's name: valid, but the names no longer match.
   await holder.getByRole('button', { name: 'Unterschrift zurücknehmen' }).click();
   for (let i = 0; i < 20 && (await heading(app)) !== 'Zusammenfassung'; i++) await next(app);
+  // The day belongs to the signature that was taken back, so it is asked again (audit 2026-12-24).
+  await next(app, 'beantworten');
+  await at(app, 'Datum der Unterschrift');
+  await expect(input(app)).not.toHaveValue('');
+  await next(app, 'Zurück zur Zusammenfassung');
+  await at(app, 'Zusammenfassung');
   await signTyped(app, 'Erika Musterfrau');
   await expect(app).toContainText('Kontoinhaberin oder Kontoinhaber: abgeschlossen');
   await expect(app).toContainText(
