@@ -118,6 +118,7 @@ export const TEXT_FORMAT_LABELS: Readonly<Record<TextFormat, string>> = {
   postleitzahlDe: 'deutsche Postleitzahl (5 Ziffern)',
   kldb2010: 'Berufskennziffer KldB 2010 (5 Ziffern)',
   halbeSchritte: 'Zahl in halben Schritten (z. B. 4,5)',
+  steuerfaktor: 'Faktor kleiner als 1 (z. B. 0,912)',
   telefon: 'Telefonnummer mit Vorwahl',
   email: 'E-Mail-Adresse',
   bic: 'BIC (8 oder 11 Stellen)',

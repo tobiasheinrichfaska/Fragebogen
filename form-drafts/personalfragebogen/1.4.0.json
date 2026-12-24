@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T20:06",
+  "revised": "2026-12-24T20:33",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -190,6 +190,7 @@
           "deuevRule": "familienname",
           "label": "Geburtsname",
           "question": "Wie lautet Ihr Geburtsname?",
+          "help": "Vollständig mit Vorsatzwort und Namenszusatz, zum Beispiel „von der Heide“ – anders als beim Familiennamen fragen wir danach nicht gesondert. Ohne Titel.",
           "required": true,
           "purpose": "Vergabe einer Versicherungsnummer; Stammdaten für die Lohnabrechnung",
           "showIf": {
@@ -1089,7 +1090,7 @@
           "type": "choice",
           "label": "Art der Rente",
           "question": "Welche Rente beziehen Sie?",
-          "help": "Beziehen Sie mehrere, wählen Sie die Rente aus der deutschen Rentenversicherung.",
+          "help": "Beziehen Sie mehrere, wählen Sie Ihre eigene Rente aus der deutschen Rentenversicherung (Alters- oder Erwerbsminderungsrente), sonst eine andere eigene Rente. Die Hinterbliebenenrente wählen Sie nur, wenn Sie keine eigene Rente beziehen.",
           "required": true,
           "purpose": "Versicherungsfreiheit und Arbeitgeberanteile in Renten- und Arbeitslosenversicherung; Hinzuverdienst bei Erwerbsminderung",
           "showIf": {
@@ -2496,14 +2497,32 @@
           "type": "choice",
           "label": "Befreiung von der Rentenversicherungspflicht im Minijob",
           "question": "Möchten Sie sich im Minijob von der Rentenversicherungspflicht befreien lassen?",
-          "help": "Im Minijob zahlen Sie einen kleinen Eigenanteil zur Rentenversicherung (derzeit 3,6 % des Verdiensts). Den Befreiungsantrag stellen Sie auf Papier mit eigenhändiger Unterschrift; Ihr Arbeitgeber gibt Ihnen das Formular. Die Befreiung gilt für alle Ihre Minijobs. Seit Juli 2026 können Sie eine Befreiung einmal für die Zukunft wieder aufheben, ebenfalls auf Papier.",
+          "help": "Auch eine Werkstudententätigkeit oder ein Praktikum kann ein Minijob sein: bei höchstens 603 € im Monat, bei einem Beginn im Jahr 2027 höchstens 633 €. Verdienen Sie mehr, wählen Sie „Nein“. Im Minijob zahlen Sie einen kleinen Eigenanteil zur Rentenversicherung (derzeit 3,6 % des Verdiensts). Den Befreiungsantrag stellen Sie auf Papier mit eigenhändiger Unterschrift; Ihr Arbeitgeber gibt Ihnen das Formular. Die Befreiung gilt für alle Ihre Minijobs. Seit Juli 2026 können Sie eine Befreiung einmal für die Zukunft wieder aufheben, ebenfalls auf Papier.",
           "required": true,
           "purpose": "Befreiung von der Rentenversicherungspflicht (§ 6 Abs. 1b SGB VI); Eingangstag beim Arbeitgeber (§ 8 Abs. 2 Nr. 4a BVV)",
           "showIf": {
             "all": [
               {
-                "field": "artLautVereinbarung",
-                "in": ["minijob", "unbekannt"]
+                "any": [
+                  {
+                    "field": "artLautVereinbarung",
+                    "in": ["minijob", "werkstudent", "unbekannt"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "artLautVereinbarung",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "not": {
+                          "field": "praktikumArt",
+                          "equals": "pflicht"
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "not": {
@@ -2545,7 +2564,7 @@
               }
             ]
           },
-          "because": "Nur im Minijob kann man sich von der Rentenversicherungspflicht befreien lassen (§ 6 Abs. 1b SGB VI); bei „Weiß ich nicht.“ wird vorsorglich gefragt. Wer nach der Regelaltersgrenze mit Vollrente, mit Versorgung wegen Alters oder ohne frühere Versicherung schon rentenversicherungsfrei ist, braucht keine Befreiung; wer auf die Freiheit verzichtet, will Beiträge zahlen.",
+          "because": "Nur im Minijob kann man sich von der Rentenversicherungspflicht befreien lassen (§ 6 Abs. 1b SGB VI); bei „Weiß ich nicht.“, einer Werkstudententätigkeit und einem nicht vorgeschriebenen Praktikum wird vorsorglich gefragt, weil sie bei geringem Verdienst Minijobs sind. Wer nach der Regelaltersgrenze mit Vollrente, mit Versorgung wegen Alters oder ohne frühere Versicherung schon rentenversicherungsfrei ist, braucht keine Befreiung; wer auf die Freiheit verzichtet, will Beiträge zahlen.",
           "options": [
             {
               "id": "nein",
@@ -2699,6 +2718,7 @@
           "id": "faktor",
           "role": "person",
           "type": "text",
+          "textFormat": "steuerfaktor",
           "label": "Faktor",
           "question": "Wie lautet Ihr Faktor?",
           "help": "Er steht in der Mitteilung Ihres Finanzamts, zum Beispiel 0,912.",
@@ -3066,7 +3086,8 @@
             },
             {
               "id": "keines",
-              "label": "Nichts davon"
+              "label": "Nichts davon",
+              "exclusive": true
             }
           ]
         },
@@ -3468,10 +3489,56 @@
           "purpose": "Pflichtangabe in den Entgeltmeldungen für Minijobs (DEÜV-Rundschreiben 2026 Tz. 1.3.7); Lohnsteuer-Anmeldung",
           "masterData": "steuernummer",
           "requiredIf": {
-            "field": "agBeschaeftigungsart",
-            "equals": "minijob"
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "praktikum"
+                          },
+                          {
+                            "field": "agPraktikumArt",
+                            "in": ["orientierung", "begleitend", "freiwillig"]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "field": "agEntgeltArt",
+                    "in": ["monatsentgelt", "stundenlohn", "leistungslohn", "pauschale"]
+                  },
+                  {
+                    "not": {
+                      "any": [
+                        {
+                          "field": "agMonatsentgelt",
+                          "greaterThan": "633"
+                        },
+                        {
+                          "field": "agErwartetMonat",
+                          "greaterThan": "633"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
           },
-          "because": "Für Minijobs verlangen die Entgeltmeldungen die Steuernummer des Arbeitgebers (DEÜV-Rundschreiben 2026 Tz. 1.3.7)."
+          "because": "Für Minijobs verlangen die Entgeltmeldungen die Steuernummer des Arbeitgebers (DEÜV-Rundschreiben 2026 Tz. 1.3.7), auch wenn sie als Werkstudententätigkeit oder nicht vorgeschriebenes Praktikum vereinbart sind."
         },
         {
           "id": "agFamilienname",
@@ -5004,10 +5071,56 @@
           "required": true,
           "purpose": "Lohnsteuerabzug nach ELStAM oder Pauschalierung (§ 40a EStG)",
           "showIf": {
-            "field": "agBeschaeftigungsart",
-            "in": ["minijob", "kurzfristig", "pruefen"]
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["minijob", "kurzfristig", "pruefen"]
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "praktikum"
+                          },
+                          {
+                            "field": "agPraktikumArt",
+                            "in": ["orientierung", "begleitend", "freiwillig"]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "field": "agEntgeltArt",
+                    "in": ["monatsentgelt", "stundenlohn", "leistungslohn", "pauschale"]
+                  },
+                  {
+                    "not": {
+                      "any": [
+                        {
+                          "field": "agMonatsentgelt",
+                          "greaterThan": "633"
+                        },
+                        {
+                          "field": "agErwartetMonat",
+                          "greaterThan": "633"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
           },
-          "because": "Pauschal versteuern lassen sich nur Minijobs und kurzfristige Aushilfen (§ 40a EStG); bei allen anderen Beschäftigungen gelten die Lohnsteuermerkmale. Die Angabe entscheidet auch, welche Steuerfragen die Person bekommt.",
+          "because": "Pauschal versteuern lassen sich nur Minijobs und kurzfristige Aushilfen (§ 40a EStG). Auch eine Werkstudententätigkeit oder ein nicht vorgeschriebenes Praktikum ist bei einem Verdienst bis zur Minijob-Grenze (2026: 603 €, 2027: 633 € im Monat) in der Regel ein Minijob; bei allen anderen Beschäftigungen gelten die Lohnsteuermerkmale. Im Minijob und in der Aushilfe entscheidet die Angabe auch, welche Steuerfragen die Person bekommt.",
           "options": [
             {
               "id": "elstam",
@@ -7119,8 +7232,54 @@
       "when": {
         "all": [
           {
-            "field": "agBeschaeftigungsart",
-            "equals": "minijob"
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "praktikum"
+                          },
+                          {
+                            "field": "agPraktikumArt",
+                            "in": ["orientierung", "begleitend", "freiwillig"]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "field": "agEntgeltArt",
+                    "in": ["monatsentgelt", "stundenlohn", "leistungslohn", "pauschale"]
+                  },
+                  {
+                    "not": {
+                      "any": [
+                        {
+                          "field": "agMonatsentgelt",
+                          "greaterThan": "633"
+                        },
+                        {
+                          "field": "agErwartetMonat",
+                          "greaterThan": "633"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
           },
           {
             "field": "rvBefreiungWunsch",
@@ -7328,6 +7487,23 @@
       },
       "message": "Rente wegen Erwerbsminderung: zeitliche Grenzen (unter 3 Stunden täglich bei voller, unter 6 Stunden bei teilweiser Erwerbsminderung) und Hinzuverdienst beachten.",
       "source": "§ 43, § 96a SGB VI"
+    },
+    {
+      "id": "hinterbliebeneEigeneRente",
+      "when": {
+        "all": [
+          {
+            "field": "rentenart",
+            "equals": "hinterbliebene"
+          },
+          {
+            "field": "geburtsdatum",
+            "onOrBefore": "1998-12-31"
+          }
+        ]
+      },
+      "message": "Hinterbliebenenrente angegeben: bitte klären, ob die Person daneben eine eigene Alters- oder Erwerbsminderungsrente bezieht. Die eigene Rente entscheidet über Personengruppe und Beitragsgruppen; die Hinterbliebenenrente ändert daran nichts.",
+      "source": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI, § 50 Abs. 1 S. 1 Nr. 1 SGB V"
     },
     {
       "id": "arbeitslosengeld",
@@ -7656,6 +7832,34 @@
       },
       "message": "Die Befristung wurde erst nach dem ersten Arbeitstag schriftlich vereinbart; sie ist dann in der Regel unwirksam, und das Arbeitsverhältnis gilt als unbefristet.",
       "source": "§ 14 Abs. 4, § 16 TzBfG"
+    },
+    {
+      "id": "befristungLaengerAlsAushilfe",
+      "when": {
+        "field": "agBeschaeftigungsart",
+        "equals": "kurzfristig"
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agBefristetBis", "agKurzfristigBis"]
+      },
+      "message": "Das Arbeitsverhältnis ist länger befristet, als bei „Ende der Aushilfe“ angegeben: bitte klären, welches Ende gilt. Der Vorschlag zur Sozialversicherung rechnet mit dem früheren; gilt das spätere, sind die drei Monate oder 70 Arbeitstage einer kurzfristigen Beschäftigung vielleicht überschritten.",
+      "source": "§ 8 Abs. 1 Nr. 2 SGB IV",
+      "showWhileFilling": true
+    },
+    {
+      "id": "befristungLaengerAlsPraktikum",
+      "when": {
+        "field": "agBeschaeftigungsart",
+        "equals": "praktikum"
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agBefristetBis", "agPraktikumBis"]
+      },
+      "message": "Das Arbeitsverhältnis ist länger befristet, als bei „Ende des Praktikums“ angegeben: bitte klären, welches Ende gilt. Der Vorschlag zur Sozialversicherung rechnet mit dem früheren; gilt das spätere, sind die drei Monate oder 70 Arbeitstage einer kurzfristigen Beschäftigung vielleicht überschritten.",
+      "source": "§ 8 Abs. 1 Nr. 2 SGB IV",
+      "showWhileFilling": true
     },
     {
       "id": "sachgrundlosVorbeschaeftigung",

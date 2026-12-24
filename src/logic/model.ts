@@ -90,6 +90,7 @@ export const TEXT_FORMATS = [
   'postleitzahlDe',
   'kldb2010',
   'halbeSchritte',
+  'steuerfaktor',
   'telefon',
   'email',
   'bic',

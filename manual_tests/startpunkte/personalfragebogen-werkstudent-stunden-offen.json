@@ -27,6 +27,7 @@
         "status": "student",
         "bezugRente": false,
         "artLautVereinbarung": "werkstudent",
+        "rvBefreiungWunsch": "nein",
         "weitereBeschaeftigung": false,
         "krankenversicherung": "gesetzlich",
         "krankenkasse": "Techniker Krankenkasse",

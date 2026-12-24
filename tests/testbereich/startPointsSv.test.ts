@@ -40,9 +40,13 @@ function must(result: SessionResult): Session {
 /**
  * The start point serves the newest version in the test area (startPoints.test.ts); the published
  * 1.0.0 judged here does not know the questions a later version added, and asks everyone with a
- * statutory insurance about children (1.4.0 not in a Minijob or as a short-term helper).
+ * statutory insurance about children (1.4.0 not in a Minijob or as a short-term helper). The RV
+ * exemption it asks only in a Minijob, 1.4.0 also of a Werkstudent.
  */
 const ADDED_LATER: readonly string[] = ['ruhendeBeschaeftigung'];
+const askedLater = (id: string, answers: Readonly<Record<string, unknown>>) =>
+  ADDED_LATER.includes(id) ||
+  (id === 'rvBefreiungWunsch' && answers.artLautVereinbarung === 'werkstudent');
 const askedIn100 = (start: StartPoint): StartPoint => ({
   ...start,
   parts: start.parts.map((part) => ({
@@ -50,7 +54,7 @@ const askedIn100 = (start: StartPoint): StartPoint => ({
     answers: {
       ...(part.answers.krankenversicherung === 'gesetzlich' ? { kinder: false } : {}),
       ...Object.fromEntries(
-        Object.entries(part.answers).filter(([id]) => !ADDED_LATER.includes(id)),
+        Object.entries(part.answers).filter(([id]) => !askedLater(id, part.answers)),
       ),
     },
   })),

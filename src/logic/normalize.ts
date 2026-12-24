@@ -315,6 +315,14 @@ const TEXT_FORMAT_CHECKS: Readonly<Record<TextFormat, (text: string) => Checked<
     const whole = String(Number(match[1]));
     return accept(match[2] === '5' ? `${whole},5` : whole);
   },
+  // The factor of tax class IV (§ 39f Abs. 1 EStG): above 0, below 1, at most three decimals;
+  // stored with a comma ("0,912").
+  steuerfaktor: (text) => {
+    const decimals = /^0?[,.](\d{1,3})$/.exec(text.replace(/\s/g, ''))?.[1];
+    return decimals === undefined || Number(decimals) === 0
+      ? reject('steuerfaktor.format')
+      : accept(`0,${decimals}`);
+  },
 };
 
 /** − / + of a count in half steps ("1,5" → "2"); empty or unreadable counts as 0, never below 0. */

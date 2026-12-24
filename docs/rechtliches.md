@@ -475,6 +475,13 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   „schon befreit“ ohne anderen Minijob → RV 1, prüfen (Ausnahme: derselbe Arbeitgeber, unter zwei
   Monaten). Im nicht vorgeschriebenen Praktikum während des Studiums fällt kein Pauschalbeitrag an (§ 172
   Abs. 3 S. 2 SGB VI) → RV 0.
+- **Werkstudent und nicht vorgeschriebenes Praktikum als Minijob:** Bis zur Geringfügigkeitsgrenze sind auch
+  sie geringfügig entlohnt (§ 8 Abs. 1 Nr. 1 SGB IV) → 109. Deshalb fragt der Fragebogen dort ebenfalls nach
+  der Befreiung, der Art der Lohnsteuer (§ 40a Abs. 2 EStG knüpft an § 8 SGB IV an, nicht an die Bezeichnung)
+  und der Steuernummer des Arbeitgebers.
+- **Mehrere Renten:** Über Versicherungsfreiheit und Krankengeld entscheidet die eigene Rente (§ 5 Abs. 4 S. 1
+  Nr. 1 SGB VI, § 50 Abs. 1 S. 1 Nr. 1 SGB V), nicht die Hinterbliebenenrente. Gefragt wird nur eine; ist es
+  eine Hinterbliebenenrente, verlangt ein Prüfhinweis die Klärung.
 - **Arbeitslosenversicherung im Minijob:** frei, auch wenn er mit der Hauptbeschäftigung zusammengerechnet
   wird (§ 27 Abs. 2 SGB III) → AV 0 auch für Werkstudenten und Praktika.
 - **Versorgungswerk:** Beitragsfrei ist erst, wer befreit _ist_; beantragt → RV 1, prüfen, mit Rückwirkung

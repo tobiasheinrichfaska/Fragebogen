@@ -63,6 +63,9 @@ describe('the new text formats', () => {
     ['kfzKennzeichen', 'KA AB1234E', 'KA-AB 1234E'],
     ['kfzKennzeichen', 'LÖ-X 7h', 'LÖ-X 7H'],
     ['kfzKennzeichen', 'B-Z 1', 'B-Z 1'],
+    ['steuerfaktor', '0,912', '0,912'],
+    ['steuerfaktor', ' 0.912 ', '0,912'],
+    ['steuerfaktor', ',95', '0,95'],
   ])('%s: %j → %j', (textFormat, raw, stored) => {
     expect(normalizeFieldValue(field('text', { textFormat }), raw)).toEqual(accepted(stored));
   });
@@ -82,6 +85,11 @@ describe('the new text formats', () => {
     ['kfzKennzeichen', 'KA-AB 12345', 'kennzeichen.format'],
     ['kfzKennzeichen', 'KARL-A 1', 'kennzeichen.format'],
     ['kfzKennzeichen', 'KA-ABC 1', 'kennzeichen.format'],
+    ['steuerfaktor', '912', 'steuerfaktor.format'],
+    ['steuerfaktor', '1,2', 'steuerfaktor.format'],
+    ['steuerfaktor', '0,000', 'steuerfaktor.format'],
+    ['steuerfaktor', '0,9123', 'steuerfaktor.format'],
+    ['steuerfaktor', 'abc', 'steuerfaktor.format'],
   ])('%s refuses %j', (textFormat, raw, issue) => {
     expect(normalizeFieldValue(field('text', { textFormat }), raw)).toEqual(refused(issue));
   });
@@ -93,6 +101,7 @@ describe('the new text formats', () => {
       ['jahr', '2025'],
       ['ziffern', ' 1 2 3 '],
       ['kfzKennzeichen', 'ka ab 12e'],
+      ['steuerfaktor', '.912'],
     ];
     for (const [textFormat, raw] of inputs) {
       const definition = field('text', { textFormat });

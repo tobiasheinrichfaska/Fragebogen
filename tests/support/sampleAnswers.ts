@@ -16,6 +16,7 @@ const TEXT_BY_FORMAT: Readonly<Record<TextFormat, readonly string[]>> = {
   postleitzahlDe: ['12345'],
   kldb2010: ['71402', '12345'],
   halbeSchritte: ['1', '1,5', '2'],
+  steuerfaktor: ['0,912'],
   telefon: ['0721 123456'],
   email: ['erika@example.org'],
   bic: ['COBADEFFXXX'],

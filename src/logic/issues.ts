@@ -31,6 +31,7 @@ export type IssueCode =
   | 'plz.format'
   | 'kldb.format'
   | 'halbeSchritte.format'
+  | 'steuerfaktor.format'
   | 'telefon.format'
   | 'email.format'
   | 'bic.format'
@@ -100,6 +101,8 @@ export const ISSUE_MESSAGES: Readonly<Record<IssueCode, string>> = {
   'plz.format': 'Bitte eine deutsche Postleitzahl mit 5 Ziffern eingeben.',
   'kldb.format': 'Die Berufskennziffer nach der Klassifikation der Berufe 2010 hat 5 Ziffern.',
   'halbeSchritte.format': 'Bitte eine Zahl in halben Schritten eingeben, zum Beispiel 4 oder 4,5.',
+  'steuerfaktor.format':
+    'Der Faktor ist kleiner als 1 und hat höchstens drei Nachkommastellen, zum Beispiel 0,912.',
   'telefon.format':
     'Bitte eine Telefonnummer mit Vorwahl eingeben, zum Beispiel 0721 123456 oder +49 721 123456.',
   'email.format': 'Bitte eine E-Mail-Adresse wie name@beispiel.de eingeben.',

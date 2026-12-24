@@ -4,6 +4,7 @@
 // docs/rechtliches.md § 12. Fictitious persons.
 import { fieldsById, missingRequired, visibleFields } from '../../src/logic/form';
 import { fillingHints } from '../../src/logic/hints';
+import { normalizeFieldValue } from '../../src/logic/normalize';
 import {
   createQuestionnaire,
   currentPart,
@@ -20,9 +21,12 @@ import {
   hints,
   minijob,
   person,
+  praktikum,
   proposals,
   shortTerm,
+  student,
   training,
+  werkstudent,
 } from '../support/svRegeln';
 
 /** The part of one role with these answers; an answer whose question is not asked is left out. */
@@ -285,6 +289,143 @@ describe('the Grad der Behinderung fits the status (§ 2 Abs. 2, 3, § 151 Abs. 
     expect(missing(trainee({}))).toBe(false);
     expect(missing(training({ agSchwerbehinderung: 'schwerbehindert' }))).toBe(true);
     expect(missing(employer({ agSchwerbehinderung: 'gleichgestellt' }))).toBe(true);
+  });
+});
+
+describe('several pensions at once', () => {
+  const pension = (rentenart: string, more: Answers = {}) =>
+    person({
+      geburtsdatum: '1955-05-17',
+      status: 'ruhestand',
+      bezugRente: true,
+      rentenart,
+      ...more,
+    });
+
+  it('ranks the own pension before the one of a surviving spouse', () => {
+    expect(fieldOf('rentenart').help).toMatch(
+      /eigene Rente aus der deutschen Rentenversicherung.*Hinterbliebenenrente.*nur, wenn Sie keine eigene/,
+    );
+  });
+
+  it.each<[string, Answers, boolean]>([
+    ['nach der Regelaltersgrenze', pension('hinterbliebene', { rvNieVersichert: 'nein' }), true],
+    ['davor', pension('hinterbliebene', { geburtsdatum: '1975-05-17' }), true],
+    ['Waisenrente', pension('hinterbliebene', { geburtsdatum: '2003-05-17' }), false],
+    ['eigene Altersrente', pension('altersvoll'), false],
+  ])('asks the Kanzlei for an own pension next to it: %s', (_case, answers, expected) => {
+    expect(hints(answers, employer()).includes('hinterbliebeneEigeneRente')).toBe(expected);
+    expect(hints(answers, employer(), before)).not.toContain('hinterbliebeneEigeneRente');
+  });
+});
+
+describe('a Werkstudent job or an internship at the pay of a Minijob', () => {
+  const working = student({ artLautVereinbarung: 'werkstudent', rvBefreiungWunsch: 'ja' });
+  const intern = student({
+    artLautVereinbarung: 'praktikum',
+    praktikumArt: 'freiwillig',
+    rvBefreiungWunsch: 'ja',
+  });
+
+  it('asks the person for the exemption, not in a prescribed internship', () => {
+    const wish = (answers: Answers, of = form) => asked('person', 'rvBefreiungWunsch', answers, of);
+    expect(wish(working, before)).toBe(false);
+    expect(wish(working)).toBe(true);
+    expect(wish(intern)).toBe(true);
+    expect(wish({ ...intern, praktikumArt: 'pflicht' })).toBe(false);
+    expect(wish(student({ artLautVereinbarung: 'festeStelle' }))).toBe(false);
+    expect(fieldOf('rvBefreiungWunsch').help).toMatch(/Werkstudententätigkeit.*Praktikum.*603 €/);
+  });
+
+  it('proposes the exemption that was asked for', () => {
+    const job = werkstudent({ agMonatsentgelt: '500.00' });
+    expect(proposals(working, job, before)).toBe('109 · 6100');
+    expect(proposals(working, job)).toBe('109 · 6500');
+    expect(proposals({ ...working, rvBefreiungWunsch: 'nein' }, job)).toBe('109 · 6100');
+    // Above the limit the wish changes nothing.
+    expect(proposals(working, werkstudent())).toBe(
+      proposals({ ...working, rvBefreiungWunsch: 'nein' }, werkstudent()),
+    );
+  });
+
+  it.each<[string, Answers, boolean]>([
+    ['Werkstudent, 500 €', werkstudent({ agMonatsentgelt: '500.00' }), true],
+    ['Werkstudent, 633 €', werkstudent({ agMonatsentgelt: '633.00' }), true],
+    ['Werkstudent, 633,01 €', werkstudent({ agMonatsentgelt: '633.01' }), false],
+    [
+      'Werkstudent, Stundenlohn, 900 € erwartet',
+      werkstudent({
+        agEntgeltArt: 'stundenlohn',
+        agStundenlohn: '15.00',
+        agMonatsentgelt: null,
+        agErwartetMonat: '900.00',
+      }),
+      false,
+    ],
+    ['freiwilliges Praktikum, 500 €', praktikum({ agMonatsentgelt: '500.00' }), true],
+    [
+      'Pflichtpraktikum, 500 €',
+      praktikum({ agMonatsentgelt: '500.00', agPraktikumArt: 'pflichtStudium' }),
+      false,
+    ],
+    ['Stelle, 500 €', employer({ agMonatsentgelt: '500.00' }), false],
+    ['Minijob', minijob(), true],
+  ])('asks the employer for the wage tax and its tax number: %s', (_case, answers, expected) => {
+    expect(asked('arbeitgeber', 'agBesteuerung', answers)).toBe(expected);
+    const missing = missingRequired(form.definition, 'arbeitgeber', dataOf('arbeitgeber', answers));
+    expect(missing.includes('agSteuernummer')).toBe(expected);
+  });
+
+  it('reminds of the other Minijobs only where the job can be one', () => {
+    const more = { ...working, weitereBeschaeftigung: true };
+    const reminded = (job: Answers) => hints(more, job).includes('minijobBefreiungEinheitlich');
+    expect(reminded(werkstudent({ agMonatsentgelt: '500.00' }))).toBe(true);
+    expect(reminded(werkstudent())).toBe(false);
+  });
+});
+
+describe('two ends of one job that contradict each other', () => {
+  const short = (bis: string) =>
+    shortTerm({
+      agKurzfristigBis: '2026-04-30',
+      agKurzfristigArbeitstage: '40',
+      agBefristetBis: bis,
+    });
+  const internship = (bis: string) =>
+    praktikum({ agPraktikumBis: '2026-04-30', agBefristet: true, agBefristetBis: bis });
+  it.each<[string, Answers, string[]]>([
+    ['Aushilfe, gleiches Ende', short('2026-04-30'), []],
+    ['Aushilfe, Vertrag länger', short('2026-12-31'), ['befristungLaengerAlsAushilfe']],
+    ['Praktikum, gleiches Ende', internship('2026-04-30'), []],
+    ['Praktikum, Vertrag länger', internship('2026-12-31'), ['befristungLaengerAlsPraktikum']],
+  ])('%s', (_case, answers, expected) => {
+    const longer = (ids: string[]) => ids.filter((id) => id.startsWith('befristungLaenger'));
+    // Shown to the employer while filling in, and to the Kanzlei.
+    expect(longer(shown(answers))).toEqual(expected);
+    expect(longer(hints(person(), answers))).toEqual(expected);
+  });
+});
+
+describe('answers that cannot be right are refused, unclear ones explained', () => {
+  it('says how to enter a birth name with its prefix', () => {
+    expect(fieldOf('geburtsname').help).toMatch(/mit Vorsatzwort.*„von der Heide“/);
+  });
+
+  it('takes only a factor below 1 with up to three decimals (§ 39f EStG)', () => {
+    const factor = fieldOf('faktor');
+    expect(normalizeFieldValue(factor, '0.912')).toMatchObject({ ok: true, value: '0,912' });
+    for (const raw of ['912', 'abc', '1,2']) {
+      expect(normalizeFieldValue(factor, raw)).toEqual({ ok: false, issue: 'steuerfaktor.format' });
+    }
+  });
+
+  it('takes „Nichts davon“ about the children only alone', () => {
+    const field = fieldOf('kinderSonderfaelle');
+    expect(normalizeFieldValue(field, ['stiefkind', 'keines'])).toMatchObject({
+      ok: false,
+      issue: 'choice.exclusive',
+    });
+    expect(normalizeFieldValue(field, ['keines'])).toMatchObject({ ok: true });
   });
 });
 
