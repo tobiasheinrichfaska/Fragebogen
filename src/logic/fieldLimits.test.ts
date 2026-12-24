@@ -155,13 +155,26 @@ describe('date bounds', () => {
 // Audit 2026-11-14: eight digits are read as TTMMJJJJ, so a date typed as YYYYMMDD of 2001–2012
 // ("20110305") became the year 0305 — accepted wherever a field has no lower bound. A date field
 // without minDate now refuses a year before 1800; spaces around the dots are dropped as in months.
-describe('a date field without its own lower bound', () => {
+describe('a date or month field without its own lower bound', () => {
   it('refuses a year before 1800, as one typed the wrong way round', () => {
     expect(normalizeFieldValue(field('date', { maxDate: 'today' }), '20110305')).toEqual(
       refused('date.year'),
     );
     expect(normalizeFieldValue(field('date'), '01.01.1799')).toEqual(refused('date.year'));
     expect(normalizeFieldValue(field('date'), '01.01.1800')).toEqual(accepted('1800-01-01'));
+  });
+
+  // Audit 2026-12-24: a full date typed with six digits into a month field ("120326" for 12.03.26)
+  // became December of the year 326.
+  it.each(['120326', '12.0326', '03.0206', '12.1799', '0326-12'])(
+    'refuses the month %s for its year',
+    (raw) => {
+      expect(normalizeFieldValue(field('month'), raw)).toEqual(refused('month.year'));
+    },
+  );
+
+  it('takes a month from 1800 on', () => {
+    expect(normalizeFieldValue(field('month'), '01.1800')).toEqual(accepted('1800-01'));
   });
 
   it('leaves a field with its own lower bound to that bound', () => {

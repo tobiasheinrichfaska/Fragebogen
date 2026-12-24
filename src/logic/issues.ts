@@ -27,6 +27,7 @@ export type IssueCode =
   | 'number.unusual'
   | 'month.format'
   | 'month.invalid'
+  | 'month.year'
   | 'plz.format'
   | 'kldb.format'
   | 'halbeSchritte.format'
@@ -94,6 +95,8 @@ export const ISSUE_MESSAGES: Readonly<Record<IssueCode, string>> = {
   'month.format':
     'Bitte einen Monat wie 03.2026 eingeben (am Handy genügen die Ziffern, z. B. 032026).',
   'month.invalid': 'Diesen Monat gibt es nicht.',
+  'month.year':
+    'Bitte das Jahr prüfen: Einen Monat vor 1800 nimmt die App nicht an. Gefragt sind nur Monat und Jahr, z. B. 03.2026.',
   'plz.format': 'Bitte eine deutsche Postleitzahl mit 5 Ziffern eingeben.',
   'kldb.format': 'Die Berufskennziffer nach der Klassifikation der Berufe 2010 hat 5 Ziffern.',
   'halbeSchritte.format': 'Bitte eine Zahl in halben Schritten eingeben, zum Beispiel 4 oder 4,5.',

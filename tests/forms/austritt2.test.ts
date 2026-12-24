@@ -5,13 +5,14 @@ import { missingRequired } from '../../src/logic/form';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { checkHints } from '../../src/logic/hints';
 import type { Questionnaire } from '../../src/logic/model';
+import { prefillFrom } from '../../src/logic/prefill';
 import {
   createQuestionnaire,
   currentPart,
   setValue,
   startPart,
 } from '../../src/logic/questionnaire';
-import { DRAFTS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
 const form: RegisteredForm = registeredFrom(readJson(join(DRAFTS_DIR, 'austritt', '0.1.0.json')));
@@ -171,4 +172,29 @@ it('bounds the end date to 2000 until 2036', () => {
     ok: false,
   });
   expect(setValue(q, form, ROLE, 'agEndeArbeitsverhaeltnis', '31.12.2036').ok).toBe(true);
+});
+
+// Audit 2026-12-24: at hiring „nein“ reads „Noch nicht“, here „Nein“ — taken over, the fixed term
+// counted as never agreed in writing.
+it('asks the form of the fixed term anew instead of taking the answer given at hiring', () => {
+  const hiringForm = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.3.0.json')));
+  const hiring = Object.entries({ agBefristet: true, agBefristungSchriftlich: 'nein' }).reduce(
+    (q, [id, value]) => ok(setValue(q, hiringForm, ROLE, id, value)),
+    ok(
+      startPart(
+        createQuestionnaire('7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f', hiringForm),
+        hiringForm,
+        ROLE,
+      ),
+    ),
+  );
+  const { questionnaire } = prefillFrom(
+    createQuestionnaire(QUESTIONNAIRE_ID, form),
+    form,
+    hiring,
+    hiringForm,
+  );
+  expect(data(questionnaire).agBefristet).toBe(true);
+  expect(data(questionnaire).agBefristungSchriftlich).toBeUndefined();
+  expect(missing(questionnaire)).toContain('agBefristungSchriftlich');
 });

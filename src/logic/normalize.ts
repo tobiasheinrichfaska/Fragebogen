@@ -117,6 +117,8 @@ export function normalizeDate(raw: string, latest?: IsoDate, earliest?: IsoDate)
 
 /** The earliest day a date field without `minDate` takes. */
 export const EARLIEST_DATE = '1800-01-01';
+/** The earliest month a month field takes (it has no bounds of its own). */
+const EARLIEST_MONTH = EARLIEST_DATE.slice(0, 7);
 
 export const MONEY_MAX_INTEGER_DIGITS = 12;
 
@@ -391,7 +393,12 @@ const FIELD_NORMALIZERS: Readonly<Record<FieldType, FieldNormalizer>> = {
   }),
   money: fromText(normalizeMoney),
   number: fromText(normalizeNumber),
-  month: fromText(normalizeMonth),
+  month: fromText((text) => {
+    const checked = normalizeMonth(text);
+    // A full date typed with six digits ("120326" for 12.03.26) reads as MMJJJJ and gives the year
+    // 0326 (audit 2026-12-24).
+    return checked.ok && checked.value < EARLIEST_MONTH ? reject('month.year') : checked;
+  }),
   iban: fromText(normalizeIban),
   taxId: fromText(normalizeTaxId),
   svNumber: fromText(normalizeSvNumber),

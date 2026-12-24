@@ -411,7 +411,7 @@ Key design decisions (details in `docs/plan.md`):
   takes no year before 1800, audit 2026-11-14). Money German input (`1.234,56`; `1.234` = thousands,
   `0.500` refused) → `"1234.56"`. IBAN/SV number compact upper-case, tax id and Betriebsnummer digits only. Multi-choice
   sorted, unique. Number (hours, km …) German input → string with exactly `decimals` (0–2) places,
-  minus only when `signed`; month `MM.JJJJ` → `YYYY-MM`. Tables: rows `{ rowId: "r1", … }`, each
+  minus only when `signed`; month `MM.JJJJ` → `YYYY-MM`, not before 1800. Tables: rows `{ rowId: "r1", … }`, each
   cell by its column type, all-empty rows dropped.
   Every normaliser maps its own output to itself (property tests).
 - **Form definitions** are decoded strictly (`decode.ts`): unknown keys, missing values, non-NFC
@@ -450,7 +450,8 @@ Key design decisions (details in `docs/plan.md`):
   `agBesteuerung` / `agPauschalsteuerAbgewaelzt`; plus `tarifvertrag`, `betriebsstaette`,
   `gefahrtarifstelle`. Firmenzahler deliberately not (often agreed per person). A link value is a
   preselection: filled when its question becomes available, shown with "Vorbelegt aus Ihrem
-  Stammdaten-Link", follows a case change while unchanged, never touches a changed or cleared answer.
+  Stammdaten-Link", follows a case change while unchanged, stays when a later link lacks
+  its key (2026-12-24), never touches a changed or cleared answer.
   The summary's link keeps the keys of other forms (bug fixed 2026-11-03), a failing link is shown.
   Per-person exclusion questions (an Bord, Familienangehörige, Werkstatt, Heimarbeit, Sonderstatus,
   SV im Ausland) are rightly not in the link; the screen names what the firm data exclude

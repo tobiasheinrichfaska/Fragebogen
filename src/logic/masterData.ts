@@ -6,9 +6,9 @@
 //
 // A link value is a preselection (Tobias 2026-11-03): it fills a question as soon as the question
 // is available — a conditional one once its condition holds — and follows the case while nobody
-// changes it; an answer the person gave, changed or cleared is never touched again. The draft marks
-// which values are the link's (Part.preset, Tobias 2026-11-14), so this holds after an interim
-// file, too.
+// changes it (a later link without its key leaves it alone); an answer the person gave, changed or
+// cleared is never touched again. The draft marks which values are the link's (Part.preset, Tobias
+// 2026-11-14), so this holds after an interim file, too.
 import { evaluateCondition } from './conditions';
 import { fieldsOfRole, visibility, type PartData } from './form';
 import type { RegisteredForm } from './formRegistry';
@@ -200,6 +200,13 @@ export type MasterDataResult =
     }
   | { ok: false; code: 'noDraft' | 'invalidRecord' };
 
+/**
+ * Whether a link value still belongs to the key that now applies: the one it was filled under, or —
+ * filled before the questionnaire was opened, so the key is not known — one whose options it fits.
+ */
+const holdsFor = (key: MasterDataKey, value: FieldValue, fill: MasterDataFill | undefined) =>
+  fill === undefined ? fits(key, value) : fill.key === key.key;
+
 const same = (a: FieldValue, b: FieldValue) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
@@ -253,6 +260,13 @@ export function applyMasterData(
       continue;
     }
     if (!target) {
+      // The record says nothing about the value of an earlier link (e.g. the link of another form):
+      // it stays while its key still applies (audit 2026-12-24).
+      const inPlace = mark === 'link' ? (present ?? null) : null;
+      if (choice !== undefined && inPlace !== null && holdsFor(choice, inPlace, fill)) {
+        fills[field.id] = fill ?? { key: choice.key, value: inPlace, state: 'filled' };
+        continue;
+      }
       // The case changed (e.g. Minijob → kind unclear): the old case's value is not an answer.
       const reset = mark === 'link' ? resetPreset(q, form, role, field.id) : undefined;
       if (reset?.ok === true) {
@@ -264,7 +278,10 @@ export function applyMasterData(
     }
     if (fill?.state === 'refused' && fill.key === target.key) continue;
     const value = storedValue(field, stored[target.key]);
-    if (mark === 'link' && same(present ?? null, value as FieldValue)) continue;
+    if (mark === 'link' && same(present ?? null, value as FieldValue)) {
+      fills[field.id] = { key: target.key, value: present ?? null, state: 'filled' };
+      continue;
+    }
     const result = fits(target, value as FieldValue)
       ? setValue(q, form, role, field.id, value)
       : ({ ok: false, code: 'invalidValue', detail: [field.id, 'choice.unknown'] } as const);

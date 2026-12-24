@@ -172,6 +172,63 @@ describe('a corrected link opened with an interrupted questionnaire', () => {
   });
 });
 
+// Audit 2026-12-24: a key the link of this session does not hold was taken for a changed case, so
+// the link of another form (it carries only its own keys) wiped what the first link had filled — the
+// firm attributes fell back to the form's „Nein“, without a word.
+describe('another form’s link opened with an interrupted Personalfragebogen', () => {
+  /** The questionnaire opened again: the marks stay in the draft, the session's `fills` do not. */
+  const reopened = (s: Session): Session => {
+    const next: Session = { ...s };
+    Reflect.deleteProperty(next, 'masterData');
+    return next;
+  };
+  const withRecord = (s: Session, record: MasterData): Session => {
+    const filled = fillMasterData(s, record);
+    if (!filled.ok) throw new Error('no draft');
+    return filled.session;
+  };
+  const OTHER_LINK: MasterData = { firma: 'Beispiel Gastro GmbH', betriebsnummer: '12345671' };
+
+  it('keeps the values that link says nothing about, still marked as the first link’s', () => {
+    const first = employerWithLink({
+      ...POLICY,
+      sozialkasse: 'ja',
+      landwirtschaft: 'ja',
+      auslandSv: 'ja',
+    });
+    const s = withRecord(reopened(first), OTHER_LINK);
+    expect(value(s, 'agSozialkasse')).toBe('ja');
+    expect(value(s, 'agLandwirtschaft')).toBe(true);
+    expect(value(s, 'agAuslandSvBetrieb')).toBe(true);
+    expect(value(s, 'agTarif')).toBe('Manteltarifvertrag Beispielbranche');
+    expect(value(s, 'agBetriebsstaette')).toBe('Filiale Beispielstadt');
+    expect(value(s, 'agGefahrtarif')).toBe('12');
+    expect(filledFromLink(s, 'agLandwirtschaft')).toBe(true);
+    expect(value(s, 'agBetriebsnummer')).toBe('12345671');
+  });
+
+  it.each<[string, MasterData]>([
+    ['without the keys of the case', OTHER_LINK],
+    ['with the same value for the case', { ...OTHER_LINK, abwaelzungMinijob: 'ja' }],
+  ])('keeps a value of its case, and clears it once the case changes (%s)', (_label, link) => {
+    const minijob = must(answer(employerWithLink(POLICY), 'agBeschaeftigungsart', 'minijob'));
+    let s = withRecord(reopened(minijob), link);
+    expect(value(s, 'agBesteuerung')).toBe('pauschal2');
+    expect(value(s, 'agPauschalsteuerAbgewaelzt')).toBe(true);
+    s = must(answer(s, 'agBeschaeftigungsart', 'kurzfristig'));
+    expect(value(s, 'agBesteuerung')).toBeUndefined();
+    // The flat rate opens the question again: the Minijob's answer is not one for this case.
+    s = must(answer(s, 'agBesteuerung', 'pauschal25'));
+    expect(value(s, 'agPauschalsteuerAbgewaelzt')).toBeUndefined();
+  });
+
+  it('leaves a kept or repeated link value empty once it is taken out', () => {
+    let s = withRecord(reopened(employerWithLink(POLICY)), POLICY);
+    s = must(answer(s, 'agTarif', null));
+    expect(value(s, 'agTarif')).toBeNull();
+  });
+});
+
 describe('the link for next time', () => {
   it('keeps the keys of other forms and lets the current answers win', () => {
     // Bug of 2026-11-03: the summary built the link from this form alone, so a bookmark made in the
