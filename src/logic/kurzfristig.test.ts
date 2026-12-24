@@ -127,20 +127,26 @@ describe('the time limit three months or 70 working days (B 2.3, 2.3.1)', () => 
     ).toBe('eingehalten');
   });
 
-  it('counts only short-term jobs of this year before the start, and only their part in it', () => {
+  it('counts only short-term jobs of this year before the start, and only their calendar days in it', () => {
     const rows = [
       earlier('minijob', '2026-01-01', '2026-06-30', 100),
       earlier('mehr', '2026-01-01', '2026-06-30', 100),
       earlier('kurzfristig', '2025-10-01', '2026-01-15', 40),
       earlier('kurzfristig', '2026-12-01', '2026-12-20', 15),
     ];
-    // Only 01.–15.01. counts (15 days) plus 01.06.–31.08. (90): 105 days, but 40 + 60 = 100 days … over.
+    // Calendar days are cut to this year: 01.–15.01. (15) plus 01.06.–31.08. (90) = 105. The working
+    // days are taken as stated (the form asks for the time in this year only): 40 + 60 = 100 … over.
     expect(zeitgrenze(job('2026-06-01', '2026-08-31', 60, { frueher: rows })).status).toBe(
       'ueberschritten',
     );
     expect(zeitgrenze(job('2026-06-01', '2026-08-31', 20, { frueher: rows })).status).toBe(
       'eingehalten',
     );
+    // 15 + 60 = 75 calendar days keep the limit, whatever the 40 + 40 = 80 working days say; with the
+    // months of 2025 it would be 165.
+    const cut = zeitgrenze(job('2026-06-01', '2026-07-31', 40, { frueher: rows }));
+    expect(cut.status).toBe('eingehalten');
+    expect(cut.detail.join(' ')).toContain('75 Kalendertage, 80 Arbeitstage');
   });
 
   it('leaves it open when an earlier job lacks its period or its working days', () => {

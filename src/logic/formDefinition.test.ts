@@ -719,11 +719,11 @@ describe('checkFormDefinition — signer name and conditional roles', () => {
 });
 
 describe('conditions — operators and requiredIf', () => {
-  it('accepts every operator (in-memory logic form)', () => {
+  it('accepts equals, in, contains, answered and not (in-memory logic form)', () => {
     expect(logicForm().definition.sections.at(-1)?.fields).toHaveLength(6);
   });
 
-  it('decodes in, contains, answered and not, and checks them', () => {
+  it('decodes any, in, not and answered, and checks them', () => {
     const condition = {
       any: [
         { field: 'weitereArt', in: ['minijob', 'sv'] },
