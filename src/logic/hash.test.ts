@@ -30,7 +30,7 @@ describe('canonicalHash', () => {
     expect(canonicalHash({ b: 1, a: 2 })).toBe(sha256Hex('{"a":2,"b":1}'));
   });
 
-  it('distinguishes values that JSON.stringify would conflate', () => {
+  it('keeps strings and numbers apart and refuses a value JSON.stringify would drop', () => {
     expect(canonicalHash(['1'])).not.toBe(canonicalHash([1]));
     expect(() => canonicalHash({ a: undefined })).toThrow();
   });
