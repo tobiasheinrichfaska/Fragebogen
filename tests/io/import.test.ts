@@ -1,10 +1,17 @@
 // What the import reports (ui/pdfActions.ts): verified package, altered part, form only in the
 // file, QR codes from several photos. Fictitious data.
-import { fromPackageText, fromQr, fromResumeText, openPdfOrImage } from '../../src/ui/pdfActions';
+import {
+  fromPackageText,
+  fromQr,
+  fromResumeText,
+  openAnyFile,
+  openPdfOrImage,
+} from '../../src/ui/pdfActions';
 import { buildPackage, packageText } from '../../src/logic/dataPackage';
 import { encodeDataLines } from '../../src/logic/dataPages';
 import type * as PdfReader from '../../src/io/pdfReader';
 import { registryOf } from '../../src/logic/formRegistry';
+import { addToInbox, EMPTY_INBOX, mergeInbox, withKanzleiReceipts } from '../../src/logic/kanzlei';
 import { qrPayloads } from '../../src/logic/qrParts';
 import { resumePackageText, resumeRecord } from '../../src/logic/resume';
 import {
@@ -72,6 +79,36 @@ describe('import report', () => {
       'Geprüft: Mindestens ein Teil wurde nach dem Abschluss verändert.',
     );
     expect(result.message.detail?.join(' ')).toContain('Nach dem Abschluss geändert');
+  });
+
+  // Audit 2026-12-24: the headline blamed a sealed part although every part was unchanged.
+  it('says that the parts are unchanged when only a receipt was altered', () => {
+    const { form } = completeSofortmeldung();
+    const inbox = [employerOnly(), completeSofortmeldung()].reduce(
+      (all, { questionnaire }, i) =>
+        addToInbox(all, {
+          name: `teil${i}.pdf`,
+          fileSha256: String(i).repeat(64),
+          questionnaire,
+          form,
+          origin: 'published',
+          received: { local: ARRIVAL.local, utc: ARRIVAL.utc, timeZone: 'Europe/Berlin' },
+        }).inbox,
+      EMPTY_INBOX,
+    );
+    const [group] = mergeInbox(inbox, published).groups;
+    const merged = group && withKanzleiReceipts(group, inbox, '0.1.0')?.questionnaire;
+    const receipt = merged?.receipts[0];
+    if (!merged || !receipt) throw new Error('no merged questionnaire with a receipt');
+    receipt.station = 'Andere Kanzlei';
+    const result = fromPackageText(packageText(buildPackage(merged, form)), published, ARRIVAL, []);
+    if (result.kind !== 'session') throw new Error(result.message.text);
+    expect(result.altered).toBe(true);
+    expect(result.message.tone).toBe('error');
+    expect(result.message.text).toBe(
+      'Geprüft: Die abgeschlossenen Teile sind unverändert, aber andere Angaben der Datei passen nicht dazu.',
+    );
+    expect(result.message.detail?.join(' ')).toContain('Der Zusammenführungsvermerk passt nicht');
   });
 
   it('warns when only the file carries the form', () => {
@@ -223,6 +260,38 @@ describe('a photo that claims a huge picture', () => {
       message: {
         tone: 'error',
         text: 'Das Bild ist mit 30.000 × 30.000 Pixeln zu groß zum Lesen (höchstens 100 Megapixel). Bitte ein Foto in normaler Auflösung oder einen Scan mit höchstens 600 dpi verwenden.',
+      },
+    });
+  });
+});
+
+// Audit 2026-12-24: a crafted chain of conditions overflowed the stack of the form check; only the
+// PDF branch caught it, so opening such a .json file showed no message at all.
+describe('a .json file whose reading fails unexpectedly', () => {
+  it('is reported as unreadable', async () => {
+    const raw = JSON.parse(text()) as {
+      definition: { sections: { fields: Record<string, unknown>[] }[] };
+    };
+    const count = 14000;
+    raw.definition.sections[0]?.fields.push(
+      ...Array.from({ length: count }, (_, i) => ({
+        id: `k${i}`,
+        role: 'person',
+        type: 'boolean',
+        label: 'K',
+        required: false,
+        purpose: 'K',
+        ...(i + 1 < count ? { showIf: { field: `k${i + 1}`, equals: true } } : {}),
+      })),
+    );
+    const file = new File([JSON.stringify(raw)], 'zwischenstand.json');
+    const { result } = await openAnyFile(file, published, []);
+    expect(result).toEqual({
+      kind: 'error',
+      message: {
+        tone: 'error',
+        text: 'Die Datei lässt sich nicht lesen.',
+        detail: ['RangeError: Maximum call stack size exceeded'],
       },
     });
   });

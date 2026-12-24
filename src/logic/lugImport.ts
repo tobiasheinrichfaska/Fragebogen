@@ -225,6 +225,10 @@ function resolverFor(
     return { empty: true };
   };
 
+  // Own keys only: a crafted answer "constructor" must not find a member of Object.prototype.
+  const entryFor = (table: Readonly<Record<string, string>> | undefined, key: string) =>
+    table !== undefined && Object.hasOwn(table, key) ? table[key] : undefined;
+
   const resolve = (value: ExportValue): Resolved => {
     if (value.when !== undefined && !applies(value.when)) return { empty: true };
     const found = source(value);
@@ -234,9 +238,9 @@ function resolverFor(
     if (value.derivation !== undefined && text.includes('?')) {
       return { problem: `Vorschlag „${text}“ ist noch offen` };
     }
-    const note = value.notes?.[text] ?? found.note;
+    const note = entryFor(value.notes, text) ?? found.note;
     if (value.map) {
-      const mapped = value.map[text];
+      const mapped = entryFor(value.map, text);
       if (mapped === undefined) {
         const field = value.field === undefined ? undefined : fields.get(value.field);
         const shown = field ? (optionsOf(field).find((o) => o.id === text)?.label ?? text) : text;

@@ -198,6 +198,8 @@ export function fromPackageText(
       : findings.length > 0 || warnings.length > 0 || decoded.origin === 'embedded'
         ? 'warning'
         : 'success';
+  // An error outside the parts (merge record, receipts, form named) blames no part.
+  const partInvalid = verdict.parts.some((part) => part.level === 'invalid');
   return {
     kind: 'session',
     session: sessionFromFile(decoded, arrival),
@@ -205,9 +207,11 @@ export function fromPackageText(
     message: {
       tone,
       text:
-        verdict.level === 'invalid'
-          ? 'Geprüft: Mindestens ein Teil wurde nach dem Abschluss verändert.'
-          : 'Geprüft: Alle abgeschlossenen Teile sind unverändert seit ihrem Abschluss.',
+        verdict.level !== 'invalid'
+          ? 'Geprüft: Alle abgeschlossenen Teile sind unverändert seit ihrem Abschluss.'
+          : partInvalid
+            ? 'Geprüft: Mindestens ein Teil wurde nach dem Abschluss verändert.'
+            : 'Geprüft: Die abgeschlossenen Teile sind unverändert, aber andere Angaben der Datei passen nicht dazu.',
       detail: [
         ...(decoded.origin === 'embedded' ? [ORIGIN_MESSAGES.embedded] : []),
         ...notes,
@@ -374,11 +378,20 @@ export async function openAnyFile(
   const arrival = { local: received.local, utc: received.utc, source: 'file' as const, fileSha256 };
   const isJson = file.name.toLowerCase().endsWith('.json') || file.type === 'application/json';
   const result = isJson
-    ? fromPackageText(new TextDecoder().decode(read.bytes), registry, arrival, [
-        'Zwischenstand geöffnet.',
-      ])
+    ? openJson(read.bytes, registry, arrival)
     : await openPdfOrImage(file, read.bytes, registry, arrival, collected, ask);
   return { result, fileSha256, received };
+}
+
+/** An interim file; a crafted one may fail beyond the refusals of the decoder. */
+function openJson(bytes: Uint8Array, registry: FormRegistry, arrival: Arrival): OpenResult {
+  try {
+    return fromPackageText(new TextDecoder().decode(bytes), registry, arrival, [
+      'Zwischenstand geöffnet.',
+    ]);
+  } catch (error) {
+    return { kind: 'error', message: unreadableFile(error) };
+  }
 }
 
 /** A PDF (data pages, else the QR codes of a scan) or an image (QR codes), with earlier photos. */

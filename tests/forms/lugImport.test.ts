@@ -441,6 +441,36 @@ describe('import file', () => {
     expect(bar.text).not.toContain(';SEPA');
   });
 
+  // Audit 2026-12-24: a crafted answer named like a member of Object.prototype found that member in
+  // `map` and `notes`, and the hand-over crashed the Kanzlei station.
+  it.each(['constructor', 'toString', '__proto__'])(
+    'has no mapping for the answer %j',
+    (crafted) => {
+      const q = structuredClone(questionnaire());
+      const person = q.parts.person?.[0];
+      if (!person) throw new Error('no person part');
+      person.data = { ...person.data, geschlecht: crafted };
+      const build = (m: ExportMapping) =>
+        buildLugImport(q, definition, m, { mandantennummer: '123', mode: 'neu' });
+      expect(build(mapping()).problems.join(' ')).toContain(
+        `für „${crafted}“ gibt es keine Zuordnung`,
+      );
+      const noted: ExportMapping = {
+        ...mapping(),
+        records: [
+          {
+            mask: 'X',
+            fields: [
+              { name: 'A', values: [{ field: 'geschlecht', notes: { weiblich: 'prüfen' } }] },
+            ],
+          },
+        ],
+      };
+      expect(build(noted).sheet).toEqual([{ mask: 'X', field: 'A', value: crafted }]);
+      expect(build(noted).notes).toEqual([]);
+    },
+  );
+
   it('names an open proposal and leaves the whole combination field out', () => {
     const q = filled('arbeitgeber', EMPLOYER, createQuestionnaire(QUESTIONNAIRE_ID, form));
     const open = buildLugImport(q, definition, mapping(), {
