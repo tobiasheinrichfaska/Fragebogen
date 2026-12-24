@@ -72,7 +72,10 @@ interface Props {
   options?: readonly ChoiceOption[];
   /** Id of the error message shown for the field, while there is one. */
   errorId?: string;
-  /** The arrow keys choose (a table cell); in the interview they only move, a choice moves on. */
+  /**
+   * The arrow keys choose, where a choice does not move on (table cells, the Stammdaten-Link form);
+   * in the interview they only move.
+   */
   selectOnArrow?: boolean;
 }
 
