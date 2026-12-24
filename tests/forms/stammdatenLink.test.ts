@@ -140,6 +140,25 @@ describe('filling the link into the Personalfragebogen', () => {
     expect(again.ok && again.warnings).toEqual([]);
   });
 
+  // Audit 2026-12-24: the Minijob's flat rate stayed as the preselected tax of the short-term job.
+  it('takes the old case’s value out when the link’s value for the new case is refused', () => {
+    const start = employerWithLink({ ...POLICY, lohnsteuerAushilfe: 'pauschal20' });
+    let s = must(answer(start, 'agBeschaeftigungsart', 'minijob'));
+    expect(value(s, 'agBesteuerung')).toBe('pauschal2');
+    const changed = answer(s, 'agBeschaeftigungsart', 'kurzfristig');
+    expect(changed.ok && changed.warnings).toEqual([
+      'Art der Lohnsteuer: Bitte eine der angebotenen Möglichkeiten wählen.',
+    ]);
+    s = must(changed);
+    expect(value(s, 'agBesteuerung')).toBeUndefined();
+    expect(filledFromLink(s, 'agBesteuerung')).toBe(false);
+    // Reported once, and back in its case the link fills it again.
+    const again = answer(s, 'agTarif', 'Haustarif');
+    expect(again.ok && again.warnings).toEqual([]);
+    s = must(answer(must(again), 'agBeschaeftigungsart', 'minijob'));
+    expect(value(s, 'agBesteuerung')).toBe('pauschal2');
+  });
+
   it('keeps an answer given before the link was read', () => {
     let s = must(enterRole(startSession(form, QUESTIONNAIRE_ID), 'arbeitgeber'));
     s = must(answer(s, 'agTarif', 'Haustarif'));

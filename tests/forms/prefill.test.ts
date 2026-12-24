@@ -10,6 +10,8 @@ import {
   setValue,
   startPart,
 } from '../../src/logic/questionnaire';
+import { fieldsById } from '../../src/logic/form';
+import { initialInput } from '../../src/logic/interview';
 import { describePrefill, prefillFrom } from '../../src/logic/prefill';
 import {
   answer,
@@ -17,6 +19,7 @@ import {
   markSaved,
   seal,
   startSession,
+  stepsFor,
   takeOver,
   type SessionResult,
 } from '../../src/logic/session';
@@ -362,6 +365,34 @@ describe('describePrefill and takeOver', () => {
       const again = takeOver(markSaved(once.session), from());
       if (!again.ok) throw new Error(again.message);
       expect(again.session.dirty).toBe(false);
+    });
+  });
+});
+
+// Audit 2026-12-24: the day the old mandate was signed counted as the answer of the new one; the
+// question never came and the new mandate was sealed with the old date.
+describe('prefillFrom — a day proposed as today', () => {
+  const sepa = registeredFrom(readJson(join(FORMS_DIR, 'sepa-mandat', '1.2.0.json')));
+
+  it('leaves the date of signing open and takes over the rest', () => {
+    let source = ok(startPart(createQuestionnaire(OTHER_ID, sepa), sepa, 'kontoinhaber'));
+    source = ok(setValue(source, sepa, 'kontoinhaber', 'unterschriftOrt', 'Musterstadt'));
+    source = ok(setValue(source, sepa, 'kontoinhaber', 'unterschriftDatum', '05.01.2026'));
+    const target = startSession(sepa, '8d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a');
+    const taken = takeOver(target, { questionnaire: source, form: sepa, altered: false });
+    if (!taken.ok) throw new Error('refused');
+    const holder = must(enterRole(taken.session, 'kontoinhaber'));
+    const data = currentPart(holder.questionnaire, 'kontoinhaber')?.data ?? {};
+    expect(data.unterschriftOrt).toBe('Musterstadt');
+    expect(data.unterschriftDatum).toBeUndefined();
+    expect(stepsFor(holder)).toContainEqual(
+      expect.objectContaining({ fieldId: 'unterschriftDatum', state: 'open' }),
+    );
+    const field = fieldsById(sepa.definition).get('unterschriftDatum');
+    if (!field) throw new Error('form changed');
+    expect(initialInput(sepa.definition, field, data, '2026-12-01')).toEqual({
+      text: '01.12.2026',
+      suggested: true,
     });
   });
 });

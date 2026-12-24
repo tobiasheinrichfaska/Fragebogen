@@ -37,7 +37,7 @@ the named automated test (the audit re-runs them; audit 2026-11-14: the four box
 - [ ] **Download the PDF** — readable sections, signature with system note, Prüfblatt, data pages, footer "Seite x von y", visible and clickable address of the app (tests: `tests/io/pdf.test.ts`, `tests/e2e/handtests/04_pdf.spec.ts` MT-30, MT-36)
 - [ ] **Save/load interim state as a file** — round-trips without loss (tests: `src/logic/questionnaire.deferred.test.ts`, `tests/e2e/handtests/02_ausfuellen.spec.ts` MT-15)
 - [ ] **Tables** (e.g. children, further employments) — one card per row, add/remove rows; a row with an empty required cell must be completed or removed, the error points at the cell (tests: `src/logic/repeatGroup.test.ts`)
-- [ ] **Take answers over from another file** (Sofortmeldung → Personalfragebogen, last month → new month) — only into empty fields of open roles, a preselection is replaced, `carryOver: false` values stay empty, nothing is signed; every value not taken over is shown with its reason; the same questionnaire and altered files are refused (tests: `tests/forms/prefill.test.ts`, `tests/e2e/handtests/02_ausfuellen.spec.ts` MT-18)
+- [ ] **Take answers over from another file** (Sofortmeldung → Personalfragebogen, last month → new month) — only into empty fields of open roles, a preselection is replaced, `carryOver: false` values and a date proposed as today stay empty, nothing is signed; every value not taken over is shown with its reason; the same questionnaire and altered files are refused (tests: `tests/forms/prefill.test.ts`, `tests/e2e/handtests/02_ausfuellen.spec.ts` MT-18)
 
 ## Station 2 — import & complete (e.g. Arbeitgeber)
 

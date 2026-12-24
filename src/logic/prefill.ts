@@ -2,9 +2,9 @@
 // Personalfragebogen, last month's payroll report fills the new one. The same field id means the
 // same thing across forms (definition rule within a form, workspace convention across forms), so
 // values move by id — only when the type matches, only into fields without an answer (empty or
-// preselected), never for fields marked `carryOver: false`. They go through setValue in form order,
-// so a follow-up is filled only when its condition holds, and every value that cannot be taken over
-// is reported with its reason.
+// preselected), never for fields marked `carryOver: false` nor for a day proposed as today. They go
+// through setValue in form order, so a follow-up is filled only when its condition holds, and every
+// value that cannot be taken over is reported with its reason.
 import { evaluateCondition } from './conditions';
 import { addMonths, isIsoMonth } from './dates';
 import {
@@ -141,6 +141,9 @@ export function prefillFrom(
         field.carryOver === false ||
         // Never asked: it holds only what the other role's part gives, never another file's value.
         field.fromRole?.onlyTaken === true ||
+        // A day proposed as today (the date of signing) belongs to this questionnaire: the other
+        // file's day would hide the proposal and the question (audit 2026-12-24).
+        (field.type === 'date' && field.suggestedText !== undefined) ||
         !origin ||
         origin.role !== role.id ||
         origin.type !== field.type ||

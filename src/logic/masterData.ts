@@ -297,7 +297,17 @@ export function applyMasterData(
         code: result.code,
         detail: result.detail,
       });
-      fills[field.id] = { key: target.key, value: present ?? null, state: 'refused' };
+      // The old case's value is not an answer to this case either (audit 2026-12-24).
+      const reset =
+        mark === 'link' && !holdsFor(target, present ?? null, fill)
+          ? resetPreset(q, form, role, field.id)
+          : undefined;
+      if (reset?.ok === true) {
+        q = reset.questionnaire;
+        cleared.push(field.id);
+      }
+      const left = currentPart(q, role)?.data[field.id] ?? null;
+      fills[field.id] = { key: target.key, value: left, state: 'refused' };
     }
   }
   return { ok: true, questionnaire: q, fills, applied, cleared, kept, skipped };

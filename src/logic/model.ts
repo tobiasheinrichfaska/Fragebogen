@@ -244,7 +244,8 @@ export interface FieldDefinition {
   /**
    * How the answer is taken over from another questionnaire (prefill.ts). Default: as it is, when
    * the other form has the same field id and type. `false`: not at all (e.g. the hours of last
-   * month's payroll report). `nextMonth` (`month` fields only): one month later.
+   * month's payroll report). `nextMonth` (`month` fields only): one month later. A `date` field
+   * proposed as `today` (`suggestedText`) is never taken over.
    */
   carryOver?: false | 'nextMonth';
   /**
