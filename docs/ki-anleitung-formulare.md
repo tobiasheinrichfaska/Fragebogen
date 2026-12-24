@@ -329,8 +329,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `geringfuegigEntlohnt`, `minijobNebenHauptbeschaeftigung`, `imUebergangsbereich`,
   `ueberMassgeblicheJahresarbeitsentgeltgrenze`, `ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung`,
   die Aushilfe-Tests und die Tests zum weiteren Minijob) nehmen zusätzlich – bei `weitererMinijob…` vor der
-  Auswahl zum 31.12.2002, bei den beiden Tests zur Jahresarbeitsentgeltgrenze vor der zum 31.12.2026, sonst
-  am Ende – die Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge:
+  Auswahl zum 31.12.2002, bei den beiden Tests zur Jahresarbeitsentgeltgrenze vor der zum 31.12.2026, bei
+  `geringfuegigEntlohnt`, seinen Varianten (`geringfuegigEntlohnt…`) und `imUebergangsbereich` vor der Elternzeit,
+  bei den Aushilfe-Tests (auch `geringfuegigNebenKurzfristigen…` und `unstaendigStattKurzfristig…`) vor dem
+  landwirtschaftlichen Betrieb, sonst am Ende – die Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge:
   eine Entgeltumwandlung (Beitrag minus Zuschuss, höchstens 4 % der Beitragsbemessungsgrenze der
   Rentenversicherung) mindert das Entgelt.
 
