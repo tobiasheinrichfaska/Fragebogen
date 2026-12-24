@@ -17,7 +17,7 @@ import {
   startPart,
 } from '../../src/logic/questionnaire';
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
-import { note, ok, QUESTIONNAIRE_ID } from '../support/sample';
+import { note, ok, QUESTIONNAIRE_ID, STROKES } from '../support/sample';
 
 const PFB_EMPLOYER = {
   agFirma: 'Beispiel Bau GmbH',
@@ -54,15 +54,53 @@ const SOFORT_EMPLOYER = {
   agVorname: 'Erika Maria',
   agBeschaeftigungsbeginn: '02.11.2026',
 };
+// What the person answers when filling in first, before any employer part.
+const SOFORT_PERSON = {
+  familienname: 'Muster',
+  vorname: 'Erika',
+  geburtsnameWieFamilienname: true,
+  geburtsdatum: '17.05.2003',
+  geborenInDeutschland: true,
+  geburtsort: 'Musterstadt',
+  geschlecht: 'weiblich',
+  deutscheStaatsangehoerigkeit: true,
+  anschriftAusland: false,
+  strassenname: 'Musterweg',
+  hausnummer: '1',
+  postleitzahl: '12345',
+  wohnort: 'Musterstadt',
+};
+const PFB_PERSON = {
+  ...SOFORT_PERSON,
+  iban: 'DE89370400440532013000',
+  kontoinhaberSelbst: true,
+  status: 'student',
+  studienArt: 'vollzeit',
+  hochschule: 'Beispiel-Hochschule',
+  urlaubssemester: false,
+  fachsemester: '4',
+  ueber20hJahr: false,
+  artLautVereinbarung: 'minijob',
+  steuerart: 'pauschal2',
+  weitereBeschaeftigung: false,
+  krankenversicherung: 'gesetzlich',
+  krankenkasse: 'Beispiel-Krankenkasse',
+  rvBefreiungWunsch: 'nein',
+  steuerId: '86095742719',
+  kinder: false,
+  schulabschluss: 'abitur',
+  berufsabschluss: 'ohne',
+  sozialkasseBetrieb: 'nein',
+};
 
 const CASES = [
-  ['personalfragebogen', PFB_EMPLOYER],
-  ['sofortmeldung', SOFORT_EMPLOYER],
+  ['personalfragebogen', PFB_EMPLOYER, PFB_PERSON],
+  ['sofortmeldung', SOFORT_EMPLOYER, SOFORT_PERSON],
 ] as const;
 
 describe.each(CASES)(
-  "%s 1.1.0: the person's name is preselected from the employer",
-  (id, values) => {
+  '%s 1.1.0: the names are proposed between employer and person',
+  (id, values, personValues) => {
     const form = registeredFrom(readJson(join(FORMS_DIR, id, '1.1.0.json')));
     const { definition } = form;
     const at = { local: '2026-11-24T10:00:00.000+01:00', utc: '2026-11-24T09:00:00.000Z' };
@@ -141,8 +179,26 @@ describe.each(CASES)(
       let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'person'));
       expect(adoptFromOtherRoles(q, form, 'person').adopted).toEqual([]);
       expect(currentPart(q, 'person')?.data['familienname']).toBeUndefined();
-      q = ok(setValue(q, form, 'person', 'familienname', 'Muster'));
-      expect(currentPart(q, 'person')?.data['familienname']).toBe('Muster');
+      for (const [field, raw] of Object.entries(personValues)) {
+        q = ok(setValue(q, form, 'person', field, raw));
+      }
+      q = ok(
+        sealPart(q, form, 'person', {
+          nonce: 'c3'.repeat(16),
+          systemNote: note(at.local, at.utc),
+          acknowledged: definition.infoBlocks.filter((b) => b.role === 'person').map((b) => b.id),
+          signature: { method: 'drawn', strokes: STROKES },
+        }),
+      );
+      q = ok(startPart(q, form, 'arbeitgeber'));
+      const part = currentPart(
+        adoptFromOtherRoles(q, form, 'arbeitgeber').questionnaire,
+        'arbeitgeber',
+      );
+      expect(part?.data['agFamilienname']).toBe('Muster');
+      expect(part?.data['agVorname']).toBe('Erika');
+      expect(presetOf(part, 'agFamilienname')).toBe('otherRole');
+      expect(presetOf(part, 'agVorname')).toBe('otherRole');
     });
   },
 );
