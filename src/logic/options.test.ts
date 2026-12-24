@@ -205,12 +205,20 @@ describe('search lists (filterOptions)', () => {
     expect(filterOptions(OPTIONS, '', 2)).toEqual({ shown: OPTIONS.slice(0, 2), more: 1 });
   });
 
-  it('works on the DEÜV lists (ß as ss)', () => {
+  it('works on the DEÜV lists', () => {
     const states = optionsOf({ optionsFrom: 'deuevStaaten2025' } as FieldDefinition).map((o) => ({
       value: o.id,
       label: o.label,
     }));
     expect(filterOptions(states, 'deutschl').shown.map((o) => o.label)).toContain('Deutschland');
+  });
+
+  it('finds ß by ss and ss by ß', () => {
+    const suffixes = optionsOf({ optionsFrom: 'deuevNamenszusaetze2006' } as FieldDefinition);
+    for (const typed of ['truchsess', 'truchseß']) {
+      const shown = filterOptions(suffixes, typed).shown.map((o) => o.label);
+      expect(shown).toEqual(expect.arrayContaining(['Truchsess', 'Truchseß']));
+    }
   });
 
   // Audit 2026-12-24: "britisch" listed "britisch (BOTC)" first, "Großherzog" the entry with ss —

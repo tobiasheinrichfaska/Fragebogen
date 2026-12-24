@@ -107,6 +107,13 @@ describe('the monthly building blocks in a definition', () => {
     [
       'suggestions from a later field',
       (d) => {
+        column(d, 'kinder', 'kindName').suggestionsFrom = 'liste';
+      },
+      'must be an earlier field',
+    ],
+    [
+      'suggestions from the column’s own table',
+      (d) => {
         column(d, 'zeilen', 'zeilePerson').suggestionsFrom = 'zeilen';
       },
       'must be an earlier field',
