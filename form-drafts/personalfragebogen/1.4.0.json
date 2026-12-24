@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T19:00",
+  "revised": "2026-12-24T19:20",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -2853,10 +2853,100 @@
           "required": true,
           "purpose": "Beitrag zur Pflegeversicherung nach Elterneigenschaft und Zahl der Kinder unter 25 (§ 55 Abs. 3, 3a SGB XI); Abgleich mit dem digitalen Abruf beim Bundeszentralamt für Steuern (§ 55a SGB XI)",
           "showIf": {
-            "field": "krankenversicherung",
-            "equals": "gesetzlich"
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "krankenversicherung",
+                    "in": ["gesetzlich", "keine"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "krankenversicherung",
+                        "equals": "anderweitig"
+                      },
+                      {
+                        "not": {
+                          "field": "beamtBeihilfe",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "field": "artLautVereinbarung",
+                      "in": ["minijob", "aushilfe"]
+                    }
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "artLautVereinbarung",
+                        "equals": "minijob"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "artLautVereinbarung",
+                        "equals": "aushilfe"
+                      },
+                      {
+                        "any": [
+                          {
+                            "field": "status",
+                            "equals": "arbeitslos"
+                          },
+                          {
+                            "field": "grundsicherung",
+                            "equals": true
+                          },
+                          {
+                            "field": "leistungArbeitslos",
+                            "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                          },
+                          {
+                            "field": "elternzeitAnderswo",
+                            "equals": true
+                          },
+                          {
+                            "field": "ruhendeBeschaeftigung",
+                            "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                          },
+                          {
+                            "field": "planNachSchule",
+                            "in": [
+                              "ausbildung",
+                              "freiwilligendienst",
+                              "wehrdienst",
+                              "arbeit",
+                              "offen"
+                            ]
+                          },
+                          {
+                            "field": "urlaubssemester",
+                            "equals": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
-          "because": "Kinder ändern nur den Beitrag zur gesetzlichen Pflegeversicherung (§ 55 Abs. 3, 3a SGB XI); privat oder nicht gesetzlich Versicherte zahlen ihn nicht über den Arbeitgeber."
+          "because": "Kinder ändern nur den Beitrag zur gesetzlichen Pflegeversicherung (§ 55 Abs. 3, 3a SGB XI). Er kann auch für Personen anfallen, die zurzeit nicht oder im Ausland versichert sind: Mit der Beschäftigung werden sie in der Regel gesetzlich versichert (§ 20 Abs. 1 SGB XI). Privat Versicherte werden nicht gefragt; werden sie versicherungspflichtig, fragt der Arbeitgeber nach. Im Minijob und in der kurzfristigen Aushilfe fällt der Beitrag nicht an. Gefragt wird dort nur, wenn mehrere Beschäftigungen zusammengerechnet werden können oder die Aushilfe berufsmäßig sein kann."
         },
         {
           "id": "kinderUnter25",
@@ -4816,8 +4906,8 @@
             "field": "agBefristet",
             "equals": true
           },
-          "because": "Nur bei einer befristeten Beschäftigung fragen die Bescheinigungen beim Austritt danach (Fundstelle noch zu prüfen).",
-          "purpose": "Angaben für die Entgelt- und Arbeitsbescheinigung beim Austritt"
+          "because": "Nur bei einer befristeten Beschäftigung fragt die Arbeitsbescheinigung beim Austritt danach (§ 312 SGB III).",
+          "purpose": "Arbeitsbescheinigung beim Austritt (§ 312 SGB III): Befristung von mindestens zwei Monaten mit Aussicht auf Weiterbeschäftigung"
         },
         {
           "id": "agSaisonarbeit",
@@ -4877,7 +4967,7 @@
           "type": "choice",
           "label": "Art der Lohnsteuer",
           "question": "Wie soll die Lohnsteuer erhoben werden?",
-          "help": "Bei einer Pauschalsteuer ohne Abruf der Lohnsteuermerkmale ist für die Kirchensteuer gegebenenfalls eine Erklärung der Person nach amtlichem Muster nötig (eigenes Formular).",
+          "help": "2 % gibt es nur im Minijob, für den Sie den Rentenbeitrag für Minijobs zahlen (15 %), 20 % nur in einem Minijob ohne ihn, zum Beispiel wenn mehrere Minijobs zusammengerechnet werden. 25 % sind nur für eine gelegentliche Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen möglich, die nicht regelmäßig wiederkehrt: höchstens 150 € je Arbeitstag (außer bei unvorhersehbarem, sofortigem Bedarf) und höchstens 19 € je Stunde. 5 % gelten nur für typische, nicht ganzjährig anfallende Arbeiten in der Land- und Forstwirtschaft: höchstens 180 Tage im Kalenderjahr und 19 € je Stunde. Sonst wählen Sie die Lohnsteuermerkmale. Bei einer Pauschalsteuer ohne Abruf der Lohnsteuermerkmale ist für die Kirchensteuer gegebenenfalls eine Erklärung der Person nach amtlichem Muster nötig (eigenes Formular).",
           "required": true,
           "purpose": "Lohnsteuerabzug nach ELStAM oder Pauschalierung (§ 40a EStG)",
           "showIf": {
@@ -5968,7 +6058,7 @@
           "type": "repeatGroup",
           "label": "Sachbezüge und Zuschüsse",
           "question": "Welche Sachbezüge oder Zuschüsse erhält die Person?",
-          "help": "Leer lassen, wenn es keine gibt. Einen Dienstwagen tragen Sie hier nicht ein: Dafür schickt Ihnen die lohnabrechnende Stelle einen eigenen Fragebogen.",
+          "help": "Leer lassen, wenn es keine gibt. Bei einem Dienstwagen wählen Sie hier nur die Art und lassen den Betrag leer: Listenpreis, Entfernung und Methode fragt ein eigener Fragebogen ab, den Ihnen die lohnabrechnende Stelle schickt.",
           "required": false,
           "purpose": "Steuer- und Beitragspflicht von Sachbezügen und Zuschüssen (§ 8 EStG, § 40 EStG)",
           "rowLabel": "Sachbezug",
@@ -5983,7 +6073,7 @@
               "options": [
                 {
                   "id": "dienstwagen",
-                  "label": "Dienstwagen"
+                  "label": "Dienstwagen (eigener Fragebogen folgt)"
                 },
                 {
                   "id": "ticket",
@@ -6084,13 +6174,44 @@
           "type": "number",
           "label": "Grad der Behinderung",
           "question": "Welcher Grad der Behinderung ist festgestellt?",
-          "required": true,
+          "help": "Schwerbehindert ist, wer einen Grad von mindestens 50 hat. Für eine Gleichstellung sind es 30 oder 40; nur während einer Ausbildung oder beruflichen Orientierung geht sie auch darunter oder ohne festgestellten Grad – dann lassen Sie das Feld leer.",
+          "required": false,
+          "requiredIf": {
+            "any": [
+              {
+                "field": "agSchwerbehinderung",
+                "equals": "schwerbehindert"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "agBeschaeftigungsart",
+                      "in": ["ausbildung", "dualesStudium"]
+                    },
+                    {
+                      "all": [
+                        {
+                          "field": "agBeschaeftigungsart",
+                          "equals": "praktikum"
+                        },
+                        {
+                          "field": "agPraktikumArt",
+                          "equals": "orientierung"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
           "purpose": "Verzeichnis und Anzeige (§ 163 SGB IX)",
           "showIf": {
             "field": "agSchwerbehinderung",
             "in": ["schwerbehindert", "gleichgestellt"]
           },
-          "because": "Nur bei Schwerbehinderung oder Gleichstellung gehören Grad der Behinderung und Gültigkeit in das Verzeichnis des Arbeitgebers (§ 163 SGB IX).",
+          "because": "Nur bei Schwerbehinderung oder Gleichstellung gehören Grad der Behinderung und Gültigkeit in das Verzeichnis des Arbeitgebers (§ 163 SGB IX). Pflicht ist der Grad nicht bei einer Gleichstellung während der Ausbildung oder beruflichen Orientierung: Dort muss keiner festgestellt sein (§ 151 Abs. 4 SGB IX).",
           "decimals": 0,
           "min": 20,
           "max": 100,
@@ -6415,8 +6536,8 @@
       "id": "datenschutz",
       "role": "person",
       "title": "Datenschutzhinweis",
-      "text": "Ihr Arbeitgeber verarbeitet diese Angaben, um Ihr Arbeitsverhältnis durchzuführen und abzurechnen: für die Lohnabrechnung, für den Abruf Ihrer elektronischen Lohnsteuerabzugsmerkmale beim Bundeszentralamt für Steuern (§ 39e EStG) und für die Meldungen zur Sozialversicherung (§ 28a SGB IV). Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. b und c DSGVO.\n\nDie meisten Angaben müssen Sie machen (§ 28o Abs. 1 SGB IV, § 39e Abs. 4 EStG); fehlen sie, kann Ihr Arbeitgeber Sie nicht richtig anmelden und abrechnen. Ihre Bankverbindung braucht er, um Ihnen das Entgelt zu überweisen. Telefonnummer und E-Mail-Adresse sind freiwillig; er nutzt sie nur für Rückfragen. Eine Schwerbehinderung oder Gleichstellung trägt Ihr Arbeitgeber nur ein, wenn Sie sie ihm freiwillig mitgeteilt und nachgewiesen haben; er verarbeitet sie, um Ihre Rechte als schwerbehinderter Mensch zu wahren und seine Pflichten nach dem SGB IX zu erfüllen (Art. 9 Abs. 2 Buchst. b DSGVO). Angaben zu Kindern verarbeitet er nur für den Beitrag zur Pflegeversicherung.\n\nAngaben zu Tätigkeit, Arbeitszeit, Urlaub und Vergütung trägt Ihr Arbeitgeber im selben Fragebogen ein.\n\nVerantwortlich ist Ihr Arbeitgeber. Seine Kontaktdaten und gegebenenfalls die seines Datenschutzbeauftragten stehen in der Datenschutzinformation für Beschäftigte, die Sie von Ihrem Arbeitgeber erhalten. Empfänger sind die vom Arbeitgeber beauftragte lohnabrechnende Stelle, die Finanzverwaltung, die zuständige Krankenkasse als Einzugsstelle und die übrigen Träger der Sozialversicherung sowie die Banken, über die Ihr Entgelt überwiesen wird.\n\nDie Angaben werden aufbewahrt, solange gesetzliche Fristen es verlangen: Entgeltunterlagen bis zum Ablauf des Kalenderjahres nach der letzten Betriebsprüfung (§ 28f Abs. 1 SGB IV), das Lohnkonto bis zum Ablauf des sechsten Kalenderjahres nach der letzten Lohnzahlung (§ 41 Abs. 1 Satz 9 EStG).\n\nSie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung nach Art. 15 bis 18 DSGVO, soweit die Verarbeitung auf dem Arbeitsvertrag beruht, das Recht, die von Ihnen bereitgestellten Angaben in einem gängigen, maschinenlesbaren Format zu erhalten (Art. 20 DSGVO), und das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.\n\nDiese App versendet Ihre Angaben nicht; sie verlassen das Gerät nur als Datei oder als Link, die Sie selbst weitergeben. Damit eine versehentliche Unterbrechung nichts kostet, merkt sich die Online-Fassung einen angefangenen Fragebogen im Browser dieses Geräts – bis Sie eine PDF oder einen Zwischenstand speichern oder den Fragebogen schließen oder verwerfen, höchstens 7 Tage. Beim Aufruf der Seite verarbeitet der Webserver wie bei jeder Website technische Zugriffsdaten (siehe Datenschutzerklärung der Website).",
-      "asOf": "2026-11-01",
+      "text": "Ihr Arbeitgeber verarbeitet diese Angaben, um Ihr Arbeitsverhältnis durchzuführen und abzurechnen: für die Lohnabrechnung, für den Abruf Ihrer elektronischen Lohnsteuerabzugsmerkmale beim Bundeszentralamt für Steuern (§ 39e EStG) und für die Meldungen zur Sozialversicherung (§ 28a SGB IV). Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. b und c DSGVO.\n\nDie meisten Angaben müssen Sie machen (§ 28o Abs. 1 SGB IV, § 39e Abs. 4 EStG); fehlen sie, kann Ihr Arbeitgeber Sie nicht richtig anmelden und abrechnen. Ihre Bankverbindung braucht er, um Ihnen das Entgelt zu überweisen. Telefonnummer und E-Mail-Adresse sind freiwillig; er nutzt sie nur für Rückfragen. Eine Schwerbehinderung oder Gleichstellung trägt Ihr Arbeitgeber nur ein, wenn Sie sie ihm freiwillig mitgeteilt und nachgewiesen haben; er verarbeitet sie, um Ihre Rechte als schwerbehinderter Mensch zu wahren und seine Pflichten nach dem SGB IX zu erfüllen (Art. 9 Abs. 2 Buchst. b DSGVO). Angaben zu Kindern verarbeitet er nur für den Beitrag zur Pflegeversicherung und, soweit es um Kinderfreibeträge geht, für den Lohnsteuerabzug (Solidaritätszuschlag und Kirchensteuer). Ob Sie einer Kirche oder Religionsgemeinschaft angehören, die Kirchensteuer erhebt, ist eine besonders geschützte Angabe (Art. 9 DSGVO); er verarbeitet sie nur für den Abzug der Kirchensteuer. Ihre Angabe hier gilt vorläufig, bis er Ihre Lohnsteuerabzugsmerkmale abgerufen hat (§ 39c Abs. 1 EStG). Eine Rente wegen Erwerbsminderung geben Sie nur an, damit er Ihre Beschäftigung in der Sozialversicherung richtig beurteilen und melden kann (Art. 9 Abs. 2 Buchst. b DSGVO).\n\nAngaben zu Tätigkeit, Arbeitszeit, Urlaub und Vergütung trägt Ihr Arbeitgeber im selben Fragebogen ein.\n\nVerantwortlich ist Ihr Arbeitgeber. Seine Kontaktdaten und gegebenenfalls die seines Datenschutzbeauftragten stehen in der Datenschutzinformation für Beschäftigte, die Sie von Ihrem Arbeitgeber erhalten. Empfänger sind die vom Arbeitgeber beauftragte lohnabrechnende Stelle, die Finanzverwaltung, die zuständige Krankenkasse als Einzugsstelle und die übrigen Träger der Sozialversicherung sowie die Banken, über die Ihr Entgelt überwiesen wird.\n\nDie Angaben werden aufbewahrt, solange gesetzliche Fristen es verlangen: Entgeltunterlagen bis zum Ablauf des Kalenderjahres nach der letzten Betriebsprüfung (§ 28f Abs. 1 SGB IV), das Lohnkonto bis zum Ablauf des sechsten Kalenderjahres nach der letzten Lohnzahlung (§ 41 Abs. 1 Satz 9 EStG).\n\nSie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung nach Art. 15 bis 18 DSGVO, soweit die Verarbeitung auf dem Arbeitsvertrag beruht, das Recht, die von Ihnen bereitgestellten Angaben in einem gängigen, maschinenlesbaren Format zu erhalten (Art. 20 DSGVO), und das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.\n\nDiese App versendet Ihre Angaben nicht; sie verlassen das Gerät nur als Datei oder als Link, die Sie selbst weitergeben. Damit eine versehentliche Unterbrechung nichts kostet, merkt sich die Online-Fassung einen angefangenen Fragebogen im Browser dieses Geräts – bis Sie eine PDF oder einen Zwischenstand speichern oder den Fragebogen schließen oder verwerfen, höchstens 7 Tage. Beim Aufruf der Seite verarbeitet der Webserver wie bei jeder Website technische Zugriffsdaten (siehe Datenschutzerklärung der Website).",
+      "asOf": "2026-12-24",
       "acknowledgement": "read"
     }
   ],
@@ -7286,6 +7407,160 @@
       "source": "§ 55a SGB XI"
     },
     {
+      "id": "kinderNichtGefragt",
+      "when": {
+        "all": [
+          {
+            "not": {
+              "field": "kinder",
+              "answered": true
+            }
+          },
+          {
+            "field": "krankenversicherung",
+            "in": ["gesetzlich", "keine"]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "answered": true
+                  },
+                  {
+                    "not": {
+                      "field": "agBeschaeftigungsart",
+                      "in": ["minijob", "kurzfristig"]
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "kurzfristig"
+                  },
+                  {
+                    "field": "artLautVereinbarung",
+                    "equals": "minijob"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "field": "weitereBeschaeftigung",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Die Person wurde nicht nach Kindern gefragt, weil sie einen Minijob oder eine kurzfristige Aushilfe angegeben hat. Wird die Beschäftigung in der Pflegeversicherung beitragspflichtig, die Elterneigenschaft und die Zahl der Kinder unter 25 erfragen und Kinder, die beim Bundeszentralamt für Steuern nicht abrufbar sind, nachweisen lassen; sonst fällt ab 23 Jahren der Zuschlag für Kinderlose an.",
+      "source": "§ 20 Abs. 1, § 55 Abs. 3, 3a, § 55a SGB XI"
+    },
+    {
+      "id": "kinderNichtGefragtMinijob",
+      "when": {
+        "all": [
+          {
+            "not": {
+              "field": "kinder",
+              "answered": true
+            }
+          },
+          {
+            "field": "krankenversicherung",
+            "in": ["gesetzlich", "keine"]
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "minijob"
+          }
+        ]
+      },
+      "test": {
+        "fn": "ueberGeringfuegigkeitsgrenze",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss"
+        ]
+      },
+      "message": "Als Minijob vorgesehen, aber der Verdienst übersteigt die Geringfügigkeitsgrenze; nach Kindern wurde die Person nicht gefragt. Wird die Beschäftigung in der Pflegeversicherung beitragspflichtig, die Elterneigenschaft und die Zahl der Kinder unter 25 erfragen und Kinder, die beim Bundeszentralamt für Steuern nicht abrufbar sind, nachweisen lassen; sonst fällt ab 23 Jahren der Zuschlag für Kinderlose an.",
+      "source": "§ 20 Abs. 1, § 55 Abs. 3, 3a, § 55a SGB XI"
+    },
+    {
+      "id": "kinderNichtGefragtAushilfe",
+      "when": {
+        "all": [
+          {
+            "not": {
+              "field": "kinder",
+              "answered": true
+            }
+          },
+          {
+            "field": "krankenversicherung",
+            "in": ["gesetzlich", "keine"]
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "kurzfristig"
+          }
+        ]
+      },
+      "test": {
+        "fn": "nichtKurzfristigGegeben",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit"
+        ]
+      },
+      "message": "Als kurzfristige Aushilfe vorgesehen, aber nach den Angaben keine; nach Kindern wurde die Person nicht gefragt. Wird die Beschäftigung in der Pflegeversicherung beitragspflichtig, die Elterneigenschaft und die Zahl der Kinder unter 25 erfragen und Kinder, die beim Bundeszentralamt für Steuern nicht abrufbar sind, nachweisen lassen; sonst fällt ab 23 Jahren der Zuschlag für Kinderlose an.",
+      "source": "§ 20 Abs. 1, § 55 Abs. 3, 3a, § 55a SGB XI"
+    },
+    {
       "id": "versorgungswerkOhneBefreiung",
       "when": {
         "field": "versorgungswerk",
@@ -7581,6 +7856,186 @@
       },
       "message": "Die Postleitzahl hat nicht das Format, das die Meldungen zur Sozialversicherung für diesen Staat verlangen. Bitte prüfen.",
       "source": "Gemeinsames Rundschreiben Meldeverfahren, Anlage 18",
+      "showWhileFilling": true
+    },
+    {
+      "id": "pauschalsteuerArt",
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
+              },
+              {
+                "field": "agBesteuerung",
+                "equals": "pauschal25"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "field": "agBesteuerung",
+                "in": ["pauschal2", "pauschal20"]
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Die Pauschalsteuer passt nicht zur Art der Beschäftigung: 2 % und 20 % setzen einen Minijob voraus; 25 % gelten nur für eine gelegentliche Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen, nicht für einen laufenden Minijob. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "source": "§ 40a Abs. 1, 2, 2a EStG",
+      "showWhileFilling": true
+    },
+    {
+      "id": "pauschalsteuerArbeitstage",
+      "when": {
+        "all": [
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "kurzfristig"
+          },
+          {
+            "field": "agBesteuerung",
+            "equals": "pauschal25"
+          },
+          {
+            "field": "agKurzfristigArbeitstage",
+            "greaterThan": "18"
+          }
+        ]
+      },
+      "message": "Pauschal 25 % sind nur für höchstens 18 zusammenhängende Arbeitstage zulässig; angegeben sind mehr Arbeitstage. In Frage kommen sie dann nur noch für einzelne, nicht regelmäßig wiederkehrende Einsätze von jeweils höchstens 18 Arbeitstagen. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "source": "§ 40a Abs. 1 S. 2 EStG",
+      "showWhileFilling": true
+    },
+    {
+      "id": "pauschalsteuerStundenlohn",
+      "when": {
+        "all": [
+          {
+            "field": "agBesteuerung",
+            "in": ["pauschal25", "pauschal5"]
+          },
+          {
+            "field": "agStundenlohn",
+            "greaterThan": "19"
+          }
+        ]
+      },
+      "message": "Pauschal 25 % und 5 % sind nur bis zu durchschnittlich 19 € Arbeitslohn je Stunde zulässig; der angegebene Stundenlohn liegt darüber. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "source": "§ 40a Abs. 4 Nr. 1 EStG",
+      "showWhileFilling": true
+    },
+    {
+      "id": "pauschalsteuerLandwirtschaft",
+      "when": {
+        "all": [
+          {
+            "field": "agBesteuerung",
+            "equals": "pauschal5"
+          },
+          {
+            "field": "agLandwirtschaft",
+            "equals": false
+          }
+        ]
+      },
+      "message": "Pauschal 5 % gibt es nur für Aushilfen in einem Betrieb der Land- und Forstwirtschaft; angegeben ist kein landwirtschaftlicher Betrieb. Für einen forstwirtschaftlichen Betrieb kann der Satz passen. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "source": "§ 40a Abs. 3 EStG",
+      "showWhileFilling": true
+    },
+    {
+      "id": "gdbUnter50",
+      "when": {
+        "all": [
+          {
+            "field": "agSchwerbehinderung",
+            "equals": "schwerbehindert"
+          },
+          {
+            "field": "agGdb",
+            "answered": true
+          },
+          {
+            "not": {
+              "field": "agGdb",
+              "greaterThan": "49"
+            }
+          }
+        ]
+      },
+      "message": "Als schwerbehindert angegeben, aber mit einem Grad der Behinderung unter 50: Schwerbehindert ist nur, wer mindestens 50 hat. Mit einem Bescheid der Agentur für Arbeit kann die Person gleichgestellt sein – Nachweis ansehen; Zusatzurlaub gibt es dann nicht.",
+      "source": "§ 2 Abs. 2, 3, § 151 Abs. 2, 3 SGB IX",
+      "showWhileFilling": true
+    },
+    {
+      "id": "gdbGleichgestelltAb50",
+      "when": {
+        "all": [
+          {
+            "field": "agSchwerbehinderung",
+            "equals": "gleichgestellt"
+          },
+          {
+            "field": "agGdb",
+            "greaterThan": "49"
+          }
+        ]
+      },
+      "message": "Als gleichgestellt angegeben, aber mit einem Grad der Behinderung ab 50: Dann ist die Person selbst schwerbehindert und hat Anspruch auf Zusatzurlaub – Nachweis ansehen.",
+      "source": "§ 2 Abs. 2, 3, § 208 SGB IX",
+      "showWhileFilling": true
+    },
+    {
+      "id": "gdbGleichgestelltUnter30",
+      "when": {
+        "all": [
+          {
+            "field": "agSchwerbehinderung",
+            "equals": "gleichgestellt"
+          },
+          {
+            "field": "agGdb",
+            "answered": true
+          },
+          {
+            "not": {
+              "field": "agGdb",
+              "greaterThan": "29"
+            }
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "field": "agBeschaeftigungsart",
+                  "in": ["ausbildung", "dualesStudium"]
+                },
+                {
+                  "all": [
+                    {
+                      "field": "agBeschaeftigungsart",
+                      "equals": "praktikum"
+                    },
+                    {
+                      "field": "agPraktikumArt",
+                      "equals": "orientierung"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "message": "Als gleichgestellt angegeben, aber mit einem Grad der Behinderung unter 30: Außerhalb einer Ausbildung oder beruflichen Orientierung setzt die Gleichstellung mindestens 30 voraus – Nachweis ansehen.",
+      "source": "§ 2 Abs. 3, § 151 Abs. 4 SGB IX",
       "showWhileFilling": true
     },
     {
@@ -20144,7 +20599,7 @@
         },
         {
           "value": "1",
-          "reason": "Wie in der KV: Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet – mit der gesetzlichen Krankenversicherung auch pflegeversichert (§ 20 Abs. 1 SGB XI). Bei einer Befreiung (§ 8 SGB V) oder der Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) in der Hauptbeschäftigung: 0 – am Bescheid prüfen.",
+          "reason": "Wie in der KV: Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet – mit der gesetzlichen Krankenversicherung auch pflegeversichert (§ 20 Abs. 1 SGB XI). Bei einer Befreiung (§ 8 SGB V) oder der Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) in der Hauptbeschäftigung: 0 – am Bescheid prüfen. Dann auch die Elterneigenschaft und Zahl der Kinder unter 25 erfragen, soweit nicht angegeben (§ 55 Abs. 3, 3a SGB XI).",
           "when": {
             "all": [
               {
@@ -20292,7 +20747,7 @@
             "in": ["privat", "anderweitig"]
           },
           "check": true,
-          "reason": "Privat oder anderweitig versichert, aber kein Grund für Versicherungsfreiheit erkennbar: mit der gesetzlichen Krankenversicherung auch pflegeversichert (§ 20 Abs. 1 SGB XI) – prüfen."
+          "reason": "Privat oder anderweitig versichert, aber kein Grund für Versicherungsfreiheit erkennbar: mit der gesetzlichen Krankenversicherung auch pflegeversichert (§ 20 Abs. 1 SGB XI) – prüfen. Dann auch die Elterneigenschaft und Zahl der Kinder unter 25 erfragen, soweit nicht angegeben (§ 55 Abs. 3, 3a SGB XI)."
         },
         {
           "value": "1",

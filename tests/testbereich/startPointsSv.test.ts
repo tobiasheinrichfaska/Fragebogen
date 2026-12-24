@@ -39,16 +39,20 @@ function must(result: SessionResult): Session {
 
 /**
  * The start point serves the newest version in the test area (startPoints.test.ts); the published
- * 1.0.0 judged here does not know the questions a later version added.
+ * 1.0.0 judged here does not know the questions a later version added, and asks everyone with a
+ * statutory insurance about children (1.4.0 not in a Minijob or as a short-term helper).
  */
 const ADDED_LATER: readonly string[] = ['ruhendeBeschaeftigung'];
 const askedIn100 = (start: StartPoint): StartPoint => ({
   ...start,
   parts: start.parts.map((part) => ({
     ...part,
-    answers: Object.fromEntries(
-      Object.entries(part.answers).filter(([id]) => !ADDED_LATER.includes(id)),
-    ),
+    answers: {
+      ...(part.answers.krankenversicherung === 'gesetzlich' ? { kinder: false } : {}),
+      ...Object.fromEntries(
+        Object.entries(part.answers).filter(([id]) => !ADDED_LATER.includes(id)),
+      ),
+    },
   })),
 });
 

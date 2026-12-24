@@ -1,0 +1,295 @@
+// Personalfragebogen 1.4.0: who is asked about children, the kind of flat-rate wage tax, the Grad der
+// Behinderung, and texts (audit of December 2026, findings F2.5 to F2.11). Each case is held against
+// the published 1.3.0; the reasons stand in docs/rechtliches.md § 12. Fictitious persons.
+import { fieldsById, missingRequired, visibleFields } from '../../src/logic/form';
+import { fillingHints } from '../../src/logic/hints';
+import {
+  createQuestionnaire,
+  currentPart,
+  setValue,
+  startPart,
+} from '../../src/logic/questionnaire';
+import { definitionFiles, DRAFTS_DIR, readJson } from '../support/formFiles';
+import { ok, QUESTIONNAIRE_ID } from '../support/sample';
+import { assess, type Answers } from '../support/svCase';
+import {
+  before,
+  employer,
+  form,
+  hints,
+  minijob,
+  person,
+  shortTerm,
+  training,
+} from '../support/svRegeln';
+
+/** The part of one role with these answers; an answer whose question is not asked is left out. */
+function partWith(role: string, answers: Answers, of = form) {
+  let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, of), of, role));
+  for (const pass of [1, 2]) {
+    for (const [id, raw] of Object.entries(answers)) {
+      const result = setValue(q, of, role, id, raw);
+      if (result.ok) q = result.questionnaire;
+      else if (pass === 2 && result.code !== 'fieldNotAvailable') throw new Error(id);
+    }
+  }
+  return q;
+}
+const dataOf = (role: string, answers: Answers, of = form) =>
+  currentPart(partWith(role, answers, of), role)?.data ?? {};
+const asked = (role: string, id: string, answers: Answers, of = form) =>
+  visibleFields(of.definition, role, dataOf(role, answers, of)).some((f) => f.id === id);
+const childrenAsked = (more: Answers, of = form) => asked('person', 'kinder', person(more), of);
+const shown = (answers: Answers, of = form) =>
+  fillingHints(partWith('arbeitgeber', answers, of), of.definition, 'arbeitgeber').map((h) => h.id);
+const fieldOf = (id: string) => {
+  const field = fieldsById(form.definition).get(id);
+  if (field === undefined) throw new Error(id);
+  return field;
+};
+
+describe('children are asked for where contributions to the Pflegeversicherung may fall due', () => {
+  it.each<[string, Answers, boolean, boolean]>([
+    // [case, answers, asked in 1.3.0, asked in 1.4.0]
+    ['Stelle, gesetzlich', {}, true, true],
+    ['Stelle, zurzeit nicht versichert', { krankenversicherung: 'keine' }, false, true],
+    ['Stelle, im Ausland versichert', { krankenversicherung: 'anderweitig' }, false, true],
+    [
+      'Beamter mit Beihilfe und Heilfürsorge',
+      { krankenversicherung: 'anderweitig', status: 'beamter', beamtBeihilfe: true },
+      false,
+      false,
+    ],
+    ['Stelle, privat', { krankenversicherung: 'privat' }, false, false],
+    ['Minijob', { artLautVereinbarung: 'minijob' }, true, false],
+    [
+      'Minijob neben einer anderen Beschäftigung',
+      { artLautVereinbarung: 'minijob', weitereBeschaeftigung: true },
+      true,
+      true,
+    ],
+    ['Aushilfe', { artLautVereinbarung: 'aushilfe' }, true, false],
+    [
+      'Aushilfe neben einer Stelle',
+      { artLautVereinbarung: 'aushilfe', weitereBeschaeftigung: true },
+      true,
+      false,
+    ],
+    [
+      'Aushilfe, arbeitslos gemeldet',
+      { artLautVereinbarung: 'aushilfe', status: 'arbeitslos', leistungArbeitslos: 'keine' },
+      true,
+      true,
+    ],
+    [
+      'Aushilfe in der Elternzeit',
+      { artLautVereinbarung: 'aushilfe', elternzeitAnderswo: true },
+      true,
+      true,
+    ],
+    [
+      'Aushilfe zwischen Schule und Ausbildung',
+      { artLautVereinbarung: 'aushilfe', status: 'schulende', planNachSchule: 'ausbildung' },
+      true,
+      true,
+    ],
+    [
+      'Aushilfe zwischen Schule und Studium',
+      { artLautVereinbarung: 'aushilfe', status: 'schulende', planNachSchule: 'studium' },
+      true,
+      false,
+    ],
+    ['Art noch unbekannt', { artLautVereinbarung: 'unbekannt' }, true, true],
+  ])('%s', (_case, answers, was, now) => {
+    expect(childrenAsked(answers, before)).toBe(was);
+    expect(childrenAsked(answers)).toBe(now);
+  });
+
+  it('names the open question to the Kanzlei where the job turns out to be insured', () => {
+    const inMinijob = person({ artLautVereinbarung: 'minijob' });
+    const helper = person({ artLautVereinbarung: 'aushilfe' });
+    // The employer names another kind, or the pay or the time limits are exceeded.
+    expect(hints(inMinijob, employer())).toContain('kinderNichtGefragt');
+    expect(hints(inMinijob, minijob({ agMonatsentgelt: '900.00' }))).toContain(
+      'kinderNichtGefragtMinijob',
+    );
+    expect(hints(helper, shortTerm())).toContain('kinderNichtGefragtAushilfe');
+    const all = (p: Answers, a: Answers) =>
+      hints(p, a).filter((id) => id.startsWith('kinderNichtGefragt'));
+    expect(all(inMinijob, minijob())).toEqual([]);
+    const short = shortTerm({
+      agKurzfristigBis: '2026-03-31',
+      agBefristetBis: '2026-03-31',
+      agKurzfristigArbeitstage: '18',
+    });
+    expect(all(helper, short)).toEqual([]);
+    expect(all(person({ kinder: false }), employer())).toEqual([]);
+  });
+
+  it('asks the Kanzlei for the children of a privately insured person who becomes insured', () => {
+    const privat = person({ krankenversicherung: 'privat' });
+    const note = /Elterneigenschaft und Zahl der Kinder unter 25/;
+    const now = assess(privat, employer(), form).bgr;
+    expect(now?.value).toBe('1111');
+    expect(JSON.stringify(now)).toMatch(note);
+    expect(JSON.stringify(assess(privat, employer(), before).bgr)).not.toMatch(note);
+  });
+});
+
+describe('the kind of flat-rate wage tax (§ 40a EStG)', () => {
+  const helper = (more: Answers = {}) =>
+    shortTerm({
+      agKurzfristigBis: '2026-04-30',
+      agBefristetBis: '2026-04-30',
+      agKurzfristigArbeitstage: '62',
+      ...more,
+    });
+  it.each<[string, Answers, string[]]>([
+    ['25 % im Minijob', minijob({ agBesteuerung: 'pauschal25' }), ['pauschalsteuerArt']],
+    ['2 % bei der Aushilfe', helper({ agBesteuerung: 'pauschal2' }), ['pauschalsteuerArt']],
+    ['20 % bei der Aushilfe', helper({ agBesteuerung: 'pauschal20' }), ['pauschalsteuerArt']],
+    [
+      '25 % bei 62 Arbeitstagen',
+      helper({ agBesteuerung: 'pauschal25' }),
+      ['pauschalsteuerArbeitstage'],
+    ],
+    [
+      '25 % bei 19 Arbeitstagen',
+      helper({ agBesteuerung: 'pauschal25', agKurzfristigArbeitstage: '19' }),
+      ['pauschalsteuerArbeitstage'],
+    ],
+    [
+      '25 % bei 18 Arbeitstagen',
+      helper({ agBesteuerung: 'pauschal25', agKurzfristigArbeitstage: '18' }),
+      [],
+    ],
+    [
+      '25 % bei 19,01 € je Stunde',
+      helper({
+        agBesteuerung: 'pauschal25',
+        agKurzfristigArbeitstage: '18',
+        agEntgeltArt: 'stundenlohn',
+        agStundenlohn: '19.01',
+      }),
+      ['pauschalsteuerStundenlohn'],
+    ],
+    [
+      '25 % bei 19,00 € je Stunde',
+      helper({
+        agBesteuerung: 'pauschal25',
+        agKurzfristigArbeitstage: '18',
+        agEntgeltArt: 'stundenlohn',
+        agStundenlohn: '19.00',
+      }),
+      [],
+    ],
+    [
+      '5 % ohne Landwirtschaft',
+      helper({ agBesteuerung: 'pauschal5', agLandwirtschaft: false }),
+      ['pauschalsteuerLandwirtschaft'],
+    ],
+    [
+      '5 % in der Landwirtschaft',
+      helper({ agBesteuerung: 'pauschal5', agLandwirtschaft: true }),
+      [],
+    ],
+    ['2 % im Minijob', minijob({ agBesteuerung: 'pauschal2' }), []],
+    ['20 % im Minijob', minijob({ agBesteuerung: 'pauschal20' }), []],
+    ['ELStAM bei 62 Arbeitstagen', helper({ agBesteuerung: 'elstam' }), []],
+  ])('%s', (_case, answers, expected) => {
+    const flat = (ids: string[]) => ids.filter((id) => id.startsWith('pauschalsteuer'));
+    expect(flat(shown(answers, before))).toEqual([]);
+    // Shown to the employer while filling in, and to the Kanzlei.
+    expect(flat(shown(answers))).toEqual(expected);
+    expect(flat(hints(person(), answers))).toEqual(expected);
+  });
+
+  it('names the limits in the help and the missing tax data in every hint', () => {
+    expect(fieldOf('agBesteuerung').help).toMatch(/18 zusammenhängende/);
+    expect(fieldOf('agBesteuerung').help).toMatch(/19 € je Stunde/);
+    const flat = (form.definition.checkHints ?? []).filter((h) =>
+      h.id.startsWith('pauschalsteuer'),
+    );
+    expect(flat).toHaveLength(4);
+    for (const hint of flat) expect(hint.message).toMatch(/Steuerklasse und Kirchensteuer/);
+  });
+});
+
+describe('the Grad der Behinderung fits the status (§ 2 Abs. 2, 3, § 151 Abs. 4 SGB IX)', () => {
+  const trainee = (more: Answers) => training({ agSchwerbehinderung: 'gleichgestellt', ...more });
+  it.each<[string, Answers, string[]]>([
+    [
+      'schwerbehindert, 20',
+      employer({ agSchwerbehinderung: 'schwerbehindert', agGdb: '20' }),
+      ['gdbUnter50'],
+    ],
+    ['schwerbehindert, 50', employer({ agSchwerbehinderung: 'schwerbehindert', agGdb: '50' }), []],
+    [
+      'gleichgestellt, 20',
+      employer({ agSchwerbehinderung: 'gleichgestellt', agGdb: '20' }),
+      ['gdbGleichgestelltUnter30'],
+    ],
+    ['gleichgestellt, 30', employer({ agSchwerbehinderung: 'gleichgestellt', agGdb: '30' }), []],
+    ['gleichgestellt, 40', employer({ agSchwerbehinderung: 'gleichgestellt', agGdb: '40' }), []],
+    [
+      'gleichgestellt, 50',
+      employer({ agSchwerbehinderung: 'gleichgestellt', agGdb: '50' }),
+      ['gdbGleichgestelltAb50'],
+    ],
+    ['gleichgestellt in der Ausbildung, 20', trainee({ agGdb: '20' }), []],
+    ['gleichgestellt in der Ausbildung, 80', trainee({ agGdb: '80' }), ['gdbGleichgestelltAb50']],
+    ['gleichgestellt in der Ausbildung, ohne Grad', trainee({}), []],
+  ])('%s', (_case, answers, expected) => {
+    const gdb = (ids: string[]) => ids.filter((id) => id.startsWith('gdb'));
+    expect(gdb(shown(answers, before))).toEqual([]);
+    expect(gdb(shown(answers))).toEqual(expected);
+    expect(gdb(hints(person(), answers))).toEqual(expected);
+  });
+
+  it('needs no degree for a trainee: none has to be established', () => {
+    const missing = (answers: Answers, of = form) =>
+      missingRequired(of.definition, 'arbeitgeber', dataOf('arbeitgeber', answers, of)).includes(
+        'agGdb',
+      );
+    expect(missing(trainee({}), before)).toBe(true);
+    expect(missing(trainee({}))).toBe(false);
+    expect(missing(training({ agSchwerbehinderung: 'schwerbehindert' }))).toBe(true);
+    expect(missing(employer({ agSchwerbehinderung: 'gleichgestellt' }))).toBe(true);
+  });
+});
+
+describe('texts that no longer contradict the questions', () => {
+  const notice = (of = form) =>
+    of.definition.infoBlocks.find((block) => block.id === 'datenschutz')?.text ?? '';
+
+  it('names the tax data about children, the church and a pension in the privacy notice', () => {
+    expect(notice(before)).toContain(
+      'Kindern verarbeitet er nur für den Beitrag zur Pflegeversicherung.',
+    );
+    expect(notice()).not.toContain(
+      'Kindern verarbeitet er nur für den Beitrag zur Pflegeversicherung.',
+    );
+    expect(notice()).toMatch(/Kinderfreibeträge/);
+    expect(notice()).toMatch(/Kirche oder Religionsgemeinschaft[^.]*Kirchensteuer/);
+    expect(notice()).toMatch(/Rente wegen Erwerbsminderung/);
+  });
+
+  it('lets the employer name a company car without its details', () => {
+    const table = fieldOf('agSachbezuege');
+    expect(table.help).not.toContain('Dienstwagen tragen Sie hier nicht ein');
+    expect(table.help).toMatch(/Dienstwagen[^.]*nur die Art/);
+    const kinds = table.columns?.find((c) => c.id === 'sbArt')?.options ?? [];
+    expect(kinds.find((o) => o.id === 'dienstwagen')?.label).toMatch(/eigener Fragebogen/);
+  });
+
+  it('names the source of the outlook on further employment; no draft carries a working note', () => {
+    expect(fieldOf('agBefristungAussicht').because).toContain('§ 312 SGB III');
+    const drafts = definitionFiles(DRAFTS_DIR);
+    expect(drafts.length).toBeGreaterThan(0);
+    for (const { path } of drafts) {
+      expect(JSON.stringify(readJson(path)), path).not.toMatch(
+        /(?:noch|Fundstelle) (?:zu|nicht) (?:prüfen|geprüft|verifiziert)|TODO|FIXME/,
+      );
+    }
+  });
+});

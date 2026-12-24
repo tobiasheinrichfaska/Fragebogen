@@ -475,6 +475,32 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Ausbildung befristet; Altersteilzeit im Blockmodell durchgehend Vollzeit, außer es war vorher Teilzeit,
   im Teilzeitmodell Teilzeit. Ob die früheren Stunden Vollzeit waren, richtet sich nach dem Betrieb: ab 40
   Stunden angenommen, darunter prüfen. Praktikum mit festem Ende: befristet nach der Definition dort.
+- **Fragen nach Kindern** (seit 1.4.0): Den Zuschlag für Kinderlose ab 23 und die Abschläge ab dem zweiten
+  Kind unter 25 gibt es nur, wo Beiträge zur gesetzlichen Pflegeversicherung anfallen (§ 55 Abs. 3, 3a
+  SGB XI). Gefragt werden deshalb auch zurzeit nicht oder im Ausland Versicherte, weil sie mit der
+  Beschäftigung in der Regel versicherungspflichtig werden (§ 20 Abs. 1 SGB XI), nicht aber im Minijob ohne
+  weitere Beschäftigung und in der Aushilfe ohne Anzeichen für Berufsmäßigkeit. Wird die Beschäftigung
+  doch beitragspflichtig, nennt ein Prüfhinweis die fehlende Angabe. Privat Versicherte werden nicht
+  gefragt; schlägt die Tabelle für sie PV 1 vor, nennt die Begründung die Kinder. Ein Nachweis binnen
+  sechs Monaten wirkt zurück (§ 55 Abs. 3 SGB XI).
+- **Pauschale Lohnsteuer** (§ 40a EStG): 25 % nur gelegentlich, nicht regelmäßig wiederkehrend, höchstens
+  18 zusammenhängende Arbeitstage und 150 € je Arbeitstag oder sofort nötiger, unvorhersehbarer Einsatz
+  (Abs. 1); 2 % und 20 % nur für geringfügige Beschäftigungen nach § 8 Abs. 1 Nr. 1, § 8a SGB IV, je
+  nachdem, ob der Arbeitgeber die pauschalen Rentenbeiträge zahlt (Abs. 2, 2a); 5 % nur für Aushilfen in
+  der Land- und Forstwirtschaft, höchstens 180 Tage im Jahr, keine Fachkräfte (Abs. 3); 25 % und 5 %
+  höchstens bei 19 € je Stunde (Abs. 4 Nr. 1). Der Fragebogen weist den Arbeitgeber auf einen unpassenden
+  Satz hin und sperrt nicht: Einzelne Einsätze von je höchstens 18 Tagen, ein Forstbetrieb oder ein
+  Durchschnitt unter 19 € können passen.
+- **Grad der Behinderung:** schwerbehindert ab 50, gleichgestellt unter 50 und mindestens 30 (§ 2 Abs. 2, 3
+  SGB IX). Während einer Berufsausbildung oder beruflichen Orientierung sind behinderte junge Menschen auch
+  mit weniger als 30 oder ohne festgestellten Grad gleichgestellt (§ 151 Abs. 4 SGB IX, _nur über
+  Suchergebnisse bestätigt_, die Seite war nicht abrufbar). Widersprüche sind Prüfhinweise.
+- **Datenschutzhinweis:** Kinderfreibeträge wirken nur auf Solidaritätszuschlag und Kirchensteuer; der
+  Hinweis nennt sie neben dem Pflegebeitrag. Zur Religionszugehörigkeit nennt er Art. 9 DSGVO und den
+  Zweck (§ 39c Abs. 1 EStG), aber keinen Buchstaben des Art. 9 Abs. 2: Eine maßgebliche Quelle dafür wurde
+  _nicht gefunden_.
+- **Aussicht auf Weiterbeschäftigung** bei einer Befristung von mindestens zwei Monaten: Angabe der
+  Arbeitsbescheinigung (§ 312 SGB III; Vordruck BA II 2, siehe den Entwurf Austritt).
 
 ## Quellen
 
@@ -530,7 +556,11 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
 - § 28i SGB IV: https://www.gesetze-im-internet.de/sgb_4/__28i.html; § 175 SGB V:
   https://www.gesetze-im-internet.de/sgb_5/__175.html
 - § 8, § 22, § 23, § 28f SGB IV: https://www.gesetze-im-internet.de/sgb_4/
-- § 55 SGB XI: https://www.gesetze-im-internet.de/sgb_11/__55.html
+- § 20, § 55, § 55a SGB XI: https://www.gesetze-im-internet.de/sgb_11/__20.html,
+  https://www.gesetze-im-internet.de/sgb_11/__55.html, https://www.gesetze-im-internet.de/sgb_11/__55a.html
+- § 40a EStG: https://www.gesetze-im-internet.de/estg/__40a.html; § 2 SGB IX:
+  https://www.gesetze-im-internet.de/sgb_9_2018/__2.html; § 312 SGB III:
+  https://www.gesetze-im-internet.de/sgb_3/__312.html
 - Gemeinsame Grundsätze DaBPV (Version 1.0):
   https://www.gkv-datenaustausch.de/media/dokumente/abrufverfahren/elterneigenschaft/grundsaetze_8/Gemeinsame_Grundsaetze_DaBPV_V01.00.00.pdf
 - § 257 SGB V: https://www.gesetze-im-internet.de/sgb_5/__257.html; § 61 SGB XI:
