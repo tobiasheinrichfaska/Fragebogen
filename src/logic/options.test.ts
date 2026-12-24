@@ -118,6 +118,13 @@ describe('a choice from a list', () => {
   it('finds an entry by id first, then by label', () => {
     expect(listOptionFor(optionsOf(nationality), 'Deutsch')?.id).toBe('000');
     expect(listOptionFor(optionsOf(nationality), 'nix')).toBeUndefined();
+    // An id that is also the label of an entry before it: the id counts.
+    const crafted = [
+      { id: 'B', label: 'A' },
+      { id: 'A', label: 'C' },
+    ];
+    expect(listOptionFor(crafted, 'A')?.id).toBe('A');
+    expect(listOptionFor(crafted, 'a')?.id).toBe('B');
   });
 });
 
@@ -199,6 +206,14 @@ describe('search lists (filterOptions)', () => {
   it('puts entries starting with the typed text first, by value or label', () => {
     expect(values('is')).toEqual(['is', 'ib']);
     expect(values('Israel')).toEqual(['ib', 'is']);
+    // The entry that only contains the text stands first in the list.
+    const insurers = [
+      { value: '71', label: 'Neue Beispielkasse' },
+      { value: '17', label: 'Beispielkasse West' },
+    ];
+    const found = (query: string) => filterOptions(insurers, query).shown.map((o) => o.value);
+    expect(found('beispiel')).toEqual(['17', '71']);
+    expect(found('1')).toEqual(['17', '71']);
   });
 
   // Audit 2026-12-24: a box that shows "number – name" found nothing for its own entry.
