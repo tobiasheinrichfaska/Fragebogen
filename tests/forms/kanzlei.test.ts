@@ -62,11 +62,11 @@ function file(questionnaire: Questionnaire, name: string, minute = 0): InboxFile
 }
 
 /** The person signs over the same employer part, with another first name — a competing version. */
-function otherPersonVersion(): Questionnaire {
+function otherPersonVersion(vorname = 'Jürgen Paul'): Questionnaire {
   let s = must(enterRole(employerOnly(), 'person'));
   for (const [id, raw] of Object.entries({
     familienname: 'Müller-Lüdenscheidt',
-    vorname: 'Jürgen Paul',
+    vorname,
     geburtsdatum: '17.05.1990',
     geburtsort: 'Musterstadt',
     geburtsland: 'Deutschland',
@@ -305,6 +305,52 @@ describe('Kanzlei inbox', () => {
     const changed = decide(decided, { ...decision, contentHash: other });
     expect(changed.decisions).toEqual([{ ...decision, contentHash: other }]);
     expect(withdraw(changed, { ...decision, contentHash: other }).decisions).toEqual([]);
+  });
+
+  // Audit 2026-12-24: a third version arriving after the own choice was dropped without a question,
+  // as before for a choice carried in a file.
+  it('asks again when another version arrives after the choice, and says why', () => {
+    const inbox = inboxOf(
+      file(completeSofortmeldung().questionnaire, 'eins.pdf', 1),
+      file(otherPersonVersion(), 'zwei.pdf', 2),
+    );
+    const [group] = mergeInbox(inbox, published).groups;
+    const chosen = {
+      kind: 'chooseVersion' as const,
+      questionnaireId: group?.questionnaireId ?? '',
+      role: 'person',
+      contentHash: group?.conflicts[0]?.candidates[0]?.contentHash ?? '',
+    };
+    const decided = decide(inbox, chosen, group?.sourceIds);
+
+    // A copy of a version already compared changes nothing.
+    const copy = file(otherPersonVersion(), 'zwei-kopie.pdf', 3);
+    const same = mergeInbox(addToInbox(decided, copy).inbox, published).groups[0];
+    expect(same?.conflicts).toEqual([]);
+
+    const third = file(otherPersonVersion('Jürgen Peter'), 'drei.pdf', 4);
+    const later = addToInbox(decided, third).inbox;
+    const [open] = mergeInbox(later, published).groups;
+    if (!open) throw new Error('no group');
+    expect(open.conflicts.map((c) => c.code)).toEqual(['versionConflict']);
+    expect(open.conflicts[0]?.candidates).toHaveLength(3);
+    expect(open.conflicts[0]?.detail).toContain(
+      'seit Ihrer Auswahl ist eine weitere Fassung dazugekommen',
+    );
+    expect(open.questionnaire).toBeUndefined();
+    // Not listed as „Es gilt …“ while the conflict is open.
+    expect(decisionsOfGroup(open, later)).toEqual([]);
+
+    // The same choice again, now among all three, holds.
+    const again = decide(later, chosen, open.sourceIds);
+    const [settled] = mergeInbox(again, published).groups;
+    expect(settled?.conflicts).toEqual([]);
+    expect(settled?.questionnaire?.mergeRecord?.decisions).toEqual([chosen]);
+    expect(settled && decisionsOfGroup(settled, again)).toEqual([chosen]);
+
+    // Without the third file the earlier choice holds again.
+    const [back] = mergeInbox(removeFromInbox(later, third.fileSha256), published).groups;
+    expect(back?.conflicts).toEqual([]);
   });
 
   it('drops decisions about questionnaires whose files were removed', () => {

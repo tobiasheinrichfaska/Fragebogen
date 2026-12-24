@@ -81,7 +81,7 @@ describe('export mapping', () => {
     const parsed = parseExportMappings(raw);
     return parsed.ok ? [] : parsed.issues.map((i) => i.message);
   };
-  const ONE_SOURCE = 'needs exactly one of field, derivation, const, blank, input, first';
+  const ONE_SOURCE = 'needs exactly one of field, derivation, const, blank, input, first, sum';
   const SLICE = 'expected [start, end) with start < end';
 
   it('refuses unknown keys and another version', () => {
@@ -875,6 +875,53 @@ describe('typed factor and length of the target field', () => {
     expect(of('constructor')).toEqual({ value: 'constructor', problems: [] });
   });
 
+  // Audit 2026-12-24: the hours of the fixed days went into the file without the weekly total, and
+  // nothing could say what a number refers to (e.g. holidays based on a 6-day week).
+  it('adds up number fields, unanswered ones left out, and stays empty without any', () => {
+    const days = { agArbeitszeitmodell: 'festeTage', agArbeitstageFest: ['mo', 'di', 'sa'] };
+    const sum: ExportValue = {
+      sum: ['agStdMo', 'agStdDi', 'agStdMi', 'agStdSa'],
+      format: 'decimal',
+    };
+    const hours = { ...days, agStdMo: '7,7', agStdDi: '8', agStdSa: '0,25' };
+    expect(written(sum, {}, hours)).toEqual({ value: '15,95', problems: [] });
+    expect(written(sum, {})).toEqual({ value: '', problems: [] });
+    const only = (ids: string[]): ExportMapping => ({
+      ...mapping(),
+      records: [{ mask: 'X', fields: [{ name: 'F', values: [{ sum: ids }] }] }],
+    });
+    expect(checkExportMapping(only(['agStdMo', 'fehlt', 'wohnort']), definition)).toEqual([
+      expect.objectContaining({ message: 'unknown field "fehlt"' }),
+      expect.objectContaining({ message: '"wohnort" is no number' }),
+    ]);
+  });
+
+  it('writes a value with the note it always carries, also as a source of `first`', () => {
+    const value: ExportValue = {
+      first: [
+        {
+          field: 'agMonatsentgelt',
+          when: { field: 'agEntgeltArt', equals: 'monatsentgelt' },
+          note: 'bitte umrechnen',
+        },
+        { field: 'agMonatsentgelt' },
+      ],
+      format: 'decimal',
+    };
+    const only: ExportMapping = {
+      ...mapping(),
+      records: [{ mask: 'X', fields: [{ name: 'F', values: [value] }] }],
+    };
+    const result = buildLugImport(questionnaire(), definition, only, {
+      mandantennummer: '123',
+      mode: 'neu',
+    });
+    expect(result.sheet).toEqual([
+      { mask: 'X', field: 'F', value: '2500,00', note: 'bitte umrechnen' },
+    ]);
+    expect(result.notes).toEqual(['X – F: bitte umrechnen']);
+  });
+
   it('decodes these keys strictly', () => {
     const decoded = (value: unknown) => {
       const raw = structuredClone(mappingsRaw) as unknown as Record<string, unknown>[];
@@ -887,6 +934,11 @@ describe('typed factor and length of the target field', () => {
     expect(decoded(value)).toEqual(value);
     expect(decoded({ field: 'faktor', spelling: { a: '' } })).toBeUndefined();
     expect(decoded({ field: 'faktor', maxLength: 0 })).toBeUndefined();
+    const sum = { sum: ['agStdMo', 'agStdDi'], format: 'decimal', note: 'prüfen' };
+    expect(decoded(sum)).toEqual(sum);
+    expect(decoded({ sum: [] })).toBeUndefined();
+    expect(decoded({ sum: ['agStdMo'], field: 'agStdMo' })).toBeUndefined();
+    expect(decoded({ field: 'faktor', note: '' })).toBeUndefined();
   });
 });
 

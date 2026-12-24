@@ -7,7 +7,8 @@
 // - Anything else (competing versions, a missing predecessor, different form versions) is a
 //   conflict. The app never picks: a human decides (`chooseVersion`), and the decision goes into
 //   the merge record. A choice carried in a file that was read in settles only the versions of the
-//   files that merge knew; a version arriving later is a conflict again (audit 2026-12-24).
+//   files that merge knew, the human's own one only those it was made among (`comparedFiles`); a
+//   version arriving later is a conflict again (audit 2026-12-24).
 // - Questionnaires without a shared id are joined only by a human `link` decision; the app proposes
 //   candidates via the form's matchKeys.
 // The result is again a questionnaire, so merging is associative: merging a merged file with
@@ -45,6 +46,8 @@ export interface MergeSource {
 export interface MergeOptions {
   registry: FormRegistry;
   decisions?: readonly MergeDecision[];
+  /** The files among which one of `decisions` chose a version; undefined where that is not known. */
+  comparedFiles?: (decision: MergeDecision) => readonly Sha256Hex[] | undefined;
 }
 
 export type MergeNoteCode =
@@ -216,9 +219,16 @@ export function mergeSources(sources: readonly MergeSource[], options: MergeOpti
   }
   const freshKeys = new Set(fresh.map((d) => canonicalize(d)));
   const isFresh = (d: MergeDecision) => freshKeys.has(canonicalize(d));
+  const comparedFor: ComparedFor = (choice, items) => {
+    if (!isFresh(choice)) return filesComparedFor(choice, items);
+    const files = options.comparedFiles?.(choice);
+    return files && new Set(files);
+  };
   const groups = [...members.entries()]
     .sort(([a], [b]) => byText(a, b))
-    .map(([groupId, items]) => mergeGroup(groupId, items, decisions, isFresh, ids, registry));
+    .map(([groupId, items]) =>
+      mergeGroup(groupId, items, decisions, isFresh, comparedFor, ids, registry),
+    );
   return { groups, proposals: proposeLinks(groups, registry) };
 }
 
@@ -226,6 +236,12 @@ type VersionChoice = Extract<MergeDecision, { kind: 'chooseVersion' }>;
 
 /** Whether a decision is one of the human's in this merge, not only carried in a merged file. */
 type IsFresh = (decision: MergeDecision) => boolean;
+
+/** The files whose versions a choice settles; undefined: every version. */
+type ComparedFor = (
+  choice: VersionChoice,
+  items: readonly Checked[],
+) => ReadonlySet<Sha256Hex> | undefined;
 
 /**
  * The version choice that holds for a role (audit 2026-11-14): the human's choices in this merge
@@ -267,6 +283,7 @@ function mergeGroup(
   items: readonly Checked[],
   decisions: readonly MergeDecision[],
   isFresh: IsFresh,
+  comparedFor: ComparedFor,
   ids: IdSets,
   registry: FormRegistry,
 ): MergeGroup {
@@ -331,18 +348,22 @@ function mergeGroup(
     const choice = ruling.find((d) => d.role === role);
     const carried = choice !== undefined && !isFresh(choice);
     let resolved = resolveChain(entries, choice?.contentHash);
-    if (carried && 'chain' in resolved) {
-      const compared = filesComparedFor(choice, items);
-      const unknown = resolved.dropped.some(
-        (entry) => ![...entry.sources].some((sha) => compared.has(sha)),
-      );
-      if (unknown) resolved = resolveChain(entries, undefined);
-    }
+    const compared = choice && comparedFor(choice, items);
+    const unknown =
+      compared !== undefined &&
+      'chain' in resolved &&
+      resolved.dropped.some((entry) => ![...entry.sources].some((sha) => compared.has(sha)));
+    if (unknown) resolved = resolveChain(entries, undefined);
     if ('conflict' in resolved) {
       conflicts.push({
         code: resolved.conflict,
         role,
-        detail: [label(role)],
+        detail: [
+          label(role),
+          ...(unknown && !carried
+            ? ['seit Ihrer Auswahl ist eine weitere Fassung dazugekommen']
+            : []),
+        ],
         candidates: resolved.candidates.map(candidateOf),
         comparison: compareFields(resolved.candidates),
       });

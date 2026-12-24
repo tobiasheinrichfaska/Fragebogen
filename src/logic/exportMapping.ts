@@ -33,11 +33,16 @@ export interface ExportValue {
   input?: string;
   /** The first of these sources that yields a value, e.g. the exact count behind "mehr als 3". */
   first?: ExportValue[];
+  /** Total of number or amount fields, two decimals (e.g. the hours of the fixed days); unanswered
+   * ones are left out, without any answer it is empty. */
+  sum?: string[];
   /** The value counts only while this holds (over the questionnaire's answers); otherwise it is empty,
    * so inside `first` the next source is tried, e.g. the original start of a change of employment. */
   when?: Condition;
   /** Written as is, but with a note to check (keyed by the value before `map`). */
   notes?: Record<string, string>;
+  /** The note of every value `notes` does not name, e.g. the week a number of holidays is based on. */
+  note?: string;
   /** Characters [start, end) of the value, e.g. one digit of the Beitragsgruppen. */
   slice?: [number, number];
   /** List-backed choice: one of the entry's codes (e.g. "laenderkennzeichen") instead of its id. */
@@ -169,7 +174,7 @@ export function subFields(name: string): string[] {
 const MAP_KEY = /^[^\n]{1,64}$/;
 const SPECIAL = /^\d{1,5};\s*[A-Za-z]+;[^\n]*$/;
 
-const SOURCES = 'needs exactly one of field, derivation, const, blank, input, first';
+const SOURCES = 'needs exactly one of field, derivation, const, blank, input, first, sum';
 const MAX_FIRST_DEPTH = 2;
 
 function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportValue | undefined {
@@ -180,8 +185,10 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
     'blank',
     'input',
     'first',
+    'sum',
     'when',
     'notes',
+    'note',
     'slice',
     'code',
     'map',
@@ -209,7 +216,12 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
       : depth >= MAX_FIRST_DEPTH
         ? d.report(`${path}.first`, 'nested too deeply')
         : d.array(o.first, `${path}.first`, (v, p) => decodeValue(d, v, p, depth + 1), 1);
+  const sum =
+    o.sum === undefined
+      ? undefined
+      : d.array(o.sum, `${path}.sum`, (v, p) => d.string(v, p, ID), 1);
   const when = o.when === undefined ? undefined : decodeCondition(d, o.when, `${path}.when`, 0);
+  const note = o.note === undefined ? undefined : d.string(o.note, `${path}.note`);
   const notes =
     o.notes === undefined
       ? undefined
@@ -240,7 +252,7 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
   const optional = o.optional === undefined ? undefined : d.boolean(o.optional, `${path}.optional`);
   const companion =
     o.companion === undefined ? undefined : d.boolean(o.companion, `${path}.companion`);
-  const given = [o.field, o.derivation, o.const, o.blank, o.input, o.first];
+  const given = [o.field, o.derivation, o.const, o.blank, o.input, o.first, o.sum];
   if (given.filter((s) => s !== undefined).length !== 1) d.report(path, SOURCES);
   if (slice !== undefined && (slice.length !== 2 || (slice[0] ?? 0) >= (slice[1] ?? 0))) {
     d.report(`${path}.slice`, 'expected [start, end) with start < end');
@@ -252,8 +264,10 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
     ...(blank === undefined ? {} : { blank }),
     ...(input === undefined ? {} : { input }),
     ...(first === undefined ? {} : { first }),
+    ...(sum === undefined ? {} : { sum }),
     ...(when === undefined ? {} : { when }),
     ...(notes === undefined ? {} : { notes }),
+    ...(note === undefined ? {} : { note }),
     ...(slice === undefined ? {} : { slice: [slice[0] ?? 0, slice[1] ?? 0] as [number, number] }),
     ...(code === undefined ? {} : { code }),
     ...(map === undefined ? {} : { map }),
@@ -577,6 +591,11 @@ function valueProblems(
   (value.first ?? []).forEach((inner, i) => {
     issues.push(...valueProblems(inner, `${path}.first[${i}]`, fields, definition, inputs));
   });
+  for (const id of value.sum ?? []) {
+    const field = fields.get(id);
+    if (!field) report(`unknown field "${id}"`);
+    else if (field.type !== 'number' && field.type !== 'money') report(`"${id}" is no number`);
+  }
   if (value.field !== undefined) {
     const field = fields.get(value.field);
     if (!field) report(`unknown field "${value.field}"`);

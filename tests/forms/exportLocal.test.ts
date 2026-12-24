@@ -321,6 +321,63 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     expect(named).toContain('monatsstunden');
   }, 60_000);
 
+  // Audit 2026-12-24: the hours went into a record selected by a calendar week the file left out, the
+  // yearly holidays into the field of the current year, and the disability without its date. A
+  // record the program selects by a month, year or date is written only together with it.
+  it('writes working hours from the month they hold, with the weekly total of fixed days', () => {
+    const fixed = {
+      agArbeitszeitmodell: 'festeTage',
+      agArbeitstageFest: ['mo', 'di', 'fr'],
+      agStdMo: '8',
+      agStdDi: '7,25',
+      agStdFr: '4,5',
+    };
+    everyVersion({}, fixed, (result, version) => {
+      expect(result.problems, version).toEqual([]);
+      const text = result.text ?? '';
+      expect(text, version).toContain(';11/2026;19,75;8,00;7,25;;;4,50;;\r\n');
+    });
+    const flexible = { agArbeitszeitmodell: 'gleitzeit', agWochenstunden: '38,5' };
+    everyVersion({}, flexible, (result, version) => {
+      expect(result.problems, version).toEqual([]);
+      expect(result.text ?? '', version).toContain(';11/2026;38,50\r\n');
+    });
+  });
+
+  it('writes the holidays as the yearly entitlement, with the week they are based on as a note', () => {
+    for (const [agUrlaubBezug, basis] of [
+      ['tage5', '5-Tage-Woche'],
+      ['tage6', '6-Tage-Woche'],
+      ['individuell', 'tatsächlichen Arbeitstage'],
+    ] as const) {
+      const employer = { agBeschaeftigungsbeginn: '01.12.2026', agUrlaubBezug };
+      everyVersion({}, employer, (result, version) => {
+        expect(result.problems, version).toEqual([]);
+        expect(result.text ?? '', version).toMatch(/\r\n\d+;2026;30,0\r\n/);
+        expect(result.notes, version).toEqual([expect.stringContaining(basis)]);
+        expect(result.notes[0], version).toContain('anteilig');
+      });
+    }
+  });
+
+  it('leaves out and names a disability without the date it holds from', () => {
+    const disabled = { agSchwerbehinderung: 'schwerbehindert', agGdb: '50' };
+    everyVersion({}, { ...disabled, agSbGueltigAb: '01.02.2020' }, (result, version) => {
+      expect(result.problems, version).toEqual([]);
+      expect(result.text ?? '', version).toMatch(/;01\.02\.2020;50;J;N\r\n/);
+    });
+    everyVersion({}, disabled, (result, version) => {
+      expect(result.text ?? '', version).not.toContain('50;J;N');
+      expect(result.problems, version).toEqual([
+        expect.stringMatching(/gültig ab“ selbst erfassen – Datensatz nicht übertragen/),
+      ]);
+      expect(
+        result.sheet.map((row) => row.value),
+        version,
+      ).toContain('50');
+    });
+  });
+
   it('writes tax class V, for which the form asks no child allowances', () => {
     everyVersion({ kinderfreibetraege: null, steuerklasse: '5' }, {}, (result, version) => {
       expect(result.problems, version).toEqual([]);

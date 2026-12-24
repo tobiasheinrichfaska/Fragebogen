@@ -104,6 +104,15 @@ Besondere Werte:
   prüfen“ (z. B. Personengruppe 120, die in der Werteliste der LuG-Feldbeschreibung V16.1 fehlt).
   Einen Vorschlag, den die App selbst mit „prüfen“ kennzeichnet, nennt sie ohne Eintrag hier unter
   „Vorschläge der App – bitte prüfen“ mit seiner Begründung.
+- `"note": "<Hinweis>"`: derselbe Hinweis bei jedem Wert, den `notes` nicht nennt (z. B. auf welche
+  Arbeitswoche sich die Urlaubstage beziehen; je Antwort über `first` und `when`).
+- `"sum": ["<Feld>", …]`: die Summe mehrerer Zahlen- oder Betragsfelder mit zwei Nachkommastellen
+  (z. B. die Wochenstunden aus den Stunden der festen Tage); ohne eine Antwort leer.
+
+Einen Datensatz, den das Programm nach einem Datum, Monat oder Jahr auswählt (in der
+Satzbeschreibung hinter „Sel“), immer mit diesem Feld zuordnen. Kann es im Fragebogen leer bleiben,
+gehört dazu ein zweiter Datensatz mit `when` („nicht beantwortet“) und `blank`: So bleibt der
+Datensatz weg und wird genannt.
 
 **Mitarbeiter neu anlegen oder vorhandenen ergänzen** (Pflichtwahl in der Station): „neu anlegen“
 schreibt die spezielle Satzbeschreibung `mitarbeiterNeu`, „vorhandenen ergänzen“ nur `mitarbeiterSel`

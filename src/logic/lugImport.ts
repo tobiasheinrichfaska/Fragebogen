@@ -208,6 +208,13 @@ function resolverFor(
       }
       return { text: proposal.value, ...(proposal.check ? { check: proposal } : {}) };
     }
+    if (value.sum !== undefined) {
+      const stored = value.sum.map(values.valueOf).filter((v) => typeof v === 'string');
+      if (stored.length === 0) return { empty: true };
+      // In hundredths: number and amount fields have at most two decimals.
+      const total = stored.reduce((sum, v) => sum + Math.round(Number(v) * 100), 0);
+      return { text: (total / 100).toFixed(2) };
+    }
     if (value.field !== undefined) {
       const stored = values.valueOf(value.field);
       if (stored === null) return { empty: true };
@@ -242,7 +249,7 @@ function resolverFor(
     if (value.derivation !== undefined && text.includes('?')) {
       return { problem: `Vorschlag „${text}“ ist noch offen` };
     }
-    const note = entryFor(value.notes, text) ?? found.note;
+    const note = entryFor(value.notes, text) ?? value.note ?? found.note;
     text = entryFor(value.spelling, text) ?? text;
     if (value.map) {
       const mapped = entryFor(value.map, text);
