@@ -367,11 +367,7 @@ test('MT-108: hours, degree of disability and number plate (drafts)', async ({ p
     'personalfragebogen-teilzeit-berufskennziffer-offen',
   );
   const pfb = formFields('personalfragebogen', true);
-  const seen: string[] = [];
-  const at = async (text: string) => {
-    await expect.poll(() => heading(app)).toBe(text);
-    seen.push(text);
-  };
+  const at = (text: string) => expect.poll(() => heading(app)).toBe(text);
   await answerUntil(app, pfb, {}, 'agArbeitszeitmodell');
   await at('Wie ist die Arbeitszeit vereinbart?');
   await next(app, 'feste Stunden an festen Wochentagen');
@@ -386,14 +382,13 @@ test('MT-108: hours, degree of disability and number plate (drafts)', async ({ p
   await expect(error).toHaveText('Höchstens 24.');
   await type(app, '11');
   await expect(warning(app, 'Ungewöhnlich hoher Wert – bitte prüfen.')).toBeVisible();
-  // Required because it is ticked.
+  // The days between are not asked; Friday is required because it is ticked.
   await at('Wie viele Stunden arbeitet die Person am Freitag?');
   await expect(input(app)).toHaveValue('');
   await expect(app.getByRole('button', { name: 'Weiter', exact: true })).toBeDisabled();
   await type(app, '4');
-  for (const day of ['Dienstag', 'Mittwoch', 'Donnerstag', 'Samstag', 'Sonntag']) {
-    expect(seen).not.toContain(`Wie viele Stunden arbeitet die Person am ${day}?`);
-  }
+  // Nor are Saturday and Sunday.
+  await at('Gibt es ein Wertguthaben (Langzeitkonto, zum Beispiel für ein Sabbatical)?');
 
   await answerUntil(app, pfb, {}, 'agSchwerbehinderung');
   await next(app, 'einem schwerbehinderten Menschen gleichgestellt');

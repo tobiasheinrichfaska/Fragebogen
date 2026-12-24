@@ -624,15 +624,20 @@ test('MT-69: the Erfassungsblatt as a PDF of its own for the personnel file', as
   ).toBe(true);
   expect(has(/Grundlage .*SHA-256 [0-9a-f]{64}/), 'the parts with SHA-256').toBe(true);
   expect(has('Von der Kanzlei eingetragen'), 'inputs of the Kanzlei').toBe(true);
-  const masks = mapping.records.map((record) => record.mask.split('|').join(' › '));
+  // The masks as on screen (MT-68 checks their order there), one after the other; what was not
+  // transferred follows below and may name a mask again.
+  await exp.getByRole('button', { name: 'Erfassungsblatt ansehen' }).click();
+  const masks = (await exp.locator('table.sheet tr.sheet-mask th').allTextContents()).map(
+    normalized,
+  );
+  const values = content.split(`Nicht übertragen – in ${mapping.title}`)[0] ?? '';
   let at = 0;
-  const inOrder = [...new Set(masks)].every((mask) => {
-    const next = content.indexOf(mask, at);
-    if (next < 0) return true;
-    at = next;
-    return true;
+  const inOrder = masks.every((mask) => {
+    const next = values.indexOf(mask, at);
+    at = next + mask.length;
+    return next >= 0;
   });
-  expect(inOrder && masks.some((mask) => content.includes(mask)), 'values by mask').toBe(true);
+  expect(masks.length > 1 && inOrder, 'values by mask, in the order on screen').toBe(true);
   const banners = async (title: string) =>
     (await exp.locator('.banner').filter({ hasText: title }).count()) > 0;
   expect(

@@ -433,7 +433,7 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
     pathToFileURL(TEST_APP).href +
       fragment.replace('betriebsnummer=12345671', 'betriebsnummer=1234567X'),
   );
-  await page.reload();
+  // The app starts anew by itself again; the page before has no role to choose.
   await press(app, 'Ich bin: Arbeitgeber');
   await expect(
     app.locator('.banner-warning').filter({ hasText: 'Stammdaten aus Ihrem Lesezeichen' }),

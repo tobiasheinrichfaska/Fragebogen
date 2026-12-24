@@ -284,7 +284,7 @@ test('the employer part passes on as a link and opens on another device (Tobias 
   await press(device, 'Ich bin: Beschäftigte Person');
   await expect(device.locator('.card h2').first()).not.toHaveText('Wer füllt jetzt aus?');
 
-  // A cut-off link (a hash change alone would not reload the page).
+  // A cut-off link (opened afresh, as from a mail).
   await device.goto('about:blank');
   await device.goto(link.slice(0, -30));
   await expect(device.locator('main')).toContainText(

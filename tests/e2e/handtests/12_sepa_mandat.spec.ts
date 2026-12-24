@@ -140,7 +140,7 @@ const ORIGIN = 'https://fragebogen.test';
 /**
  * A build at an https address, served by Playwright itself (anything else is refused), with the
  * guards of console and CSP: a link to pass on needs an address another device can open. `to` is
- * a path or a whole link; a link must be the first address, as a hash change alone does not load it.
+ * a path or a whole link.
  */
 async function openHosted(
   page: Page,
@@ -598,7 +598,7 @@ test('MT-124: the Kanzlei part passes on as a link instead of a PDF', async ({
   await expect(main.locator('.summary-section.other-role h3')).toHaveText(KANZLEI_PART);
   await expect(main).toContainText(IBAN);
 
-  // Cut off when copied: nothing is taken over halfway (a hash change alone would not reload).
+  // Cut off when copied: nothing is taken over halfway (opened afresh, as from a mail).
   await device.goto('about:blank');
   await device.goto(link.slice(0, -20));
   await expect(device.locator('main')).toContainText(
