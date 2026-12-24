@@ -391,6 +391,50 @@ describe('mergeSources — one questionnaire', () => {
         expect(group.conflicts.map((c) => c.code)).toEqual(['versionConflict']);
       });
     });
+
+    // Audit 2026-12-24: the carried choice of a version left out as altered blocked the group with
+    // „Die ausgewählte Fassung gibt es … nicht“ — nothing to choose and no own decision to withdraw.
+    describe('of a version that was altered afterwards', () => {
+      const altered = (): MergeSource => {
+        const questionnaire = structuredClone(mergedChoosing(lower));
+        const part = latestSealed(questionnaire, 'person');
+        if (!part) throw new Error('no part');
+        part.data.nachname = 'Nachträglich';
+        return { questionnaire, fileSha256: sha('3') };
+      };
+
+      it('lets the unaltered version of another file hold, without recording the choice', () => {
+        const group = only(merge([altered(), { questionnaire: higher, fileSha256: sha('4') }]));
+        expect(group.conflicts).toEqual([]);
+        expect(noteCodes(group)).toEqual(['invalidExcluded@person']);
+        const q = merged(group);
+        expect(q.parts.person?.map((p) => p.seal?.contentHash)).toEqual([hashOf(higher)]);
+        expect(q.mergeRecord?.decisions).toEqual([]);
+        expect(verifyQuestionnaire(q, { registry }).level).toBe('ok');
+      });
+
+      it('shows competing unaltered versions as a conflict to choose from', () => {
+        const third = {
+          questionnaire: competingPerson('Dritte Fassung', '9'),
+          fileSha256: sha('5'),
+        };
+        const group = only(
+          merge([altered(), { questionnaire: higher, fileSha256: sha('4') }, third]),
+        );
+        expect(group.conflicts.map((c) => c.code)).toEqual(['versionConflict']);
+        expect(group.conflicts[0]?.candidates).toHaveLength(2);
+      });
+
+      it('still reports an own choice of that version', () => {
+        const group = only(
+          merge(
+            [altered(), { questionnaire: higher, fileSha256: sha('4') }],
+            [choose(hashOf(lower))],
+          ),
+        );
+        expect(group.conflicts.map((c) => c.code)).toEqual(['choiceInvalid']);
+      });
+    });
   });
 
   it('reports a choice that names no present version', () => {

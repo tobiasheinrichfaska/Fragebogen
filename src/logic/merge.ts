@@ -275,15 +275,6 @@ function mergeGroup(
     d.kind === 'link' ? d.questionnaireIds.some(inGroup) : inGroup(d.questionnaireId),
   );
   const choices = relevant.filter((d): d is VersionChoice => d.kind === 'chooseVersion');
-  const ruling = uniqueSorted(
-    // Once per role, not per choice: a file may carry thousands for one role (audit 2026-12-24).
-    [...new Set(choices.map((d) => d.role))].flatMap((role) => {
-      const holds = choiceFor(role, choices, isFresh);
-      return holds ? [holds] : [];
-    }),
-  );
-  /** Links, and per role only the choice that holds — what the new merge record lists. */
-  const groupDecisions = uniqueSorted([...relevant.filter((d) => d.kind === 'link'), ...ruling]);
   const notes: MergeNote[] = [];
   const conflicts: MergeConflict[] = [];
   const containerIds = uniqueSorted(items.map((item) => item.source.questionnaire.questionnaireId));
@@ -322,6 +313,18 @@ function mergeGroup(
   if (containerIds.length > 1) notes.push({ code: 'linked', detail: containerIds });
 
   const versions = collectVersions(items, notes, label);
+  const ruling = uniqueSorted(
+    // Once per role, not per choice: a file may carry thousands for one role (audit 2026-12-24).
+    [...new Set(choices.map((d) => d.role))].flatMap((role) => {
+      const holds = choiceFor(role, choices, isFresh);
+      // A carried choice whose version is not here (e.g. left out as altered) settles nothing; only
+      // the human's own one is reported (audit 2026-12-24).
+      const usable = holds && (isFresh(holds) || versions.get(role)?.has(holds.contentHash));
+      return usable ? [holds] : [];
+    }),
+  );
+  /** Links, and per role only the choice that holds — what the new merge record lists. */
+  const groupDecisions = uniqueSorted([...relevant.filter((d) => d.kind === 'link'), ...ruling]);
   const parts: Record<RoleId, Part[]> = {};
   for (const role of roleOrder(definition, [...versions.keys()])) {
     const entries = versions.get(role) ?? new Map<Sha256Hex, Entry>();
