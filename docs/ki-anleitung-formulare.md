@@ -37,8 +37,11 @@ Gib zurück:
 4. **Datensparsamkeit und Fragerecht.** Nur fragen, was für den Zweck nötig ist, und den Zweck je
    Feld in `purpose` nennen (er speist den Datenschutzhinweis). Nie fragen: Schwangerschaft,
    Gewerkschaft, Gesundheit, Religion oder Weltanschauung. Steuerklasse, Kinderfreibeträge und
-   Kirchensteuermerkmal kommen aus den ELStAM und werden nicht gefragt. Schwerbehinderung nur
-   freiwillig und beim Arbeitgeber.
+   Kirchensteuermerkmal kommen aus den ELStAM und werden nicht gefragt. **Einzige Ausnahme:** als
+   vorläufige Angaben für die erste Abrechnung, solange die ELStAM nicht abrufbar sind (§ 39c
+   Abs. 1 S. 2 EStG) – nur ohne Pauschalsteuer, Steuerklasse und Kinderfreibeträge nur beim ersten
+   Dienstverhältnis, und mit diesem Zweck in `purpose`. Der Personalfragebogen fragt sie so; sie
+   bleiben dort. Schwerbehinderung nur freiwillig und beim Arbeitgeber.
 5. **Jede Bedingung wird erklärt.** Wer `showIf`, `requiredIf` oder `fromRole` setzt, schreibt in
    `because`, warum die Frage davon abhängt, wenn möglich mit Fundstelle. Bedingte Rollen ebenso.
    Entwürfe ohne Begründung bestehen die Tests nicht.
@@ -447,7 +450,8 @@ Eine kleine, gültige Definition (Adressänderung), die die wichtigsten Baustein
 ## Checkliste vor der Abgabe
 
 - [ ] Jede Frage hat einen `purpose`; jede Bedingung ein `because`.
-- [ ] Keine unzulässige Frage (Grundsatz 4), nichts, was die ELStAM liefern.
+- [ ] Keine unzulässige Frage (Grundsatz 4), nichts, was die ELStAM liefern – außer als
+      vorläufige Angabe für die erste Abrechnung.
 - [ ] Weichen stehen vor den Fragen, die von ihnen abhängen; `showIf` schaut nur zurück.
 - [ ] Felder des Arbeitgebers beim Arbeitgeber, Lebensumstände bei der Person.
 - [ ] Bestehende Feldkennungen unverändert in Typ, Rolle und Bedeutung; neue Version gesetzt.

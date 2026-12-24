@@ -225,8 +225,8 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
     Beschäftigte mit beamtenrechtlicher Absicherung, z. B. Lehrkräfte an Ersatzschulen (§ 6 Abs. 1
     Nr. 2, 5 SGB V; § 5 Abs. 1 SGB VI); knappschaftliche Betriebe (Datenbaustein Knappschaft/See,
     Tz. 1.3.5).
-  - **Bereits vorhandene Daten, Auswertung kommt mit den Beitragsgruppen:** Arbeitslosengeld
-    macht arbeitslosenversicherungsfrei (§ 27 Abs. 5 SGB III). Wer im Voraus auf **weniger** als
+  - **Aus vorhandenen Angaben, ausgewertet in den Vorschlägen zu den Beitragsgruppen:**
+    Arbeitslosengeld macht arbeitslosenversicherungsfrei (§ 27 Abs. 5 SGB III). Wer im Voraus auf **weniger** als
     zehn Wochen befristet beschäftigt ist, hat keinen Krankengeldanspruch: Die Entgeltfortzahlung
     beginnt erst nach vier Wochen (§ 3 Abs. 3 EntgFG), es bleiben also keine sechs Wochen
     (§ 44 Abs. 2 Satz 1 Nr. 3 SGB V); daraus folgt der ermäßigte Beitragssatz (§ 243 SGB V). Beides

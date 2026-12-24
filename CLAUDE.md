@@ -868,7 +868,7 @@ Key design decisions (details in `docs/plan.md`):
 - **Regelaltersgrenze from the birth date:** condition leaf `onOrBefore` on dates. For this version
   (start of work in 2026): born on or before 02.11.1959 → reached, after 01.09.1960 → not reached,
   in between `ragErreicht` (Ja / Nein / Weiß ich nicht) is asked. A test derives both limits from
-  `regelaltersgrenze.ts` and the validity; the draft 1.1.0 (start 2026 or 2027) asks up to 01.07.1961.
+  `regelaltersgrenze.ts` and the validity; 1.1.0 (start 2026 or 2027) asks up to 01.07.1961.
 - **A1 is the employer's question:** firm attribute `agAuslandSvBetrieb` (link key `auslandSv`),
   then per person `agSvAusland`, `agSvAuslandStaat`, `agSvAuslandA1`; the person is never asked.
 - **Health insurance:** the base question stays everywhere (Pauschalbeitrag only for statutory
@@ -1056,7 +1056,7 @@ Key design decisions (details in `docs/plan.md`):
 - **A privately insured person in a further Minijob (audit 2026-11-16):** the published 1.0.0 does
   not ask about 31.12.2002 in a Minijob, so a main job between the special and the general JAEG
   (2026: 69.750 € to 77.400 €) counts as subject to KV and the further Minijob gets KV 1 (with
-  „prüfen“) where GfR B 2.2.2.8 leaves it free (examples 25, 26). The draft 1.1.0 asks it in a
+  „prüfen“) where GfR B 2.2.2.8 leaves it free (examples 25, 26). From 1.1.0 on it is asked in a
   Minijob next to another job. A prior KV exemption (`kvBefreiung`) is still not asked in a Minijob,
   and the Minijob tests do not read it: a further Minijob next to a main job under the JAEG is
   proposed KV 1 and PV 1 with „prüfen“ for a privately insured person too (round 5: the same under the
@@ -1068,7 +1068,7 @@ Key design decisions (details in `docs/plan.md`):
   start from 01.01.2027 the employer's part is refused („außerhalb der Gültigkeit“). 1.1.0
   covers a start in 2026 and 2027 (Tobias 2026-11-14), published 2026-11-26.
   Open there: the Rechengrößen 2027 come from the government draft of the SVBezGrV 2027 (Kabinett
-  07.10.2026, BR-Drs. 576/26; Bundesrat and BGBl. outstanding) — compare before publishing; the BBG
+  07.10.2026, BR-Drs. 576/26; Bundesrat and BGBl. outstanding) — compare once the BGBl. is out; the BBG
   PV 2027 is 6.075 € under § 55 Abs. 2 SGB XI in force, 6.375 € if the Pflegeneuordnungsgesetz
   (BT-Drs. 21/8869) passes. Whether a privately insured person was exempt and privately insured on
   31.12.2026 (JAEG 80.550 € instead of 84.150 €, § 6 Abs. 8 SGB V) is asked since 2026-11-15
@@ -1356,8 +1356,8 @@ Key design decisions (details in `docs/plan.md`):
   health insurer, the KV status and the 2 % marker and names them; the Kanzlei enters them by hand.
   The rate of a short-term helper's flat tax (25 %, 5 %) has no import field and is always named.
 - **JAEG hints:** the published 1.0.0 adds this job's own pay always, so for a Minijob employer the
-  sum may hold a Minijob that is not added up (the hint says „dann nachrechnen“). The draft 1.1.0
-  counts a Minijob only where it is added up (`ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung`,
+  sum may hold a Minijob that is not added up (the hint says „dann nachrechnen“). 1.1.0 and later
+  count a Minijob only where it is added up (`ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung`,
   audit 2026-11-16); a short-term job fixed in advance gets no hint even where it is none (the
   Personengruppe proposal says so with „prüfen“). Regular allowances and benefits in kind are not
   part of the yearly pay in the tests.
@@ -1397,7 +1397,7 @@ Key design decisions (details in `docs/plan.md`):
   bind a date to an earlier asked date of the same role; the later one is refused on the wrong side,
   moving the earlier one later lists the pair in the summary and blocks sealing. Only in new versions:
   the published Personalfragebogen 1.0.0 (frozen) still takes a „befristet bis“ before the start and
-  then reports „weniger als eine Woche befristet“ — fixed in the 1.1.0 draft. Table columns have no
+  then reports „weniger als eine Woche befristet“ — fixed in 1.1.0. Table columns have no
   order yet (Vorbeschäftigungen von/bis, Zeiten über 20 Stunden, weitere Jobs). The Eigenbeleg keeps
   its soft check hint for a voucher dated before the transaction (decision open).
 - **Access notice (2026-11-13, Tobias):** the hosted app asks the clients-only notice of the local
