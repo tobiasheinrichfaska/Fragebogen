@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T21:44",
+  "revised": "2026-12-24T21:53",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -602,7 +602,7 @@
           "type": "choice",
           "label": "Status zu Beginn der Beschäftigung",
           "question": "Was machen Sie hauptsächlich, wenn diese Beschäftigung beginnt?",
-          "help": "Wählen Sie das, was am meisten zutrifft. Sind Sie in Elternzeit oder unbezahltem Urlaub, wählen Sie das Arbeits- oder Beamtenverhältnis, das ruht. Beziehen Sie eine Pension, wählen Sie „im Ruhestand“, auch wenn Sie weiter arbeiten; nur dann fragen wir nach ihr. Eine Rente oder Grundsicherungsgeld fragen wir gleich danach gesondert.",
+          "help": "Wählen Sie das, was am meisten zutrifft. Sind Sie in Elternzeit oder unbezahltem Urlaub, wählen Sie das Arbeits- oder Dienstverhältnis, das ruht. Sind Sie Berufssoldatin, Berufssoldat oder Soldatin oder Soldat auf Zeit, wählen Sie „Beamtin oder Beamter, …“, nicht „Freiwilligendienst oder Wehrdienst“. Beziehen Sie eine Pension, wählen Sie „im Ruhestand“, auch wenn Sie weiter arbeiten; nur dann fragen wir nach ihr. Eine Rente oder Grundsicherungsgeld fragen wir gleich danach gesondert.",
           "required": true,
           "purpose": "Beurteilung der Versicherungspflicht und der Personengruppe (§§ 5 ff. SGB V, §§ 5 f. SGB VI, §§ 25 ff. SGB III, § 8 SGB IV); Prüfung einer kurzfristigen oder geringfügigen Beschäftigung (§ 8 SGB IV, Geringfügigkeits-Richtlinien)",
           "options": [
@@ -632,7 +632,7 @@
             },
             {
               "id": "beamter",
-              "label": "Beamtin oder Beamter"
+              "label": "Beamtin oder Beamter, Richterin oder Richter, Soldatin oder Soldat (Beruf oder auf Zeit)"
             },
             {
               "id": "ruhestand",
@@ -676,7 +676,7 @@
           "role": "person",
           "type": "boolean",
           "label": "Pension",
-          "question": "Beziehen Sie eine Pension (Ruhegehalt als frühere Beamtin oder früherer Beamter)?",
+          "question": "Beziehen Sie eine Pension (Ruhegehalt aus einem früheren Dienstverhältnis, zum Beispiel als Beamter, Richterin oder Berufssoldat)?",
           "required": true,
           "showIf": {
             "field": "status",
@@ -1047,7 +1047,8 @@
           "role": "person",
           "type": "boolean",
           "label": "Anspruch auf Beihilfe oder Heilfürsorge",
-          "question": "Haben Sie als Beamtin, Beamter, Pensionärin oder Pensionär Anspruch auf Beihilfe oder Heilfürsorge?",
+          "question": "Haben Sie aus Ihrem Dienstverhältnis oder Ihrer Pension Anspruch auf Beihilfe oder Heilfürsorge?",
+          "help": "Zum Beispiel als Beamtin oder Beamter, Richterin oder Richter, Soldatin oder Soldat (auch truppenärztliche Versorgung), Pensionärin oder Pensionär.",
           "required": true,
           "purpose": "Versicherungsfreiheit in der Krankenversicherung (§ 6 Abs. 1 Nr. 2 und 6, Abs. 3 SGB V)",
           "showIf": {
@@ -1062,7 +1063,7 @@
               }
             ]
           },
-          "because": "Beamte und Pensionäre mit Anspruch auf Beihilfe oder Heilfürsorge sind auch in einer anderen Beschäftigung krankenversicherungsfrei (§ 6 Abs. 1 Nr. 2 und 6, Abs. 3 SGB V)."
+          "because": "Beamte, Richter, Berufssoldaten, Soldaten auf Zeit und Pensionäre mit Anspruch auf Beihilfe oder Heilfürsorge sind auch in einer anderen Beschäftigung krankenversicherungsfrei (§ 6 Abs. 1 Nr. 2 und 6, Abs. 3 SGB V)."
         },
         {
           "id": "pensionArt",
@@ -1482,12 +1483,9 @@
           "type": "boolean",
           "label": "Eigener landwirtschaftlicher Betrieb",
           "question": "Bewirtschaften Sie selbst einen landwirtschaftlichen Betrieb?",
+          "help": "Gemeint ist ein eigener oder gepachteter Betrieb, auch im Nebenerwerb – nicht die Arbeit in einem fremden Betrieb.",
           "required": true,
-          "showIf": {
-            "field": "status",
-            "equals": "selbstaendig"
-          },
-          "because": "Nebenerwerbslandwirte haben eigene Personengruppen (113, 114), die der Fragebogen nicht abdeckt; die Frage stellt sich nur bei einer Selbständigkeit.",
+          "initial": false,
           "purpose": "Vorfrage: Nebenerwerbslandwirte deckt der Fragebogen nicht ab (Personengruppen 113, 114)"
         },
         {
@@ -1734,7 +1732,7 @@
                 },
                 {
                   "id": "beamter",
-                  "label": "Beamtenverhältnis"
+                  "label": "Beamten-, Richter- oder Soldatenverhältnis"
                 },
                 {
                   "id": "ausbildung",
@@ -2921,7 +2919,7 @@
           "type": "boolean",
           "label": "Kinder",
           "question": "Haben oder hatten Sie Kinder?",
-          "help": "Zählen Sie alle Kinder mit: auch erwachsene und verstorbene Kinder, Adoptivkinder, Stief- und Pflegekinder und Kinder im Ausland. Davon hängt Ihr Beitrag zur Pflegeversicherung ab: Ohne Kinder zahlen Sie ab 23 Jahren einen Zuschlag; ab dem zweiten Kind unter 25 Jahren zahlen Sie weniger.",
+          "help": "Zählen Sie alle Kinder mit: auch erwachsene und verstorbene Kinder, Adoptivkinder, Stief- und Pflegekinder und Kinder im Ausland. Stief- und Adoptivkinder zählen nur, wenn sie bei Ihrer Heirat oder bei der Adoption noch unter 18 waren – ohne Erwerbstätigkeit unter 23, in Schul- oder Berufsausbildung unter 25, wegen einer Behinderung auf Unterhalt angewiesen auch älter. Ein Stiefkind muss außerdem in diesem Alter in Ihren Haushalt aufgenommen worden sein. Davon hängt Ihr Beitrag zur Pflegeversicherung ab: Ohne Kinder zahlen Sie ab 23 Jahren einen Zuschlag; ab dem zweiten Kind unter 25 Jahren zahlen Sie weniger.",
           "required": true,
           "purpose": "Beitrag zur Pflegeversicherung nach Elterneigenschaft und Zahl der Kinder unter 25 (§ 55 Abs. 3, 3a SGB XI); Abgleich mit dem digitalen Abruf beim Bundeszentralamt für Steuern (§ 55a SGB XI)",
           "showIf": {
@@ -7084,6 +7082,17 @@
       "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118; Geringfügigkeits-Richtlinien 2026 B 2.3"
     },
     {
+      "id": "nebenerwerbslandwirtMoeglich",
+      "when": {
+        "all": [
+          { "field": "selbstLandwirtschaft", "equals": true },
+          { "field": "agBeschaeftigungsart", "in": ["minijob", "kurzfristig", "pruefen"] }
+        ]
+      },
+      "message": "Die Person bewirtschaftet selbst einen landwirtschaftlichen Betrieb. Ist die Beschäftigung weder ein Minijob noch kurzfristig, kommen statt 101 die Personengruppen 113 oder 114 (Nebenerwerbslandwirte) in Frage. Dafür macht der Fragebogen keinen Vorschlag – bitte selbst beurteilen.",
+      "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 113, 114"
+    },
+    {
       "id": "praktikumBerufsmaessig",
       "when": {
         "all": [
@@ -7659,8 +7668,8 @@
         "field": "kinderNichtAbrufbar",
         "answered": true
       },
-      "message": "Kinder, die voraussichtlich nicht digital abrufbar sind: nach dem Abruf beim Bundeszentralamt für Steuern die Nachweise prüfen.",
-      "source": "§ 55a SGB XI"
+      "message": "Kinder, die voraussichtlich nicht digital abrufbar sind: nach dem Abruf beim Bundeszentralamt für Steuern die Nachweise prüfen. Stief- und Adoptivkinder zählen nicht, wenn sie bei der Heirat oder Adoption die Altersgrenzen des § 25 Abs. 2 SGB XI schon erreicht hatten; Stiefkinder auch dann nicht, wenn sie vorher nicht in den gemeinsamen Haushalt aufgenommen wurden.",
+      "source": "§ 55a, § 55 Abs. 4 SGB XI"
     },
     {
       "id": "kinderNichtGefragt",
@@ -8593,10 +8602,26 @@
     {
       "id": "nebenerwerbslandwirt",
       "when": {
-        "field": "selbstLandwirtschaft",
-        "equals": true
+        "all": [
+          { "field": "selbstLandwirtschaft", "equals": true },
+          {
+            "any": [
+              { "field": "status", "equals": "selbstaendig" },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "in": ["svpflichtig", "ausbildung", "dualesStudium", "praktikum", "werkstudent"]
+                  },
+                  { "not": { "field": "agLandwirtschaft", "equals": true } }
+                ]
+              }
+            ]
+          }
+        ]
       },
-      "message": "Nebenerwerbslandwirt(in) (Personengruppen 113, 114)."
+      "message": "Nebenerwerbslandwirt(in) (Personengruppen 113, 114).",
+      "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 113, 114"
     },
     {
       "id": "feleg",
@@ -16956,7 +16981,7 @@
         },
         {
           "value": "0",
-          "reason": "Beamte oder Pensionäre mit Anspruch auf Beihilfe: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 2, 6, Abs. 3 SGB V).",
+          "reason": "Beamte, Richter, Soldaten oder Pensionäre mit Anspruch auf Beihilfe oder Heilfürsorge: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 2, 6, Abs. 3 SGB V).",
           "when": {
             "all": [
               {
@@ -24242,7 +24267,7 @@
         },
         {
           "value": "0",
-          "reason": "Krankenversicherungsfrei (wie KV), privat oder anderweitig abgesichert: Beamte oder Pensionäre mit Anspruch auf Beihilfe: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 2, 6, Abs. 3 SGB V).",
+          "reason": "Krankenversicherungsfrei (wie KV), privat oder anderweitig abgesichert: Beamte, Richter, Soldaten oder Pensionäre mit Anspruch auf Beihilfe oder Heilfürsorge: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 2, 6, Abs. 3 SGB V).",
           "when": {
             "all": [
               {

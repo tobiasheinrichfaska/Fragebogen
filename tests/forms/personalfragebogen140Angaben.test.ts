@@ -17,6 +17,7 @@ import { assess, type Answers } from '../support/svCase';
 import {
   before,
   employer,
+  exclusions,
   form,
   hints,
   minijob,
@@ -534,5 +535,101 @@ describe('texts that no longer contradict the questions', () => {
         /(?:noch|Fundstelle) (?:zu|nicht) (?:prüfen|geprüft|verifiziert)|TODO|FIXME/,
       );
     }
+  });
+});
+
+// Audit 2026-12-24: only the self-employed were asked about a farm, so an employee with a farm on the
+// side got 101 without a check instead of the special case 113 (DEÜV Anlage 2).
+describe('a farm run on the side (Personengruppen 113, 114)', () => {
+  const FARM = 'nebenerwerbslandwirt';
+  const farmer = (more: Answers = {}) => person({ selbstLandwirtschaft: true, ...more });
+
+  it.each<[string, Answers]>([
+    ['arbeitnehmer', {}],
+    ['beamter', { beamtBeihilfe: true, krankenversicherung: 'privat' }],
+    ['ruhestand', { bezugPension: false, felegBezug: false }],
+    ['haushalt', {}],
+    ['arbeitslos', { leistungArbeitslos: 'keine' }],
+    ['sonstiges', { situationSonstiges: 'Sabbatjahr' }],
+    ['student', { studienArt: 'vollzeit', urlaubssemester: false, fachsemester: '5' }],
+  ])('is asked for and excluded with the status %s', (status, more) => {
+    expect(asked('person', 'selbstLandwirtschaft', person({ status, ...more }))).toBe(true);
+    // Preselected „Nein“ like the pension: nobody has to answer it.
+    expect(dataOf('person', { status, ...more }).selbstLandwirtschaft).toBe(false);
+    expect(exclusions(farmer({ status, ...more }), employer())).toEqual([FARM]);
+    expect(
+      exclusions(person({ status, ...more, selbstLandwirtschaft: false }), employer()),
+    ).toEqual([]);
+  });
+
+  it('leaves the self-employed excluded whatever the kind of employment', () => {
+    expect(exclusions(farmer({ status: 'selbstaendig' }), {})).toEqual([FARM]);
+    expect(exclusions(farmer({ status: 'selbstaendig' }), minijob())).toEqual([FARM]);
+  });
+
+  it('does not stop a Minijob or an Aushilfe (109, 110), but names the case to the Kanzlei', () => {
+    const helper = shortTerm({
+      agKurzfristigBis: '2026-03-31',
+      agBefristetBis: '2026-03-31',
+      agKurzfristigArbeitstage: '18',
+    });
+    for (const [job, group] of [
+      [minijob(), '109'],
+      [helper, '110'],
+    ] as const) {
+      expect(exclusions(farmer(), job)).toEqual([]);
+      expect(proposals(farmer(), job)).toMatch(new RegExp(`^${group} `));
+      expect(hints(farmer(), job)).toContain('nebenerwerbslandwirtMoeglich');
+      expect(hints(person({ selbstLandwirtschaft: false }), job)).not.toContain(
+        'nebenerwerbslandwirtMoeglich',
+      );
+    }
+  });
+
+  it('waits for the kind of employment and does not hold in a job in agriculture', () => {
+    expect(exclusions(farmer(), {})).toEqual([]);
+    expect(exclusions(farmer(), employer({ agLandwirtschaft: true }))).toEqual([]);
+    expect(exclusions(farmer(), employer({ agLandwirtschaft: false }))).toEqual([FARM]);
+  });
+});
+
+// Audit 2026-12-24: § 6 Abs. 1 Nr. 2, Abs. 3 SGB V treats them like civil servants.
+describe('judges and soldiers (Berufssoldat, Soldat auf Zeit)', () => {
+  const labelOf = (id: string, option: string) =>
+    fieldOf(id).options?.find((o) => o.id === option)?.label;
+
+  it('find their status next to the civil servants, not under „Wehrdienst“', () => {
+    expect(labelOf('status', 'beamter')).toMatch(/Beamt.*Richter.*Soldat/);
+    expect(fieldOf('status').help).toMatch(
+      /auf Zeit[^.]*nicht „Freiwilligendienst oder Wehrdienst“/,
+    );
+    expect(fieldOf('beamtBeihilfe').help).toMatch(/Richter.*Soldat/);
+    expect(fieldOf('bezugPension').question).toMatch(/Richter.*Berufssoldat/);
+  });
+
+  it('are free in the KV of another job with Heilfürsorge', () => {
+    const soldier = person({
+      status: 'beamter',
+      beamtBeihilfe: true,
+      krankenversicherung: 'anderweitig',
+    });
+    const job = employer({ agMonatsentgelt: '800.00' });
+    expect(proposals(soldier, job)).toBe('101 · 0110');
+    expect(JSON.stringify(assess(soldier, job, form).bgr)).toMatch(
+      /Richter.*Soldaten.*Heilfürsorge/,
+    );
+  });
+});
+
+// Audit 2026-12-24: § 55 Abs. 4 SGB XI leaves out children who were already grown up.
+describe('step and adopted children', () => {
+  it('count only within the age limits: said to the person and to the Kanzlei', () => {
+    const help = fieldOf('kinder').help ?? '';
+    expect(help).toMatch(/Stief- und Adoptivkinder zählen nur/);
+    expect(help).toMatch(/unter 18.*unter 23.*unter 25.*Behinderung/);
+    expect(help).toMatch(/Stiefkind.*Haushalt/);
+    const hint = form.definition.checkHints?.find((h) => h.id === 'kinderNachweise');
+    expect(hint?.message).toMatch(/Stief- und Adoptivkinder.*Altersgrenzen.*Haushalt/);
+    expect(hint?.source).toContain('§ 55 Abs. 4 SGB XI');
   });
 });

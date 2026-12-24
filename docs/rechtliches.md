@@ -545,6 +545,16 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   doch beitragspflichtig, nennt ein Prüfhinweis die fehlende Angabe. Privat Versicherte werden nicht
   gefragt; schlägt die Tabelle für sie PV 1 vor, nennt die Begründung die Kinder. Ein Nachweis binnen
   sechs Monaten wirkt zurück (§ 55 Abs. 3a S. 4 SGB XI).
+  Stief- und Adoptiveltern gelten nicht als Eltern, wenn das Kind bei der Heirat oder Adoption die
+  Altersgrenzen des § 25 Abs. 2 SGB XI schon erreicht hatte, Stiefeltern auch dann nicht, wenn es vorher nicht
+  in den gemeinsamen Haushalt aufgenommen wurde (§ 55 Abs. 4 SGB XI); Hilfetext und Prüfhinweis nennen das.
+- **Richter und Soldaten:** Richter, Soldaten auf Zeit und Berufssoldaten mit Anspruch auf Beihilfe oder
+  Heilfürsorge stehen Beamten gleich, auch in einer anderen Beschäftigung (§ 6 Abs. 1 Nr. 2, Abs. 3 SGB V);
+  sie wählen denselben Status.
+- **Nebenerwerbslandwirte:** 113 setzt neben dem eigenen landwirtschaftlichen Unternehmen eine nicht saisonale
+  Dauerbeschäftigung außerhalb der Landwirtschaft voraus, 114 eine befristete von voraussichtlich höchstens 26
+  Wochen (DEÜV Anlage 2). Der typische Fall ist hauptsächlich Arbeitnehmer; deshalb werden seit 1.4.0 alle nach
+  einem eigenen Betrieb gefragt, nicht nur Selbständige.
 - **Gewählte Krankenkasse** (seit 1.4.0): Wer versicherungspflichtig wird, nennt dem Arbeitgeber die gewählte
   Kasse; ohne Angabe binnen zwei Wochen meldet dieser ihn bei der letzten an, ohne eine letzte bei einer
   wählbaren Kasse, und unterrichtet ihn in Textform (§ 175 Abs. 3 S. 1, 2 SGB V). Gefragt werden deshalb

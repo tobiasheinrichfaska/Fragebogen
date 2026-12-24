@@ -1361,7 +1361,11 @@ test('MT-87: one main status brings its own questions; the birth date decides ab
   expect(await step(app, radio(app, option('status', 'schueler')))).toBe(question('bezugRente'));
   await expect(radio(app, 'Nein')).toHaveAttribute('aria-checked', 'true');
   const school = await walk(app, { schulart: 'allgemein' }, { stopAt: 'artLautVereinbarung' });
-  expect(school).toEqual([question('bezugRente'), question('schulart')]);
+  expect(school).toEqual([
+    question('bezugRente'),
+    question('schulart'),
+    question('selbstLandwirtschaft'),
+  ]);
 
   const neverAsked = [question('grundsicherung'), question('elternzeitAnderswo')];
   await toSummary(app);
