@@ -78,5 +78,10 @@
     "id": "personalfragebogen",
     "version": "1.3.0",
     "definitionHash": "9a354fc121ee055145977ca306efb785cf0de1bf0b38540f5a4828776ca144d1"
+  },
+  {
+    "id": "dienstwagen",
+    "version": "1.2.0",
+    "definitionHash": "efd5b3c1864f7716afa82072cab5a266b1679367d0d3141b8d1c5bbcdbb5369b"
   }
 ]

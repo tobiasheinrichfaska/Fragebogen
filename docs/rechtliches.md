@@ -307,7 +307,7 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
   beschäftigte Person, nicht die Anschaffung (BMF vom 05.11.2021 Rz. 22, Wortlaut gelesen
   2026-12-24: „In diesen Fällen kommt es nicht auf den Zeitpunkt an, zu dem der Arbeitgeber dieses
   Kraftfahrzeug angeschafft, hergestellt oder geleast hat.“ – auch für den Viertel-Ansatz). Ob das
-  auch für die Preisgrenzen von 2024 und 2025 gilt, ist _nicht geklärt_ — der Entwurf fragt bei
+  auch für die Preisgrenzen von 2024 und 2025 gilt, ist _nicht geklärt_ — der Fragebogen fragt bei
   Fahrzeugen ohne CO2-Ausstoß deshalb auch die Anschaffung.
 - **Einzelbewertung der Fahrten Wohnung – erste Tätigkeitsstätte:** 0,002 % je Fahrt, höchstens
   180 Fahrten im Jahr, monatliche Angabe der Fahrtage mit Datum (BMF vom 03.03.2022).
