@@ -902,11 +902,20 @@ interface CheckContext {
 
 type DefinitionRule = (context: CheckContext) => void;
 
-/** Reference checks on an already decoded definition; an empty list means the definition is sound. */
+/**
+ * No more problems than this are collected (audit 2026-12-24): the screen shows the first few, and a
+ * crafted file can multiply them until the memory runs out.
+ */
+const MAX_ISSUES = 100;
+
+/**
+ * Reference checks on an already decoded definition; an empty list means the definition is sound, a
+ * full one (`MAX_ISSUES`) may be cut off.
+ */
 export function checkFormDefinition(definition: FormDefinition): DecodeIssue[] {
   const issues: DecodeIssue[] = [];
   const report = (path: string, message: string) => {
-    issues.push({ path, message });
+    if (issues.length < MAX_ISSUES) issues.push({ path, message });
   };
   const fields = collectFields(definition, report);
   const context: CheckContext = {
@@ -1807,6 +1816,19 @@ const ONLY_TAKEN_REFUSES = [
   'explainer',
 ] as const satisfies readonly (keyof FieldDefinition)[];
 
+/** Options of the other field named per field as missing; the search for more of them stops there. */
+const NAMED_OPTIONS = 5;
+
+/** The first ids of `ids` that `known` does not have (`NAMED_OPTIONS`). */
+function firstMissing(ids: Iterable<string>, known: (id: string) => boolean): string[] {
+  const missing: string[] = [];
+  for (const id of ids) {
+    if (!known(id)) missing.push(id);
+    if (missing.length === NAMED_OPTIONS) break;
+  }
+  return missing;
+}
+
 /**
  * fromRole: another role's top-level field of the same type, itself not taken from a third role
  * (two fields may propose each other, both `changeable`);
@@ -1814,6 +1836,13 @@ const ONLY_TAKEN_REFUSES = [
  * or `map` translates every one of them into an own option.
  */
 function fromRoleFields({ fields, report }: CheckContext): void {
+  // Many fields may take over from the same one: its options are looked up once.
+  const optionIds = new Map<FieldDefinition, ReadonlySet<string>>();
+  const idsOf = (field: FieldDefinition): ReadonlySet<string> => {
+    const ids = optionIds.get(field) ?? new Set(optionsOf(field).map((option) => option.id));
+    optionIds.set(field, ids);
+    return ids;
+  };
   for (const { field, path } of fields.values()) {
     const from = field.fromRole;
     if (!from) continue;
@@ -1855,26 +1884,25 @@ function fromRoleFields({ fields, report }: CheckContext): void {
     if (field.type === 'repeatGroup') report(at, 'tables cannot be taken from another role');
     if (field.initial !== undefined)
       report(`${path}.initial`, 'a taken-over field has no preselection');
-    const own = new Set(optionsOf(field).map((option) => option.id));
-    const theirs = optionsOf(source.field).map((option) => option.id);
-    if (from.map !== undefined) {
+    const own = idsOf(field);
+    const theirs = idsOf(source.field);
+    const { map } = from;
+    if (map !== undefined) {
       // A translation (2026-11-26): every answer of the other field to one own option.
       if (field.type !== 'choice') report(`${at}.map`, 'only a choice can translate answers');
       if (back !== undefined)
         report(`${at}.map`, 'two fields proposing each other translate nothing');
-      for (const option of theirs) {
-        if (!Object.hasOwn(from.map, option))
-          report(`${at}.map`, `answer "${option}" of the other field is not translated`);
+      for (const option of firstMissing(theirs, (id) => Object.hasOwn(map, id))) {
+        report(`${at}.map`, `answer "${option}" of the other field is not translated`);
       }
-      for (const [key, target] of Object.entries(from.map)) {
-        if (!theirs.includes(key))
+      for (const [key, target] of Object.entries(map)) {
+        if (!theirs.has(key))
           report(`${at}.map.${key}`, `"${key}" is no answer of the other field`);
         if (!own.has(target)) report(`${at}.map.${key}`, `"${target}" is no option of this field`);
       }
     } else {
-      for (const option of theirs) {
-        if (!own.has(option))
-          report(`${path}.options`, `option "${option}" of the other field is missing`);
+      for (const option of firstMissing(theirs, (id) => own.has(id))) {
+        report(`${path}.options`, `option "${option}" of the other field is missing`);
       }
     }
   }

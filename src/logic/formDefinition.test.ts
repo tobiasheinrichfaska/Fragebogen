@@ -1357,3 +1357,46 @@ describe('the reserved link key "formular"', () => {
     });
   });
 });
+
+// Audit 2026-12-24: one issue per missing option and field ran out of memory on a crafted file far
+// below the package limit; the page was gone instead of refusing the file.
+describe('a crafted definition with far more problems than anyone reads', () => {
+  const crafted = (map?: Record<string, string>): FormDefinition => {
+    const d = definition();
+    const choice = (id: string, role: string, options: string[]): FieldDefinition => ({
+      ...textField(id),
+      role,
+      type: 'choice',
+      options: options.map((option) => ({ id: option, label: 'O' })),
+    });
+    d.sections[0]?.fields.push(
+      choice(
+        'quelle',
+        'arbeitgeber',
+        Array.from({ length: 2000 }, (_, i) => `o${i}`),
+      ),
+      ...Array.from({ length: 500 }, (_, i) => ({
+        ...choice(`ziel${i}`, 'person', ['o0']),
+        fromRole: { role: 'arbeitgeber', field: 'quelle', ...(map ? { map } : {}) },
+      })),
+    );
+    return d;
+  };
+
+  it.each([
+    ['options missing', undefined, 'option "o1" of the other field is missing'],
+    ['answers not translated', { o0: 'o0' }, 'answer "o1" of the other field is not translated'],
+  ])('is refused with a bounded list: %s', (_name, map, message) => {
+    const issues = checkFormDefinition(crafted(map));
+    expect(issues[0]?.message).toBe(message);
+    expect(issues.length).toBeLessThanOrEqual(100);
+  });
+
+  it('stops collecting whichever rule finds the problems', () => {
+    const d = definition();
+    d.sections[0]?.fields.push(
+      ...Array.from({ length: 500 }, (_, i) => ({ ...textField(`feld${i}`), role: 'niemand' })),
+    );
+    expect(checkFormDefinition(d)).toHaveLength(100);
+  });
+});

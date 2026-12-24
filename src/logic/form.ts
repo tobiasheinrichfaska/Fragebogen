@@ -239,17 +239,34 @@ export function fieldLabelIn(fields: ReadonlyMap<FieldId, FieldDefinition>, id: 
   return fields.get(id)?.label ?? id;
 }
 
+/**
+ * The fields a rule may name: a column's condition names columns of its own table (e.g. the hours of
+ * absence only for an hourly wage), so they are next to the top-level fields — ids are unique in a
+ * form.
+ */
+export function fieldsAndColumnsById(
+  definition: FormDefinition,
+): ReadonlyMap<FieldId, FieldDefinition> {
+  const fields = new Map(fieldsById(definition));
+  for (const top of definition.sections.flatMap((section) => section.fields)) {
+    for (const column of top.columns ?? []) fields.set(column.id, column);
+  }
+  return fields;
+}
+
 /** The field's rules in German, for hints on screen and the catalogue overview. */
 export function describeFieldRules(
   definition: FormDefinition,
   field: FieldDefinition,
 ): { input: string; requirement: string } {
-  // A column's condition names columns of its own table (e.g. the hours of absence only for an
-  // hourly wage): they are looked up next to the top-level fields — ids are unique in a form.
-  const fields = new Map(fieldsById(definition));
-  for (const top of definition.sections.flatMap((section) => section.fields)) {
-    for (const column of top.columns ?? []) fields.set(column.id, column);
-  }
+  return describeFieldRulesIn(fieldsAndColumnsById(definition), field);
+}
+
+/** The same with the fields already looked up (`fieldsAndColumnsById`), for many fields of a form. */
+export function describeFieldRulesIn(
+  fields: ReadonlyMap<FieldId, FieldDefinition>,
+  field: FieldDefinition,
+): { input: string; requirement: string } {
   const when = field.showIf ? `erst wenn ${describeCondition(field.showIf, fields)}` : 'immer';
   if (field.fromRole?.onlyTaken === true) {
     const input = 'nie gefragt, nur übernommen';

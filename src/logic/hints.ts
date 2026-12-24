@@ -5,14 +5,7 @@
 import { describeCondition, evaluateCondition, forEachLeaf } from './conditions';
 import { ageOn, dayNumber, formatGermanDate, isIsoDate, MONTH_NAMES } from './dates';
 import { displayValue } from './display';
-import {
-  fieldLabelIn,
-  fieldsById,
-  ownerOfField,
-  roleLabel,
-  takenOverValue,
-  visibility,
-} from './form';
+import { fieldLabelIn, fieldsById, roleLabel, takenOverValue, visibility } from './form';
 import { canonicalize } from './jcs';
 import {
   berufsmaessigNachVorbeschaeftigungen,
@@ -2118,18 +2111,24 @@ export function hintTestProblem(
   return undefined;
 }
 
-/** Roles whose answers a hint, exclusion or derivation rule reads. */
+/** The role of every field; a table column belongs to the role of its table. */
+export function ownersOf(definition: FormDefinition): ReadonlyMap<FieldId, RoleId> {
+  const owners = new Map<FieldId, RoleId>();
+  for (const field of definition.sections.flatMap((section) => section.fields)) {
+    owners.set(field.id, field.role);
+    for (const column of field.columns ?? []) owners.set(column.id, field.role);
+  }
+  return owners;
+}
+
+/** Roles whose answers a hint, exclusion or derivation rule reads (`owners`: `ownersOf`). */
 export function rolesOf(
   hint: Pick<CheckHint, 'when' | 'test'>,
-  definition: FormDefinition,
+  owners: ReadonlyMap<FieldId, RoleId>,
 ): Set<RoleId> {
   const roles = new Set<RoleId>();
   const add = (id: FieldId) => {
-    const role =
-      ownerOfField(definition, id) ??
-      definition.sections
-        .flatMap((section) => section.fields)
-        .find((field) => field.columns?.some((column) => column.id === id))?.role;
+    const role = owners.get(id);
     if (role !== undefined) roles.add(role);
   };
   if (hint.when) forEachLeaf(hint.when, '$', (leaf) => add(leaf.field));
@@ -2147,9 +2146,10 @@ export interface Values {
 
 /** Values of the current parts (drafts included); hidden fields count as unanswered. */
 export function valuesOf(questionnaire: Questionnaire, definition: FormDefinition): Values {
+  const owners = ownersOf(definition);
   const visible = new Map<RoleId, ReadonlyMap<FieldId, boolean>>();
   const valueOf = (id: FieldId): FieldValue => {
-    const role = ownerOfField(definition, id);
+    const role = owners.get(id);
     const part = role === undefined ? undefined : currentPart(questionnaire, role);
     if (role === undefined || !part) return null;
     let map = visible.get(role);
@@ -2244,8 +2244,9 @@ export function activeExclusions(
 export function checkHints(questionnaire: Questionnaire, definition: FormDefinition): HintResult[] {
   const values = valuesOf(questionnaire, definition);
   const { valueOf } = values;
+  const owners = ownersOf(definition);
   const results = holding(definition.checkHints ?? [], values, (hint) =>
-    [...rolesOf(hint, definition)].every((role) => currentPart(questionnaire, role)),
+    [...rolesOf(hint, owners)].every((role) => currentPart(questionnaire, role)),
   );
   return [
     ...results,
@@ -2276,9 +2277,9 @@ export function fillingHints(
   definition: FormDefinition,
   role: RoleId,
 ): (HintResult & { fields: FieldId[] })[] {
+  const owners = ownersOf(definition);
   const own = (definition.checkHints ?? []).filter(
-    (hint) =>
-      hint.showWhileFilling === true && [...rolesOf(hint, definition)].every((r) => r === role),
+    (hint) => hint.showWhileFilling === true && [...rolesOf(hint, owners)].every((r) => r === role),
   );
   const fields = new Map(own.map((hint) => [hint.id, hintFields(hint)]));
   const values = valuesOf(questionnaire, definition);

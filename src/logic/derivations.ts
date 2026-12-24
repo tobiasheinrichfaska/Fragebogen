@@ -8,6 +8,7 @@ import {
   activeExclusions,
   BAV_READINGS,
   describeHint,
+  ownersOf,
   rolesOf,
   ruleHolds,
   shorterThanAYear,
@@ -74,6 +75,7 @@ export function derive(
   if (derivations.length === 0) return [];
   const excluded = activeExclusions(questionnaire, definition);
   const values = valuesOf(questionnaire, definition);
+  const owners = ownersOf(definition);
   const filled = withBav(definition, values);
   const term = shorterThanAYear(definition, values);
   const evaluate = (derivation: Derivation): DerivationResult => {
@@ -83,7 +85,7 @@ export function derive(
       });
     }
     const rules = derivation.rules ?? [];
-    const roles = new Set(rules.flatMap((rule) => [...rolesOf(rule, definition)]));
+    const roles = new Set(rules.flatMap((rule) => [...rolesOf(rule, owners)]));
     const missing = definition.roles.filter(
       (role) => roles.has(role.id) && (questionnaire.parts[role.id] ?? []).length === 0,
     );

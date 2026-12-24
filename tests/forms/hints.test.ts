@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { visibleFields } from '../../src/logic/form';
 import { checkFormDefinition } from '../../src/logic/formDefinition';
 import { derive, describeRule } from '../../src/logic/derivations';
-import { checkHints, describeHint, HINT_TESTS } from '../../src/logic/hints';
+import { contradictions } from '../../src/logic/consistency';
+import { activeExclusions, checkHints, describeHint, HINT_TESTS } from '../../src/logic/hints';
 import type { FormDefinition, Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import { regelaltersgrenze } from '../../src/logic/regelaltersgrenze';
@@ -1178,4 +1179,47 @@ it('names table columns by their table and label in the catalogue, never by thei
   const ids = texts.flatMap((text) => columns.filter((id) => text.includes(`„${id}“`)));
   expect([...new Set(ids)]).toEqual([]);
   expect(texts.join(' ')).toContain('„Andere Beschäftigungen: Art“');
+});
+
+// Audit 2026-12-24: every value read looked through all fields for its owner, so a crafted file
+// below the package limit held the Kanzlei station about ten seconds at every change of its inbox.
+it('finds the owners of thousands of fields at once', () => {
+  const fieldCount = 11_000;
+  const { definition } = form;
+  const [section] = definition.sections;
+  if (!section) throw new Error('no section');
+  const fields = Array.from({ length: fieldCount }, (_, i) => ({
+    id: `f${i}`,
+    role: 'person',
+    type: 'text' as const,
+    label: 'F',
+    required: false,
+    purpose: 'F',
+  }));
+  const last = { field: `f${fieldCount - 1}`, answered: true } as const;
+  const hint = { id: 'viele', when: { any: Array.from({ length: 28_000 }, () => last) } };
+  const large: FormDefinition = {
+    ...definition,
+    sections: [{ ...section, fields }],
+    checkHints: [{ ...hint, message: 'Hinweis' }],
+    exclusions: [{ ...hint, message: 'Sonderfall' }],
+    consistencyRules: Array.from({ length: 8000 }, (_, i) => ({
+      kind: 'equal',
+      fields: [`f${fieldCount - 1 - i}`, `f${fieldCount - 2 - i}`],
+      message: 'Widerspruch',
+    })),
+  };
+  const q = answers({});
+  const part = q.parts.person?.at(-1);
+  if (!part) throw new Error('no part');
+  part.data = { f0: 'x' };
+  const timed = (run: () => unknown[]): number => {
+    const started = performance.now();
+    expect(run()).toEqual([]);
+    return performance.now() - started;
+  };
+  const sealedLike = { ...q, parts: { person: [{ ...part, status: 'sealed' as const }] } };
+  expect(timed(() => activeExclusions(q, large))).toBeLessThan(1000);
+  expect(timed(() => checkHints(q, large))).toBeLessThan(1000);
+  expect(timed(() => contradictions(sealedLike, large))).toBeLessThan(1000);
 });

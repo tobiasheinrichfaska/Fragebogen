@@ -11,7 +11,8 @@ import { fieldDependencies, followUpLevels } from './dependencies';
 import { editValue, suggestedText } from './display';
 import {
   activeInfoBlocks,
-  describeFieldRules,
+  describeFieldRulesIn,
+  fieldsAndColumnsById,
   fieldsById,
   fieldStates,
   infoBlockFields,
@@ -371,6 +372,7 @@ export function interviewSummary(
   const fields = definition.sections.flatMap((section) => section.fields);
   const missingRequired = [...states].filter(([, state]) => state.missing).map(([id]) => id);
   const deferred = (draft.deferred ?? []).filter((id) => states.get(id)?.visible === true);
+  const lookup = fieldsAndColumnsById(definition);
   const inactive = fields
     .filter(
       (field) =>
@@ -379,7 +381,7 @@ export function interviewSummary(
         states.get(field.id)?.visible === false &&
         (draft.data[field.id] ?? null) !== null,
     )
-    .map((field) => ({ fieldId: field.id, reason: describeFieldRules(definition, field).input }));
+    .map((field) => ({ fieldId: field.id, reason: describeFieldRulesIn(lookup, field).input }));
   const outside = outsideValidity(definition, role, draft.data);
   const missingNotices = activeInfoBlocks(definition, role, draft.data)
     .map((block) => block.id)
