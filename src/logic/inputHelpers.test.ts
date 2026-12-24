@@ -184,7 +184,9 @@ describe('definition rules for placeholders, quick answers and formats', () => {
   );
 
   it('has the fields the cases below use', () => {
-    expect(ids).toEqual(expect.arrayContaining(['person:nachname:text']));
+    expect(ids).toEqual(
+      expect.arrayContaining(['person:nachname:text', 'person:bemerkungen:text']),
+    );
   });
 
   it('accepts a placeholder of an earlier field of the same role', () => {
@@ -195,12 +197,16 @@ describe('definition rules for placeholders, quick answers and formats', () => {
     expect(checkFormDefinition(d)).toEqual([]);
   });
 
-  it('refuses a placeholder of an unknown or later field', () => {
+  it.each([
+    ['an unknown field', 'gibtEsNicht'],
+    ['a later field', 'bemerkungen'],
+    ['the field itself', 'nachname'],
+  ])('refuses a placeholder of %s', (_case, id) => {
     expect(
       problems((d) => {
-        field(d, 'nachname').question = 'Wie heißen Sie, {nachname}?';
+        field(d, 'nachname').question = `Wie heißen Sie, {${id}}?`;
       }),
-    ).toEqual([expect.stringContaining('must name an earlier field')]);
+    ).toEqual([expect.stringContaining(`"{${id}}" must name an earlier field`)]);
   });
 
   it('refuses an invalid quick answer, an empty one on a required field and one on a choice', () => {

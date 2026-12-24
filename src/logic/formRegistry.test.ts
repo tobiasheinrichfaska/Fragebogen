@@ -128,12 +128,15 @@ describe('buildFormRegistry', () => {
 
 describe('checkFieldIdStability', () => {
   it('allows new labels, new fields and removed fields', () => {
-    const relabelled = variant('1.1.0', (raw) => {
-      const field = raw.sections[0]?.fields[0];
-      if (field) field.label = 'Familienname';
-      raw.sections[0]?.fields.splice(5, 1);
+    const changed = variant('1.1.0', (raw) => {
+      const fields = raw.sections[0]?.fields;
+      const field = fields?.[0];
+      if (!fields || !field) throw new Error('fixture changed');
+      fields.splice(5, 1);
+      fields.push({ ...field, id: 'vorname', label: 'Vorname' });
+      field.label = 'Familienname';
     });
-    expect(checkFieldIdStability([decoded(beispiel), decoded(relabelled)])).toEqual([]);
+    expect(checkFieldIdStability([decoded(beispiel), decoded(changed)])).toEqual([]);
   });
 
   it('remembers removed fields: re-adding an id with another role is refused', () => {
