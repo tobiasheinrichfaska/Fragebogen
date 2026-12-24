@@ -8,7 +8,10 @@ import { compareVersions } from './formRegistry';
 import type { FieldDefinition, FormDefinition, FormValidity, RoleId } from './model';
 import type { PartData } from './form';
 
-/** Whether a date (`YYYY-MM-DD`) or month (`YYYY-MM`) lies within from … until, both inclusive. */
+/**
+ * Whether a date (`YYYY-MM-DD`) or month (`YYYY-MM`) lies within from … until, both inclusive. Compares
+ * text: whether the value is a date at all is checked by `validFor`.
+ */
 export function withinValidity(value: string, validity: FormValidity): boolean {
   const length = value.length;
   const from = validity.from.slice(0, length);
@@ -25,14 +28,28 @@ export function validityRole(definition: FormDefinition): RoleId | undefined {
   return referenceField(definition)?.role;
 }
 
+/** Whether the value is what the field holds: a real date, or a real month in a month field. */
+function isReferenceDate(field: FieldDefinition | undefined, value: string): boolean {
+  return field?.type === 'month' ? isIsoMonth(value) : isIsoDate(value);
+}
+
+/** Whether a form version is valid for a reference date; never for a value that is no date. */
+function validFor(definition: FormDefinition, value: string): boolean {
+  return (
+    definition.validity !== undefined &&
+    isReferenceDate(referenceField(definition), value) &&
+    withinValidity(value, definition.validity)
+  );
+}
+
 /** As people read it; a value that is no date or month (a crafted file) as it stands. */
 function shown(field: FieldDefinition | undefined, value: string): string {
+  if (!isReferenceDate(field, value)) return value;
   if (field?.type === 'month') {
-    if (!isIsoMonth(value)) return value;
     const [year = '', month = ''] = value.split('-');
     return `${month}.${year}`;
   }
-  return isIsoDate(value) ? formatGermanDate(value) : value;
+  return formatGermanDate(value);
 }
 
 /** "zuletzt überarbeitet am 04.11.2026 um 17:20" — or undefined for versions frozen without one. */
@@ -54,8 +71,9 @@ export function describeValidity(definition: FormDefinition): string | undefined
 }
 
 /**
- * The reference date of this role's data as people read it, when it lies outside the validity;
- * undefined when the role does not state it, it is still empty, or it fits.
+ * The reference date of this role's data as people read it, when it lies outside the validity or is
+ * no date at all (a crafted file); undefined when the role does not state it, it is still empty, or
+ * it fits.
  */
 export function outsideValidity(
   definition: FormDefinition,
@@ -66,7 +84,7 @@ export function outsideValidity(
   const field = referenceField(definition);
   if (!validity || field?.role !== role) return undefined;
   const value = data[validity.field];
-  if (typeof value !== 'string' || withinValidity(value, validity)) return undefined;
+  if (typeof value !== 'string' || validFor(definition, value)) return undefined;
   return shown(field, value);
 }
 
@@ -86,8 +104,7 @@ export function versionValidFor(
       (other) =>
         other.id === definition.id &&
         other.version !== definition.version &&
-        other.validity !== undefined &&
-        withinValidity(value, other.validity),
+        validFor(other, value),
     )
     .sort((a, b) => compareVersions(b.version, a.version))[0];
 }
