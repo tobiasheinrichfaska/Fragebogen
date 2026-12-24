@@ -124,7 +124,7 @@
         "agVorlesungszeitStunden": "28.00",
         "agRandzeiten": true
       },
-      "hinweis": "Die Wochenstunden stehen nur in agWochenstunden; ob die App sie für die 20-Stunden-Grenze auswertet, prüft der Test (vgl. ST-01). Am 02.11.2026 um die neuen Fragen des Fragebogens ergänzt (Wochenstunden in der Vorlesungszeit, Stunden über 20 am Wochenende, abends oder nachts: Ja)."
+      "hinweis": "Für die 20-Stunden-Grenze zählt in diesem Fall agVorlesungszeitStunden (28), nicht agWochenstunden. Am 02.11.2026 um die neuen Fragen des Fragebogens ergänzt (Wochenstunden in der Vorlesungszeit, Stunden über 20 am Wochenende, abends oder nachts: Ja)."
     },
     {
       "id": "KK-TK-03",
@@ -517,7 +517,7 @@
         "agWochenstunden": "35.00",
         "agVorlesungszeitStunden": "35.00"
       },
-      "hinweis": "Der Arbeitgeber meldet die Art als Praktikum; erwartet ist trotzdem 110, weil die kurzfristige Beschäftigung vorgeht (TK S. 9: Reihenfolge 110 → 109 → 106). Vgl. Gruppe C der Abweichungen. Am 02.11.2026 um die neuen Fragen des Fragebogens ergänzt (Wochenstunden in der Vorlesungszeit, über 20 Stunden: Lage nicht angegeben)."
+      "hinweis": "Der Arbeitgeber meldet die Art als Praktikum; erwartet ist trotzdem 110, weil die kurzfristige Beschäftigung vorgeht (TK S. 9: Reihenfolge 110 → 109 → 106). Am 02.11.2026 um die neuen Fragen des Fragebogens ergänzt (Wochenstunden in der Vorlesungszeit, über 20 Stunden: Lage nicht angegeben)."
     },
     {
       "id": "KK-TK-10",

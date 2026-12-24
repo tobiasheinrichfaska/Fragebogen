@@ -297,7 +297,7 @@ describe('manual_tests/ as the catalogue', () => {
     );
   });
 
-  // Tobias 2026-11-07: opening a test asks to restart the app with the environment that suits it.
+  // Every offered test names where it begins: a start link or the start page (Tobias 2026-11-07).
   it('knows the environment of every test the test area offers', () => {
     const offered = cases.filter((c) => testAreaOf(c).offered);
     const kinds = offered.map((c) => testEnvironment(c).kind);
