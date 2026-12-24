@@ -1230,8 +1230,9 @@ Key design decisions (details in `docs/plan.md`):
   sheets from 2002–2005; re-check soon: Panama (announced 05/2026), Kamerun, Libyen, Jamaika (pilot
   2026), Uganda, Timor-Leste. A changed list needs a new set id (frozen forms keep theirs). The SV
   report itself allows an empty foreign postcode (DSME DBAN018) — the requirement is the app's choice.
-  In production since 2026-11-06 with the SEPA-Mandat 1.1.0; the production Sofortmeldung 1.0.0
-  still has the postcode voluntary.
+  In production since 2026-11-06 with the SEPA-Mandat 1.1.0, then with the
+  Personalfragebogen 1.0.0 (2026-11-12) and the Sofortmeldung 1.1.0 (2026-11-26); only questionnaires
+  on the Sofortmeldung up to 1.0.0 or the SEPA-Mandat 1.0.0 leave the postcode voluntary.
 
 - **Link with a password (2026-11-06; asked as a dialog since 2026-11-13):** optional („Mit Kennwort schützen?“ when the PDF or link is requested, „Ohne Kennwort“ first). The
   password is always proposed by the app (12 of 32 characters, 60 bits) — no own passwords, so none is
