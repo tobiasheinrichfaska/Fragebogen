@@ -360,7 +360,7 @@ test('MT-107: check hints on the insurance number and a postcode abroad', async 
   await expectQuiet(page, found);
 });
 
-test('MT-108: hours, degree of disability and number plate (drafts)', async ({ page }) => {
+test('MT-108: hours, degree of disability and number plate', async ({ page }) => {
   // The employer of a part-time job is past the working time already; it is changed here.
   const { found, app } = await openTestApp(
     page,

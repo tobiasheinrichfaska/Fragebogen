@@ -1108,9 +1108,9 @@ test('MT-131: the Kanzlei part passes on as a link with a password', async ({
   await there.quiet();
   await other.close();
 
-  // The app does not keep the password: back in the overview the box is off again, and a new
-  // protected link gets a new password. (Left by closing the Kanzlei part once more: starting the
-  // account holder's part would leave a draft, and a draft cannot be passed on at all.)
+  // The app does not keep the password: back in the overview no protection is chosen any more, and
+  // a new protected link gets a new password. (Left by closing the Kanzlei part once more: starting
+  // the account holder's part would leave a draft, which only an interim link can pass on.)
   await role(app, KANZLEI).getByRole('button', { name: 'Abschluss zurücknehmen' }).click();
   for (let i = 0; i < 20 && (await heading(app)) !== 'Zusammenfassung'; i++) await next(app);
   await press(app, 'Weiter zum Abschluss');
