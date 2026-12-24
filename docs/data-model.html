@@ -538,7 +538,12 @@ erforderlichen Rollen vorhanden und alle <code>partLinks</code> verknüpft.</p>
   <tr><td><code>guardianMissing</code></td><td>Die Person ist am Ortsdatum ihrer Unterschrift unter 18, die gesetzliche Vertretung hat noch nicht unterschrieben (Einzelheit z. B. „16 Jahre am 29.10.2026“)</td></tr>
   <tr><td><code>guardianNotBound</code></td><td>Die Vertretung hat eine ältere Fassung der Person bestätigt; die Person hat danach neu unterschrieben</td></tr>
   <tr><td><code>guardianNameMissing</code></td><td>Die Vertretung hat keinen Namen angegeben (nur bei manipulierten Dateien möglich)</td></tr>
+  <tr><td><code>conditionalRoleMissing</code></td><td>Eine Antwort macht einen weiteren Teil erforderlich (<code>requiredIf</code> mit <code>kind: answer</code>, z. B. Ehegatte bei Zusammenveranlagung), er ist noch nicht unterschrieben</td></tr>
+  <tr><td><code>conditionalRoleNotBound</code></td><td>Dieser weitere Teil bestätigt nicht die aktuelle Fassung des Teils, dessen Antwort ihn erforderlich macht</td></tr>
+  <tr><td><code>conditionalRoleNameMissing</code></td><td>In diesem weiteren Teil fehlt der Name der unterschreibenden Person (nur bei manipulierten Dateien möglich)</td></tr>
   <tr><td><code>ageUnknown</code></td><td>Geburtsdatum ist kein Datum oder liegt nach dem Unterschriftstag; gilt vorsichtshalber als „Vertretung erforderlich“</td></tr>
+  <tr><td><code>outsideValidity</code></td><td>Der Stichtag im gesiegelten Teil liegt außerhalb der Gültigkeit der Formularfassung (<code>validity</code>)</td></tr>
+  <tr><td><code>outOfScope</code></td><td>Ein ausgeschlossener Sonderfall trifft zu (<code>exclusions</code>); die Einzelheiten nennen ihn</td></tr>
   <tr><td><code>roleMissing</code></td><td>Nur in <code>completenessGaps</code>: Eine unbedingte Rolle hat noch keinen Teil</td></tr>
   <tr><td><code>partsNotLinked</code></td><td>Nur in <code>completenessGaps</code>: Bei einem Paar aus <code>partLinks</code> bestätigt keiner der beiden Teile die aktuelle Fassung des anderen, etwa nachdem der Arbeitgeber seinen Teil nach der Unterschrift der Person geändert hat</td></tr>
 </table>
