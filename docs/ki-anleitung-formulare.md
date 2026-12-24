@@ -256,6 +256,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   befristet bis, Vollzeit oder Teilzeit und Wochenstunden der Vorlesungszeit dieser Beschäftigung: ist sie
   selbst über 20 Stunden, ergeben alle Zeiten über 20 Stunden im Jahr bis zu ihrem Ende mehr als
   182 Kalendertage – der Vorschlag verlangt immer eine Prüfung);
+  `wenigerAls15Wochenstunden` und das Gegenteil `mindestens15Wochenstunden` (Auswahl Arbeitszeitmodell und
+  dieselben elf Stundenfelder wie bei `werkstudentenprivilegNachArbeitszeit`, dann die Spalte Stunden der
+  weiteren Beschäftigungen, Stunden und Wochen eines Schichtzyklus: zusammen unter 15 Wochenstunden, die
+  Grenze neben Arbeitslosengeld; ohne Stunden kein Ergebnis);
   `kurzfristigBefristetBisDreiMonate` (wie die
   Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
   (dieselben Felder: ebenso, für berufsmäßig Beschäftigte nur mit einem Entgelt bis zur Minijob-Grenze); `kurzfristigGegeben`, `kurzfristigGegebenBisGeringfuegigkeitsgrenze` und

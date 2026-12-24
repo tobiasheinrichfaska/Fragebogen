@@ -1533,6 +1533,43 @@ const werkstudentenprivilegNachArbeitszeit: HintTest = {
   },
 };
 
+const ARBEITSLOS_STUNDEN = 15;
+
+/**
+ * Less than 15 hours a week, together with the other jobs: only then the claim to Arbeitslosengeld
+ * remains and with it the exemption in the Arbeitslosenversicherung (§ 27 Abs. 5, § 138 Abs. 3
+ * SGB III; Geringfügigkeits-Richtlinien 2026 B 4). Missing hours of another job ask for a check;
+ * without the hours of this job no result, unless the others reach the limit alone. Arguments: the
+ * working-time model with its hours as in `werkstudentenprivilegNachArbeitszeit`, the hours of the
+ * other jobs (column), hours and weeks of a shift cycle.
+ */
+const wenigerAls15Wochenstunden: HintTest = {
+  args: ['choice', ...Array<FieldType>(14).fill('number')],
+  describe: ([modell = '', ...rest]) =>
+    `nach den Wochenstunden laut „${modell}“ (mit „${rest[11] ?? ''}“) weniger als 15 Wochenstunden vorliegen`,
+  run: ([modell, ...rest]) => {
+    const own = weeklyHours(modell, rest.slice(0, 11), rest.slice(12));
+    const jobs = column(rest[11]).map(numberOrUndefined);
+    const others = jobs.reduce<number>((sum, value) => sum + (value ?? 0), 0);
+    if (own === undefined && others < ARBEITSLOS_STUNDEN) return undefined;
+    const total = Math.round(((own ?? 0) + others) * 100) / 100;
+    const holds = total < ARBEITSLOS_STUNDEN;
+    const unknown = holds && jobs.includes(undefined);
+    return {
+      holds,
+      ...(unknown ? { uncertain: true } : {}),
+      detail: [
+        others > 0
+          ? `${own === undefined ? '' : `${hours(own)} + `}${hours(others)} Stunden anderer Beschäftigungen = ${hours(total)} Wochenstunden.`
+          : `${hours(total)} Wochenstunden.`,
+        ...(unknown
+          ? ['Die Stunden einer anderen Beschäftigung fehlen; sie zählen mit – bitte nachfragen.']
+          : []),
+      ],
+    };
+  },
+};
+
 /**
  * A job chosen as short-term that is not one, but a Minijob: its pay with the other short-term
  * jobs running at the same time within the limit (B 2.3.3, example 4d) and a Minijob next to the
@@ -2142,6 +2179,8 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   werkstudentenprivileg,
   werkstudentenprivilegNachArbeitszeit,
   mehrAls26WochenUeber20Stunden,
+  wenigerAls15Wochenstunden,
+  mindestens15Wochenstunden: negated(wenigerAls15Wochenstunden),
   geringfuegigEntlohnt,
   geringfuegigEntlohntNebenBefreitemMinijob: minijobMitAnderem('nebenBefreitem'),
   geringfuegigEntlohntOhneAnderenMinijob: minijobMitAnderem('ohneAnderen'),

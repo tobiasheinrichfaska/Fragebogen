@@ -724,14 +724,14 @@ const CASES: Record<string, Row[]> = {
       }),
       minijob(),
       '101 (p) · 1301 (p)',
-      '101 (p) · 3301 (p)',
+      '119 (p) · 3301 (p)',
     ],
     [
       'Altersvollrente, gesetzlich, weiterer Minijob hebt über die JAEG',
       pensioner(mainJob('6400.00')),
       minijob(),
       '101 (p) · 1301 (p)',
-      '101 (p) · 3301 (p)',
+      '119 (p) · 3301 (p)',
     ],
     [
       'Rente wegen voller Erwerbsminderung, nicht versichert',
@@ -767,6 +767,155 @@ const CASES: Record<string, Row[]> = {
       '101 · 1111 (p)',
     ],
   ],
+  'kein Minijob neben Altersvollrente oder Versorgung: 119 oder 120, nicht 101 (DEÜV Anlage 2)': [
+    [
+      'nach der Regelaltersgrenze, Minijob mit 700 €',
+      pensioner(),
+      minijob({ agMonatsentgelt: '700.00' }),
+      '101 (p) · 3321 (p)',
+      '119 (p) · 3321',
+    ],
+    [
+      'mit einem anderen Minijob über der Grenze',
+      pensioner(otherMinijob()),
+      minijob({ agMonatsentgelt: '400.00' }),
+      '101 (p) · 3321 (p)',
+      '119 (p) · 3321',
+    ],
+    [
+      'versicherungspflichtig gewählt, mit einem Minijob zusammengerechnet',
+      pensioner(otherMinijob()),
+      employer({ agMonatsentgelt: '400.00' }),
+      '101 (p) · 3321 (p)',
+      '119 (p) · 3321',
+    ],
+    [
+      'mit Verzicht auf die Rentenversicherungsfreiheit',
+      pensioner({ rvVerzicht: 'ja' }),
+      minijob({ agMonatsentgelt: '700.00' }),
+      '101 (p) · 3121 (p)',
+      '120 (p) · 3121',
+    ],
+    [
+      'vor der Regelaltersgrenze',
+      pensioner({ geburtsdatum: '1962-06-10' }),
+      minijob({ agMonatsentgelt: '700.00' }),
+      '101 (p) · 3111',
+      '120 (p) · 3111',
+    ],
+    [
+      'vor der Regelaltersgrenze, versicherungspflichtig gewählt, zusammengerechnet',
+      pensioner({ geburtsdatum: '1962-06-10', ...otherMinijob() }),
+      employer({ agMonatsentgelt: '400.00' }),
+      '101 (p) · 3111',
+      '120 (p) · 3111',
+    ],
+    [
+      'vor der Regelaltersgrenze, für das Versorgungswerk befreit: weiter 101',
+      pensioner({ geburtsdatum: '1962-06-10', versorgungswerk: 'befreit' }),
+      minijob({ agMonatsentgelt: '700.00' }),
+      '101 (p) · 3011',
+      '101 (p) · 3011',
+    ],
+    [
+      'Pension wegen Alters mit Beihilfe',
+      earlyPension({ bezugRente: false, geburtsdatum: '1957-05-17' }),
+      minijob({ agMonatsentgelt: '700.00' }),
+      '101 (p) · 0320 (p)',
+      '119 (p) · 0320',
+    ],
+    ['bis zur Grenze bleibt es beim Minijob', pensioner(), minijob(), '109 · 6500', '109 · 6500'],
+    [
+      'klar darüber, mit einem Minijob daneben: ohne Prüfung',
+      pensioner(otherMinijob()),
+      employer({ agMonatsentgelt: '1200.00' }),
+      '119 · 3321 (p)',
+      '119 · 3321',
+    ],
+    [
+      'ohne Rente: weiter 101',
+      person(),
+      minijob({ agMonatsentgelt: '700.00' }),
+      '101 (p) · 1111',
+      '101 (p) · 1111',
+    ],
+  ],
+  'Arbeitslosengeld macht nur unter 15 Wochenstunden frei (§ 27 Abs. 5, § 138 Abs. 3 SGB III)': [
+    ['14,99 Stunden', unemployed(), partTime('14.99'), '101 · 1101 (p)', '101 · 1101 (p)'],
+    ['15 Stunden', unemployed(), partTime('15.00'), '101 · 1101 (p)', '101 · 1111 (p)'],
+    [
+      'Vollzeit mit 40 Stunden',
+      unemployed(),
+      employer({ agArbeitszeitform: 'vollzeit', agWochenstunden: '40.00' }),
+      '101 · 1101 (p)',
+      '101 · 1111 (p)',
+    ],
+    [
+      '10 Stunden, 5 in einer anderen Beschäftigung',
+      unemployed(otherMinijob('5.00')),
+      partTime('10.00'),
+      '101 · 1101 (p)',
+      '101 · 1111 (p)',
+    ],
+    [
+      '10 Stunden, die einer anderen Beschäftigung fehlen',
+      unemployed(otherMinijob()),
+      partTime('10.00'),
+      '101 · 1101 (p)',
+      '101 · 1101 (p)',
+    ],
+    [
+      'Ausbildung in Vollzeit, Stunden unbekannt',
+      unemployed(),
+      training({ agArbeitszeitmodell: 'anderes', agWochenstunden: null }),
+      '102 · 1101 (p)',
+      '102 · 1111 (p)',
+    ],
+    [
+      'Teilzeit, Stunden unbekannt',
+      unemployed(),
+      employer({ agArbeitszeitmodell: 'anderes', agWochenstunden: null }),
+      '101 · 1101 (p)',
+      '101 · 1101 (p)',
+    ],
+  ],
+  'zurzeit nicht versichert: Pflegeversicherung wie Krankenversicherung (§ 20 Abs. 1 SGB XI)': [
+    [
+      'hauptberuflich selbständig',
+      person({ ...selfEmployed, krankenversicherung: 'keine' }),
+      employer(),
+      '101 · 1111 (p)',
+      '101 · 0110 (p)',
+    ],
+    [
+      'hauptberuflich selbständig mit Altersvollrente',
+      pensioner({ ...selfEmployed, krankenversicherung: 'keine' }),
+      employer(),
+      '119 · 1321 (p)',
+      '119 · 0320 (p)',
+    ],
+    [
+      'Beamter mit Beihilfe',
+      person({ status: 'beamter', beamtBeihilfe: true, krankenversicherung: 'keine' }),
+      employer(),
+      '101 · 0111 (p)',
+      '101 · 0110 (p)',
+    ],
+    [
+      'über der Jahresarbeitsentgeltgrenze',
+      person({ krankenversicherung: 'keine' }),
+      employer({ agMonatsentgelt: '7000.00', agUeberJaeg: true }),
+      '101 · 0111 (p)',
+      '101 · 0110 (p)',
+    ],
+    [
+      'nebenbei selbständig: weiter versicherungspflichtig',
+      person({ status: 'selbstaendig', selbstHauptberuf: false, krankenversicherung: 'keine' }),
+      employer(),
+      '101 · 1111 (p)',
+      '101 · 1111 (p)',
+    ],
+  ],
 };
 
 function pensioner(more: Answers = {}): Answers {
@@ -782,6 +931,28 @@ function earlyPension(more: Answers = {}): Answers {
     krankenversicherung: 'privat',
     ...more,
   });
+}
+/** Another Minijob of 400 €, with its weekly hours where they are known. */
+function otherMinijob(jobStundenWoche?: string): Answers {
+  return {
+    weitereBeschaeftigung: true,
+    weitereJobs: [
+      {
+        rowId: 'r1',
+        jobArbeitgeber: 'Laden',
+        jobArt: 'minijob',
+        jobSeit: '2025-02-01',
+        jobEntgeltMonat: '400.00',
+        ...(jobStundenWoche === undefined ? {} : { jobStundenWoche }),
+      },
+    ],
+  };
+}
+function unemployed(more: Answers = {}): Answers {
+  return person({ status: 'arbeitslos', leistungArbeitslos: 'arbeitslosengeld', ...more });
+}
+function partTime(agWochenstunden: string): Answers {
+  return employer({ agMonatsentgelt: '1000.00', agWochenstunden });
 }
 /** A main job and, next to it, the Minijob that stays free: the one assessed is a further one. */
 function mainJob(jobEntgeltMonat: string): Answers {

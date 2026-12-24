@@ -267,6 +267,7 @@ describe('check hints — definition rules', () => {
       'kurzfristigGegebenBisGeringfuegigkeitsgrenze',
       'listeneintragNichtGueltig',
       'mehrAls26WochenUeber20Stunden',
+      'mindestens15Wochenstunden',
       'minijobNebenHauptbeschaeftigung',
       'nichtKurzfristigGegeben',
       'nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze',
@@ -290,6 +291,7 @@ describe('check hints — definition rules', () => {
       'weitererMinijobNebenJaegFreierHauptbeschaeftigung',
       'weitererMinijobNebenJaegFreierHauptbeschaeftigungBisGrenze',
       'weitererMinijobUeberJaeg',
+      'wenigerAls15Wochenstunden',
       'werkstudentenprivileg',
       'werkstudentenprivilegNachArbeitszeit',
     ]);
@@ -669,6 +671,43 @@ describe('the Werkstudentenprivileg after the working time', () => {
     expect(run('schicht', { woche: '10.00' })).toBeUndefined();
     expect(run('altersteilzeit', { woche: '10.00' })).toBeUndefined();
     expect(run('', { woche: '10.00' })).toBeUndefined();
+  });
+});
+
+// Arbeitslosengeld (§ 27 Abs. 5, § 138 Abs. 3 SGB III), since the Personalfragebogen 1.4.0.
+describe('the 15 hours a week next to Arbeitslosengeld', () => {
+  const none = Array<null>(10).fill(null);
+  const args = (woche: string | null, others: (string | null)[] | null) =>
+    ['wechselnd', woche, ...none, others, null, null] as never;
+  const less = (woche: string | null, others: (string | null)[] | null = null) =>
+    HINT_TESTS.wenigerAls15Wochenstunden?.run(args(woche, others));
+
+  it('ends at 15 hours, with the other jobs together', () => {
+    expect(less('14.99')).toEqual({ holds: true, detail: ['14,99 Wochenstunden.'] });
+    expect(less('15.00')?.holds).toBe(false);
+    expect(less('10.10', ['4.80'])).toEqual({
+      holds: true,
+      detail: ['10,1 + 4,8 Stunden anderer Beschäftigungen = 14,9 Wochenstunden.'],
+    });
+    expect(less('10.00', ['5.00'])?.holds).toBe(false);
+  });
+
+  it('asks for a check where the hours of another job are missing', () => {
+    expect(less('10.00', [null])).toMatchObject({ holds: true, uncertain: true });
+    expect(less('10.00', ['5.00', null])).not.toHaveProperty('uncertain');
+  });
+
+  it('says nothing without the own hours, unless the other jobs reach 15 alone', () => {
+    expect(less(null)).toBeUndefined();
+    expect(less(null, ['8.00'])).toBeUndefined();
+    expect(less(null, ['20.00'])?.holds).toBe(false);
+  });
+
+  it('has its opposite as a test of its own', () => {
+    const atLeast = HINT_TESTS.mindestens15Wochenstunden;
+    expect(atLeast?.run(args('15.00', null))?.holds).toBe(true);
+    expect(atLeast?.run(args('14.99', null))?.holds).toBe(false);
+    expect(atLeast?.run(args(null, null))).toBeUndefined();
   });
 });
 

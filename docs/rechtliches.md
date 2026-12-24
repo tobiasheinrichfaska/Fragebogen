@@ -229,7 +229,8 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
     Nr. 2, 5 SGB V; § 5 Abs. 1 SGB VI); knappschaftliche Betriebe (Datenbaustein Knappschaft/See,
     Tz. 1.3.5).
   - **Aus vorhandenen Angaben, ausgewertet in den Vorschlägen zu den Beitragsgruppen:**
-    Arbeitslosengeld macht arbeitslosenversicherungsfrei (§ 27 Abs. 5 SGB III). Wer im Voraus auf **weniger** als
+    Arbeitslosengeld macht arbeitslosenversicherungsfrei (§ 27 Abs. 5 SGB III), aber nur unter 15
+    Wochenstunden (siehe Abschnitt 12). Wer im Voraus auf **weniger** als
     zehn Wochen befristet beschäftigt ist, hat keinen Krankengeldanspruch: Die Entgeltfortzahlung
     beginnt erst nach vier Wochen (§ 3 Abs. 3 EntgFG), es bleiben also keine sechs Wochen
     (§ 44 Abs. 2 Satz 1 Nr. 3 SGB V); daraus folgt der ermäßigte Beitragssatz (§ 243 SGB V). Beides
@@ -426,7 +427,17 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
 - **Hauptberuflich Selbständige:** in einer Beschäftigung daneben nicht krankenversicherungspflichtig
   (§ 5 Abs. 5 SGB V) → KV 0, PV 0, prüfen (die Krankenkasse entscheidet, was hauptberuflich ist). PV 0
   auch bei freiwilliger Versicherung: Merkblätter von Krankenkassen nennen 0110; Fußnote 2 zu DEÜV
-  Anlage 1 (PV-Ziffer bei freiwillig Versicherten) ließe sich anders lesen.
+  Anlage 1 (PV-Ziffer bei freiwillig Versicherten) ließe sich anders lesen. Das gilt auch für Personen, die
+  zurzeit nicht versichert sind: § 5 Abs. 5 fragt nicht nach der bisherigen Versicherung. Ist die
+  Beschäftigung krankenversicherungsfrei (auch wegen Beihilfe oder über der Jahresarbeitsentgeltgrenze),
+  folgt daraus keine Pflicht in der sozialen Pflegeversicherung (§ 20 Abs. 1 SGB XI) → PV 0, prüfen.
+- **Arbeitslosengeld:** Der Anspruch setzt Arbeitslosigkeit voraus, also weniger als 15 Wochenstunden, mehrere
+  Erwerbstätigkeiten zusammen (§ 138 Abs. 3 SGB III). Nur dann ist die Beschäftigung daneben
+  arbeitslosenversicherungsfrei (§ 27 Abs. 5 SGB III; Geringfügigkeits-Richtlinien 2026 B 4) → AV 0; ab 15
+  Stunden oder in Vollzeit AV 1; Stunden unbekannt → AV 0. Immer prüfen.
+- **Altersvollrente oder Versorgung wegen Alters und kein Minijob:** Übersteigt ein als Minijob vorgesehenes
+  Entgelt die Geringfügigkeitsgrenze, allein oder zusammengerechnet, gelten dieselben Personengruppen wie
+  sonst: 119, vor der Regelaltersgrenze oder mit Verzicht 120 (DEÜV Anlage 2) → prüfen.
 - **Ausbildung und vorgeschriebenes Vor- oder Nachpraktikum:** Geringverdienergrenze (121) und „ohne
   Arbeitsentgelt“ (0110) hängen am Betrag, nicht an der Art der Vergütung (DEÜV Anlage 2; Rundschreiben
   Studenten und Praktikanten vom 23.11.2016, Teil C).

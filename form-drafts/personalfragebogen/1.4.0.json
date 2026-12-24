@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T20:33",
+  "revised": "2026-12-24T20:44",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -9667,45 +9667,6 @@
           "check": true
         },
         {
-          "value": "101",
-          "when": {
-            "field": "agBeschaeftigungsart",
-            "equals": "minijob"
-          },
-          "check": true,
-          "reason": "Als Minijob vorgesehen, aber das Entgelt übersteigt die Geringfügigkeitsgrenze oder fehlt: dann versicherungspflichtig."
-        },
-        {
-          "value": "101",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "svpflichtig"
-              },
-              {
-                "field": "weitereBeschaeftigung",
-                "equals": true
-              }
-            ]
-          },
-          "test": {
-            "fn": "hoechstensGeringfuegigkeitsgrenze",
-            "args": [
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "agBeschaeftigungsbeginn",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss"
-            ]
-          },
-          "check": true,
-          "reason": "Entgelt bis zur Geringfügigkeitsgrenze, aber mit den anderen Beschäftigungen zusammengerechnet versicherungspflichtig (§ 8 Abs. 2 SGB IV)."
-        },
-        {
           "value": "110",
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
           "when": {
@@ -11456,6 +11417,67 @@
           "when": {
             "all": [
               {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeBisMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird, und für diese Beschäftigung zugunsten des Versorgungswerks befreit: nicht rentenversicherungspflichtig, daher nicht 120 (DEÜV Anlage 2 und 16: 120 nur mit Rentenversicherung 1). Ab dem Folgemonat 119.",
+          "check": true
+        },
+        {
+          "value": "101",
+          "when": {
+            "all": [
+              {
                 "field": "rentenart",
                 "equals": "altersvoll"
               },
@@ -11476,6 +11498,89 @@
             "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
           },
           "reason": "Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird, und für diese Beschäftigung zugunsten des Versorgungswerks befreit: nicht rentenversicherungspflichtig, daher nicht 120 (DEÜV Anlage 2 und 16: 120 nur mit Rentenversicherung 1). Ab dem Folgemonat 119."
+        },
+        {
+          "value": "120",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "geburtsdatum",
+                            "onOrBefore": "1959-11-02"
+                          },
+                          {
+                            "field": "ragErreicht",
+                            "equals": "ja"
+                          }
+                        ]
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              }
+            ]
+          },
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Versorgung oder Vollrente wegen Alters mit Verzicht auf die Rentenversicherungsfreiheit (§ 5 Abs. 4 S. 2 SGB VI); die Person nennt daneben eine Befreiung zugunsten des Versorgungswerks. Beides zugleich schließt sich aus – bitte klären, was gilt.",
+          "check": true
         },
         {
           "value": "120",
@@ -11531,6 +11636,61 @@
           "when": {
             "all": [
               {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "versorgungswerkAlter"
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNichtErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Altersrente des Versorgungswerks vor der Regelaltersgrenze und für diese Beschäftigung befreit: Bis zur Altersgrenze des Versorgungswerks bleibt es bei der Befreiung (101, Rentenversicherung 0; TK Beratungsblatt Rentner, Abschnitt 3.2). Ist diese Altersgrenze schon erreicht, gilt 119 mit 3 (§ 5 Abs. 4 S. 1 Nr. 2, § 172 Abs. 1 SGB VI) – beim Versorgungswerk klären.",
+          "check": true
+        },
+        {
+          "value": "101",
+          "when": {
+            "all": [
+              {
                 "field": "rentenart",
                 "equals": "versorgungswerkAlter"
               },
@@ -11545,6 +11705,85 @@
             "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
           },
           "reason": "Altersrente des Versorgungswerks vor der Regelaltersgrenze und für diese Beschäftigung befreit: Bis zur Altersgrenze des Versorgungswerks bleibt es bei der Befreiung (101, Rentenversicherung 0; TK Beratungsblatt Rentner, Abschnitt 3.2). Ist diese Altersgrenze schon erreicht, gilt 119 mit 3 (§ 5 Abs. 4 S. 1 Nr. 2, § 172 Abs. 1 SGB VI) – beim Versorgungswerk klären.",
+          "check": true
+        },
+        {
+          "value": "120",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "geburtsdatum",
+                            "onOrBefore": "1959-11-02"
+                          },
+                          {
+                            "field": "ragErreicht",
+                            "equals": "ja"
+                          }
+                        ]
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters nach der Regelaltersgrenze oder Versorgung wegen Alters (Pension, Versorgungswerk), mit Verzicht auf die Rentenversicherungsfreiheit (§ 5 Abs. 4 S. 2 SGB VI).",
           "check": true
         },
         {
@@ -11593,6 +11832,65 @@
         },
         {
           "value": "119",
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Versorgung wegen Alters (Pension, Versorgungswerk); die Person möchte sich zum Verzicht beraten lassen.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "beratung"
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "119",
           "reason": "Versorgung wegen Alters (Pension, Versorgungswerk); die Person möchte sich zum Verzicht beraten lassen.",
           "when": {
             "all": [
@@ -11618,6 +11916,61 @@
         },
         {
           "value": "119",
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Versorgung wegen Alters (Pension, Versorgungswerk): rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "119",
           "reason": "Versorgung wegen Alters (Pension, Versorgungswerk): rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI).",
           "when": {
             "any": [
@@ -11631,6 +11984,61 @@
               }
             ]
           }
+        },
+        {
+          "value": "120",
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters: Die Person gibt an, die Regelaltersgrenze erreicht zu haben, laut Geburtsdatum ist das noch nicht der Fall – bis zum Ablauf des Monats, in dem sie erreicht wird, versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). In Ausnahmefällen wird die Regelaltersgrenze früher erreicht (§ 235 Abs. 2 SGB VI); dann gilt 119.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "field": "ragErreicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNichtErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
         },
         {
           "value": "120",
@@ -11655,6 +12063,57 @@
         },
         {
           "value": "120",
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). Ab dem Folgemonat rentenversicherungsfrei – dann mit 119 ummelden, wenn die Person nicht verzichtet.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeBisMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
+          "value": "120",
           "reason": "Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). Ab dem Folgemonat rentenversicherungsfrei – dann mit 119 ummelden, wenn die Person nicht verzichtet.",
           "when": {
             "field": "rentenart",
@@ -11664,6 +12123,61 @@
             "fn": "regelaltersgrenzeBisMonatsende",
             "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
           }
+        },
+        {
+          "value": "119",
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters, laut Geburtsdatum nach der Regelaltersgrenze: rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). Die Person hat das nicht angegeben und wurde deshalb nicht nach einem Verzicht gefragt – bitte klären.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "field": "ragErreicht",
+                "in": ["nein", "unbekannt"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNachMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
         },
         {
           "value": "119",
@@ -11688,6 +12202,57 @@
         },
         {
           "value": "119",
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters nach der Regelaltersgrenze; die Person möchte sich zum Verzicht beraten lassen.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "beratung"
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "119",
           "reason": "Vollrente wegen Alters nach der Regelaltersgrenze; die Person möchte sich zum Verzicht beraten lassen.",
           "when": {
             "all": [
@@ -11705,11 +12270,97 @@
         },
         {
           "value": "119",
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters nach dem Monat, in dem die Regelaltersgrenze erreicht wurde: rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "119",
           "reason": "Vollrente wegen Alters nach dem Monat, in dem die Regelaltersgrenze erreicht wurde: rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI).",
           "when": {
             "field": "rentenart",
             "equals": "altersvoll"
           }
+        },
+        {
+          "value": "101",
+          "when": {
+            "field": "agBeschaeftigungsart",
+            "equals": "minijob"
+          },
+          "check": true,
+          "reason": "Als Minijob vorgesehen, aber das Entgelt übersteigt die Geringfügigkeitsgrenze oder fehlt: dann versicherungspflichtig."
+        },
+        {
+          "value": "101",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "svpflichtig"
+              },
+              {
+                "field": "weitereBeschaeftigung",
+                "equals": true
+              }
+            ]
+          },
+          "test": {
+            "fn": "hoechstensGeringfuegigkeitsgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss"
+            ]
+          },
+          "check": true,
+          "reason": "Entgelt bis zur Geringfügigkeitsgrenze, aber mit den anderen Beschäftigungen zusammengerechnet versicherungspflichtig (§ 8 Abs. 2 SGB IV)."
         },
         {
           "value": "101",
@@ -14712,6 +15363,27 @@
           "when": {
             "field": "krankenversicherung",
             "in": ["privat", "anderweitig"]
+          },
+          "check": true
+        },
+        {
+          "value": "0",
+          "reason": "Zurzeit nicht versichert, aber hauptberuflich selbständig: nicht krankenversicherungspflichtig, auch nicht aus einer Beschäftigung daneben (§ 5 Abs. 5 SGB V). Ob die Selbständigkeit hauptberuflich ist, entscheidet die Krankenkasse – klären, auch die Absicherung der Person.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "keine"
+              },
+              {
+                "field": "status",
+                "equals": "selbstaendig"
+              },
+              {
+                "field": "selbstHauptberuf",
+                "equals": true
+              }
+            ]
           },
           "check": true
         },
@@ -19387,7 +20059,82 @@
         },
         {
           "value": "0",
-          "reason": "Anspruch auf Arbeitslosengeld: arbeitslosenversicherungsfrei (§ 27 Abs. 5 SGB III).",
+          "reason": "Anspruch auf Arbeitslosengeld und weniger als 15 Wochenstunden, mit den anderen Beschäftigungen zusammen: arbeitslosenversicherungsfrei (§ 27 Abs. 5, § 138 Abs. 3 SGB III; Geringfügigkeits-Richtlinien B 4).",
+          "when": {
+            "field": "leistungArbeitslos",
+            "equals": "arbeitslosengeld"
+          },
+          "test": {
+            "fn": "wenigerAls15Wochenstunden",
+            "args": [
+              "agArbeitszeitmodell",
+              "agWochenstunden",
+              "agStdMo",
+              "agStdDi",
+              "agStdMi",
+              "agStdDo",
+              "agStdFr",
+              "agStdSa",
+              "agStdSo",
+              "agAbrufWochenstunden",
+              "agMonatsstunden",
+              "agJahresstunden",
+              "jobStundenWoche",
+              "agStundenZyklus",
+              "agZyklusWochen"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Ab 15 Wochenstunden, mit den anderen Beschäftigungen zusammen, besteht keine Arbeitslosigkeit und damit kein Anspruch auf Arbeitslosengeld mehr (§ 138 Abs. 3 SGB III): voller Beitrag, die Freiheit nach § 27 Abs. 5 SGB III gilt nicht (Geringfügigkeits-Richtlinien B 4).",
+          "when": {
+            "field": "leistungArbeitslos",
+            "equals": "arbeitslosengeld"
+          },
+          "test": {
+            "fn": "mindestens15Wochenstunden",
+            "args": [
+              "agArbeitszeitmodell",
+              "agWochenstunden",
+              "agStdMo",
+              "agStdDi",
+              "agStdMi",
+              "agStdDo",
+              "agStdFr",
+              "agStdSa",
+              "agStdSo",
+              "agAbrufWochenstunden",
+              "agMonatsstunden",
+              "agJahresstunden",
+              "jobStundenWoche",
+              "agStundenZyklus",
+              "agZyklusWochen"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Vollzeit, die Wochenstunden sind aus der Arbeitszeit nicht bekannt. Ab 15 Wochenstunden, mit den anderen Beschäftigungen zusammen, besteht keine Arbeitslosigkeit und damit kein Anspruch auf Arbeitslosengeld mehr (§ 138 Abs. 3 SGB III): voller Beitrag, die Freiheit nach § 27 Abs. 5 SGB III gilt nicht (Geringfügigkeits-Richtlinien B 4).",
+          "when": {
+            "all": [
+              {
+                "field": "leistungArbeitslos",
+                "equals": "arbeitslosengeld"
+              },
+              {
+                "field": "agArbeitszeitform",
+                "equals": "vollzeit"
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "0",
+          "reason": "Anspruch auf Arbeitslosengeld, die Wochenstunden sind aus der Arbeitszeit nicht bekannt: arbeitslosenversicherungsfrei nur unter 15 Wochenstunden, mit den anderen Beschäftigungen zusammen (§ 27 Abs. 5, § 138 Abs. 3 SGB III; Geringfügigkeits-Richtlinien B 4); ab 15 Stunden 1 – Stunden erfragen.",
           "when": {
             "field": "leistungArbeitslos",
             "equals": "arbeitslosengeld"
@@ -21340,6 +22087,83 @@
           },
           "check": true,
           "reason": "Privat oder anderweitig versichert, aber kein Grund für Versicherungsfreiheit erkennbar: mit der gesetzlichen Krankenversicherung auch pflegeversichert (§ 20 Abs. 1 SGB XI) – prüfen. Dann auch die Elterneigenschaft und Zahl der Kinder unter 25 erfragen, soweit nicht angegeben (§ 55 Abs. 3, 3a SGB XI)."
+        },
+        {
+          "value": "0",
+          "reason": "Zurzeit nicht versichert, mit Anspruch auf Beihilfe: Die Beschäftigung ist krankenversicherungsfrei (§ 6 Abs. 1 Nr. 2, 6, Abs. 3 SGB V), daher keine soziale Pflegeversicherung aus dieser Beschäftigung (§ 20 Abs. 1 SGB XI) – Absicherung klären.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "keine"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "beamter"
+                  },
+                  {
+                    "field": "bezugPension",
+                    "equals": true
+                  }
+                ]
+              },
+              {
+                "field": "beamtBeihilfe",
+                "equals": true
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "0",
+          "reason": "Zurzeit nicht versichert, hauptberuflich selbständig: Die Beschäftigung ist nicht krankenversicherungspflichtig (§ 5 Abs. 5 SGB V), daher keine soziale Pflegeversicherung aus dieser Beschäftigung (§ 20 Abs. 1 SGB XI) – Absicherung klären.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "keine"
+              },
+              {
+                "field": "status",
+                "equals": "selbstaendig"
+              },
+              {
+                "field": "selbstHauptberuf",
+                "equals": true
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "0",
+          "reason": "Zurzeit nicht versichert, über der Jahresarbeitsentgeltgrenze: Die Beschäftigung ist krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V), daher keine soziale Pflegeversicherung aus dieser Beschäftigung (§ 20 Abs. 1 SGB XI) – Absicherung klären.",
+          "when": {
+            "field": "krankenversicherung",
+            "equals": "keine"
+          },
+          "test": {
+            "fn": "ueberMassgeblicheJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
         },
         {
           "value": "1",
