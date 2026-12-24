@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T20:00",
+  "revised": "2026-12-24T20:06",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -4585,13 +4585,13 @@
                   },
                   {
                     "field": "agPraktikumArt",
-                    "in": ["begleitend", "freiwillig"]
+                    "in": ["orientierung", "begleitend", "freiwillig"]
                   }
                 ]
               }
             ]
           },
-          "because": "Werkstudenten und Studierende in einem freiwilligen Praktikum sind nur bis 20 Wochenstunden in der Vorlesungszeit frei (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a); allein in den Semesterferien gilt die Grenze nicht.",
+          "because": "Werkstudenten und Studierende in einem nicht vorgeschriebenen Praktikum sind nur bis 20 Wochenstunden in der Vorlesungszeit frei (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a); allein in den Semesterferien gilt die Grenze nicht.",
           "decimals": 2,
           "max": 168,
           "warnAbove": 48,
@@ -7197,7 +7197,7 @@
                   },
                   {
                     "field": "agPraktikumArt",
-                    "in": ["begleitend", "freiwillig"]
+                    "in": ["orientierung", "begleitend", "freiwillig"]
                   },
                   {
                     "field": "status",
@@ -10182,7 +10182,7 @@
                       },
                       {
                         "field": "agPraktikumArt",
-                        "in": ["begleitend", "freiwillig"]
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       },
                       {
                         "field": "status",
@@ -10360,7 +10360,7 @@
                       },
                       {
                         "field": "agPraktikumArt",
-                        "in": ["begleitend", "freiwillig"]
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       },
                       {
                         "field": "status",
@@ -10396,7 +10396,7 @@
                       },
                       {
                         "field": "agPraktikumArt",
-                        "in": ["begleitend", "freiwillig"]
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       },
                       {
                         "field": "status",
@@ -10432,7 +10432,7 @@
                       },
                       {
                         "field": "agPraktikumArt",
-                        "in": ["begleitend", "freiwillig"]
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       },
                       {
                         "field": "status",
@@ -10469,7 +10469,7 @@
                       },
                       {
                         "field": "agPraktikumArt",
-                        "in": ["begleitend", "freiwillig"]
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       },
                       {
                         "field": "status",
@@ -10546,7 +10546,7 @@
                       },
                       {
                         "field": "agPraktikumArt",
-                        "in": ["begleitend", "freiwillig"]
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       },
                       {
                         "field": "status",
@@ -10628,7 +10628,7 @@
                       },
                       {
                         "field": "agPraktikumArt",
-                        "in": ["begleitend", "freiwillig"]
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       },
                       {
                         "field": "status",
@@ -10703,7 +10703,7 @@
                   },
                   {
                     "field": "agPraktikumArt",
-                    "in": ["begleitend", "freiwillig"]
+                    "in": ["orientierung", "begleitend", "freiwillig"]
                   },
                   {
                     "field": "status",
@@ -10724,7 +10724,7 @@
             ]
           },
           "check": true,
-          "reason": "Freiwilliges Praktikum während des Studiums: Es gilt die Werkstudentenregel (höchstens 20 Wochenstunden oder in den Semesterferien) – bitte die Arbeitszeit prüfen. Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
+          "reason": "Nicht vorgeschriebenes Praktikum während des Studiums: Es gilt die Werkstudentenregel (höchstens 20 Wochenstunden oder in den Semesterferien) – bitte die Arbeitszeit prüfen. Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
           "test": {
             "fn": "werkstudentenprivileg",
             "args": [
@@ -10751,7 +10751,7 @@
                   },
                   {
                     "field": "agPraktikumArt",
-                    "in": ["begleitend", "freiwillig"]
+                    "in": ["orientierung", "begleitend", "freiwillig"]
                   },
                   {
                     "field": "status",
@@ -10768,7 +10768,7 @@
             ]
           },
           "check": true,
-          "reason": "Freiwilliges Praktikum während des Studiums: Es gilt die Werkstudentenregel (höchstens 20 Wochenstunden oder in den Semesterferien) – bitte die Arbeitszeit prüfen.",
+          "reason": "Nicht vorgeschriebenes Praktikum während des Studiums: Es gilt die Werkstudentenregel (höchstens 20 Wochenstunden oder in den Semesterferien) – bitte die Arbeitszeit prüfen.",
           "test": {
             "fn": "werkstudentenprivileg",
             "args": [
@@ -11229,7 +11229,7 @@
         },
         {
           "value": "101",
-          "reason": "Freiwilliges Praktikum einer Studentin oder eines Studenten mit mehr als 20 Wochenstunden in der Vorlesungszeit: wie bei Werkstudenten kein Privileg, versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4, A 3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten mit mehr als 20 Wochenstunden in der Vorlesungszeit: wie bei Werkstudenten kein Privileg, versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4, A 3.5).",
           "when": {
             "all": [
               {
@@ -11238,7 +11238,7 @@
               },
               {
                 "field": "agPraktikumArt",
-                "in": ["begleitend", "freiwillig"]
+                "in": ["orientierung", "begleitend", "freiwillig"]
               },
               {
                 "field": "status",
@@ -11258,6 +11258,12 @@
               {
                 "field": "versorgungswerk",
                 "equals": "befreit"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
               }
             ]
           },
@@ -13011,7 +13017,7 @@
                       },
                       {
                         "field": "agPraktikumArt",
-                        "in": ["begleitend", "freiwillig"]
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       },
                       {
                         "field": "status",
@@ -13192,7 +13198,7 @@
                   },
                   {
                     "field": "agPraktikumArt",
-                    "in": ["begleitend", "freiwillig"]
+                    "in": ["orientierung", "begleitend", "freiwillig"]
                   },
                   {
                     "field": "status",
@@ -13232,7 +13238,7 @@
               }
             ]
           },
-          "reason": "Freiwilliges Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III). Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
+          "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III). Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
           "test": {
             "fn": "werkstudentenprivileg",
             "args": [
@@ -13260,7 +13266,7 @@
                   },
                   {
                     "field": "agPraktikumArt",
-                    "in": ["begleitend", "freiwillig"]
+                    "in": ["orientierung", "begleitend", "freiwillig"]
                   },
                   {
                     "field": "status",
@@ -13296,7 +13302,7 @@
               }
             ]
           },
-          "reason": "Freiwilliges Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III).",
+          "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III).",
           "test": {
             "fn": "werkstudentenprivileg",
             "args": [
@@ -13310,6 +13316,95 @@
               "jobStundenWoche"
             ]
           }
+        },
+        {
+          "value": "3",
+          "reason": "Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, mit ihm darüber: zunächst krankenversicherungspflichtig; die Pflicht endet mit Ablauf des Kalenderjahres, wenn die Grenze auch im nächsten Jahr überschritten wird (Geringfügigkeits-Richtlinien B 2.2.2.8). Neben einer Altersvollrente, einer Rente wegen voller Erwerbsminderung oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 50 Abs. 1, § 243 SGB V).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "field": "status",
+                      "equals": "selbstaendig"
+                    },
+                    {
+                      "field": "selbstHauptberuf",
+                      "equals": true
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                }
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter", "emVoll"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "in": ["alter", "dienstunfaehigkeit"]
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "in": ["altersvoll", "emVoll"]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "weitererMinijobUeberJaeg",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2002",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
         },
         {
           "value": "1",
@@ -13911,6 +14006,57 @@
           "reason": "Über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V), freiwillig gesetzlich versichert, Selbstzahler laut Arbeitgeber."
         },
         {
+          "value": "3",
+          "reason": "Durch diese Änderung über der Jahresarbeitsentgeltgrenze: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V). Danach 9 als Firmenzahler oder 0 als Selbstzahler; war die Person schon vorher über der Grenze, gilt das sofort. Neben einer Altersvollrente, einer Rente wegen voller Erwerbsminderung oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 50 Abs. 1, § 243 SGB V).",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "field": "agAnlass",
+                "equals": "aenderung"
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter", "emVoll"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "in": ["alter", "dienstunfaehigkeit"]
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "in": ["altersvoll", "emVoll"]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "ueberMassgeblicheJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "1",
           "reason": "Durch diese Änderung über der Jahresarbeitsentgeltgrenze: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V). Danach 9 als Firmenzahler oder 0 als Selbstzahler; war die Person schon vorher über der Grenze, gilt das sofort.",
           "when": {
@@ -14103,6 +14249,81 @@
           "check": true
         },
         {
+          "value": "3",
+          "reason": "Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet und ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8) – Krankenkasse wählen lassen. Privat versichert setzt dort aber meist eine Befreiung (§ 8 SGB V) oder die Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) voraus; dann wird nicht zusammengerechnet und der Minijob bleibt in der Krankenversicherung frei (0) – am Bescheid der Hauptbeschäftigung prüfen. Neben einer Altersvollrente, einer Rente wegen voller Erwerbsminderung oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 50 Abs. 1, § 243 SGB V).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig"]
+              },
+              {
+                "not": {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                }
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter", "emVoll"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "in": ["alter", "dienstunfaehigkeit"]
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "in": ["altersvoll", "emVoll"]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "weitererMinijobNebenHauptbeschaeftigung",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2002",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "1",
           "reason": "Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet und ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8) – Krankenkasse wählen lassen. Privat versichert setzt dort aber meist eine Befreiung (§ 8 SGB V) oder die Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) voraus; dann wird nicht zusammengerechnet und der Minijob bleibt in der Krankenversicherung frei (0) – am Bescheid der Hauptbeschäftigung prüfen.",
           "when": {
@@ -14253,11 +14474,69 @@
           "check": true
         },
         {
+          "value": "3",
+          "reason": "Privat oder anderweitig versichert, aber kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Neben einer Altersvollrente, einer Rente wegen voller Erwerbsminderung oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 50 Abs. 1, § 243 SGB V).",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig"]
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter", "emVoll"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "in": ["alter", "dienstunfaehigkeit"]
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "in": ["altersvoll", "emVoll"]
+                  }
+                ]
+              }
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "1",
           "reason": "Privat oder anderweitig versichert, aber kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen.",
           "when": {
             "field": "krankenversicherung",
             "in": ["privat", "anderweitig"]
+          },
+          "check": true
+        },
+        {
+          "value": "3",
+          "reason": "Zurzeit nicht versichert: versicherungspflichtig – Krankenkasse wählen lassen. Neben einer Altersvollrente, einer Rente wegen voller Erwerbsminderung oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 50 Abs. 1, § 243 SGB V).",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "keine"
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter", "emVoll"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "in": ["alter", "dienstunfaehigkeit"]
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "in": ["altersvoll", "emVoll"]
+                  }
+                ]
+              }
+            ]
           },
           "check": true
         },
@@ -14546,7 +14825,7 @@
                               },
                               {
                                 "field": "agPraktikumArt",
-                                "in": ["begleitend", "freiwillig"]
+                                "in": ["orientierung", "begleitend", "freiwillig"]
                               },
                               {
                                 "field": "status",
@@ -15337,6 +15616,12 @@
               {
                 "field": "krankenversicherung",
                 "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
               }
             ]
           },
@@ -15358,6 +15643,12 @@
               {
                 "field": "versorgungswerk",
                 "equals": "befreit"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
               }
             ]
           },
@@ -15434,7 +15725,7 @@
         },
         {
           "value": "1",
-          "reason": "Befreiungsantrag erst nach dem Monat des Beschäftigungsbeginns beim Arbeitgeber eingegangen: bis dahin rentenversicherungspflichtig; die Befreiung wirkt ab Beginn des Eingangsmonats, dann 5 melden (im freiwilligen Praktikum während des Studiums 0) (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1, Beispiel 36).",
+          "reason": "Befreiungsantrag erst nach dem Monat des Beschäftigungsbeginns beim Arbeitgeber eingegangen: bis dahin rentenversicherungspflichtig; die Befreiung wirkt ab Beginn des Eingangsmonats, dann 5 melden (im nicht vorgeschriebenen Praktikum während des Studiums 0) (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1, Beispiel 36).",
           "when": {
             "field": "rvBefreiungWunsch",
             "equals": "ja"
@@ -15457,6 +15748,12 @@
               {
                 "field": "ragErreicht",
                 "equals": "ja"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
               }
             ]
           },
@@ -15747,6 +16044,12 @@
                   "field": "rvBefreiungWunsch",
                   "in": ["ja", "schonBefreit"]
                 }
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
               }
             ]
           },
@@ -15774,6 +16077,12 @@
                   "field": "rvBefreiungWunsch",
                   "in": ["ja", "schonBefreit"]
                 }
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
               }
             ]
           },
@@ -15797,6 +16106,12 @@
                 "not": {
                   "field": "rvBefreiungWunsch",
                   "in": ["ja", "schonBefreit"]
+                }
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
                 }
               }
             ]
@@ -16324,6 +16639,12 @@
               {
                 "field": "ragErreicht",
                 "in": ["nein", "unbekannt"]
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
               }
             ]
           },
@@ -16560,6 +16881,12 @@
                   "field": "rvBefreiungWunsch",
                   "in": ["ja", "schonBefreit"]
                 }
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
               }
             ]
           },
@@ -16705,6 +17032,12 @@
               {
                 "field": "versorgungswerk",
                 "equals": "beantragt"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
               }
             ]
           },
@@ -16726,6 +17059,12 @@
               {
                 "field": "versorgungswerk",
                 "equals": "offen"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
               }
             ]
           },
@@ -17087,8 +17426,18 @@
           "value": "1",
           "reason": "Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: rentenversicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI); eine Befreiung gibt es nur im Minijob.",
           "when": {
-            "field": "rentenart",
-            "equals": "altersvoll"
+            "all": [
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
           },
           "test": {
             "fn": "regelaltersgrenzeBisMonatsende",
@@ -17257,6 +17606,12 @@
               {
                 "field": "ragErreicht",
                 "in": ["nein", "unbekannt"]
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
               }
             ]
           },
@@ -18249,7 +18604,7 @@
                       },
                       {
                         "field": "agPraktikumArt",
-                        "in": ["begleitend", "freiwillig"]
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       },
                       {
                         "field": "status",
@@ -18430,7 +18785,7 @@
                   },
                   {
                     "field": "agPraktikumArt",
-                    "in": ["begleitend", "freiwillig"]
+                    "in": ["orientierung", "begleitend", "freiwillig"]
                   },
                   {
                     "field": "status",
@@ -18470,7 +18825,7 @@
               }
             ]
           },
-          "reason": "Freiwilliges Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III). Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
+          "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III). Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
           "test": {
             "fn": "werkstudentenprivileg",
             "args": [
@@ -18498,7 +18853,7 @@
                   },
                   {
                     "field": "agPraktikumArt",
-                    "in": ["begleitend", "freiwillig"]
+                    "in": ["orientierung", "begleitend", "freiwillig"]
                   },
                   {
                     "field": "status",
@@ -18534,7 +18889,7 @@
               }
             ]
           },
-          "reason": "Freiwilliges Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III).",
+          "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III).",
           "test": {
             "fn": "werkstudentenprivileg",
             "args": [
@@ -18950,7 +19305,7 @@
                           },
                           {
                             "field": "agPraktikumArt",
-                            "in": ["begleitend", "freiwillig"]
+                            "in": ["orientierung", "begleitend", "freiwillig"]
                           },
                           {
                             "field": "status",
@@ -19945,7 +20300,7 @@
                       },
                       {
                         "field": "agPraktikumArt",
-                        "in": ["begleitend", "freiwillig"]
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       },
                       {
                         "field": "status",
@@ -20126,7 +20481,7 @@
                   },
                   {
                     "field": "agPraktikumArt",
-                    "in": ["begleitend", "freiwillig"]
+                    "in": ["orientierung", "begleitend", "freiwillig"]
                   },
                   {
                     "field": "status",
@@ -20166,7 +20521,7 @@
               }
             ]
           },
-          "reason": "Freiwilliges Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III). Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
+          "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III). Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
           "test": {
             "fn": "werkstudentenprivileg",
             "args": [
@@ -20194,7 +20549,7 @@
                   },
                   {
                     "field": "agPraktikumArt",
-                    "in": ["begleitend", "freiwillig"]
+                    "in": ["orientierung", "begleitend", "freiwillig"]
                   },
                   {
                     "field": "status",
@@ -20230,7 +20585,7 @@
               }
             ]
           },
-          "reason": "Freiwilliges Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III).",
+          "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III).",
           "test": {
             "fn": "werkstudentenprivileg",
             "args": [
@@ -20948,7 +21303,7 @@
                               },
                               {
                                 "field": "agPraktikumArt",
-                                "in": ["begleitend", "freiwillig"]
+                                "in": ["orientierung", "begleitend", "freiwillig"]
                               },
                               {
                                 "field": "status",
@@ -21663,7 +22018,7 @@
                       },
                       {
                         "field": "agPraktikumArt",
-                        "in": ["begleitend", "freiwillig"]
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       },
                       {
                         "field": "status",

@@ -621,7 +621,193 @@ const CASES: Record<string, Row[]> = {
     ],
     ['Ferien ohne frühere Zeiten, unverändert', student(), holidays(), '106 · 0100', '106 · 0100'],
   ],
+  'Pension wegen Alters neben einer vorgezogenen Altersvollrente (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI)': [
+    ['versicherungspflichtige Stelle', earlyPension(), employer(), '119 · 0310', '119 · 0310'],
+    ['Minijob', earlyPension(), minijob(), '109 · 0500', '109 · 0500'],
+    [
+      'Beratung zum Verzicht gewünscht',
+      earlyPension({ rvVerzicht: 'beratung' }),
+      employer(),
+      '119 (p) · 0310 (p)',
+      '119 (p) · 0310 (p)',
+    ],
+    ['mit Verzicht', earlyPension({ rvVerzicht: 'ja' }), employer(), '120 · 0110', '120 · 0110'],
+    [
+      'Regelaltersgrenze laut Angabe noch nicht erreicht: kein Zweifel daraus',
+      earlyPension({ geburtsdatum: '1961-05-17', ragErreicht: 'nein' }),
+      minijob(),
+      '109 · 0500',
+      '109 · 0500',
+    ],
+    [
+      'für das Versorgungswerk befreit',
+      earlyPension({ versorgungswerk: 'befreit' }),
+      employer(),
+      '119 · 0010',
+      '119 · 0310',
+    ],
+  ],
+  'Orientierungspraktikum im Studium, nicht mehr kurzfristig: Werkstudentenregel': [
+    [
+      'Zeitgrenze durch eine frühere Aushilfe überschritten',
+      student({
+        artLautVereinbarung: 'praktikum',
+        vorbeschJahr: true,
+        vorbeschaeftigungen: [
+          {
+            rowId: 'r1',
+            vbArbeitgeber: 'Betrieb',
+            vbVon: '2026-02-01',
+            vbBis: '2026-04-15',
+            vbArt: 'kurzfristig',
+            vbArbeitstage: '50',
+            vbEntgeltMonat: '1200.00',
+          },
+        ],
+      }),
+      orientation({ agBeschaeftigungsbeginn: '2026-07-01', agPraktikumBis: '2026-09-25' }),
+      '110 · 0000',
+      '106 (p) · 0100',
+    ],
+    ['zehn Monate', student(), orientation(), '101 · 1111', '106 (p) · 0100'],
+    [
+      'Teilzeitstudium',
+      student({ studienArt: 'teilzeit' }),
+      orientation(),
+      '101 · 1111',
+      '106 (p) · 0100 (p)',
+    ],
+    [
+      'für das Versorgungswerk befreit',
+      student({ versorgungswerk: 'befreit' }),
+      orientation(),
+      '101 · 1011',
+      '190 (p) · 0000',
+    ],
+    [
+      '30 Stunden in der Vorlesungszeit',
+      student(),
+      orientation({ agVorlesungszeitStunden: '30.00', agRandzeiten: false }),
+      '101 · 1111',
+      '101 · 1111',
+    ],
+    ['ohne Studium', person(), orientation(), '101 · 1111', '101 · 1111'],
+  ],
+  'Kein Krankengeld: ermäßigter Beitrag auch, wenn die Versicherungspflicht zu prüfen ist': [
+    [
+      'Altersvollrente, privat, zuletzt gesetzlich',
+      pensioner({ krankenversicherung: 'privat', gkvLetzte5Jahre: 'ja' }),
+      employer(),
+      '119 · 1321 (p)',
+      '119 · 3321 (p)',
+    ],
+    [
+      'Altersvollrente, nicht versichert',
+      pensioner({ krankenversicherung: 'keine' }),
+      employer(),
+      '119 · 1321 (p)',
+      '119 · 3321 (p)',
+    ],
+    [
+      'Altersvollrente, Änderung über die JAEG',
+      pensioner(),
+      raise({ agFirmenzahler: 'unbekannt' }),
+      '119 · 9321 (p)',
+      '119 · 3321 (p)',
+    ],
+    [
+      'Altersvollrente, privat, weiterer Minijob neben der Hauptbeschäftigung',
+      pensioner({
+        krankenversicherung: 'privat',
+        gkvLetzte5Jahre: 'ja',
+        ...mainJob('3000.00'),
+      }),
+      minijob(),
+      '101 (p) · 1301 (p)',
+      '101 (p) · 3301 (p)',
+    ],
+    [
+      'Altersvollrente, gesetzlich, weiterer Minijob hebt über die JAEG',
+      pensioner(mainJob('6400.00')),
+      minijob(),
+      '101 (p) · 1301 (p)',
+      '101 (p) · 3301 (p)',
+    ],
+    [
+      'Rente wegen voller Erwerbsminderung, nicht versichert',
+      person({
+        status: 'ruhestand',
+        bezugRente: true,
+        rentenart: 'emVoll',
+        krankenversicherung: 'keine',
+      }),
+      employer(),
+      '101 · 1101 (p)',
+      '101 · 3101 (p)',
+    ],
+    [
+      'Pension wegen Dienstunfähigkeit ohne Beihilfe, privat',
+      person({
+        status: 'ruhestand',
+        bezugPension: true,
+        pensionArt: 'dienstunfaehigkeit',
+        beamtBeihilfe: false,
+        krankenversicherung: 'privat',
+        gkvLetzte5Jahre: 'ja',
+      }),
+      employer(),
+      '101 · 1111 (p)',
+      '101 · 3111 (p)',
+    ],
+    [
+      'ohne Rente, privat: allgemeiner Beitrag',
+      person({ krankenversicherung: 'privat', gkvLetzte5Jahre: 'ja' }),
+      employer(),
+      '101 · 1111 (p)',
+      '101 · 1111 (p)',
+    ],
+  ],
 };
+
+function pensioner(more: Answers = {}): Answers {
+  return person({ ...full, geburtsdatum: '1957-05-17', rvVerzicht: 'nein', ...more });
+}
+/** A retired civil servant with Beihilfe who also draws a statutory old-age pension early. */
+function earlyPension(more: Answers = {}): Answers {
+  return pensioner({
+    geburtsdatum: '1962-05-17',
+    bezugPension: true,
+    pensionArt: 'alter',
+    beamtBeihilfe: true,
+    krankenversicherung: 'privat',
+    ...more,
+  });
+}
+/** A main job and, next to it, the Minijob that stays free: the one assessed is a further one. */
+function mainJob(jobEntgeltMonat: string): Answers {
+  return {
+    weitereBeschaeftigung: true,
+    weitereJobs: [
+      {
+        rowId: 'r1',
+        jobArbeitgeber: 'Betrieb',
+        jobArt: 'svpflichtig',
+        jobSeit: '2025-01-01',
+        jobEntgeltMonat,
+      },
+      {
+        rowId: 'r2',
+        jobArbeitgeber: 'Laden',
+        jobArt: 'minijob',
+        jobSeit: '2025-02-01',
+        jobEntgeltMonat: '300.00',
+      },
+    ],
+  };
+}
+function orientation(more: Answers = {}): Answers {
+  return praktikum({ agPraktikumArt: 'orientierung', ...more });
+}
 
 function raise(more: Answers): Answers {
   return employer({
@@ -701,6 +887,13 @@ describe('Übergangsbereich', () => {
     const p = student({ ...befreit, urlaubssemester: true });
     expect(uebergang(p, werkstudent(), before)).toBe('0');
     expect(uebergang(p, werkstudent())).toBe('1');
+  });
+});
+
+describe('Pension wegen Alters neben einer vorgezogenen Altersvollrente', () => {
+  it.each(['beantragt', 'offen'])('is free without a doubt, Versorgungswerk „%s“', (state) => {
+    // 1.3.0 does not know these answers.
+    expect(proposals(earlyPension({ versorgungswerk: state }), employer())).toBe('119 · 0310');
   });
 });
 

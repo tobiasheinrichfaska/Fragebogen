@@ -434,7 +434,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   ausmacht (Tz. 1.4) → 106, prüfen. Mehr als 26 Wochen (182 Kalendertage) mit über 20 Stunden im Jahr,
   vom Ende der Beschäftigung zurückgerechnet (Tz. 1.2.4 d) → 101, prüfen, weil vorgeschriebene
   Zwischenpraktika nicht mitzählen. Mit Befreiung für das Versorgungswerk bleibt nur die
-  Unfallversicherung → 190 (DEÜV Anlage 2).
+  Unfallversicherung → 190 (DEÜV Anlage 2). Die Art eines nicht vorgeschriebenen Praktikums spielt keine
+  Rolle: Auch im Orientierungspraktikum gilt die Regel, wenn es nicht kurzfristig oder Minijob ist.
 - **Regelaltersgrenze:** Die Altersvollrente macht erst _nach Ablauf des Monats_ rentenversicherungsfrei,
   in dem die Grenze erreicht wird (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI), ebenso das Alter in der
   Arbeitslosenversicherung (§ 28 Abs. 1 Nr. 1 SGB III). Bis dahin 120 mit RV 1 und AV 1, ab dem
@@ -448,10 +449,12 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   beamtenrechtlichen Grundsätzen, vergleichbare Renten eines ausländischen staatlichen Trägers (§ 50
   Abs. 1 S. 1 Nr. 1, 2, 4, § 243 SGB V). Bei der ausländischen Rente prüfen, ob sie vergleichbar ist.
   Entspricht sie einer vollen Erwerbsminderungsrente, ist auch die Arbeitslosenversicherung frei (§ 28
-  Abs. 1 Nr. 3 SGB III).
+  Abs. 1 Nr. 3 SGB III). Dasselbe gilt für Personen, die bisher privat oder nicht versichert waren und
+  durch die Beschäftigung versicherungspflichtig werden, und bis zum Jahresende nach einer
+  Entgelterhöhung über die Jahresarbeitsentgeltgrenze → KV 3, prüfen.
 - **Entgelterhöhung über die Jahresarbeitsentgeltgrenze:** Die Versicherungspflicht endet erst mit
   Ablauf des Kalenderjahres, wenn auch die Grenze des nächsten Jahres überschritten wird (§ 6 Abs. 4
-  SGB V) → bei einer Änderung zunächst KV 1, prüfen.
+  SGB V) → bei einer Änderung zunächst KV 1 (ohne Anspruch auf Krankengeld 3), prüfen.
 - **Arbeitgeberanteil (RV 3, AV 2) und DEÜV Anlage 16:** Neben Altersvollrente oder Versorgung zahlt der
   Arbeitgeber die Hälfte weiter (§ 172 Abs. 1 SGB VI, § 346 Abs. 3 SGB III). Für die Personengruppen 102,
   105, 108, 121 und 123 kennt Anlage 16 aber weder RV 3 noch (außer 123) AV 2. Eine Auflösung wurde
@@ -480,6 +483,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Versorgungswerks vor der Regelaltersgrenze → 101 mit RV 0, prüfen, weil es auf die Altersgrenze des
   Versorgungswerks ankommt (TK, Beratungsblatt Beschäftigung von Rentner:innen, 3.2, Fußnote 6).
   Vorgezogene gesetzliche Vollrente und befreit → 101 mit RV 0 (120 kennt nur RV 1, DEÜV Anlage 16).
+  Wer daneben eine Pension wegen Alters bezieht, ist schon deshalb frei (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI,
+  ohne Rücksicht auf die Regelaltersgrenze) → 119 mit RV 3, im Minijob 5.
 - **Tätigkeitsschlüssel, Stelle 9** (Bundesagentur für Arbeit, Schlüsselverzeichnis, Stand März 2024, 3.5):
   Ausbildung befristet; Altersteilzeit im Blockmodell durchgehend Vollzeit, außer es war vorher Teilzeit,
   im Teilzeitmodell Teilzeit. Ob die früheren Stunden Vollzeit waren, richtet sich nach dem Betrieb: ab 40
