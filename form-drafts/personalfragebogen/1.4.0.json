@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T23:01",
+  "revised": "2026-12-24T23:07",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -2705,7 +2705,7 @@
           "type": "choice",
           "label": "Steuerklasse (vorläufig)",
           "question": "Welche Steuerklasse haben Sie zurzeit?",
-          "help": "Ihr Arbeitgeber ruft Ihre Lohnsteuermerkmale beim Bundeszentralamt für Steuern ab. Klappt das zur ersten Abrechnung noch nicht, rechnet er höchstens drei Monate mit Ihren Angaben hier; danach gelten die abgerufenen Merkmale.",
+          "help": "Ihr Arbeitgeber ruft Ihre Lohnsteuermerkmale beim Bundeszentralamt für Steuern ab. Klappt das zur ersten Abrechnung noch nicht, rechnet er höchstens drei Monate mit Ihren Angaben hier; danach gelten die abgerufenen Merkmale. Wohnen Sie nur im Ausland, gilt in der Regel Steuerklasse I; eine andere setzt voraus, dass das Finanzamt sie auf Antrag festgelegt hat.",
           "required": true,
           "showIf": {
             "field": "dienstverhaeltnis",
@@ -4524,6 +4524,7 @@
         },
         {
           "id": "agVorruhestandBis",
+          "notBefore": "agBeschaeftigungsbeginn",
           "role": "arbeitgeber",
           "type": "date",
           "label": "Vorruhestandsgeld voraussichtlich bis",
@@ -4594,6 +4595,7 @@
           },
           "because": "Nur eine kurzfristige Aushilfe ist an 3 Monate oder 70 Arbeitstage im Kalenderjahr gebunden (§ 8 Abs. 1 Nr. 2 SGB IV); dafür werden Ende, Arbeitstage und eine Rahmenvereinbarung gebraucht.",
           "decimals": 0,
+          "min": 1,
           "max": 366,
           "unit": "Tage"
         },
@@ -5613,6 +5615,7 @@
           },
           "because": "Bei Schichtarbeit wiederholt sich die Arbeitszeit erst über mehrere Wochen; Urlaub und Entgeltfortzahlung werden über den ganzen Zyklus berechnet.",
           "decimals": 0,
+          "min": 1,
           "unit": "Wochen"
         },
         {
@@ -6974,6 +6977,32 @@
       "message": "Art der Vergütung und Art der Beschäftigung passen nicht zusammen: „kein Arbeitsentgelt“ ist hier nur für das Vorruhestandsgeld vorgesehen. Für eine Ausbildung oder ein Praktikum ohne Vergütung „festes Monatsentgelt“ mit 0 € angeben."
     },
     {
+      "id": "ausbildungsverguetungOhneAusbildung",
+      "when": {
+        "all": [
+          {
+            "field": "agEntgeltArt",
+            "equals": "ausbildungsverguetung"
+          },
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["svpflichtig", "minijob", "kurzfristig", "werkstudent", "freiwilligendienst"]
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Art der Vergütung und Art der Beschäftigung passen nicht zusammen: Eine „Ausbildungsvergütung“ gibt es nur in einer Ausbildung, einem dualen Studium oder einem vorgeschriebenen Praktikum. Ist es eine Ausbildung, bitte die Art der Beschäftigung ändern, sonst das Entgelt als „festes Monatsentgelt“ angeben: Ohne Monatsentgelt lassen sich Minijob und Übergangsbereich nicht prüfen.",
+      "source": "§ 17 BBiG; § 8 Abs. 1 Nr. 1, § 20 Abs. 2 SGB IV",
+      "showWhileFilling": true
+    },
+    {
       "id": "minijobUeberGrenze",
       "when": {
         "field": "agBeschaeftigungsart",
@@ -7648,6 +7677,28 @@
       "source": "§ 3 Nr. 21 EStG"
     },
     {
+      "id": "ruhestandOhneRente",
+      "when": {
+        "all": [
+          {
+            "field": "status",
+            "equals": "ruhestand"
+          },
+          {
+            "field": "bezugRente",
+            "equals": false
+          },
+          {
+            "field": "bezugPension",
+            "equals": false
+          }
+        ]
+      },
+      "message": "Als Status ist „im Ruhestand“ angegeben, aber weder eine Rente noch eine Pension. Das passt nur, wenn es allein eine Betriebsrente, eine private Rente oder eine Unfallrente gibt oder noch gar keine. Eine Altersrente oder eine andere gesetzliche Rente bitte bei „Rente“ mit „Ja“ angeben: Von ihr hängen die Beiträge zur Sozialversicherung ab.",
+      "source": "§ 5 Abs. 4 SGB VI, § 28 Abs. 1 Nr. 1 SGB III",
+      "showWhileFilling": true
+    },
+    {
       "id": "vollrenteOderPension",
       "when": {
         "any": [
@@ -8024,6 +8075,23 @@
       },
       "message": "Der Arbeitsort liegt im Ausland: Die Vorschläge zur Sozialversicherung gelten nur, wenn deutsches Recht anzuwenden ist, zum Beispiel bei einer Entsendung. Sonst gilt in der Regel das Recht des Staats, in dem gearbeitet wird. Vor der Anmeldung klären; bei einer Entsendung innerhalb der EU, des EWR oder in die Schweiz die A1-Bescheinigung beantragen.",
       "source": "§§ 3, 4 SGB IV; Art. 11 bis 13 VO (EG) Nr. 883/2004"
+    },
+    {
+      "id": "wohnsitzAuslandLohnsteuer",
+      "when": {
+        "all": [
+          {
+            "field": "anschriftAusland",
+            "equals": true
+          },
+          {
+            "field": "dienstverhaeltnis",
+            "answered": true
+          }
+        ]
+      },
+      "message": "Die Anschrift der Person liegt im Ausland: klären, ob sie in Deutschland beschränkt oder unbeschränkt einkommensteuerpflichtig ist (Wohnsitz oder gewöhnlicher Aufenthalt auch in Deutschland, Antrag beim Finanzamt). Ist sie beschränkt steuerpflichtig, gilt im ersten Dienstverhältnis Steuerklasse I, auch wenn sie eine andere angibt. Außerdem prüfen, ob ein Doppelbesteuerungsabkommen anzuwenden ist.",
+      "source": "§ 1 Abs. 1, 3, 4, § 1a, § 38b Abs. 1 S. 2 EStG"
     },
     {
       "id": "statusfeststellung",
@@ -16329,6 +16397,15 @@
           },
           "check": true,
           "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3) und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig."
+        },
+        {
+          "value": "101",
+          "when": {
+            "field": "agEntgeltArt",
+            "equals": "ausbildungsverguetung"
+          },
+          "check": true,
+          "reason": "Eine Ausbildungsvergütung ist angegeben, als Art der Beschäftigung aber keine Ausbildung: Ist es eine, gilt 102 (bis zur Geringverdienergrenze 121). Sonst entscheidet das Monatsentgelt, das noch fehlt: bis zur Geringfügigkeitsgrenze ein Minijob (109), darüber versicherungspflichtig."
         },
         {
           "value": "101",
@@ -28275,6 +28352,15 @@
               "elternzeitAnderswo"
             ]
           }
+        },
+        {
+          "value": "?",
+          "when": {
+            "field": "agEntgeltArt",
+            "in": ["ausbildungsverguetung", "keines"]
+          },
+          "check": true,
+          "reason": "Das Monatsentgelt ist nicht bekannt: Art der Vergütung und Art der Beschäftigung passen nicht zusammen. Zuerst klären, was gilt."
         },
         {
           "value": "0",

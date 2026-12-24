@@ -602,6 +602,10 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   höchstens bei 19 € je Stunde (Abs. 4 Nr. 1). Der Fragebogen weist den Arbeitgeber auf einen unpassenden
   Satz hin und sperrt nicht: Einzelne Einsätze von je höchstens 18 Tagen, ein Forstbetrieb oder ein
   Durchschnitt unter 19 € können passen.
+- **Wohnsitz im Ausland und Lohnsteuer** (seit 1.4.0): Beschränkt Einkommensteuerpflichtige gehören in Steuerklasse I
+  (§ 38b Abs. 1 S. 2 Nr. 1 Buchst. b EStG), III bis V setzen unbeschränkte Steuerpflicht beider Ehegatten voraus
+  (Nr. 3 bis 5). Eine andere Klasse kann trotzdem stimmen: mit einer Wohnung in Deutschland oder auf Antrag
+  (§ 1 Abs. 3, § 1a EStG). Deshalb ein Prüfhinweis, keine Sperre.
 - **Grad der Behinderung:** schwerbehindert ab 50, gleichgestellt unter 50 und mindestens 30 (§ 2 Abs. 2, 3
   SGB IX). Während einer Berufsausbildung oder beruflichen Orientierung sind behinderte junge Menschen auch
   mit weniger als 30 oder ohne festgestellten Grad gleichgestellt (§ 151 Abs. 4 SGB IX, _nur über

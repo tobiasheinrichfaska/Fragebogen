@@ -15,6 +15,7 @@ import { definitionFiles, DRAFTS_DIR, readJson } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 import { assess, type Answers } from '../support/svCase';
 import {
+  allowance,
   before,
   employer,
   exclusions,
@@ -27,6 +28,7 @@ import {
   shortTerm,
   student,
   training,
+  vorruhestand,
   werkstudent,
 } from '../support/svRegeln';
 
@@ -47,8 +49,9 @@ const dataOf = (role: string, answers: Answers, of = form) =>
 const asked = (role: string, id: string, answers: Answers, of = form) =>
   visibleFields(of.definition, role, dataOf(role, answers, of)).some((f) => f.id === id);
 const childrenAsked = (more: Answers, of = form) => asked('person', 'kinder', person(more), of);
-const shown = (answers: Answers, of = form) =>
-  fillingHints(partWith('arbeitgeber', answers, of), of.definition, 'arbeitgeber').map((h) => h.id);
+const shownTo = (role: string, answers: Answers, of = form) =>
+  fillingHints(partWith(role, answers, of), of.definition, role).map((h) => h.id);
+const shown = (answers: Answers, of = form) => shownTo('arbeitgeber', answers, of);
 const fieldOf = (id: string) => {
   const field = fieldsById(form.definition).get(id);
   if (field === undefined) throw new Error(id);
@@ -737,5 +740,116 @@ describe('the family name in the employer part', () => {
     const rule = /[Oo]hne Titel wie „Dr\.“ und ohne Vorsatzwort wie „von“/;
     expect(fieldOf('familienname').help).toMatch(rule);
     expect(fieldOf('agFamilienname').help).toMatch(rule);
+  });
+});
+
+// Audit 2026-12-24: „Rente? Nein“ is preselected, so a pensioner may pass it by.
+describe('„im Ruhestand“ with neither a Rente nor a Pension', () => {
+  const retired = (more: Answers = {}) =>
+    person({ geburtsdatum: '1955-05-17', status: 'ruhestand', bezugPension: false, ...more });
+
+  it('is pointed out to the person and to the Kanzlei', () => {
+    expect(shownTo('person', retired())).toContain('ruhestandOhneRente');
+    expect(hints(retired(), employer())).toContain('ruhestandOhneRente');
+  });
+
+  it.each<[string, Answers]>([
+    ['a Rente', retired({ bezugRente: true, rentenart: 'altersvoll' })],
+    ['a Pension', retired({ bezugPension: true, pensionArt: 'alter' })],
+    ['the question about the Pension still open', retired({ bezugPension: null })],
+    ['another status', person()],
+  ])('is not with %s', (_case, answers) => {
+    expect(shownTo('person', answers)).not.toContain('ruhestandOhneRente');
+  });
+});
+
+// Audit 2026-12-24: the pay of a training in a job that is none was no known pay to any test.
+describe('Ausbildungsvergütung in a job that is no training', () => {
+  const HINT = 'ausbildungsverguetungOhneAusbildung';
+  const uebergang = (a: Answers) => assess(person(), a, form).uebergang;
+
+  it.each(['300.00', '500.00', '1100.00'])('asks for a check: %s €', (amount) => {
+    const job = employer(allowance(amount));
+    expect(proposals(person(), job)).toBe('101 (p) · 1111');
+    expect(assess(person(), job, form).pgr?.reason).toMatch(/102.*109/);
+    expect(uebergang(job)).toMatchObject({ value: '?', check: true });
+    expect(uebergang(job)?.reason).not.toContain('2.000 €');
+  });
+
+  it.each<[string, Answers]>([
+    ['insured job', employer(allowance('1100.00'))],
+    ['Minijob', minijob(allowance('500.00'))],
+    ['Werkstudent', werkstudent(allowance('1100.00'))],
+    ['voluntary internship', praktikum(allowance('1100.00'))],
+  ])('is pointed out to the employer and to the Kanzlei: %s', (_case, job) => {
+    expect(shown(job)).toContain(HINT);
+    expect(hints(person(), job)).toContain(HINT);
+  });
+
+  it.each<[string, Answers, string]>([
+    ['training', training(allowance('1100.00')), '102 · 1111'],
+    [
+      'prescribed internship',
+      praktikum({ agPraktikumArt: 'pflichtVorNach', ...allowance('1100.00') }),
+      '105 · 1111',
+    ],
+  ])('leaves alone a %s', (_case, job, proposed) => {
+    expect(shown(job)).not.toContain(HINT);
+    expect(proposals(person(), job)).toBe(proposed);
+    expect(uebergang(job)).toMatchObject({ value: '0', check: false });
+  });
+
+  it('names no amount without any pay either', () => {
+    expect(uebergang(employer({ agEntgeltArt: 'keines' }))).toMatchObject({
+      value: '?',
+      check: true,
+    });
+  });
+});
+
+// Audit 2026-12-24: § 38b Abs. 1 S. 2 Nr. 1 Buchst. b, Nr. 3 to 5 EStG.
+describe('a person living abroad and the wage tax', () => {
+  const abroad = (more: Answers = {}) =>
+    person({
+      anschriftAusland: true,
+      anschriftStaat: 'Österreich',
+      dienstverhaeltnis: 'erstes',
+      steuerklasse: '3',
+      ...more,
+    });
+
+  it('is a case to clear for the Kanzlei, not decided by the app', () => {
+    expect(hints(abroad(), employer())).toContain('wohnsitzAuslandLohnsteuer');
+    const hint = form.definition.checkHints?.find((h) => h.id === 'wohnsitzAuslandLohnsteuer');
+    expect(hint?.message).toMatch(/klären.*Steuerklasse I[ ,;].*Doppelbesteuerungsabkommen/);
+    expect(hint?.source).toContain('§ 38b');
+    expect(fieldOf('steuerklasse').help).toMatch(/im Ausland.*Steuerklasse I[ ,;]/);
+  });
+
+  it('is none at home or with a flat-rate tax', () => {
+    const flat = abroad({ artLautVereinbarung: 'minijob', steuerart: 'pauschal2' });
+    expect(hints(flat, minijob())).not.toContain('wohnsitzAuslandLohnsteuer');
+    expect(hints(abroad({ anschriftAusland: false }), employer())).not.toContain(
+      'wohnsitzAuslandLohnsteuer',
+    );
+  });
+});
+
+// Audit 2026-12-24: what cannot be is refused (docs/rechtliches.md § 10).
+describe('an impossible end or number', () => {
+  const answer = (job: Answers, id: string, raw: string, of = form) => {
+    const result = setValue(partWith('arbeitgeber', job, of), of, 'arbeitgeber', id, raw);
+    return result.ok ? 'taken' : result.code;
+  };
+  const shifts = employer({ agArbeitszeitmodell: 'schicht' });
+
+  it.each<[string, Answers, string, string, string]>([
+    ['Vorruhestandsgeld', vorruhestand(), 'agVorruhestandBis', '2025-01-31', '2026-03-01'],
+    ['Arbeitstage', shortTerm(), 'agKurzfristigArbeitstage', '0', '1'],
+    ['Schichtzyklus', shifts, 'agZyklusWochen', '0', '1'],
+  ])('is refused: %s', (_case, job, id, wrong, right) => {
+    expect(answer(job, id, wrong, before)).toBe('taken');
+    expect(answer(job, id, wrong)).not.toBe('taken');
+    expect(answer(job, id, right)).toBe('taken');
   });
 });
