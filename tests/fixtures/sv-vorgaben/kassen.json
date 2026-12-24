@@ -944,7 +944,7 @@
           }
         ]
       },
-      "hinweis": "Gleicher Regelweg wie GFR-14 mit anderen Beträgen (Gruppe G: bAV wirkt in der App nicht auf die Minijob-Prüfung)."
+      "hinweis": "Gleicher Regelweg wie GFR-14 mit anderen Beträgen (die Entgeltumwandlung mindert das Entgelt für die Minijob-Grenze)."
     },
     {
       "id": "KK-TK-18",
@@ -2330,7 +2330,7 @@
         "agBeschaeftigungsart": "svpflichtig",
         "agBefristet": false
       },
-      "hinweis": "C ist mit 650 € die versicherungspflichtige (Haupt-)Beschäftigung, neben der D als erster Minijob nicht zusammengerechnet wird. Nach den Regeltabellen (Summe aller Entgelte 1.000 €) ergäbe sich ebenfalls 1 (von Hand gelesen, nicht ausgeführt) – dieser Fall deckt den Summenfehler der Gruppe F also nicht auf."
+      "hinweis": "C ist mit 650 € die versicherungspflichtige (Haupt-)Beschäftigung, neben der D als erster Minijob nicht zusammengerechnet wird. Auch die Summe aller Entgelte (1.000 €) ergäbe 1 – ob D fälschlich mitgerechnet wird, zeigt dieser Fall also nicht."
     },
     {
       "id": "KK-TK-42",
@@ -4174,7 +4174,7 @@
         "agBefristet": true,
         "agBefristetBis": "2026-07-14"
       },
-      "hinweis": "Der Arbeitgeber verneint „landwirtschaftlicher Betrieb“ richtig, wählt aber „kurzfristige Aushilfe“; die Zeitgrenzen prüft die App heute nicht (Gruppe A). KV 1, weil die Befristung über zehn Wochen liegt."
+      "hinweis": "Der Arbeitgeber verneint „landwirtschaftlicher Betrieb“ richtig, wählt aber „kurzfristige Aushilfe“; die Beschäftigung liegt über drei Monaten und 70 Arbeitstagen und ist deshalb nicht kurzfristig. KV 1, weil die Befristung über zehn Wochen liegt."
     },
     {
       "id": "BE-03",

@@ -1,6 +1,6 @@
-// The SV cases of manual_tests/07 run from their start points (Tobias 2026-11-03: the tester only
-// enters the answers the case is about): the start point plus exactly the tester's steps must give
-// what the manual test expects. A start point that drifts from its test fails here first.
+// The SV cases of the former manual test file 07 (automated 2026-11-08) run from their start points
+// (Tobias 2026-11-03: only the answers the case is about are entered): this test is now the record of
+// those steps and of the results they must give. A start point that drifts fails here first.
 import { join } from 'node:path';
 import { derive, proposalLine } from '../../src/logic/derivations';
 import { checkHints, hintLine } from '../../src/logic/hints';
@@ -123,7 +123,7 @@ const AUSHILFE_BIS_JAHRESENDE = {
 };
 
 // Each case builds and seals whole questionnaires; slow in parallel full runs.
-describe('SV cases from their start points (manual_tests/07)', { timeout: 30_000 }, () => {
+describe('SV cases from start points (former manual_tests/07)', { timeout: 30_000 }, () => {
   it('MT-96: Aushilfe over three months and 70 working days', () => {
     const start = point('personalfragebogen-aushilfe-art-offen');
     const kurz = {

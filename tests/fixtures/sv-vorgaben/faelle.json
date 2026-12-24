@@ -150,7 +150,7 @@
         "agBefristet": true,
         "agBefristetBis": "2026-09-13"
       },
-      "hinweis": "Das Beispiel nennt 1.400 € ohne „monatlich“; wegen fehlender Berufsmäßigkeit kommt es auf die Höhe nicht an. Die App prüft die Zeitgrenzen nicht – hier wäre sie mit den drei Monaten sonst überschritten."
+      "hinweis": "Das Beispiel nennt 1.400 € ohne „monatlich“; wegen fehlender Berufsmäßigkeit kommt es auf die Höhe nicht an."
     },
     {
       "id": "GFR-03b2",
@@ -1113,7 +1113,7 @@
         "agBeschaeftigungsart": "minijob",
         "agBefristet": false
       },
-      "hinweis": "Übergangsbereich abgeleitet: A + C = 1.510 € (B zählt nicht). Die App kommt mit 1.910 € (B mitgezählt) zufällig ebenfalls auf 1."
+      "hinweis": "Übergangsbereich abgeleitet: A + C = 1.510 € (B zählt nicht). Mit B wären es 1.910 €, also ebenfalls 1 – ob B fälschlich mitgerechnet wird, zeigt das Kennzeichen hier nicht."
     },
     {
       "id": "GFR-21",
