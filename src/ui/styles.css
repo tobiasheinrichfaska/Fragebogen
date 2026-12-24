@@ -174,7 +174,9 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
+/* aria-disabled: locked while its work runs, so it keeps the focus. */
+button:disabled,
+button[aria-disabled='true'] {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -209,7 +211,8 @@ button.wide {
 }
 
 /* A heading the interview focuses on a new step is no control: no ring (audit 2026-12-23). */
-h2[tabindex='-1']:focus {
+h2[tabindex='-1']:focus,
+.master-question[tabindex='-1']:focus {
   outline: none;
 }
 

@@ -1,7 +1,7 @@
 // Findings of the audit of 2026-12-24 that only show in the running app: a file read slowly never
 // replaces what was begun meanwhile, an emptied question can be skipped, a question left untouched
 // stays unanswered, messages where they are seen, texts that fit the state, the keyboard focus after
-// a button that goes with its entry. Fictitious data only.
+// a button that goes with its entry or a dialog, Enter doing what the button does. Fictitious data only.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
@@ -12,6 +12,7 @@ import {
   openApp,
   openTestApp,
   press,
+  protect,
   toOverview,
 } from '../app';
 
@@ -287,5 +288,216 @@ test('the focus stays on the card when the pressed button goes: Kanzlei', async 
   await expect.poll(() => focused(page)).toMatch(/^H2 Personalfragebogen: Angaben .* · /);
   await app.getByRole('button', { name: 'entfernen' }).first().press('Enter');
   await expect.poll(() => focused(page)).toBe('H2 Kanzlei: Eingänge zusammenführen');
+  await expectQuiet(page, found);
+});
+
+test('Enter in an empty required question does no more than the locked „Weiter“', async ({
+  page,
+}, testInfo) => {
+  const { found, app } = await openApp(page);
+  await personAtFamilyName(app);
+  await expect(app.getByRole('button', { name: 'Weiter', exact: true })).toBeDisabled();
+  await box(app).press('Enter');
+  await app.getByRole('button', { name: PAUSE_LINK }).click();
+  const { path } = await download(
+    page,
+    app,
+    'Zwischenstand speichern',
+    testInfo.outputPath('zwischenstand.json'),
+  );
+  // Still unanswered, so the employer's name for the person is proposed there later.
+  expect(readFileSync(path, 'utf8')).not.toContain('"familienname":null');
+  await press(app, 'Weitermachen');
+  await expect.poll(() => heading(app)).toBe(FAMILIENNAME);
+  await box(app).fill('Musterfrau');
+  await box(app).press('Enter');
+  await expect.poll(() => heading(app)).not.toBe(FAMILIENNAME);
+  await expectQuiet(page, found);
+});
+
+test('Enter passes a voluntary question left empty and a skipped one', async ({ page }) => {
+  const { found, app } = await openApp(page);
+  await personAtFamilyName(app);
+  await press(app, 'Vorerst überspringen');
+  await expect.poll(() => heading(app)).not.toBe(FAMILIENNAME);
+  await press(app, 'Zurück');
+  await expect.poll(() => heading(app)).toBe(FAMILIENNAME);
+  await box(app).press('Enter');
+  await expect.poll(() => heading(app)).not.toBe(FAMILIENNAME);
+  await expectQuiet(page, found);
+});
+
+test('a refused signature says why where the button is', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
+  await press(app, 'Weiter zum Abschluss');
+  const pad = app.locator('canvas.signature-pad');
+  await pad.scrollIntoViewIfNeeded();
+  const area = await pad.boundingBox();
+  if (!area) throw new Error('no signature pad');
+  await page.mouse.move(area.x + 50, area.y + 50);
+  await page.mouse.down();
+  await page.mouse.move(area.x + 55, area.y + 52);
+  await page.mouse.up();
+  await app.locator('label.confirm input').check();
+  await press(app, 'Unterschreiben und abschließen');
+  await expect(
+    app.getByRole('alert').filter({ hasText: 'Die gezeichnete Unterschrift ist zu kurz.' }),
+  ).toBeInViewport({ ratio: 1 });
+  await expectQuiet(page, found);
+});
+
+test('a refused table leads to the cell that is wrong', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  const table = formFields('lohnmeldung', true).find((field) => field.id === 'monatWerte');
+  await app
+    .locator('.summary-row')
+    .filter({ has: page.locator('dt', { hasText: table?.label ?? '' }) })
+    .getByRole('button', { name: 'ändern' })
+    .click();
+  await expect.poll(() => heading(app)).toBe(table?.question);
+  const rows = app.locator('fieldset.table-row');
+  await expect(rows).not.toHaveCount(0);
+  for (let i = 0; i < 4; i++) await press(app, 'Weitere Zeile');
+  // A missing required cell of the first row, far above the button.
+  await rows.first().locator('input').first().fill('');
+  await press(app, 'Zurück zur Zusammenfassung');
+  const error = app.locator('.table-cell .field-error');
+  await expect(error).toBeInViewport({ ratio: 1 });
+  await expect(rows.first().locator('input').first()).toBeFocused();
+  // The list of the cell does not open over the message.
+  await expect(app.locator('.search-list')).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
+test('Kanzlei: a refused PDF says why at its button', async ({ page }, testInfo) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
+  await app
+    .locator('.summary-row')
+    .filter({ has: page.locator('dt', { hasText: 'Geburtsdatum' }) })
+    .getByRole('button', { name: 'ändern' })
+    .click();
+  await box(app).fill('17.05.2010');
+  await press(app, 'Zurück zur Zusammenfassung');
+  await press(app, 'Weiter zum Abschluss');
+  await app.getByRole('radio', { name: 'Namen tippen' }).click();
+  await app.getByRole('textbox', { name: 'Ihr vollständiger Name' }).fill('Erika Musterfrau');
+  await app.locator('label.confirm input').check();
+  await press(app, 'Unterschreiben und abschließen');
+  await toOverview(app);
+  const { path } = await download(
+    page,
+    app,
+    'Zwischenstand speichern',
+    testInfo.outputPath('minderjaehrig.json'),
+  );
+  await press(app, 'Fragebogen schließen');
+  await press(app, 'Eingänge zusammenführen');
+  await app.locator('input[type=file]').first().setInputFiles(path);
+  const pdf = app.getByRole('button', { name: 'PDF für die Personalakte' });
+  await pdf.press('Enter');
+  const refusal = app
+    .getByRole('alert')
+    .filter({ hasText: 'Die PDF kann noch nicht erstellt werden' });
+  await expect(refusal).toBeInViewport({ ratio: 1 });
+  await expect(pdf).toBeFocused();
+  await expectQuiet(page, found);
+});
+
+test('Kanzlei: the link of a Mandant opens the form of the link the app was opened with', async ({
+  page,
+}) => {
+  const { found, app } = await openApp(
+    page,
+    '#stammdaten=1&formular=sofortmeldung&firma=Beispiel%20Bau&betriebsnummer=12345671',
+  );
+  await press(app, 'Fragebogen schließen');
+  await press(app, 'Eingänge zusammenführen');
+  await app.locator('summary', { hasText: 'Stammdaten-Link' }).click();
+  await expect(app.getByLabel('Was soll der Link öffnen?')).toHaveValue('sofortmeldung');
+  await expectQuiet(page, found);
+});
+
+test('search list: Enter works again in a box with a chosen entry', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'personalfragebogen-person-ab-geburtsdatum');
+  await box(app).fill('17.05.1990');
+  await press(app, 'Weiter');
+  await expect.poll(() => heading(app)).toBe('Sind Sie in Deutschland geboren?');
+  await press(app, 'Nein');
+  const country = 'In welchem Staat sind Sie geboren?';
+  await expect.poll(() => heading(app)).toBe(country);
+  const list = app.getByRole('combobox');
+  await list.fill('land');
+  for (let i = 0; i < 5; i++) await list.press('ArrowDown');
+  await list.press('Enter');
+  const chosen = await list.inputValue();
+  expect(chosen).not.toBe('land');
+  await app.getByRole('button', { name: 'Weiter', exact: true }).focus();
+  await list.focus();
+  // The one entry left is marked: Enter takes it, the next one goes on.
+  await list.press('Enter');
+  await expect(app.getByRole('listbox')).toHaveCount(0);
+  await expect(list).toHaveValue(chosen);
+  await list.press('Enter');
+  await expect.poll(() => heading(app)).not.toBe(country);
+  await expectQuiet(page, found);
+});
+
+test('the focus is not lost after a dialog, a closed message or an answer taken back', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const pdf = app.getByRole('button', { name: 'PDF erstellen' });
+  await pdf.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Mit Kennwort schützen?' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(pdf).toBeFocused();
+  // „Link erstellen“ gives way to the link: the heading of its card.
+  await app.getByRole('button', { name: 'Link erstellen' }).press('Enter');
+  await protect(page, 'Ohne Kennwort');
+  await expect.poll(() => focused(page)).toBe('H2 Stand');
+  // „ändern“ gives way to the password.
+  await app.getByRole('button', { name: 'ändern' }).press('Enter');
+  await protect(page, 'Mit Kennwort schützen');
+  await expect.poll(() => focused(page)).toBe('H2 Stand');
+  await app.getByRole('button', { name: 'Meldung schließen' }).first().press('Enter');
+  await expect.poll(() => focused(page)).toMatch(/^H2 /);
+
+  await press(app, 'Fragebogen schließen');
+  await press(app, 'Stammdaten-Link');
+  await app.getByLabel('Was soll der Link öffnen?').selectOption('personalfragebogen');
+  await app.getByRole('radio', { name: 'Nein' }).first().click();
+  await app.getByRole('button', { name: 'Auswahl aufheben' }).first().press('Enter');
+  await expect.poll(() => focused(page)).toMatch(/^P /);
+  await expectQuiet(page, found);
+});
+
+test('„PDF erstellen“ is locked while the PDF is written and keeps the focus', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  // Pressed again as soon as it says that the PDF is being written.
+  await page.evaluate(() => {
+    new MutationObserver(() => {
+      for (const button of document.querySelectorAll('button')) {
+        if (button.textContent !== 'PDF wird erstellt …' || document.body.dataset.again) continue;
+        document.body.dataset.again = 'pressed';
+        button.click();
+      }
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  await app.getByRole('button', { name: 'PDF erstellen' }).press('Enter');
+  const written = page.waitForEvent('download');
+  await protect(page, 'Ohne Kennwort');
+  await written;
+  const pdf = app.getByRole('button', { name: 'PDF erstellen' });
+  await expect(pdf).toBeEnabled();
+  await expect(pdf).toBeFocused();
+  expect(await page.evaluate(() => document.body.dataset.again)).toBe('pressed');
+  // Long enough for a second PDF, which took the time of the first.
+  await page.waitForTimeout(2000);
+  expect(downloads).toBe(1);
   await expectQuiet(page, found);
 });

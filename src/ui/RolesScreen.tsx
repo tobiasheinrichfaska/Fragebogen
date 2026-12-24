@@ -197,8 +197,9 @@ export function RolesScreen(props: Props) {
           <button
             type="button"
             className="primary"
-            disabled={!anySealed || blockers.length > 0 || pdfBusy}
-            onClick={() => protection.withProtection(onPdf)}
+            disabled={!anySealed || blockers.length > 0}
+            aria-disabled={pdfBusy}
+            onClick={() => !pdfBusy && protection.withProtection(onPdf)}
           >
             {pdfBusy ? 'PDF wird erstellt …' : 'PDF erstellen'}
           </button>

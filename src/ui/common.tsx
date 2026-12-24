@@ -6,6 +6,7 @@ import { explainerUrl } from '../logic/appConfig';
 import type { FormDefinition } from '../logic/model';
 import { describeValidity } from '../logic/validity';
 import { keyedLines } from './fieldKinds';
+import { focusHeading } from './focus';
 
 export interface BannerMessage {
   tone: 'error' | 'warning' | 'info' | 'success';
@@ -32,6 +33,13 @@ export function Banner({ message, onClose }: { message: BannerMessage; onClose?:
     const outcome = await shareFile(file);
     setNotShared(outcome === 'downloaded' ? message : undefined);
     if (outcome !== 'cancelled') message.onDelivered?.();
+  };
+  // The button goes with the message: the focus goes to the heading of its card, a message above the
+  // cards leaves it to the first one (audit 2026-12-24).
+  const close = () => {
+    const banner = ref.current;
+    focusHeading(banner?.closest<HTMLElement>('.card') ?? banner?.parentElement ?? null);
+    onClose?.();
   };
   const save = () => {
     if (!file) return;
@@ -74,7 +82,7 @@ export function Banner({ message, onClose }: { message: BannerMessage; onClose?:
         )}
       </div>
       {onClose && (
-        <button type="button" className="link" onClick={onClose} aria-label="Meldung schließen">
+        <button type="button" className="link" onClick={close} aria-label="Meldung schließen">
           Schließen
         </button>
       )}

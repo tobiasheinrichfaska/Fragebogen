@@ -82,7 +82,9 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
   const [rows, setRows] = useState<Row[]>(() => rowsOf(field, part?.data[field.id]));
   // The rows the step began with: every change sets a new list.
   const [untouched] = useState(rows);
-  const [error, setError] = useState<{ row?: number; column?: string; text: string } | undefined>();
+  const [error, setError] = useState<
+    { rowId?: string; column?: string; text: string } | undefined
+  >();
   // The pressed "entfernen" goes with its row; without this the focus would fall to the page.
   const focusAfterRemoval = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -91,6 +93,17 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
     focusAfterRemoval.current = undefined;
     document.getElementById(target)?.focus();
   }, [rows]);
+  // The button is below the last row: a refused cell is brought into sight and takes the focus.
+  useEffect(() => {
+    if (error?.rowId === undefined || error.column === undefined) return;
+    const id = `field-${field.id}-${error.rowId}-${error.column}`;
+    const cell = document.getElementById(`${id}-label`)?.parentElement;
+    cell?.scrollIntoView({ block: 'center' });
+    const input =
+      document.getElementById(id) ??
+      cell?.querySelector<HTMLElement>('input, button:not([tabindex="-1"])');
+    input?.focus({ preventScroll: true });
+  }, [error, field.id]);
   const page = field.pages?.find((candidate) => candidate.id === step.page);
   const columns = pageColumns(field, step.page);
   const label = field.rowLabel ?? 'Zeile';
@@ -126,8 +139,9 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
   const commitRows = (requireCells = true): Session | undefined => {
     const check = normalizeRows(field, raw());
     if (!check.ok) {
+      const rowId = check.row === undefined ? undefined : rows[check.row]?.rowId;
       setError({
-        ...(check.row === undefined ? {} : { row: check.row }),
+        ...(rowId === undefined ? {} : { rowId }),
         ...(check.column === undefined ? {} : { column: check.column }),
         text: issueMessage(
           check.issue,
@@ -144,9 +158,8 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
       ? missingCells(field, check.value).find((gap) => asked.has(gap.column))
       : undefined;
     if (firstGap) {
-      const index = rows.findIndex((row) => row.rowId === firstGap.rowId);
       setError({
-        row: index,
+        rowId: firstGap.rowId,
         column: firstGap.column,
         text: page ? 'Bitte ausfüllen.' : 'Bitte ausfüllen oder die Zeile entfernen.',
       });
@@ -240,11 +253,11 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
                         onSubmit={next}
                         context={context}
                         selectOnArrow
-                        {...(error?.row === index && error.column === column.id
+                        {...(error?.rowId === row.rowId && error.column === column.id
                           ? { errorId: `${id}-error` }
                           : {})}
                       />
-                      {error?.row === index && error.column === column.id && (
+                      {error?.rowId === row.rowId && error.column === column.id && (
                         <p className="field-error" role="alert" id={`${id}-error`}>
                           {error.text}
                         </p>

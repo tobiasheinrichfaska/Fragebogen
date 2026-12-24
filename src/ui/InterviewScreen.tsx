@@ -339,6 +339,9 @@ function QuestionStep({
   const inputId = `field-${field.id}`;
   const textLike = isTextLike(field);
   const empty = textLike ? text.trim() === '' : value === undefined || value === null;
+  // Locks "Weiter" and, with it, Enter in the box: it stored the question as left empty, which kept
+  // another role's proposal away (audit 2026-12-24).
+  const locked = step.required && empty && step.state !== 'deferred';
 
   const commit = (raw: unknown): Session | undefined => {
     const result = answer(session, field.id, raw);
@@ -441,7 +444,7 @@ function QuestionStep({
             setError(undefined);
           }}
           onChoose={choose}
-          onSubmit={next}
+          onSubmit={locked ? () => undefined : next}
           {...(error === undefined ? {} : { errorId: `${inputId}-error` })}
           context={{ definition: session.form.definition, data: part?.data ?? {} }}
           options={availableOptions(
@@ -495,7 +498,7 @@ function QuestionStep({
         onSkip={() => leave(skipToMissing)}
         {...(empty && step.state !== 'deferred' ? { onDefer: putBack } : {})}
         deferSlot={step.state !== 'deferred'}
-        nextDisabled={step.required && empty && step.state !== 'deferred'}
+        nextDisabled={locked}
       />
     </Card>
   );

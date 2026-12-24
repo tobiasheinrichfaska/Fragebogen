@@ -53,6 +53,9 @@ export function SearchSelect({
   const pick = (option: SearchOption | undefined) => {
     if (!option) return;
     onPick(option);
+    // The list now shows the picked entry: the old place in the longer one marked none, and Enter did
+    // nothing (audit 2026-12-24).
+    setActive(0);
     setOpen(false);
   };
   return (
@@ -71,7 +74,8 @@ export function SearchSelect({
         autoComplete="off"
         spellCheck={false}
         placeholder={placeholder}
-        onFocus={() => setOpen(true)}
+        // Not over the message of a refused entry, which leads the focus here (TableStep.tsx).
+        onFocus={() => setOpen(invalid['aria-invalid'] !== true)}
         onBlur={() => setOpen(false)}
         onChange={(event) => {
           onText(event.target.value);

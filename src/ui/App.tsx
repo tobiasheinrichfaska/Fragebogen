@@ -780,6 +780,7 @@ function Workspace({
             registry={registry}
             {...(start?.inbox ? { initialInbox: start.inbox } : {})}
             {...(remembered.ok && remembered.data ? { remembered: remembered.data } : {})}
+            {...(remembered.ok && remembered.form ? { rememberedForm: remembered.form } : {})}
             onFilled={setInboxFilled}
             onBack={leaveKanzlei}
           />

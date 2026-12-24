@@ -50,8 +50,9 @@ export function DoneScreen({
     <button
       type="button"
       className={pdfFirst ? 'primary' : undefined}
-      disabled={blocked || pdfBusy}
-      onClick={() => protection.withProtection(onPdf)}
+      disabled={blocked}
+      aria-disabled={pdfBusy}
+      onClick={() => !pdfBusy && protection.withProtection(onPdf)}
     >
       {pdfBusy ? 'PDF wird erstellt …' : 'PDF erstellen'}
     </button>

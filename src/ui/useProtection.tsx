@@ -1,6 +1,7 @@
 // The screen's answer to „Mit Kennwort schützen?“ (ProtectionDialog.tsx, Tobias 2026-11-13): asked
 // once per screen when a PDF or a link is requested, shown with „ändern“ afterwards.
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { useCardFocus } from './focus';
 import { MasterDataLink } from './MasterDataLink';
 import { PASS_ON, ProtectionDialog } from './ProtectionDialog';
 
@@ -23,13 +24,22 @@ export function useProtection(): {
     if (choice) then(choice.password);
     else setAsking({ then });
   };
+  const element = useRef<HTMLDialogElement>(null);
+  const keepFocus = useCardFocus();
+  // The focus goes back to the button that asked; „Link erstellen“ and „ändern“ give way to the
+  // answer, then it goes to the heading of the card.
+  const close = () => {
+    if (element.current) keepFocus(element.current);
+    setAsking(undefined);
+  };
   const dialog = asking ? (
     <ProtectionDialog
+      ref={element}
       current={choice}
-      onCancel={() => setAsking(undefined)}
+      onCancel={close}
       onChoose={(chosen) => {
         setChoice(chosen);
-        setAsking(undefined);
+        close();
         asking.then?.(chosen.password);
       }}
     />

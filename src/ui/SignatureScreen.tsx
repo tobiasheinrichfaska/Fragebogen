@@ -84,7 +84,6 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
 
   return (
     <Card title={`Abschließen: ${role.label}`}>
-      {message && <Banner message={message} onClose={() => setMessage(undefined)} />}
       {overview && (
         <div className="signing-overview" role="group" aria-label="Was Sie abschließen">
           <p className="muted">Das schließen Sie ab:</p>
@@ -163,6 +162,8 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
           <p>{definition.signatureBasis ?? SIGNATURE_POLICY_LABELS[definition.signaturePolicy]}</p>
         </details>
       )}
+      {/* At the button that was pressed: the top of the card is out of sight here (audit 2026-12-24). */}
+      {message && <Banner message={message} onClose={() => setMessage(undefined)} />}
       <div className="nav">
         <button type="button" className="back" onClick={onBack}>
           Zurück zur Zusammenfassung

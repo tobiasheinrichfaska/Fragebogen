@@ -3,29 +3,28 @@
 // a box on the screen, 2026-11-06). The choice holds for the screen — one password for the PDF and
 // the link — and can be changed there; it lives in the screen's state only, never in the
 // questionnaire or the browser memory.
-import { useEffect, useRef, useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { newPassword } from '../io/environment';
+import { useModalDialog } from './focus';
 import { MasterDataLink } from './MasterDataLink';
 
 export const PASS_ON =
   'Geben Sie das Kennwort auf einem anderen Weg weiter als die PDF oder den Link – zum Beispiel am Telefon oder per SMS, nicht in derselben Mail oder Nachricht. In der App spielen Groß- und Kleinschreibung, Leerzeichen und Bindestriche keine Rolle; ein PDF-Programm will es genau so, klein und mit Bindestrichen. Die App merkt sich das Kennwort nicht.';
 
 export function ProtectionDialog({
+  ref,
   current,
   onChoose,
   onCancel,
 }: {
+  ref: RefObject<HTMLDialogElement | null>;
   current: { password?: string } | undefined;
   onChoose: (choice: { password?: string }) => void;
   onCancel: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const [password, setPassword] = useState<string | undefined>(current?.password);
   const [step, setStep] = useState<'ask' | 'password'>('ask');
-  useEffect(() => {
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
+  useModalDialog(ref);
   return (
     <dialog
       ref={ref}

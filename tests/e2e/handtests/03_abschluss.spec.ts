@@ -152,6 +152,8 @@ test('MT-21: the person must sign; a single dot is refused, a full signature com
   // Chrome evaluation 2026-11-13, part 3: while the PDF is written the button is locked and says
   // so (B26); once made, the screen says it and „Zur Übersicht“ leads on (B11).
   const pdfButton = app.locator('.nav button', { hasText: /^PDF (erstellen|wird erstellt …)$/ });
+  // Locked by aria-disabled, so it keeps the focus (audit 2026-12-24); that a second press writes
+  // nothing is checked in 17_bedienung.spec.ts.
   // However short the busy state is on this machine, an observer sees every state of the button.
   await page.evaluate(() => {
     const seen: string[] = [];
@@ -159,7 +161,7 @@ test('MT-21: the person must sign; a single dot is refused, a full signature com
     new MutationObserver(() => {
       for (const button of document.querySelectorAll('.nav button')) {
         if (button.textContent?.startsWith('PDF wird erstellt'))
-          seen.push(`${button.textContent}|${(button as HTMLButtonElement).disabled}`);
+          seen.push(`${button.textContent}|${button.getAttribute('aria-disabled')}`);
       }
     }).observe(document.body, { subtree: true, childList: true, characterData: true });
   });

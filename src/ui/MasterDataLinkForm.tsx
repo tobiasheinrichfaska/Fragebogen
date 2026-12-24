@@ -319,7 +319,7 @@ export function EntryInput({
   const chosen = hasChoice(textLike, raw);
   return (
     <div className="master-entry">
-      <p id={`${id}-label`} className="master-question">
+      <p id={`${id}-label`} className="master-question" tabIndex={-1}>
         {entry.question}
       </p>
       {entry.help !== undefined && <p className="help">{entry.help}</p>}
@@ -336,7 +336,15 @@ export function EntryInput({
       />
       {chosen && (
         <p className="clear-choice">
-          <button type="button" className="link" onClick={() => onChange(null)}>
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              // The button goes with the answer: the focus stays at the question (audit 2026-12-24).
+              document.getElementById(`${id}-label`)?.focus({ preventScroll: true });
+              onChange(null);
+            }}
+          >
             Auswahl aufheben
           </button>
         </p>

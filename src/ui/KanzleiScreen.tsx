@@ -53,6 +53,8 @@ interface Props {
   registry: FormRegistry;
   /** The master-data link the app was opened with, as the start of a Mandant's link. */
   remembered?: MasterData;
+  /** The form that link opens. */
+  rememberedForm?: string;
   /** Inputs prepared by a start point of the test area. */
   initialInbox?: Inbox;
   /** Whether the inbox holds files of this visit: they are lost when the station is left. */
@@ -71,7 +73,14 @@ const PART_STATUS = {
   draft: 'Entwurf',
 } as const;
 
-export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, onBack }: Props) {
+export function KanzleiScreen({
+  registry,
+  remembered,
+  rememberedForm,
+  initialInbox,
+  onFilled,
+  onBack,
+}: Props) {
   const [inbox, setInbox] = useState<Inbox>(initialInbox ?? EMPTY_INBOX);
   const [reports, setReports] = useState<FileReport[]>(() =>
     (initialInbox?.files ?? []).map((file) => ({
@@ -86,7 +95,8 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
   const [reportsOpen, setReportsOpen] = useState(false);
   const [collected, setCollected] = useState<Uint8Array[]>([]);
   const [viewing, setViewing] = useState<string | undefined>();
-  const [banner, setBanner] = useState<BannerMessage | undefined>();
+  // What writing a group's file led to, shown in its card at the pressed button (audit 2026-12-24).
+  const [written, setWritten] = useState<{ group: string; message: BannerMessage } | undefined>();
   const [busy, setBusy] = useState(false);
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   const keepFocus = useCardFocus();
@@ -164,6 +174,8 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
   const [writing, setWriting] = useState<string | undefined>();
   const write = async (group: MergeGroup, kind: 'pdf' | 'json') => {
     if (writing !== undefined) return;
+    const setBanner = (message: BannerMessage) =>
+      setWritten({ group: group.questionnaireId, message });
     const result = withKanzleiReceipts(group, inbox, APP_VERSION);
     const form = result && forms.byHash(result.questionnaire.form.definitionHash);
     if (!result || !form) {
@@ -210,7 +222,6 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
 
   return (
     <>
-      {banner && <Banner message={banner} onClose={() => setBanner(undefined)} />}
       {passwordDialog}
       <Card title="Kanzlei: Eingänge zusammenführen">
         <p>
@@ -239,8 +250,10 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
           <button
             type="button"
             className="primary"
-            disabled={busy}
-            onClick={() => input.current?.click()}
+            aria-disabled={busy}
+            onClick={() => {
+              if (!busy) input.current?.click();
+            }}
           >
             {busy ? 'Wird gelesen …' : 'Dateien hinzufügen …'}
           </button>
@@ -295,6 +308,7 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
           <MasterDataLinkForm
             registry={registry}
             {...(remembered ? { initial: remembered } : {})}
+            {...(rememberedForm === undefined ? {} : { initialForm: rememberedForm })}
           />
         </details>
       </Card>
@@ -436,6 +450,9 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                 </ul>
               </div>
             )}
+            {written?.group === group.questionnaireId && (
+              <Banner message={written.message} onClose={() => setWritten(undefined)} />
+            )}
             {ready && (
               <div className="nav">
                 <button
@@ -458,7 +475,7 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                 <button
                   type="button"
                   className="primary"
-                  disabled={writing !== undefined}
+                  aria-disabled={writing !== undefined}
                   onClick={() => void write(group, 'pdf')}
                 >
                   {writing === group.questionnaireId
