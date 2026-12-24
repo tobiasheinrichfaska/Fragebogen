@@ -264,9 +264,13 @@ describe('an expense and the cash events, each with its own questions', () => {
 
 describe('a GmbH has no Privatentnahme', () => {
   it('shows the issuer a note and gives the Kanzlei a check hint, but does not block', () => {
-    const q = draftWith(ENTNAHME, { rechtsform: 'kapitalgesellschaft' });
+    const q = draftWith(ENTNAHME, { rechtsform: 'kapitalgesellschaft' }, END);
     expect(asked(q)).toContain('hinweisKapitalgesellschaft');
-    expect(sealed(q)).toMatchObject({ ok: false, code: 'missingRequired' });
+    expect(sealed(q)).toMatchObject({
+      ok: false,
+      code: 'missingRequired',
+      detail: ['hinweisKapitalgesellschaft'],
+    });
     const confirmed = draftWith(
       ENTNAHME,
       { rechtsform: 'kapitalgesellschaft', hinweisKapitalgesellschaft: 'verstanden' },
