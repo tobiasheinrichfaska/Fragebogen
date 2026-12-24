@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T19:20",
+  "revised": "2026-12-24T20:00",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -2006,7 +2006,7 @@
             "field": "krankenversicherung",
             "equals": "gesetzlich"
           },
-          "because": "Nur gesetzlich Versicherte haben eine Krankenkasse als Einzugsstelle; privat oder anderweitig Versicherte nennen stattdessen ihr Versicherungsunternehmen.",
+          "because": "Nur gesetzlich Versicherte sind schon Mitglied einer Krankenkasse, die Einzugsstelle ist; privat oder anderweitig Versicherte nennen stattdessen ihr Versicherungsunternehmen.",
           "suggestionsFrom": "gkvKrankenkassen202610"
         },
         {
@@ -2048,6 +2048,38 @@
             ]
           },
           "because": "Bei privat Versicherten gehen die Beiträge zur Renten- und Arbeitslosenversicherung an die zuletzt zuständige gesetzliche Krankenkasse (§ 28i SGB IV). Im Minijob und in der kurzfristigen Aushilfe entfällt die Frage: Die Beiträge gehen dort an die Minijob-Zentrale oder fallen nicht an.",
+          "suggestionsFrom": "gkvKrankenkassen202610"
+        },
+        {
+          "id": "gewaehlteKrankenkasse",
+          "role": "person",
+          "type": "text",
+          "label": "Gewählte oder letzte gesetzliche Krankenkasse",
+          "question": "Welche gesetzliche Krankenkasse wählen Sie, wenn Sie mit der Beschäftigung versicherungspflichtig werden?",
+          "help": "Mit einer Beschäftigung werden Sie in der Regel gesetzlich krankenversichert und können die Krankenkasse wählen. Haben Sie sich noch nicht entschieden, nennen Sie die Kasse, bei der Sie zuletzt versichert waren. Ohne Ihre Angabe meldet der Arbeitgeber Sie bei der letzten Kasse an oder, wenn es keine gab, bei einer Kasse, die er auswählt. Tippen Sie den Namen und wählen Sie die Kasse aus der Liste; steht sie nicht darin, können Sie den Namen frei eingeben (das kann Rückfragen verursachen).",
+          "required": false,
+          "purpose": "Anmeldung bei der gewählten, sonst der letzten Krankenkasse (§ 175 Abs. 3 SGB V)",
+          "showIf": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["anderweitig", "keine"]
+              },
+              {
+                "not": {
+                  "field": "beamtBeihilfe",
+                  "equals": true
+                }
+              },
+              {
+                "not": {
+                  "field": "artLautVereinbarung",
+                  "in": ["minijob", "aushilfe"]
+                }
+              }
+            ]
+          },
+          "because": "Wer zurzeit nicht oder anderweitig versichert ist, wird mit der Beschäftigung in der Regel versicherungspflichtig und nennt dem Arbeitgeber die gewählte Krankenkasse (§ 175 Abs. 3 SGB V). Mit Anspruch auf Beihilfe oder Heilfürsorge, im Minijob und in der kurzfristigen Aushilfe entfällt die Frage: Dort besteht keine Versicherungspflicht.",
           "suggestionsFrom": "gkvKrankenkassen202610"
         },
         {
@@ -3863,7 +3895,7 @@
           "required": true,
           "initial": "keine",
           "masterData": "betriebsart",
-          "purpose": "Vorfrage: Beschäftigung behinderter Menschen in Werkstätten oder Inklusionsbetrieben, Teilnehmer von Einrichtungen der Jugendhilfe oder Berufsbildungswerken und knappschaftliche Betriebe deckt der Fragebogen nicht ab (Personengruppen 107, 111, 127; knappschaftliche Rentenversicherung)",
+          "purpose": "Vorfrage: Beschäftigung behinderter Menschen in Werkstätten oder im Anschluss daran in Inklusionsbetrieben, Teilnehmer von Einrichtungen der Jugendhilfe oder Berufsbildungswerken und knappschaftliche Betriebe deckt der Fragebogen nicht ab (Personengruppen 107, 111, 127; knappschaftliche Rentenversicherung)",
           "options": [
             {
               "id": "keine",
@@ -3909,13 +3941,14 @@
           "role": "arbeitgeber",
           "type": "boolean",
           "label": "Beschäftigt als Werkstattbeschäftigte(r) oder Teilnehmer(in)",
-          "question": "Ist die Person als behinderter Mensch in der Werkstatt oder im Inklusionsbetrieb beschäftigt oder Teilnehmerin bzw. Teilnehmer der Einrichtung – nicht als Personal?",
+          "question": "Ist die Person als behinderter Mensch in der Werkstatt beschäftigt, im Inklusionsbetrieb im Anschluss an eine Beschäftigung in einer anerkannten Werkstatt für behinderte Menschen tätig oder Teilnehmerin bzw. Teilnehmer der Einrichtung – nicht als Personal?",
+          "help": "Andere behinderte Beschäftigte eines Inklusionsbetriebs, die zum Beispiel vom allgemeinen Arbeitsmarkt kommen, sind gewöhnlich beschäftigt: Dann antworten Sie mit „Nein“.",
           "required": true,
           "showIf": {
             "field": "agBetriebsart",
             "in": ["werkstatt", "inklusionsbetrieb", "einrichtung"]
           },
-          "because": "Nur in diesen Einrichtungen gibt es die besonderen Personengruppen 107, 111 und 127; ihr Personal ist dagegen gewöhnlich beschäftigt.",
+          "because": "Nur in diesen Einrichtungen gibt es die besonderen Personengruppen 107, 111 und 127 (DEÜV Anlage 2); ihr Personal ist dagegen gewöhnlich beschäftigt, ebenso in einem Inklusionsbetrieb, wer nicht aus einer anerkannten Werkstatt kommt.",
           "purpose": "Vorfrage: Personengruppen 107, 111, 127 deckt der Fragebogen nicht ab"
         },
         {
@@ -4527,7 +4560,7 @@
           "type": "number",
           "label": "Wochenstunden in der Vorlesungszeit",
           "question": "Wie viele Stunden pro Woche arbeitet die Person in der Vorlesungszeit?",
-          "help": "Bis 20 Stunden bleiben Studierende in der Kranken-, Pflege- und Arbeitslosenversicherung frei; mehr nur, wenn die Arbeit überwiegend am Wochenende, abends oder nachts liegt. Die Stunden weiterer Beschäftigungen gibt die Person selbst an, sie zählen mit.",
+          "help": "Bis 20 Stunden bleiben Studierende in der Kranken-, Pflege- und Arbeitslosenversicherung frei; mehr nur, wenn die Stunden über 20 hinaus am Wochenende, abends oder nachts liegen und die Beschäftigung auf höchstens 26 Wochen befristet ist. Die Stunden weiterer Beschäftigungen gibt die Person selbst an, sie zählen mit.",
           "required": true,
           "purpose": "Werkstudentenregel: 20-Wochenstunden-Grenze (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III; Rundschreiben Studenten und Praktikanten Tz. A 1.2.4)",
           "showIf": {
@@ -8110,7 +8143,7 @@
         "field": "agEinrichtungTeilnehmer",
         "equals": true
       },
-      "message": "Beschäftigung als behinderter Mensch in einer Werkstatt oder einem Inklusionsbetrieb oder als Teilnehmer(in) einer Einrichtung der Jugendhilfe oder eines Berufsbildungswerks (Personengruppen 107, 111, 127)."
+      "message": "Beschäftigung als behinderter Mensch in einer Werkstatt oder im Anschluss an eine Beschäftigung in einer anerkannten Werkstatt in einem Inklusionsbetrieb oder als Teilnehmer(in) einer Einrichtung der Jugendhilfe oder eines Berufsbildungswerks (Personengruppen 107, 111, 127)."
     },
     {
       "id": "familieLandwirtschaft",

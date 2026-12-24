@@ -492,6 +492,14 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   doch beitragspflichtig, nennt ein Prüfhinweis die fehlende Angabe. Privat Versicherte werden nicht
   gefragt; schlägt die Tabelle für sie PV 1 vor, nennt die Begründung die Kinder. Ein Nachweis binnen
   sechs Monaten wirkt zurück (§ 55 Abs. 3 SGB XI).
+- **Gewählte Krankenkasse** (seit 1.4.0): Wer versicherungspflichtig wird, nennt dem Arbeitgeber die gewählte
+  Kasse; ohne Angabe binnen zwei Wochen meldet dieser ihn bei der letzten an, ohne eine letzte bei einer
+  wählbaren Kasse, und unterrichtet ihn in Textform (§ 175 Abs. 3 S. 1, 2 SGB V). Gefragt werden deshalb
+  freiwillig auch zurzeit nicht oder anderweitig Versicherte ohne Beihilfe oder Heilfürsorge, nicht im
+  Minijob und in der Aushilfe.
+- **Inklusionsbetrieb:** Personengruppe 127 (nicht abgedeckt) nur im Anschluss an eine Beschäftigung in einer
+  anerkannten Werkstatt für behinderte Menschen (DEÜV Anlage 2); andere behinderte Beschäftigte sind
+  gewöhnlich beschäftigt.
 - **Pauschale Lohnsteuer** (§ 40a EStG): 25 % nur gelegentlich, nicht regelmäßig wiederkehrend, höchstens
   18 zusammenhängende Arbeitstage und 150 € je Arbeitstag oder sofort nötiger, unvorhersehbarer Einsatz
   (Abs. 1); 2 % und 20 % nur für geringfügige Beschäftigungen nach § 8 Abs. 1 Nr. 1, § 8a SGB IV, je
@@ -513,7 +521,7 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
 
 ## Quellen
 
-- Zu Abschnitt 12 (abgerufen 24.12.2026): §§ 5, 6, 50, 243 SGB V
+- Zu Abschnitt 12 (abgerufen 24.12.2026): §§ 5, 6, 50, 175, 243 SGB V
   (https://www.gesetze-im-internet.de/sgb_5/), §§ 5, 172, 235 SGB VI
   (https://www.gesetze-im-internet.de/sgb_6/), §§ 27, 28 SGB III
   (https://www.gesetze-im-internet.de/sgb_3/), § 20 SGB XI

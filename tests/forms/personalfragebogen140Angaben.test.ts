@@ -1,6 +1,7 @@
-// Personalfragebogen 1.4.0: who is asked about children, the kind of flat-rate wage tax, the Grad der
-// Behinderung, and texts (audit of December 2026, findings F2.5 to F2.11). Each case is held against
-// the published 1.3.0; the reasons stand in docs/rechtliches.md § 12. Fictitious persons.
+// Personalfragebogen 1.4.0: who is asked about children and the chosen Krankenkasse, the kind of
+// flat-rate wage tax, the Grad der Behinderung, and texts (audit of December 2026, findings F2.5 to
+// F2.11 and later ones). Each case is held against the published 1.3.0; the reasons stand in
+// docs/rechtliches.md § 12. Fictitious persons.
 import { fieldsById, missingRequired, visibleFields } from '../../src/logic/form';
 import { fillingHints } from '../../src/logic/hints';
 import {
@@ -19,6 +20,7 @@ import {
   hints,
   minijob,
   person,
+  proposals,
   shortTerm,
   training,
 } from '../support/svRegeln';
@@ -133,6 +135,34 @@ describe('children are asked for where contributions to the Pflegeversicherung m
     expect(now?.value).toBe('1111');
     expect(JSON.stringify(now)).toMatch(note);
     expect(JSON.stringify(assess(privat, employer(), before).bgr)).not.toMatch(note);
+  });
+});
+
+describe('the health insurer of a person who becomes insured with the job (§ 175 Abs. 3 SGB V)', () => {
+  it.each<[string, Answers, boolean]>([
+    ['zurzeit nicht versichert', { krankenversicherung: 'keine' }, true],
+    ['im Ausland versichert', { krankenversicherung: 'anderweitig' }, true],
+    [
+      'Beamter mit Beihilfe oder Heilfürsorge',
+      { krankenversicherung: 'anderweitig', status: 'beamter', beamtBeihilfe: true },
+      false,
+    ],
+    ['Minijob', { krankenversicherung: 'keine', artLautVereinbarung: 'minijob' }, false],
+    ['Aushilfe', { krankenversicherung: 'anderweitig', artLautVereinbarung: 'aushilfe' }, false],
+    ['gesetzlich', {}, false],
+    ['privat', { krankenversicherung: 'privat' }, false],
+  ])('%s', (_case, answers, now) => {
+    expect(asked('person', 'gewaehlteKrankenkasse', person(answers), before)).toBe(false);
+    expect(asked('person', 'gewaehlteKrankenkasse', person(answers))).toBe(now);
+  });
+
+  it('is voluntary, offers the list and says what happens without an answer', () => {
+    const answers = person({ krankenversicherung: 'keine' });
+    expect(missingRequired(form.definition, 'person', dataOf('person', answers))).not.toContain(
+      'gewaehlteKrankenkasse',
+    );
+    expect(fieldOf('gewaehlteKrankenkasse').suggestionsFrom).toBe('gkvKrankenkassen202610');
+    expect(fieldOf('gewaehlteKrankenkasse').help).toMatch(/zuletzt versichert.*Arbeitgeber/);
   });
 });
 
@@ -280,6 +310,23 @@ describe('texts that no longer contradict the questions', () => {
     expect(table.help).toMatch(/Dienstwagen[^.]*nur die Art/);
     const kinds = table.columns?.find((c) => c.id === 'sbArt')?.options ?? [];
     expect(kinds.find((o) => o.id === 'dienstwagen')?.label).toMatch(/eigener Fragebogen/);
+  });
+
+  it('leaves out in an Inklusionsbetrieb only who comes from a recognised Werkstatt (127)', () => {
+    const workshop = /im Anschluss an eine Beschäftigung in einer anerkannten Werkstatt/;
+    const field = fieldOf('agEinrichtungTeilnehmer');
+    expect(field.question).toMatch(workshop);
+    expect(field.help).toMatch(/Andere behinderte Beschäftigte eines Inklusionsbetriebs.*„Nein“/);
+    const exclusion = form.definition.exclusions?.find((e) => e.id === 'einrichtung');
+    expect(exclusion?.message).toMatch(workshop);
+    const firm = employer({ agBetriebsart: 'inklusionsbetrieb', agEinrichtungTeilnehmer: false });
+    expect(proposals(person(), firm)).toBe('101 · 1111');
+  });
+
+  it('frees the hours over 20 of a student only at the edges of the day and for 26 weeks', () => {
+    const help = fieldOf('agVorlesungszeitStunden').help;
+    expect(help).not.toContain('überwiegend');
+    expect(help).toMatch(/Stunden über 20 hinaus.*26 Wochen/);
   });
 
   it('names the source of the outlook on further employment; no draft carries a working note', () => {
