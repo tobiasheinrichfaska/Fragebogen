@@ -187,6 +187,17 @@ const germanNumber = (value: number | undefined) =>
 const germanDay = (value: string | undefined) =>
   value === undefined ? '' : value === 'today' ? 'heute' : value.split('-').reverse().join('.');
 
+/** How many details of one kind a line names. */
+const MAX_DETAILS_NAMED = 10;
+
+/** The first details and how many more: a crafted file must not flood the screen (audit 2026-12-24). */
+export function firstNamed(details: readonly string[]): string[] {
+  const more = details.length - MAX_DETAILS_NAMED;
+  return more > 0
+    ? [...details.slice(0, MAX_DETAILS_NAMED), `… und ${more} weitere`]
+    : [...details];
+}
+
 /** A message with its details in brackets, as people read it: „Text (a, b)“; none, no brackets. */
 export function withDetail(text: string, detail: readonly string[]): string {
   return detail.length > 0 ? `${text} (${detail.join(', ')})` : text;

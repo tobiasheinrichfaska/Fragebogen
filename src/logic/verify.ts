@@ -3,7 +3,7 @@
 // Level 2 "bestätigt": an independent record — another role's seal or a station's receipt — names
 // the same contentHash. Hashes reveal changes; they do not prove who sealed, because anyone can
 // produce a fresh, self-consistent seal.
-import { withDetail } from './issues';
+import { firstNamed, withDetail } from './issues';
 import { canonicalize } from './jcs';
 import { activeInfoBlocks, noticeHash, roleOf, sealableData, typedNameIsPlausible } from './form';
 import type { FormRegistry } from './formRegistry';
@@ -23,6 +23,12 @@ import { days, minutes, sameInstant, utcMillis } from './time';
 
 /** Device clocks differ; a receipt may appear slightly before the signature it receives. */
 export const CLOCK_TOLERANCE_MS = minutes(15);
+/**
+ * How many versions of a role, the newest ones, are checked against the fields and notices of the
+ * form: that work grows with both, so a small crafted file held the app for half a minute (audit
+ * 2026-12-24). No real questionnaire comes near it.
+ */
+export const MAX_VERSIONS_AGAINST_FORM = 20;
 /** A part older than this when it is received may be an old part reused (warning only). */
 export const MAX_PART_AGE_AT_RECEIPT_MS = days(90);
 
@@ -40,6 +46,7 @@ export type FindingCode =
   | 'fieldSetMismatch'
   | 'confirmationTextChanged'
   | 'noticeMismatch'
+  | 'olderVersionsUnchecked'
   | 'timeInconsistent'
   | 'timeImplausible'
   | 'staleAtReceipt'
@@ -65,6 +72,7 @@ export const FINDING_SEVERITY: Readonly<Record<FindingCode, Severity>> = {
   fieldSetMismatch: 'warning',
   confirmationTextChanged: 'warning',
   noticeMismatch: 'warning',
+  olderVersionsUnchecked: 'warning',
   timeInconsistent: 'warning',
   timeImplausible: 'warning',
   staleAtReceipt: 'warning',
@@ -92,6 +100,8 @@ export const FINDING_MESSAGES: Readonly<Record<FindingCode, string>> = {
   fieldSetMismatch: 'Die gesiegelten Felder entsprechen nicht dem Formular.',
   confirmationTextChanged: 'Der bestätigte Text weicht vom Formular ab.',
   noticeMismatch: 'Die Kenntnisnahmen passen nicht zu den Hinweisen des Formulars.',
+  olderVersionsUnchecked:
+    'Ungewöhnlich viele Fassungen: Felder und Hinweise der ältesten wurden nicht gegen das Formular geprüft.',
   timeInconsistent: 'Ortszeit und UTC-Zeit einer Zeitangabe widersprechen sich.',
   timeImplausible: 'Die Zeitangaben sind nicht plausibel.',
   staleAtReceipt: 'Der Teil war beim Eingang ungewöhnlich alt.',
@@ -189,6 +199,10 @@ export function verifyQuestionnaire(
   const parts: PartVerdict[] = [];
   const sealedParts = new Map<PartVerdict, Part>();
   for (const [role, versions] of Object.entries(questionnaire.parts)) {
+    const unchecked = versions.length - MAX_VERSIONS_AGAINST_FORM;
+    if (definition && unchecked > 0) {
+      global.push(finding('olderVersionsUnchecked', [`${role}: ${unchecked} ältere`], role));
+    }
     const verdicts = versions.map((part, position) =>
       checkPart(
         questionnaire,
@@ -197,6 +211,7 @@ export function verifyQuestionnaire(
         position,
         position === versions.length - 1,
         definition,
+        position >= unchecked,
         linked,
       ),
     );
@@ -254,6 +269,7 @@ function checkPart(
   position: number,
   isLast: boolean,
   definition: FormDefinition | undefined,
+  checkContent: boolean,
   linked: ReadonlySet<string>,
 ): PartVerdict {
   const verdict: PartVerdict = {
@@ -326,18 +342,16 @@ function checkPart(
   // Against the wrong container the definition checks would only produce follow-up noise.
   const misfiled = verdict.findings.some((f) => f.code === 'misfiled');
   if (definition && !misfiled)
-    checkAgainstDefinition(definition, role, part, isEmptyDiff(diff), add);
+    checkAgainstDefinition(definition, role, part, isEmptyDiff(diff), checkContent, add);
   return verdict;
 }
-
-/** How many fields a finding against the form names. */
-const MAX_FIELDS_NAMED = 10;
 
 function checkAgainstDefinition(
   definition: FormDefinition,
   role: RoleId,
   part: Part,
   dataIntact: boolean,
+  checkContent: boolean,
   add: (code: FindingCode, detail?: readonly string[]) => void,
 ): void {
   const payload = part.seal?.payload;
@@ -347,6 +361,9 @@ function checkAgainstDefinition(
     add('misfiled', [`Rolle ${role} gehört nicht zum Formular`]);
     return;
   }
+  if (payload.confirmationText !== roleDefinition.confirmationText) add('confirmationTextChanged');
+  if (roleDefinition.signature === 'required' && !payload.signature) add('signatureMissing');
+  if (!checkContent) return;
   if (dataIntact) {
     const expected = Object.keys(sealableData(definition, role, part.data)).sort();
     const sealed = Object.keys(payload.fieldHashes).sort();
@@ -357,40 +374,35 @@ function checkAgainstDefinition(
         ...expected.filter((id) => !sealedIds.has(id)).map((id) => `nicht gesiegelt: ${id}`),
         ...sealed.filter((id) => !expectedIds.has(id)).map((id) => `nicht vorgesehen: ${id}`),
       ];
-      // Only the first: a crafted file must not flood the screen (audit 2026-12-24).
-      const more = differing.length - MAX_FIELDS_NAMED;
-      add(
-        'fieldSetMismatch',
-        more > 0 ? [...differing.slice(0, MAX_FIELDS_NAMED), `… und ${more} weitere`] : differing,
-      );
+      add('fieldSetMismatch', firstNamed(differing));
     }
   }
-  if (payload.confirmationText !== roleDefinition.confirmationText) add('confirmationTextChanged');
-  const expectedNotices = activeInfoBlocks(definition, role, part.data)
-    .map((block) => ({
+  const byId = (a: string, b: string) => (a < b ? -1 : 1);
+  const expected = activeInfoBlocks(definition, role, part.data).sort((a, b) => byId(a.id, b.id));
+  const sealedNotices = [...payload.acknowledgements].sort((a, b) =>
+    byId(a.infoBlockId, b.infoBlockId),
+  );
+  const expectedNotices = () =>
+    expected.map((block) => ({
       infoBlockId: block.id,
       kind: block.acknowledgement,
       textHash: noticeHash(block),
-    }))
-    .sort((a, b) => (a.infoBlockId < b.infoBlockId ? -1 : 1));
-  const sealedNotices = [...payload.acknowledgements].sort((a, b) =>
-    a.infoBlockId < b.infoBlockId ? -1 : 1,
-  );
-  if (canonicalize(expectedNotices) !== canonicalize(sealedNotices)) {
-    add(
-      'noticeMismatch',
-      expectedNotices.map((notice) => notice.infoBlockId),
-    );
+    }));
+  // Hashed only when their number fits: a crafted form has thousands (audit 2026-12-24).
+  if (
+    expected.length !== sealedNotices.length ||
+    canonicalize(expectedNotices()) !== canonicalize(sealedNotices)
+  ) {
+    add('noticeMismatch', firstNamed(expected.map((block) => block.id)));
   }
-  if (roleDefinition.signature === 'required' && !payload.signature) add('signatureMissing');
 }
 
 function describeDiff(diff: FieldDiff): string[] {
-  return [
+  return firstNamed([
     ...diff.changed.map((id) => `geändert: ${id}`),
     ...diff.missing.map((id) => `fehlt: ${id}`),
     ...diff.extra.map((id) => `hinzugefügt: ${id}`),
-  ];
+  ]);
 }
 
 /** Versions of a role: numbered 1…n in order, each superseding the one before. */

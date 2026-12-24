@@ -30,7 +30,7 @@ import type {
 } from './model';
 import { currentPart, latestSealed } from './questionnaire';
 import { verifyQuestionnaire } from './verify';
-import { withDetail } from './issues';
+import { firstNamed, withDetail } from './issues';
 
 export type RequirementReason =
   | 'always'
@@ -195,9 +195,9 @@ export interface Blocker {
   detail: readonly string[];
 }
 
-/** A blocker or gap as people read it: its message, the details in brackets. */
+/** A blocker or gap as people read it: its message, the first details in brackets. */
 export function blockerLine(blocker: Blocker): string {
-  return withDetail(BLOCKER_MESSAGES[blocker.code], blocker.detail);
+  return withDetail(BLOCKER_MESSAGES[blocker.code], firstNamed(blocker.detail));
 }
 
 /** Everything that prevents passing the questionnaire on; empty means it may be transmitted. */
@@ -233,10 +233,16 @@ export function transmissionBlockers(
     }
   }
   const verdict = verifyQuestionnaire(questionnaire, { registry: registryOf([form]) });
-  for (const part of verdict.parts) {
-    if (part.level === 'invalid') {
-      add('partInvalid', part.role, [label(part.role), `Fassung ${part.version ?? '–'}`]);
-    }
+  // One line per role: a crafted file carries hundreds of altered versions (audit 2026-12-24).
+  const invalidVersions = new Map<RoleId, string[]>();
+  for (const { role, level, version } of verdict.parts) {
+    if (level !== 'invalid') continue;
+    const named = invalidVersions.get(role) ?? [];
+    invalidVersions.set(role, named);
+    named.push(`Fassung ${version ?? '–'}`);
+  }
+  for (const [role, versions] of invalidVersions) {
+    add('partInvalid', role, [label(role), ...versions]);
   }
   for (const role of definition.roles) {
     if (role.requiredIf) conditionalRoleBlockers(definition, questionnaire, role, add);

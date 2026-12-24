@@ -500,7 +500,7 @@ und ein Gesamturteil <code>ok</code> · <code>warnings</code> · <code>invalid</
   <tr><th>Befund</th><th>Schwere</th><th>Wann</th></tr>
   <tr><td><code>payloadAltered</code></td><td>error</td><td>Neu berechneter contentHash ≠ gespeicherter. Danach gibt es keinen Feldvergleich mehr.</td></tr>
   <tr><td><code>misfiled</code></td><td>error</td><td>Fragebogen-ID, Formular oder Rolle des Siegels passen nicht zum Container; Formular trägt den Hash einer anderen Version</td></tr>
-  <tr><td><code>dataChanged</code></td><td>error</td><td>Daten passen nicht zu den Feld-Hashes; geänderte, fehlende und hinzugefügte Felder werden einzeln genannt</td></tr>
+  <tr><td><code>dataChanged</code></td><td>error</td><td>Daten passen nicht zu den Feld-Hashes; geänderte, fehlende und hinzugefügte Felder werden einzeln genannt (die ersten zehn, alle in <code>fieldDiff</code>)</td></tr>
   <tr><td><code>signatureImageChanged</code></td><td>error</td><td>Striche fehlen, weichen vom <code>strokesHash</code> ab oder sind nicht kanonisch; Striche ohne gezeichnete Unterschrift</td></tr>
   <tr><td><code>statusMismatch</code></td><td>error</td><td>Status passt nicht zum Siegel (z. B. <code>sealed</code> trotz Unterschrift)</td></tr>
   <tr><td><code>chainBroken</code></td><td>error</td><td>Fassungen nicht 1…n oder <code>supersedes</code> zeigt nicht auf die Vorfassung</td></tr>
@@ -509,6 +509,7 @@ und ein Gesamturteil <code>ok</code> · <code>warnings</code> · <code>invalid</
   <tr><td><code>signatureImplausible</code></td><td>warning</td><td>Gezeichnete Unterschrift zu kurz oder zu schmal, getippter Name ohne zwei Buchstaben</td></tr>
   <tr><td><code>unknownDefinition</code></td><td>warning</td><td>Formularversion nicht im Register; Felder und Hinweise ungeprüft</td></tr>
   <tr><td><code>fieldSetMismatch</code> · <code>confirmationTextChanged</code> · <code>noticeMismatch</code></td><td>warning</td><td>Gesiegelte Felder, bestätigter Text oder Kenntnisnahmen entsprechen nicht dem Formular</td></tr>
+  <tr><td><code>olderVersionsUnchecked</code></td><td>warning</td><td>Eine Rolle hat mehr als 20 Fassungen; Felder und Kenntnisnahmen prüft die App nur bei den neuesten 20 gegen das Formular</td></tr>
   <tr><td><code>timeInconsistent</code></td><td>warning</td><td>Orts- und UTC-Zeit einer Angabe sind verschiedene Zeitpunkte</td></tr>
   <tr><td><code>timeImplausible</code></td><td>warning</td><td>Eingang vor der Unterschrift des empfangenen Teils oder nach der eigenen Unterschrift (mehr als 15 Minuten Toleranz)</td></tr>
   <tr><td><code>staleAtReceipt</code></td><td>warning</td><td>Teil war beim Eingang älter als 90 Tage (Hinweis auf wiederverwendete Teile)</td></tr>
@@ -533,7 +534,7 @@ erforderlichen Rollen vorhanden und alle <code>partLinks</code> verknüpft.</p>
   <tr><td><code>draftOpen</code></td><td>Ein Teil ist ein Entwurf, auch eine neu geöffnete Fassung. Entwürfe werden nie übermittelt, nur als Zwischenstand (Datei oder Link) weitergegeben.</td></tr>
   <tr><td><code>signatureMissing</code></td><td>Eine Rolle mit <code>signature: required</code> ist nur gesiegelt, nicht unterschrieben</td></tr>
   <tr><td><code>requiredFieldMissing</code></td><td>In einem gesiegelten Teil fehlt eine Pflichtangabe (immer oder per <code>requiredIf</code>); nur bei manipulierten Dateien oder geänderten Regeln möglich</td></tr>
-  <tr><td><code>partInvalid</code></td><td>Die Prüfung stuft eine Fassung als „verändert oder fehlerhaft“ ein</td></tr>
+  <tr><td><code>partInvalid</code></td><td>Die Prüfung stuft eine Fassung als „verändert oder fehlerhaft“ ein; eine Sperre je Rolle nennt ihre Fassungen</td></tr>
   <tr><td><code>guardianMissing</code></td><td>Die Person ist am Ortsdatum ihrer Unterschrift unter 18, die gesetzliche Vertretung hat noch nicht unterschrieben (Einzelheit z. B. „16 Jahre am 29.10.2026“)</td></tr>
   <tr><td><code>guardianNotBound</code></td><td>Die Vertretung hat eine ältere Fassung der Person bestätigt; die Person hat danach neu unterschrieben</td></tr>
   <tr><td><code>guardianNameMissing</code></td><td>Die Vertretung hat keinen Namen angegeben (nur bei manipulierten Dateien möglich)</td></tr>

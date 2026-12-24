@@ -185,6 +185,18 @@ describe('transmissionBlockers', () => {
     expect(codes(transmissionBlockers(q, beispielForm()))).toEqual(['partInvalid@person']);
   });
 
+  // Audit 2026-12-24: a crafted file with 1,500 altered versions gave 1,500 lines in the overview.
+  it('names the altered versions of a part in one line, only the first of many', () => {
+    const q = structuredClone(personSigned());
+    const person = q.parts.person?.[0];
+    if (!person) throw new Error('no person');
+    person.data.nachname = 'Anders';
+    q.parts.person = Array.from({ length: 1500 }, () => person);
+    const blockers = transmissionBlockers(q, beispielForm());
+    expect(codes(blockers)).toEqual(['partInvalid@person']);
+    expect(blockers.map(blockerLine).join('').length).toBeLessThan(500);
+  });
+
   it('blocks while a new version is an open draft', () => {
     const form = beispielForm();
     const q = ok(startPart(personSigned(), form, 'person'));
@@ -317,6 +329,13 @@ describe('blockerLine', () => {
     expect(
       blockerLine({ code: 'requiredFieldMissing', role: 'person', detail: ['Person', 'Vorname'] }),
     ).toBe('In einem abgeschlossenen Teil fehlen Pflichtangaben. (Person, Vorname)');
+  });
+
+  it('names only the first of very many details', () => {
+    const detail = Array.from({ length: 8001 }, (_, i) => `d${i}`);
+    expect(blockerLine({ code: 'requiredFieldMissing', role: 'person', detail })).toBe(
+      `${BLOCKER_MESSAGES.requiredFieldMissing} (${detail.slice(0, 10).join(', ')}, … und 7991 weitere)`,
+    );
   });
 });
 

@@ -61,6 +61,35 @@ function forgeReseal(part: Part): void {
   seal.contentHash = contentHashOf(seal.payload);
 }
 
+/** Versions of the person's part, each chained to the one before, none confirming the added notices. */
+function manyNotices(notices: number, versions: number) {
+  const { definition } = beispielForm();
+  const added = Array.from({ length: notices }, (_, i) => ({
+    id: `n${i}`,
+    role: 'person',
+    title: 'T',
+    text: 'X',
+    acknowledgement: 'read' as const,
+    asOf: '2026-01-01',
+  }));
+  const large = { ...definition, infoBlocks: [...definition.infoBlocks, ...added] };
+  const form = { definition: large, definitionHash: definitionHash(large) };
+  const questionnaire = structuredClone(personSigned());
+  questionnaire.form.definitionHash = form.definitionHash;
+  const first = versionOf(questionnaire, 'person');
+  sealOf(first).payload.form.definitionHash = form.definitionHash;
+  let supersedes: string | undefined;
+  questionnaire.parts.person = Array.from({ length: versions }, (_, i) => {
+    const part = structuredClone(first);
+    const seal = sealOf(part);
+    seal.payload.version = i + 1;
+    if (supersedes !== undefined) seal.payload.supersedes = supersedes;
+    supersedes = seal.contentHash = contentHashOf(seal.payload);
+    return part;
+  });
+  return { form, questionnaire };
+}
+
 describe('verifyQuestionnaire — clean scenarios', () => {
   it('confirms both parts of the two-role scenario', () => {
     const verdict = verify(twoRoles());
@@ -376,6 +405,26 @@ describe('verifyQuestionnaire — tamper matrix', () => {
     expect(finding?.detail[10]).toMatch(/^… und \d+ weitere$/);
   }, 120_000);
 
+  // Audit 2026-12-24: every changed field and every notice of the form was named, one line of millions
+  // of characters.
+  it('names only the first of thousands of changed fields and of missing confirmations', () => {
+    const q = structuredClone(personSigned());
+    const person = versionOf(q, 'person');
+    for (let i = 0; i < 5000; i++) person.data[`f${i}`] = null;
+    const { fieldDiff, findings } = verify(q).parts[0] ?? {};
+    expect(fieldDiff?.extra).toHaveLength(5000);
+    expect(findings?.find((f) => f.code === 'dataChanged')?.detail).toEqual([
+      ...(fieldDiff?.extra ?? []).slice(0, 10).map((id) => `hinzugefügt: ${id}`),
+      '… und 4990 weitere',
+    ]);
+
+    const { form, questionnaire } = manyNotices(3000, 1);
+    const [verdict] = verifyQuestionnaire(questionnaire, { registry: registryOf([form]) }).parts;
+    const notices = verdict?.findings.find((f) => f.code === 'noticeMismatch');
+    expect(notices?.detail).toHaveLength(11);
+    expect(notices?.detail[10]).toMatch(/^… und \d+ weitere$/);
+  });
+
   it('flags a seal without the required signature', () => {
     const q = structuredClone(twoRoles());
     const person = versionOf(q, 'person');
@@ -414,6 +463,39 @@ describe('verifyQuestionnaire — versions and chain', () => {
     const q = structuredClone(newVersion());
     tamper(q);
     expect(codes(verify(q)).sort()).toEqual([...expected].sort());
+  });
+
+  // Audit 2026-12-24: a file of 47 KB with many versions and a long form of its own held the app for
+  // 25 s, on opening and on every render of the overview.
+  it('checks a few hundred versions against a form of thousands of notices at once', () => {
+    const { form, questionnaire } = manyNotices(6000, 200);
+    const started = performance.now();
+    const verdict = verifyQuestionnaire(questionnaire, { registry: registryOf([form]) });
+    // The check of every version took 10 s here.
+    expect(performance.now() - started).toBeLessThan(3000);
+    expect(verdict.parts).toHaveLength(200);
+    expect(verdict.parts.at(-1)?.findings.map((f) => f.code)).toContain('noticeMismatch');
+  }, 120_000);
+
+  it('checks the newest 20 versions of a role against the form and says so', () => {
+    const { form, questionnaire } = manyNotices(1, 21);
+    const against = (q: Questionnaire) => verifyQuestionnaire(q, { registry: registryOf([form]) });
+    const verdict = against(questionnaire);
+    const mismatched = verdict.parts.filter((part) =>
+      part.findings.some((f) => f.code === 'noticeMismatch'),
+    );
+    expect(mismatched.map((part) => part.version)).toEqual(
+      Array.from({ length: 20 }, (_, i) => i + 2),
+    );
+    expect(verdict.findings).toEqual([
+      {
+        code: 'olderVersionsUnchecked',
+        severity: 'warning',
+        role: 'person',
+        detail: ['person: 1 ältere'],
+      },
+    ]);
+    expect(against(manyNotices(1, 20).questionnaire).findings).toEqual([]);
   });
 
   // Audit 2026-12-24: level 2 needs another role; a second version naming the first as received
