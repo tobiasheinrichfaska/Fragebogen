@@ -145,8 +145,10 @@ export function kalendertage(von: IsoDate, bis: IsoDate): number {
   return bis >= zeitmonat ? 30 + (dayNumber(bis) - dayNumber(zeitmonat)) : between(von, bis);
 }
 
+type Period = readonly [von: IsoDate, bis: IsoDate];
+
 /** The part of a period within one calendar year, or nothing. */
-function inYear(von: IsoDate, bis: IsoDate, year: number): [IsoDate, IsoDate] | undefined {
+function inYear(von: IsoDate, bis: IsoDate, year: number): Period | undefined {
   const from = von > iso(year, 1, 1) ? von : iso(year, 1, 1);
   const to = bis < iso(year, 12, 31) ? bis : iso(year, 12, 31);
   return to < from ? undefined : [from, to];
@@ -154,27 +156,48 @@ function inYear(von: IsoDate, bis: IsoDate, year: number): [IsoDate, IsoDate] | 
 
 export type Zeitgrenze = 'eingehalten' | 'ueberschritten' | 'offen';
 
+/** At least and at most so many working days. */
+type Range = readonly [min: number, max: number];
+
 interface Sum {
   tage: number;
-  arbeitstage: number | undefined;
+  arbeitstage: Range | undefined;
 }
 
-/** Earlier jobs of the start year before the start, with the job itself (its part in that year). */
+/**
+ * The working days of a period that fall into one calendar year. The form asks for one number, so
+ * across the turn of the year only bounds are known: no more than the calendar days in that year, no
+ * less than what the days outside it cannot hold (B 2.3.2: only the time in the year counts).
+ */
+function workingDaysInYear(
+  arbeitstage: number | undefined,
+  [von, bis]: Period,
+  [from, to]: Period,
+): Range | undefined {
+  if (arbeitstage === undefined) return undefined;
+  if (von === from && bis === to) return [arbeitstage, arbeitstage];
+  const inside = between(from, to);
+  const outside = between(von, bis) - inside;
+  const max = Math.min(arbeitstage, inside);
+  return [Math.min(max, Math.max(0, arbeitstage - outside)), max];
+}
+
+/** Earlier jobs of the start year before the start, with the job itself (their time in that year). */
 function addedUp(job: ShortTermJob, rows: readonly EarlierJob[]): Sum | undefined {
   if (job.bis === undefined) return undefined;
   const year = parts(job.beginn).year;
-  const own = inYear(job.beginn, job.bis, year);
-  let tage = own ? kalendertage(...own) : 0;
-  let arbeitstage = job.arbeitstage;
+  const whole: Period = [job.beginn, job.bis];
+  // An end before the start (possible in older form versions) lies in no year: no calendar days.
+  const own = inYear(...whole, year) ?? whole;
+  let tage = kalendertage(...own);
+  let arbeitstage = workingDaysInYear(job.arbeitstage, whole, own);
   for (const row of rows) {
     if (row.von === undefined || row.bis === undefined) return undefined;
     const part = inYear(row.von, row.bis, year);
     if (!part) continue;
     tage += kalendertage(...part);
-    arbeitstage =
-      arbeitstage === undefined || row.arbeitstage === undefined
-        ? undefined
-        : arbeitstage + row.arbeitstage;
+    const days = workingDaysInYear(row.arbeitstage, [row.von, row.bis], part);
+    arbeitstage = arbeitstage && days && [arbeitstage[0] + days[0], arbeitstage[1] + days[1]];
   }
   return { tage, arbeitstage };
 }
@@ -216,16 +239,25 @@ function currentRows(job: ShortTermJob): EarlierJob[] {
 function over(sum: Sum, limits: Limits): Zeitgrenze {
   if (sum.tage <= limits.tage) return 'eingehalten';
   if (sum.arbeitstage === undefined) return 'offen';
-  return sum.arbeitstage > limits.arbeitstage ? 'ueberschritten' : 'eingehalten';
+  const [min, max] = sum.arbeitstage;
+  if (min > limits.arbeitstage) return 'ueberschritten';
+  return max <= limits.arbeitstage ? 'eingehalten' : 'offen';
 }
 
-const sumText = (sum: Sum) =>
-  `${sum.tage} Kalendertage${sum.arbeitstage === undefined ? '' : `, ${sum.arbeitstage} Arbeitstage`}`;
+const sumText = ({ tage, arbeitstage }: Sum) => {
+  if (arbeitstage === undefined) return `${tage} Kalendertage`;
+  const [min, max] = arbeitstage;
+  return `${tage} Kalendertage, ${min === max ? '' : `${min} bis `}${max} Arbeitstage`;
+};
+
+const JAHRESWECHSEL =
+  'Wie viele Arbeitstage bei einer Beschäftigung über den Jahreswechsel in dieses Kalenderjahr fallen, ist nicht bekannt';
 
 /**
  * The time limit (B 2.3, 2.3.1, 2.3.2): on its own limited in advance to three months or to 70
  * working days (also across the turn of the year); added up with the earlier short-term jobs of
- * the calendar year, 90 calendar days or 70 working days. Missing answers leave it open; so do
+ * the calendar year, 90 calendar days or 70 working days, each job only with its time in that year.
+ * Missing answers leave it open; so do working days whose split at the turn of the year decides, and
  * current short-term jobs that lift the sum above 90 calendar days, their working days being unknown.
  */
 export function zeitgrenze(job: ShortTermJob): { status: Zeitgrenze; detail: string[] } {
@@ -279,6 +311,7 @@ function zeitgrenzeMitFrueheren(job: ShortTermJob): { status: Zeitgrenze; detail
     status,
     detail: [
       `Mit den früheren Aushilfen im Kalenderjahr zusammen ${sumText(sum)}; Grenze ${limits.text} (Geringfügigkeits-Richtlinien B 2.3.2).`,
+      ...(status === 'offen' && sum.arbeitstage ? [`${JAHRESWECHSEL}.`] : []),
     ],
   };
 }
@@ -297,6 +330,7 @@ export function regelmaessig(job: ShortTermJob): boolean {
  * Berufsmäßig from the earlier jobs (B 2.3.3.3): all jobs of the calendar year except Minijobs and
  * short-term jobs within the pay limit — jobs abroad included (B 2.3.3.6) — together with this one
  * more than 90 calendar days and 70 working days. Missing working days: judged by the days, open.
+ * Where only their split at the turn of the year decides, it does not hold, open: the choice stands.
  */
 export function berufsmaessigNachVorbeschaeftigungen(
   job: ShortTermJob,
@@ -335,6 +369,15 @@ export function berufsmaessigNachVorbeschaeftigungen(
       detail: ['Zeitraum einer früheren Beschäftigung fehlt.'],
     };
   const status = over(sum, limitsOf(job));
+  if (status === 'offen' && sum.arbeitstage) {
+    return {
+      holds: false,
+      uncertain: true,
+      detail: [
+        `Mit den früheren, nicht geringfügigen Beschäftigungen im Kalenderjahr zusammen ${sumText(sum)}. ${JAHRESWECHSEL}; mit mehr als ${limitsOf(job).arbeitstage} ist die Aushilfe berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.3).`,
+      ],
+    };
+  }
   return {
     holds: status !== 'eingehalten',
     uncertain:

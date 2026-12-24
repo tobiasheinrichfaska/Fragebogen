@@ -33,6 +33,7 @@ function assess(employer: Answers, person: Answers = {}) {
   );
   return {
     gruppe: derive(q, definition).find((d) => d.id === 'personengruppe'),
+    beitraege: derive(q, definition).find((d) => d.id === 'beitragsgruppen'),
     hints: checkHints(q, definition).map((h) => h.id),
     exclusions: activeExclusions(q, definition).map((h) => h.id),
   };
@@ -176,6 +177,46 @@ describe('a second short-term job next to a current one', () => {
     expect(assess(aushilfe, current('31.03.2026', earlier('60'))).gruppe).toMatchObject({
       value: '101',
     });
+  });
+});
+
+// Audit 2026-12-24: working days of the next year were counted in the start year (GfR 2026 B 2.3.2).
+describe('a short-term job across the turn of the year after an earlier one', () => {
+  const winter = (tage: string) => ({
+    ...monatlich('2.500,00', 'kurzfristig'),
+    agBeschaeftigungsbeginn: '01.12.2026',
+    agKurzfristigBis: '28.02.2027',
+    agKurzfristigArbeitstage: tage,
+    agRahmenvereinbarung: false,
+  });
+  const summer = (art: string, tage: string) => ({
+    status: 'haushalt',
+    krankenversicherung: 'gesetzlich',
+    artLautVereinbarung: 'aushilfe',
+    vorbeschJahr: true,
+    vorbeschaeftigungen: [
+      {
+        rowId: 'r1',
+        vbArbeitgeber: 'Muster GmbH',
+        vbVon: '01.06.2026',
+        vbBis: '15.08.2026',
+        vbArt: art,
+        vbArbeitstage: tage,
+        vbEntgeltMonat: '2.000,00',
+      },
+    ],
+  });
+
+  it.each<[string, string, string, string, string, boolean]>([
+    ['kurzfristig', '50', '25', '110', '0000', false],
+    ['mehr', '50', '25', '110', '0000', false],
+    ['kurzfristig', '50', '45', '110', '0000', true],
+    ['mehr', '50', '45', '110', '0000', true],
+    ['kurzfristig', '61', '71', '101', '1111', false],
+  ])('%s, %s working days after %s', (art, tage, vorher, gruppe, beitraege, open) => {
+    const result = assess(winter(tage), summer(art, vorher));
+    expect(result.gruppe).toMatchObject({ value: gruppe, check: open || gruppe === '101' });
+    expect(result.beitraege).toMatchObject({ value: beitraege, check: open });
   });
 });
 
