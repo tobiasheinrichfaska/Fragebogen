@@ -178,8 +178,8 @@ function wordsOf(text: string): string[] {
 }
 
 /**
- * Search list: entries containing every typed word (in label or value; a dash alone is none); an
- * exact value or "value – label", as a box shows a chosen entry, first, then an exact label — as
+ * Search list: entries containing every typed word (in value, label or `keywords`; a dash alone is
+ * none); an exact value or "value – label", as a box shows a chosen entry, first, then an exact label — as
  * typed before without accents, so "Großherzog" is not "Grossherzog" —, then those starting with the
  * typed text; at most `limit`, `more` = how many matched beyond that.
  */
