@@ -6,7 +6,7 @@
 // seal check like any file. A fragment never reaches the web server, but the link holds every
 // answer, so — like the PDF — it goes to the next station only. With a password (Tobias
 // 2026-11-06: "das sollte beim Weitergeben als Link eine Option sein") the same deflated text is
-// encrypted (version 2); the cipher itself runs in src/io/transferLock.ts.
+// encrypted (version 4); the cipher itself runs in src/io/transferLock.ts.
 //
 // Link versions (the `weitergabe` parameter):
 //   1  open, full questionnaire            2  protected, full questionnaire   (still read, no longer written)
