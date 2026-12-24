@@ -7,6 +7,10 @@ import { renderHelpIndex, renderHelpPage } from '../../src/build/helpPage';
 import { checkHelpPages, parseHelpPage, parseMuster } from '../../src/logic/helpPages';
 import { DRAFTS_DIR, FORMS_DIR, definitionFiles, readJson } from '../support/formFiles';
 
+interface FormTexts {
+  sections: { fields: { id: string; question?: string }[] }[];
+}
+
 const ROOT = join(__dirname, '..', '..', 'hilfe');
 const jsonIn = (dir: string) =>
   readdirSync(join(ROOT, dir))
@@ -82,6 +86,24 @@ describe('help pages of the forms (hilfe/)', () => {
           }
         }
       }
+    }
+  });
+
+  it('name the way on for people who have never been given a Steuer-ID', () => {
+    const questions = [FORMS_DIR, DRAFTS_DIR]
+      .flatMap((dir) => definitionFiles(dir).filter((f) => f.file.endsWith('.json')))
+      .map((file) => readJson(file.path) as FormTexts)
+      .flatMap((definition) => definition.sections.flatMap((s) => s.fields))
+      .filter((field) => field.id === 'steuerIdVorhanden')
+      .map((field) => field.question ?? field.id);
+    expect(questions.length).toBeGreaterThan(0);
+    const nothing = pages
+      .find((page) => page.path === 'steuer-id')
+      ?.choices.find((choice) => choice.id === 'nichts');
+    for (const question of questions) {
+      // Its exact wording, so the reader finds the question to go back to.
+      const line = nothing?.text.find((text) => text.includes(`„${question}“`));
+      expect(line ?? '', question).toContain('„Nein“');
     }
   });
 });
