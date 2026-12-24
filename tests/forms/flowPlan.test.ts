@@ -26,7 +26,7 @@ const allVersions = [
     status: 'Entwurf zur fachlichen Freigabe',
   })),
 ]
-  .filter(({ file }) => file.file.endsWith('.json') && file.file !== 'published.json')
+  .filter(({ file }) => file.file.endsWith('.json'))
   .map(({ file, status }) => ({ form: registeredFrom(readJson(file.path)), status }));
 const entries = allVersions
   .filter(

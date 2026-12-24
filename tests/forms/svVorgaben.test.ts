@@ -872,7 +872,8 @@ describe('bAV "beides" with two contracts', () => {
 });
 
 // Audit 2026-12-23: the same blank subsidy at the JAEG. The rule „über der JAEG“ did not hold with
-// the contract taken off, and its doubt was lost: KV 1 without a check instead of 9.
+// the contract taken off, and its doubt was lost: KV 1 without a check, although it is 9 when the
+// subsidy covers the whole contribution. Now KV 1 asks for a check.
 describe('bAV "beides" with a blank subsidy near the JAEG', () => {
   const personalfragebogen120 = registeredFrom(
     readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')),

@@ -129,7 +129,7 @@ function throughLink(kanzlei: Session): Session {
 }
 
 describe('the form', () => {
-  it('is a newer version of the production form', () => {
+  it('is the version after 1.0.0 and a valid definition', () => {
     expect(form.definition.version).toBe('1.1.0');
     expect(published.definition.version).toBe('1.0.0');
     expect(checkFormDefinition(form.definition)).toEqual([]);

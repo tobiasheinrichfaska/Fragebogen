@@ -44,9 +44,10 @@ const form = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.0.
 const { definition } = form;
 const definitionFile = (dir: string) =>
   definitionFiles(dir).filter((file) => file.file.endsWith('.json'));
-const allForms: RegisteredForm[] = [...definitionFile(FORMS_DIR), ...definitionFile(DRAFTS_DIR)]
-  .filter((file) => file.folder !== 'published.json')
-  .map((file) => registeredFrom(readJson(file.path)));
+const allForms: RegisteredForm[] = [
+  ...definitionFile(FORMS_DIR),
+  ...definitionFile(DRAFTS_DIR),
+].map((file) => registeredFrom(readJson(file.path)));
 const latest = (forms: readonly RegisteredForm[]) => {
   const newest = new Map<string, RegisteredForm>();
   for (const candidate of forms) {

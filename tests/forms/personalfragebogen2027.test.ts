@@ -31,7 +31,7 @@ const form100 = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1
 
 const allDefinitions = (): FormDefinition[] =>
   [...definitionFiles(FORMS_DIR), ...definitionFiles(DRAFTS_DIR)]
-    .filter((file) => file.file.endsWith('.json') && file.file !== 'published.json')
+    .filter((file) => file.file.endsWith('.json'))
     .map((file) => readJson(file.path) as FormDefinition);
 
 /** Names of the named tests a definition uses (`fn` anywhere in its rules). */
