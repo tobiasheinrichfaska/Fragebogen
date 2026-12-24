@@ -14,9 +14,11 @@ import {
   formFields,
   heading,
   openApp,
+  openHosted,
   openTestApp,
   press,
   protect,
+  TEST_APP,
   toOverview,
 } from '../app';
 
@@ -499,7 +501,12 @@ test('search list: Enter works again in a box with a chosen entry', async ({ pag
 test('the focus is not lost after a dialog, a closed message or an answer taken back', async ({
   page,
 }) => {
-  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  // At an address: a build without the local configuration offers no link from a file.
+  const { app, quiet } = await openHosted(
+    page,
+    TEST_APP,
+    '/?startpunkt=sofortmeldung-vollstaendig',
+  );
   const pdf = app.getByRole('button', { name: 'PDF erstellen' });
   await pdf.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Mit Kennwort schützen?' });
@@ -524,7 +531,7 @@ test('the focus is not lost after a dialog, a closed message or an answer taken 
   await app.getByRole('radio', { name: 'Nein' }).first().click();
   await app.getByRole('button', { name: 'Auswahl aufheben' }).first().press('Enter');
   await expect.poll(() => focused(page)).toMatch(/^P /);
-  await expectQuiet(page, found);
+  await quiet();
 });
 
 test('„PDF erstellen“ is locked while the PDF is written and keeps the focus', async ({ page }) => {
