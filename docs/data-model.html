@@ -307,7 +307,7 @@ Code-Änderung.</p>
 </table>
 
 <h3>Condition (Bedingung)</h3>
-<p>Bedingungen beziehen sich nur auf Felder <strong>derselben Rolle</strong> (keine Wiederhol-Spalten). Ein ausgeblendetes oder unbeantwortetes Feld hat den Wert <code>null</code>.
+<p>Welche Felder eine Bedingung nennen darf, hängt davon ab, wo sie steht: <code>showIf</code> und <code>requiredIf</code> eines Felds, <code>showIf</code> eines Hinweises und <code>when</code> in <code>masterDataCases</code> nur Felder <strong>derselben Rolle</strong>; <code>requiredIf</code> einer Rolle nur Felder <strong>einer anderen</strong> Rolle; <code>showIf</code> einer Antwort (Option), Prüfhinweise, Ausschlüsse und Vorschlagsregeln Felder <strong>beliebiger</strong> Rollen. Tabellenspalten nennen nur das <code>showIf</code> einer Spalte (frühere Spalten derselben Zeile) und <code>carryRowsIf</code> (Spalten dieser Tabelle). Ein ausgeblendetes oder unbeantwortetes Feld hat den Wert <code>null</code>.
 Nur <code>showIf</code>-Abhängigkeiten müssen kreisfrei sein; gegenseitiges <code>requiredIf</code> („Telefon oder E-Mail“) ist erlaubt.</p>
 <table>
   <tr><th>Form</th><th>Für Feldtypen</th><th>Gilt, wenn</th><th>Deutscher Text</th></tr>

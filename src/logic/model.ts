@@ -129,9 +129,13 @@ export interface ChoiceOption {
 }
 
 /**
- * Condition over fields of the same role (see conditions.ts). Leaves: `equals` (yes/no or choice),
- * `in` (choice is one of), `contains` (multiple choice includes), `answered` (has a value / is
- * empty). A hidden field counts as unanswered.
+ * Condition over answers; the leaf operators and the field types they fit: `CONDITION_OPERATORS`
+ * in conditions.ts. A hidden field counts as unanswered. Which fields a leaf may name depends on
+ * where the condition stands (checked in formDefinition.ts):
+ * - `showIf` / `requiredIf` of a field, `showIf` of a notice, `MasterDataCase.when`: the same role;
+ * - `requiredIf` of a role: one other role;
+ * - `showIf` of an option, check hints, exclusions, derivation rules: any role;
+ * - `showIf` of a table column: earlier columns of the same row; `carryRowsIf`: the table's columns.
  */
 export type Condition =
   | { field: FieldId; equals: string | boolean }
@@ -219,7 +223,10 @@ export interface FieldDefinition {
     map?: Readonly<Record<string, string>>;
     onlyTaken?: boolean;
   };
-  /** Columns of a repeat group (table); v1: same role as the table, no conditions. */
+  /**
+   * Columns of a repeat group (table): same role as the table. The only condition a column may have
+   * is a `showIf` on earlier columns of the same row; while it does not hold, the cell is null.
+   */
   columns?: FieldDefinition[];
   /** Tables only: what one row is called on screen, e.g. "Kind" → "Kind 1", "Kind 2". */
   rowLabel?: string;
