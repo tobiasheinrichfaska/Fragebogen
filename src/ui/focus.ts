@@ -14,6 +14,20 @@ export function focusHeading(container: HTMLElement | null): void {
 }
 
 /**
+ * For what stands before or above the app's pages and goes with the button pressed in it (access
+ * notice, password of a link, offer of an interrupted questionnaire): once `shown` changes, a lost
+ * focus goes to the first heading there is; never on opening the app (audit 2026-12-24).
+ */
+export function useReplacedFocus(shown: string): void {
+  const before = useRef(shown);
+  useEffect(() => {
+    if (before.current === shown) return;
+    before.current = shown;
+    if (focusIsLost()) focusHeading(document.querySelector<HTMLElement>('main.shell'));
+  }, [shown]);
+}
+
+/**
  * Opens a dialog as a modal one and closes it before React takes it out of the page: only a closed
  * dialog gives the focus back to the button that opened it (audit 2026-12-24).
  */

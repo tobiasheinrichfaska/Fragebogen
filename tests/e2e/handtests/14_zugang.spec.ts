@@ -47,8 +47,9 @@ test.describe('with the notice of the local configuration', () => {
     const next = page.getByRole('button', { name: 'Weiter', exact: true });
     await expect(next).toBeDisabled();
     await page.getByRole('checkbox', { name: notice }).check();
-    await next.click();
-    await expect(start(page)).toBeVisible();
+    await next.press('Enter');
+    // The keyboard goes on at the page behind the notice (audit 2026-12-24).
+    await expect(start(page)).toBeFocused();
     expect(foreign).toEqual([]);
   });
 
@@ -130,10 +131,10 @@ test.describe('a link protected by a password and the access notice (audit 2026-
     await expect(password).toHaveCount(0);
     expect(await page.evaluate(() => location.hash)).toBe(link.fragment);
     await page.getByRole('checkbox', { name: notice }).check();
-    await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-    await expect(password).toBeVisible();
-    await page.getByRole('button', { name: 'Ohne diesen Link weiter' }).click();
-    await expect(start(page)).toBeVisible();
+    await page.getByRole('button', { name: 'Weiter', exact: true }).press('Enter');
+    await expect(password).toBeFocused();
+    await page.getByRole('button', { name: 'Ohne diesen Link weiter' }).press('Enter');
+    await expect(start(page)).toBeFocused();
     await expect(gate(page)).toHaveCount(0);
   });
 });

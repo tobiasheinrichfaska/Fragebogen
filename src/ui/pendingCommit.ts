@@ -32,3 +32,7 @@ export function useTyped(onTyped: (typed: boolean) => void, typed: boolean): voi
     return () => onTyped(false);
   }, [onTyped, typed]);
 }
+
+/** What is lost with typed entries of the Stammdaten-Link form; the question itself follows. */
+export const LINK_TYPED_LOST =
+  'Ihre Eingaben zum Stammdaten-Link gehen verloren; der Link ist so noch nicht kopiert.';

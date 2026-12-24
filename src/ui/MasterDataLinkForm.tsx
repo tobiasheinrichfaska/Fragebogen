@@ -31,7 +31,7 @@ import { Banner, type BannerMessage } from './common';
 import { FieldInput } from './FieldInput';
 import { hasChoice, isTextLike } from './fieldKinds';
 import { MasterDataLink } from './MasterDataLink';
-import { useTyped } from './pendingCommit';
+import { LINK_TYPED_LOST, useTyped } from './pendingCommit';
 
 interface Props {
   registry: FormRegistry;
@@ -109,10 +109,15 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
     [catalog, opened, opens],
   );
   const [inputs, setInputs] = useState<Inputs>(() => inputsOf(catalog, initial));
-  // The entries of the link read in or copied last: nothing is lost with them (audit 2026-12-24).
+  // The entries as the link read in or copied last holds them: nothing is lost with them (audit
+  // 2026-12-24). A copied link holds those of its own form only.
   const [linked, setLinked] = useState(inputs);
-  useTyped(onTyped, !sameInputs(inputs, linked));
-  const copied = () => setLinked(inputs);
+  const typed = !sameInputs(inputs, linked);
+  useTyped(onTyped, typed);
+  const copied = () => {
+    const held = shown ? catalogEntries(shown).map(({ key }) => [key, inputs[key] ?? null]) : [];
+    setLinked({ ...linked, ...(Object.fromEntries(held) as Inputs) });
+  };
   // Keys this app does not know (e.g. from a newer version) stay in the link unchanged.
   const [kept, setKept] = useState<MasterData>(() => keptOf(catalog, initial));
   const [pasted, setPasted] = useState('');
@@ -159,6 +164,7 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
       setMessage({ tone: 'warning', text: 'Das ist kein Stammdaten-Link dieser App.' });
       return;
     }
+    if (typed && !confirm(`${LINK_TYPED_LOST} Den eingefügten Link einlesen?`)) return;
     const now = opensOf(forms, parsed.data, parsed.form);
     const count = Object.keys(parsed.data).length;
     const read = inputsOf(catalog, parsed.data);
@@ -166,6 +172,8 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
     setLinked(read);
     setKept(keptOf(catalog, parsed.data));
     setOpens(now);
+    // The button is locked with the emptied box: the focus goes on to the next question.
+    document.getElementById('master-opens')?.focus({ preventScroll: true });
     setPasted('');
     setMessage({
       tone: now === undefined ? 'warning' : 'success',

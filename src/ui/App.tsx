@@ -58,10 +58,11 @@ import {
 } from '../logic/session';
 import { Banner, Card, type BannerMessage } from './common';
 import { DoneScreen } from './DoneScreen';
-import { focusHeading, focusIsLost } from './focus';
+import { focusHeading, focusIsLost, useReplacedFocus } from './focus';
 import { InterviewScreen } from './InterviewScreen';
 import { KanzleiScreen } from './KanzleiScreen';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
+import { LINK_TYPED_LOST } from './pendingCommit';
 import { RolesScreen } from './RolesScreen';
 import { SignatureScreen } from './SignatureScreen';
 import { StartScreen } from './StartScreen';
@@ -192,7 +193,9 @@ function LinkGate({ registry }: { registry: FormRegistry }) {
   const [unlocked, setUnlocked] = useState<string | undefined>();
   const [skipped, setSkipped] = useState(false);
   const [accessOpen, setAccessOpen] = useState(accessNeeded);
-  if (locked && unlocked === undefined && !skipped) {
+  const asksPassword = locked !== undefined && unlocked === undefined && !skipped;
+  useReplacedFocus(asksPassword ? `password|${accessOpen}` : 'workspace');
+  if (asksPassword) {
     if (accessOpen && APP_CONFIG.accessNotice !== undefined) {
       return (
         <AccessPage notice={APP_CONFIG.accessNotice} onConfirmed={() => setAccessOpen(false)} />
@@ -373,6 +376,8 @@ function Workspace({
     // do (which has taken the focus itself by now); never on opening the app (2026-12-23).
     if (focusIsLost()) focusHeading(shownScreen.current);
   }, [page]);
+  // The access notice and the offer of an interrupted questionnaire are no pages of their own.
+  useReplacedFocus(`${accessOpen}|${offer !== undefined}`);
 
   useEffect(() => {
     if (resumeRead.kind !== 'none' && resumeRead.kind !== 'found') clearResume();
@@ -664,9 +669,7 @@ function Workspace({
   const mayLeaveStation = (question: string): boolean => {
     const losses = [
       ...(losesInbox ? ['Die eingelesenen Eingänge und Ihre Entscheidungen gehen verloren.'] : []),
-      ...(linkTyped
-        ? ['Ihre Eingaben zum Stammdaten-Link gehen verloren; der Link ist so noch nicht kopiert.']
-        : []),
+      ...(linkTyped ? [LINK_TYPED_LOST] : []),
     ];
     return losses.length === 0 || confirm(`${losses.join(' ')} ${question}`);
   };

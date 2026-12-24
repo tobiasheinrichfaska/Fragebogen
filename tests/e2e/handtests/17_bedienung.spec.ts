@@ -9,6 +9,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { lockedTransferFragment, TRANSFER_LOCK } from '../../../src/logic/transferLink';
 import {
   answerUntil,
+  APP,
   download,
   expectQuiet,
   formFields,
@@ -18,6 +19,7 @@ import {
   openTestApp,
   press,
   protect,
+  requestLink,
   TEST_APP,
   toOverview,
 } from '../app';
@@ -534,6 +536,81 @@ test('the focus is not lost after a dialog, a closed message or an answer taken 
   await quiet();
 });
 
+test('the focus is not lost with the offer of an interrupted questionnaire', async ({ page }) => {
+  const { app, quiet } = await openHosted(page, APP);
+  const offer = app.getByRole('heading', { name: 'Angefangener Fragebogen gefunden' });
+  await personAtFamilyName(app);
+  await page.goto('about:blank');
+  // Over the overview a bookmark link opened: it is the page before and after.
+  await page.goto('https://fragebogen.test/#stammdaten=1&formular=sofortmeldung');
+  await expect(offer).toBeVisible();
+  await expect(page.locator('body')).toBeFocused();
+  await app.getByRole('button', { name: 'Fortsetzen' }).press('Enter');
+  await expect(offer).toHaveCount(0);
+  await expect.poll(() => focused(page)).toBe('H2 Wer füllt jetzt aus?');
+  await page.goto('about:blank');
+  await page.goto('https://fragebogen.test/');
+  await app.getByRole('button', { name: 'Löschen', exact: true }).press('Enter');
+  await expect(offer).toHaveCount(0);
+  await expect.poll(() => focused(page)).toBe('H2 Neuer Fragebogen');
+  await quiet();
+});
+
+test('the focus is not lost with the page that asks the password of a link', async ({ page }) => {
+  const { app, quiet } = await openHosted(
+    page,
+    TEST_APP,
+    '/?startpunkt=sofortmeldung-vollstaendig',
+  );
+  const password = await requestLink(app, 'Mit Kennwort schützen');
+  const link = await app.getByLabel('Link zur Weitergabe').inputValue();
+  // Without the offer to continue the questionnaire here, which would stand above it.
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('about:blank');
+  await page.goto(link);
+  await page.getByLabel('Kennwort', { exact: true }).fill(password ?? '');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => focused(page)).toBe('H2 Wer füllt jetzt aus?');
+  await page.goto('about:blank');
+  await page.goto(link);
+  await page.getByRole('button', { name: 'Ohne diesen Link weiter' }).press('Enter');
+  await expect.poll(() => focused(page)).toBe('H2 Neuer Fragebogen');
+  await quiet();
+});
+
+test('the focus is not lost when a link is read in or days are removed', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await app
+    .locator('.summary-row')
+    .filter({ hasText: /^Abrechnungsmonat/ })
+    .getByRole('button', { name: 'ändern' })
+    .click();
+  await box(app).fill('12.2026');
+  await press(app, 'Zurück zur Zusammenfassung');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await app
+    .locator('.summary-row')
+    .filter({ hasText: 'krank (1 Tag)' })
+    .getByRole('button', { name: 'ändern' })
+    .click();
+  const remove = app.getByRole('button', { name: 'Diese Tage entfernen' });
+  await app.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await remove.press('Enter');
+  await expect(remove).toHaveCount(0);
+  // The calendar the days went from.
+  await expect(app.getByRole('table').first()).toBeFocused();
+  await app.getByRole('button', { name: PAUSE_LINK }).click();
+  await press(app, 'Fragebogen schließen');
+
+  await press(app, 'Stammdaten-Link');
+  await app.locator('#master-paste').fill('#stammdaten=1&formular=sofortmeldung&firma=Beispiel');
+  await app.getByRole('button', { name: 'Einlesen' }).press('Enter');
+  await expect(app.getByLabel('Was soll der Link öffnen?')).toBeFocused();
+  await expectQuiet(page, found);
+});
+
 test('„PDF erstellen“ is locked while the PDF is written and keeps the focus', async ({ page }) => {
   const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
   // Pressed again as soon as it says that the PDF is being written.
@@ -951,6 +1028,59 @@ test('Stammdaten-Link: what was typed is asked for until the link is copied', as
   await expect.poll(() => asksBeforeClosing(page)).toBe(false);
   await home.click();
   await expect(app.getByRole('button', { name: /^Stammdaten-Link erstellen/ })).toBeVisible();
+  expect(asked).toHaveLength(1);
+  await expectQuiet(page, found);
+});
+
+test('Stammdaten-Link: entries the copied link leaves out are still asked for', async ({
+  page,
+}) => {
+  await clipboardWorks(page);
+  const { found, app } = await openApp(page);
+  await press(app, 'Stammdaten-Link erstellen oder ändern');
+  const form = app.locator('div.master-link-form');
+  const opens = form.locator('#master-opens');
+  await opens.selectOption('personalfragebogen');
+  await form.locator('#master-firma').fill('Beispiel Gastro GmbH');
+  await form.locator('#master-gefahrtarifstelle').fill('100');
+  await opens.selectOption('sofortmeldung');
+  await expect(form).toContainText('Nicht in diesem Link, weil sie zu anderen Formularen gehören:');
+  await form.getByRole('button', { name: 'Kopieren' }).click();
+  await expect(form).toContainText('Link kopiert.');
+  expect(await asksBeforeClosing(page)).toBe(true);
+  // Copied for its own form too, every entry is in a link.
+  await opens.selectOption('personalfragebogen');
+  await form.getByRole('button', { name: 'Kopieren' }).click();
+  await expect.poll(() => asksBeforeClosing(page)).toBe(false);
+  await opens.selectOption('sofortmeldung');
+  expect(await asksBeforeClosing(page)).toBe(false);
+  await expectQuiet(page, found);
+});
+
+test('Stammdaten-Link: a link read in replaces typed entries only when agreed', async ({
+  page,
+}) => {
+  const { found, app } = await openApp(page);
+  await press(app, 'Stammdaten-Link erstellen oder ändern');
+  const form = app.locator('div.master-link-form');
+  const paste = form.locator('#master-paste');
+  const firm = form.locator('#master-firma');
+  const link = '#stammdaten=1&formular=personalfragebogen&betriebsnummer=12345671';
+  await form.locator('#master-opens').selectOption('personalfragebogen');
+  await firm.fill('Beispiel Gastro GmbH');
+  const asked = refuseQuestions(page);
+  await paste.fill(link);
+  await press(form, 'Einlesen');
+  expect(asked).toEqual([
+    'Ihre Eingaben zum Stammdaten-Link gehen verloren; der Link ist so noch nicht kopiert. Den eingefügten Link einlesen?',
+  ]);
+  await expect(firm).toHaveValue('Beispiel Gastro GmbH');
+  await expect(paste).toHaveValue(link);
+  // Nothing typed: nothing to ask.
+  await firm.fill('');
+  await press(form, 'Einlesen');
+  await expect(form).toContainText('Link eingelesen: 1 Angabe.');
+  await expect(form.locator('#master-betriebsnummer')).toHaveValue('12345671');
   expect(asked).toHaveLength(1);
   await expectQuiet(page, found);
 });
