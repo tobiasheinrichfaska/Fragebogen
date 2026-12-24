@@ -1,7 +1,8 @@
 // Dienstwagen 1.3.0 (audit of December 2026, findings F3.0 and F3.1): the first hand-over also
 // counts when only the drives to work were allowed (BMF 05.11.2021 Rz. 22), and the days on site are
 // asked only for the 15 % pauschal (BMF 18.11.2021 Rz. 41). Each case is held against the published
-// 1.2.0. Fictitious data.
+// 1.2.0. The privacy notice names the controller and the right to data portability (Art. 13 Abs. 1
+// Buchst. a, Abs. 2 Buchst. b DSGVO). Fictitious data.
 import { dateOrderProblems } from '../../src/logic/dateOrder';
 import { derive } from '../../src/logic/derivations';
 import { fieldsById, missingRequired } from '../../src/logic/form';
@@ -190,8 +191,29 @@ describe('F3.1: the days on site only for the 15 % pauschal', () => {
   });
 });
 
+describe('the privacy notice', () => {
+  const notice = (of = form) =>
+    of.definition.infoBlocks.find((block) => block.id === 'datenschutz')?.text ?? '';
+  const portability =
+    /soweit die Verarbeitung auf dem Arbeitsvertrag beruht, das Recht, [^.]* zu erhalten \(Art\. 20 DSGVO\)/;
+  const controller =
+    'Verantwortlich ist Ihr Arbeitgeber. Seine Kontaktdaten und gegebenenfalls die seines Datenschutzbeauftragten stehen in der Datenschutzinformation für Beschäftigte';
+
+  it('names the right to data portability, as in the Personalfragebogen', () => {
+    expect(notice(before)).not.toMatch(portability);
+    expect(notice()).toMatch(portability);
+    expect(notice(formVersion('personalfragebogen', '1.3.0'))).toMatch(portability);
+  });
+
+  it('says who is responsible and where the contact details are', () => {
+    expect(notice(before)).not.toContain(controller);
+    expect(notice()).toContain(controller);
+    expect(notice(formVersion('personalfragebogen', '1.3.0'))).toContain(controller);
+  });
+});
+
 describe('Dienstwagen 1.3.0', () => {
-  it('differs from 1.2.0 only where the two findings are', () => {
+  it('differs from 1.2.0 only where the findings are', () => {
     const plain = (definition: FormDefinition) =>
       new Map(definition.sections.flatMap((s) => s.fields).map((f) => [f.id, JSON.stringify(f)]));
     const old = plain(before.definition);
@@ -212,6 +234,7 @@ describe('Dienstwagen 1.3.0', () => {
       sections: [],
       checkHints: [],
       derivations: [],
+      infoBlocks: definition.infoBlocks.filter((block) => block.id !== 'datenschutz'),
     });
     expect(rest(form.definition)).toEqual(rest(before.definition));
     expect(

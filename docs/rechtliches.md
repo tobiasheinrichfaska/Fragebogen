@@ -98,7 +98,10 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
   diese Generalklausel; § 26 Abs. 3 BDSG (besondere Kategorien, z. B. Schwerbehinderung) bleibt im
   Zusammenspiel mit einer konkreten Pflicht nutzbar (Handreichung der hessischen
   Datenschutzaufsicht vom 25.04.2023; Urteilstext am Original _nicht verifiziert_).
-- **Information:** Die Pflichtangaben nach Art. 13 DSGVO stehen im Formular.
+- **Information:** Die Pflichtangaben nach Art. 13 DSGVO stehen im Formular. Ausnahme: Das Recht auf
+  Datenübertragbarkeit (Art. 13 Abs. 2 Buchst. b, Art. 20 DSGVO) fehlt noch in Sofortmeldung 1.1.0,
+  SEPA-Mandat 1.2.0, Zustimmung 1.1.0 und Dienstwagen 1.2.0 sowie ihren älteren Fassungen; der
+  Dienstwagen nennt es ab dem Entwurf 1.3.0, dort auch den Verantwortlichen und seine Kontaktdaten.
 - **Konfession, Steuerklasse, Kinderfreibeträge (geändert 30.10.2026, Tobias):** Maßgeblich sind
   die ELStAM. Für die erste Abrechnung, solange der Abruf nicht klappt, legt der Arbeitgeber die
   voraussichtlichen Merkmale zugrunde, längstens drei Kalendermonate (§ 39c Abs. 1 S. 2 EStG, am
