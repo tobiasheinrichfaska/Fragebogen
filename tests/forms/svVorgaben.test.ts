@@ -1123,6 +1123,56 @@ describe('bAV at the Geringverdienergrenze', () => {
     });
     expect(internship(form, monthly('395.00'), {})).toMatchObject({ value: '105', check: false });
   });
+
+  // Research 2026-12-24 (docs/rechtliches.md § 11): 1111 stood there without a check, and the 121
+  // did not name what speaks against it.
+  describe('pay converted completely', () => {
+    const all = (form: RegisteredForm, pay: string) => [
+      assess(
+        person('ausbildung'),
+        employer('ausbildung', azubi(pay), {
+          agAusserbetrieblich: false,
+          ...bav('umwandlung', pay, '0.00'),
+        }),
+        form,
+      ),
+      assess(
+        person('praktikum', { praktikumArt: 'pflicht' }),
+        employer('praktikum', monthly(pay), {
+          agPraktikumArt: 'pflichtVorNach',
+          ...bav('umwandlung', pay, '0.00'),
+        }),
+        form,
+      ),
+    ];
+
+    it.each(['300.00', '325.00', '338.00'])('1.3.0 names the alternative at %s €', (pay) => {
+      for (const { pgr, bgr } of all(draft, pay)) {
+        expect(pgr).toMatchObject({ value: '121', check: true });
+        expect(pgr?.detail.join(' ')).toMatch(/102 .* 105 .* 0110/);
+        expect(bgr).toMatchObject({ value: '1111', check: true });
+      }
+    });
+
+    it('asks for a check of 1111 in the published 1.2.0 as well', () => {
+      for (const { bgr } of all(published, '300.00')) {
+        expect(bgr).toMatchObject({ value: '1111', check: true });
+      }
+    });
+
+    it('asks for none while one cent of pay is left', () => {
+      const { pgr, bgr } = assess(
+        person('ausbildung'),
+        employer('ausbildung', azubi('300.01'), {
+          agAusserbetrieblich: false,
+          ...bav('umwandlung', '300.00', '0.00'),
+        }),
+        draft,
+      );
+      expect(pgr).toMatchObject({ value: '121', check: false });
+      expect(bgr).toMatchObject({ value: '1111', check: false });
+    });
+  });
 });
 
 const PROOF_SHORT: Record<string, string> = {
