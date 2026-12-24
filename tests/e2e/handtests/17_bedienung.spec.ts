@@ -125,6 +125,40 @@ test('a file read slowly never replaces the Kanzlei inbox opened meanwhile', asy
   await expectQuiet(page, found);
 });
 
+test('a takeover read slowly survives an interim file saved meanwhile, not a part entered', async ({
+  page,
+}, testInfo) => {
+  await slowReading(page);
+  const { found, app } = await openApp(page);
+  await personAtFamilyName(app);
+  await box(app).fill('Beispielname');
+  await press(app, 'Weiter');
+  await expect.poll(() => heading(app)).not.toBe(FAMILIENNAME);
+  await app.getByRole('button', { name: PAUSE_LINK }).click();
+  const source = testInfo.outputPath('andere.json');
+  await download(page, app, 'Zwischenstand speichern', source);
+  await press(app, 'Fragebogen schließen');
+
+  // Saving changes no answer, so the file is taken over all the same.
+  await press(app, SOFORT);
+  const status = app.locator('.take-over').getByRole('status');
+  await app.locator('input[type=file]').setInputFiles(source);
+  await expect(status).toContainText('Wird gelesen …');
+  await download(page, app, 'Zwischenstand speichern', testInfo.outputPath('stand.json'));
+  await expect(status).toContainText('Wird gelesen …');
+  await expect(status).toHaveText('');
+  await expect(app.locator('.banner').first()).toContainText('übernommen. Bitte im Interview');
+
+  // A part entered meanwhile stays as it is, also where entering it changed no answer.
+  await app.locator('input[type=file]').setInputFiles(source);
+  await expect(status).toContainText('Wird gelesen …');
+  await app.getByRole('button', { name: 'Weitermachen' }).first().click();
+  await expect(app.locator('.banner-warning')).toContainText(
+    'Der Fragebogen wurde geändert, während die Datei gelesen wurde.',
+  );
+  await expectQuiet(page, found);
+});
+
 test('„Vorerst überspringen“ works on an answer just deleted', async ({ page }) => {
   const { found, app } = await openApp(page);
   await personAtFamilyName(app);

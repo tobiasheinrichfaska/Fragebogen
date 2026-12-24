@@ -577,13 +577,16 @@ function Workspace({
     setTakingOver((count) => count + 1);
     const opened = await readOpened(file).finally(() => setTakingOver((count) => count - 1));
     if (opened?.kind !== 'session') return;
-    if (currentSession.current !== session) {
+    // Only what was answered or begun meanwhile stands against it: saving an interim file or copying
+    // the link leaves the questionnaire as it was (audit 2026-12-24).
+    const now = currentSession.current;
+    if (now?.questionnaire !== session.questionnaire || now.role !== session.role) {
       return report({
         tone: 'warning',
         text: 'Der Fragebogen wurde geändert, während die Datei gelesen wurde. Bitte die Datei noch einmal übernehmen.',
       });
     }
-    const result = takeOver(session, {
+    const result = takeOver(now, {
       questionnaire: opened.session.questionnaire,
       form: opened.session.form,
       altered: opened.altered,
