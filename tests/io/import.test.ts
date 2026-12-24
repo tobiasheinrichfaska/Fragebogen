@@ -8,7 +8,7 @@ import {
   openPdfOrImage,
 } from '../../src/ui/pdfActions';
 import { buildPackage, packageText } from '../../src/logic/dataPackage';
-import { encodeDataLines } from '../../src/logic/dataPages';
+import { encodeDataLines, MAX_PACKAGE_BYTES } from '../../src/logic/dataPages';
 import type * as PdfReader from '../../src/io/pdfReader';
 import { registryOf } from '../../src/logic/formRegistry';
 import { addToInbox, EMPTY_INBOX, mergeInbox, withKanzleiReceipts } from '../../src/logic/kanzlei';
@@ -294,6 +294,29 @@ describe('a .json file whose reading fails unexpectedly', () => {
         detail: ['RangeError: Maximum call stack size exceeded'],
       },
     });
+  });
+});
+
+// Audit 2026-12-24: data pages, QR codes and links stop at this size, an interim file did not.
+describe('a .json file larger than any package', () => {
+  it('is refused before its content is read', async () => {
+    const padded = (size: number) => {
+      const own = text();
+      return new File(
+        [own + ' '.repeat(size - new TextEncoder().encode(own).length)],
+        'zwischenstand.json',
+      );
+    };
+    const { result } = await openAnyFile(padded(MAX_PACKAGE_BYTES + 1), published, []);
+    expect(result).toEqual({
+      kind: 'error',
+      message: {
+        tone: 'error',
+        text: 'Die Datei ist ungewöhnlich groß und wird nicht gelesen.',
+      },
+    });
+    const { result: atLimit } = await openAnyFile(padded(MAX_PACKAGE_BYTES), published, []);
+    expect(atLimit.kind).toBe('session');
   });
 });
 

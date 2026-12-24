@@ -329,6 +329,9 @@ function checkPart(
   return verdict;
 }
 
+/** How many fields a finding against the form names. */
+const MAX_FIELDS_NAMED = 10;
+
 function checkAgainstDefinition(
   definition: FormDefinition,
   role: RoleId,
@@ -347,10 +350,18 @@ function checkAgainstDefinition(
     const expected = Object.keys(sealableData(definition, role, part.data)).sort();
     const sealed = Object.keys(payload.fieldHashes).sort();
     if (canonicalize(expected) !== canonicalize(sealed)) {
-      add('fieldSetMismatch', [
-        ...expected.filter((id) => !sealed.includes(id)).map((id) => `nicht gesiegelt: ${id}`),
-        ...sealed.filter((id) => !expected.includes(id)).map((id) => `nicht vorgesehen: ${id}`),
-      ]);
+      const sealedIds = new Set(sealed);
+      const expectedIds = new Set(expected);
+      const differing = [
+        ...expected.filter((id) => !sealedIds.has(id)).map((id) => `nicht gesiegelt: ${id}`),
+        ...sealed.filter((id) => !expectedIds.has(id)).map((id) => `nicht vorgesehen: ${id}`),
+      ];
+      // Only the first: a crafted file must not flood the screen (audit 2026-12-24).
+      const more = differing.length - MAX_FIELDS_NAMED;
+      add(
+        'fieldSetMismatch',
+        more > 0 ? [...differing.slice(0, MAX_FIELDS_NAMED), `… und ${more} weitere`] : differing,
+      );
     }
   }
   if (payload.confirmationText !== roleDefinition.confirmationText) add('confirmationTextChanged');

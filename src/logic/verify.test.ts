@@ -11,7 +11,7 @@ import {
   twoRoles,
   withEmployer,
 } from '../../tests/support/sample';
-import { buildFormRegistry } from './formRegistry';
+import { buildFormRegistry, definitionHash, registryOf } from './formRegistry';
 import type { Part, Questionnaire } from './model';
 import { addReceipt, createQuestionnaire, sealPart, startPart } from './questionnaire';
 import { contentHashOf, fieldHash, strokesHashOf } from './seal';
@@ -337,6 +337,40 @@ describe('verifyQuestionnaire — tamper matrix', () => {
         'noticeMismatch@person',
       ]),
     );
+  });
+
+  // Audit 2026-12-24: a crafted interim file whose sealed fields are all foreign to its form froze the
+  // tab, growing with the square of the fields, and listed every one of them on the screen.
+  it('compares tens of thousands of foreign fields at once and names only the first', () => {
+    const count = 50_000;
+    const { definition } = beispielForm();
+    const [section, ...others] = definition.sections;
+    if (!section) throw new Error('no section');
+    const added = Array.from({ length: count }, (_, i) => ({
+      id: `f${i}`,
+      role: 'person',
+      type: 'boolean' as const,
+      label: 'F',
+      required: false,
+      purpose: 'F',
+    }));
+    const large = {
+      ...definition,
+      sections: [{ ...section, fields: [...section.fields, ...added] }, ...others],
+    };
+    const form = { definition: large, definitionHash: definitionHash(large) };
+    const q = structuredClone(personSigned());
+    q.form.definitionHash = form.definitionHash;
+    const person = versionOf(q, 'person');
+    sealOf(person).payload.form.definitionHash = form.definitionHash;
+    person.data = Object.fromEntries(added.map((field) => [field.id.replace('f', 'g'), null]));
+    forgeReseal(person);
+    const started = performance.now();
+    const verdict = verifyQuestionnaire(q, { registry: registryOf([form]) });
+    expect(performance.now() - started).toBeLessThan(3000);
+    const finding = verdict.parts[0]?.findings.find((f) => f.code === 'fieldSetMismatch');
+    expect(finding?.detail).toHaveLength(11);
+    expect(finding?.detail[10]).toMatch(/^… und \d+ weitere$/);
   });
 
   it('flags a seal without the required signature', () => {

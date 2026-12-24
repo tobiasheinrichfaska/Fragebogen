@@ -1474,7 +1474,7 @@ Key design decisions (details in `docs/plan.md`):
 - **PDF parsing runs in the main thread** (pdf.js "fake worker", because `file://` forbids blob
   workers): a huge or hostile PDF can freeze the tab — mitigated by import size limits (step 8) and,
   since the audit of 2026-11-14, by inflating data pages, QR codes and links only up to the 2 MB
-  package limit. A photo is decoded at full size before it is scaled down (`createImageBitmap`), so
+  package limit, which an interim file must keep too since 2026-12-24. A photo is decoded at full size before it is scaled down (`createImageBitmap`), so
   since 2026-11-14 (Tobias „So machen wir das“) its size is read from the header first
   (`logic/imageSize.ts`: PNG, JPEG, GIF, BMP, WebP, HEIC/AVIF) and above 100 megapixels refused with
   „Das Bild ist … zu groß zum Lesen“; pdf.js gets the same limit for images inside a scanned PDF

@@ -25,7 +25,7 @@ import { writeQuestionnairePdf } from '../io/pdfWriter';
 import { writeSheetPdf, type SheetPdfInput } from '../io/sheetPdf';
 import { readQrCodes } from '../io/qr';
 import { decodePackage, ORIGIN_MESSAGES } from '../logic/dataPackage';
-import { DATA_LINES_MESSAGES, decodeDataLines } from '../logic/dataPages';
+import { DATA_LINES_MESSAGES, decodeDataLines, MAX_PACKAGE_BYTES } from '../logic/dataPages';
 import { registryOf, type FormRegistry } from '../logic/formRegistry';
 import { sha256Hex } from '../logic/hash';
 import { pdfPasswordCandidates } from '../logic/passwords';
@@ -383,8 +383,17 @@ export async function openAnyFile(
   return { result, fileSha256, received };
 }
 
-/** An interim file; a crafted one may fail beyond the refusals of the decoder. */
+/**
+ * An interim file, up to the size every other way in takes; a crafted one may fail beyond the
+ * refusals of the decoder.
+ */
 function openJson(bytes: Uint8Array, registry: FormRegistry, arrival: Arrival): OpenResult {
+  if (bytes.length > MAX_PACKAGE_BYTES) {
+    return {
+      kind: 'error',
+      message: { tone: 'error', text: 'Die Datei ist ungewöhnlich groß und wird nicht gelesen.' },
+    };
+  }
   try {
     return fromPackageText(new TextDecoder().decode(bytes), registry, arrival, [
       'Zwischenstand geöffnet.',
