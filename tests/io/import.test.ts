@@ -13,7 +13,8 @@ import type * as PdfReader from '../../src/io/pdfReader';
 import { registryOf } from '../../src/logic/formRegistry';
 import { addToInbox, EMPTY_INBOX, mergeInbox, withKanzleiReceipts } from '../../src/logic/kanzlei';
 import { qrPayloads } from '../../src/logic/qrParts';
-import { resumePackageText, resumeRecord } from '../../src/logic/resume';
+import { latestSealed } from '../../src/logic/questionnaire';
+import { resumeArrivals, resumePackageText, resumeRecord } from '../../src/logic/resume';
 import {
   acknowledge,
   answer,
@@ -344,22 +345,25 @@ describe('a .json file larger than any package', () => {
 // Audit 2026-12-23: the arrival of the continued questionnaire carried a UTC time as local time, so
 // the seal of the next part was refused („Ein Eingangsvermerk ist ungültig.“).
 describe('an interrupted questionnaire continued', () => {
-  it('lets the next role sign when another part is sealed already', () => {
-    const must = (result: SessionResult): Session => {
-      if (!result.ok) throw new Error(`${result.message} ${result.detail.join(', ')}`);
-      return result.session;
-    };
-    const kept = employerOnly();
+  const must = (result: SessionResult): Session => {
+    if (!result.ok) throw new Error(`${result.message} ${result.detail.join(', ')}`);
+    return result.session;
+  };
+  const continued = (kept: Session): Session => {
     const record = resumeRecord({
       title: kept.form.definition.title,
       definitionHash: kept.form.definitionHash,
       questionnaire: kept.questionnaire,
+      arrivals: kept.arrivals,
       savedAt: '2026-10-30T07:40:00.000Z',
     });
     const packed = resumePackageText(record, (hash) => published.byHash(hash)?.definition);
-    const opened = fromResumeText(packed ?? '', published);
+    const opened = fromResumeText(packed ?? '', published, resumeArrivals(record));
     if (opened.kind !== 'session') throw new Error(opened.message.text);
-    let s = must(enterRole(opened.session, 'person'));
+    return opened.session;
+  };
+  const signedByPerson = (session: Session): SessionResult => {
+    let s = must(enterRole(session, 'person'));
     for (const [id, raw] of Object.entries({
       familienname: 'Musterfrau',
       vorname: 'Erika',
@@ -375,13 +379,32 @@ describe('an interrupted questionnaire continued', () => {
       s = must(answer(s, id, raw));
     }
     s = acknowledge(acknowledge(s, 'datenschutz', true), 'mitfuehrungspflicht', true);
-    const at = { local: '2026-10-30T09:00:00.000+01:00', utc: '2026-10-30T08:00:00.000Z' };
-    const sealed = seal(s, {
+    const at = { local: '2026-10-30T13:00:00.000+01:00', utc: '2026-10-30T12:00:00.000Z' };
+    return seal(s, {
       nonce: NONCE_PERSON,
       systemNote: note(at.local, at.utc, ['touch']),
       signature: { method: 'drawn', strokes: STROKES },
       now: at,
     });
+  };
+  const received = (session: Session) =>
+    latestSealed(session.questionnaire, 'person')?.seal?.payload.receivedParts;
+
+  it('lets the next role sign when another part is sealed already', () => {
+    const sealed = signedByPerson(continued(employerOnly()));
     expect(sealed.ok ? [] : [sealed.message, ...sealed.detail]).toEqual([]);
+  });
+
+  // Audit 2026-12-24: after "Fortsetzen" the seal said "same-device" at the time of continuing.
+  it('seals the same receipt of the other part as without the interruption', () => {
+    const s = employerOnly();
+    const file = packageText(buildPackage(s.questionnaire, s.form));
+    const opened = fromPackageText(file, published, ARRIVAL, []);
+    if (opened.kind !== 'session') throw new Error(opened.message.text);
+    const straight = received(must(signedByPerson(opened.session)));
+    expect(straight).toMatchObject([
+      { role: 'arbeitgeber', source: 'file', fileSha256: ARRIVAL.fileSha256 },
+    ]);
+    expect(received(must(signedByPerson(continued(opened.session))))).toEqual(straight);
   });
 });

@@ -4,6 +4,7 @@ import {
   readResume,
   resumeAction,
   resumeAllowed,
+  resumeArrivals,
   resumePackageText,
   resumeRecord,
   RESUME_MAX_DAYS,
@@ -13,10 +14,24 @@ import {
 const SAVED = '2026-11-04T09:00:00.000Z';
 const FORM = { id: 'beispiel', version: '1.0.0' } as unknown as FormDefinition;
 const QUESTIONNAIRE = { questionnaireId: 'q', parts: { person: [{ data: { a: 'b' } }] } };
+const ARRIVALS = {
+  ['12'.repeat(32)]: {
+    local: '2026-11-04T09:30:00.000+01:00',
+    utc: '2026-11-04T08:30:00.000Z',
+    source: 'file' as const,
+    fileSha256: '34'.repeat(32),
+  },
+  ['56'.repeat(32)]: {
+    local: '2026-11-04T09:45:00.000+01:00',
+    utc: '2026-11-04T08:45:00.000Z',
+    source: 'same-device' as const,
+  },
+};
 const record = resumeRecord({
   title: 'Sofortmeldung',
   definitionHash: 'ab'.repeat(32),
   questionnaire: QUESTIONNAIRE,
+  arrivals: ARRIVALS,
   savedAt: SAVED,
 });
 const text = JSON.stringify(record);
@@ -70,10 +85,22 @@ describe('the record', () => {
       definitionHash: 'cd'.repeat(32),
       questionnaire: QUESTIONNAIRE,
       definition: FORM,
+      arrivals: {},
       savedAt: SAVED,
     });
     expect(own.definitionText).toBe(canonicalize(FORM));
     expect(readResume(JSON.stringify(own), SAVED)).toEqual({ kind: 'found', record: own });
+  });
+
+  it('keeps when and how the sealed parts reached this device', () => {
+    expect(resumeArrivals(record)).toEqual(ARRIVALS);
+  });
+
+  it('is still read without them, as written before 2026-12-24', () => {
+    const { format, version, savedAt, title, definitionHash, questionnaireText } = record;
+    const older = sealed({ format, version, savedAt, title, definitionHash, questionnaireText });
+    expect(readResume(JSON.stringify(older), SAVED)).toEqual({ kind: 'found', record: older });
+    expect(resumeArrivals(older)).toEqual({});
   });
 
   it('opens as a data package with the carried form, else with the stored one', () => {
@@ -123,6 +150,18 @@ describe('readResume', () => {
     ['a changed questionnaire', JSON.stringify({ ...record, questionnaireText: '{}' })],
     ['a changed time', JSON.stringify({ ...record, savedAt: later(1) })],
     ['a broken time', JSON.stringify(sealed({ ...body, savedAt: 'gestern' }))],
+    ['arrivals that are no JSON', JSON.stringify(sealed({ ...body, arrivalsText: '{' }))],
+    [
+      'an arrival at two different instants',
+      JSON.stringify(
+        sealed({
+          ...body,
+          arrivalsText: canonicalize({
+            ['12'.repeat(32)]: { local: '2026-11-04T09:30:00+01:00', utc: SAVED, source: 'file' },
+          }),
+        }),
+      ),
+    ],
     ['a number for a text', JSON.stringify(sealed({ ...body, title: 5 as unknown as string }))],
   ])('calls %s damaged', (_name, raw) => {
     expect(readResume(raw, SAVED)).toEqual({ kind: 'damaged' });

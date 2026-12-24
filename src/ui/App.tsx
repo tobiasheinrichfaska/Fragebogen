@@ -36,6 +36,7 @@ import {
 import {
   resumeAction,
   resumeAllowed,
+  resumeArrivals,
   resumePackageText,
   resumeRecord,
   type ResumeRead,
@@ -392,7 +393,7 @@ function Workspace({
   const storageRefused = useRef(false);
   // Keeps unsaved changes in this browser, written at once on every change (a delayed save lost the
   // last answer when the page closed, 2026-11-04); a PDF, an interim file, closing or discarding
-  // removes them. Only the questionnaire is written — the form comes from the app by its hash.
+  // removes them. The form is not written — it comes from the app by its hash.
   useEffect(() => {
     const action = resumeAction({ allowed: storage, offerOpen: offer !== undefined, session });
     if (action === 'none') return;
@@ -406,6 +407,7 @@ function Workspace({
         title: session.form.definition.title,
         definitionHash: session.form.definitionHash,
         questionnaire: session.questionnaire,
+        arrivals: session.arrivals,
         ...(carried ? {} : { definition: session.form.definition }),
         savedAt: new Date().toISOString(),
       }),
@@ -711,7 +713,7 @@ function Workspace({
       });
       return;
     }
-    const opened = fromResumeText(text, registry);
+    const opened = fromResumeText(text, registry, resumeArrivals(offer));
     setOffer(undefined);
     setResumeNote(undefined);
     if (opened.kind !== 'session') {

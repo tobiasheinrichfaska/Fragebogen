@@ -226,12 +226,23 @@ export function fromPackageText(
   };
 }
 
-/** The questionnaire this browser kept, continued: opened like a file, its parts from this device. */
-export function fromResumeText(text: string, registry: FormRegistry): OpenResult {
+/**
+ * The questionnaire this browser kept, continued: opened like a file. Its sealed parts keep the
+ * `arrivals` they had before the interruption, because the next seal states them (audit 2026-12-24);
+ * a part without one (an older record) counts as from this device, now.
+ */
+export function fromResumeText(
+  text: string,
+  registry: FormRegistry,
+  arrivals: Session['arrivals'],
+): OpenResult {
   const { local, utc } = deviceNow();
-  return fromPackageText(text, registry, { local, utc, source: 'same-device' }, [
+  const opened = fromPackageText(text, registry, { local, utc, source: 'same-device' }, [
     'Angefangener Fragebogen aus diesem Browser fortgesetzt.',
   ]);
+  if (opened.kind !== 'session') return opened;
+  const { session } = opened;
+  return { ...opened, session: { ...session, arrivals: { ...session.arrivals, ...arrivals } } };
 }
 
 /**
