@@ -1,6 +1,6 @@
 // A message with its details, the one line the screens, the PDF and the check sheet share (audit
 // 2026-12-23 cycle 5, finding 9).
-import { firstNamed, withDetail } from './issues';
+import { firstNamed, shortened, withDetail } from './issues';
 
 describe('withDetail', () => {
   it('adds the details in brackets, separated by commas', () => {
@@ -23,5 +23,14 @@ describe('firstNamed', () => {
     expect(firstNamed([])).toEqual([]);
     expect(firstNamed(items.slice(0, 10))).toEqual(items.slice(0, 10));
     expect(firstNamed(items)).toEqual([...items.slice(0, 10), '… und 2 weitere']);
+  });
+});
+
+describe('shortened', () => {
+  it('cuts a longer text by characters, never inside one', () => {
+    expect(shortened('abc', 3)).toBe('abc');
+    expect(shortened('abcd', 3)).toBe('abc…');
+    expect(shortened('\u{1F600}'.repeat(3), 3)).toBe('\u{1F600}'.repeat(3));
+    expect(shortened('\u{1F600}'.repeat(4), 3)).toBe(`${'\u{1F600}'.repeat(3)}…`);
   });
 });

@@ -1331,3 +1331,50 @@ it('finds the owners of thousands of fields at once', () => {
   expect(timed(() => checkHints(q, large))).toBeLessThan(1000);
   expect(timed(() => contradictions(sealedLike, large))).toBeLessThan(1000);
 });
+
+// The same audit: every rule made both answers comparable again, seconds at every inbox change.
+it('compares two long answers once, however many rules name them', () => {
+  const q = answers({});
+  const part = q.parts.person?.at(-1);
+  if (!part) throw new Error('no part');
+  const { definition } = form;
+  const [section] = definition.sections;
+  if (!section) throw new Error('no section');
+  const ids = ['f0', 'f1', 'f2'];
+  const fields = ids.map((id) => ({
+    id,
+    role: 'person',
+    type: 'text' as const,
+    label: 'F',
+    required: false,
+    purpose: 'F',
+  }));
+  const rule = (a: string, b: string) => ({
+    kind: 'equal' as const,
+    fields: [a, b] as [string, string],
+    message: `${a} ${b}`,
+  });
+  const large: FormDefinition = {
+    ...definition,
+    sections: [{ ...section, fields }],
+    consistencyRules: [
+      ...Array.from({ length: 8000 }, () => rule('f0', 'f1')),
+      rule('f0', 'f2'),
+      rule('f2', 'f1'),
+    ],
+  };
+  // Equal but for the case; the third differs at its end only.
+  const data = {
+    f0: 'A'.repeat(450_000),
+    f1: 'a'.repeat(450_000),
+    f2: `${'a'.repeat(449_999)}b`,
+  };
+  const sealedLike = {
+    ...q,
+    parts: { person: [{ ...part, data, status: 'sealed' as const, seal: {} as never }] },
+  };
+  const started = performance.now();
+  const found = contradictions(sealedLike, large);
+  expect(performance.now() - started).toBeLessThan(1000);
+  expect(found.map((c) => c.message)).toEqual(['f0 f2', 'f2 f1']);
+});

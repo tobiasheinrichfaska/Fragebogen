@@ -13,11 +13,12 @@
 //   candidates via the form's matchKeys.
 // The result is again a questionnaire, so merging is associative: merging a merged file with
 // further files equals merging all original files at once.
-import { comparable, contradictions, type Contradiction } from './consistency';
+import { answerComparison, contradictions, type Contradiction } from './consistency';
 import { fieldLabelIn, fieldsById, roleLabel } from './form';
 import type { FormRegistry } from './formRegistry';
 import { derive, type DerivationResult } from './derivations';
 import { checkHints, type HintResult } from './hints';
+import { firstNamed, shortened } from './issues';
 import { canonicalize } from './jcs';
 import { linkedQuestionnaireIds, mergeHashOf } from './mergeRecord';
 import type {
@@ -226,10 +227,40 @@ export function mergeSources(sources: readonly MergeSource[], options: MergeOpti
   };
   const groups = [...members.entries()]
     .sort(([a], [b]) => byText(a, b))
-    .map(([groupId, items]) =>
-      mergeGroup(groupId, items, decisions, isFresh, comparedFor, ids, registry),
-    );
+    .map(([groupId, items]) => {
+      const group = mergeGroup(groupId, items, decisions, isFresh, comparedFor, ids, registry);
+      return { ...group, notes: boundedNotes(group.notes) };
+    });
   return { groups, proposals: proposeLinks(groups, registry) };
+}
+
+/** How many notes of one kind a role gets; a crafted file carries hundreds of versions. */
+const MAX_NOTES_PER_ROLE = 20;
+/** How much of a role's or field's label a note repeats; those of the published forms are shorter. */
+const MAX_LABEL_LENGTH = 200;
+const shortLabel = (label: string) => shortened(label, MAX_LABEL_LENGTH);
+
+/**
+ * Per kind and role only the last notes — of a chain the newest versions —, led by one that says how
+ * many more there are: every version of a file may bring its own (audit 2026-12-24).
+ */
+function boundedNotes(notes: readonly MergeNote[]): MergeNote[] {
+  const byKind = new Map<string, MergeNote[]>();
+  for (const note of notes) {
+    const kind = `${note.code}@${note.role ?? ''}`;
+    const known = byKind.get(kind);
+    if (known) known.push(note);
+    else byKind.set(kind, [note]);
+  }
+  const replaced = new Map<MergeNote, MergeNote[]>();
+  for (const ofKind of byKind.values()) {
+    const left = ofKind.slice(0, -MAX_NOTES_PER_ROLE);
+    left.forEach((note, i) => {
+      const more = `${left.length} weitere, hier nicht einzeln genannt`;
+      replaced.set(note, i === 0 ? [{ ...note, detail: [...note.detail.slice(0, 1), more] }] : []);
+    });
+  }
+  return notes.flatMap((note) => replaced.get(note) ?? [note]);
 }
 
 type VersionChoice = Extract<MergeDecision, { kind: 'chooseVersion' }>;
@@ -326,7 +357,7 @@ function mergeGroup(
   }
   const registered = registry.byHash(form.definitionHash);
   const definition = registered?.definition;
-  const label = (role: RoleId) => (definition ? roleLabel(definition, role) : role);
+  const label = (role: RoleId) => shortLabel(definition ? roleLabel(definition, role) : role);
   if (containerIds.length > 1) notes.push({ code: 'linked', detail: containerIds });
 
   const versions = collectVersions(items, notes, label);
@@ -514,7 +545,7 @@ function describeChain(
   carried: boolean,
 ): void {
   const fields = definition ? fieldsById(definition) : new Map();
-  const labelOf = (id: FieldId) => fieldLabelIn(fields, id);
+  const labelOf = (id: FieldId) => shortLabel(fieldLabelIn(fields, id));
   for (const entry of resolved.chain) {
     if (entry.sources.size > 1) {
       notes.push({
@@ -546,7 +577,7 @@ function describeChain(
       detail: [
         label(role),
         kept ? `gilt: ${versionText(kept)}` : '',
-        ...resolved.dropped.map((entry) => `verworfen: ${versionText(entry)}`),
+        ...firstNamed(resolved.dropped.map((entry) => `verworfen: ${versionText(entry)}`)),
         ...(carried ? ['ausgewählt in einer eingelesenen Datei'] : []),
       ],
     });
@@ -593,6 +624,7 @@ function compareFields(candidates: readonly Entry[]): FieldComparison[] {
  */
 function proposeLinks(groups: readonly MergeGroup[], registry: FormRegistry): LinkProposal[] {
   const proposals: LinkProposal[] = [];
+  const same = answerComparison();
   groups.forEach((a, i) => {
     groups.slice(i + 1).forEach((b) => {
       const qa = a.questionnaire;
@@ -608,7 +640,7 @@ function proposeLinks(groups: readonly MergeGroup[], registry: FormRegistry): Li
         const pair = matchPair(key.fields, qa, qb);
         if (!pair) continue;
         const [left, right] = pair;
-        if (left !== null && right !== null && comparable(left) === comparable(right)) {
+        if (left !== null && right !== null && same(left, right)) {
           matched.push(key.label);
         } else {
           mismatch = true;

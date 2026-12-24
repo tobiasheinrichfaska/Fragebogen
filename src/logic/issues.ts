@@ -198,6 +198,14 @@ export function firstNamed(details: readonly string[]): string[] {
     : [...details];
 }
 
+/** A text of at most `max` characters: a crafted file may name something with one of any length. */
+export function shortened(text: string, max: number): string {
+  if (text.length <= max) return text;
+  // Cut by characters, not inside a surrogate pair.
+  const start = Array.from(text.slice(0, 2 * max + 1));
+  return start.length <= max ? text : `${start.slice(0, max).join('')}…`;
+}
+
 /** A message with its details in brackets, as people read it: „Text (a, b)“; none, no brackets. */
 export function withDetail(text: string, detail: readonly string[]): string {
   return detail.length > 0 ? `${text} (${detail.join(', ')})` : text;

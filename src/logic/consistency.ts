@@ -13,8 +13,27 @@ export interface Contradiction {
 }
 
 /** Text compared without regard to case, everything else canonically. */
-export function comparable(value: FieldValue): string {
+function comparable(value: FieldValue): string {
   return typeof value === 'string' ? value.toLocaleLowerCase('de') : canonicalize(value);
+}
+
+/**
+ * Whether two answers say the same. Each value is made comparable once for all comparisons of one
+ * run: a crafted form names the same two long answers in thousands of rules (audit 2026-12-24).
+ */
+export function answerComparison(): (a: FieldValue, b: FieldValue) => boolean {
+  const numbers = new Map<string, number>();
+  const known = new Map<FieldValue, number>();
+  const numberOf = (value: FieldValue): number => {
+    const before = known.get(value);
+    if (before !== undefined) return before;
+    const text = comparable(value);
+    const number = numbers.get(text) ?? numbers.size;
+    numbers.set(text, number);
+    known.set(value, number);
+    return number;
+  };
+  return (a, b) => numberOf(a) === numberOf(b);
 }
 
 function currentValue(
@@ -32,11 +51,12 @@ export function contradictions(
   definition: FormDefinition,
 ): Contradiction[] {
   const fields = fieldsById(definition);
+  const same = answerComparison();
   return definition.consistencyRules.flatMap((rule) => {
     const [a, b] = rule.fields;
     const left = currentValue(fields, questionnaire, a);
     const right = currentValue(fields, questionnaire, b);
-    if (left === null || right === null || comparable(left) === comparable(right)) return [];
+    if (left === null || right === null || same(left, right)) return [];
     return [{ message: rule.message, fields: [a, b] as const, values: [left, right] as const }];
   });
 }

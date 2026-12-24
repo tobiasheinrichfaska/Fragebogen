@@ -3,7 +3,7 @@
 // Level 2 "bestätigt": an independent record — another role's seal or a station's receipt — names
 // the same contentHash. Hashes reveal changes; they do not prove who sealed, because anyone can
 // produce a fresh, self-consistent seal.
-import { firstNamed, withDetail } from './issues';
+import { firstNamed, shortened, withDetail } from './issues';
 import { canonicalize } from './jcs';
 import { activeInfoBlocks, noticeHash, roleOf, sealableData, typedNameIsPlausible } from './form';
 import type { FormRegistry } from './formRegistry';
@@ -499,18 +499,8 @@ function confirmByOtherSeals(sealedParts: ReadonlyMap<PartVerdict, Part>, tolera
 
 const MAX_STATION_LENGTH = 80;
 
-/**
- * A station's name for findings and confirmations, which repeat it for every part: a crafted file
- * may name one of any length (audit 2026-12-24).
- */
-function shortStation(station: string): string {
-  if (station.length <= MAX_STATION_LENGTH) return station;
-  // Cut by characters, not inside a surrogate pair.
-  const start = Array.from(station.slice(0, 2 * MAX_STATION_LENGTH + 1));
-  return start.length <= MAX_STATION_LENGTH
-    ? station
-    : `${start.slice(0, MAX_STATION_LENGTH).join('')}…`;
-}
+/** A station's name for findings and confirmations, which repeat it for every part. */
+const shortStation = (station: string) => shortened(station, MAX_STATION_LENGTH);
 
 /** Level 2 by receipts: a station (e.g. the Kanzlei or the DATEV filing) recorded the hash. */
 function confirmByReceipts(

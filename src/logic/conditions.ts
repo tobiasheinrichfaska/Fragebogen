@@ -47,6 +47,21 @@ function shown(target: FieldDefinition, operand: unknown): string {
 }
 
 const DECIMAL = /^-?\d+(\.\d+)?$/;
+/**
+ * No stored number or amount is longer (at most 12 digits, two decimals and a sign): a crafted file
+ * must not have each of its conditions read a value of any length (audit 2026-12-24).
+ */
+const MAX_DECIMAL_LENGTH = 20;
+
+/** The options of a multiple choice, collected once per value however many conditions ask for one. */
+const chosenIn = new WeakMap<readonly unknown[], ReadonlySet<unknown>>();
+function chosen(value: readonly unknown[]): ReadonlySet<unknown> {
+  const known = chosenIn.get(value);
+  if (known) return known;
+  const options = new Set(value);
+  chosenIn.set(value, options);
+  return options;
+}
 
 const OPERATORS: Readonly<Record<ConditionOperator, OperatorSpec>> = {
   equals: {
@@ -86,7 +101,7 @@ const OPERATORS: Readonly<Record<ConditionOperator, OperatorSpec>> = {
     checkOperand: (operand, target) =>
       isOption(target, operand) ? undefined : `"${String(operand)}" is not an option id`,
     evaluate: (value, operand) =>
-      Array.isArray(value) && typeof operand === 'string' && value.includes(operand),
+      Array.isArray(value) && typeof operand === 'string' && chosen(value).has(operand),
     describe: (label, operand, target) =>
       `bei „${label}“ „${shown(target, operand)}“ angekreuzt ist`,
   },
@@ -127,6 +142,7 @@ const OPERATORS: Readonly<Record<ConditionOperator, OperatorSpec>> = {
     evaluate: (value, operand) =>
       typeof value === 'string' &&
       typeof operand === 'string' &&
+      value.length <= MAX_DECIMAL_LENGTH &&
       DECIMAL.test(value) &&
       Number(value) > Number(operand),
     describe: (label, operand) =>

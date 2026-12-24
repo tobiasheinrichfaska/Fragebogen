@@ -738,6 +738,100 @@ describe('mergeSources — crafted files', () => {
       `geändert: Bemerkungen, ${added.map((field) => field.label).join(', ')}`,
     );
   });
+
+  // The same audit: a note for each of hundreds of versions repeated a label of any length, so the
+  // Kanzlei station got hundreds of millions of characters to show.
+  it('names only the newest of many versions and cuts long labels', () => {
+    const { definition } = form;
+    const long = {
+      ...definition,
+      roles: definition.roles.map((role) => ({ ...role, label: 'R'.repeat(50_000) })),
+      sections: definition.sections.map((section) => ({
+        ...section,
+        fields: section.fields.map((field) =>
+          field.id === 'bemerkungen' ? { ...field, label: 'L'.repeat(50_000) } : field,
+        ),
+      })),
+    };
+    const hash = definitionHash(long);
+    const q = structuredClone(personSigned());
+    q.form.definitionHash = hash;
+    const first = q.parts.person?.[0];
+    if (!first) throw new Error('no part');
+    let previous: string | undefined;
+    q.parts.person = Array.from({ length: 60 }, (_, i) => {
+      const part = structuredClone(first);
+      if (!part.seal) throw new Error('not sealed');
+      const { payload } = part.seal;
+      payload.version = i + 1;
+      payload.form.definitionHash = hash;
+      if (previous !== undefined) payload.supersedes = previous;
+      part.data.bemerkungen = `Wert ${i}`;
+      payload.fieldHashes.bemerkungen = fieldHash(payload.nonce, 'bemerkungen', `Wert ${i}`);
+      previous = part.seal.contentHash = contentHashOf(payload);
+      return part;
+    });
+    const long60 = registryOf([{ definition: long, definitionHash: hash }]);
+    const group = only(
+      mergeSources([{ questionnaire: q, fileSha256: sha('1') }], { registry: long60 }),
+    );
+    expect(merged(group).parts.person).toHaveLength(60);
+    expect(group.notes).toHaveLength(21);
+    const role = `${'R'.repeat(200)}…`;
+    expect(group.notes[0]).toEqual({
+      code: 'newerVersionWins',
+      role: 'person',
+      detail: [role, '39 weitere, hier nicht einzeln genannt'],
+    });
+    expect(group.notes[1]?.detail[1]).toMatch(/^Fassung 41 .* ersetzt Fassung 40 /);
+    expect(group.notes.at(-1)?.detail[1]).toMatch(/^Fassung 60 .* ersetzt Fassung 59 /);
+    expect(group.notes.at(-1)?.detail[2]).toBe(`geändert: ${'L'.repeat(200)}…`);
+
+    // Altered copies are left out with a note each; those are bounded alike.
+    for (const part of q.parts.person) part.data.bemerkungen = 'verändert';
+    const altered = only(
+      mergeSources([{ questionnaire: q, fileSha256: sha('1') }], { registry: long60 }),
+    );
+    expect(altered.notes).toHaveLength(21);
+    expect(altered.notes[0]?.detail).toEqual([role, '40 weitere, hier nicht einzeln genannt']);
+  });
+
+  it('compares two long answers once, however many match keys name them', () => {
+    const { definition } = form;
+    const [key] = definition.matchKeys;
+    if (!key) throw new Error('no match key');
+    const many = {
+      ...definition,
+      matchKeys: Array.from({ length: 8000 }, () => key),
+      consistencyRules: [],
+    };
+    const hash = definitionHash(many);
+    const withLongName = (source: Questionnaire, role: string, name: string) => {
+      const q = structuredClone(source);
+      q.form.definitionHash = hash;
+      const part = q.parts[role]?.[0];
+      const id = key.fields[role];
+      if (!part?.seal || id === undefined) throw new Error('no part');
+      const { payload } = part.seal;
+      payload.form.definitionHash = hash;
+      part.data[id] = name;
+      payload.fieldHashes[id] = fieldHash(payload.nonce, id, name);
+      part.seal.contentHash = contentHashOf(payload);
+      return q;
+    };
+    const sources = [
+      withLongName(personSigned(), 'person', 'A'.repeat(450_000)),
+      withLongName(employerSeparately(), 'arbeitgeber', 'a'.repeat(450_000)),
+    ].map((questionnaire, i) => ({ questionnaire, fileSha256: sha(`${i + 1}`) }));
+    let result: MergeResult | undefined;
+    const elapsed = timed(() => {
+      result = mergeSources(sources, {
+        registry: registryOf([{ definition: many, definitionHash: hash }]),
+      });
+    });
+    expect(result?.proposals.map((p) => p.matchKeys.length)).toEqual([8000]);
+    expect(elapsed).toBeLessThan(1500);
+  });
 });
 
 describe('mergeSources — properties', () => {

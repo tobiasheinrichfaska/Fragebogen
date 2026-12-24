@@ -238,3 +238,31 @@ describe('greaterThan on numbers and amounts', () => {
     ).toBe('„Stunden“ über 20,5 liegt');
   });
 });
+
+// Audit 2026-12-24: every condition read the whole stored value again, so a crafted file below the
+// package limit held the start page for more than a minute.
+describe('conditions over a value of a crafted file', () => {
+  const timed = (condition: Condition, value: FieldValue, expected: boolean): number => {
+    const started = performance.now();
+    expect(evaluateCondition(condition, () => value)).toBe(expected);
+    return performance.now() - started;
+  };
+
+  it('compares a number of hundreds of thousands of digits not at all', () => {
+    const leaves = Array.from({ length: 2000 }, () => ({ field: 'n', greaterThan: '1' }));
+    expect(timed({ any: leaves }, '2'.repeat(900_000), false)).toBeLessThan(500);
+  });
+
+  it('compares the longest number and amount the app stores', () => {
+    const over = (value: string) =>
+      evaluateCondition({ field: 'n', greaterThan: '-1' }, () => value);
+    expect(over('999999999999.99')).toBe(true);
+    expect(over('-999999999.99')).toBe(false);
+  });
+
+  it('looks up an option among a hundred thousand entries once', () => {
+    const value = [...Array.from({ length: 150_000 }, (_, i) => `a${i % 10}`), 'b'];
+    const leaves = Array.from({ length: 5000 }, () => ({ field: 'n', contains: 'b' }));
+    expect(timed({ all: leaves }, value, true)).toBeLessThan(500);
+  });
+});
