@@ -96,7 +96,7 @@ describe('checkTaxId', () => {
   it.each([
     ['86095742719', 'one digit twice'],
     ['65929970489', 'one digit three times, two adjacent'],
-    ['11213456783', 'one digit three times, not adjacent'],
+    ['12131456787', 'one digit three times, not adjacent'],
   ])('accepts %s (%s)', (id) => {
     expect(checkTaxId(id)).toEqual({ ok: true, value: id, warnings: [] });
   });

@@ -185,7 +185,7 @@ describe('transmissionBlockers', () => {
     expect(codes(transmissionBlockers(q, beispielForm()))).toEqual(['partInvalid@person']);
   });
 
-  it('blocks a re-opened part until it is sealed again', () => {
+  it('blocks while a new version is an open draft', () => {
     const form = beispielForm();
     const q = ok(startPart(personSigned(), form, 'person'));
     expect(codes(transmissionBlockers(q, form))).toEqual(['draftOpen@person']);
