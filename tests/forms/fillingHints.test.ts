@@ -94,7 +94,17 @@ describe('a hint shown while filling in (Sofortmeldung 1.1.0)', () => {
       'plzAuslandFormat',
       'versicherungsnummerWeichtAb',
     ]);
-    expect(marked).not.toContain('arbeitslosengeld');
+    // The Kanzlei note on Arbeitslosengeld holds for these answers, but the person never sees it.
+    const s = Object.entries({
+      status: 'arbeitslos',
+      leistungArbeitslos: 'arbeitslosengeld',
+    }).reduce(
+      (current, [id, raw]) => must(answer(current, id, raw)),
+      must(enterRole(startSession(personal, QUESTIONNAIRE_ID), 'person')),
+    );
+    const note = personal.definition.checkHints?.find((h) => h.id === 'arbeitslosengeld');
+    expect(note?.when).toEqual({ field: 'leistungArbeitslos', equals: 'arbeitslosengeld' });
+    expect(fillingHints(s.questionnaire, personal.definition, 'person')).toEqual([]);
   });
 });
 

@@ -12,6 +12,7 @@ import {
   FORMS_DIR,
   definitionFiles,
   looseFiles,
+  newestPublished,
   readJson,
   registeredFrom,
 } from '../support/formFiles';
@@ -54,12 +55,20 @@ describe('form-drafts/', () => {
 
   // Tobias 2026-10-30: "abroad?" decides how the postcode is asked, so it opens the address.
   it('asks "Liegt die Anschrift im Ausland?" first in every address section', () => {
-    for (const { path } of drafts) {
-      for (const section of registeredFrom(readJson(path)).definition.sections) {
-        const ids = section.fields.map((field) => field.id);
-        if (ids.includes('anschriftAusland')) expect(ids[0]).toBe('anschriftAusland');
-      }
-    }
+    const publishedIds = [...new Set(definitionFiles(FORMS_DIR).map(({ folder }) => folder))];
+    const current = [
+      ...publishedIds.map((id) => newestPublished(id).definition),
+      ...drafts.map(({ path }) => registeredFrom(readJson(path)).definition),
+    ];
+    const first = current.flatMap(({ id, sections }) =>
+      sections
+        .map((section) => section.fields.map((field) => field.id))
+        .filter((ids) => ids.includes('anschriftAusland'))
+        .map((ids) => [id, ids[0]]),
+    );
+    // No draft has such a section at the moment, so the newest published versions are read too.
+    expect(first.length).toBeGreaterThan(0);
+    expect(first).toEqual(first.map(([id]) => [id, 'anschriftAusland']));
   });
 
   it('contains nothing but definition folders and README.md', () => {

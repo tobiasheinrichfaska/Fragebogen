@@ -13,14 +13,14 @@ import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 import { assess, type Answers } from '../support/svCase';
 
-const draft = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.1.0.json')));
+const form110 = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.1.0.json')));
 
 /** Sets the answers of a role in passes, so a follow-up may come before what opens it. */
 function filled(q: Questionnaire, role: string, answers: Answers): Questionnaire {
-  let current = ok(startPart(q, draft, role));
+  let current = ok(startPart(q, form110, role));
   for (let pass = 0; pass < 4; pass++) {
     for (const [id, value] of Object.entries(answers)) {
-      const set = setValue(current, draft, role, id, value);
+      const set = setValue(current, form110, role, id, value);
       if (set.ok) current = set.questionnaire;
     }
   }
@@ -30,12 +30,12 @@ function filled(q: Questionnaire, role: string, answers: Answers): Questionnaire
 /** The JAEG hints (id → their line as the Kanzlei reads it) for one case. */
 function jaegHints(person: Answers, employer: Answers): Map<string, string> {
   const q = filled(
-    filled(createQuestionnaire(QUESTIONNAIRE_ID, draft), 'person', person),
+    filled(createQuestionnaire(QUESTIONNAIRE_ID, form110), 'person', person),
     'arbeitgeber',
     employer,
   );
   return new Map(
-    checkHints(q, draft.definition)
+    checkHints(q, form110.definition)
       .filter((hint) => hint.id === 'jaeg' || hint.id === 'jaegNichtAngegeben')
       .map((hint) => [hint.id, hintLine(hint)] as const),
   );
@@ -168,7 +168,8 @@ describe('the JAEG hint and the KV proposal agree', () => {
     const jobs: Job[] = [MAIN_6300, { art: 'minijob', seit: '2026-01-01', monat: '200.00' }];
     const answers = person(jobs, 'privat');
     const job = employer(art, '2026-03-01', '300.00', { agArbeitszeitmodell: 'gleitzeit' });
-    const kv = assess(answers, job, draft).bgr?.detail.find((line) => line.startsWith('KV')) ?? '';
+    const kv =
+      assess(answers, job, form110).bgr?.detail.find((line) => line.startsWith('KV')) ?? '';
     expect(kv).toContain('zusammengerechnet');
     expect(kv).toContain('(prüfen)');
     const line = jaegHints(answers, job).get('jaeg') ?? '';
@@ -183,7 +184,7 @@ describe('the JAEG hint and the KV proposal agree', () => {
 // the Minijobs added together.
 describe('a further Minijob of a privately insured person: KV and PV agree (loop 6)', () => {
   const digits = (answers: Answers, job: Answers) => {
-    const r = assess(answers, job, draft);
+    const r = assess(answers, job, form110);
     return {
       kv: r.bgr?.value?.[0],
       pv: r.bgr?.value?.[3],
@@ -286,7 +287,7 @@ describe('the Minijobs added together (loop 6)', () => {
     expect(line).toContain('Ab 01.09.2026');
     expect(line).toContain('Bis dahin bleibt diese Beschäftigung ein Minijob.');
     // From its own start B is a Minijob with the KV flat rate (GfR example 25 B).
-    expect(assess(answers, job, draft).bgr?.value?.[0]).toBe('6');
+    expect(assess(answers, job, form110).bgr?.value?.[0]).toBe('6');
   });
 
   it('a Christmas bonus counts in the yearly view: 300 € + 600 € a year is 350 € a month', () => {
@@ -305,7 +306,7 @@ describe('the Minijobs added together (loop 6)', () => {
     });
     // 630 € together, above the limit of 603 €: no Minijobs in the KV (GfR example 26 C).
     expect(jaegHints(answers, job).get('jaeg')).toContain('630,00 €');
-    const { value } = assess(answers, job, draft).bgr ?? {};
+    const { value } = assess(answers, job, form110).bgr ?? {};
     expect(value?.[0]).toBe('0');
     expect(value?.[3]).toBe('1');
   });
@@ -352,7 +353,7 @@ describe('the Minijobs added together (loop 6)', () => {
   });
 
   it('the texts say that a further Minijob gives freedom only from the next year', () => {
-    const hints = draft.definition.checkHints ?? [];
+    const hints = form110.definition.checkHints ?? [];
     expect(hints.find((h) => h.id === 'jaeg')?.message).toContain(
       'bleibt die Person bis zum Ende des Kalenderjahres versicherungspflichtig',
     );

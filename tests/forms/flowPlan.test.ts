@@ -4,7 +4,7 @@
 import { join } from 'node:path';
 import { flowPlanPage } from '../../src/build/flowPlanPage';
 import { flowPlan, unexplainedConditions, type FlowStep } from '../../src/logic/flowPlan';
-import { compareVersions } from '../../src/logic/formRegistry';
+import { compareVersions, isTestVersion } from '../../src/logic/formRegistry';
 import {
   DRAFTS_DIR,
   FORMS_DIR,
@@ -15,7 +15,12 @@ import {
 
 // One plan per form: the newest version (a draft before the published one); older versions are named.
 const allVersions = [
-  ...definitionFiles(FORMS_DIR).map((file) => ({ file, status: 'Veröffentlicht (Testfassung)' })),
+  ...definitionFiles(FORMS_DIR).map((file) => ({
+    file,
+    status: isTestVersion(file.file.slice(0, -'.json'.length))
+      ? 'Veröffentlicht (Testfassung)'
+      : 'Veröffentlicht',
+  })),
   ...definitionFiles(DRAFTS_DIR).map((file) => ({
     file,
     status: 'Entwurf zur fachlichen Freigabe',
@@ -137,7 +142,7 @@ describe('flow plan of the Personalfragebogen', () => {
   it('shows only the newest version of each form', () => {
     // Sofortmeldung 0.1.0 was withdrawn when 0.2.0 was published (Tobias 2026-11-01); the test
     // versions 0.2.0–0.4.0 stay next to the first production version 1.0.0 (2026-11-03) while
-    // questionnaires of them are on their way; the draft 1.1.0 (2026-11-04) is the newest.
+    // questionnaires of them are on their way; 1.1.0 (published 2026-11-26) is the newest.
     const sofort = entries.filter((entry) => entry.form.definition.id === 'sofortmeldung');
     expect(sofort.map((entry) => entry.form.definition.version)).toEqual(['1.1.0']);
     expect(sofort[0]?.older).toEqual([
@@ -146,6 +151,16 @@ describe('flow plan of the Personalfragebogen', () => {
       '0.4.0 (eingefroren)',
       '1.0.0 (eingefroren)',
     ]);
+  });
+
+  // Audit 2026-12-24: every published form was headed „Testfassung“; only 0.x versions are.
+  it('calls only the 0.x versions test versions', () => {
+    const published = allVersions.filter(({ status }) => status.startsWith('Veröffentlicht'));
+    expect(published.length).toBeGreaterThan(0);
+    for (const { form, status } of published) {
+      const { id, version } = form.definition;
+      expect(status.includes('Testfassung'), `${id} ${version}`).toBe(version.startsWith('0.'));
+    }
   });
 
   it('every draft states its validity and what it does not cover', () => {

@@ -1,7 +1,7 @@
 // Eigenbeleg draft 0.1.0, review findings 1, 2, 4, 5, 6, 7 and 10 (2026-12-02). Fictitious data.
 import { join } from 'node:path';
 import { checkHints } from '../../src/logic/hints';
-import { visibleFields } from '../../src/logic/form';
+import { activeInfoBlocks, visibleFields } from '../../src/logic/form';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import type { Questionnaire } from '../../src/logic/model';
 import {
@@ -73,11 +73,13 @@ describe('Eigenbeleg review 2026-12-02', () => {
       sealPart(q, form, ROLE, {
         nonce: 'e5'.repeat(16),
         systemNote: note('2026-10-16T09:00:00.000+02:00', '2026-10-16T07:00:00.000Z'),
-        acknowledged: [],
+        acknowledged: activeInfoBlocks(form.definition, ROLE, currentPart(q, ROLE)?.data ?? {}).map(
+          (block) => block.id,
+        ),
         signature: { method: 'typed', name: 'Erika Musterfrau' },
       }),
       'no dead end on the missing number',
-    ).not.toMatchObject({ detail: expect.arrayContaining(['bbRechnungsnummer']) });
+    ).toMatchObject({ ok: true });
   });
 
   it('2: the amount of the bill says how a foreign currency is entered', () => {

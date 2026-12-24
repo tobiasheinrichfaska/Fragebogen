@@ -26,8 +26,8 @@ import {
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 import { actual, assess, shownValue, type Answers } from '../support/svCase';
 
-const draft = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.1.0.json')));
-const published = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.0.0.json')));
+const form110 = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.1.0.json')));
+const form100 = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.0.0.json')));
 
 const allDefinitions = (): FormDefinition[] =>
   [...definitionFiles(FORMS_DIR), ...definitionFiles(DRAFTS_DIR)]
@@ -55,15 +55,15 @@ const yearsOf = (from: string, until: string) => {
 
 describe('Personalfragebogen 1.1.0 for a start in 2026 and 2027', () => {
   it('covers a start from 01.01.2026 to 31.12.2027; the published 1.0.0 keeps 2026', () => {
-    expect(draft.definition.validity).toEqual({
+    expect(form110.definition.validity).toEqual({
       field: 'agBeschaeftigungsbeginn',
       from: '2026-01-01',
       until: '2027-12-31',
     });
-    expect(describeValidity(draft.definition)).toBe(
+    expect(describeValidity(form110.definition)).toBe(
       'gilt für „Tag der Beschäftigungsaufnahme“ vom 01.01.2026 bis 31.12.2027',
     );
-    expect(published.definition.validity).toMatchObject({ until: '2026-12-31' });
+    expect(form100.definition.validity).toMatchObject({ until: '2026-12-31' });
   });
 
   // A pay test of a year without data is uncertain at best; some parts of the rules then count the
@@ -86,15 +86,15 @@ describe('Personalfragebogen 1.1.0 for a start in 2026 and 2027', () => {
   });
 
   it('takes a start in 2027 without a warning and refuses one in 2028', () => {
-    const q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, draft), draft, 'arbeitgeber'));
-    const inside = setValue(q, draft, 'arbeitgeber', 'agBeschaeftigungsbeginn', '04.01.2027');
+    const q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form110), form110, 'arbeitgeber'));
+    const inside = setValue(q, form110, 'arbeitgeber', 'agBeschaeftigungsbeginn', '04.01.2027');
     expect(inside.ok && inside.warnings).toEqual([]);
-    const late = setValue(q, draft, 'arbeitgeber', 'agBeschaeftigungsbeginn', '31.12.2027');
+    const late = setValue(q, form110, 'arbeitgeber', 'agBeschaeftigungsbeginn', '31.12.2027');
     expect(late.ok && late.warnings).toEqual([]);
-    const outside = setValue(q, draft, 'arbeitgeber', 'agBeschaeftigungsbeginn', '03.01.2028');
+    const outside = setValue(q, form110, 'arbeitgeber', 'agBeschaeftigungsbeginn', '03.01.2028');
     expect(outside.ok && outside.warnings).toContain('validity.outside');
     const part = ok(outside).parts.arbeitgeber?.[0];
-    const summary = interviewSummary(draft.definition, 'arbeitgeber', part ?? { data: {} }, []);
+    const summary = interviewSummary(form110.definition, 'arbeitgeber', part ?? { data: {} }, []);
     expect(summary.outsideValidity?.value).toBe('03.01.2028');
     expect(summary.readyToSign).toBe(false);
   });
@@ -102,7 +102,7 @@ describe('Personalfragebogen 1.1.0 for a start in 2026 and 2027', () => {
 
 describe('the Regelaltersgrenze over a start in 2026 or 2027', () => {
   const shownFor = (geburtsdatum: string) =>
-    visibleFields(draft.definition, 'person', { geburtsdatum }).map((field) => field.id);
+    visibleFields(form110.definition, 'person', { geburtsdatum }).map((field) => field.id);
 
   it('asks only where the start in 2026 or 2027 decides it', () => {
     expect(shownFor('1959-11-02')).not.toContain('ragErreicht');
@@ -114,8 +114,8 @@ describe('the Regelaltersgrenze over a start in 2026 or 2027', () => {
   });
 
   it('draws the limits of that range from the Regelaltersgrenze and the validity', () => {
-    const { validity } = draft.definition;
-    const ask = draft.definition.sections
+    const { validity } = form110.definition;
+    const ask = form110.definition.sections
       .flatMap((section) => section.fields)
       .find((field) => field.id === 'ragErreicht')?.showIf;
     const [sure = '', open = ''] = JSON.stringify(ask).match(/\d{4}-\d{2}-\d{2}/g) ?? [];
@@ -134,13 +134,13 @@ describe('the Regelaltersgrenze over a start in 2026 or 2027', () => {
   });
 
   it('names the Regelaltersgrenze of the birth year 1961 for a start in 2027', () => {
-    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, draft), draft, 'person'));
+    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form110), form110, 'person'));
     for (const [id, value] of Object.entries({ geburtsdatum: '15.03.1961', ragErreicht: 'nein' })) {
-      q = ok(setValue(q, draft, 'person', id, value));
+      q = ok(setValue(q, form110, 'person', id, value));
     }
-    q = ok(startPart(q, draft, 'arbeitgeber'));
-    q = ok(setValue(q, draft, 'arbeitgeber', 'agBeschaeftigungsbeginn', '01.10.2027'));
-    const hint = checkHints(q as Questionnaire, draft.definition).find(
+    q = ok(startPart(q, form110, 'arbeitgeber'));
+    q = ok(setValue(q, form110, 'arbeitgeber', 'agBeschaeftigungsbeginn', '01.10.2027'));
+    const hint = checkHints(q as Questionnaire, form110.definition).find(
       (h) => h.id === 'regelaltersgrenzeNichtAngegeben',
     );
     expect(hint?.detail).toEqual([
@@ -294,7 +294,7 @@ const LIMITS: Limit[] = [
     employer: employer('svpflichtig', '2027-03-01', monthly('6700.00')),
     shown: ['101', '1111 (p)', '0'],
   },
-  // Tobias 2026-11-15 („ich folge deiner Empfehlung“): the draft asks about 31.12.2026, so the band
+  // Tobias 2026-11-15 („ich folge deiner Empfehlung“): 1.1.0 asks about 31.12.2026, so the band
   // between 80.550 € and 84.150 € is decided — only „Weiß ich nicht“ keeps the check.
   {
     label:
@@ -347,7 +347,7 @@ const LIMITS: Limit[] = [
 describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
   const asked = (answers: Answers) =>
     visibleFields(
-      draft.definition,
+      form110.definition,
       'person',
       Object.fromEntries(
         Object.entries(person('festeStelle', answers)).filter(([, value]) => value !== undefined),
@@ -363,8 +363,8 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
   it('is the last argument of the JAEG tests, which the published 1.0.0 leaves out', () => {
     const jaeg = HINT_TESTS.ueberMassgeblicheJahresarbeitsentgeltgrenze;
     const full = jaeg?.args.length ?? 0;
-    // Fields and table columns of the draft (a JAEG test reads the other jobs' columns).
-    const all = draft.definition.sections
+    // Fields and table columns of 1.1.0 (a JAEG test reads the other jobs' columns).
+    const all = form110.definition.sections
       .flatMap((section) => section.fields)
       .flatMap((field) => [field, ...(field.columns ?? [])]);
     const fieldOf = (id: string) => all.find((field) => field.id === id);
@@ -372,10 +372,12 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
       JSON.stringify(definition).match(
         /"fn":"ueberMassgeblicheJahresarbeitsentgeltgrenze","args":\[([^\]]*)\]/,
       )?.[1];
-    expect(usedBy(draft.definition)?.split(',')).toHaveLength(full);
-    expect(usedBy(draft.definition)).toMatch(/"pkvBestand2026"$/);
-    expect(usedBy(published.definition)?.split(',')).toHaveLength(full - 1);
-    const args = (usedBy(draft.definition) ?? '').split(',').map((id) => JSON.parse(id) as string);
+    expect(usedBy(form110.definition)?.split(',')).toHaveLength(full);
+    expect(usedBy(form110.definition)).toMatch(/"pkvBestand2026"$/);
+    expect(usedBy(form100.definition)?.split(',')).toHaveLength(full - 1);
+    const args = (usedBy(form110.definition) ?? '')
+      .split(',')
+      .map((id) => JSON.parse(id) as string);
     const test = { fn: 'ueberMassgeblicheJahresarbeitsentgeltgrenze', args };
     expect(hintTestProblem(test, fieldOf)).toBeUndefined();
     expect(hintTestProblem({ ...test, args: args.slice(0, -1) }, fieldOf)).toBeUndefined();
@@ -398,9 +400,9 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
         Object.values(record).forEach(walk);
       }
     };
-    walk(draft.definition);
+    walk(form110.definition);
     // The tests that read the JAEG take the answer about 31.12.2026: as their last, optional
-    // argument, or — added for the draft only (audit 2026-11-16) — right after the JAEG arguments.
+    // argument, or — added for 1.1.0 only (audit 2026-11-16) — right after the JAEG arguments.
     const LATER: Readonly<Record<string, number>> = {
       ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung: 12,
       weitererMinijobNebenHauptbeschaeftigung: 12,
@@ -427,7 +429,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
 
 describe('limits of 2027 to the cent', () => {
   it.each(LIMITS.map((l) => [l.label, l] as const))('%s', (_label, limit) => {
-    const r = assess(limit.person, limit.employer, draft);
+    const r = assess(limit.person, limit.employer, form110);
     expect(r.skipped).toEqual([]);
     expect([shownValue(r.pgr), shownValue(r.bgr), shownValue(r.uebergang)]).toEqual(limit.shown);
   });
@@ -436,7 +438,7 @@ describe('limits of 2027 to the cent', () => {
     const r = assess(
       person('festeStelle', PRIVAT),
       employer('svpflichtig', '2027-03-01', monthly('6800.00')),
-      draft,
+      form110,
     );
     expect(r.bgr?.detail).toContain(
       'Über der Jahresarbeitsentgeltgrenze für Personen, die am 31.12.2026 wegen Überschreitens der Grenze versicherungsfrei und privat versichert waren (80.550,00 € im Jahr, § 6 Abs. 8 SGB V): Traf das zu, ist die Person versicherungsfrei, sonst versicherungspflichtig – bitte prüfen.',
@@ -444,13 +446,13 @@ describe('limits of 2027 to the cent', () => {
   });
 
   it('gives the published 1.0.0 the same proposals for a start in 2026', () => {
-    // 1.0.0 does not ask about 31.12.2026: cases with that answer are only for the draft.
+    // 1.0.0 does not ask about 31.12.2026: cases with that answer are only for 1.1.0.
     const in2026 = LIMITS.filter(
       (l) => String(l.employer.agBeschaeftigungsbeginn) < '2027' && !('pkvBestand2026' in l.person),
     );
     for (const limit of in2026) {
       expect(actual(assess(limit.person, limit.employer))).toEqual(
-        actual(assess(limit.person, limit.employer, draft)),
+        actual(assess(limit.person, limit.employer, form110)),
       );
     }
   });
@@ -458,7 +460,7 @@ describe('limits of 2027 to the cent', () => {
 
 describe('several jobs over the Beitragsbemessungsgrenze in 2027', () => {
   const hintFor = (start: string, own: string, other: string) => {
-    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, draft), draft, 'person'));
+    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form110), form110, 'person'));
     const mine: Answers = {
       ...person('festeStelle'),
       weitereBeschaeftigung: true,
@@ -472,12 +474,13 @@ describe('several jobs over the Beitragsbemessungsgrenze in 2027', () => {
         },
       ],
     };
-    for (const [id, value] of Object.entries(mine)) q = ok(setValue(q, draft, 'person', id, value));
-    q = ok(startPart(q, draft, 'arbeitgeber'));
+    for (const [id, value] of Object.entries(mine))
+      q = ok(setValue(q, form110, 'person', id, value));
+    q = ok(startPart(q, form110, 'arbeitgeber'));
     for (const [id, value] of Object.entries(employer('svpflichtig', start, monthly(own)))) {
-      q = ok(setValue(q, draft, 'arbeitgeber', id, value));
+      q = ok(setValue(q, form110, 'arbeitgeber', id, value));
     }
-    return checkHints(q, draft.definition).find((h) => h.id === 'mehrfachUeberBbgMonatsentgelt');
+    return checkHints(q, form110.definition).find((h) => h.id === 'mehrfachUeberBbgMonatsentgelt');
   };
 
   // § 55 Abs. 2 SGB XI: the BBG of the Pflegeversicherung is 1/12 of the JAEG of § 6 Abs. 7 SGB V
@@ -501,7 +504,7 @@ describe('several jobs over the Beitragsbemessungsgrenze in 2027', () => {
 // is uncertain for a privately insured person outside the 2002 group, never for the 2002 group.
 describe('a further Minijob next to a main job between the JAEG limits of 2027', () => {
   // fixed, expected, oneOff, entitled, start, kinds, pays, since, bAV kind, contribution, subsidy, 2002,
-  // and from the draft 1.1.0 on the answer about 31.12.2026
+  // and from 1.1.0 on the answer about 31.12.2026
   const args = (main: string, y2002: string, y2026?: string) => [
     '300.00',
     null,
@@ -605,23 +608,22 @@ describe('a further Minijob next to a main job between the JAEG limits of 2027',
 });
 
 // Tobias 2026-11-14 („ja“): a start outside the validity must not send the person looking for a
-// version the app does not carry — the public app holds only 1.0.0 (2026) until 1.1.0 is published.
+// version the app does not carry. An app that holds only 1.0.0 (2026), such as an older downloaded copy,
+// has none for 2027; one with 1.1.0 (published 2026-11-26) names it.
 describe('a start outside the validity names the version that fits, or that there is none', () => {
-  const both = [published.definition, draft.definition];
+  const both = [form100.definition, form110.definition];
   const employerData = (start: string) => ({ agBeschaeftigungsbeginn: start });
 
   it('finds another version of the same form that is valid for the day', () => {
-    expect(versionValidFor(both, published.definition, '2027-01-04')?.version).toBe('1.1.0');
-    expect(versionValidFor([published.definition], published.definition, '2027-01-04')).toBe(
-      undefined,
-    );
-    expect(versionValidFor(both, draft.definition, '2028-01-03')).toBe(undefined);
+    expect(versionValidFor(both, form100.definition, '2027-01-04')?.version).toBe('1.1.0');
+    expect(versionValidFor([form100.definition], form100.definition, '2027-01-04')).toBe(undefined);
+    expect(versionValidFor(both, form110.definition, '2028-01-03')).toBe(undefined);
   });
 
   it('says what to do in the app with only 1.0.0 and in the one with 1.1.0', () => {
     const advice = (forms: FormDefinition[], start: string) =>
-      outsideValidityAdviceFor(forms, published.definition, 'arbeitgeber', employerData(start));
-    expect(advice([published.definition], '2027-01-04')).toBe(
+      outsideValidityAdviceFor(forms, form100.definition, 'arbeitgeber', employerData(start));
+    expect(advice([form100.definition], '2027-01-04')).toBe(
       'Für dieses Datum gibt es in dieser App noch keine Fassung dieses Fragebogens. Bitte wenden Sie sich an Ihre Kanzlei.',
     );
     expect(advice(both, '2027-01-04')).toBe(
@@ -629,7 +631,7 @@ describe('a start outside the validity names the version that fits, or that ther
     );
     expect(advice(both, '2026-10-01')).toBe(undefined);
     expect(
-      outsideValidityAdviceFor(both, draft.definition, 'person', employerData('2027-01-04')),
+      outsideValidityAdviceFor(both, form110.definition, 'person', employerData('2027-01-04')),
     ).toBe(undefined);
   });
 });
@@ -678,7 +680,7 @@ describe('a privately insured person in a further Minijob next to a main job', (
   };
 
   it('asks about 31.12.2002 and keeps the further Minijob free of the KV', () => {
-    const r = assess(person, employer, draft);
+    const r = assess(person, employer, form110);
     expect(r.skipped).not.toContain('pkvBestand2002');
     expect(shownValue(r.bgr)).toMatch(/^0/);
     expect(r.bgr?.detail.join(' ')).toContain('§ 6 Abs. 7 SGB V');
@@ -688,12 +690,14 @@ describe('a privately insured person in a further Minijob next to a main job', (
   // the catalogue: a short-term job and the statutorily insured are not asked.
   it('does not ask a short-term helper or a statutorily insured person', () => {
     const shown = (answers: Answers) =>
-      visibleFields(draft.definition, 'person', answers as Parameters<typeof visibleFields>[2]).map(
-        (field) => field.id,
-      );
+      visibleFields(
+        form110.definition,
+        'person',
+        answers as Parameters<typeof visibleFields>[2],
+      ).map((field) => field.id);
     expect(shown({ ...person, artLautVereinbarung: 'aushilfe' })).not.toContain('pkvBestand2002');
     expect(shown({ ...person, krankenversicherung: 'gesetzlich' })).not.toContain('pkvBestand2002');
-    const field = draft.definition.sections
+    const field = form110.definition.sections
       .flatMap((section) => section.fields)
       .find((candidate) => candidate.id === 'pkvBestand2002');
     expect(field?.showIf).toEqual({
@@ -718,15 +722,17 @@ describe('a privately insured person in a further Minijob next to a main job', (
     const alone = { ...person, weitereBeschaeftigung: false };
     delete (alone as Record<string, unknown>).weitereJobs;
     const ids = visibleFields(
-      draft.definition,
+      form110.definition,
       'person',
       alone as Parameters<typeof visibleFields>[2],
     ).map((field) => field.id);
     expect(ids).not.toContain('pkvBestand2002');
     expect(
-      visibleFields(draft.definition, 'person', person as Parameters<typeof visibleFields>[2]).map(
-        (field) => field.id,
-      ),
+      visibleFields(
+        form110.definition,
+        'person',
+        person as Parameters<typeof visibleFields>[2],
+      ).map((field) => field.id),
     ).toContain('pkvBestand2002');
   });
 });
@@ -783,7 +789,7 @@ describe('a privately insured person in a further Minijob next to a main job und
   ])(
     'main job %s €, start %s: names the exemption it rests on and asks to check',
     (main, start, y2002) => {
-      const r = assess(lifted(main, start, y2002), minijob(start), draft);
+      const r = assess(lifted(main, start, y2002), minijob(start), form110);
       const kv = r.bgr?.detail.find((line) => line.startsWith('KV')) ?? '';
       expect(kv).not.toContain('Über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei');
       expect(kv).toContain('§ 8 SGB V');
@@ -799,7 +805,7 @@ describe('a privately insured person in a further Minijob next to a main job und
 
   it('proposes the same under the JAEG and when this Minijob lifts the main job above it', () => {
     const reasons = (main: string) => {
-      const r = assess(lifted(main, '2026-02-01', 'nein'), minijob('2026-02-01'), draft);
+      const r = assess(lifted(main, '2026-02-01', 'nein'), minijob('2026-02-01'), form110);
       const reason = (branch: string) =>
         (r.bgr?.detail.find((line) => line.startsWith(branch)) ?? '').split(' (prüfen)')[0] ?? '';
       return {
@@ -821,19 +827,19 @@ describe('a privately insured person in a further Minijob next to a main job und
   });
 
   it('gives a Minijob employer no hint about a contribution subsidy or a Firmenzahler', () => {
-    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, draft), draft, 'person'));
+    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form110), form110, 'person'));
     const answers = lifted('6200.00', '2027-02-01', 'ja');
     for (let pass = 0; pass < 3; pass++) {
       for (const [id, value] of Object.entries(answers)) {
-        const set = setValue(q, draft, 'person', id, value);
+        const set = setValue(q, form110, 'person', id, value);
         if (set.ok) q = set.questionnaire;
       }
     }
-    q = ok(startPart(q, draft, 'arbeitgeber'));
+    q = ok(startPart(q, form110, 'arbeitgeber'));
     for (const [id, value] of Object.entries(minijob('2027-02-01'))) {
-      q = ok(setValue(q, draft, 'arbeitgeber', id, value));
+      q = ok(setValue(q, form110, 'arbeitgeber', id, value));
     }
-    const ids = checkHints(q, draft.definition).map((hint) => hint.id);
+    const ids = checkHints(q, form110.definition).map((hint) => hint.id);
     expect(ids).not.toContain('jaeg');
     expect(ids).not.toContain('jaegNichtAngegeben');
   });
