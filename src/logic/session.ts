@@ -1,8 +1,9 @@
 // The working session of one device: the questionnaire being filled, which role is at the device
 // (device mode), where its interview stands, which notices it confirmed and when each sealed part
 // arrived here — the receipt notes of the next seal come from that. Pure functions over an
-// immutable Session; time, nonce and device data come from the io layer. Nothing is persisted:
-// the user saves files.
+// immutable Session; time, nonce and device data come from the io layer. The session itself
+// is never saved: the user saves files, and the hosted app keeps an unsaved questionnaire in the
+// browser for at most 7 days (resume.ts).
 import type { FormOrigin } from './dataPackage';
 import { dateOrderMessage } from './dateOrder';
 import { isIsoDate } from './dates';

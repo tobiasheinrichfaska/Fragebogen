@@ -165,7 +165,6 @@ export function optionsOf(
   return field.optionsFrom === undefined ? [] : (REFERENCE_LISTS[field.optionsFrom]?.options ?? []);
 }
 
-/** The list entry typed by a person: its id, or its label in any case. */
 /** Lower case without accents, ß as ss: "Müller" and "muller" find each other. */
 function fold(text: string): string {
   return text.toLocaleLowerCase('de').replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
@@ -226,6 +225,7 @@ export function listEntryOf(
     : suggestionsOf(field).find((option) => option.label === stored)?.id;
 }
 
+/** The list entry typed by a person: its id, or its label in any case. */
 export function listOptionFor(
   options: readonly ChoiceOption[],
   typed: string,

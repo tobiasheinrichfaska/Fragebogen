@@ -1,5 +1,5 @@
-// Data model. Behaviour lives next to it in src/logic (canon, registry; seal/verify and merge follow
-// in steps 3–4). Keep docs/data-model.html in sync whenever these types change.
+// Data model. Behaviour lives next to it in src/logic (normalize, formRegistry, seal, verify,
+// merge, …). Keep docs/data-model.html in sync whenever these types change.
 // Enumerations are const arrays so that the decoder and the types share one source.
 
 /** Calendar date `YYYY-MM-DD`. Never parsed through `Date` (UTC off-by-one). */
@@ -313,8 +313,8 @@ export interface FieldDefinition {
    */
   initial?: boolean | string;
   /**
-   * Key of a master datum (e.g. `betriebsnummer`) that a station may remember on its own device and
-   * reuse in every form with the same key. Only for the station's own data, never the person's.
+   * Key of a master datum (e.g. `betriebsnummer`) that a station keeps in its bookmark link
+   * (masterDataLink.ts) and reuses in every form with the same key. Only for the station's own data, never the person's.
    * A conditional field is filled as soon as its question becomes available.
    */
   masterData?: string;

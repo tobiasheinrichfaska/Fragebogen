@@ -1,9 +1,10 @@
 // Taking answers over from another questionnaire (Tobias, 2026-10-30): a Sofortmeldung fills the
 // Personalfragebogen, last month's payroll report fills the new one. The same field id means the
 // same thing across forms (definition rule within a form, workspace convention across forms), so
-// values move by id — only when the type matches, only into empty fields, never for fields marked
-// `carryOver: false`. They go through setValue in form order, so a follow-up is filled only when
-// its condition holds, and every value that cannot be taken over is reported with its reason.
+// values move by id — only when the type matches, only into fields without an answer (empty or
+// preselected), never for fields marked `carryOver: false`. They go through setValue in form order,
+// so a follow-up is filled only when its condition holds, and every value that cannot be taken over
+// is reported with its reason.
 import { evaluateCondition } from './conditions';
 import { addMonths, isIsoMonth } from './dates';
 import {

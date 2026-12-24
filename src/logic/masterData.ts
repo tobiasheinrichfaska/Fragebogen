@@ -1,6 +1,6 @@
-// Master data a station may remember on its own device (e.g. company name, Betriebsnummer) and
-// reuse in every form that names the same key (`FieldDefinition.masterData`, or one key per case
-// in `masterDataCases`). Pure: the io layer stores and loads the record. A loaded record is
+// Master data of a station (e.g. company name, Betriebsnummer), reused in every form that names the
+// same key (`FieldDefinition.masterData`, or one key per case in `masterDataCases`). They travel in
+// the station's bookmark link (masterDataLink.ts); the app stores them nowhere. A record from a link is
 // untrusted and goes through setValue exactly like typed input; every value that cannot be used is
 // reported with its reason, never dropped silently.
 //
