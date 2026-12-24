@@ -298,7 +298,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Entgeltumwandlung, siehe unten, und zuletzt, wenn gewünscht, die Auswahl, ob die Person am 31.12.2026
   wegen Überschreitens der Grenze versicherungsfrei und privat versichert war: ab 2027 bei „ja“ die Grenze
   nach § 6 Abs. 8 SGB V, ohne klare Antwort zwischen ihr und der allgemeinen „prüfen“); `nichtUeberMassgeblicheJahresarbeitsentgeltgrenze`
-  (dieselben Felder: das Gegenteil mit denselben Fakten);
+  (dieselben Felder: das Gegenteil mit denselben Fakten); `einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze` und
+  `nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze` (dieselben Felder: über der Grenze, und eine der
+  Beschäftigungen liegt schon allein darüber bzw. keine – dann endet die Krankenversicherungspflicht erst mit dem
+  Kalenderjahr, § 6 Abs. 4 SGB V);
   `weitererMinijobNebenJaegFreierHauptbeschaeftigung` und `weitererMinijobNebenJaegFreierHauptbeschaeftigungBisGrenze` (die 11 Felder von `geringfuegigEntlohnt`
   ohne die Elternzeit, dazu die Auswahl zum 31.12.2002 und, wenn gewünscht, die zum 31.12.2026 (§ 6 Abs. 8 SGB V): weiterer Minijob neben einer Hauptbeschäftigung über der Grenze, bzw.
   dazu die Minijobs zusammen in der Geringfügigkeitsgrenze); `weitererMinijobUeberJaeg` (dieselben
@@ -330,7 +333,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `geringfuegigEntlohnt`, `minijobNebenHauptbeschaeftigung`, `imUebergangsbereich`,
   `ueberMassgeblicheJahresarbeitsentgeltgrenze`, `ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung`,
   die Aushilfe-Tests und die Tests zum weiteren Minijob) nehmen zusätzlich – bei `weitererMinijob…` vor der
-  Auswahl zum 31.12.2002, bei den beiden Tests zur Jahresarbeitsentgeltgrenze vor der zum 31.12.2026, bei
+  Auswahl zum 31.12.2002, bei den Tests zur Jahresarbeitsentgeltgrenze vor der zum 31.12.2026, bei
   `geringfuegigEntlohnt`, seinen Varianten (`geringfuegigEntlohnt…`) und `imUebergangsbereich` vor der Elternzeit,
   bei den Aushilfe-Tests (auch `geringfuegigNebenKurzfristigen…` und `unstaendigStattKurzfristig…`) vor dem
   landwirtschaftlichen Betrieb, sonst am Ende – die Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge:

@@ -46,6 +46,7 @@ const workPension = {
   rentenart: 'versorgungswerkAlter',
   rvVerzicht: 'nein',
 };
+const PKV = { krankenversicherung: 'privat', pkvBestand2002: 'nein', gkvLetzte5Jahre: 'ja' };
 const SECOND_YEAR = { agAnlass: 'aenderung', agBeschaeftigungsbeginn: '2026-08-01' };
 
 const CASES: Record<string, Row[]> = {
@@ -512,6 +513,171 @@ const CASES: Record<string, Row[]> = {
       raise({ agAnlass: 'neueinstellung', agFirmenzahler: 'unbekannt' }),
       '101 · 9111 (p)',
       '101 · 9111 (p)',
+    ],
+  ],
+  'Zweite Hauptbeschäftigung, erst zusammen über der JAEG: Pflicht bis zum Jahresende (§ 6 Abs. 4 SGB V)':
+    [
+      [
+        'privat, 5.000 € und hier 1.500 €',
+        person({ ...PKV, ...secondJob('5000.00') }),
+        employer({ agMonatsentgelt: '1500.00' }),
+        '101 · 0110',
+        '101 · 1111 (p)',
+      ],
+      [
+        'anderweitig versichert',
+        person({ ...PKV, krankenversicherung: 'anderweitig', ...secondJob('6000.00') }),
+        employer({ agMonatsentgelt: '1500.00' }),
+        '101 · 0110',
+        '101 · 1111 (p)',
+      ],
+      [
+        'zurzeit nicht versichert',
+        person({ krankenversicherung: 'keine', ...secondJob('6000.00') }),
+        employer({ agMonatsentgelt: '1500.00' }),
+        '101 · 0111 (p)',
+        '101 · 1111 (p)',
+      ],
+      [
+        'privat, Pension wegen Dienstunfähigkeit: ohne Krankengeld',
+        person({
+          ...PKV,
+          status: 'ruhestand',
+          bezugPension: true,
+          pensionArt: 'dienstunfaehigkeit',
+          beamtBeihilfe: false,
+          ...secondJob('5000.00'),
+        }),
+        employer({ agMonatsentgelt: '1500.00' }),
+        '101 · 0110',
+        '101 · 3111 (p)',
+      ],
+      ...(
+        [
+          ['nichtFreiwillig', '9111 (p)', '1111 (p)'],
+          ['firmenzahler', '9111', '9111 (p)'],
+          ['selbstzahler', '0111', '0111 (p)'],
+        ] as const
+      ).map(([agFirmenzahler, was, now]): Row => [
+        `gesetzlich, ${agFirmenzahler}`,
+        person(secondJob('6000.00')),
+        employer({ agMonatsentgelt: '1500.00', agUeberJaeg: true, agFirmenzahler }),
+        `101 · ${was}`,
+        `101 · ${now}`,
+      ]),
+      [
+        'hier allein über der Grenze',
+        person({ ...PKV, ...secondJob('1500.00') }),
+        employer({ agMonatsentgelt: '6500.00' }),
+        '101 · 0110',
+        '101 · 0110',
+      ],
+      [
+        'die andere allein über der Grenze',
+        person({ ...PKV, ...secondJob('6500.00') }),
+        employer({ agMonatsentgelt: '1500.00' }),
+        '101 · 0110',
+        '101 · 0110',
+      ],
+      [
+        'befreit',
+        person({ ...PKV, kvBefreiung: 'ja', ...secondJob('5000.00') }),
+        employer({ agMonatsentgelt: '1500.00' }),
+        '101 · 0110 (p)',
+        '101 · 0110 (p)',
+      ],
+      [
+        'hauptberuflich selbständig',
+        person({ ...PKV, ...selfEmployed, ...secondJob('5000.00') }),
+        employer({ agMonatsentgelt: '1500.00' }),
+        '101 · 0110',
+        '101 · 0110 (p)',
+      ],
+      [
+        'ab 55 ohne gesetzliche Versicherung in den letzten fünf Jahren',
+        person({
+          ...PKV,
+          geburtsdatum: '1966-05-17',
+          gkvLetzte5Jahre: 'nein',
+          ...secondJob('5000.00'),
+        }),
+        employer({ agMonatsentgelt: '1500.00' }),
+        '101 · 0110',
+        '101 · 0110 (p)',
+      ],
+    ],
+  'Praktikum unter zehn Wochen: Das Ende zählt auch ohne „befristet“ (§ 44 Abs. 2 S. 1 Nr. 3 SGB V)':
+    [
+      ...([false, true].map((agBefristet) => [
+        `Vorpraktikum, befristet: ${agBefristet ? 'Ja' : 'Nein'}`,
+        person({ status: 'schulende', artLautVereinbarung: 'praktikum' }),
+        praktikum({
+          agPraktikumArt: 'pflichtVorNach',
+          agMonatsentgelt: '900.00',
+          agPraktikumBis: '2026-04-11',
+          agBefristet,
+          ...(agBefristet ? { agBefristetBis: '2026-04-11' } : {}),
+        }),
+        agBefristet ? '105 · 3111 (p)' : '105 · 1111',
+        '105 · 3111 (p)',
+      ]) satisfies Row[]),
+      [
+        'freiwillig, arbeitslos gemeldet',
+        person({ status: 'arbeitslos', artLautVereinbarung: 'praktikum' }),
+        praktikum({ agMonatsentgelt: '900.00', agPraktikumBis: '2026-04-11' }),
+        '110 · 0000',
+        '101 (p) · 3111 (p)',
+      ],
+      [
+        'privat versichert ohne Grund für Versicherungsfreiheit',
+        person({ ...PKV, status: 'schulende', artLautVereinbarung: 'praktikum' }),
+        praktikum({
+          agPraktikumArt: 'pflichtVorNach',
+          agMonatsentgelt: '900.00',
+          agPraktikumBis: '2026-04-11',
+        }),
+        '105 · 1111 (p)',
+        '105 · 3111 (p)',
+      ],
+      [
+        'zehn Wochen',
+        person({ status: 'schulende', artLautVereinbarung: 'praktikum' }),
+        praktikum({
+          agPraktikumArt: 'pflichtVorNach',
+          agMonatsentgelt: '900.00',
+          agPraktikumBis: '2026-05-09',
+        }),
+        '105 · 1111',
+        '105 · 1111',
+      ],
+    ],
+  'Noch „Schüler“, aber Ausbildung, duales Studium oder Dienst: av-pflichtig (§ 25 SGB III)': [
+    ...(
+      [
+        ['ausbildung', '102'],
+        ['dualesStudium', '102'],
+        ['freiwilligendienst', '123'],
+      ] as const
+    ).map(([agBeschaeftigungsart, group]): Row => [
+      agBeschaeftigungsart,
+      pupil(),
+      training({ agBeschaeftigungsart, agMonatsentgelt: '1100.00' }),
+      `${group} · 1101`,
+      `${group} · 1111 (p)`,
+    ]),
+    [
+      'vorgeschriebenes Vorpraktikum: nur prüfen',
+      pupil(),
+      praktikum({ agPraktikumArt: 'pflichtVorNach', agMonatsentgelt: '900.00' }),
+      '105 · 1101',
+      '105 · 1101 (p)',
+    ],
+    [
+      'neben der Schule, unverändert',
+      pupil(),
+      employer({ agMonatsentgelt: '800.00' }),
+      '101 · 1101',
+      '101 · 1101',
     ],
   ],
   'Minijob nach der Regelaltersgrenze, frühere Versicherung unbekannt': [
@@ -1264,6 +1430,24 @@ function orientation(more: Answers = {}): Answers {
   return praktikum({ agPraktikumArt: 'orientierung', ...more });
 }
 
+/** Another job subject to insurance, already running. */
+function secondJob(jobEntgeltMonat: string): Answers {
+  return {
+    weitereBeschaeftigung: true,
+    weitereJobs: [
+      {
+        rowId: 'r1',
+        jobArbeitgeber: 'Betrieb',
+        jobArt: 'svpflichtig',
+        jobSeit: '2025-01-01',
+        jobEntgeltMonat,
+      },
+    ],
+  };
+}
+function pupil(): Answers {
+  return person({ geburtsdatum: '2008-05-05', status: 'schueler', schulart: 'allgemein' });
+}
 function raise(more: Answers): Answers {
   return employer({
     agAnlass: 'aenderung',
@@ -1345,6 +1529,56 @@ describe('Übergangsbereich', () => {
   });
 });
 
+describe('the JAEG reached by one job or only by several', () => {
+  /** Pay here and in the other job; privately insured, 31.12.2026 as given. */
+  const run = (fn: string, own: string, other: string, on: string, y2026 = 'unbekannt') =>
+    HINT_TESTS[fn]?.run([
+      own,
+      null,
+      [other],
+      [],
+      [],
+      'nein',
+      on,
+      ['svpflichtig'],
+      ['2025-01-01'],
+      'keine',
+      [],
+      [],
+      y2026,
+    ]);
+  const both = (own: string, other: string, on = '2027-01-01', y2026?: string) =>
+    ['einzelnUeber', 'nurZusammenUeber'].map(
+      (fn) => run(`${fn}MassgeblicherJahresarbeitsentgeltgrenze`, own, other, on, y2026)?.holds,
+    );
+
+  it('never holds both ways, and neither below the limit', () => {
+    expect(both('3000.00', '3000.00')).toEqual([false, false]);
+    expect(both('5000.00', '3000.00')).toEqual([false, true]);
+    expect(both('7100.00', '3000.00')).toEqual([true, false]);
+    expect(both('3000.00', '7100.00')).toEqual([true, false]);
+  });
+
+  it('leaves one job between the limit of § 6 Abs. 8 SGB V and the general one open', () => {
+    // 6.800 € a month: 81.600 € a year, between 80.550 € and 84.150 € (2027).
+    expect(both('6800.00', '1000.00')).toEqual([true, false]);
+    const open = run(
+      'einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze',
+      '6800.00',
+      '1000.00',
+      '2027-01-01',
+    );
+    expect(open?.uncertain).toBe(true);
+    expect(open?.detail.join(' ')).toContain('§ 6 Abs. 8 SGB V');
+    expect(both('6800.00', '1000.00', '2027-01-01', 'nein')).toEqual([false, true]);
+    expect(both('6800.00', '1000.00', '2027-01-01', 'ja')).toEqual([true, false]);
+  });
+
+  it('asks for a check in a year without Rechengrößen', () => {
+    expect(both('5000.00', '3000.00', '2031-01-01')).toEqual([true, false]);
+  });
+});
+
 describe('Kolleg und Abendschule', () => {
   // Up to 1.3.0 one answer for both, 101 · 1111 (audit 2026-12-24; docs/rechtliches.md § 12).
   it.each([
@@ -1407,6 +1641,21 @@ describe('check hints of 1.4.0', () => {
       'jaegAenderung',
     );
     expect(hints(person(), raise({ agAnlass: 'neueinstellung' }))).not.toContain('jaegAenderung');
+  });
+
+  it('names a pupil’s status next to a training, a service or full-time work', () => {
+    expect(hints(pupil(), training())).toContain('schuelerNebenVollzeit');
+    expect(hints(pupil(), employer({ agArbeitszeitform: 'vollzeit' }))).toContain(
+      'schuelerNebenVollzeit',
+    );
+    expect(hints(pupil(), praktikum({ agPraktikumArt: 'pflichtVorNach' }))).toContain(
+      'schuelerNebenVollzeit',
+    );
+    expect(hints(pupil(), employer())).not.toContain('schuelerNebenVollzeit');
+    expect(hints({ ...pupil(), schulart: 'abendschule' }, training())).not.toContain(
+      'schuelerNebenVollzeit',
+    );
+    expect(hints(person(), training())).not.toContain('schuelerNebenVollzeit');
   });
 
   it('names the change of the reports after the month of the Regelaltersgrenze', () => {

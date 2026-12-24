@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T22:22",
+  "revised": "2026-12-24T22:37",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -7068,10 +7068,16 @@
       "id": "unstaendigMoeglich",
       "when": {
         "all": [
-          { "field": "agBefristet", "equals": true },
+          {
+            "field": "agBefristet",
+            "equals": true
+          },
           {
             "any": [
-              { "field": "agBeschaeftigungsart", "in": ["minijob", "pruefen"] },
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["minijob", "pruefen"]
+              },
               {
                 "all": [
                   {
@@ -7086,7 +7092,10 @@
                       }
                     ]
                   },
-                  { "field": "urlaubssemester", "equals": true }
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  }
                 ]
               }
             ]
@@ -7104,8 +7113,14 @@
       "id": "nebenerwerbslandwirtMoeglich",
       "when": {
         "all": [
-          { "field": "selbstLandwirtschaft", "equals": true },
-          { "field": "agBeschaeftigungsart", "in": ["minijob", "kurzfristig", "pruefen"] }
+          {
+            "field": "selbstLandwirtschaft",
+            "equals": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "in": ["minijob", "kurzfristig", "pruefen"]
+          }
         ]
       },
       "message": "Die Person bewirtschaftet selbst einen landwirtschaftlichen Betrieb. Ist die Beschäftigung weder ein Minijob noch kurzfristig, kommen statt 101 die Personengruppen 113 oder 114 (Nebenerwerbslandwirte) in Frage. Dafür macht der Fragebogen keinen Vorschlag – bitte selbst beurteilen.",
@@ -7289,9 +7304,18 @@
       "id": "dienstNebenMinijob",
       "when": {
         "all": [
-          { "field": "status", "equals": "dienst" },
-          { "field": "agBeschaeftigungsart", "equals": "minijob" },
-          { "field": "weitereBeschaeftigung", "equals": true }
+          {
+            "field": "status",
+            "equals": "dienst"
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "minijob"
+          },
+          {
+            "field": "weitereBeschaeftigung",
+            "equals": true
+          }
         ]
       },
       "test": {
@@ -7483,6 +7507,55 @@
       },
       "message": "Werkstudentenregel fraglich: kein Studium angegeben, Urlaubssemester, Teilzeit-, berufsbegleitendes, duales oder Promotionsstudium oder Zeiten über 20 Wochenstunden.",
       "source": "§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III"
+    },
+    {
+      "id": "schuelerNebenVollzeit",
+      "when": {
+        "all": [
+          {
+            "field": "status",
+            "equals": "schueler"
+          },
+          {
+            "field": "schulart",
+            "in": ["allgemein", "kolleg"]
+          },
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["ausbildung", "dualesStudium", "freiwilligendienst"]
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "praktikum"
+                  },
+                  {
+                    "field": "agPraktikumArt",
+                    "equals": "pflichtVorNach"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "svpflichtig"
+                  },
+                  {
+                    "field": "agArbeitszeitform",
+                    "equals": "vollzeit"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Die Person gibt „Schülerin oder Schüler“ an, die Beschäftigung ist aber eine Ausbildung, ein duales Studium, ein Freiwilligendienst, ein vorgeschriebenes Vor- oder Nachpraktikum oder in Vollzeit: klären, ob die Schule bei Beginn beendet ist. Dann ist die Beschäftigung in der Arbeitslosenversicherung versicherungspflichtig.",
+      "source": "§ 25, § 27 Abs. 4 Satz 1 Nr. 1 SGB III"
     },
     {
       "id": "regelaltersgrenzeNichtAngegeben",
@@ -8020,8 +8093,8 @@
           "agRahmenvereinbarung"
         ]
       },
-      "message": "Das regelmäßige Jahresarbeitsentgelt – mit den Beschäftigungen, die mit dieser zusammengerechnet werden, und Einmalzahlungen mit Anspruch – übersteigt die maßgebliche Jahresarbeitsentgeltgrenze (bei am 31.12.2002 privat Versicherten die besondere; 2027 bei Personen, die am 31.12.2026 wegen ihres Verdiensts versicherungsfrei und privat versichert waren, die nach § 6 Abs. 8 SGB V): Versicherungsfreiheit in der Krankenversicherung prüfen; dann freiwillige oder private Versicherung mit Beitragszuschuss des Arbeitgebers, bei mehreren Arbeitgebern anteilig. Ein Minijob zählt nur, wo er zusammengerechnet wird; hebt ein weiterer Minijob eine krankenversicherungspflichtige Hauptbeschäftigung erst über die Grenze, bleibt die Person bis zum Ende des Kalenderjahres versicherungspflichtig. Eine im Voraus befristete kurzfristige Aushilfe zählt nicht.",
-      "source": "§ 6 Abs. 1 Nr. 1, Abs. 6 bis 8, § 7 Abs. 1, § 257 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8"
+      "message": "Das regelmäßige Jahresarbeitsentgelt – mit den Beschäftigungen, die mit dieser zusammengerechnet werden, und Einmalzahlungen mit Anspruch – übersteigt die maßgebliche Jahresarbeitsentgeltgrenze (bei am 31.12.2002 privat Versicherten die besondere; 2027 bei Personen, die am 31.12.2026 wegen ihres Verdiensts versicherungsfrei und privat versichert waren, die nach § 6 Abs. 8 SGB V): Versicherungsfreiheit in der Krankenversicherung prüfen; dann freiwillige oder private Versicherung mit Beitragszuschuss des Arbeitgebers, bei mehreren Arbeitgebern anteilig. Ein Minijob zählt nur, wo er zusammengerechnet wird; liegt keine Beschäftigung allein über der Grenze und hebt erst eine zweite versicherungspflichtige Beschäftigung oder ein weiterer Minijob die Summe darüber, bleibt die Person bis zum Ende des Kalenderjahres versicherungspflichtig, wenn sie nicht schon vorher frei war. Eine im Voraus befristete kurzfristige Aushilfe zählt nicht.",
+      "source": "§ 6 Abs. 1 Nr. 1, Abs. 4, Abs. 6 bis 8, § 7 Abs. 1, § 257 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8"
     },
     {
       "id": "jaegNichtAngegeben",
@@ -8052,7 +8125,7 @@
           "agRahmenvereinbarung"
         ]
       },
-      "message": "Laut den Verdienstangaben – mit weiteren Beschäftigungen und Einmalzahlungen mit Anspruch – liegt das regelmäßige Jahresarbeitsentgelt über der maßgeblichen Jahresarbeitsentgeltgrenze, der Arbeitgeber hat „nicht über der Grenze“ angegeben: klären; bei freiwilliger Versicherung Firmen- oder Selbstzahler erfragen (bei einem weiteren Minijob, der erst zusammengerechnet über der Grenze liegt, erst ab dem nächsten Kalenderjahr).",
+      "message": "Laut den Verdienstangaben – mit weiteren Beschäftigungen und Einmalzahlungen mit Anspruch – liegt das regelmäßige Jahresarbeitsentgelt über der maßgeblichen Jahresarbeitsentgeltgrenze, der Arbeitgeber hat „nicht über der Grenze“ angegeben: klären; bei freiwilliger Versicherung Firmen- oder Selbstzahler erfragen (liegt erst die Summe mehrerer Beschäftigungen über der Grenze, erst ab dem nächsten Kalenderjahr).",
       "source": "§ 6 Abs. 1 Nr. 1 SGB V"
     },
     {
@@ -8505,7 +8578,10 @@
                 "field": "agBeschaeftigungsart",
                 "in": ["svpflichtig", "ausbildung", "dualesStudium", "freiwilligendienst"]
               },
-              { "field": "agPraktikumArt", "equals": "pflichtVorNach" }
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtVorNach"
+              }
             ]
           }
         ]
@@ -8521,24 +8597,45 @@
       "id": "unstaendigAushilfe",
       "when": {
         "all": [
-          { "field": "agBefristet", "equals": true },
-          { "field": "agBeschaeftigungsart", "equals": "kurzfristig" },
+          {
+            "field": "agBefristet",
+            "equals": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "kurzfristig"
+          },
           {
             "not": {
               "any": [
-                { "field": "status", "equals": "arbeitslos" },
-                { "field": "grundsicherung", "equals": true },
+                {
+                  "field": "status",
+                  "equals": "arbeitslos"
+                },
+                {
+                  "field": "grundsicherung",
+                  "equals": true
+                },
                 {
                   "field": "leistungArbeitslos",
                   "in": ["arbeitslosengeld", "grundsicherungsgeld"]
                 },
-                { "field": "elternzeitAnderswo", "equals": true },
-                { "field": "ruhendeBeschaeftigung", "in": ["elternzeitHier", "unbezahlterUrlaub"] },
+                {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                },
+                {
+                  "field": "ruhendeBeschaeftigung",
+                  "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                },
                 {
                   "field": "planNachSchule",
                   "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
                 },
-                { "field": "urlaubssemester", "equals": true }
+                {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
               ]
             }
           }
@@ -8585,15 +8682,36 @@
       "id": "unstaendigBerufsmaessig",
       "when": {
         "all": [
-          { "field": "agBefristet", "equals": true },
-          { "field": "agBeschaeftigungsart", "equals": "kurzfristig" },
+          {
+            "field": "agBefristet",
+            "equals": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "kurzfristig"
+          },
           {
             "any": [
-              { "field": "status", "equals": "arbeitslos" },
-              { "field": "grundsicherung", "equals": true },
-              { "field": "leistungArbeitslos", "in": ["arbeitslosengeld", "grundsicherungsgeld"] },
-              { "field": "elternzeitAnderswo", "equals": true },
-              { "field": "ruhendeBeschaeftigung", "in": ["elternzeitHier", "unbezahlterUrlaub"] },
+              {
+                "field": "status",
+                "equals": "arbeitslos"
+              },
+              {
+                "field": "grundsicherung",
+                "equals": true
+              },
+              {
+                "field": "leistungArbeitslos",
+                "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+              },
+              {
+                "field": "elternzeitAnderswo",
+                "equals": true
+              },
+              {
+                "field": "ruhendeBeschaeftigung",
+                "in": ["elternzeitHier", "unbezahlterUrlaub"]
+              },
               {
                 "field": "planNachSchule",
                 "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
@@ -8643,10 +8761,24 @@
       "id": "unstaendigPflichtpraktikum",
       "when": {
         "all": [
-          { "field": "agBefristet", "equals": true },
-          { "field": "agPraktikumArt", "equals": "pflichtStudium" },
-          { "field": "status", "answered": true },
-          { "not": { "field": "status", "equals": "student" } }
+          {
+            "field": "agBefristet",
+            "equals": true
+          },
+          {
+            "field": "agPraktikumArt",
+            "equals": "pflichtStudium"
+          },
+          {
+            "field": "status",
+            "answered": true
+          },
+          {
+            "not": {
+              "field": "status",
+              "equals": "student"
+            }
+          }
         ]
       },
       "test": {
@@ -8660,10 +8792,16 @@
       "id": "unstaendigStudentenjob",
       "when": {
         "all": [
-          { "field": "agBefristet", "equals": true },
+          {
+            "field": "agBefristet",
+            "equals": true
+          },
           {
             "any": [
-              { "field": "agBeschaeftigungsart", "equals": "werkstudent" },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
               {
                 "field": "agPraktikumArt",
                 "in": ["orientierung", "begleitend", "freiwillig"]
@@ -8673,19 +8811,34 @@
           {
             "not": {
               "any": [
-                { "field": "status", "equals": "arbeitslos" },
-                { "field": "grundsicherung", "equals": true },
+                {
+                  "field": "status",
+                  "equals": "arbeitslos"
+                },
+                {
+                  "field": "grundsicherung",
+                  "equals": true
+                },
                 {
                   "field": "leistungArbeitslos",
                   "in": ["arbeitslosengeld", "grundsicherungsgeld"]
                 },
-                { "field": "elternzeitAnderswo", "equals": true },
-                { "field": "ruhendeBeschaeftigung", "in": ["elternzeitHier", "unbezahlterUrlaub"] },
+                {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                },
+                {
+                  "field": "ruhendeBeschaeftigung",
+                  "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                },
                 {
                   "field": "planNachSchule",
                   "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
                 },
-                { "field": "urlaubssemester", "equals": true }
+                {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
               ]
             }
           }
@@ -8732,10 +8885,16 @@
       "id": "unstaendigStudentenjobBerufsmaessig",
       "when": {
         "all": [
-          { "field": "agBefristet", "equals": true },
+          {
+            "field": "agBefristet",
+            "equals": true
+          },
           {
             "any": [
-              { "field": "agBeschaeftigungsart", "equals": "werkstudent" },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
               {
                 "field": "agPraktikumArt",
                 "in": ["orientierung", "begleitend", "freiwillig"]
@@ -8744,11 +8903,26 @@
           },
           {
             "any": [
-              { "field": "status", "equals": "arbeitslos" },
-              { "field": "grundsicherung", "equals": true },
-              { "field": "leistungArbeitslos", "in": ["arbeitslosengeld", "grundsicherungsgeld"] },
-              { "field": "elternzeitAnderswo", "equals": true },
-              { "field": "ruhendeBeschaeftigung", "in": ["elternzeitHier", "unbezahlterUrlaub"] },
+              {
+                "field": "status",
+                "equals": "arbeitslos"
+              },
+              {
+                "field": "grundsicherung",
+                "equals": true
+              },
+              {
+                "field": "leistungArbeitslos",
+                "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+              },
+              {
+                "field": "elternzeitAnderswo",
+                "equals": true
+              },
+              {
+                "field": "ruhendeBeschaeftigung",
+                "in": ["elternzeitHier", "unbezahlterUrlaub"]
+              },
               {
                 "field": "planNachSchule",
                 "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
@@ -8798,17 +8972,28 @@
       "id": "nebenerwerbslandwirt",
       "when": {
         "all": [
-          { "field": "selbstLandwirtschaft", "equals": true },
+          {
+            "field": "selbstLandwirtschaft",
+            "equals": true
+          },
           {
             "any": [
-              { "field": "status", "equals": "selbstaendig" },
+              {
+                "field": "status",
+                "equals": "selbstaendig"
+              },
               {
                 "all": [
                   {
                     "field": "agBeschaeftigungsart",
                     "in": ["svpflichtig", "ausbildung", "dualesStudium", "praktikum", "werkstudent"]
                   },
-                  { "not": { "field": "agLandwirtschaft", "equals": true } }
+                  {
+                    "not": {
+                      "field": "agLandwirtschaft",
+                      "equals": true
+                    }
+                  }
                 ]
               }
             ]
@@ -8986,7 +9171,12 @@
                 "field": "agPraktikumArt",
                 "equals": "pflichtStudium"
               },
-              { "not": { "field": "status", "equals": "student" } }
+              {
+                "not": {
+                  "field": "status",
+                  "equals": "student"
+                }
+              }
             ]
           },
           "reason": "Vorgeschriebenes Praktikum während des Studiums: nur in der Unfallversicherung versichert, aber nur, wer eingeschrieben ist – die Person gibt kein Studium an. Ohne Einschreibung ist es ein Vor- oder Nachpraktikum: 105 mit Beitragsgruppen 1111 (ohne Entgelt 0110)."
@@ -15577,7 +15767,12 @@
                 "field": "agPraktikumArt",
                 "equals": "pflichtStudium"
               },
-              { "not": { "field": "status", "equals": "student" } }
+              {
+                "not": {
+                  "field": "status",
+                  "equals": "student"
+                }
+              }
             ]
           },
           "reason": "Vorgeschriebenes Praktikum während des Studiums: nur unfallversichert (Personengruppe 190 nur mit 0000), aber nur, wer eingeschrieben ist – die Person gibt kein Studium an. Als Vor- oder Nachpraktikum wäre es beitragspflichtig."
@@ -17344,6 +17539,76 @@
         },
         {
           "value": "9",
+          "reason": "Freiwillig gesetzlich versichert, Firmenzahler laut Arbeitgeber. Erst zusammen mit einer anderen Beschäftigung über der Jahresarbeitsentgeltgrenze, keine liegt allein darüber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). 9 gilt deshalb nur, wenn die Person schon vorher krankenversicherungsfrei war; sonst bis dahin 1.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "field": "agFirmenzahler",
+                "equals": "firmenzahler"
+              }
+            ]
+          },
+          "test": {
+            "fn": "nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "0",
+          "reason": "Freiwillig gesetzlich versichert, Selbstzahler laut Arbeitgeber. Erst zusammen mit einer anderen Beschäftigung über der Jahresarbeitsentgeltgrenze, keine liegt allein darüber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). 0 gilt deshalb nur, wenn die Person schon vorher krankenversicherungsfrei war; sonst bis dahin 1.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "field": "agFirmenzahler",
+                "equals": "selbstzahler"
+              }
+            ]
+          },
+          "test": {
+            "fn": "nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "9",
           "when": {
             "all": [
               {
@@ -17478,6 +17743,80 @@
           },
           "test": {
             "fn": "ueberMassgeblicheJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "3",
+          "reason": "Erst zusammen mit einer anderen Beschäftigung über der Jahresarbeitsentgeltgrenze, keine liegt allein darüber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). Danach 9 als Firmenzahler oder 0 als Selbstzahler; war die Person schon vorher krankenversicherungsfrei, gilt das sofort. Neben einer Altersvollrente, einer Rente wegen voller Erwerbsminderung oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 50 Abs. 1, § 243 SGB V).",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter", "emVoll"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "in": ["alter", "dienstunfaehigkeit"]
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "in": ["altersvoll", "emVoll"]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Erst zusammen mit einer anderen Beschäftigung über der Jahresarbeitsentgeltgrenze, keine liegt allein darüber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). Danach 9 als Firmenzahler oder 0 als Selbstzahler; war die Person schon vorher krankenversicherungsfrei, gilt das sofort.",
+          "when": {
+            "field": "krankenversicherung",
+            "equals": "gesetzlich"
+          },
+          "test": {
+            "fn": "nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze",
             "args": [
               "agMonatsentgelt",
               "agErwartetMonat",
@@ -17795,7 +18134,7 @@
             "in": ["privat", "anderweitig"]
           },
           "test": {
-            "fn": "ueberMassgeblicheJahresarbeitsentgeltgrenze",
+            "fn": "einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze",
             "args": [
               "agMonatsentgelt",
               "agErwartetMonat",
@@ -17817,7 +18156,7 @@
           "value": "0",
           "reason": "Über der Jahresarbeitsentgeltgrenze, aber keine Krankenversicherung angegeben: Absicherung klären.",
           "test": {
-            "fn": "ueberMassgeblicheJahresarbeitsentgeltgrenze",
+            "fn": "einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze",
             "args": [
               "agMonatsentgelt",
               "agErwartetMonat",
@@ -17875,6 +18214,112 @@
           "test": {
             "fn": "ab55Jahren",
             "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
+          "value": "3",
+          "reason": "Erst zusammen mit einer anderen Beschäftigung über der Jahresarbeitsentgeltgrenze, keine liegt allein darüber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). Bis dahin versicherungspflichtig – Krankenkasse wählen lassen. War die Person schon vorher krankenversicherungsfrei oder befreit, gilt 0. Neben einer Altersvollrente, einer Rente wegen voller Erwerbsminderung oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 50 Abs. 1, § 243 SGB V).",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "field": "status",
+                      "equals": "selbstaendig"
+                    },
+                    {
+                      "field": "selbstHauptberuf",
+                      "equals": true
+                    }
+                  ]
+                }
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter", "emVoll"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "in": ["alter", "dienstunfaehigkeit"]
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "in": ["altersvoll", "emVoll"]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Erst zusammen mit einer anderen Beschäftigung über der Jahresarbeitsentgeltgrenze, keine liegt allein darüber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). Bis dahin versicherungspflichtig – Krankenkasse wählen lassen. War die Person schon vorher krankenversicherungsfrei oder befreit, gilt 0.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "field": "status",
+                      "equals": "selbstaendig"
+                    },
+                    {
+                      "field": "selbstHauptberuf",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026"
+            ]
           },
           "check": true
         },
@@ -18005,6 +18450,57 @@
           "test": {
             "fn": "kuerzerAlsZehnWochen",
             "args": ["agBeschaeftigungsbeginn", "agBefristetBis", "jobArt", "elternzeitAnderswo"]
+          },
+          "check": true
+        },
+        {
+          "value": "3",
+          "reason": "Das Praktikum endet laut Angabe an einem festen Tag, auch wenn der Arbeitgeber das Arbeitsverhältnis nicht als befristet bezeichnet. Nicht gesetzlich versichert und kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Im Voraus auf weniger als zehn Wochen befristet; die ruhende Hauptbeschäftigung zahlt bei Krankheit kein Entgelt fort: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "ruhendeBeschaeftigung",
+                "in": ["elternzeitHier", "unbezahlterUrlaub"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "kuerzerAlsZehnWochen",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agPraktikumBis",
+              "ruhendeBeschaeftigung",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "3",
+          "reason": "Das Praktikum endet laut Angabe an einem festen Tag, auch wenn der Arbeitgeber das Arbeitsverhältnis nicht als befristet bezeichnet. Nicht gesetzlich versichert und kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Im Voraus auf weniger als zehn Wochen befristet und keine Hauptbeschäftigung daneben: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              }
+            ]
+          },
+          "test": {
+            "fn": "kuerzerAlsZehnWochen",
+            "args": ["agBeschaeftigungsbeginn", "agPraktikumBis", "jobArt", "elternzeitAnderswo"]
           },
           "check": true
         },
@@ -18147,6 +18643,57 @@
           "test": {
             "fn": "kuerzerAlsZehnWochen",
             "args": ["agBeschaeftigungsbeginn", "agBefristetBis", "jobArt", "elternzeitAnderswo"]
+          },
+          "check": true
+        },
+        {
+          "value": "3",
+          "reason": "Das Praktikum endet laut Angabe an einem festen Tag, auch wenn der Arbeitgeber das Arbeitsverhältnis nicht als befristet bezeichnet. Im Voraus auf weniger als zehn Wochen befristet; die ruhende Hauptbeschäftigung zahlt bei Krankheit kein Entgelt fort: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "ruhendeBeschaeftigung",
+                "in": ["elternzeitHier", "unbezahlterUrlaub"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "kuerzerAlsZehnWochen",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agPraktikumBis",
+              "ruhendeBeschaeftigung",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "3",
+          "reason": "Das Praktikum endet laut Angabe an einem festen Tag, auch wenn der Arbeitgeber das Arbeitsverhältnis nicht als befristet bezeichnet. Im Voraus auf weniger als zehn Wochen befristet und keine Hauptbeschäftigung daneben: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              }
+            ]
+          },
+          "test": {
+            "fn": "kuerzerAlsZehnWochen",
+            "args": ["agBeschaeftigungsbeginn", "agPraktikumBis", "jobArt", "elternzeitAnderswo"]
           },
           "check": true
         },
@@ -22736,6 +23283,52 @@
           "check": true
         },
         {
+          "value": "1",
+          "when": {
+            "all": [
+              {
+                "field": "status",
+                "equals": "schueler"
+              },
+              {
+                "field": "schulart",
+                "in": ["allgemein", "kolleg"]
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["ausbildung", "dualesStudium", "freiwilligendienst"]
+              }
+            ]
+          },
+          "check": true,
+          "reason": "Als Schülerin oder Schüler angegeben, aber Ausbildung, duales Studium oder Freiwilligendienst: arbeitslosenversicherungspflichtig (§ 25 SGB III). Frei ist nur, wer neben dem Schulbesuch arbeitet (§ 27 Abs. 4 Satz 1 Nr. 1 SGB III) – klären, ob die Schule bei Beginn beendet ist."
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "status",
+                "equals": "schueler"
+              },
+              {
+                "field": "schulart",
+                "equals": "allgemein"
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtVorNach"
+              }
+            ]
+          },
+          "check": true,
+          "reason": "Schüler einer allgemeinbildenden Schule: arbeitslosenversicherungsfrei nur neben dem Schulbesuch (§ 27 Abs. 4 Satz 1 Nr. 1 SGB III); ist die Schule bei Beginn des vorgeschriebenen Praktikums beendet, 1 – klären."
+        },
+        {
           "value": "0",
           "reason": "Schüler(in) einer allgemeinbildenden Schule: arbeitslosenversicherungsfrei (§ 27 Abs. 4 S. 1 Nr. 1 SGB III).",
           "when": {
@@ -23015,9 +23608,18 @@
           "reason": "Die Minijobs zusammen über der Geringfügigkeitsgrenze: neben dem freiwilligen Wehrdienst voller Beitrag (Geringfügigkeits-Richtlinien B 2.2.2.3). FSJ, FÖJ und Bundesfreiwilligendienst sind aber eine Hauptbeschäftigung, neben der ein Minijob in der Arbeitslosenversicherung frei bleibt (B 2.2.2.2; § 27 Abs. 2 SGB III): dann 0, zusammen 1101. Bitte klären, welcher Dienst es ist.",
           "when": {
             "all": [
-              { "field": "status", "equals": "dienst" },
-              { "field": "weitereBeschaeftigung", "equals": true },
-              { "field": "agBeschaeftigungsart", "in": ["minijob", "svpflichtig", "kurzfristig"] }
+              {
+                "field": "status",
+                "equals": "dienst"
+              },
+              {
+                "field": "weitereBeschaeftigung",
+                "equals": true
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["minijob", "svpflichtig", "kurzfristig"]
+              }
             ]
           },
           "test": {
@@ -24739,7 +25341,7 @@
             "in": ["privat", "anderweitig"]
           },
           "test": {
-            "fn": "ueberMassgeblicheJahresarbeitsentgeltgrenze",
+            "fn": "einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze",
             "args": [
               "agMonatsentgelt",
               "agErwartetMonat",
@@ -24817,6 +25419,33 @@
         },
         {
           "value": "1",
+          "reason": "Wie in der KV: Erst zusammen mit einer anderen Beschäftigung über der Jahresarbeitsentgeltgrenze, keine liegt allein darüber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). Bis dahin mit der gesetzlichen Krankenversicherung auch pflegeversichert (§ 20 Abs. 1 SGB XI); war die Person schon vorher krankenversicherungsfrei oder befreit, gilt 0. Bei 1 auch die Elterneigenschaft und Zahl der Kinder unter 25 erfragen, soweit nicht angegeben (§ 55 Abs. 3, 3a SGB XI).",
+          "when": {
+            "field": "krankenversicherung",
+            "in": ["privat", "anderweitig"]
+          },
+          "test": {
+            "fn": "nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
           "when": {
             "field": "krankenversicherung",
             "in": ["privat", "anderweitig"]
@@ -24882,7 +25511,7 @@
             "equals": "keine"
           },
           "test": {
-            "fn": "ueberMassgeblicheJahresarbeitsentgeltgrenze",
+            "fn": "einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze",
             "args": [
               "agMonatsentgelt",
               "agErwartetMonat",

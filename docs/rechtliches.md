@@ -472,6 +472,11 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Bundesagentur für Arbeit, Fachliche Weisungen zu § 27 SGB III, 07/2026, 27.4.1 Abs. 1); ausgenommen ist
   nur Unterricht außerhalb der üblichen Arbeitszeit, also die Abendschule (S. 2; Abs. 6). Deshalb Kolleg →
   AV 0, prüfen (die Weisungen nennen das Kolleg nicht ausdrücklich), Abendschule → AV 1.
+- **Noch „Schüler“, aber Ausbildung, duales Studium oder Freiwilligendienst:** Frei ist nur, wer während des
+  Schulbesuchs arbeitet (§ 27 Abs. 4 S. 1 Nr. 1 SGB III); Auszubildende sind versicherungspflichtig (§ 25
+  Abs. 1 SGB III). Wer den Fragebogen noch in der Schule ausfüllt, nennt leicht den alten Status → AV 1,
+  prüfen. Beim vorgeschriebenen Vor- oder Nachpraktikum AV 0, prüfen; bei einer Vollzeitstelle nur ein
+  Prüfhinweis, weil ein Ferienjob frei bleibt.
 - **Pflichtpraktikum während des Studiums** (190 · 0000): setzt die Einschreibung voraus (§ 6 Abs. 1 Nr. 3
   SGB V, § 27 Abs. 4 S. 1 Nr. 2 SGB III, § 5 Abs. 3 SGB VI). Nennt die Person kein Studium → prüfen; als
   Vor- oder Nachpraktikum wäre es 105 · 1111.
@@ -491,10 +496,18 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Abs. 1 Nr. 3 SGB III). Dasselbe gilt für Personen, die bisher privat oder nicht versichert waren und
   durch die Beschäftigung versicherungspflichtig werden, und bis zum Jahresende nach einer
   Entgelterhöhung über die Jahresarbeitsentgeltgrenze → KV 3, prüfen. Eine Befristung auf weniger als zehn
-  Wochen (§ 44 Abs. 2 S. 1 Nr. 3 SGB V) führt auch bei ihnen zu KV 3, prüfen.
+  Wochen (§ 44 Abs. 2 S. 1 Nr. 3 SGB V) führt auch bei ihnen zu KV 3, prüfen. Beim Praktikum zählt dafür
+  auch das angegebene Ende, wenn der Arbeitgeber das Arbeitsverhältnis nicht als befristet bezeichnet.
 - **Entgelterhöhung über die Jahresarbeitsentgeltgrenze:** Die Versicherungspflicht endet erst mit
   Ablauf des Kalenderjahres, wenn auch die Grenze des nächsten Jahres überschritten wird (§ 6 Abs. 4
   SGB V) → bei einer Änderung zunächst KV 1 (ohne Anspruch auf Krankengeld 3), prüfen.
+- **Zweite Hauptbeschäftigung und Jahresarbeitsentgeltgrenze:** Frei vom ersten Tag an ist nur, wer die Grenze
+  mit einer Beschäftigung allein überschreitet, dann auch in der anderen. Überschreitet erst die Summe sie,
+  endet die Pflicht wie bei einer Entgelterhöhung mit Ablauf des Kalenderjahres (§ 6 Abs. 4 SGB V;
+  GKV-Spitzenverband, Grundsätzliche Hinweise „Versicherungsfreiheit von Arbeitnehmern bei Überschreiten der
+  Jahresarbeitsentgeltgrenze“, 04.12.2026, Nr. 4.1, 4.2) → KV 1 (ohne Anspruch auf Krankengeld 3), PV 1,
+  prüfen. Nennt der Arbeitgeber Firmen- oder Selbstzahler, bleibt es bei 9 oder 0, prüfen: Die Person kann
+  schon vorher frei gewesen sein.
 - **Arbeitgeberanteil (RV 3, AV 2) und DEÜV Anlage 16:** Neben Altersvollrente oder Versorgung zahlt der
   Arbeitgeber die Hälfte weiter (§ 172 Abs. 1 SGB VI, § 346 Abs. 3 SGB III). Für die Personengruppen 102,
   105, 108, 121 und 123 kennt Anlage 16 aber weder RV 3 noch (außer 123) AV 2. Eine Auflösung wurde

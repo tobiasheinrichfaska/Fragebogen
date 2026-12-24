@@ -660,6 +660,56 @@ const massgeblicheJaeg: HintTest = {
 };
 
 /**
+ * The JAEG exceeded by one job alone — this one or another one subject to insurance (`einzeln`) — or
+ * only by adding them up (`nurZusammen`; audit 2026-12-24). Alone, the person is free in the KV from
+ * the first day in every job; added up, the obligation ends with the calendar year like after a raise
+ * (§ 6 Abs. 4 SGB V; GKV-Spitzenverband, Grundsätzliche Hinweise zur Jahresarbeitsentgeltgrenze,
+ * 04.12.2026, Nr. 4.1, 4.2). One job between the limit of § 6 Abs. 8 SGB V and the general one:
+ * `einzeln`, uncertain. Arguments as `massgeblicheJaeg`.
+ */
+function jaegBeiMehreren(mode: 'einzeln' | 'nurZusammen'): HintTest {
+  const einzeln = mode === 'einzeln';
+  return {
+    args: massgeblicheJaeg.args,
+    optional: 1,
+    describe: (labels) =>
+      `${massgeblicheJaeg.describe(labels)}; ${einzeln ? 'eine dieser Beschäftigungen liegt schon allein darüber' : 'keine dieser Beschäftigungen liegt allein darüber'}`,
+    run: (values) => {
+      const outcome = massgeblicheJaeg.run(values);
+      if (!outcome?.holds) return outcome;
+      const [fixed, expected, others, oneOff, entitled, y2002, on, arts, starts] = values;
+      const [kind, beitrag, zuschuss, y2026] = values.slice(9);
+      const year = yearOf(on) ?? '';
+      const { value: limit, label, special } = jaegFor(year, y2002, y2026);
+      const none = { holds: false, detail: [] };
+      if (limit === undefined) return einzeln ? outcome : none;
+      const mine = payOf(fixed, expected, kind, beitrag, zuschuss, on).cents ?? 0;
+      const highest = Math.max(
+        yearlyPay(mine, oneOff ?? null, entitled ?? null).yearly,
+        ...otherJobs(arts ?? null, others ?? null, starts ?? null).rows.map((row) =>
+          row.art === 'svpflichtig' ? (row.cents ?? 0) * 12 : 0,
+        ),
+      );
+      if (highest > limit) return einzeln ? outcome : none;
+      const bestand = special ? undefined : jaegBestand2026(year, y2002, y2026);
+      if (bestand !== undefined && highest > bestand) {
+        const note = BESTAND_2026_NOTE(bestand);
+        const detail = outcome.detail.includes(note) ? outcome.detail : [...outcome.detail, note];
+        return einzeln ? { holds: true, uncertain: true, detail } : none;
+      }
+      if (einzeln) return none;
+      return {
+        ...outcome,
+        detail: [
+          ...outcome.detail,
+          `Keine der Beschäftigungen liegt allein über der ${dative(label)}: die höchste bei ${euro(highest)} im Jahr.`,
+        ],
+      };
+    },
+  };
+}
+
+/**
  * Minijob limit in the yearly view (Geringfügigkeits-Richtlinien): twelve months plus one-off
  * payments with entitlement against twelve times the monthly limit of the start year. `within`
  * chooses the direction; a year without data holds, uncertain. So does a job without any pay: it is
@@ -2307,6 +2357,8 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   imUebergangsbereich: uebergangsbereich,
   ueberMassgeblicheJahresarbeitsentgeltgrenze: massgeblicheJaeg,
   nichtUeberMassgeblicheJahresarbeitsentgeltgrenze: negated(massgeblicheJaeg),
+  einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze: jaegBeiMehreren('einzeln'),
+  nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze: jaegBeiMehreren('nurZusammen'),
   ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung: jaegDieserBeschaeftigung,
   // A list entry (e.g. a health insurer after a merger) that is not valid on the reference day.
   listeneintragNichtGueltig: {
