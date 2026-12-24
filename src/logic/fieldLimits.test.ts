@@ -43,9 +43,10 @@ describe('maxLength', () => {
   });
 
   it('checks the length before the format', () => {
-    expect(
-      normalizeFieldValue(field('text', { maxLength: 5, textFormat: 'ziffern' }), '123456'),
-    ).toEqual(refused('text.tooLong'));
+    // The value breaks both rules, so the order decides the message.
+    const digits = field('text', { maxLength: 5, textFormat: 'ziffern' });
+    expect(normalizeFieldValue(digits, '12345a')).toEqual(refused('text.tooLong'));
+    expect(normalizeFieldValue(digits, '1234a')).toEqual(refused('ziffern.format'));
   });
 });
 
@@ -129,8 +130,12 @@ describe('number bounds', () => {
   });
 
   it('keeps the older checks first', () => {
-    expect(normalizeFieldValue(day, '-1')).toEqual(refused('number.negative'));
-    expect(normalizeFieldValue(day, '1,234')).toEqual(refused('number.decimals'));
+    // Each value also breaks a bound, so the order decides the message.
+    expect(normalizeFieldValue(gdb, '-1')).toEqual(refused('number.negative'));
+    expect(normalizeFieldValue(day, '24,001')).toEqual(refused('number.decimals'));
+  });
+
+  it('applies the bounds to signed numbers', () => {
     const signed = field('number', { signed: true, min: -10, max: 10 });
     expect(normalizeFieldValue(signed, '-10')).toEqual(accepted('-10'));
     expect(normalizeFieldValue(signed, '-11')).toEqual(refused('number.belowMin'));
