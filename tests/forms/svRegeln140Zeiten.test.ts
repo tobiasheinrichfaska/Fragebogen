@@ -966,6 +966,24 @@ describe('a student job of less than a week', () => {
   });
 });
 
+// With the kind still open nobody has said that the job is insured (audit 2026-12-24).
+describe('a job of less than a week whose kind is still open', () => {
+  const offen = (agBefristetBis: string) =>
+    employer({ agBeschaeftigungsart: 'pruefen', agBefristet: true, agBefristetBis });
+
+  it('is not excluded as unständig, only pointed to', () => {
+    expect(exclusions(person(), offen('2026-03-06'))).toEqual([]);
+    expect(proposals(person(), offen('2026-03-06'))).toMatch(/^prüfen \(p\)/);
+    expect(hints(person(), offen('2026-03-06'))).toContain('unstaendigMoeglich');
+    expect(hints(person(), offen('2026-03-07'))).not.toContain('unstaendigMoeglich');
+  });
+
+  it('is excluded once the employer calls it insured', () => {
+    const insured = { ...offen('2026-03-06'), agBeschaeftigungsart: 'svpflichtig' };
+    expect(exclusions(person(), insured)).toEqual(['unstaendig']);
+  });
+});
+
 // GfR 2026 B 2.2.2.2: a Freiwilligendienst is a main employment; B 2.2.2.3: next to the freiwilliger
 // Wehrdienst the Minijobs are added up among themselves only (audit 2026-12-24).
 describe('a second Minijob during a service', () => {

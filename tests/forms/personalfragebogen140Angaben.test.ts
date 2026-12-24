@@ -456,6 +456,29 @@ describe('a person who has no Steuer-Identifikationsnummer yet (ยง 39c Abs. 1, ย
   });
 });
 
+// Audit 2026-12-24: the IBAN was required, the only other answer an agreed payment in cash.
+describe('a person without an account yet, or with one without an IBAN', () => {
+  const paid = (zahlungsweg: string) => person({ zahlungsweg });
+  const missing = (answers: Answers) =>
+    missingRequired(form.definition, 'person', dataOf('person', answers));
+
+  it('can finish without claiming a payment in cash', () => {
+    expect(missing(paid('ueberweisung'))).toEqual(
+      expect.arrayContaining(['iban', 'kontoinhaberSelbst']),
+    );
+    for (const id of ['zahlungsweg', 'iban', 'kontoinhaberSelbst']) {
+      expect(missing(paid('ueberweisungNachreichen'))).not.toContain(id);
+    }
+    expect(asked('person', 'iban', paid('ueberweisungNachreichen'))).toBe(false);
+  });
+
+  it('tells the Kanzlei that the account is still to come', () => {
+    expect(hints(paid('ueberweisungNachreichen'), employer())).toContain('bankverbindungFehlt');
+    expect(hints(paid('ueberweisung'), employer())).not.toContain('bankverbindungFehlt');
+    expect(hints(paid('bar'), employer())).not.toContain('bankverbindungFehlt');
+  });
+});
+
 describe('texts that no longer contradict the questions', () => {
   const notice = (of = form) =>
     of.definition.infoBlocks.find((block) => block.id === 'datenschutz')?.text ?? '';

@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T22:19",
+  "revised": "2026-12-24T22:22",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -499,7 +499,7 @@
           "type": "choice",
           "label": "Auszahlung des Lohns",
           "question": "Wie erhalten Sie Ihren Lohn?",
-          "help": "Barzahlung nur, wenn Sie das mit Ihrem Arbeitgeber so vereinbart haben.",
+          "help": "Haben Sie noch kein Konto oder nur eines ohne IBAN, zum Beispiel in den USA, wählen Sie „Überweisung – Bankverbindung reiche ich nach“ und klären Sie mit Ihrem Arbeitgeber, wohin er überweist. Barzahlung nur, wenn Sie das mit ihm so vereinbart haben.",
           "required": true,
           "initial": "ueberweisung",
           "purpose": "Auszahlung des Arbeitsentgelts",
@@ -507,6 +507,10 @@
             {
               "id": "ueberweisung",
               "label": "Überweisung auf ein Konto"
+            },
+            {
+              "id": "ueberweisungNachreichen",
+              "label": "Überweisung – Bankverbindung reiche ich nach"
             },
             {
               "id": "bar",
@@ -526,7 +530,7 @@
             "field": "zahlungsweg",
             "equals": "ueberweisung"
           },
-          "because": "Nur bei einer Überweisung braucht es ein Konto.",
+          "because": "Nur bei einer Überweisung braucht es ein Konto; wer noch keines mit IBAN hat, reicht es nach.",
           "purpose": "Überweisung des Arbeitsentgelts"
         },
         {
@@ -571,7 +575,7 @@
             "field": "zahlungsweg",
             "equals": "ueberweisung"
           },
-          "because": "Nur bei einer Überweisung gibt es einen Kontoinhaber.",
+          "because": "Nur bei einer Überweisung auf das genannte Konto gibt es einen Kontoinhaber.",
           "purpose": "Überweisung des Arbeitsentgelts"
         },
         {
@@ -7067,7 +7071,7 @@
           { "field": "agBefristet", "equals": true },
           {
             "any": [
-              { "field": "agBeschaeftigungsart", "equals": "minijob" },
+              { "field": "agBeschaeftigungsart", "in": ["minijob", "pruefen"] },
               {
                 "all": [
                   {
@@ -8183,6 +8187,14 @@
       "showWhileFilling": true
     },
     {
+      "id": "bankverbindungFehlt",
+      "when": {
+        "field": "zahlungsweg",
+        "equals": "ueberweisungNachreichen"
+      },
+      "message": "Die Person hat noch kein Konto oder keines mit IBAN: Bankverbindung vor der ersten Zahlung nachreichen lassen."
+    },
+    {
       "id": "steuerIdFehlt",
       "when": {
         "field": "steuerIdVorhanden",
@@ -8491,13 +8503,7 @@
             "any": [
               {
                 "field": "agBeschaeftigungsart",
-                "in": [
-                  "svpflichtig",
-                  "ausbildung",
-                  "dualesStudium",
-                  "freiwilligendienst",
-                  "pruefen"
-                ]
+                "in": ["svpflichtig", "ausbildung", "dualesStudium", "freiwilligendienst"]
               },
               { "field": "agPraktikumArt", "equals": "pflichtVorNach" }
             ]

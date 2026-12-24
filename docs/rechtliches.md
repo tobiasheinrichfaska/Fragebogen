@@ -510,7 +510,7 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Minijob ist (Fall BA-01) → Sonderfall, gesperrt. Dasselbe gilt für Werkstudenten und nicht vorgeschriebene
   Praktika; in der Regel sind sie bei so kurzer Dauer kurzfristig → 110 · 0000. Ein im Studium vorgeschriebenes
   Praktikum ist frei → 190 · 0000, gesperrt nur, wenn die Person kein Studium angibt. Im Urlaubssemester (nur
-  Auffassung der TK) und im Minijob über der Grenze nur ein Prüfhinweis.
+  Auffassung der TK), im Minijob über der Grenze und bei noch offener Art nur ein Prüfhinweis.
 - **Zeitgrenze:** Es zählt das Kalenderjahr des Beginns, auch mit Zeiten bei demselben Arbeitgeber (B
   2.3.2); bei einer Verlängerung die ganze Zeit (B 3.2). Zeigt der Ersteintritt eine Zeit, die bei den
   früheren Beschäftigungen fehlt → 110, prüfen.
