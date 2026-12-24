@@ -213,7 +213,7 @@ export function masterDataExclusions(
   return forms.flatMap(({ definition }) => {
     const withLink = linkValues(definition, record);
     const without = linkValues(definition, undefined);
-    return (definition.exclusions ?? []).flatMap((exclusion): MasterDataExclusion[] => {
+    const found = (definition.exclusions ?? []).flatMap((exclusion): MasterDataExclusion[] => {
       const holds = (valueOf: (id: FieldId) => Known) => {
         const when = exclusion.when === undefined ? true : partial(exclusion.when, valueOf);
         // A named test needs answers of the person; it can only narrow the case down.
@@ -227,5 +227,10 @@ export function masterDataExclusions(
       }
       return [];
     });
+    // A case told by several tests (the private household) is named once.
+    return found.filter(
+      ({ message, kind }, i) =>
+        found.findIndex((other) => other.message === message && other.kind === kind) === i,
+    );
   });
 }

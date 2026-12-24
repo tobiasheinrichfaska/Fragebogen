@@ -488,7 +488,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   2007, Anpassungsgeld).
 - **Vorruhestandsgeld:** Es macht nur versicherungspflichtig, wer es vorher war (§ 5 Abs. 3 SGB V). KV 9 mit
   Personengruppe 108 lässt DEÜV Anlage 16 zu; eine Quelle, die den Fall ausdrücklich nennt, wurde
-  _nicht gefunden_. Ohne gesetzliche Krankenversicherung PV 0 (§ 20 Abs. 1 SGB XI).
+  _nicht gefunden_. Ohne gesetzliche Krankenversicherung PV 0 (§ 20 Abs. 1 SGB XI). Mit einer Befreiung
+  zugunsten des Versorgungswerks bleibt dann kein Beitrag übrig (0000), also auch kein Übergangsbereich.
 - **Kein Krankengeld, ermäßigter Beitrag (KV 3):** Rente wegen voller Erwerbsminderung, Ruhegehalt nach
   beamtenrechtlichen Grundsätzen, vergleichbare Renten eines ausländischen staatlichen Trägers (§ 50
   Abs. 1 S. 1 Nr. 1, 2, 4, § 243 SGB V). Bei der ausländischen Rente prüfen, ob sie vergleichbar ist.
@@ -553,6 +554,16 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Vorgezogene gesetzliche Vollrente und befreit → 101 mit RV 0 (120 kennt nur RV 1, DEÜV Anlage 16).
   Wer daneben eine Pension wegen Alters bezieht, ist schon deshalb frei (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI,
   ohne Rücksicht auf die Regelaltersgrenze) → 119 mit RV 3, im Minijob 5.
+- **Verzicht auf die Rentenversicherungsfreiheit** (§ 5 Abs. 4 S. 2, 3 SGB VI; Geringfügigkeits-Richtlinien 2026
+  B 2.2.4.2): gilt nur für die Zukunft. Geht die Erklärung erst nach dem Beginn ein, gilt bis dahin 119 mit RV 3, im
+  Minijob 109 mit RV 5, danach 120 bzw. 109 mit RV 1 → prüfen. Es zählt der Tag, nicht der Monat wie bei der Befreiung
+  im Minijob. Bis zum Ablauf des Monats der Regelaltersgrenze bleibt es mit einer Altersvollrente bei 120.
+- **In einem anderen Staat sozialversichert** (Art. 11 ff. VO (EG) Nr. 883/2004): Es gilt das Recht dieses Staats → keine
+  deutschen Schlüssel, prüfen, auch wenn die A1-Bescheinigung vorliegt. Liegt der Arbeitsort im Ausland, gilt
+  deutsches Recht in der Regel nur bei einer Entsendung (§§ 3, 4 SGB IV) → Prüfhinweis.
+- **Privathaushalt:** Ein Minijob oder eine kurzfristige Beschäftigung läuft über das Haushaltsscheckverfahren (§ 28a
+  Abs. 7 SGB IV; Personengruppen 209, 210), auch wenn sie als Werkstudententätigkeit, nicht vorgeschriebenes Praktikum oder
+  versicherungspflichtig vorgesehen ist → Sonderfall, gesperrt. Versicherungspflichtige Beschäftigungen bleiben möglich.
 - **Tätigkeitsschlüssel, Stelle 9** (Bundesagentur für Arbeit, Schlüsselverzeichnis, Stand März 2024, 3.5):
   Ausbildung befristet; Altersteilzeit im Blockmodell durchgehend Vollzeit, außer es war vorher Teilzeit,
   im Teilzeitmodell Teilzeit. Ob die früheren Stunden Vollzeit waren, richtet sich nach dem Betrieb: ab 40

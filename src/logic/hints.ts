@@ -392,7 +392,7 @@ export function shorterThanAYear(
   const ends: IsoDate[] = [];
   let start: IsoDate | undefined;
   for (const { test } of (definition.derivations ?? []).flatMap((d) => d.rules ?? [])) {
-    if (test === undefined || HINT_TESTS[test.fn]?.args !== KURZFRISTIG_ARGS) continue;
+    if (test === undefined || !readsShortTerm(HINT_TESTS[test.fn]?.args)) continue;
     const [from, until] = test.args.slice(0, 2).map((id) => isoOrUndefined(values.argumentOf(id)));
     start ??= from;
     if (until !== undefined) ends.push(until);
@@ -408,12 +408,11 @@ export function shorterThanAYear(
   };
   return {
     read: (types, args) => {
-      const at =
-        types === KURZFRISTIG_ARGS
-          ? KURZFRISTIG_ONE_OFF
-          : MINIJOB_START.every((type, i) => types[i] === type)
-            ? MINIJOB_ONE_OFF
-            : -1;
+      const at = readsShortTerm(types)
+        ? KURZFRISTIG_ONE_OFF
+        : MINIJOB_START.every((type, i) => types[i] === type)
+          ? MINIJOB_ONE_OFF
+          : -1;
       const oneOff = args[at];
       return Array.isArray(oneOff)
         ? args.map((value, i) => (i === at ? oneOff.map(spread) : value))
@@ -972,25 +971,62 @@ const minijobMitAnderem = (mode: 'nebenBefreitem' | 'ohneAnderen') =>
     MINIJOB_LEAVE_ARGS.length,
   );
 
-/** A Minijob test with one more date, compared with the start day (audit 2026-12-24). */
+/** A test and one more date behind its arguments `args`, compared with the start day. */
+const mitDatum = (
+  test: HintTest,
+  args: readonly FieldType[],
+  holds: (date: FieldValue, on: FieldValue) => boolean,
+  describe: (date: string, on: string) => string,
+  note?: (date: FieldValue) => string,
+): HintTest => ({
+  args: [...args, 'date'],
+  describe: (labels) =>
+    `${test.describe(labels.slice(0, -1))} und ${describe(labels.at(-1) ?? '', labels[args.indexOf('date')] ?? '')}`,
+  run: (values) => {
+    const outcome = test.run(values.slice(0, args.length));
+    if (!outcome?.holds) return outcome;
+    const date = values[args.length] ?? null;
+    if (!holds(date, values[args.indexOf('date')] ?? null)) return { holds: false, detail: [] };
+    return note === undefined ? outcome : { ...outcome, detail: [...outcome.detail, note(date)] };
+  },
+});
+/** A Minijob test with one more date (audit 2026-12-24). */
 const minijobMitDatum = (
   holds: (date: FieldValue, on: FieldValue) => boolean,
   describe: (date: string, on: string) => string,
-): HintTest => ({
-  args: [...MINIJOB_LEAVE_ARGS, 'date'],
-  describe: (labels) =>
-    `${geringfuegigEntlohnt.describe(labels.slice(0, -1))} und ${describe(labels.at(-1) ?? '', labels[MINIJOB_ARGS.indexOf('date')] ?? '')}`,
-  run: (values) => {
-    const outcome = geringfuegigEntlohnt.run(values.slice(0, MINIJOB_LEAVE_ARGS.length));
-    if (!outcome?.holds) return outcome;
-    return holds(
-      values[MINIJOB_LEAVE_ARGS.length] ?? null,
-      values[MINIJOB_ARGS.indexOf('date')] ?? null,
-    )
-      ? outcome
-      : { holds: false, detail: [] };
+) => mitDatum(geringfuegigEntlohnt, MINIJOB_LEAVE_ARGS, holds, describe);
+
+/**
+ * The waiver of the freedom from the RV works only for the future (§ 5 Abs. 4 S. 3 SGB VI;
+ * Geringfügigkeits-Richtlinien 2026 B 2.2.4.2): received after the first day, it leaves the time up
+ * to then free. The day counts, not the month as for the exemption (`inSpaeteremMonat`).
+ */
+const verzichtNote = (received: FieldValue) =>
+  `Eingang der Verzichtserklärung: ${formatGermanDate(String(received))}.`;
+const isLater = (date: FieldValue, on: FieldValue) =>
+  typeof date === 'string' &&
+  typeof on === 'string' &&
+  isIsoDate(date) &&
+  isIsoDate(on) &&
+  date > on;
+const verzichtNachBeginn: HintTest = {
+  args: ['date', 'date'],
+  describe: ([received = '', on = '']) => `„${received}“ nach „${on}“ liegt`,
+  run: ([received = null, on = null]) => {
+    if (received === null || on === null) return undefined;
+    const holds = isLater(received, on);
+    return { holds, detail: holds ? [verzichtNote(received)] : [] };
   },
-});
+};
+/** The same together with a test that says whether the job is a Minijob. */
+const mitVerzichtNachBeginn = (test: HintTest, args: readonly FieldType[]) =>
+  mitDatum(
+    test,
+    args,
+    isLater,
+    (received, on) => verzichtNachBeginn.describe([received, on]),
+    verzichtNote,
+  );
 
 /**
  * A Minijob next to a main employment: free in the unemployment insurance even when it is added to
@@ -1190,6 +1226,11 @@ const KURZFRISTIG_ARGS: readonly FieldType[] = [
   'choice',
 ];
 const KURZFRISTIG_OPTIONAL = 4;
+/** The same with one more date behind them (`mitDatum`). */
+const KURZFRISTIG_DATUM_ARGS: readonly FieldType[] = [...KURZFRISTIG_ARGS, 'date'];
+/** Whether a test names the job and the others like the short-term tests, at the same places. */
+const readsShortTerm = (args: readonly FieldType[] | undefined) =>
+  args === KURZFRISTIG_ARGS || args === KURZFRISTIG_DATUM_ARGS;
 /** Where these four begin among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_LATER = KURZFRISTIG_ARGS.length - KURZFRISTIG_OPTIONAL;
 /** Where the one-off amounts stand among `KURZFRISTIG_ARGS`. */
@@ -2334,6 +2375,15 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
     (birth, on) =>
       `laut „${birth}“ am „${on}“ der Monat, in dem die Regelaltersgrenze erreicht wurde, abgelaufen ist`,
   ),
+  verzichtNachBeginn,
+  geringfuegigEntlohntVerzichtNachBeginn: mitVerzichtNachBeginn(
+    geringfuegigEntlohnt,
+    MINIJOB_LEAVE_ARGS,
+  ),
+  geringfuegigNebenKurzfristigenVerzichtNachBeginn: {
+    ...mitVerzichtNachBeginn(geringfuegigNebenKurzfristigen, KURZFRISTIG_ARGS),
+    args: KURZFRISTIG_DATUM_ARGS,
+  },
   geringfuegigNebenKurzfristigen,
   geringfuegigNebenKurzfristigenUndBefreitemMinijob:
     kurzfristigAlsMinijobMitAnderem('nebenBefreitem'),
@@ -2647,7 +2697,7 @@ export interface JobsKept {
 function jobColumns(definition: FormDefinition) {
   const args = (definition.derivations ?? [])
     .flatMap((derivation) => derivation.rules ?? [])
-    .find(({ test }) => test !== undefined && HINT_TESTS[test.fn]?.args === KURZFRISTIG_ARGS)
+    .find(({ test }) => test !== undefined && readsShortTerm(HINT_TESTS[test.fn]?.args))
     ?.test?.args;
   const [start, art, seit, bis] = [0, KURZFRISTIG_JOB_ART, 16, 17].map((at) => args?.[at]);
   return start === undefined || art === undefined || seit === undefined || bis === undefined
@@ -2731,7 +2781,7 @@ const IN_HINTS: JobsKept = { ended: false, later: true };
 
 /** The arguments of a named test, a table column as the list of its cells. */
 const testArguments = (test: NonNullable<CheckHint['test']>, values: Values) => {
-  const shortTerm = HINT_TESTS[test.fn]?.args === KURZFRISTIG_ARGS;
+  const shortTerm = readsShortTerm(HINT_TESTS[test.fn]?.args);
   return test.args.map((id) => values.argumentOf(id, shortTerm));
 };
 

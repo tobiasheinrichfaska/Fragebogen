@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T22:42",
+  "revised": "2026-12-24T23:01",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -7990,6 +7990,42 @@
       "source": "Art. 11 ff. VO (EG) Nr. 883/2004; Art. 19 Abs. 2 VO (EG) Nr. 987/2009"
     },
     {
+      "id": "agSvAuslandMitA1",
+      "when": {
+        "all": [
+          {
+            "field": "agSvAusland",
+            "equals": true
+          },
+          {
+            "field": "agSvAuslandA1",
+            "equals": true
+          }
+        ]
+      },
+      "message": "In einem anderen Staat sozialversichert, die A1-Bescheinigung liegt vor: keine Schlüssel für die deutsche Sozialversicherung. Prüfen, ob die Bescheinigung für diese Beschäftigung und den ganzen Zeitraum gilt und ob der Arbeitgeber in dem anderen Staat melden und Beiträge zahlen muss.",
+      "source": "Art. 11 ff. VO (EG) Nr. 883/2004; Art. 19 Abs. 2, Art. 21 VO (EG) Nr. 987/2009"
+    },
+    {
+      "id": "arbeitsortAusland",
+      "when": {
+        "all": [
+          {
+            "field": "agArbeitsortBundesland",
+            "equals": "ausland"
+          },
+          {
+            "not": {
+              "field": "agSvAusland",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "message": "Der Arbeitsort liegt im Ausland: Die Vorschläge zur Sozialversicherung gelten nur, wenn deutsches Recht anzuwenden ist, zum Beispiel bei einer Entsendung. Sonst gilt in der Regel das Recht des Staats, in dem gearbeitet wird. Vor der Anmeldung klären; bei einer Entsendung innerhalb der EU, des EWR oder in die Schweiz die A1-Bescheinigung beantragen.",
+      "source": "§§ 3, 4 SGB IV; Art. 11 bis 13 VO (EG) Nr. 883/2004"
+    },
+    {
       "id": "statusfeststellung",
       "when": {
         "not": {
@@ -8582,7 +8618,443 @@
           }
         ]
       },
-      "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
+      "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
+      "source": "§ 28a Abs. 7 SGB IV"
+    },
+    {
+      "id": "haushaltsscheckMinijob",
+      "when": {
+        "all": [
+          {
+            "field": "agPrivathaushalt",
+            "equals": true
+          },
+          {
+            "field": "weitereBeschaeftigung",
+            "answered": true
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "svpflichtig"
+                  },
+                  {
+                    "not": {
+                      "field": "agArbeitszeitmodell",
+                      "equals": "altersteilzeit"
+                    }
+                  }
+                ]
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "praktikum"
+                  },
+                  {
+                    "field": "agPraktikumArt",
+                    "in": ["orientierung", "begleitend", "freiwillig"]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "geringfuegigEntlohnt",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "elternzeitAnderswo"
+        ]
+      },
+      "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
+      "source": "§ 28a Abs. 7 SGB IV"
+    },
+    {
+      "id": "haushaltsscheckKurzfristigWerkstudent",
+      "when": {
+        "all": [
+          {
+            "field": "agPrivathaushalt",
+            "equals": true
+          },
+          {
+            "field": "weitereBeschaeftigung",
+            "answered": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "werkstudent"
+          },
+          {
+            "field": "agBefristet",
+            "equals": true
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "field": "status",
+                  "equals": "arbeitslos"
+                },
+                {
+                  "field": "grundsicherung",
+                  "equals": true
+                },
+                {
+                  "field": "leistungArbeitslos",
+                  "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                },
+                {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                },
+                {
+                  "field": "ruhendeBeschaeftigung",
+                  "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                },
+                {
+                  "field": "planNachSchule",
+                  "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                },
+                {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "kurzfristigBefristetBisDreiMonate",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agBefristetBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit"
+        ]
+      },
+      "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
+      "source": "§ 28a Abs. 7 SGB IV"
+    },
+    {
+      "id": "haushaltsscheckKurzfristigBerufsmaessigWerkstudent",
+      "when": {
+        "all": [
+          {
+            "field": "agPrivathaushalt",
+            "equals": true
+          },
+          {
+            "field": "weitereBeschaeftigung",
+            "answered": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "werkstudent"
+          },
+          {
+            "field": "agBefristet",
+            "equals": true
+          },
+          {
+            "any": [
+              {
+                "field": "status",
+                "equals": "arbeitslos"
+              },
+              {
+                "field": "grundsicherung",
+                "equals": true
+              },
+              {
+                "field": "leistungArbeitslos",
+                "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+              },
+              {
+                "field": "elternzeitAnderswo",
+                "equals": true
+              },
+              {
+                "field": "ruhendeBeschaeftigung",
+                "in": ["elternzeitHier", "unbezahlterUrlaub"]
+              },
+              {
+                "field": "planNachSchule",
+                "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+              },
+              {
+                "field": "urlaubssemester",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agBefristetBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit"
+        ]
+      },
+      "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
+      "source": "§ 28a Abs. 7 SGB IV"
+    },
+    {
+      "id": "haushaltsscheckKurzfristigPraktikum",
+      "when": {
+        "all": [
+          {
+            "field": "agPrivathaushalt",
+            "equals": true
+          },
+          {
+            "field": "weitereBeschaeftigung",
+            "answered": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "praktikum"
+          },
+          {
+            "field": "agPraktikumArt",
+            "in": ["orientierung", "begleitend", "freiwillig"]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "field": "status",
+                  "equals": "arbeitslos"
+                },
+                {
+                  "field": "grundsicherung",
+                  "equals": true
+                },
+                {
+                  "field": "leistungArbeitslos",
+                  "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                },
+                {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                },
+                {
+                  "field": "ruhendeBeschaeftigung",
+                  "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                },
+                {
+                  "field": "planNachSchule",
+                  "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                },
+                {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "kurzfristigBefristetBisDreiMonate",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agPraktikumBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit"
+        ]
+      },
+      "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
+      "source": "§ 28a Abs. 7 SGB IV"
+    },
+    {
+      "id": "haushaltsscheckKurzfristigBerufsmaessigPraktikum",
+      "when": {
+        "all": [
+          {
+            "field": "agPrivathaushalt",
+            "equals": true
+          },
+          {
+            "field": "weitereBeschaeftigung",
+            "answered": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "praktikum"
+          },
+          {
+            "field": "agPraktikumArt",
+            "in": ["orientierung", "begleitend", "freiwillig"]
+          },
+          {
+            "any": [
+              {
+                "field": "status",
+                "equals": "arbeitslos"
+              },
+              {
+                "field": "grundsicherung",
+                "equals": true
+              },
+              {
+                "field": "leistungArbeitslos",
+                "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+              },
+              {
+                "field": "elternzeitAnderswo",
+                "equals": true
+              },
+              {
+                "field": "ruhendeBeschaeftigung",
+                "in": ["elternzeitHier", "unbezahlterUrlaub"]
+              },
+              {
+                "field": "planNachSchule",
+                "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+              },
+              {
+                "field": "urlaubssemester",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agPraktikumBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit"
+        ]
+      },
+      "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
       "source": "§ 28a Abs. 7 SGB IV"
     },
     {
@@ -9075,6 +9547,15 @@
       "label": "Personengruppe",
       "source": "DEÜV, Anlage 2 (Stand 17.06.2026)",
       "rules": [
+        {
+          "value": "prüfen",
+          "when": {
+            "field": "agSvAusland",
+            "equals": true
+          },
+          "check": true,
+          "reason": "In einem anderen Staat sozialversichert: Es gilt das Recht dieses Staats (Art. 11 ff. VO (EG) Nr. 883/2004), keine Beiträge und Meldungen zur deutschen Sozialversicherung. Ohne A1-Bescheinigung zuerst die Zuständigkeit klären."
+        },
         {
           "value": "prüfen",
           "when": {
@@ -11751,7 +12232,7 @@
         },
         {
           "value": "120",
-          "reason": "Mehr als 26 Wochen im Jahr mit über 20 Wochenstunden beschäftigt: dem Erscheinungsbild nach nicht mehr studierend, daher auch in den Semesterferien keine Werkstudentenregel – versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d). Wegen der Altersrente mit Rentenversicherungspflicht 120 (vor dem Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird, oder mit Verzicht auf die Versicherungsfreiheit; § 5 Abs. 4 SGB VI).",
+          "reason": "Mehr als 26 Wochen im Jahr mit über 20 Wochenstunden beschäftigt: dem Erscheinungsbild nach nicht mehr studierend, daher auch in den Semesterferien keine Werkstudentenregel – versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d). Wegen der Altersrente mit Rentenversicherungspflicht 120 (vor dem Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird, oder mit Verzicht auf die Versicherungsfreiheit; § 5 Abs. 4 SGB VI). Ging der Verzicht erst nach dem Beginn ein, gilt bis dahin 119 mit Rentenversicherung 3.",
           "when": {
             "all": [
               {
@@ -13255,6 +13736,775 @@
         },
         {
           "value": "120",
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters: Die Person gibt an, die Regelaltersgrenze erreicht zu haben, laut Geburtsdatum ist das noch nicht der Fall – bis zum Ablauf des Monats, in dem sie erreicht wird, versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). In Ausnahmefällen wird die Regelaltersgrenze früher erreicht (§ 235 Abs. 2 SGB VI); dann gilt 119.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "field": "ragErreicht",
+                "equals": "ja"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNichtErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
+          "value": "120",
+          "reason": "Vollrente wegen Alters: Die Person gibt an, die Regelaltersgrenze erreicht zu haben, laut Geburtsdatum ist das noch nicht der Fall – bis zum Ablauf des Monats, in dem sie erreicht wird, versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). In Ausnahmefällen wird die Regelaltersgrenze früher erreicht (§ 235 Abs. 2 SGB VI); dann gilt 119.",
+          "when": {
+            "all": [
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "field": "ragErreicht",
+                "equals": "ja"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNichtErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
+          "value": "120",
+          "reason": "Eine Altersrente oder Pension neben dem Studium. Ob die Werkstudentenregel gilt (106) oder die Beschäftigung kurzfristig ist (110), ist nach den Angaben zu Studium, Befristung und Wochenstunden offen – bitte klären; sonst: Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). Ab dem Folgemonat rentenversicherungsfrei – dann mit 119 ummelden, wenn die Person nicht verzichtet.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "all": [
+                          {
+                            "field": "status",
+                            "equals": "student"
+                          },
+                          {
+                            "field": "studienArt",
+                            "equals": "vollzeit"
+                          },
+                          {
+                            "field": "urlaubssemester",
+                            "equals": false
+                          },
+                          {
+                            "not": {
+                              "field": "fachsemester",
+                              "greaterThan": "25"
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "minijob"
+                              },
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "kurzfristig"
+                              },
+                              {
+                                "all": [
+                                  {
+                                    "field": "agBeschaeftigungsart",
+                                    "equals": "svpflichtig"
+                                  },
+                                  {
+                                    "not": {
+                                      "field": "agArbeitszeitmodell",
+                                      "equals": "altersteilzeit"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "in": [
+                            "festeTage",
+                            "wechselnd",
+                            "gleitzeit",
+                            "vertrauen",
+                            "abruf",
+                            "monatsstunden",
+                            "jahresarbeitszeit",
+                            "schicht"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitform",
+                          "equals": "vollzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "studienArt",
+                        "equals": "dual"
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "not": {
+                          "field": "status",
+                          "equals": "student"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "field": "agBefristet",
+                        "equals": true
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "fachsemester",
+                        "greaterThan": "25"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeBisMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
+          "value": "120",
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). Ab dem Folgemonat rentenversicherungsfrei – dann mit 119 ummelden, wenn die Person nicht verzichtet.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeBisMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
+          "value": "120",
+          "reason": "Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). Ab dem Folgemonat rentenversicherungsfrei – dann mit 119 ummelden, wenn die Person nicht verzichtet.",
+          "when": {
+            "all": [
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeBisMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          }
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "all": [
+                          {
+                            "field": "status",
+                            "equals": "student"
+                          },
+                          {
+                            "field": "studienArt",
+                            "equals": "vollzeit"
+                          },
+                          {
+                            "field": "urlaubssemester",
+                            "equals": false
+                          },
+                          {
+                            "not": {
+                              "field": "fachsemester",
+                              "greaterThan": "25"
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "minijob"
+                              },
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "kurzfristig"
+                              },
+                              {
+                                "all": [
+                                  {
+                                    "field": "agBeschaeftigungsart",
+                                    "equals": "svpflichtig"
+                                  },
+                                  {
+                                    "not": {
+                                      "field": "agArbeitszeitmodell",
+                                      "equals": "altersteilzeit"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "in": [
+                            "festeTage",
+                            "wechselnd",
+                            "gleitzeit",
+                            "vertrauen",
+                            "abruf",
+                            "monatsstunden",
+                            "jahresarbeitszeit",
+                            "schicht"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitform",
+                          "equals": "vollzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "studienArt",
+                        "equals": "dual"
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "not": {
+                          "field": "status",
+                          "equals": "student"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "field": "agBefristet",
+                        "equals": true
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "fachsemester",
+                        "greaterThan": "25"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "geburtsdatum",
+                            "onOrBefore": "1959-11-02"
+                          },
+                          {
+                            "field": "ragErreicht",
+                            "equals": "ja"
+                          }
+                        ]
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "verzichtNachBeginn",
+            "args": ["agRvVerzichtEingang", "agBeschaeftigungsbeginn"]
+          },
+          "check": true,
+          "reason": "Eine Altersrente oder Pension neben dem Studium. Ob die Werkstudentenregel gilt (106) oder die Beschäftigung kurzfristig ist (110), ist nach den Angaben zu Studium, Befristung und Wochenstunden offen – bitte klären; sonst: Vollrente wegen Alters nach der Regelaltersgrenze oder Versorgung wegen Alters (Pension, Versorgungswerk). Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI): bis dahin 119, ab dann 120 mit Rentenversicherung 1 (ummelden). Nennt die Person daneben eine Befreiung zugunsten des Versorgungswerks, bitte klären, was gilt."
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agMonatsentgelt",
+                              "greaterThan": "633"
+                            },
+                            {
+                              "field": "agErwartetMonat",
+                              "greaterThan": "633"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "geburtsdatum",
+                            "onOrBefore": "1959-11-02"
+                          },
+                          {
+                            "field": "ragErreicht",
+                            "equals": "ja"
+                          }
+                        ]
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "verzichtNachBeginn",
+            "args": ["agRvVerzichtEingang", "agBeschaeftigungsbeginn"]
+          },
+          "check": true,
+          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters nach der Regelaltersgrenze oder Versorgung wegen Alters (Pension, Versorgungswerk). Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI): bis dahin 119, ab dann 120 mit Rentenversicherung 1 (ummelden). Nennt die Person daneben eine Befreiung zugunsten des Versorgungswerks, bitte klären, was gilt."
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "geburtsdatum",
+                            "onOrBefore": "1959-11-02"
+                          },
+                          {
+                            "field": "ragErreicht",
+                            "equals": "ja"
+                          }
+                        ]
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "verzichtNachBeginn",
+            "args": ["agRvVerzichtEingang", "agBeschaeftigungsbeginn"]
+          },
+          "check": true,
+          "reason": "Vollrente wegen Alters nach der Regelaltersgrenze oder Versorgung wegen Alters (Pension, Versorgungswerk). Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI): bis dahin 119, ab dann 120 mit Rentenversicherung 1 (ummelden). Nennt die Person daneben eine Befreiung zugunsten des Versorgungswerks, bitte klären, was gilt."
+        },
+        {
+          "value": "120",
           "when": {
             "all": [
               {
@@ -14204,361 +15454,6 @@
           }
         },
         {
-          "value": "120",
-          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters: Die Person gibt an, die Regelaltersgrenze erreicht zu haben, laut Geburtsdatum ist das noch nicht der Fall – bis zum Ablauf des Monats, in dem sie erreicht wird, versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). In Ausnahmefällen wird die Regelaltersgrenze früher erreicht (§ 235 Abs. 2 SGB VI); dann gilt 119.",
-          "when": {
-            "all": [
-              {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "field": "rentenart",
-                "equals": "altersvoll"
-              },
-              {
-                "field": "ragErreicht",
-                "equals": "ja"
-              }
-            ]
-          },
-          "test": {
-            "fn": "regelaltersgrenzeNichtErreicht",
-            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
-          },
-          "check": true
-        },
-        {
-          "value": "120",
-          "reason": "Vollrente wegen Alters: Die Person gibt an, die Regelaltersgrenze erreicht zu haben, laut Geburtsdatum ist das noch nicht der Fall – bis zum Ablauf des Monats, in dem sie erreicht wird, versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). In Ausnahmefällen wird die Regelaltersgrenze früher erreicht (§ 235 Abs. 2 SGB VI); dann gilt 119.",
-          "when": {
-            "all": [
-              {
-                "field": "rentenart",
-                "equals": "altersvoll"
-              },
-              {
-                "field": "ragErreicht",
-                "equals": "ja"
-              }
-            ]
-          },
-          "test": {
-            "fn": "regelaltersgrenzeNichtErreicht",
-            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
-          },
-          "check": true
-        },
-        {
-          "value": "120",
-          "reason": "Eine Altersrente oder Pension neben dem Studium. Ob die Werkstudentenregel gilt (106) oder die Beschäftigung kurzfristig ist (110), ist nach den Angaben zu Studium, Befristung und Wochenstunden offen – bitte klären; sonst: Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). Ab dem Folgemonat rentenversicherungsfrei – dann mit 119 ummelden, wenn die Person nicht verzichtet.",
-          "when": {
-            "all": [
-              {
-                "any": [
-                  {
-                    "all": [
-                      {
-                        "all": [
-                          {
-                            "field": "status",
-                            "equals": "student"
-                          },
-                          {
-                            "field": "studienArt",
-                            "equals": "vollzeit"
-                          },
-                          {
-                            "field": "urlaubssemester",
-                            "equals": false
-                          },
-                          {
-                            "not": {
-                              "field": "fachsemester",
-                              "greaterThan": "25"
-                            }
-                          },
-                          {
-                            "any": [
-                              {
-                                "field": "agBeschaeftigungsart",
-                                "equals": "minijob"
-                              },
-                              {
-                                "field": "agBeschaeftigungsart",
-                                "equals": "kurzfristig"
-                              },
-                              {
-                                "all": [
-                                  {
-                                    "field": "agBeschaeftigungsart",
-                                    "equals": "svpflichtig"
-                                  },
-                                  {
-                                    "not": {
-                                      "field": "agArbeitszeitmodell",
-                                      "equals": "altersteilzeit"
-                                    }
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "not": {
-                          "field": "agArbeitszeitmodell",
-                          "in": [
-                            "festeTage",
-                            "wechselnd",
-                            "gleitzeit",
-                            "vertrauen",
-                            "abruf",
-                            "monatsstunden",
-                            "jahresarbeitszeit",
-                            "schicht"
-                          ]
-                        }
-                      },
-                      {
-                        "not": {
-                          "field": "agArbeitszeitform",
-                          "equals": "vollzeit"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "all": [
-                      {
-                        "any": [
-                          {
-                            "field": "agBeschaeftigungsart",
-                            "equals": "werkstudent"
-                          },
-                          {
-                            "all": [
-                              {
-                                "field": "agBeschaeftigungsart",
-                                "equals": "praktikum"
-                              },
-                              {
-                                "field": "agPraktikumArt",
-                                "in": ["orientierung", "begleitend", "freiwillig"]
-                              },
-                              {
-                                "field": "status",
-                                "equals": "student"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "field": "studienArt",
-                        "equals": "dual"
-                      }
-                    ]
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "werkstudent"
-                      },
-                      {
-                        "not": {
-                          "field": "status",
-                          "equals": "student"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "werkstudent"
-                      },
-                      {
-                        "field": "agBefristet",
-                        "equals": true
-                      },
-                      {
-                        "field": "urlaubssemester",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "field": "grundsicherung",
-                          "equals": true
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "praktikum"
-                      },
-                      {
-                        "field": "agPraktikumArt",
-                        "in": ["orientierung", "begleitend", "freiwillig"]
-                      },
-                      {
-                        "field": "urlaubssemester",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "field": "grundsicherung",
-                          "equals": true
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "all": [
-                      {
-                        "any": [
-                          {
-                            "field": "agBeschaeftigungsart",
-                            "equals": "werkstudent"
-                          },
-                          {
-                            "all": [
-                              {
-                                "field": "agBeschaeftigungsart",
-                                "equals": "praktikum"
-                              },
-                              {
-                                "field": "agPraktikumArt",
-                                "in": ["orientierung", "begleitend", "freiwillig"]
-                              },
-                              {
-                                "field": "status",
-                                "equals": "student"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "field": "fachsemester",
-                        "greaterThan": "25"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "field": "rentenart",
-                "equals": "altersvoll"
-              }
-            ]
-          },
-          "test": {
-            "fn": "regelaltersgrenzeBisMonatsende",
-            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
-          },
-          "check": true
-        },
-        {
-          "value": "120",
-          "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). Ab dem Folgemonat rentenversicherungsfrei – dann mit 119 ummelden, wenn die Person nicht verzichtet.",
-          "when": {
-            "all": [
-              {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "field": "rentenart",
-                "equals": "altersvoll"
-              }
-            ]
-          },
-          "test": {
-            "fn": "regelaltersgrenzeBisMonatsende",
-            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
-          },
-          "check": true
-        },
-        {
-          "value": "120",
-          "reason": "Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). Ab dem Folgemonat rentenversicherungsfrei – dann mit 119 ummelden, wenn die Person nicht verzichtet.",
-          "when": {
-            "field": "rentenart",
-            "equals": "altersvoll"
-          },
-          "test": {
-            "fn": "regelaltersgrenzeBisMonatsende",
-            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
-          }
-        },
-        {
           "value": "119",
           "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Vollrente wegen Alters, laut Geburtsdatum nach der Regelaltersgrenze: rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). Die Person hat das nicht angegeben und wurde deshalb nicht nach einem Verzicht gefragt – bitte klären.",
           "when": {
@@ -15451,6 +16346,15 @@
       "id": "bgrKv",
       "label": "KV",
       "rules": [
+        {
+          "value": "?",
+          "when": {
+            "field": "agSvAusland",
+            "equals": true
+          },
+          "check": true,
+          "reason": "In einem anderen Staat sozialversichert: Es gilt das Recht dieses Staats (Art. 11 ff. VO (EG) Nr. 883/2004), keine Beiträge und Meldungen zur deutschen Sozialversicherung. Ohne A1-Bescheinigung zuerst die Zuständigkeit klären."
+        },
         {
           "value": "?",
           "when": {
@@ -18931,6 +19835,15 @@
         {
           "value": "?",
           "when": {
+            "field": "agSvAusland",
+            "equals": true
+          },
+          "check": true,
+          "reason": "In einem anderen Staat sozialversichert: Es gilt das Recht dieses Staats (Art. 11 ff. VO (EG) Nr. 883/2004), keine Beiträge und Meldungen zur deutschen Sozialversicherung. Ohne A1-Bescheinigung zuerst die Zuständigkeit klären."
+        },
+        {
+          "value": "?",
+          "when": {
             "field": "agBeschaeftigungsart",
             "equals": "pruefen"
           },
@@ -21199,6 +22112,289 @@
           "check": true
         },
         {
+          "value": "5",
+          "when": {
+            "all": [
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "minijob"
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "svpflichtig"
+                          },
+                          {
+                            "not": {
+                              "field": "agArbeitszeitmodell",
+                              "equals": "altersteilzeit"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "praktikum"
+                          },
+                          {
+                            "field": "agPraktikumArt",
+                            "in": ["orientierung", "begleitend", "freiwillig"]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      },
+                      {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "versorgungswerkAlter"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "rvNieVersichert",
+                    "in": ["nieVersichert", "erstattung"]
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntVerzichtNachBeginn",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo",
+              "agRvVerzichtEingang"
+            ]
+          },
+          "check": true,
+          "reason": "Minijob. Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.2): bis dahin der Pauschalbeitrag des Arbeitgebers (§ 172 Abs. 3 SGB VI), ab dann 1. Im nicht vorgeschriebenen Praktikum während des Studiums bis dahin 0, ohne gesetzliche Krankenversicherung mit Personengruppe 190. Nennt die Person daneben eine Befreiung zugunsten des Versorgungswerks, bitte klären, was gilt."
+        },
+        {
+          "value": "5",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      },
+                      {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "versorgungswerkAlter"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "rvNieVersichert",
+                    "in": ["nieVersichert", "erstattung"]
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigNebenKurzfristigenVerzichtNachBeginn",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "agRvVerzichtEingang"
+            ]
+          },
+          "check": true,
+          "reason": "Minijob. Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.2): bis dahin der Pauschalbeitrag des Arbeitgebers (§ 172 Abs. 3 SGB VI), ab dann 1. Nennt die Person daneben eine Befreiung zugunsten des Versorgungswerks, bitte klären, was gilt."
+        },
+        {
+          "value": "3",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "freiwilligendienst"
+                  },
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "in": ["ausbildung", "dualesStudium"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "vorruhestand"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      },
+                      {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "versorgungswerkAlter"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "rvNieVersichert",
+                    "in": ["nieVersichert", "erstattung"]
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "verzichtNachBeginn",
+            "args": ["agRvVerzichtEingang", "agBeschaeftigungsbeginn"]
+          },
+          "check": true,
+          "reason": "Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.2): bis dahin der Arbeitgeberanteil (§ 172 Abs. 1 SGB VI), ab dann 1. DEÜV Anlage 16 lässt für die Personengruppe dieser Beschäftigung (102, 105, 108, 121 oder 123) in der Rentenversicherung aber nur 0 und 1 zu – Schlüssel vor der Meldung mit der Einzugsstelle klären. Nennt die Person daneben eine Befreiung zugunsten des Versorgungswerks, bitte klären, was gilt."
+        },
+        {
+          "value": "3",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      },
+                      {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "versorgungswerkAlter"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "rvNieVersichert",
+                    "in": ["nieVersichert", "erstattung"]
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "verzichtNachBeginn",
+            "args": ["agRvVerzichtEingang", "agBeschaeftigungsbeginn"]
+          },
+          "check": true,
+          "reason": "Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.2): bis dahin der Arbeitgeberanteil (§ 172 Abs. 1 SGB VI), ab dann 1. Nennt die Person daneben eine Befreiung zugunsten des Versorgungswerks, bitte klären, was gilt."
+        },
+        {
           "value": "1",
           "when": {
             "all": [
@@ -21718,6 +22914,15 @@
       "id": "bgrAv",
       "label": "AV",
       "rules": [
+        {
+          "value": "?",
+          "when": {
+            "field": "agSvAusland",
+            "equals": true
+          },
+          "check": true,
+          "reason": "In einem anderen Staat sozialversichert: Es gilt das Recht dieses Staats (Art. 11 ff. VO (EG) Nr. 883/2004), keine Beiträge und Meldungen zur deutschen Sozialversicherung. Ohne A1-Bescheinigung zuerst die Zuständigkeit klären."
+        },
         {
           "value": "?",
           "when": {
@@ -23667,6 +24872,15 @@
       "id": "bgrPv",
       "label": "PV",
       "rules": [
+        {
+          "value": "?",
+          "when": {
+            "field": "agSvAusland",
+            "equals": true
+          },
+          "check": true,
+          "reason": "In einem anderen Staat sozialversichert: Es gilt das Recht dieses Staats (Art. 11 ff. VO (EG) Nr. 883/2004), keine Beiträge und Meldungen zur deutschen Sozialversicherung. Ohne A1-Bescheinigung zuerst die Zuständigkeit klären."
+        },
         {
           "value": "?",
           "when": {
@@ -25779,6 +26993,15 @@
         {
           "value": "?",
           "when": {
+            "field": "agSvAusland",
+            "equals": true
+          },
+          "check": true,
+          "reason": "In einem anderen Staat sozialversichert: Es gilt das Recht dieses Staats (Art. 11 ff. VO (EG) Nr. 883/2004), keine Beiträge und Meldungen zur deutschen Sozialversicherung. Ohne A1-Bescheinigung zuerst die Zuständigkeit klären."
+        },
+        {
+          "value": "?",
+          "when": {
             "field": "agBeschaeftigungsart",
             "equals": "pruefen"
           },
@@ -26924,6 +28147,54 @@
             "equals": "dienst"
           },
           "check": true
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "vorruhestand"
+              },
+              {
+                "not": {
+                  "field": "krankenversicherung",
+                  "equals": "gesetzlich"
+                }
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "any": [
+                        {
+                          "field": "rentenart",
+                          "equals": "altersvoll"
+                        },
+                        {
+                          "field": "pensionArt",
+                          "equals": "alter"
+                        },
+                        {
+                          "field": "rentenart",
+                          "equals": "versorgungswerkAlter"
+                        }
+                      ]
+                    },
+                    {
+                      "field": "rvNieVersichert",
+                      "in": ["nieVersichert", "erstattung"]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "reason": "Vorruhestandsgeld ohne gesetzliche Krankenversicherung, dazu eine Befreiung zugunsten des Versorgungswerks: keine Beiträge aus der Beschäftigung, kein Übergangsbereich."
         },
         {
           "value": "1",
