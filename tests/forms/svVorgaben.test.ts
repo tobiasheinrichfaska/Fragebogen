@@ -1,14 +1,16 @@
 // SV assessment against the official examples (Tobias 2026-11-02: "prüfe, ob es Vorgabewerte gibt,
 // nach denen eine SV-Beurteilung abzulaufen hat (mit Beispielkombinationen), und erstelle auf deren
 // Basis Testfälle für automatisierte Tests der Einstufung der BGRS und PGRS"; "möglichst viele Fälle
-// und möglichst viele Tests"). Four parts:
+// und möglichst viele Tests"). Five parts:
 // 1. the cases of tests/fixtures/sv-vorgaben/*.json (Geringfügigkeits-Richtlinien, Rundschreiben,
 //    DEÜV, further sources) — each with source, facts, expected Personengruppe, Beitragsgruppen and
 //    Übergangsbereich — checked in themselves and through the engine;
 // 2. variations of the official cases whose outcome the law fixes (RV exemption, private KV) or that
 //    must not change anything (hourly wage with the same expected month);
 // 3. limits of 2026 to the cent;
-// 4. docs/sv-vorgaben/: every case with its source, expectation and the app's proposal.
+// 4. cases from the audits of December 2026, each with its reason above it: converted pay (bAV), a
+//    one-off payment in a job of less than twelve months, two short-term jobs subject to insurance;
+// 5. docs/sv-vorgaben/: every case with its source, expectation and the app's proposal.
 // Fictitious persons. Not legal advice.
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';

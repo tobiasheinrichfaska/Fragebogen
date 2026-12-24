@@ -102,9 +102,15 @@ describe('preliminary tax data for the first payroll', () => {
   });
 
   it('asks nothing of it with a flat-rate tax', () => {
-    const ids = shown('person', { artLautVereinbarung: 'minijob', steuerart: 'pauschal2' });
-    expect(ids).not.toContain('steuerklasse');
-    expect(ids).not.toContain('kirchensteuer');
+    // „dienstverhaeltnis“ is answered, so only the kind of tax can hide the questions after it.
+    const asked = (steuerart: string) =>
+      shown('person', {
+        artLautVereinbarung: 'minijob',
+        steuerart,
+        dienstverhaeltnis: 'erstes',
+      }).filter((id) => ['dienstverhaeltnis', 'steuerklasse', 'kirchensteuer'].includes(id));
+    expect(asked('elstam')).toEqual(['dienstverhaeltnis', 'steuerklasse', 'kirchensteuer']);
+    expect(asked('pauschal2')).toEqual([]);
   });
 
   it('has no child allowances in tax class V', () => {
