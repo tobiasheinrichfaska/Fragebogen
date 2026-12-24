@@ -154,7 +154,7 @@ describe('definition rule for showWhileFilling', () => {
     expect(JSON.stringify(parsed)).toContain('reads the answers of one role only');
   });
 
-  it('names the fields a hint reads, test arguments first', () => {
+  it('names the fields a hint reads, test arguments before those of its condition', () => {
     const hint = base.checkHints?.find((h) => h.id === 'versicherungsnummerWeichtAb');
     expect(hint && hintFields(hint)).toEqual([
       'versicherungsnummer',
@@ -163,5 +163,12 @@ describe('definition rule for showWhileFilling', () => {
       'familienname',
       'geschlecht',
     ]);
+    // „ändern“ at the hint leads to the first of them: the end date, not the kind of employment.
+    expect(
+      hintFields({
+        when: { field: 'agBeschaeftigungsart', equals: 'kurzfristig' },
+        test: { fn: 'spaeterAls', args: ['agBefristetBis', 'agKurzfristigBis'] },
+      }),
+    ).toEqual(['agBefristetBis', 'agKurzfristigBis', 'agBeschaeftigungsart']);
   });
 });
