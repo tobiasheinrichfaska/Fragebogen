@@ -162,6 +162,39 @@ test('"Fortsetzen" asks before it replaces answers given meanwhile', async ({ pa
   await expect(page.locator('main')).not.toContainText('Neue Firma GmbH');
 });
 
+// Audit 2026-12-24: typed in a questionnaire just opened from its file, not yet taken over.
+test('"Fortsetzen" asks before it drops input typed in the open question', async ({
+  page,
+}, testInfo) => {
+  await serve(page);
+  await startEmployer(page);
+  const typed = page.locator('.question input').first();
+  await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Zwischenstand speichern' }).click(),
+  ]);
+  const path = testInfo.outputPath('stand.json');
+  await file.saveAs(path);
+  await startEmployer(page);
+  await expect.poll(() => stored(page)).not.toBeNull();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: OFFER })).toBeVisible();
+
+  await page.locator('input[type=file]').first().setInputFiles(path);
+  await page.getByRole('button', { name: 'Weitermachen' }).click();
+  await typed.fill('12345');
+  const asked: string[] = [];
+  page.removeAllListeners('dialog');
+  page.on('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.getByRole('button', { name: 'Fortsetzen' }).click();
+  await expect.poll(() => asked).toEqual([expect.stringContaining('gehen verloren')]);
+  await expect(typed).toHaveValue('12345');
+});
+
 // Audit 2026-12-23: the inbox of the Kanzlei station lives nowhere else either.
 test('"Fortsetzen" asks before it leaves a Kanzlei inbox with files read in', async ({
   page,

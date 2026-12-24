@@ -105,7 +105,15 @@ describe('focus after removing a table row (finding 6)', () => {
     const step = stepsFor(session).find((candidate) => candidate.key === 'question:kinder');
     if (!field || step?.kind !== 'question') throw new Error('fixture changed');
     const shown = renderToStaticMarkup(
-      createElement(TableStep, { session, field, step, steps: stepsFor(session), onSession: noop }),
+      createElement(TableStep, {
+        session,
+        field,
+        step,
+        steps: stepsFor(session),
+        onSession: noop,
+        onWarnings: noop,
+        onTyped: noop,
+      }),
     );
     expect(shown).toMatch(/<fieldset[^>]*id="field-kinder-r1-row"[^>]*tabindex="-1"/);
     expect(shown).toMatch(/<h2[^>]*id="field-kinder-main-label"[^>]*tabindex="-1"/);
@@ -231,6 +239,7 @@ describe('a calendar as a question of its own', () => {
             session = next;
           },
           onBanner: noop,
+          onTyped: noop,
           onSign: noop,
           onPause: noop,
           onSaveInterim: noop,

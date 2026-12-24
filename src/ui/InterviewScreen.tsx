@@ -50,7 +50,7 @@ import { isTextLike, takesStepFocus, typedSince } from './fieldKinds';
 import { focusHeading, focusIsLost, useCardFocus } from './focus';
 import { FieldInput } from './FieldInput';
 import { TableStep } from './TableStep';
-import { usePendingCommit, usePendingRef, type PendingRef } from './pendingCommit';
+import { usePendingCommit, usePendingRef, useTyped, type PendingRef } from './pendingCommit';
 
 interface Props {
   session: Session;
@@ -58,6 +58,8 @@ interface Props {
   forms: readonly FormDefinition[];
   onSession: (session: Session) => void;
   onBanner: (message: BannerMessage | undefined) => void;
+  /** Whether the step holds typed input that is not taken over yet (stable: a state setter). */
+  onTyped: (typed: boolean) => void;
   onSign: () => void;
   /** Gets the session with the step's input taken over. */
   onPause: (session: Session) => void;
@@ -155,6 +157,10 @@ export function InterviewScreen(props: Props) {
           step={step}
           steps={steps}
           onSession={props.onSession}
+          onWarnings={(answered, warnings) =>
+            props.onBanner(warningBanner(answered, props.forms, warnings))
+          }
+          onTyped={props.onTyped}
           pending={pending}
         />
       )}
@@ -302,6 +308,7 @@ function QuestionStep({
   forms,
   onSession,
   onBanner,
+  onTyped,
   step,
   steps,
   pending,
@@ -334,6 +341,7 @@ function QuestionStep({
     onBanner(warningBanner(result.session, forms, result.warnings));
     return result.session;
   });
+  useTyped(onTyped, field !== undefined && isTextLike(field) && typedSince(first.text, text));
   if (!field) return null;
   const proposer = proposedBy(session, field.id);
   const inputId = `field-${field.id}`;

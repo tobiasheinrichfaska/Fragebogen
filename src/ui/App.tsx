@@ -413,7 +413,9 @@ function Workspace({
 
   // The inbox counts only while its station is open: leaving the station drops it.
   const losesInbox = screen.kind === 'kanzlei' && inboxFilled;
-  const unsaved = session?.dirty === true || losesInbox;
+  // Input typed in the open question or table, not yet taken over into the session.
+  const [stepTyped, setStepTyped] = useState(false);
+  const unsaved = session?.dirty === true || stepTyped || losesInbox;
   useEffect(() => {
     if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -516,6 +518,7 @@ function Workspace({
     report({
       file,
       onDelivered: delivered(session),
+      about: questionnaire,
       tone: 'success',
       text: download
         ? 'Zwischenstand gespeichert. Die Datei enthält alle Angaben – bitte sicher aufbewahren.'
@@ -682,8 +685,7 @@ function Workspace({
       return;
     }
     if (
-      session?.dirty &&
-      session !== received?.session &&
+      ((session?.dirty && session !== received?.session) || stepTyped) &&
       !confirm(
         'Nicht gespeicherte Angaben des geöffneten Fragebogens gehen verloren. Den angefangenen Fragebogen fortsetzen?',
       )
@@ -767,7 +769,9 @@ function Workspace({
         <ResumeOffer record={offer} onContinue={continueResumed} onDelete={deleteResumed} />
       )}
       {resumeNote && <Banner message={resumeNote} onClose={() => setResumeNote(undefined)} />}
-      {banner && <Banner message={banner} onClose={() => setBanner(undefined)} />}
+      {banner && (banner.about === undefined || banner.about === session?.questionnaire) && (
+        <Banner message={banner} onClose={() => setBanner(undefined)} />
+      )}
       {passwordDialog}
 
       <div ref={shownScreen} {...strayClicks}>
@@ -840,6 +844,7 @@ function Workspace({
             forms={registry.forms.map((form) => form.definition)}
             onSession={setSession}
             onBanner={setBanner}
+            onTyped={setStepTyped}
             onSign={() => setScreen({ kind: 'sign' })}
             onPause={(current) => {
               setSession(leaveRole(current));

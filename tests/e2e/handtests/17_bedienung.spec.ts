@@ -690,3 +690,92 @@ test('hand-over to the payroll program: the entry of the box found again, one sh
   await expect(file).toBeFocused();
   await expectQuiet(page, found);
 });
+
+/** Whether the browser would ask before this page is closed or loaded again. */
+const asksBeforeClosing = (page: Page) =>
+  page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
+
+/** Opens the table "Werte für den Abrechnungsmonat" from the summary. */
+async function changeValues(app: Locator): Promise<void> {
+  await app
+    .locator('.summary-row')
+    .filter({ hasText: 'Werte für den Abrechnungsmonat' })
+    .getByRole('button', { name: 'ändern' })
+    .click();
+  await expect(app.getByRole('button', { name: /^Weitere Zeile/ })).toBeVisible();
+}
+
+async function addValue(app: Locator): Promise<void> {
+  await app.getByRole('button', { name: /^Weitere Zeile/ }).click();
+  await app.locator('.table-row').last().locator('input').first().fill('Muster, Mia');
+}
+
+test('table rows nobody took over yet count as unsaved, an untouched table does not', async ({
+  page,
+}, testInfo) => {
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await download(page, app, 'Zwischenstand speichern', testInfo.outputPath('stand.json'));
+  await changeValues(app);
+  expect(await asksBeforeClosing(page)).toBe(false);
+  await addValue(app);
+  await expect.poll(() => asksBeforeClosing(page)).toBe(true);
+  await expectQuiet(page, found);
+});
+
+test('the typed text of a question counts as unsaved until it is as it was', async ({
+  page,
+}, testInfo) => {
+  const { found, app } = await openApp(page);
+  await personAtFamilyName(app);
+  await app.getByRole('button', { name: SUMMARY_LINK }).click();
+  await download(page, app, 'Zwischenstand speichern', testInfo.outputPath('stand.json'));
+  await app
+    .getByRole('group', { name: 'Fehlende Pflichtangaben' })
+    .getByRole('button', { name: 'beantworten' })
+    .first()
+    .click();
+  await expect.poll(() => heading(app)).toBe(FAMILIENNAME);
+  expect(await asksBeforeClosing(page)).toBe(false);
+  await box(app).fill('Muster');
+  await expect.poll(() => asksBeforeClosing(page)).toBe(true);
+  await box(app).fill('');
+  await expect.poll(() => asksBeforeClosing(page)).toBe(false);
+  await expectQuiet(page, found);
+});
+
+const savedMessage = (app: Locator) =>
+  app.locator('.banner-success').filter({ hasText: 'Zwischenstand gespeichert' });
+
+test('„Zwischenstand gespeichert“ goes once a table differs from the file', async ({
+  page,
+}, testInfo) => {
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await download(page, app, 'Zwischenstand speichern', testInfo.outputPath('stand.json'));
+  await changeValues(app);
+  // Only looking keeps it.
+  await expect(savedMessage(app)).toBeVisible();
+  await addValue(app);
+  await app.getByRole('button', { name: SUMMARY_LINK }).click();
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await expect(savedMessage(app)).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
+test('„Zwischenstand gespeichert“ goes once a notice is confirmed after it', async ({
+  page,
+}, testInfo) => {
+  const { found, app } = await openApp(page);
+  await press(app, SOFORT);
+  await app.getByRole('button', { name: 'Ich bin: Beschäftigte Person' }).click();
+  await app.getByRole('button', { name: SUMMARY_LINK }).click();
+  await download(page, app, 'Zwischenstand speichern', testInfo.outputPath('stand.json'));
+  await app.getByRole('button', { name: 'ansehen und bestätigen' }).first().click();
+  await expect(savedMessage(app)).toBeVisible();
+  await app.locator('.card input[type=checkbox]').check();
+  await expect(savedMessage(app)).toHaveCount(0);
+  await expectQuiet(page, found);
+});

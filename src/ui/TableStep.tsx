@@ -31,7 +31,7 @@ import {
 import { Card, Explainer } from './common';
 import { isTextLike, rowAfterRemoval } from './fieldKinds';
 import { FieldInput } from './FieldInput';
-import { usePendingCommit, type PendingRef } from './pendingCommit';
+import { usePendingCommit, useTyped, type PendingRef } from './pendingCommit';
 
 interface Row {
   rowId: string;
@@ -45,6 +45,10 @@ interface Props {
   /** The interview's steps, computed once per render of the screen (stepsFor). */
   steps: readonly InterviewStep[];
   onSession: (session: Session) => void;
+  /** The warnings of an answer taken over (none: a message of an earlier answer goes). */
+  onWarnings: (session: Session, warnings: readonly string[]) => void;
+  /** Whether rows were changed here and not taken over yet. */
+  onTyped: (typed: boolean) => void;
   /** Where the screen's links find the table's commit (B1). */
   pending?: PendingRef;
 }
@@ -76,7 +80,16 @@ function storedCells(field: FieldDefinition, row: Row): Record<string, FieldValu
   );
 }
 
-export function TableStep({ session, field, step, steps, onSession, pending }: Props) {
+export function TableStep({
+  session,
+  field,
+  step,
+  steps,
+  onSession,
+  onWarnings,
+  onTyped,
+  pending,
+}: Props) {
   const part =
     session.role === undefined ? undefined : currentPart(session.questionnaire, session.role);
   const [rows, setRows] = useState<Row[]>(() => rowsOf(field, part?.data[field.id]));
@@ -170,11 +183,13 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
       setError({ text: result.message });
       return undefined;
     }
+    onWarnings(result.session, result.warnings);
     return result.session;
   };
   // The rows typed here, half-filled ones too; an untouched table stays as it is (cycle 8).
   const typedRows = () => (rows === untouched ? session : commitRows(false));
   usePendingCommit(pending, typedRows);
+  useTyped(onTyped, rows !== untouched);
   const leave = (move: (s: Session) => Session) => {
     const committed = commitRows();
     if (committed) onSession(move(committed));

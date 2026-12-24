@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { APP_CONFIG } from '../config';
 import { downloadFile, shareFile, type OutFile } from '../io/files';
 import { explainerUrl } from '../logic/appConfig';
-import type { FormDefinition } from '../logic/model';
+import type { FormDefinition, Questionnaire } from '../logic/model';
 import { describeValidity } from '../logic/validity';
 import { keyedLines } from './fieldKinds';
 import { focusHeading } from './focus';
@@ -19,6 +19,8 @@ export interface BannerMessage {
   file?: OutFile;
   /** The answer to a click further down the page: brought into sight (audit 2026-12-24). */
   reveal?: true;
+  /** The questionnaire the message describes: it goes once that one changed (audit 2026-12-24). */
+  about?: Questionnaire;
   /** Called once "Teilen" or "Speichern" has handed the file over (not when the person gave up). */
   onDelivered?: () => void;
 }

@@ -1,7 +1,8 @@
 // What a step has typed but not yet answered (Chrome evaluation 2026-11-13, B1): the links that
 // leave a step — "Zur Zusammenfassung …", "Unterbrechen …" — first take it over, as "Weiter" does,
 // instead of dropping it without a word. A refused input keeps the person on the step with its
-// message.
+// message. The app frame learns from the step whether such input is there (audit 2026-12-24): it asks
+// before the page closes or another questionnaire takes its place.
 import { useEffect, useRef, type RefObject } from 'react';
 import type { Session } from '../logic/session';
 
@@ -22,4 +23,12 @@ export function usePendingCommit(pendingRef: PendingRef | undefined, commit: Com
       if (pendingRef.current === commit) pendingRef.current = undefined;
     };
   });
+}
+
+/** Tells the app frame whether the step holds typed input; none once the step is gone. */
+export function useTyped(onTyped: (typed: boolean) => void, typed: boolean): void {
+  useEffect(() => {
+    onTyped(typed);
+    return () => onTyped(false);
+  }, [onTyped, typed]);
 }
