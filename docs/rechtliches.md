@@ -462,6 +462,11 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Rundschreiben Übergangsbereich vom 20.12.2022, Tz. 4.3.4). Der Vorschlag gilt für den ersten Tag: Eine
   andere Beschäftigung, die vorher endet, zählt nicht mit; eine, die erst danach anfängt, zählt ab dann →
   prüfen. Das gilt in allen Fassungen des Formulars.
+- **Minijobs neben einem Dienst:** FSJ, FÖJ und Bundesfreiwilligendienst sind eine Hauptbeschäftigung
+  (Geringfügigkeits-Richtlinien B 2.2.2.2): Nur der erste Minijob daneben bleibt frei, ein weiterer wird mit ihr
+  zusammengerechnet → 101 · 1101 (§ 27 Abs. 2 SGB III). Neben dem freiwilligen Wehrdienst werden nur die Minijobs
+  untereinander zusammengerechnet (B 2.2.2.3). Nennt die Person den Dienst nur als Status, ist offen, welcher
+  es ist → AV 1, prüfen.
 - **Kolleg und Abendschule:** Schüler allgemeinbildender Schulen sind arbeitslosenversicherungsfrei, dazu
   gehören andere gleichwertige Schulen, die zu demselben Abschluss führen (§ 27 Abs. 4 S. 1 Nr. 1 SGB III;
   Bundesagentur für Arbeit, Fachliche Weisungen zu § 27 SGB III, 07/2026, 27.4.1 Abs. 1); ausgenommen ist
@@ -502,8 +507,10 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   2026); die Richtlinien nennen beides nicht → 101, prüfen. Vorhaben nach der Schule offen → 110, prüfen.
 - **Unständige Beschäftigung** (auf weniger als eine Woche befristet, Personengruppen 117 und 118, DEÜV Anlage 2):
   Auch eine als kurzfristige Aushilfe vorgesehene Beschäftigung ist es, wenn sie weder kurzfristig noch ein
-  Minijob ist (Fall BA-01) → Sonderfall, gesperrt. Im Urlaubssemester (nur Auffassung der TK) und im Minijob
-  über der Grenze nur ein Prüfhinweis.
+  Minijob ist (Fall BA-01) → Sonderfall, gesperrt. Dasselbe gilt für Werkstudenten und nicht vorgeschriebene
+  Praktika; in der Regel sind sie bei so kurzer Dauer kurzfristig → 110 · 0000. Ein im Studium vorgeschriebenes
+  Praktikum ist frei → 190 · 0000, gesperrt nur, wenn die Person kein Studium angibt. Im Urlaubssemester (nur
+  Auffassung der TK) und im Minijob über der Grenze nur ein Prüfhinweis.
 - **Zeitgrenze:** Es zählt das Kalenderjahr des Beginns, auch mit Zeiten bei demselben Arbeitgeber (B
   2.3.2); bei einer Verlängerung die ganze Zeit (B 3.2). Zeigt der Ersteintritt eine Zeit, die bei den
   früheren Beschäftigungen fehlt → 110, prüfen.

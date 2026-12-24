@@ -618,7 +618,7 @@ const massgeblicheJaeg: HintTest = {
     // The first Minijob next to a main job does not count (GfR B 2.2.2.8: only a "zweite oder
     // weitere" Minijob is added to the main job).
     const insured = insuredOtherPay(
-      mine,
+      yearlyPay(mine, oneOff ?? null, entitled ?? null).yearly / 12,
       cents(RECHENGROESSEN[year]?.geringfuegigkeitsgrenzeMonat ?? '0') ?? 0,
       otherJobs(arts ?? null, others ?? null, starts ?? null),
       'Geringfügigkeits-Richtlinien B 2.2.2.8',
@@ -701,8 +701,11 @@ function geringfuegigkeit(within: boolean): HintTest {
   };
 }
 
-/** Kinds of other jobs that count as a main employment next to a Minijob (§ 8 Abs. 2 SGB IV). */
-const HAUPTBESCHAEFTIGUNG = new Set(['svpflichtig', 'ausbildung']);
+/**
+ * Kinds of other jobs that count as a main employment next to a Minijob (§ 8 Abs. 2 SGB IV; the
+ * Freiwilligendienst: GfR 2026 B 2.2.2.2, an answer since the Personalfragebogen 1.4.0).
+ */
+const HAUPTBESCHAEFTIGUNG = new Set(['svpflichtig', 'ausbildung', 'freiwilligendienst']);
 
 interface OtherJobs {
   /** Index rows of the table of other jobs: kind, monthly pay in cents, start. */
@@ -968,8 +971,8 @@ const minijobNebenHauptbeschaeftigung: HintTest = {
  * Übergangsbereich (Rundschreiben Übergangsbereich 20.12.2022, Tz. 4.2.2): only jobs subject to
  * insurance — not a civil servant's, not a short-term job, not the Minijob taken up first next to a
  * main employment (§ 20 Abs. 2a S. 1 SGB IV); Minijobs that are added up count. This job is a main
- * employment unless its own pay is within the Minijob limit. A job abroad or a missing amount or
- * start leaves the sum uncertain.
+ * employment unless `own`, its regular monthly pay with the one-off payments (yearly view / 12), is
+ * within the Minijob limit. A job abroad or a missing amount or start leaves the sum uncertain.
  */
 function insuredOtherPay(
   own: number,
@@ -1065,7 +1068,8 @@ const uebergangsbereich: HintTest = {
     const limit = cents(lower) ?? 0;
     const rest = withoutResting(arts, pays, leave);
     const jobs = otherJobs(rest.arts, pays ?? null, starts ?? null);
-    const others = insuredOtherPay(mine, limit, jobs);
+    const own = yearlyPay(mine, oneOff ?? null, entitled ?? null).yearly / 12;
+    const others = insuredOtherPay(own, limit, jobs);
     const { yearly, facts } = yearlyPay(mine + others.cents, oneOff ?? null, entitled ?? null);
     const monthly = yearly / 12;
     const shortTerm = jobs.rows.reduce(
@@ -1677,7 +1681,9 @@ const underAWeek = (from: IsoDate, until: IsoDate) => dayNumber(until) - dayNumb
 
 /**
  * An unständige Beschäftigung (Personengruppen 117, 118) chosen as short-term: fixed to less than a
- * week, but neither short-term nor a Minijob, so subject to insurance. Undecided does not hold.
+ * week, but neither short-term nor a Minijob, so subject to insurance. Undecided does not hold. Also
+ * for a Werkstudent job or an internship nobody prescribes with a fixed term: under a week the time
+ * limit of the short-term test is theirs (GfR 2026 B 2.4).
  */
 function unstaendigStattKurzfristig(mode: 'gegeben' | 'bisGrenze'): HintTest {
   const kurzfristig = kurzfristigkeit(mode);
@@ -2061,15 +2067,19 @@ const jaegDieserBeschaeftigung: HintTest = {
   },
 };
 
-/** Another job is a vocational training (Rundschreiben Übergangsbereich Tz. 4.3.6.1). */
-const andereBeschaeftigungAusbildung: HintTest = {
+/**
+ * Another job is of this kind: a vocational training or a Freiwilligendienst (Rundschreiben
+ * Übergangsbereich Tz. 4.3.6.1).
+ */
+const andereBeschaeftigung = (kind: string, name: string): HintTest => ({
   args: ['choice'],
-  describe: ([art = '']) => `laut „${art}“ eine andere Beschäftigung eine Ausbildung ist`,
-  run: ([arts]) => {
-    const kinds = Array.isArray(arts) ? arts : [];
-    return { holds: kinds.includes('ausbildung'), detail: [] };
-  },
-};
+  describe: ([art = '']) => `laut „${art}“ eine andere Beschäftigung ${name} ist`,
+  run: ([arts]) => ({ holds: column(arts).includes(kind), detail: [] }),
+});
+const andereBeschaeftigungFreiwilligendienst = andereBeschaeftigung(
+  'freiwilligendienst',
+  'ein Freiwilligendienst',
+);
 
 const SV_SHAPE = /^\d{8}[A-Z]\d{3}$/;
 /** The first letter of each part of a name, umlauts and accents resolved ("Özdemir" → O). */
@@ -2249,7 +2259,9 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   viertelAnsatz,
   pluginHalberAnsatz,
   anderesKalenderjahr,
-  andereBeschaeftigungAusbildung,
+  andereBeschaeftigungAusbildung: andereBeschaeftigung('ausbildung', 'eine Ausbildung'),
+  andereBeschaeftigungFreiwilligendienst,
+  keineAndereBeschaeftigungFreiwilligendienst: negated(andereBeschaeftigungFreiwilligendienst),
   versicherungsnummerWeichtAb,
   bicPasstNichtZurIban,
   plzAuslandFormat,

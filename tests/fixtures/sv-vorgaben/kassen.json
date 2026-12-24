@@ -4020,7 +4020,7 @@
         "agBefristet": true,
         "agBefristetBis": "2026-08-31"
       },
-      "hinweis": "Sachverhalt aus der Regel der Quelle gebildet (kein Beispiel im Original). Der Dienst ist in weitereJobs als versicherungspflichtig eingetragen (eine Art „Freiwilligendienst“ gibt es dort nicht)."
+      "hinweis": "Sachverhalt aus der Regel der Quelle gebildet (kein Beispiel im Original). Der Dienst ist in weitereJobs als versicherungspflichtig eingetragen (eine Art „Freiwilligendienst“ gibt es dort erst seit der Fassung 1.4.0)."
     },
     {
       "id": "KK-IP-02",

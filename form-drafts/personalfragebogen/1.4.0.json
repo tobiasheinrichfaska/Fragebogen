@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T21:53",
+  "revised": "2026-12-24T22:19",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -1682,7 +1682,7 @@
           "role": "person",
           "type": "boolean",
           "label": "Haben Sie zurzeit noch eine andere Beschäftigung?",
-          "help": "Auch Minijobs und kurzfristige Beschäftigungen bei anderen Arbeitgebern zählen. Kommt später eine Beschäftigung hinzu, sagen Sie es Ihrem Arbeitgeber bitte unverzüglich.",
+          "help": "Auch Minijobs und kurzfristige Beschäftigungen bei anderen Arbeitgebern zählen, ebenso ein Freiwilligendienst (FSJ, FÖJ oder Bundesfreiwilligendienst). Kommt später eine Beschäftigung hinzu, sagen Sie es Ihrem Arbeitgeber bitte unverzüglich.",
           "required": true,
           "purpose": "Versicherungsrechtliche Beurteilung bei mehreren Beschäftigungen, zum Beispiel Zusammenrechnung (§ 8 Abs. 2 SGB IV) und Beitragsbemessungsgrenzen (§ 22 Abs. 2 SGB IV)"
         },
@@ -1692,7 +1692,7 @@
           "type": "repeatGroup",
           "label": "Andere Beschäftigungen",
           "question": "Welche anderen Beschäftigungen haben Sie zurzeit?",
-          "help": "Für jede Beschäftigung eine Zeile, auch Minijobs und Beschäftigungen im Ausland. Beträge und Stunden genügen ungefähr. Ist eine gekündigt oder endet sie aus einem anderen Grund, tragen Sie ihren letzten Tag bei „befristet bis“ ein: Was endet, bevor diese Beschäftigung beginnt, wird nicht mit ihr zusammengerechnet.",
+          "help": "Für jede Beschäftigung eine Zeile, auch Minijobs, ein Freiwilligendienst (mit dem Taschengeld) und Beschäftigungen im Ausland. Beträge und Stunden genügen ungefähr. Ist eine gekündigt oder endet sie aus einem anderen Grund, tragen Sie ihren letzten Tag bei „befristet bis“ ein: Was endet, bevor diese Beschäftigung beginnt, wird nicht mit ihr zusammengerechnet.",
           "required": true,
           "purpose": "Zusammenrechnung mehrerer Beschäftigungen (§ 8 Abs. 2 SGB IV), Gesamtentgelt im Übergangsbereich und Beitragsbemessungsgrenze (§ 22 Abs. 2 SGB IV), einheitliche Befreiung von der Rentenversicherung",
           "showIf": {
@@ -1737,6 +1737,10 @@
                 {
                   "id": "ausbildung",
                   "label": "Ausbildung"
+                },
+                {
+                  "id": "freiwilligendienst",
+                  "label": "Freiwilligendienst (FSJ, FÖJ oder Bundesfreiwilligendienst)"
                 },
                 {
                   "id": "ausland",
@@ -7066,7 +7070,18 @@
               { "field": "agBeschaeftigungsart", "equals": "minijob" },
               {
                 "all": [
-                  { "field": "agBeschaeftigungsart", "equals": "kurzfristig" },
+                  {
+                    "any": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "in": ["kurzfristig", "werkstudent"]
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  },
                   { "field": "urlaubssemester", "equals": true }
                 ]
               }
@@ -7265,6 +7280,22 @@
       },
       "message": "Minijob neben weiteren Beschäftigungen: Zusammenrechnung prüfen – nur ein Minijob neben einer Hauptbeschäftigung bleibt frei.",
       "source": "§ 8 Abs. 2 SGB IV"
+    },
+    {
+      "id": "dienstNebenMinijob",
+      "when": {
+        "all": [
+          { "field": "status", "equals": "dienst" },
+          { "field": "agBeschaeftigungsart", "equals": "minijob" },
+          { "field": "weitereBeschaeftigung", "equals": true }
+        ]
+      },
+      "test": {
+        "fn": "keineAndereBeschaeftigungFreiwilligendienst",
+        "args": ["jobArt"]
+      },
+      "message": "Die Person leistet einen Freiwilligen- oder Wehrdienst, nennt bei den anderen Beschäftigungen aber keinen Freiwilligendienst. FSJ, FÖJ und Bundesfreiwilligendienst sind eine Hauptbeschäftigung: Daneben bleibt nur der zuerst aufgenommene Minijob frei, jeder weitere wird mit ihr zusammengerechnet (101 · 1101). Neben dem freiwilligen Wehrdienst werden nur die Minijobs untereinander zusammengerechnet. Bitte klären, welcher Dienst es ist.",
+      "source": "Geringfügigkeits-Richtlinien 2026 B 2.2.2.2, B 2.2.2.3; § 27 Abs. 2 SGB III"
     },
     {
       "id": "minijobAbruf",
@@ -8457,15 +8488,18 @@
             "equals": true
           },
           {
-            "field": "agBeschaeftigungsart",
-            "in": [
-              "svpflichtig",
-              "ausbildung",
-              "dualesStudium",
-              "praktikum",
-              "werkstudent",
-              "freiwilligendienst",
-              "pruefen"
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": [
+                  "svpflichtig",
+                  "ausbildung",
+                  "dualesStudium",
+                  "freiwilligendienst",
+                  "pruefen"
+                ]
+              },
+              { "field": "agPraktikumArt", "equals": "pflichtVorNach" }
             ]
           }
         ]
@@ -8598,6 +8632,161 @@
       },
       "message": "Als kurzfristige Aushilfe vorgesehen, aber berufsmäßig und über der Geringfügigkeitsgrenze: auf weniger als eine Woche befristet und versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
       "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118; Geringfügigkeits-Richtlinien 2026 B 2.3"
+    },
+    {
+      "id": "unstaendigPflichtpraktikum",
+      "when": {
+        "all": [
+          { "field": "agBefristet", "equals": true },
+          { "field": "agPraktikumArt", "equals": "pflichtStudium" },
+          { "field": "status", "answered": true },
+          { "not": { "field": "status", "equals": "student" } }
+        ]
+      },
+      "test": {
+        "fn": "kuerzerAlsEineWoche",
+        "args": ["agBeschaeftigungsbeginn", "agBefristetBis"]
+      },
+      "message": "Vorgeschriebenes Praktikum während des Studiums, auf weniger als eine Woche befristet, aber die Person gibt kein Studium an: Ohne Einschreibung ist es versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
+      "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118; § 6 Abs. 1 Nr. 3 SGB V"
+    },
+    {
+      "id": "unstaendigStudentenjob",
+      "when": {
+        "all": [
+          { "field": "agBefristet", "equals": true },
+          {
+            "any": [
+              { "field": "agBeschaeftigungsart", "equals": "werkstudent" },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                { "field": "status", "equals": "arbeitslos" },
+                { "field": "grundsicherung", "equals": true },
+                {
+                  "field": "leistungArbeitslos",
+                  "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                },
+                { "field": "elternzeitAnderswo", "equals": true },
+                { "field": "ruhendeBeschaeftigung", "in": ["elternzeitHier", "unbezahlterUrlaub"] },
+                {
+                  "field": "planNachSchule",
+                  "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                },
+                { "field": "urlaubssemester", "equals": true }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "unstaendigStattKurzfristig",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agBefristetBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit"
+        ]
+      },
+      "message": "Werkstudent(in) oder nicht vorgeschriebenes Praktikum, auf weniger als eine Woche befristet, aber weder kurzfristig noch ein Minijob: versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
+      "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118; Geringfügigkeits-Richtlinien 2026 B 2.3, B 2.4"
+    },
+    {
+      "id": "unstaendigStudentenjobBerufsmaessig",
+      "when": {
+        "all": [
+          { "field": "agBefristet", "equals": true },
+          {
+            "any": [
+              { "field": "agBeschaeftigungsart", "equals": "werkstudent" },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              }
+            ]
+          },
+          {
+            "any": [
+              { "field": "status", "equals": "arbeitslos" },
+              { "field": "grundsicherung", "equals": true },
+              { "field": "leistungArbeitslos", "in": ["arbeitslosengeld", "grundsicherungsgeld"] },
+              { "field": "elternzeitAnderswo", "equals": true },
+              { "field": "ruhendeBeschaeftigung", "in": ["elternzeitHier", "unbezahlterUrlaub"] },
+              {
+                "field": "planNachSchule",
+                "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agBefristetBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit"
+        ]
+      },
+      "message": "Werkstudent(in) oder nicht vorgeschriebenes Praktikum, auf weniger als eine Woche befristet, berufsmäßig und über der Geringfügigkeitsgrenze: versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
+      "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118; Geringfügigkeits-Richtlinien 2026 B 2.3, B 2.4"
     },
     {
       "id": "nebenerwerbslandwirt",
@@ -22816,6 +23005,31 @@
         },
         {
           "value": "1",
+          "check": true,
+          "reason": "Die Minijobs zusammen über der Geringfügigkeitsgrenze: neben dem freiwilligen Wehrdienst voller Beitrag (Geringfügigkeits-Richtlinien B 2.2.2.3). FSJ, FÖJ und Bundesfreiwilligendienst sind aber eine Hauptbeschäftigung, neben der ein Minijob in der Arbeitslosenversicherung frei bleibt (B 2.2.2.2; § 27 Abs. 2 SGB III): dann 0, zusammen 1101. Bitte klären, welcher Dienst es ist.",
+          "when": {
+            "all": [
+              { "field": "status", "equals": "dienst" },
+              { "field": "weitereBeschaeftigung", "equals": true },
+              { "field": "agBeschaeftigungsart", "in": ["minijob", "svpflichtig", "kurzfristig"] }
+            ]
+          },
+          "test": {
+            "fn": "hoechstensGeringfuegigkeitsgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss"
+            ]
+          }
+        },
+        {
+          "value": "1",
           "reason": "Arbeitslosenversicherungspflichtig: voller Beitrag."
         }
       ]
@@ -26031,6 +26245,18 @@
           },
           "test": {
             "fn": "andereBeschaeftigungAusbildung",
+            "args": ["jobArt"]
+          }
+        },
+        {
+          "value": "0",
+          "reason": "Neben einem Freiwilligendienst: keine Regeln des Übergangsbereichs, auch nicht für diese Beschäftigung (Rundschreiben Übergangsbereich, Tz. 4.3.6.1).",
+          "when": {
+            "field": "weitereBeschaeftigung",
+            "equals": true
+          },
+          "test": {
+            "fn": "andereBeschaeftigungFreiwilligendienst",
             "args": ["jobArt"]
           }
         },

@@ -245,6 +245,7 @@ describe('check hints — definition rules', () => {
     expect(Object.keys(HINT_TESTS).sort()).toEqual([
       'ab55Jahren',
       'andereBeschaeftigungAusbildung',
+      'andereBeschaeftigungFreiwilligendienst',
       'anderesKalenderjahr',
       'belegSpaeterErstellt',
       'bicPasstNichtZurIban',
@@ -261,6 +262,7 @@ describe('check hints — definition rules', () => {
       'imUebergangsbereich',
       'inSpaeteremMonat',
       'keinArbeitsentgelt',
+      'keineAndereBeschaeftigungFreiwilligendienst',
       'keineAusbildungsverguetung',
       'kuerzerAlsEineWoche',
       'kuerzerAlsZehnWochen',

@@ -890,6 +890,146 @@ describe('an Aushilfe of less than a week that is none', () => {
   });
 });
 
+// A prescribed internship during the studies is free and a voluntary one or a Werkstudent job of a few
+// days short-term, so none of them is unständig (audit 2026-12-24).
+describe('a student job of less than a week', () => {
+  const kurz = { agBefristet: true, agBefristetBis: '2026-03-03', agMonatsentgelt: '900.00' };
+  const dreiTage = (agPraktikumArt: string, more: Answers = {}) =>
+    praktikum({ agPraktikumArt, agPraktikumBis: '2026-03-03', ...kurz, ...more });
+  const messe = (more: Answers = {}) => werkstudent({ ...kurz, ...more });
+  const vierMonate = frueher('2025-11-01', '2026-02-28', '80');
+  const imMai = {
+    agBeschaeftigungsbeginn: '2026-05-04',
+    agPraktikumBis: '2026-05-08',
+    agBefristetBis: '2026-05-08',
+  };
+  const verbraucht = frueher('2026-01-02', '2026-04-30', '80');
+
+  it.each<[string, Answers, Answers, string[], string]>([
+    ['vorgeschrieben im Studium', student(), dreiTage('pflichtStudium'), [], '190 · 0000'],
+    ['freiwillig', student(), dreiTage('freiwillig'), [], '110 · 0000'],
+    ['Orientierung, kein Studium', person(), dreiTage('orientierung'), [], '110 · 0000'],
+    ['Werkstudent', student(), messe(), [], '110 · 0000'],
+    ['Werkstudent, Zeit im Vorjahr', student(vierMonate), messe(), [], '110 · 0000'],
+    [
+      'Werkstudent im Urlaubssemester: nur Hinweis',
+      student({ urlaubssemester: true }),
+      messe(),
+      [],
+      '101 (p) · 3111 (p)',
+    ],
+    [
+      'vorgeschrieben im Studium, aber nicht eingeschrieben',
+      person(),
+      dreiTage('pflichtStudium'),
+      ['unstaendigPflichtpraktikum'],
+      '– · –',
+    ],
+    ['Vorpraktikum', person(), dreiTage('pflichtVorNach'), ['unstaendig'], '– · –'],
+    [
+      'freiwillig, arbeitsuchend',
+      person({ artLautVereinbarung: 'praktikum', ...arbeitslos }),
+      dreiTage('freiwillig'),
+      ['unstaendigStudentenjobBerufsmaessig'],
+      '– · –',
+    ],
+    [
+      'freiwillig, Zeitgrenze verbraucht',
+      student({ artLautVereinbarung: 'praktikum', ...verbraucht }),
+      dreiTage('freiwillig', imMai),
+      ['unstaendigStudentenjob'],
+      '– · –',
+    ],
+    [
+      'Werkstudent, Zeitgrenze verbraucht',
+      student({ artLautVereinbarung: 'werkstudent', ...verbraucht }),
+      messe(imMai),
+      ['unstaendigStudentenjob'],
+      '– · –',
+    ],
+  ])('%s', (_case, answers, job, excluded, proposed) => {
+    expect(exclusions(answers, job)).toEqual(excluded);
+    expect(proposals(answers, job)).toBe(proposed);
+  });
+
+  it('waits for the person where the employer comes first', () => {
+    expect(exclusions({}, dreiTage('pflichtStudium'))).toEqual([]);
+    expect(exclusions({}, dreiTage('freiwillig'))).toEqual([]);
+    expect(exclusions({}, messe())).toEqual([]);
+  });
+
+  it('points to it in the Urlaubssemester', () => {
+    const urlaub = student({ urlaubssemester: true });
+    expect(hints(urlaub, messe())).toContain('unstaendigMoeglich');
+    expect(hints(urlaub, dreiTage('freiwillig'))).toContain('unstaendigMoeglich');
+    expect(hints(student(), messe())).not.toContain('unstaendigMoeglich');
+  });
+});
+
+// GfR 2026 B 2.2.2.2: a Freiwilligendienst is a main employment; B 2.2.2.3: next to the freiwilliger
+// Wehrdienst the Minijobs are added up among themselves only (audit 2026-12-24).
+describe('a second Minijob during a service', () => {
+  const dienst = (...jobs: unknown[]) =>
+    person({
+      status: 'dienst',
+      dienstBis: '2026-08-31',
+      artLautVereinbarung: 'minijob',
+      rvBefreiungWunsch: 'nein',
+      ...daneben(...jobs),
+    });
+  const fsj = job(2, 'freiwilligendienst', '450.00');
+  const hier = minijob({ agMonatsentgelt: '300.00' });
+
+  it('is added to the Freiwilligendienst, free in the unemployment insurance', () => {
+    for (const other of ['200.00', '400.00']) {
+      const answers = dienst(job(1, 'minijob', other), fsj);
+      expect(proposals(answers, hier), other).toBe('101 (p) · 1101 (p)');
+      expect(hints(answers, hier)).not.toContain('dienstNebenMinijob');
+    }
+    expect(proposals(dienst(fsj), hier)).toBe('109 (p) · 6100 (p)');
+  });
+
+  it('asks for a check where the person names the service only as the status', () => {
+    const zusammenUeber = dienst(job(1, 'minijob', '400.00'));
+    expect(proposals(zusammenUeber, hier)).toBe('101 (p) · 1111 (p)');
+    expect(assess(zusammenUeber, hier, form).bgr?.detail.join(' ')).toContain('1101');
+    expect(hints(zusammenUeber, hier)).toContain('dienstNebenMinijob');
+    expect(hints(dienst(job(1, 'minijob', '200.00')), hier)).toContain('dienstNebenMinijob');
+    const hauptjob = employer({ agMonatsentgelt: '1000.00' });
+    expect(proposals(zusammenUeber, hauptjob)).toBe('101 · 1111');
+  });
+
+  it('keeps the Übergangsbereich away from a job next to a Freiwilligendienst', () => {
+    const answers = person(daneben(fsj));
+    const result = assess(answers, employer({ agMonatsentgelt: '1000.00' }), form).uebergang;
+    expect(shownValue(result)).toBe('0');
+  });
+});
+
+// Whether this job is the main one follows its regular pay, one-off payments included: with 11.000 € a
+// year next to 600 € a month the first Minijob elsewhere is not added (audit 2026-12-24).
+describe('a main job only with its one-off payments', () => {
+  const answers = person(daneben(job(1, 'minijob', '600.00')));
+  const mit = (ezBetrag: string) =>
+    employer({
+      agMonatsentgelt: '600.00',
+      agEinmalzahlungen: [
+        { rowId: 'r1', ezArt: 'bonus', ezBetrag, ezMonat: '12', ezAnspruch: true },
+      ],
+    });
+
+  it.each([
+    ['1.3.0', before],
+    ['1.4.0', form],
+  ])('is in the Übergangsbereich without the first Minijob elsewhere (%s)', (_version, of) => {
+    expect(shownValue(assess(answers, mit('11000.00'), of).uebergang)).toBe('1 (p)');
+    const { uebergang } = assess(answers, mit('1200.00'), of);
+    expect(shownValue(uebergang)).toBe('1 (p)');
+    expect(uebergang?.detail.join(' ')).toContain('12 × 600,00 €');
+    expect(uebergang?.detail.join(' ')).toContain('nicht mitgerechnet: der zuerst aufgenommene');
+  });
+});
+
 describe('named tests of 1.4.0', () => {
   const base = ['500.00', null, null, null, '2026-03-01'];
   const run = (fn: string, arts: string[], pays: string[], ...more: unknown[]) =>
