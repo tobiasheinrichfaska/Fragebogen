@@ -49,6 +49,7 @@ import {
   createQuestionnaire,
   currentPart,
   deferQuestion,
+  discardDraft,
   fixedByOtherRoles,
   presetOf,
   withAcknowledged,
@@ -61,6 +62,7 @@ import {
   startPart,
   type SignatureInput,
   type Transition,
+  versionsOf,
 } from './questionnaire';
 import {
   completenessGaps,
@@ -74,6 +76,19 @@ export interface Arrival {
   utc: string;
   source: 'file' | 'same-device';
   fileSha256?: Sha256Hex;
+}
+
+/** How a role's open draft came about on this device; none for a draft that came with a file. */
+export interface DraftOrigin {
+  /** A completed part taken back ("Unterschrift zurücknehmen"): it holds what was sealed once. */
+  reopened: boolean;
+  /** As it stood before that version was begun — what discarding the draft goes back to. */
+  before?: {
+    questionnaire: Questionnaire;
+    dirty: boolean;
+    acknowledged?: readonly string[];
+    fills?: MasterDataFills;
+  };
 }
 
 export interface Session {
@@ -92,6 +107,8 @@ export interface Session {
   arrivals: Readonly<Record<Sha256Hex, Arrival>>;
   /** Changes since the last saved file. */
   dirty: boolean;
+  /** Origin of the drafts begun or reopened on this device, per role (never saved). */
+  drafts?: Readonly<Record<RoleId, DraftOrigin>>;
   /** The master-data link of this visit and what it filled per role (never saved). */
   masterData?: {
     record: MasterData;
@@ -214,10 +231,15 @@ export function takeOver(
       ...new Set([...(acknowledged[report.role] ?? []), ...report.notices]),
     ].sort();
   }
+  // A part the takeover began can be discarded like one begun by hand.
+  const begun = reports
+    .map((report) => report.role)
+    .filter((role) => !currentPart(session.questionnaire, role) && currentPart(questionnaire, role))
+    .reduce((s, role) => withDraftBegun(s, role), session);
   return {
     ok: true,
     session: {
-      ...session,
+      ...begun,
       questionnaire,
       acknowledged,
       // Ending a preselection or confirming a notice changes the file as well (audit 2026-12-23).
@@ -377,6 +399,20 @@ function withAdopted(result: SessionResult, role: RoleId): SessionResult {
   ]);
 }
 
+/** Remembers how things stood before the role's new draft, for "Entwurf verwerfen". */
+function withDraftBegun(session: Session, role: RoleId): Session {
+  const { questionnaire, dirty } = session;
+  const acknowledged = session.acknowledged[role];
+  const fills = session.masterData?.fills[role];
+  const before = {
+    questionnaire,
+    dirty,
+    ...(acknowledged === undefined ? {} : { acknowledged }),
+    ...(fills === undefined ? {} : { fills }),
+  };
+  return { ...session, drafts: { ...session.drafts, [role]: { reopened: false, before } } };
+}
+
 /** Takes the role to the device: continues its draft or opens its first version. */
 export function enterRole(session: Session, role: RoleId): SessionResult {
   const base = leaveRole(session);
@@ -401,8 +437,10 @@ function enterRoleAsIs(session: Session, role: RoleId): SessionResult {
       detail: [],
     };
   }
-  return fromTransition(session, startPart(session.questionnaire, session.form, role), (q) =>
-    atStart({ ...session, questionnaire: q }, role),
+  return fromTransition(
+    withDraftBegun(session, role),
+    startPart(session.questionnaire, session.form, role),
+    (q) => atStart({ ...session, questionnaire: q }, role),
   );
 }
 
@@ -418,10 +456,14 @@ function withConfirmedNotices(session: Session, role: RoleId, q: Questionnaire):
 export function startNewVersion(session: Session, role: RoleId): SessionResult {
   const base = leaveRole(session);
   return withAdopted(
-    fromTransition(base, startPart(base.questionnaire, base.form, role), (q) => ({
-      ...atSummary({ ...base, questionnaire: q }, role),
-      questionnaire: withConfirmedNotices(base, role, q),
-    })),
+    fromTransition(
+      withDraftBegun(base, role),
+      startPart(base.questionnaire, base.form, role),
+      (q) => ({
+        ...atSummary({ ...base, questionnaire: q }, role),
+        questionnaire: withConfirmedNotices(base, role, q),
+      }),
+    ),
     role,
   );
 }
@@ -429,13 +471,78 @@ export function startNewVersion(session: Session, role: RoleId): SessionResult {
 /** "Unterschrift zurücknehmen" before passing on: the sealed version becomes a draft again. */
 export function reopen(session: Session, role: RoleId): SessionResult {
   const base = leaveRole(session);
+  const origin: DraftOrigin = { ...session.drafts?.[role], reopened: true };
   return withAdopted(
     fromTransition(base, reopenPart(base.questionnaire, base.form, role), (q) => ({
       ...atSummary({ ...base, questionnaire: q }, role),
       questionnaire: withConfirmedNotices(base, role, q),
+      drafts: { ...base.drafts, [role]: origin },
     })),
     role,
   );
+}
+
+/** The record with the role's entry set, or without it where there is none. */
+function withEntry<T>(
+  record: Readonly<Record<RoleId, T>>,
+  role: RoleId,
+  value: T | undefined,
+): Record<RoleId, T> {
+  const copy = { ...record };
+  if (value === undefined) Reflect.deleteProperty(copy, role);
+  else copy[role] = value;
+  return copy;
+}
+
+/**
+ * "Entwurf verwerfen" (Tobias 2026-12-24): the role's open draft goes, with what this session keeps
+ * about it — the notices confirmed in it and what the master-data link filled. The last sealed
+ * version is current again; without one the part is open again. No other part is touched: seals and
+ * receipts only name sealed versions. Back at a state that needed no saving, nothing does now.
+ */
+export function dropDraft(session: Session, role: RoleId): SessionResult {
+  const base = leaveRole(session);
+  const known = base.drafts?.[role]?.before;
+  return fromTransition(base, discardDraft(base.questionnaire, role), (q) => {
+    // Of an earlier version only if that is the one left: a part may be reopened version after version.
+    const before =
+      known && versionsOf(known.questionnaire, role).length === versionsOf(q, role).length
+        ? known
+        : undefined;
+    const saved = before?.dirty === false && canonicalize(before.questionnaire) === canonicalize(q);
+    return {
+      dirty: !saved,
+      acknowledged: withEntry(base.acknowledged, role, before?.acknowledged),
+      drafts: withEntry(base.drafts ?? {}, role, undefined),
+      ...(base.masterData
+        ? {
+            masterData: {
+              ...base.masterData,
+              fills: withEntry(base.masterData.fills, role, before?.fills),
+            },
+          }
+        : {}),
+    };
+  });
+}
+
+/** The question before "Entwurf verwerfen": what is lost and what stays. */
+export function dropDraftQuestion(session: Session, role: RoleId): string {
+  const version = latestSealed(session.questionnaire, role)?.seal?.payload.version;
+  const first = version === undefined;
+  const origin = session.drafts?.[role];
+  const all = `Alle Angaben ${first ? 'dieses Teils' : 'dieser neuen Fassung'} gehen verloren`;
+  const lost = origin?.reopened
+    ? `Achtung: ${first ? 'Dieser Teil' : 'Diese Fassung'} war schon abgeschlossen. Alle Angaben darin gehen verloren, auch die damals abgeschlossenen.`
+    : origin
+      ? `${all}.`
+      : // It came with a file, which does not say whether the draft was completed once.
+        `${all}, auch wenn ${first ? 'er' : 'sie'} schon einmal abgeschlossen war.`;
+  const stays = first
+    ? 'Der Teil ist danach wieder leer.'
+    : `Die abgeschlossene Fassung ${version} bleibt unverändert und gilt weiter.`;
+  const label = roleLabel(session.form.definition, role);
+  return `Entwurf „${label}“ verwerfen?\n\n${lost} ${stays} Das lässt sich nicht rückgängig machen. Bereits gespeicherte Dateien bleiben erhalten.`;
 }
 
 export function leaveRole(session: Session): Session {

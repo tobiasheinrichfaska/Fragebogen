@@ -270,6 +270,13 @@ const TWO_LIMITS_NOTE =
 export const WITHOUT_BAV_NOTE =
   'Das Entgelt ist hier ohne die betriebliche Altersversorgung gerechnet; mit ihr (umgewandeltes Entgelt ist bis 4 % der Beitragsbemessungsgrenze der Rentenversicherung kein Arbeitsentgelt, ein Beitrag des Arbeitgebers darüber schon) ergibt sich ein anderer Vorschlag – bitte prüfen.';
 
+/**
+ * What a 121 says for pay converted completely. No official text on it was found (research
+ * 2026-12-24, docs/rechtliches.md § 11); the converted pay being no Arbeitsentgelt speaks for "ohne".
+ */
+const ALL_CONVERTED_NOTE =
+  'Das Entgelt ist vollständig umgewandelt. Ist die Umwandlung wirksam, spricht mehr für „ohne Arbeitsentgelt“: dann 102 (Ausbildung, duales Studium) bzw. 105 (Praktikum) und Beitragsgruppen 0110 statt 121 und 1111. Bitte mit der Krankenkasse klären.';
+
 /** Where the answers about the bAV start among the arguments of a pay test; -1 without them. */
 const umwandlungAt = (
   types: readonly FieldType[],
@@ -1735,7 +1742,9 @@ const anderesKalenderjahr: HintTest = {
 };
 
 // Gross list price up to which a car without CO2 counts with a quarter, by day of acquisition
-// (§ 6 Abs. 1 Nr. 4 Satz 2 Nr. 3, § 52 Abs. 12 Satz 4 bis 6 EStG).
+// (§ 6 Abs. 1 Nr. 4 Satz 2 Nr. 3, § 52 Abs. 12 Satz 4 bis 6 EStG). For employees the first
+// hand-over decides whether the quarter applies, not the purchase (BMF 05.11.2021 Rz. 22), so a car
+// bought before 2019 has the lowest limit; the form's rules sort out a hand-over before 2019.
 const viertelAnsatz: HintTest = {
   args: ['money', 'money', 'date'],
   describe: ([preis = '', ausstattung = '', anschaffung = '']) =>
@@ -1746,9 +1755,7 @@ const viertelAnsatz: HintTest = {
     if (listenpreis === undefined || extra === undefined || typeof anschaffung !== 'string') {
       return undefined;
     }
-    if (anschaffung < '2019-01-01' || anschaffung > '2030-12-31') {
-      return { holds: false, detail: [], uncertain: true };
-    }
+    if (anschaffung > '2030-12-31') return { holds: false, detail: [], uncertain: true };
     const grenze = anschaffung > '2025-06-30' ? 100000 : anschaffung > '2023-12-31' ? 70000 : 60000;
     return {
       holds: listenpreis + extra <= grenze,
@@ -1869,21 +1876,27 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
       const max = cents(GERINGVERDIENERGRENZE) ?? 0;
       return {
         holds: gross > 0 && amount <= max,
-        // Pay converted completely: whether that is "ohne Arbeitsentgelt" stays open.
         ...(off.uncertain || (gross > 0 && amount === 0) ? { uncertain: true } : {}),
-        detail: [`${euro(amount)} im Monat; Geringverdienergrenze: ${euro(max)}.`, ...off.notes],
+        detail: [
+          `${euro(amount)} im Monat; Geringverdienergrenze: ${euro(max)}.`,
+          ...(gross > 0 && amount === 0 ? [ALL_CONVERTED_NOTE] : []),
+          ...off.notes,
+        ],
       };
     },
   },
   // Training or a prescribed internship without pay (DEÜV Anlage 2: 102/105; Rundschreiben
-  // Studenten und Praktikanten, Teil C: 0-1-1-0).
+  // Studenten und Praktikanten, Teil C: 0-1-1-0). No form hands over the bAV: pay converted
+  // completely keeps the proposal and asks for a check (`withBav`, see ALL_CONVERTED_NOTE).
   keinArbeitsentgelt: {
-    args: ['money', 'money'],
+    args: ['money', 'money', 'date', ...UMWANDLUNG_ARGS],
+    optional: 1 + UMWANDLUNG_ARGS.length,
     describe: ([fixed = '', expected = '']) =>
       `„${fixed}“ bzw. „${expected}“ (bei einer Tabelle die erste Zeile) 0 € beträgt`,
-    run: ([fixed, expected]) => {
-      const amount = firstAmount(fixed) ?? firstAmount(expected);
-      if (amount === undefined) return undefined;
+    run: ([fixed, expected, on, kind, beitrag, zuschuss]) => {
+      const gross = firstAmount(fixed) ?? firstAmount(expected);
+      if (gross === undefined) return undefined;
+      const amount = Math.max(0, gross - umwandlung(kind, beitrag, zuschuss, on).cents);
       return { holds: amount === 0, detail: amount === 0 ? ['Kein Arbeitsentgelt.'] : [] };
     },
   },

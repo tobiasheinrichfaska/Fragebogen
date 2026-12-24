@@ -375,6 +375,78 @@ test('MT-50: after the signature: taken back while no other part holds it, else 
   await expectQuiet(page, found);
 });
 
+// Tobias 2026-12-24: „Neue Fassung beginnen“ pressed by mistake blocked the PDF for good.
+test('a version begun by mistake is discarded in the overview after a question; the PDF is possible again', async ({
+  page,
+}, testInfo) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const person = roleRow(app, 'Beschäftigte Person');
+  const pause = button(app, 'Unterbrechen – zur Übersicht (Angaben bleiben erhalten)');
+  const discard = button(person, 'Entwurf verwerfen');
+  const pdf = button(app, 'PDF erstellen');
+  const asked: string[] = [];
+  let agree = false;
+  // Instead of the guard, which accepts every question.
+  page.removeAllListeners('dialog');
+  page.on('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void (agree ? dialog.accept() : dialog.dismiss());
+  });
+  await expect(pdf).toBeEnabled();
+  await expect(app.getByRole('button', { name: 'Entwurf verwerfen' })).toHaveCount(0);
+
+  await button(person, 'Neue Fassung beginnen').click();
+  await atHeading(app, 'Zusammenfassung');
+  await change(app, 'Vornamen');
+  await app.locator('.question input').first().fill('Falsch');
+  await step(app, primary(app));
+  await pause.click();
+  await expect(person).toContainText('begonnen, nicht abgeschlossen (Fassung 1)');
+  await expect(pdf).toBeDisabled();
+
+  await discard.click();
+  expect(asked).toEqual([
+    'Entwurf „Beschäftigte Person“ verwerfen?\n\nAlle Angaben dieser neuen Fassung gehen verloren. Die abgeschlossene Fassung 1 bleibt unverändert und gilt weiter. Das lässt sich nicht rückgängig machen. Bereits gespeicherte Dateien bleiben erhalten.',
+  ]);
+  // Not agreed: the draft and its answer are still there.
+  await expect(person).toContainText('begonnen, nicht abgeschlossen');
+  await button(person, 'Weitermachen').click();
+  await toSummary(app);
+  await expect(row(app, 'Vornamen')).toContainText('Falsch');
+  await pause.click();
+
+  agree = true;
+  await discard.click();
+  await expect(note(app, 'Der Entwurf wurde verworfen.')).toBeVisible();
+  await expect(person).toContainText('unterschrieben (Fassung 1)');
+  await expect(discard).toHaveCount(0);
+  // The pressed button is gone: the overview begins at its heading again.
+  await expect(app.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeFocused();
+  await expect(pdf).toBeEnabled();
+  const path = testInfo.outputPath('verworfen.pdf');
+  await download(page, app, 'PDF erstellen', path);
+  expect((await pdfPages(path)).join(' ')).not.toContain('Falsch');
+
+  // Taken back, a signed part has no version left to go back to, and the question says so.
+  await button(person, 'Unterschrift zurücknehmen').click();
+  await pause.click();
+  await discard.click();
+  expect(asked.at(-1)).toContain(
+    'Achtung: Dieser Teil war schon abgeschlossen. Alle Angaben darin gehen verloren, auch die damals abgeschlossenen. Der Teil ist danach wieder leer.',
+  );
+  await expect(person).toContainText('noch offen');
+
+  // Begun by mistake, a first draft blocks the employer's part as well.
+  await button(person, 'Ich bin: Beschäftigte Person').click();
+  await pause.click();
+  await expect(pdf).toBeDisabled();
+  await discard.click();
+  expect(asked.at(-1)).toContain('Alle Angaben dieses Teils gehen verloren. Der Teil ist');
+  await expect(person).toContainText('noch offen');
+  await expect(pdf).toBeEnabled();
+  await expectQuiet(page, found);
+});
+
 test('MT-53: revising offers "Weiter" and "Zur nächsten fehlenden Angabe"', async ({ page }) => {
   const { found, app } = await openTestApp(page, 'personalfragebogen-person-ab-geburtsdatum');
   const birth = question('geburtsdatum');

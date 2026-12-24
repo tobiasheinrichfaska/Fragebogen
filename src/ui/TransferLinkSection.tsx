@@ -5,6 +5,7 @@
 import type { ProtectionChoice } from './useProtection';
 import { useEffect, useState } from 'react';
 import { lockAvailable, lockTransfer } from '../io/transferLock';
+import type { Questionnaire } from '../logic/model';
 import {
   TRANSFER_LINK_INTERIM_TOO_LONG,
   TRANSFER_LINK_MESSAGES,
@@ -13,7 +14,10 @@ import {
 } from '../logic/transferLink';
 import { MasterDataLink } from './MasterDataLink';
 
-type Locked = { password: string } & ({ result: TransferLinkResult } | { failed: true });
+/** An encrypted link, with the questionnaire and the password it was made for. */
+type Locked = { questionnaire: Questionnaire; password: string } & (
+  { result: TransferLinkResult } | { failed: true }
+);
 
 export function TransferLinkSection({
   transfer,
@@ -37,8 +41,8 @@ export function TransferLinkSection({
     if (questionnaire === undefined || password === undefined || !available) return;
     let current = true;
     lockTransfer(questionnaire, password).then(
-      (result) => current && setLocked({ password, result }),
-      () => current && setLocked({ password, failed: true }),
+      (result) => current && setLocked({ questionnaire, password, result }),
+      () => current && setLocked({ questionnaire, password, failed: true }),
     );
     return () => {
       current = false;
@@ -53,7 +57,11 @@ export function TransferLinkSection({
     );
   }
   if (transfer.kind !== 'link') return null;
-  const made = locked?.password === password ? locked : undefined;
+  // Never the link of an earlier state: it would still carry an answer or a draft just discarded.
+  const made =
+    locked?.password === password && locked?.questionnaire === transfer.questionnaire
+      ? locked
+      : undefined;
   const tooLong = transfer.interim
     ? TRANSFER_LINK_INTERIM_TOO_LONG
     : TRANSFER_LINK_MESSAGES.tooLong;

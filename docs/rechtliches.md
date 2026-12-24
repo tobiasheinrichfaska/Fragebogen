@@ -296,12 +296,17 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
 - **„Schriftlich“ beim BMF:** Fahrtage der Einzelbewertung, Nutzungsverzicht, Kostenerklärung (BMF
   vom 03.03.2022). Ob die einfache elektronische Signatur das erfüllt, ist _nicht verifiziert_ —
   den Nutzungsverzicht vorerst auf Papier.
+- **Nur Fahrten zur ersten Tätigkeitsstätte erlaubt:** Der Ansatz mit 1 % entfällt, die 0,03 % je
+  Entfernungskilometer gelten selbständig weiter (BMF vom 03.03.2022 Rz. 11 und 19, Wortlaut gelesen
+  2026-12-24).
 - **Listenpreis:** inländischer Bruttolistenpreis bei Erstzulassung plus werkseitige
   Sonderausstattung, abgerundet auf volle 100 € (R 8.1 Abs. 9 Nr. 1 S. 6 LStR).
 - **Elektro 0,25 %:** keine CO2-Emission und Listenpreis höchstens 100.000 € bei Anschaffung nach
   dem 30.06.2025, 70.000 € vom 01.01.2024 bis 30.06.2025, 60.000 € davor (§ 52 Abs. 12 S. 4 bis 6
   EStG). Bei Arbeitnehmern entscheidet für den geringeren Ansatz die erstmalige Überlassung an eine
-  beschäftigte Person, nicht die Anschaffung (BMF vom 05.11.2021 Rz. 22, geprüft 2026-11-15). Ob das
+  beschäftigte Person, nicht die Anschaffung (BMF vom 05.11.2021 Rz. 22, Wortlaut gelesen
+  2026-12-24: „In diesen Fällen kommt es nicht auf den Zeitpunkt an, zu dem der Arbeitgeber dieses
+  Kraftfahrzeug angeschafft, hergestellt oder geleast hat.“ – auch für den Viertel-Ansatz). Ob das
   auch für die Preisgrenzen von 2024 und 2025 gilt, ist _nicht geklärt_ — der Entwurf fragt bei
   Fahrzeugen ohne CO2-Ausstoß deshalb auch die Anschaffung.
 - **Einzelbewertung der Fahrten Wohnung – erste Tätigkeitsstätte:** 0,002 % je Fahrt, höchstens
@@ -371,6 +376,35 @@ begrenzt schon das Eingabefeld; die Prüfung lehnt Längeres zusätzlich ab.
   höchstens 10 Stunden; sechs Werktage).
 - **Geburtsdatum** frühestens 01.01.1876 und nie nach dem Tag der Eingabe – eine fließende Grenze
   (Tobias 03.11.2026; ab Sofortmeldung 0.4.0).
+
+## 11. Vollständig umgewandeltes Entgelt in der Ausbildung (Recherche 24.12.2026)
+
+Frage: Wer zur Berufsausbildung (auch vorgeschriebenes Vor- oder Nachpraktikum) höchstens 325 € im
+Monat erhält und alles in eine betriebliche Altersversorgung umwandelt – ist das „ohne
+Arbeitsentgelt“ (102 bzw. 105 mit 0110) oder Geringverdienst (121 mit 1111)?
+
+- **Ergebnis:** Bei wirksamer Umwandlung spricht mehr für „ohne Arbeitsentgelt“. Eine amtliche Aussage
+  zur Umwandlung des _gesamten_ Entgelts wurde _nicht gefunden_. Die App schlägt deshalb weiter 121 und
+  1111 vor, beide mit „prüfen“, und nennt bei 121 die Alternative.
+- **Dafür:** Umgewandeltes Entgelt ist bis 4 % der Beitragsbemessungsgrenze kein Arbeitsentgelt (§ 14
+  Abs. 1 Satz 2 SGB IV, § 1 Abs. 1 Satz 1 Nr. 9 SvEV); bei wirksamer Umwandlung zählt nur das
+  verringerte Entgelt (BSG B 12 R 5/09 R, Rn. 18, 22; der Fall betraf einen Firmenwagen). 121 gilt
+  nicht für Auszubildende ohne Arbeitsentgelt (DEÜV Anlage 2).
+- **Dagegen:** Das Rundschreiben Studenten und Praktikanten vom 23.11.2016 stellt in seiner Übersicht
+  darauf ab, dass kein _Anspruch_ auf Arbeitsentgelt besteht; wer umwandelt, hatte ihn.
+- **Unwirksame Umwandlung** (z. B. Tarifentgelt ohne Öffnung, § 20 Abs. 1 BetrAVG): Es zählt das
+  geschuldete Entgelt, also bis 325 € weiter 121 mit 1111 (abgeleitet aus BSG B 12 KR 1/04 R).
+- **Mindestlohn steht nicht entgegen:** Auszubildende und Pflichtpraktikanten fallen nicht darunter
+  (§ 22 Abs. 1, 3 MiLoG); wo er gilt, bleibt die Umwandlung nach § 1a BetrAVG zulässig
+  (BT-Drs. 18/1558 zu § 3). Eine Aussage des Zolls wurde nicht gefunden.
+- **Mindestausbildungsvergütung:** 724 € im ersten Jahr bei Beginn 2026 (BGBl. 2025 I Nr. 235), 764 €
+  bei Beginn 2027 (BGBl. 2026 I Nr. 287); weniger nur nach Tarif oder anteilig in Teilzeit (§ 17 Abs. 3,
+  5 BBiG). Der Fall kommt daher fast nur bei Vor- und Nachpraktika, Ausbildungen außerhalb des BBiG
+  und niedrigen Tarifen vor (abgeleitet). Ob die Mindestvergütung umgewandelt werden darf, ist
+  _nicht geklärt_.
+- **Unterschied:** Renten- und Arbeitslosenversicherung sind gleich (mindestens 1 % der Bezugsgröße,
+  § 162 Nr. 1 SGB VI, § 342 SGB III). Bei 0110 besteht über die Beschäftigung keine Kranken- und
+  Pflegeversicherung. Verbindlich entscheidet die Einzugsstelle.
 
 ## Quellen
 

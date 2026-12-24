@@ -19,6 +19,7 @@ interface Props {
   onEnter: (role: string) => void;
   onNewVersion: (role: string) => void;
   onReopen: (role: string) => void;
+  onDiscardDraft: (role: string) => void;
   onSaveInterim: () => void;
   onTakeOver: (file: File) => void;
   onPdf: (password: string | undefined) => void;
@@ -50,6 +51,7 @@ export function RolesScreen(props: Props) {
     onEnter,
     onNewVersion,
     onReopen,
+    onDiscardDraft,
     onSaveInterim,
     onTakeOver,
     onPdf,
@@ -101,6 +103,16 @@ export function RolesScreen(props: Props) {
                       onClick={() => onEnter(state.role.id)}
                     >
                       {state.state === 'draft' ? 'Weitermachen' : `Ich bin: ${state.role.label}`}
+                    </button>
+                  )}
+                  {/* Begun by mistake, a draft blocks the PDF (Tobias 2026-12-24). */}
+                  {state.state === 'draft' && (
+                    <button
+                      type="button"
+                      className="danger"
+                      onClick={() => onDiscardDraft(state.role.id)}
+                    >
+                      Entwurf verwerfen
                     </button>
                   )}
                   {(state.state === 'sealed' || state.state === 'signed') && (

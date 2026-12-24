@@ -409,6 +409,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
       (call) =>
         // Its optional arguments are the bAV, not the JAEG (audit 2026-12-23).
         call.fn !== 'hoechstensGeringverdienergrenze' &&
+        call.fn !== 'keinArbeitsentgelt' &&
         ((HINT_TESTS[call.fn]?.optional ?? 0) > 0 || call.fn in LATER),
     );
     expect(jaeg.length).toBeGreaterThanOrEqual(13);
