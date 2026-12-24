@@ -44,16 +44,20 @@ const focused = (page: Page) =>
     return `${active?.tagName ?? ''} ${active?.textContent ?? ''}`.trim();
   });
 
-test('a file read slowly says so and never replaces what was begun meanwhile', async ({
-  page,
-}, testInfo) => {
-  await page.addInitScript(() => {
+/** Every file takes four seconds to read, as a scan does. */
+const slowReading = (page: Page) =>
+  page.addInitScript(() => {
     const read = Blob.prototype.arrayBuffer;
     Blob.prototype.arrayBuffer = async function (this: Blob) {
       await new Promise((resolve) => setTimeout(resolve, 4000));
       return read.call(this);
     };
   });
+
+test('a file read slowly says so and never replaces what was begun meanwhile', async ({
+  page,
+}, testInfo) => {
+  await slowReading(page);
   const { found, app } = await openApp(page);
   await personAtFamilyName(app);
   await app.getByRole('button', { name: PAUSE_LINK }).click();
@@ -83,6 +87,30 @@ test('a file read slowly says so and never replaces what was begun meanwhile', a
   await app.locator('input[type=file]').setInputFiles(path);
   await expect.poll(() => heading(app)).toBe('Wer füllt jetzt aus?');
   await expect(app.locator('.roles li').first()).toContainText('Weitermachen');
+  await expectQuiet(page, found);
+});
+
+test('a file read slowly never replaces the Kanzlei inbox opened meanwhile', async ({
+  page,
+}, testInfo) => {
+  await slowReading(page);
+  const { found, app } = await openApp(page);
+  await personAtFamilyName(app);
+  await app.getByRole('button', { name: PAUSE_LINK }).click();
+  const { path } = await download(
+    page,
+    app,
+    'Zwischenstand speichern',
+    testInfo.outputPath('zwischenstand.json'),
+  );
+  await press(app, 'Fragebogen schließen');
+
+  await app.locator('input[type=file]').setInputFiles(path);
+  await press(app, 'Eingänge zusammenführen');
+  await expect(app.locator('.banner-warning')).toContainText(
+    '„zwischenstand.json“ wurde gelesen, aber nicht geöffnet',
+  );
+  await expect(app.getByRole('button', { name: 'Dateien hinzufügen …' })).toBeVisible();
   await expectQuiet(page, found);
 });
 
