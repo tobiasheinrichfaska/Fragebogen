@@ -510,6 +510,21 @@ describe('texts that no longer contradict the questions', () => {
     expect(proposals(pensioner, employer())).toMatch(/^119 · 031/);
   });
 
+  it('says which pensions do not count: the list has no answer for them', () => {
+    expect(fieldOf('bezugRente').help).toContain('Betriebsrente');
+    expect(fieldOf('bezugRente').help).toContain('antworten Sie mit „Nein“');
+  });
+
+  it('says how to enter a training or an internship without pay', () => {
+    expect(fieldOf('agEntgeltArt').help).toContain('„festes Monatsentgelt“ und geben 0 € an');
+    const hint = form.definition.checkHints?.find((h) => h.id === 'entgeltOhneVorruhestand');
+    expect(hint?.message).toContain('„festes Monatsentgelt“ mit 0 €');
+    const unpaid = praktikum({ agPraktikumArt: 'pflichtVorNach', agMonatsentgelt: '0.00' });
+    expect(hints(person({ artLautVereinbarung: 'praktikum' }), unpaid)).not.toContain(
+      'entgeltOhneVorruhestand',
+    );
+  });
+
   it('names the source of the outlook on further employment; no draft carries a working note', () => {
     expect(fieldOf('agBefristungAussicht').because).toContain('§ 312 SGB III');
     const drafts = definitionFiles(DRAFTS_DIR);

@@ -288,6 +288,8 @@ describe('check hints — definition rules', () => {
       'ueberGeringfuegigkeitsgrenze',
       'ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung',
       'ueberMassgeblicheJahresarbeitsentgeltgrenze',
+      'unstaendigStattKurzfristig',
+      'unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze',
       'versicherungsnummerWeichtAb',
       'viertelAnsatz',
       'weitererMinijobNebenHauptbeschaeftigung',

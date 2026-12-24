@@ -484,6 +484,10 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   → auch ein nicht vorgeschriebenes Praktikum bis drei Monate ist dann nicht kurzfristig (B 2.4) → 101.
   Vor einer geplanten festen Arbeit und im Urlaubssemester nennt es nur die TK (Fachinformation, April
   2026); die Richtlinien nennen beides nicht → 101, prüfen. Vorhaben nach der Schule offen → 110, prüfen.
+- **Unständige Beschäftigung** (auf weniger als eine Woche befristet, Personengruppen 117 und 118, DEÜV Anlage 2):
+  Auch eine als kurzfristige Aushilfe vorgesehene Beschäftigung ist es, wenn sie weder kurzfristig noch ein
+  Minijob ist (Fall BA-01) → Sonderfall, gesperrt. Im Urlaubssemester (nur Auffassung der TK) und im Minijob
+  über der Grenze nur ein Prüfhinweis.
 - **Zeitgrenze:** Es zählt das Kalenderjahr des Beginns, auch mit Zeiten bei demselben Arbeitgeber (B
   2.3.2); bei einer Verlängerung die ganze Zeit (B 3.2). Zeigt der Ersteintritt eine Zeit, die bei den
   früheren Beschäftigungen fehlt → 110, prüfen.

@@ -9,6 +9,7 @@ import { assess, shownValue, type Answers } from '../support/svCase';
 import {
   before,
   employer,
+  exclusions,
   form,
   full,
   hints,
@@ -821,6 +822,71 @@ describe('check hints of 1.4.0 on these questions', () => {
     expect(hints(person({ versorgungswerk: 'beantragt' }), employer())).toContain(
       'versorgungswerkBeantragt',
     );
+  });
+});
+
+// Unständig beschäftigt (117, 118): under a week, neither short-term nor a Minijob. "svpflichtig" was
+// always excluded, a job entered as a short-term one got 101 · 3111 (audit 2026-12-24; case BA-01).
+describe('an Aushilfe of less than a week that is none', () => {
+  /** Monday 02.03. to Friday 06.03.2026 on three days. */
+  const woche = (more: Answers = {}) =>
+    shortTerm({
+      agBeschaeftigungsbeginn: '2026-03-02',
+      agKurzfristigBis: '2026-03-06',
+      agBefristetBis: '2026-03-06',
+      agKurzfristigArbeitstage: '3',
+      agMonatsentgelt: '1000.00',
+      ...more,
+    });
+  const bisSonntag = { agKurzfristigBis: '2026-03-08', agBefristetBis: '2026-03-08' };
+  // Four months of short-term work before: the time limit is used up.
+  const vierMonate = frueher('2026-01-02', '2026-04-30', '80');
+  const imMai = {
+    agBeschaeftigungsbeginn: '2026-05-04',
+    agKurzfristigBis: '2026-05-08',
+    agBefristetBis: '2026-05-08',
+  };
+
+  it.each<[string, Answers, Answers, string[], string]>([
+    ['BA-01, arbeitsuchend', arbeitslos, woche(), ['unstaendigBerufsmaessig'], '– · –'],
+    ['in Elternzeit', elternzeit, woche(), ['unstaendigBerufsmaessig'], '– · –'],
+    ['Zeitgrenze verbraucht', vierMonate, woche(imMai), ['unstaendigAushilfe'], '– · –'],
+    ['nicht berufsmäßig', {}, woche(), [], '110 · 0000'],
+    [
+      'arbeitsuchend, bis zur Grenze',
+      arbeitslos,
+      woche({ agMonatsentgelt: '500.00' }),
+      [],
+      '110 · 0000',
+    ],
+    [
+      'Zeitgrenze verbraucht, bis zur Grenze: Minijob',
+      vierMonate,
+      woche({ ...imMai, agMonatsentgelt: '500.00' }),
+      [],
+      '109 (p) · 6100',
+    ],
+    ['arbeitsuchend, sieben Tage', arbeitslos, woche(bisSonntag), [], '101 (p) · 3111 (p)'],
+  ])('%s', (_case, answers, job, excluded, proposed) => {
+    expect(exclusions(aushilfe(answers), job)).toEqual(excluded);
+    expect(proposals(aushilfe(answers), job)).toBe(proposed);
+  });
+
+  it('waits for the person where the employer comes first', () => {
+    expect(exclusions({}, woche())).toEqual([]);
+  });
+
+  it('only points to it in a Minijob and in the Urlaubssemester', () => {
+    const urlaub = student({ urlaubssemester: true, artLautVereinbarung: 'aushilfe' });
+    expect(exclusions(urlaub, woche())).toEqual([]);
+    expect(hints(urlaub, woche())).toContain('unstaendigMoeglich');
+    expect(hints(aushilfe(), woche())).not.toContain('unstaendigMoeglich');
+    const kurz = { agBefristet: true, agBefristetBis: '2026-03-05', agMonatsentgelt: '900.00' };
+    expect(exclusions(person(arbeitslos), minijob(kurz))).toEqual([]);
+    expect(hints(person(arbeitslos), minijob(kurz))).toContain('unstaendigMoeglich');
+    expect(
+      hints(person(arbeitslos), minijob({ ...kurz, agBefristetBis: '2026-03-31' })),
+    ).not.toContain('unstaendigMoeglich');
   });
 });
 

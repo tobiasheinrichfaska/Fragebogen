@@ -1673,6 +1673,33 @@ const geringfuegigNebenKurzfristigen: HintTest = {
     );
   },
 };
+const underAWeek = (from: IsoDate, until: IsoDate) => dayNumber(until) - dayNumber(from) + 1 < 7;
+
+/**
+ * An unständige Beschäftigung (Personengruppen 117, 118) chosen as short-term: fixed to less than a
+ * week, but neither short-term nor a Minijob, so subject to insurance. Undecided does not hold.
+ */
+function unstaendigStattKurzfristig(mode: 'gegeben' | 'bisGrenze'): HintTest {
+  const kurzfristig = kurzfristigkeit(mode);
+  return {
+    args: KURZFRISTIG_ARGS,
+    optional: KURZFRISTIG_OPTIONAL,
+    describe: (labels) =>
+      `die Aushilfe weniger als eine Woche dauert, aber nicht zutrifft, dass ${kurzfristig.describe(labels)}, und auch kein Minijob vorliegt`,
+    run: (values) => {
+      const from = isoOrUndefined(values[0]);
+      const until = isoOrUndefined(values[1]);
+      if (from === undefined || until === undefined) return undefined;
+      const shortTerm = kurzfristig.run(values);
+      const holds =
+        underAWeek(from, until) &&
+        shortTerm?.holds === false &&
+        geringfuegigNebenKurzfristigen.run(values)?.holds !== true;
+      return { holds, detail: holds ? shortTerm.detail : [] };
+    },
+  };
+}
+
 const kurzfristigAlsMinijobMitAnderem = (mode: 'nebenBefreitem' | 'ohneAnderen') =>
   mitAnderemMinijob(
     geringfuegigNebenKurzfristigen,
@@ -2260,6 +2287,8 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   kurzfristigGegebenBisGeringfuegigkeitsgrenze: kurzfristigkeit('bisGrenze'),
   nichtKurzfristigGegeben: negated(kurzfristigkeit('gegeben')),
   nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze: negated(kurzfristigkeit('bisGrenze')),
+  unstaendigStattKurzfristig: unstaendigStattKurzfristig('gegeben'),
+  unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze: unstaendigStattKurzfristig('bisGrenze'),
   minijobNebenHauptbeschaeftigung,
   hoechstensGeringfuegigkeitsgrenze: geringfuegigkeit(true),
   ueberGeringfuegigkeitsgrenze: geringfuegigkeit(false),
@@ -2376,7 +2405,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
       `von „${from}“ bis „${until}“ weniger als eine Woche liegt`,
     run: ([from, until]) =>
       typeof from === 'string' && typeof until === 'string' && isIsoDate(from) && isIsoDate(until)
-        ? { holds: dayNumber(until) - dayNumber(from) + 1 < 7, detail: [] }
+        ? { holds: underAWeek(from, until), detail: [] }
         : undefined,
   },
   // E.g. the RV exemption request reaches the employer after the month the job began: it works from

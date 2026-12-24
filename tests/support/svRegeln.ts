@@ -1,6 +1,6 @@
 // Persons, jobs and helpers of the tests that hold the Personalfragebogen 1.4.0 against the published
 // 1.3.0 (svRegeln140.test.ts, svRegeln140Zeiten.test.ts). Fictitious persons.
-import { checkHints } from '../../src/logic/hints';
+import { activeExclusions, checkHints } from '../../src/logic/hints';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import { formVersion } from './formFiles';
 import { ok, QUESTIONNAIRE_ID } from './sample';
@@ -89,7 +89,8 @@ export const proposals = (p: Answers, a: Answers, of = form) => {
   const r = assess(p, a, of);
   return `${shownValue(r.pgr)} · ${shownValue(r.bgr)}`;
 };
-export const hints = (p: Answers, a: Answers, of = form) => {
+/** The questionnaire with the answers of both roles; an answer whose question is not asked is left out. */
+const withBoth = (p: Answers, a: Answers, of: typeof form) => {
   let q = createQuestionnaire(QUESTIONNAIRE_ID, of);
   for (const [role, answers] of [
     ['person', p],
@@ -105,8 +106,13 @@ export const hints = (p: Answers, a: Answers, of = form) => {
       }
     }
   }
-  return checkHints(q, of.definition).map((h) => h.id);
+  return q;
 };
+export const hints = (p: Answers, a: Answers, of = form) =>
+  checkHints(withBoth(p, a, of), of.definition).map((h) => h.id);
+/** The special cases the questionnaire refuses. */
+export const exclusions = (p: Answers, a: Answers, of = form) =>
+  activeExclusions(withBoth(p, a, of), of.definition).map((h) => h.id);
 
 export function shortTerm(more: Answers = {}): Answers {
   return employer({

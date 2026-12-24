@@ -275,7 +275,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `geringfuegigNebenKurzfristigenUndBefreitemMinijob` und `geringfuegigNebenKurzfristigenOhneAnderenMinijob` (alle
   29 Felder: ebenso, und ein anderer laufender Minijob ist befreit bzw. es gibt keinen); `nichtKurzfristigGegeben` und
   `nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze` (dieselben 25 Felder: das Gegenteil der beiden
-  Aushilfe-Tests mit denselben Fakten, damit ein Vorschlag 101 den Grund nennt); `kuerzerAlsEineWoche` (Datum, Datum: vom ersten bis zum zweiten
+  Aushilfe-Tests mit denselben Fakten, damit ein Vorschlag 101 den Grund nennt); `unstaendigStattKurzfristig` und
+  `unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze` (dieselben 25 Felder: auf weniger als eine Woche befristet und
+  dabei weder kurzfristig noch ein Minijob, die zweite für berufsmäßig Beschäftigte); `kuerzerAlsEineWoche` (Datum, Datum: vom ersten bis zum zweiten
   weniger als sieben Tage); `hoechstensGeringfuegigkeitsgrenze` und `ueberGeringfuegigkeitsgrenze` (Betrag, Betrag, Betrag,
   Ja/Nein, Datum: festes Monatsentgelt, erwarteter Monatsverdienst – es zählt der beantwortete –,
   Spalte der Einmalzahlungen und Spalte „Anspruch“ derselben Tabelle, Stichtag; zwölf Monate plus
