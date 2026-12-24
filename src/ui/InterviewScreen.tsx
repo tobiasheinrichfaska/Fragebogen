@@ -762,9 +762,11 @@ function SummaryStep({
                 Legen Sie diesen Link als Lesezeichen an. Er beginnt beim nächsten Mal gleich einen
                 neuen Fragebogen „{definition.title}“, und diese Angaben sind dann schon
                 eingetragen: {ownLabels.join(', ')}.
-                {fromOthers > 0
-                  ? ` Weitere ${String(fromOthers)} Angaben aus Ihrem bisherigen Link bleiben erhalten.`
-                  : ''}{' '}
+                {fromOthers === 1
+                  ? ' Eine weitere Angabe aus Ihrem bisherigen Link bleibt erhalten.'
+                  : fromOthers > 0
+                    ? ` Weitere ${String(fromOthers)} Angaben aus Ihrem bisherigen Link bleiben erhalten.`
+                    : ''}{' '}
                 {`Der Link enthält nur Angaben aus dem Teil „${partLabel}“.`}
               </p>
               <MasterDataLink url={`${location.href.split('#')[0] ?? ''}${link.fragment}`} />

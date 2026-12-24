@@ -465,35 +465,31 @@ function Workspace({
     };
   };
 
-  const enter = (role: string) => {
-    if (!session) return;
-    const result = enterRole(session, role);
+  /**
+   * Opens a role's part, also a new version or a reopened one: the link fills what is still empty
+   * there. One message says both what changed (in `tone`) and what the link did.
+   */
+  const continueRole = (result: SessionResult, tone: 'info' | 'warning' = 'warning') => {
     if (!result.ok) return apply(result, screen);
     tracker.reset();
     const { session: next, info } = withLink(result.session);
     setSession(next);
     setScreen({ kind: 'interview' });
+    if (result.warnings.length === 0) return setBanner(info);
+    const changed = result.warnings.join(' ');
     setBanner(
-      info ??
-        (result.warnings.length > 0
-          ? { tone: 'info', text: result.warnings.join(' ') }
-          : undefined),
+      info
+        ? {
+            ...info,
+            tone: info.tone === 'warning' ? 'warning' : tone,
+            text: `${changed} ${info.text}`,
+          }
+        : { tone, text: changed },
     );
   };
 
-  /** A new version or a reopened part: the link fills what is still empty there as well. */
-  const continueRole = (result: SessionResult) => {
-    if (!result.ok) return apply(result, screen);
-    tracker.reset();
-    const { session: next, info } = withLink(result.session);
-    setSession(next);
-    setScreen({ kind: 'interview' });
-    setBanner(
-      info ??
-        (result.warnings.length > 0
-          ? { tone: 'warning', text: result.warnings.join(' ') }
-          : undefined),
-    );
+  const enter = (role: string) => {
+    if (session) continueRole(enterRole(session, role), 'info');
   };
 
   /**

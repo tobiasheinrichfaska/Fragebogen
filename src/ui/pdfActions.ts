@@ -134,7 +134,7 @@ export async function createSheetPdf(
     return {
       file,
       tone: 'success',
-      text: `Erfassungsblatt „${result.fileName}“ erstellt (${result.pages} Seiten) – zur Ablage in der Personalakte.`,
+      text: `Erfassungsblatt „${result.fileName}“ erstellt (${result.pages} ${result.pages === 1 ? 'Seite' : 'Seiten'}) – zur Ablage in der Personalakte.`,
     };
   } catch (error) {
     return {

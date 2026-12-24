@@ -121,6 +121,8 @@ export function TableStep({
   const columns = pageColumns(field, step.page);
   const label = field.rowLabel ?? 'Zeile';
   const context = { definition: session.form.definition, data: part?.data ?? {} };
+  // Only the first page can be left without rows; a skipped question may stay without an answer.
+  const mustAnswer = !page && step.required && step.state !== 'deferred';
 
   const raw = () =>
     rows.map((row) => ({
@@ -147,7 +149,8 @@ export function TableStep({
 
   /**
    * The rows checked and answered; undefined when refused (the table shows where). "Weiter" also
-   * wants every required cell of this page; a link that leaves keeps a half-filled row for the summary.
+   * wants every required cell of this page, and an answer where the table must have one: rows left
+   * entirely empty are none. A link that leaves keeps a half-filled row for the summary.
    */
   const commitRows = (requireCells = true): Session | undefined => {
     const check = normalizeRows(field, raw());
@@ -167,8 +170,10 @@ export function TableStep({
     }
     // Only the cells this page asks for must be filled here.
     const asked = new Set(columns.map((column) => column.id));
+    const emptyRow = mustAnswer && check.value === null ? rows[0] : undefined;
+    const checkedRows = emptyRow ? [{ [ROW_ID_KEY]: emptyRow.rowId }] : check.value;
     const firstGap = requireCells
-      ? missingCells(field, check.value).find((gap) => asked.has(gap.column))
+      ? missingCells(field, checkedRows).find((gap) => asked.has(gap.column))
       : undefined;
     if (firstGap) {
       setError({
@@ -337,7 +342,7 @@ export function TableStep({
         <button
           type="button"
           className="primary"
-          disabled={!page && step.required && rows.length === 0 && step.state !== 'deferred'}
+          disabled={mustAnswer && rows.length === 0}
           onClick={next}
         >
           {choice.backToSummary ? 'Zurück zur Zusammenfassung' : 'Weiter'}
@@ -345,7 +350,7 @@ export function TableStep({
         {choice.skip && (
           <button
             type="button"
-            disabled={!page && step.required && rows.length === 0 && step.state !== 'deferred'}
+            disabled={mustAnswer && rows.length === 0}
             onClick={() => leave(skipToMissing)}
           >
             {choice.skip.kind === 'summary'

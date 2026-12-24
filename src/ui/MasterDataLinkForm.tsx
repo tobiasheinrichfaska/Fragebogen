@@ -147,6 +147,7 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
       return;
     }
     const now = opensOf(forms, parsed.data, parsed.form);
+    const count = Object.keys(parsed.data).length;
     setInputs(inputsOf(catalog, parsed.data));
     setKept(keptOf(catalog, parsed.data));
     setOpens(now);
@@ -154,7 +155,9 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
     setMessage({
       tone: now === undefined ? 'warning' : 'success',
       text:
-        `Link eingelesen: ${String(Object.keys(parsed.data).length)} Angaben. Sie können sie jetzt ändern.` +
+        (count === 0
+          ? 'Link eingelesen: Er enthält keine Stammdaten.'
+          : `Link eingelesen: ${count} ${count === 1 ? 'Angabe' : 'Angaben'}. Sie können sie jetzt ändern.`) +
         (now === undefined
           ? ' Das Formular, das der Link öffnet, gibt es in dieser App nicht – bitte wählen Sie, was der Link öffnen soll.'
           : ''),

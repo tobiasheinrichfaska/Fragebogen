@@ -161,6 +161,53 @@ test('„Vorerst überspringen“ works on a table whose rows were just removed'
   await expectQuiet(page, found);
 });
 
+test('a required table whose only row is empty is refused like one without rows', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  const fields = formFields('lohnmeldung', true);
+  const openTable = async (id: string) => {
+    const table = fields.find((field) => field.id === id);
+    await app
+      .locator('.summary-row')
+      .filter({ has: page.locator('dt', { hasText: table?.label ?? '' }) })
+      .getByRole('button', { name: /^(ändern|beantworten)$/ })
+      .click();
+    await expect.poll(() => heading(app)).toBe(table?.question);
+    return table?.question;
+  };
+  const rows = app.locator('fieldset.table-row');
+  const onlyAnEmptyRow = async () => {
+    while ((await rows.count()) > 0) {
+      await rows
+        .first()
+        .getByRole('button', { name: /entfernen$/ })
+        .click();
+    }
+    await app.getByRole('button', { name: /hinzufügen$/ }).click();
+  };
+  // A voluntary table takes its empty row as none.
+  const values = await openTable('monatWerte');
+  await onlyAnEmptyRow();
+  await app.locator('.nav .primary').click();
+  await expect.poll(() => heading(app)).not.toBe(values);
+
+  const people = await openTable('mitarbeitende');
+  await onlyAnEmptyRow();
+  const error = app.locator('.table-cell .field-error');
+  await app.locator('.nav .primary').click();
+  await expect(error).toHaveText('Bitte ausfüllen oder die Zeile entfernen.');
+  await expect(rows.first().locator('input').first()).toBeFocused();
+  await rows.first().locator('input').first().press('Enter');
+  expect(await heading(app)).toBe(people);
+  // The links that leave still pass; the summary names the table as missing.
+  await app.getByRole('button', { name: SUMMARY_LINK }).click();
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await expect(app.getByRole('group', { name: 'Fehlende Pflichtangaben' })).toBeVisible();
+  await expectQuiet(page, found);
+});
+
 test('a link that leaves an untouched question does not answer it', async ({ page }, testInfo) => {
   const { found, app } = await openApp(page);
   await personAtFamilyName(app);
@@ -617,6 +664,75 @@ test('a link to a form without master data says nothing about its data', async (
   await expectQuiet(page, found);
 });
 
+test('texts about the data of a link follow their number', async ({ page }) => {
+  // One more datum than the employer's part takes: the Mandantennummer belongs to other forms.
+  const { found, app } = await openApp(
+    page,
+    '#stammdaten=1&firma=Beispiel+Bau+GmbH&betriebsnummer=12345671&mandantennummer=10023',
+  );
+  await press(app, SOFORT);
+  await press(app, 'Ich bin: Arbeitgeber');
+  await app.getByRole('button', { name: SUMMARY_LINK }).click();
+  await expect(app.locator('.card')).toContainText(
+    'Eine weitere Angabe aus Ihrem bisherigen Link bleibt erhalten.',
+  );
+  await app.getByRole('button', { name: 'Fragebogen verwerfen' }).click();
+
+  await press(app, 'Stammdaten-Link');
+  const form = app.locator('.master-link-form');
+  const read = async (fragment: string) => {
+    await form.locator('#master-paste').fill(`https://example.org/${fragment}`);
+    await press(form, 'Einlesen');
+  };
+  await read('#stammdaten=1&formular=sofortmeldung&betriebsnummer=12345671');
+  await expect(form).toContainText('Link eingelesen: 1 Angabe. Sie können sie jetzt ändern.');
+  await read('#stammdaten=1&formular=sepa-mandat');
+  await expect(form).toContainText('Link eingelesen: Er enthält keine Stammdaten.');
+  await expectQuiet(page, found);
+});
+
+test('a Stammdaten-Link does not hide that another station’s answer changed', async ({
+  page,
+}, testInfo) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-person-unterschrieben');
+  // The employer's draft takes the name over, then the person signs another one.
+  await press(app, 'Ich bin: Arbeitgeber');
+  await app.getByRole('button', { name: PAUSE_LINK }).click();
+  await press(app, 'Neue Fassung beginnen');
+  const name = formFields('sofortmeldung', true).find((field) => field.id === 'familienname');
+  await app
+    .locator('.summary-row')
+    .filter({ has: page.locator('dt', { hasText: name?.label ?? '' }) })
+    .first()
+    .getByRole('button', { name: 'ändern' })
+    .click();
+  await expect.poll(() => heading(app)).toBe(FAMILIENNAME);
+  await box(app).fill('Neumann');
+  await press(app, 'Zurück zur Zusammenfassung');
+  await press(app, 'Weiter zum Abschluss');
+  await press(app, 'Namen tippen');
+  await app.locator('.typed-name input').fill('Erika Neumann');
+  await app.locator('label.confirm input').check();
+  await press(app, 'Unterschreiben und abschließen');
+  await toOverview(app);
+  const { path } = await download(
+    page,
+    app,
+    'Zwischenstand speichern',
+    testInfo.outputPath('zwischenstand.json'),
+  );
+  await expectQuiet(page, found);
+
+  await page.goto('about:blank');
+  const next = await openApp(page, '#stammdaten=1&firma=Beispiel+Bau+GmbH&betriebsnummer=12345671');
+  await next.app.locator('input[type=file]').setInputFiles(path);
+  await press(next.app, 'Weitermachen');
+  const banner = next.app.locator('.banner');
+  await expect(banner).toContainText('Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.');
+  await expect(banner).toContainText('ist jetzt „Neumann“.');
+  await expectQuiet(page, next.found);
+});
+
 test('the focus follows the password question and stays after a wrong password', async ({
   page,
 }) => {
@@ -688,6 +804,16 @@ test('hand-over to the payroll program: the entry of the box found again, one sh
   await question.getByRole('button', { name: 'Abbrechen' }).press('Enter');
   await expect(question).toHaveCount(0);
   await expect(file).toBeFocused();
+  await expectQuiet(page, found);
+});
+
+test('a sheet of one page is not „1 Seiten“', async ({ page }) => {
+  test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+  const { found, app } = await openTestApp(page, 'kanzlei-sofortmeldung-personalnummer');
+  await app.locator('.export').getByRole('button', { name: 'Erfassungsblatt als PDF' }).click();
+  await expect(app.locator('.banner').filter({ hasText: 'Erfassungsblatt „' })).toContainText(
+    'erstellt (1 Seite) – zur Ablage in der Personalakte.',
+  );
   await expectQuiet(page, found);
 });
 
