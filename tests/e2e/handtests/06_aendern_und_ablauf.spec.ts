@@ -1,7 +1,7 @@
 // Former manual tests of manual_tests/06_aendern_und_ablauf.md, played in the test build, the public
 // build and on docs/ablaufplan.html (Tobias 2026-11-08: only what a virtual browser cannot check stays
 // a manual test).
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
@@ -1116,10 +1116,27 @@ test('MT-100: the wage tax rules of the link are preset with the question, until
   await expectQuiet(page, found);
 });
 
+/** The master-data link of the start point MT-100 opens, without its „#“. */
+const STAMMDATEN_LINK = (
+  JSON.parse(
+    readFileSync(
+      fileURLToPath(
+        new URL(
+          '../../../manual_tests/startpunkte/personalfragebogen-stammdaten-link.json',
+          import.meta.url,
+        ),
+      ),
+      'utf8',
+    ),
+  ) as { link: string }
+).link;
+
 test('MT-101: the link for next time keeps the other forms’ data; a link of another version is refused', async ({
   page,
 }) => {
-  const { found, app } = await openTestApp(page, 'personalfragebogen-stammdaten-link');
+  const { found, app } = await openTestApp(page);
+  // The link of the start point plus a key that only other forms use, opened like a bookmark.
+  await page.goto(`${page.url()}#${STAMMDATEN_LINK}&mandantennummer=10023`);
   await button(app, 'Ich bin: Arbeitgeber').click();
   await expect(
     note(app, 'Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.'),
@@ -1137,12 +1154,14 @@ test('MT-101: the link for next time keeps the other forms’ data; a link of an
       'Privathaushalt',
     ]),
   );
-  expect(text).toContain('Weitere 4 Angaben aus Ihrem bisherigen Link bleiben erhalten.');
+  // The four rules for Minijobs and short-term jobs (not applied yet) and the other forms' key.
+  expect(text).toContain('Weitere 5 Angaben aus Ihrem bisherigen Link bleiben erhalten.');
   const link = await next.getByLabel('Stammdaten-Link').inputValue();
   const params = new URLSearchParams(fragmentOf(link).slice(1));
   expect(params.get('lohnsteuerMinijob')).toBe('pauschal2');
   expect(params.get('lohnsteuerAushilfe')).toBe('pauschal25');
-  // Master data only: nothing about the person.
+  expect(params.get('mandantennummer')).toBe('10023');
+  // Apart from it only this form's master data: nothing about the person.
   const masterKeys = new Set([
     'stammdaten',
     'formular',
@@ -1151,7 +1170,7 @@ test('MT-101: the link for next time keeps the other forms’ data; a link of an
       ...(field.masterDataCases ?? []).map((c) => c.key),
     ]),
   ]);
-  expect([...params.keys()].filter((key) => !masterKeys.has(key))).toEqual([]);
+  expect([...params.keys()].filter((key) => !masterKeys.has(key))).toEqual(['mandantennummer']);
 
   // The link of another version, typed into the address bar of this tab: the app starts anew
   // (a link the app followed has left the address bar, audit 2026-11-18).

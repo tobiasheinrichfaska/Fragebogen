@@ -329,7 +329,7 @@ test('an unsealed part passes on as a Zwischenstand link and is continued elsewh
 // Discarding a draft (2026-12-24) changes the questionnaire on the overview: until the new link was
 // encrypted, the old one still stood there as „Link zur Weitergabe“, the draft in it.
 test('a protected link goes with the discarded draft it carries', async ({ page }) => {
-  // The question before discarding is accepted by the guard.
+  // serveHosted accepts the question before discarding.
   const foreign = await serveHosted(page);
   await page.goto(`${ORIGIN}/`);
   await press(page, 'Personalfragebogen: Angaben für die Sofortmeldung');
