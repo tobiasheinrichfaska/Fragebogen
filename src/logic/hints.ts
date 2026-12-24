@@ -2164,7 +2164,10 @@ export function checkHints(questionnaire: Questionnaire, definition: FormDefinit
   ];
 }
 
-/** The fields a hint reads: its condition's fields, then its test's arguments, each once. */
+/**
+ * The fields a hint reads: its test's arguments, then its condition's fields, each once. The
+ * order counts: „ändern“ at a filling hint leads to the first of them that is asked.
+ */
 export function hintFields(hint: Pick<CheckHint, 'when' | 'test'>): FieldId[] {
   const ids: FieldId[] = [...(hint.test?.args ?? [])];
   if (hint.when) forEachLeaf(hint.when, '$', (leaf) => ids.push(leaf.field));
