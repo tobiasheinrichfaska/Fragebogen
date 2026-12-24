@@ -656,3 +656,86 @@ describe('step and adopted children', () => {
     expect(hint?.source).toContain('§ 55 Abs. 4 SGB XI');
   });
 });
+
+// Audit 2026-12-24: the TzBfG speaks of employment contracts; a training ends by law (§ 21 BBiG).
+describe('reason and written form of a fixed term', () => {
+  const FIXED = {
+    agBefristet: true,
+    agBefristungsart: 'kalender',
+    agBefristetBis: '2029-02-28',
+    agBefristungsgrund: 'ohneSachgrund',
+    agBefristungSchriftlich: 'ja',
+    agBefristungSchriftlichAm: '2026-03-02',
+  };
+  const REASON = ['agBefristungsgrund', 'agBefristungSchriftlich', 'agBefristungSchriftlichAm'];
+  const askedOf = (job: Answers, of = form) =>
+    REASON.filter((id) => asked('arbeitgeber', id, job, of));
+  const about = (job: Answers, of = form) =>
+    hints(person(), job, of).filter((id) => id.startsWith('befristungN'));
+
+  it.each(['ausbildung', 'dualesStudium', 'freiwilligendienst'])('are not asked: %s', (kind) => {
+    const late = employer({ ...FIXED, agBeschaeftigungsart: kind });
+    const open = employer({
+      ...FIXED,
+      agBeschaeftigungsart: kind,
+      agBefristungSchriftlich: 'nein',
+    });
+    expect(askedOf(late, before)).toEqual(REASON);
+    expect(about(late, before)).toEqual(['befristungNachBeginn']);
+    expect(askedOf(late)).toEqual([]);
+    expect(about(late)).toEqual([]);
+    expect(about(open)).toEqual([]);
+    // The end stays: the Tätigkeitsschlüssel and the payroll read it.
+    expect(asked('arbeitgeber', 'agBefristetBis', late)).toBe(true);
+  });
+
+  it('are still asked of an employment contract', () => {
+    expect(askedOf(employer(FIXED))).toEqual(REASON);
+    expect(about(employer(FIXED))).toEqual(['befristungNachBeginn']);
+    expect(about(employer({ ...FIXED, agBefristungSchriftlich: 'nein' }))).toEqual([
+      'befristungNichtSchriftlich',
+    ]);
+  });
+
+  it('leave out an earlier training with the same employer (BAG, 7 AZR 375/10)', () => {
+    const again = employer({
+      ...FIXED,
+      agFrueherBeschaeftigt: true,
+      agErsteintritt: '2022-09-01',
+    });
+    expect(hints(person(), again)).toContain('sachgrundlosVorbeschaeftigung');
+    const hint = form.definition.checkHints?.find((h) => h.id === 'sachgrundlosVorbeschaeftigung');
+    expect(hint?.message).toMatch(/Berufsausbildung beim selben Arbeitgeber zählt nicht/);
+    expect(hint?.source).toContain('7 AZR 375/10');
+    expect(fieldOf('agErsteintritt').because).toMatch(/Berufsausbildung/);
+  });
+});
+
+// Audit 2026-12-24: neither the Aktivrente nor the change from 120 to 119 concerns a Minijob.
+describe('the Regelaltersgrenze soon after the start', () => {
+  const messageOf = (id: string) => form.definition.checkHints?.find((h) => h.id === id)?.message;
+
+  it('is told apart for Minijobs and short-term jobs', () => {
+    const job = minijob({ agBeschaeftigungsbeginn: '2026-06-01' });
+    const soon = person({ geburtsdatum: '1960-02-17' });
+    expect(proposals(soon, job)).toBe('109 · 6100');
+    expect(hints(soon, job)).toEqual(
+      expect.arrayContaining(['regelaltersgrenzeBald', 'regelaltersgrenzeImMonat']),
+    );
+    expect(messageOf('regelaltersgrenzeBald')).toMatch(
+      /beides betrifft Minijobs und kurzfristige Beschäftigungen nicht/,
+    );
+    expect(messageOf('regelaltersgrenzeImMonat')).toMatch(
+      /Minijob \(109\).*5 statt 1.*kurzfristige Beschäftigung \(110\) bleibt unverändert/,
+    );
+  });
+});
+
+// Audit 2026-12-24: the person enters the name without „von“; the employer was not told to.
+describe('the family name in the employer part', () => {
+  it('is asked without title and Vorsatzwort, as in the person part', () => {
+    const rule = /[Oo]hne Titel wie „Dr\.“ und ohne Vorsatzwort wie „von“/;
+    expect(fieldOf('familienname').help).toMatch(rule);
+    expect(fieldOf('agFamilienname').help).toMatch(rule);
+  });
+});

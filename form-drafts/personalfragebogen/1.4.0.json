@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T22:37",
+  "revised": "2026-12-24T22:42",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -3573,6 +3573,7 @@
           "maxLength": 30,
           "label": "Familienname der beschäftigten Person",
           "question": "Wie lautet der Familienname der beschäftigten Person?",
+          "help": "Ohne Titel wie „Dr.“ und ohne Vorsatzwort wie „von“; danach fragt der Teil der beschäftigten Person gesondert.",
           "required": true,
           "purpose": "Zuordnung zu den Angaben der beschäftigten Person",
           "fromRole": {
@@ -3707,7 +3708,7 @@
               }
             ]
           },
-          "because": "Bei einer früheren Beschäftigung oder bei einer Änderung eines bestehenden Arbeitsverhältnisses weicht der erste Eintritt vom jetzigen Beginn ab; er zählt für die Betriebszugehörigkeit und schließt eine sachgrundlose Befristung grundsätzlich aus (§ 14 Abs. 2 S. 2 TzBfG); bei einer kurzfristigen Beschäftigung zählen auch die früheren Zeiten bei demselben Arbeitgeber (Geringfügigkeits-Richtlinien B 2.3.2).",
+          "because": "Bei einer früheren Beschäftigung oder bei einer Änderung eines bestehenden Arbeitsverhältnisses weicht der erste Eintritt vom jetzigen Beginn ab; er zählt für die Betriebszugehörigkeit und schließt eine sachgrundlose Befristung grundsätzlich aus, außer nach einer Berufsausbildung (§ 14 Abs. 2 S. 2 TzBfG); bei einer kurzfristigen Beschäftigung zählen auch die früheren Zeiten bei demselben Arbeitgeber (Geringfügigkeits-Richtlinien B 2.3.2).",
           "purpose": "Betriebszugehörigkeit; Vorbeschäftigung bei Befristungen (§ 14 Abs. 2 S. 2 TzBfG); Zeitgrenzen der kurzfristigen Beschäftigung (§ 8 Abs. 1 Nr. 2 SGB IV)"
         },
         {
@@ -4933,10 +4934,20 @@
           "question": "Aus welchem Grund ist das Arbeitsverhältnis befristet?",
           "required": true,
           "showIf": {
-            "field": "agBefristet",
-            "equals": true
+            "all": [
+              {
+                "field": "agBefristet",
+                "equals": true
+              },
+              {
+                "not": {
+                  "field": "agBeschaeftigungsart",
+                  "in": ["ausbildung", "dualesStudium", "freiwilligendienst"]
+                }
+              }
+            ]
           },
-          "because": "Nur eine Befristung braucht einen Sachgrund oder die Voraussetzungen einer Befristung ohne Sachgrund (§ 14 Abs. 1, 2 TzBfG).",
+          "because": "Nur eine Befristung braucht einen Sachgrund oder die Voraussetzungen einer Befristung ohne Sachgrund (§ 14 Abs. 1, 2 TzBfG). Ausbildung, duales Studium und Freiwilligendienst sind ohnehin auf Zeit angelegt; dort entfällt die Frage.",
           "purpose": "Wirksamkeit der Befristung (§ 14 Abs. 1, 2 TzBfG)",
           "options": [
             {
@@ -4991,10 +5002,20 @@
           "question": "Ist die Befristung schriftlich vereinbart?",
           "required": true,
           "showIf": {
-            "field": "agBefristet",
-            "equals": true
+            "all": [
+              {
+                "field": "agBefristet",
+                "equals": true
+              },
+              {
+                "not": {
+                  "field": "agBeschaeftigungsart",
+                  "in": ["ausbildung", "dualesStudium", "freiwilligendienst"]
+                }
+              }
+            ]
           },
-          "because": "Eine Befristung ist nur mit schriftlicher Vereinbarung wirksam; sonst gilt das Arbeitsverhältnis als unbefristet (§ 14 Abs. 4, § 16 TzBfG).",
+          "because": "Eine Befristung ist nur mit schriftlicher Vereinbarung wirksam; sonst gilt das Arbeitsverhältnis als unbefristet (§ 14 Abs. 4, § 16 TzBfG). Ausbildung, duales Studium und Freiwilligendienst sind ohnehin auf Zeit angelegt; dort entfällt die Frage.",
           "purpose": "Wirksamkeit der Befristung (§ 14 Abs. 4, § 16 TzBfG)",
           "options": [
             {
@@ -7589,7 +7610,7 @@
         "fn": "regelaltersgrenzeInnerhalbEinesJahres",
         "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
       },
-      "message": "Die Person erreicht die Regelaltersgrenze innerhalb eines Jahres nach Beschäftigungsbeginn: ab dem Folgemonat gelten Aktivrente und Versicherungsfreiheit in der Arbeitslosenversicherung.",
+      "message": "Die Person erreicht die Regelaltersgrenze innerhalb eines Jahres nach Beschäftigungsbeginn: ab dem Folgemonat gelten Aktivrente und Versicherungsfreiheit in der Arbeitslosenversicherung; beides betrifft Minijobs und kurzfristige Beschäftigungen nicht.",
       "source": "§ 3 Nr. 21 EStG, § 28 Abs. 1 Nr. 1 SGB III"
     },
     {
@@ -7598,8 +7619,8 @@
         "fn": "regelaltersgrenzeImMonat",
         "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
       },
-      "message": "Die Regelaltersgrenze wird in dem Monat erreicht, in dem die Beschäftigung beginnt: Bis zum Monatsende gilt noch die Versicherungspflicht in der Arbeitslosenversicherung, mit einer Altersvollrente auch in der Rentenversicherung. Ab dem Folgemonat ummelden (mit Altersvollrente 119 statt 120).",
-      "source": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI, § 28 Abs. 1 Nr. 1 SGB III"
+      "message": "Die Regelaltersgrenze wird in dem Monat erreicht, in dem die Beschäftigung beginnt: Bis zum Monatsende gilt noch die Versicherungspflicht in der Arbeitslosenversicherung, mit einer Altersvollrente auch in der Rentenversicherung. Ab dem Folgemonat ummelden (mit Altersvollrente 119 statt 120). Anders bei geringfügiger Beschäftigung: Sie ist ohnehin arbeitslosenversicherungsfrei; ein Minijob (109) mit Altersvollrente wird ab dem Folgemonat rentenversicherungsfrei, wenn die Person nicht verzichtet (Rentenversicherung 5 statt 1), eine kurzfristige Beschäftigung (110) bleibt unverändert.",
+      "source": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI, § 27 Abs. 2, § 28 Abs. 1 Nr. 1 SGB III"
     },
     {
       "id": "aktivrenteMinijob",
@@ -8039,8 +8060,8 @@
           }
         ]
       },
-      "message": "Sachgrundlose Befristung trotz früherer Beschäftigung beim selben Arbeitgeber: grundsätzlich unzulässig, Ausnahmen nur bei sehr lange zurückliegender oder ganz anders gearteter Vorbeschäftigung.",
-      "source": "§ 14 Abs. 2 S. 2 TzBfG; BVerfG, Beschluss vom 06.06.2018 – 1 BvL 7/14"
+      "message": "Sachgrundlose Befristung trotz früherer Beschäftigung beim selben Arbeitgeber: grundsätzlich unzulässig, Ausnahmen nur bei sehr lange zurückliegender oder ganz anders gearteter Vorbeschäftigung. Eine frühere Berufsausbildung beim selben Arbeitgeber zählt nicht als Vorbeschäftigung.",
+      "source": "§ 14 Abs. 2 S. 2 TzBfG; BVerfG, Beschluss vom 06.06.2018 – 1 BvL 7/14; BAG, Urteil vom 21.09.2011 – 7 AZR 375/10"
     },
     {
       "id": "mehrfachUeberBbgMonatsentgelt",

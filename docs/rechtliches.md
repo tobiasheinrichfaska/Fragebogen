@@ -601,6 +601,15 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   _nicht gefunden_.
 - **Aussicht auf Weiterbeschäftigung** bei einer Befristung von mindestens zwei Monaten: Angabe der
   Arbeitsbescheinigung (§ 312 SGB III; Vordruck BA II 2, siehe den Entwurf Austritt).
+- **Sachgrund und Schriftform der Befristung** (seit 1.4.0): § 14 TzBfG gilt für Arbeitsverträge. Ein
+  Berufsausbildungsverhältnis ist kein Arbeitsverhältnis in diesem Sinne (BAG, Urteil vom 21.09.2011 – 7 AZR
+  375/10, zu § 14 Abs. 2 S. 2) und endet mit der Ausbildungsdauer (§ 21 Abs. 1 BBiG). Bei Ausbildung, dualem
+  Studium und Freiwilligendienst fragt der Fragebogen deshalb nicht nach Grund und Schriftform. Zu § 14
+  Abs. 4 selbst wurde keine Entscheidung _gefunden_, für duales Studium und Freiwilligendienst keine
+  maßgebliche Quelle. Eine frühere Ausbildung beim selben Arbeitgeber hindert eine Befristung ohne Sachgrund nicht.
+- **Aktivrente** (§ 3 Nr. 21 EStG): nur, wenn der Arbeitgeber Rentenbeiträge nach § 168 Abs. 1 Nr. 1, 1d
+  oder Abs. 3, § 172 Abs. 1 oder § 172a SGB VI zahlt, also nicht im Minijob und nicht in einer kurzfristigen
+  Beschäftigung.
 
 ## Quellen
 
