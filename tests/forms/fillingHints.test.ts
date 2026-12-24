@@ -8,6 +8,7 @@ import { parseFormDefinition } from '../../src/logic/formDefinition';
 import { fillingHints, hintFields } from '../../src/logic/hints';
 import {
   answer,
+  deferEmptied,
   enterRole,
   startSession,
   type Session,
@@ -45,6 +46,19 @@ function person(values: Readonly<Record<string, unknown>>): Session {
 }
 
 describe('a hint shown while filling in (Sofortmeldung 1.1.0)', () => {
+  it('warns also when an answer just deleted is skipped, as „Weiter“ does (audit 2026-12-24)', () => {
+    const before = must(
+      answer(
+        person({ ...PERSON, geburtsnameWieFamilienname: false, geburtsname: 'Schmidt' }),
+        'versicherungsnummer',
+        '65 170590 M 520',
+      ),
+    );
+    const emptied = warningsOf(answer(before, 'geburtsdatum', null));
+    expect(emptied).toContain('Anfangsbuchstabe des Geburtsnamens: S.');
+    expect(warningsOf(deferEmptied(before, 'geburtsdatum'))).toBe(emptied);
+  });
+
   it('warns right after the SV number when its letter does not fit the birth name', () => {
     const before = person({
       ...PERSON,

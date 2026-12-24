@@ -749,7 +749,9 @@ export function deferEmptied(session: Session, fieldId: string): SessionResult {
   const stored = role && currentPart(session.questionnaire, role)?.data[fieldId];
   if (stored === undefined || stored === null) return defer(session, fieldId);
   const emptied = answer(session, fieldId, null);
-  return emptied.ok ? defer(emptied.session, fieldId) : emptied;
+  if (!emptied.ok) return emptied;
+  const deferred = defer(emptied.session, fieldId);
+  return deferred.ok ? ok(deferred.session, [...emptied.warnings, ...deferred.warnings]) : deferred;
 }
 
 /** "Leer lassen" for a skipped voluntary question (see leaveQuestionEmpty). */

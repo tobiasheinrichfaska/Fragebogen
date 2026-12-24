@@ -14,6 +14,7 @@ import { importFileName } from '../logic/fileNames';
 import {
   buildLugImport,
   inputText,
+  type LugImport,
   neededInputs,
   type NeededInput,
   type SheetRow,
@@ -45,7 +46,11 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
   const [asking, setAsking] = useState(false);
   // Locked while the sheet is written, so a double click does not write two (audit 2026-12-24).
   const [writing, setWriting] = useState(false);
-  const [banner, setBanner] = useState<BannerMessage | undefined>();
+  // Only for the entries it was written from: „Teilen“ would hand out a sheet with the old number
+  // (audit 2026-12-24).
+  const [written, setWritten] = useState<
+    { result: LugImport; message: BannerMessage } | undefined
+  >();
   // The safety question takes the focus when it opens and gives it back when it goes (audit
   // 2026-12-24).
   const fileButton = useRef<HTMLButtonElement>(null);
@@ -73,6 +78,10 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
       }),
     [questionnaire, definition, mapping, mandant, employeeNumber, mode, entered],
   );
+
+  const banner = written?.result === result ? written.message : undefined;
+  const setBanner = (message: BannerMessage | undefined) =>
+    setWritten(message && { result, message });
 
   if (unfit.length > 0) {
     return (

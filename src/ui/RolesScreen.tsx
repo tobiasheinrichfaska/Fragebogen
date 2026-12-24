@@ -47,6 +47,16 @@ const PREFILL_LABEL: Readonly<Record<RoleState['state'], string>> = {
   signed: 'vorbelegt',
 };
 
+/** A role's state in words; a draft over a completed version is the new one, not that version. */
+function stateText({ role, state, version }: RoleState): string {
+  const prefills = role.prefills === true;
+  if (state === 'draft' && version !== undefined) {
+    return `neue ${prefills ? 'Vorbelegung' : 'Fassung'} begonnen, nicht abgeschlossen (abgeschlossen: Fassung ${version})`;
+  }
+  const label = (prefills ? PREFILL_LABEL : STATE_LABEL)[state];
+  return version === undefined ? label : `${label} (Fassung ${version})`;
+}
+
 export function RolesScreen(props: Props) {
   const {
     session,
@@ -94,8 +104,7 @@ export function RolesScreen(props: Props) {
                     {/* Only once decided: while it depends on another part it is still open. */}
                     {notNeeded && state.requirement.reason !== 'pending'
                       ? 'nicht nötig'
-                      : (state.role.prefills === true ? PREFILL_LABEL : STATE_LABEL)[state.state]}
-                    {state.version !== undefined ? ` (Fassung ${state.version})` : ''}
+                      : stateText(state)}
                   </span>
                   {note && <p className="muted">{note}</p>}
                 </div>

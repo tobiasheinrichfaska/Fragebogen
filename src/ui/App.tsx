@@ -415,7 +415,9 @@ function Workspace({
   const losesInbox = screen.kind === 'kanzlei' && inboxFilled;
   // Input typed in the open question or table, not yet taken over into the session.
   const [stepTyped, setStepTyped] = useState(false);
-  const unsaved = session?.dirty === true || stepTyped || losesInbox;
+  // Entries of the Stammdaten-Link form (its page or the Kanzlei station) in no copied link yet.
+  const [linkTyped, setLinkTyped] = useState(false);
+  const unsaved = session?.dirty === true || stepTyped || losesInbox || linkTyped;
   useEffect(() => {
     if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -658,28 +660,27 @@ function Workspace({
     setBanner({ tone: 'success', text: 'Der Entwurf wurde verworfen.' });
   };
 
-  const leaveKanzlei = () => {
-    if (
-      losesInbox &&
-      !confirm('Die eingelesenen Eingänge und Ihre Entscheidungen gehen verloren. Zur Startseite?')
-    ) {
-      return;
-    }
-    setScreen({ kind: 'start' });
+  /** Asks before the Kanzlei station or the page of the Stammdaten-Link goes with what it holds. */
+  const mayLeaveStation = (question: string): boolean => {
+    const losses = [
+      ...(losesInbox ? ['Die eingelesenen Eingänge und Ihre Entscheidungen gehen verloren.'] : []),
+      ...(linkTyped
+        ? ['Ihre Eingaben zum Stammdaten-Link gehen verloren; der Link ist so noch nicht kopiert.']
+        : []),
+    ];
+    return losses.length === 0 || confirm(`${losses.join(' ')} ${question}`);
+  };
+
+  const leaveStation = () => {
+    if (mayLeaveStation('Zur Startseite?')) setScreen({ kind: 'start' });
   };
 
   const continueResumed = () => {
     if (!offer) return;
     // The offer stays above every screen: answers given meanwhile are kept nowhere yet, nor is the
-    // inbox of the Kanzlei station. What a link opened and nobody touched may go.
-    if (
-      losesInbox &&
-      !confirm(
-        'Die eingelesenen Eingänge und Ihre Entscheidungen gehen verloren. Den angefangenen Fragebogen fortsetzen?',
-      )
-    ) {
-      return;
-    }
+    // inbox of the Kanzlei station or an uncopied Stammdaten-Link. What a link opened and nobody
+    // touched may go.
+    if (!mayLeaveStation('Den angefangenen Fragebogen fortsetzen?')) return;
     if (
       ((session?.dirty && session !== received?.session) || stepTyped) &&
       !confirm(
@@ -795,18 +796,20 @@ function Workspace({
             {...(remembered.ok && remembered.data ? { remembered: remembered.data } : {})}
             {...(remembered.ok && remembered.form ? { rememberedForm: remembered.form } : {})}
             onFilled={setInboxFilled}
-            onBack={leaveKanzlei}
+            onLinkTyped={setLinkTyped}
+            onBack={leaveStation}
           />
         )}
         {screen.kind === 'stammdaten' && (
           <Card title="Stammdaten-Link erstellen oder ändern">
             <MasterDataLinkForm
               registry={registry}
+              onTyped={setLinkTyped}
               {...(remembered.ok && remembered.data ? { initial: remembered.data } : {})}
               {...(remembered.ok && remembered.form ? { initialForm: remembered.form } : {})}
             />
             <div className="nav">
-              <button type="button" className="link" onClick={() => setScreen({ kind: 'start' })}>
+              <button type="button" className="link" onClick={leaveStation}>
                 Zur Startseite
               </button>
             </div>

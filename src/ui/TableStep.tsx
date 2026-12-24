@@ -92,7 +92,8 @@ export function TableStep({
 }: Props) {
   const part =
     session.role === undefined ? undefined : currentPart(session.questionnaire, session.role);
-  const [rows, setRows] = useState<Row[]>(() => rowsOf(field, part?.data[field.id]));
+  const answered = part?.data[field.id];
+  const [rows, setRows] = useState<Row[]>(() => rowsOf(field, answered));
   // The rows the step began with: every change sets a new list.
   const [untouched] = useState(rows);
   const [error, setError] = useState<
@@ -332,8 +333,12 @@ export function TableStep({
             type="button"
             onClick={() => {
               const result = deferEmptied(session, field.id);
-              if (result.ok) onSession(nextStep(result.session));
-              else setError({ text: result.message });
+              if (!result.ok) return setError({ text: result.message });
+              // As in a question: only deleted rows end the message of an earlier answer.
+              if (answered !== undefined && answered !== null) {
+                onWarnings(result.session, result.warnings);
+              }
+              onSession(nextStep(result.session));
             }}
           >
             Vorerst überspringen

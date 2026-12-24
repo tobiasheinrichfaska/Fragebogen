@@ -59,6 +59,8 @@ interface Props {
   initialInbox?: Inbox;
   /** Whether the inbox holds files of this visit: they are lost when the station is left. */
   onFilled: (filled: boolean) => void;
+  /** Whether the form of the Stammdaten-Link holds entries that are in no copied link yet. */
+  onLinkTyped: (typed: boolean) => void;
   onBack: () => void;
 }
 
@@ -88,6 +90,7 @@ export function KanzleiScreen({
   rememberedForm,
   initialInbox,
   onFilled,
+  onLinkTyped,
   onBack,
 }: Props) {
   const [inbox, setInbox] = useState<Inbox>(initialInbox ?? EMPTY_INBOX);
@@ -317,6 +320,7 @@ export function KanzleiScreen({
           <summary>Stammdaten-Link erstellen oder ändern</summary>
           <MasterDataLinkForm
             registry={registry}
+            onTyped={onLinkTyped}
             {...(remembered ? { initial: remembered } : {})}
             {...(rememberedForm === undefined ? {} : { initialForm: rememberedForm })}
           />

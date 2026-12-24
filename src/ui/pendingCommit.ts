@@ -25,7 +25,7 @@ export function usePendingCommit(pendingRef: PendingRef | undefined, commit: Com
   });
 }
 
-/** Tells the app frame whether the step holds typed input; none once the step is gone. */
+/** Tells the app frame whether a step or form holds typed input; none once it is gone. */
 export function useTyped(onTyped: (typed: boolean) => void, typed: boolean): void {
   useEffect(() => {
     onTyped(typed);

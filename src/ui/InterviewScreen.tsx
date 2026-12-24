@@ -419,6 +419,11 @@ function QuestionStep({
       setError(result.message);
       return;
     }
+    // Deleting an answer ends its message, as "Weiter" does; passing an open question leaves the
+    // message of an earlier answer (audit 2026-12-24).
+    if (value !== undefined && value !== null) {
+      onBanner(warningBanner(result.session, forms, result.warnings));
+    }
     onSession(nextStep(result.session));
   };
 

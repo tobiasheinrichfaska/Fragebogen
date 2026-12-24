@@ -817,6 +817,25 @@ test('a sheet of one page is not „1 Seiten“', async ({ page }) => {
   await expectQuiet(page, found);
 });
 
+test('the message about a written sheet goes once an input it was written with changed', async ({
+  page,
+}) => {
+  test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+  const { found, app } = await openTestApp(page, 'kanzlei-personalfragebogen-vollstaendig');
+  const exp = app.locator('.export');
+  const number = exp.locator('.export-numbers input').last();
+  const message = exp.locator('.banner').filter({ hasText: 'Erfassungsblatt „' });
+  await number.fill('77');
+  await exp.getByRole('button', { name: 'Erfassungsblatt als PDF' }).click();
+  await expect(message).toContainText('MA77');
+  // Only looking keeps it.
+  await exp.getByRole('button', { name: 'Erfassungsblatt ansehen' }).click();
+  await expect(message).toBeVisible();
+  await number.fill('78');
+  await expect(message).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
 /** Whether the browser would ask before this page is closed or loaded again. */
 const asksBeforeClosing = (page: Page) =>
   page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
@@ -868,6 +887,111 @@ test('the typed text of a question counts as unsaved until it is as it was', asy
   await expect.poll(() => asksBeforeClosing(page)).toBe(true);
   await box(app).fill('');
   await expect.poll(() => asksBeforeClosing(page)).toBe(false);
+  await expectQuiet(page, found);
+});
+
+/** Counts and refuses every question from now on, instead of the guard, which accepts them. */
+function refuseQuestions(page: Page): string[] {
+  const asked: string[] = [];
+  page.removeAllListeners('dialog');
+  page.on('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  return asked;
+}
+
+/** The copy button of a link works although the browser grants no clipboard here. */
+const clipboardWorks = (page: Page) =>
+  page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.resolve() },
+    });
+  });
+
+test('Stammdaten-Link: what was typed is asked for until the link is copied', async ({ page }) => {
+  await clipboardWorks(page);
+  const { found, app } = await openApp(page);
+  await press(app, 'Stammdaten-Link erstellen oder ändern');
+  const form = app.locator('div.master-link-form');
+  await form.locator('#master-opens').selectOption('personalfragebogen');
+  // Choosing the form is no input worth a question.
+  expect(await asksBeforeClosing(page)).toBe(false);
+  await form.locator('#master-firma').fill('Beispiel Gastro GmbH');
+  await expect.poll(() => asksBeforeClosing(page)).toBe(true);
+  const asked = refuseQuestions(page);
+  const home = app.getByRole('button', { name: 'Zur Startseite' });
+  await home.click();
+  expect(asked).toEqual([
+    'Ihre Eingaben zum Stammdaten-Link gehen verloren; der Link ist so noch nicht kopiert. Zur Startseite?',
+  ]);
+  await expect(form.locator('#master-firma')).toHaveValue('Beispiel Gastro GmbH');
+  // As it was: nothing to lose.
+  await form.locator('#master-firma').fill('');
+  await expect.poll(() => asksBeforeClosing(page)).toBe(false);
+
+  await form.locator('#master-firma').fill('Beispiel Gastro GmbH');
+  await form.getByRole('button', { name: 'Kopieren' }).click();
+  await expect(form).toContainText('Link kopiert.');
+  await expect.poll(() => asksBeforeClosing(page)).toBe(false);
+  // Changed since: the copied link is another one.
+  await form.locator('#master-firma').fill('Beispiel Hotel GmbH');
+  await expect.poll(() => asksBeforeClosing(page)).toBe(true);
+  // Copied by hand, as the page asks when the browser refuses the button.
+  await form.getByLabel('Stammdaten-Link').focus();
+  await page.keyboard.press('ControlOrMeta+C');
+  await expect.poll(() => asksBeforeClosing(page)).toBe(false);
+  await home.click();
+  await expect(app.getByRole('button', { name: /^Stammdaten-Link erstellen/ })).toBeVisible();
+  expect(asked).toHaveLength(1);
+  await expectQuiet(page, found);
+});
+
+test('Stammdaten-Link in the Kanzlei station: leaving asks for typed input too', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page);
+  await press(app, 'Eingänge zusammenführen');
+  await app.locator('details.master-link-form > summary').click();
+  const form = app.locator('div.master-link-form');
+  await form.locator('#master-opens').selectOption('personalfragebogen');
+  await form.locator('#master-firma').fill('Beispiel Gastro GmbH');
+  await expect.poll(() => asksBeforeClosing(page)).toBe(true);
+  const asked = refuseQuestions(page);
+  await app.getByRole('button', { name: 'Zur Startseite' }).click();
+  expect(asked).toEqual([
+    'Ihre Eingaben zum Stammdaten-Link gehen verloren; der Link ist so noch nicht kopiert. Zur Startseite?',
+  ]);
+  await expect(form.locator('#master-firma')).toHaveValue('Beispiel Gastro GmbH');
+  await expectQuiet(page, found);
+});
+
+test('the warning about an answer goes when the answer is deleted and skipped', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-person-ab-geburtsname');
+  const fields = formFields('sofortmeldung', true);
+  await answerUntil(
+    app,
+    fields,
+    { familienname: 'Musterfrau', geburtsdatum: '17.05.1990' },
+    'versicherungsnummer',
+  );
+  const NUMBER = await heading(app);
+  await box(app).fill('65170839J003');
+  await press(app, 'Weiter');
+  await expect.poll(() => heading(app)).not.toBe(NUMBER);
+  const warning = app.locator('.banner-warning', {
+    hasText: 'Die Versicherungsnummer passt nicht ganz',
+  });
+  await expect(warning).toBeVisible();
+  await press(app, 'Zurück');
+  await expect.poll(() => heading(app)).toBe(NUMBER);
+  await box(app).fill('');
+  await press(app, 'Vorerst überspringen');
+  await expect.poll(() => heading(app)).not.toBe(NUMBER);
+  await expect(warning).toHaveCount(0);
   await expectQuiet(page, found);
 });
 

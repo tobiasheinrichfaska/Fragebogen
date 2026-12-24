@@ -31,6 +31,7 @@ import { Banner, type BannerMessage } from './common';
 import { FieldInput } from './FieldInput';
 import { hasChoice, isTextLike } from './fieldKinds';
 import { MasterDataLink } from './MasterDataLink';
+import { useTyped } from './pendingCommit';
 
 interface Props {
   registry: FormRegistry;
@@ -38,6 +39,8 @@ interface Props {
   initial?: MasterData;
   /** The form that link opens. */
   initialForm?: string;
+  /** Whether it holds entries that are in no copied link yet (stable: a state setter). */
+  onTyped: (typed: boolean) => void;
 }
 
 /** Typed text for text-like entries, the chosen option or yes/no otherwise; null = no answer. */
@@ -70,6 +73,12 @@ const isEmpty = (raw: unknown) =>
   (typeof raw === 'string' && raw.trim() === '') ||
   (Array.isArray(raw) && raw.length === 0);
 
+/** Whether every entry holds the same in both; an emptied one is as good as one never filled. */
+const sameInputs = (a: Inputs, b: Inputs) => {
+  const held = (raw: unknown = null) => (isEmpty(raw) ? 'null' : JSON.stringify(raw));
+  return Object.keys({ ...a, ...b }).every((key) => held(a[key]) === held(b[key]));
+};
+
 /** The select's value while nothing is chosen; no form id can be "#". */
 const NOT_CHOSEN = '#';
 
@@ -88,7 +97,7 @@ function opensOf(
   return data === undefined ? undefined : '';
 }
 
-export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
+export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: Props) {
   const forms = useMemo(() => latestForms(registry), [registry]);
   // What the link opens is chosen first, then only that form's data are shown (Tobias 2026-11-05);
   // "" = the start page with the data of every form, undefined = not chosen yet.
@@ -100,6 +109,10 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
     [catalog, opened, opens],
   );
   const [inputs, setInputs] = useState<Inputs>(() => inputsOf(catalog, initial));
+  // The entries of the link read in or copied last: nothing is lost with them (audit 2026-12-24).
+  const [linked, setLinked] = useState(inputs);
+  useTyped(onTyped, !sameInputs(inputs, linked));
+  const copied = () => setLinked(inputs);
   // Keys this app does not know (e.g. from a newer version) stay in the link unchanged.
   const [kept, setKept] = useState<MasterData>(() => keptOf(catalog, initial));
   const [pasted, setPasted] = useState('');
@@ -148,7 +161,9 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
     }
     const now = opensOf(forms, parsed.data, parsed.form);
     const count = Object.keys(parsed.data).length;
-    setInputs(inputsOf(catalog, parsed.data));
+    const read = inputsOf(catalog, parsed.data);
+    setInputs(read);
+    setLinked(read);
     setKept(keptOf(catalog, parsed.data));
     setOpens(now);
     setPasted('');
@@ -269,8 +284,8 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
             text: 'Was diese Angaben bewirken:',
             detail: exclusions.map((exclusion) =>
               exclusion.kind === 'always'
-                ? `${exclusion.form}: Die App macht für diesen Betrieb keine Vorschläge – ${exclusion.message}`
-                : `${exclusion.form}: Je nach den Angaben zur Person macht die App keine Vorschläge – ${exclusion.message}`,
+                ? `${exclusion.form}: Für diesen Betrieb lässt sich der Fragebogen nicht abschließen und nicht weitergeben – ${exclusion.message}`
+                : `${exclusion.form}: Je nach den Angaben zur Person lässt sich der Fragebogen nicht abschließen und nicht weitergeben – ${exclusion.message}`,
             ),
           }}
         />
@@ -296,7 +311,10 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
         )}
         {link?.ok && (
           <>
-            <MasterDataLink url={`${base}${link.fragment}`} />
+            {/* Also copied by hand, as the page asks when the browser refuses the button. */}
+            <div onCopy={copied}>
+              <MasterDataLink url={`${base}${link.fragment}`} onCopied={copied} />
+            </div>
             <p className="muted">
               {link.fragment.length.toLocaleString('de-DE')} von{' '}
               {MASTER_DATA_LINK_MAX_LENGTH.toLocaleString('de-DE')} Zeichen. Legen Sie den Link als

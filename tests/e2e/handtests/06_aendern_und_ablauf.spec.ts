@@ -401,7 +401,9 @@ test('a version begun by mistake is discarded in the overview after a question; 
   await app.locator('.question input').first().fill('Falsch');
   await step(app, primary(app));
   await pause.click();
-  await expect(person).toContainText('begonnen, nicht abgeschlossen (Fassung 1)');
+  await expect(person).toContainText(
+    'neue Fassung begonnen, nicht abgeschlossen (abgeschlossen: Fassung 1)',
+  );
   await expect(pdf).toBeDisabled();
 
   await discard.click();
@@ -973,11 +975,11 @@ test('MT-99: the master-data link page shows one form’s data and names what it
   const sea = masterEntry(form, question('agSeeschifffahrt'));
   await radio(household, 'Ja').click();
   await expect(effects).toContainText(
-    'Je nach den Angaben zur Person macht die App keine Vorschläge – Minijob oder kurzfristige Beschäftigung im Privathaushalt',
+    'Je nach den Angaben zur Person lässt sich der Fragebogen nicht abschließen und nicht weitergeben – Minijob oder kurzfristige Beschäftigung im Privathaushalt',
   );
   await radio(kind, option('agBetriebsart', 'knappschaft')).click();
   await expect(effects).toContainText(
-    'Die App macht für diesen Betrieb keine Vorschläge – Beschäftigung in einem knappschaftlichen Betrieb',
+    'Für diesen Betrieb lässt sich der Fragebogen nicht abschließen und nicht weitergeben – Beschäftigung in einem knappschaftlichen Betrieb',
   );
   await radio(sea, 'Ja').click();
   await expect(effects).toContainText('Beschäftigung an Bord eines Seeschiffs');
