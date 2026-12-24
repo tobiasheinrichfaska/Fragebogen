@@ -227,7 +227,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
         </button>
       </div>
       {asking && result.text !== undefined && result.confirm && (
-        <div className="confirm" role="alertdialog" aria-label="Sicherheitsfrage">
+        <div className="safety-question" role="alertdialog" aria-label="Sicherheitsfrage">
           <p>
             <strong>Sicherheitsfrage:</strong> {result.confirm}
           </p>

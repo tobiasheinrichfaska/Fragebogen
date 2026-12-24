@@ -638,6 +638,9 @@ test('photos of a print-out stay collected when another file comes in between', 
   await qrProgress(app);
   await openFile(page, app, broken);
   await expect(app.locator('.banner-error')).toContainText('Die Datei lässt sich nicht lesen.');
+  // A PDF that opens a questionnaire without the codes leaves them as well (audit 2026-12-24).
+  await openFile(page, app, path);
+  await press(stand(app), 'Fragebogen schließen');
   for (const photo of rest) await openFile(page, app, photo);
   await expect(app.locator('.banner').filter({ hasText: VERIFIED })).toContainText(FROM_PAPER);
 

@@ -148,7 +148,41 @@ export function App({ start }: { start?: PreparedStart }) {
   );
 }
 
-/** A link protected by a password asks for it first (Tobias 2026-11-06); all else goes on. */
+/** Whether the access notice of the local configuration is still to be confirmed in this visit. */
+const accessNeeded = (): boolean =>
+  !accessConfirmedThisVisit() &&
+  accessGateNeeded({
+    notice: APP_CONFIG.accessNotice,
+    protocol: location.protocol,
+    remembered: loadAccess(),
+  });
+
+/** The access notice as a page of its own; confirmed once per visit unless remembered. */
+function AccessPage({ notice, onConfirmed }: { notice: string; onConfirmed: () => void }) {
+  return (
+    <main className="shell">
+      <header className="app-header">
+        <div>
+          <h1>{APP_NAME}</h1>
+        </div>
+      </header>
+      <AccessGate
+        notice={notice}
+        onConfirm={(remember) => {
+          if (remember) saveAccess(accessToken(notice));
+          confirmAccessForVisit();
+          onConfirmed();
+        }}
+      />
+      <LegalFooter />
+    </main>
+  );
+}
+
+/**
+ * A link protected by a password asks for it first (Tobias 2026-11-06), but not before the access
+ * notice (audit 2026-12-24); all else goes on.
+ */
 function LinkGate({ registry }: { registry: FormRegistry }) {
   const [locked] = useState(() => {
     const parsed = parseTransferFragment(location.hash);
@@ -156,7 +190,13 @@ function LinkGate({ registry }: { registry: FormRegistry }) {
   });
   const [unlocked, setUnlocked] = useState<string | undefined>();
   const [skipped, setSkipped] = useState(false);
+  const [accessOpen, setAccessOpen] = useState(accessNeeded);
   if (locked && unlocked === undefined && !skipped) {
+    if (accessOpen && APP_CONFIG.accessNotice !== undefined) {
+      return (
+        <AccessPage notice={APP_CONFIG.accessNotice} onConfirmed={() => setAccessOpen(false)} />
+      );
+    }
     return (
       <UnlockLinkScreen
         locked={locked}
@@ -278,15 +318,7 @@ function Workspace({
   const [inboxFilled, setInboxFilled] = useState(false);
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   // The access notice of the local configuration, asked once per visit unless remembered.
-  const [accessOpen, setAccessOpen] = useState(
-    () =>
-      !accessConfirmedThisVisit() &&
-      accessGateNeeded({
-        notice: APP_CONFIG.accessNotice,
-        protocol: location.protocol,
-        remembered: loadAccess(),
-      }),
-  );
+  const [accessOpen, setAccessOpen] = useState(accessNeeded);
   const [banner, setBanner] = useState<BannerMessage | undefined>(
     () => transferred?.message ?? startBanner(start, remembered, linked),
   );
@@ -485,7 +517,7 @@ function Workspace({
         setBanner(opened.message);
         return undefined;
       }
-      if (opened.codesDone || opened.kind === 'session') collected.current = [];
+      if (opened.codesDone) collected.current = [];
       if (opened.kind === 'error') {
         setBanner(opened.message);
         return undefined;
@@ -677,25 +709,7 @@ function Workspace({
 
   // Clients only (Tobias 2026-11-13): nothing of the app before the notice is confirmed.
   if (accessOpen && APP_CONFIG.accessNotice !== undefined) {
-    const notice = APP_CONFIG.accessNotice;
-    return (
-      <main className="shell">
-        <header className="app-header">
-          <div>
-            <h1>{APP_NAME}</h1>
-          </div>
-        </header>
-        <AccessGate
-          notice={notice}
-          onConfirm={(remember) => {
-            if (remember) saveAccess(accessToken(notice));
-            confirmAccessForVisit();
-            setAccessOpen(false);
-          }}
-        />
-        <LegalFooter />
-      </main>
-    );
+    return <AccessPage notice={APP_CONFIG.accessNotice} onConfirmed={() => setAccessOpen(false)} />;
   }
 
   return (

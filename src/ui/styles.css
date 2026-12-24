@@ -354,11 +354,16 @@ textarea {
   font-weight: 600;
 }
 
+/* The tick of a notice, of the signature and of the access notice */
 .confirm {
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
-  margin: 1rem 0;
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--warning-border);
+  border-radius: 6px;
+  background: var(--warning-bg);
   font-weight: 600;
 }
 
@@ -796,8 +801,12 @@ textarea {
   background: var(--warning-bg);
 }
 
-.confirm {
+.safety-question {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
   margin: 0.75rem 0;
+  font-weight: 600;
   padding: 0.75rem 1rem;
   border: 1px solid var(--warning-border);
   background: var(--warning-bg);
@@ -943,21 +952,7 @@ table.sheet tr.sheet-mask th {
   border-bottom: 1px solid var(--border);
 }
 
-/* "Mit Kennwort schützen" under "Als Link weitergeben" and the password to read out */
-.lock-option {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin: 0.75rem 0;
-  font-weight: 600;
-}
-
-.lock-option input {
-  width: 1.2rem;
-  height: 1.2rem;
-  flex: none;
-}
-
+/* The chosen password of a PDF or link, in the dialog and below the button, to read out */
 .password-field input {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-size: 1.1rem;
