@@ -100,8 +100,11 @@ export interface Session {
   role?: RoleId;
   /** Current interview step of that role. */
   stepKey?: string;
-  /** Answer being changed from the summary: "Weiter" returns there after its follow-ups. */
-  editing?: FieldId;
+  /**
+   * Answer being changed from the summary, and every question gone back to from there: "Weiter"
+   * returns to the summary after their follow-ups.
+   */
+  editing?: readonly FieldId[];
   /** Notices confirmed per role in this session (the seal needs them). */
   acknowledged: Readonly<Record<RoleId, readonly string[]>>;
   /** When this device got each sealed part, by contentHash. */
@@ -610,7 +613,7 @@ export function goTo(session: Session, key: string): Session {
 
 /** "ändern" in the summary: after this answer and the follow-ups it opens, back to the summary. */
 export function editFromSummary(session: Session, fieldId: FieldId): Session {
-  return { ...session, stepKey: `question:${fieldId}`, editing: fieldId };
+  return { ...session, stepKey: `question:${fieldId}`, editing: [fieldId] };
 }
 
 /** Where "Weiter" leads from the current step (after a summary edit: its follow-ups, then back). */
@@ -678,7 +681,7 @@ export function skipToMissing(session: Session): Session {
     // The step itself, so a further page of a table stays that page (audit 2026-11-14: the field
     // alone led to the table's first page, again and again).
     if (target.kind === 'question') {
-      return { ...session, stepKey: target.key, editing: target.fieldId };
+      return { ...session, stepKey: target.key, editing: [target.fieldId] };
     }
     if (target.kind === 'notice') return noticeFromSummary(session, target.infoBlockId);
     return goTo(session, target.key);
@@ -701,12 +704,17 @@ function unconfirmedNotices(session: Session): ReadonlySet<string> {
 
 /** "bestätigen" in the summary: to that notice, and from there back to the summary. */
 export function noticeFromSummary(session: Session, infoBlockId: string): Session {
-  return { ...session, stepKey: `notice:${infoBlockId}`, editing: infoBlockId };
+  return { ...session, stepKey: `notice:${infoBlockId}`, editing: [infoBlockId] };
 }
 
 export function previousStep(session: Session): Session {
   const previous = stepBefore(stepsFor(session), session.stepKey ?? '');
-  return previous ? { ...session, stepKey: previous.key } : session;
+  if (!previous) return session;
+  const back = { ...session, stepKey: previous.key };
+  // Changed there, that answer opens follow-ups of its own (audit 2026-12-24: never asked).
+  return session.editing !== undefined && previous.kind === 'question'
+    ? { ...back, editing: [...new Set([...session.editing, previous.fieldId])] }
+    : back;
 }
 
 function activeRole(session: Session): RoleId | SessionResult {

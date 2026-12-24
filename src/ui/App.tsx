@@ -829,6 +829,8 @@ function Workspace({
         )}
         {session && screen.kind === 'roles' && (
           <RolesScreen
+            // „Fortsetzen“ may put another questionnaire here: the password choice is not its own.
+            key={session.questionnaire.questionnaireId}
             session={session}
             onEnter={enter}
             onNewVersion={(r) => continueRole(startNewVersion(session, r))}

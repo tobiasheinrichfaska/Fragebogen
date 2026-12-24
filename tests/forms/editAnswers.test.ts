@@ -92,9 +92,30 @@ describe('changing an answer from the summary', () => {
     const editing = editFromSummary(person(BASE), 'vorname');
     const back = previousStep(editing);
     expect(back.stepKey).toBe('question:familienname');
-    expect(back.editing).toBe('vorname');
+    expect(back.editing).toEqual(['vorname', 'familienname']);
     expect(leaveRole(editing).editing).toBeUndefined();
     expect(goTo(editing, 'summary').editing).toBeUndefined();
+  });
+
+  // Audit 2026-12-24: "Zurück" kept only the question first changed, so what an earlier answer
+  // changed then opened was never asked and "Weiter" led straight to the summary.
+  it('asks the follow-ups of an earlier question changed after "Zurück", then those of the first', () => {
+    let session = must(answer(editFromSummary(person(BASE), 'bezugRente'), 'bezugRente', true));
+    while (session.stepKey !== 'question:namensbestandteile') session = previousStep(session);
+    session = must(answer(session, 'namensbestandteile', true));
+    expect(nextChoice(session).backToSummary).toBe(false);
+    const seen: (string | undefined)[] = [];
+    while (session.stepKey !== 'summary') {
+      session = nextStep(session);
+      seen.push(session.stepKey);
+    }
+    expect(seen.slice(0, 3)).toEqual([
+      'question:titel',
+      'question:vorsatzwort',
+      'question:namenszusatz',
+    ]);
+    expect(seen).toContain('question:rentenart');
+    expect(session.editing).toBeUndefined();
   });
 
   it('walks on through every later question without the summary edit', () => {
@@ -191,7 +212,7 @@ describe('revising: "Weiter" or straight to the next missing answer', () => {
     const moved = skipToMissing(catchingUp);
     expect(moved.stepKey).toBe(choice.skip?.key);
     // Still a summary edit: that question offers the way back and the next missing one again.
-    expect(moved.editing).toBe(choice.skip?.kind === 'question' ? choice.skip.fieldId : '');
+    expect(moved.editing).toEqual(choice.skip?.kind === 'question' ? [choice.skip.fieldId] : []);
     expect(nextChoice(moved).backToSummary).toBe(true);
   });
 
@@ -383,6 +404,18 @@ describe('the further page of a table', () => {
     s = nextStep(s);
     expect(s.stepKey).toBe('summary');
     expect(s.editing).toBeUndefined();
+  });
+
+  // Audit 2026-12-24: the same for a table reached by "Zurück" from another question's change.
+  it('follows the first page of a table reached by "Zurück" as well', () => {
+    let s = editFromSummary(monatsmeldung([row('r1', 'Max', ABSENT)]), 'monatWerte');
+    s = previousStep(previousStep(s));
+    expect(s.stepKey).toBe('question:mitarbeitende');
+    s = must(answer(s, 'mitarbeitende', [row('r1', 'Max', ABSENT), row('r2', 'Eva')]));
+    expect(nextChoice(s)).toMatchObject({ next: { key: PAGE }, backToSummary: false });
+    s = nextStep(s);
+    expect(s.stepKey).toBe(PAGE);
+    expect(nextStep(s).stepKey).toBe('summary');
   });
 
   it('is offered next to the missing answer that the other button then opens', () => {

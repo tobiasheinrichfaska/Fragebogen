@@ -464,3 +464,23 @@ test('a continued questionnaire with a sealed part can be completed', async ({ p
   await app.getByRole('button', { name: 'Unterschreiben und abschließen' }).click();
   await expect(app.locator('.card h2').first()).toHaveText('Beschäftigte Person: abgeschlossen');
 });
+
+// Audit 2026-12-24: the overview stayed the same screen, so the answer to „Mit Kennwort schützen?“
+// given for the questionnaire on it held for the continued one: its link was made without asking.
+test('"Fortsetzen" on the overview asks anew about the password', async ({ page }) => {
+  await serveBoth(page);
+  await page.goto(`${ORIGIN}/test/${TO_SIGN}`);
+  await expect.poll(() => storedInTestFolder(page)).not.toBeNull();
+  await page.goto(`${ORIGIN}/test/${COMPLETE}`);
+  const app = page.locator('.tr-app');
+  await expect(app.getByRole('heading', { name: OFFER })).toBeVisible();
+  await app.getByRole('button', { name: 'Link erstellen', exact: true }).click();
+  await protect(page, 'Ohne Kennwort');
+  await expect(app.locator('.protection-status')).toHaveText(/^Ohne Kennwort\./);
+
+  await app.getByRole('button', { name: 'Fortsetzen' }).click();
+  await expect(app.getByRole('button', { name: 'Weitermachen' })).toBeVisible();
+  await expect(app.locator('.protection-status')).toHaveCount(0);
+  await app.getByRole('button', { name: 'Link erstellen', exact: true }).click();
+  await protect(page, 'Ohne Kennwort');
+});

@@ -1,5 +1,5 @@
 // The screen's answer to „Mit Kennwort schützen?“ (ProtectionDialog.tsx, Tobias 2026-11-13): asked
-// once per screen when a PDF or a link is requested, shown with „ändern“ afterwards.
+// once per screen and questionnaire when a PDF or a link is requested, shown with „ändern“ afterwards.
 import { useRef, useState, type ReactNode } from 'react';
 import { useCardFocus } from './focus';
 import { MasterDataLink } from './MasterDataLink';

@@ -229,8 +229,8 @@ export function missingStepAround(
 
 /**
  * The step after `key` while changing an answer from the summary: the open follow-ups that the
- * changed answer (`edited`) opened, directly or through other follow-ups — then back to the
- * summary instead of walking through every later question again. A table's further pages belong to
+ * changed answers (`edited`: the first one and those gone back to with "Zurück") opened, directly
+ * or through other follow-ups — then back to the summary instead of walking through every later question again. A table's further pages belong to
  * the change and follow its first page, answered or not: a new row has nothing there yet, and the
  * summary has one "ändern" for the whole table (audit 2026-12-24).
  */
@@ -238,7 +238,7 @@ export function stepAfterEdit(
   definition: FormDefinition,
   steps: readonly InterviewStep[],
   key: string,
-  edited: FieldId,
+  edited: readonly FieldId[],
 ): InterviewStep {
   const dependencies = fieldDependencies(definition);
   const opened = new Set<FieldId>();
@@ -249,17 +249,18 @@ export function stepAfterEdit(
       collect(child);
     }
   };
-  collect(edited);
+  edited.forEach(collect);
   const from = steps.findIndex((step) => step.key === key);
   const current = steps[from];
-  const inTable = current?.kind === 'question' && current.fieldId === edited;
+  const table =
+    current?.kind === 'question' && edited.includes(current.fieldId) ? current.fieldId : undefined;
   const next = steps
     .slice(from + 1)
     .find(
       (step) =>
         step.kind === 'question' &&
         ((step.state === 'open' && opened.has(step.fieldId)) ||
-          (inTable && step.fieldId === edited && step.page !== undefined)),
+          (step.fieldId === table && step.page !== undefined)),
     );
   return next ?? steps[steps.length - 1] ?? { kind: 'summary', key: 'summary' };
 }
