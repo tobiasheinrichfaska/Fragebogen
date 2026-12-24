@@ -243,6 +243,7 @@ function resolverFor(
       return { problem: `Vorschlag „${text}“ ist noch offen` };
     }
     const note = entryFor(value.notes, text) ?? found.note;
+    text = entryFor(value.spelling, text) ?? text;
     if (value.map) {
       const mapped = entryFor(value.map, text);
       if (mapped === undefined) {

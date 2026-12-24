@@ -19,7 +19,7 @@ export type ExportTarget = (typeof EXPORT_TARGETS)[number];
 export const EXPORT_FORMATS = ['text', 'date', 'month', 'decimal', 'jn', 'factor'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
 
-/** One value: exactly one source, then slice, map and format in this order. */
+/** One value: exactly one source, then slice, spelling, map and format in this order. */
 export interface ExportValue {
   /** Answer of a top-level field of any role (current parts; hidden counts as empty). */
   field?: string;
@@ -44,6 +44,8 @@ export interface ExportValue {
   code?: string;
   /** Stored value (choice id, "true"/"false" for yes/no) → target text; unmapped values are reported. */
   map?: Record<string, string>;
+  /** Values the program spells differently → its spelling; every other value stays as it is. */
+  spelling?: Record<string, string>;
   format?: ExportFormat;
   /** Characters the target field takes; a longer value is reported, never written. */
   maxLength?: number;
@@ -183,6 +185,7 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
     'slice',
     'code',
     'map',
+    'spelling',
     'format',
     'maxLength',
     'optional',
@@ -224,6 +227,12 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
       : d.record(o.map, `${path}.map`, MAP_KEY, (v, p) =>
           typeof v === 'string' ? v : d.report(p, 'expected a string'),
         );
+  const spelling =
+    o.spelling === undefined
+      ? undefined
+      : d.record(o.spelling, `${path}.spelling`, MAP_KEY, (v, p) =>
+          typeof v === 'string' && v !== '' ? v : d.report(p, 'expected a text'),
+        );
   const format =
     o.format === undefined ? undefined : d.literal(o.format, `${path}.format`, EXPORT_FORMATS);
   const maxLength =
@@ -248,6 +257,7 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
     ...(slice === undefined ? {} : { slice: [slice[0] ?? 0, slice[1] ?? 0] as [number, number] }),
     ...(code === undefined ? {} : { code }),
     ...(map === undefined ? {} : { map }),
+    ...(spelling === undefined ? {} : { spelling }),
     ...(format === undefined ? {} : { format }),
     ...(maxLength === undefined ? {} : { maxLength }),
     ...(optional === undefined ? {} : { optional }),

@@ -858,7 +858,15 @@ describe('typed factor and length of the target field', () => {
     });
   });
 
-  it('decodes both keys strictly', () => {
+  it('writes a value the program spells differently in its spelling, every other one unchanged', () => {
+    const of = (agTaetigkeit: string) =>
+      written({ field: 'agTaetigkeit', spelling: { verkauf: 'Verkauf' } }, {}, { agTaetigkeit });
+    expect(of('verkauf')).toEqual({ value: 'Verkauf', problems: [] });
+    expect(of('lager')).toEqual({ value: 'lager', problems: [] });
+    expect(of('constructor')).toEqual({ value: 'constructor', problems: [] });
+  });
+
+  it('decodes these keys strictly', () => {
     const decoded = (value: unknown) => {
       const raw = structuredClone(mappingsRaw) as unknown as Record<string, unknown>[];
       const record = (raw[0]?.records as Record<string, unknown>[])[0] as Record<string, unknown>;
@@ -866,8 +874,9 @@ describe('typed factor and length of the target field', () => {
       const parsed = parseExportMappings(raw);
       return parsed.ok ? parsed.mappings[0]?.records[0]?.fields[0]?.values[0] : undefined;
     };
-    const value = { field: 'faktor', format: 'factor', maxLength: 5 };
+    const value = { field: 'faktor', format: 'factor', maxLength: 5, spelling: { a: 'A' } };
     expect(decoded(value)).toEqual(value);
+    expect(decoded({ field: 'faktor', spelling: { a: '' } })).toBeUndefined();
     expect(decoded({ field: 'faktor', maxLength: 0 })).toBeUndefined();
   });
 });

@@ -10,6 +10,7 @@ import {
   parseExportMappings,
   type ExportMapping,
 } from '../../src/logic/exportMapping';
+import { fieldsById } from '../../src/logic/form';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import {
   buildLugImport,
@@ -210,16 +211,23 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     ]);
   });
 
+  /** Every published form version that has a mapping. */
+  const mappedForms = (): RegisteredForm[] => {
+    const targets = definitionFiles(FORMS_DIR)
+      .filter((file) => file.file.endsWith('.json'))
+      .map((file) => registeredFrom(readJson(file.path)))
+      .filter((target) => mappings.some((m) => mappingFor(m, target.definition)));
+    expect(targets.length).toBeGreaterThan(0);
+    return targets;
+  };
+
   /** Runs the example through every published version of the Personalfragebogen. */
   const everyVersion = (
     person: Answers,
     employer: Answers,
     check: (result: LugImport, version: string) => void,
   ) => {
-    const versions = definitionFiles(FORMS_DIR)
-      .filter((file) => file.file.endsWith('.json'))
-      .map((file) => registeredFrom(readJson(file.path)))
-      .filter((target) => target.definition.id === 'personalfragebogen');
+    const versions = mappedForms().filter((f) => f.definition.id === 'personalfragebogen');
     expect(versions.length).toBeGreaterThan(0);
     for (const target of versions) {
       const own = mappings.find((m) => mappingFor(m, target.definition)) as ExportMapping;
@@ -264,6 +272,88 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
       expect(result.text ?? '', version).not.toContain(domain);
       expect(result.problems.join(' '), version).toContain('zu lang für das Lohnprogramm');
     });
+  });
+
+  // Audit 2026-12-24: a trainee's pay and most working-time models disappeared without a word.
+  it('writes or names every kind of pay and every working-time model', () => {
+    /** Answers and written value of the options the mapping writes; the others must be named. */
+    const written: Record<string, { answers: Answers; value: string }> = {
+      stundenlohn: { answers: { agStundenlohn: '14,57' }, value: '14,57' },
+      monatsentgelt: { answers: { agMonatsentgelt: '2.501,00' }, value: '2501,00' },
+      festeTage: { answers: { agArbeitstageFest: ['mo'], agStdMo: '7,25' }, value: '7,25' },
+      wechselnd: { answers: { agWochenstunden: '33,25' }, value: '33,25' },
+      gleitzeit: { answers: { agWochenstunden: '33,25' }, value: '33,25' },
+      vertrauen: { answers: { agWochenstunden: '33,25' }, value: '33,25' },
+    };
+    const named = new Set<string>();
+    for (const target of mappedForms().filter((f) => f.definition.id === 'personalfragebogen')) {
+      const mapping = mappings.find((m) => mappingFor(m, target.definition)) as ExportMapping;
+      const base = createQuestionnaire(QUESTIONNAIRE_ID, target);
+      const q = filled(target, 'arbeitgeber', EMPLOYER, filled(target, 'person', PERSON, base));
+      for (const id of ['agEntgeltArt', 'agArbeitszeitmodell']) {
+        const options = fieldsById(target.definition).get(id)?.options ?? [];
+        expect(options.length).toBeGreaterThan(0);
+        for (const { id: option, label } of options) {
+          const own = written[option];
+          let answered = q;
+          for (const [field, value] of Object.entries({ [id]: option, ...own?.answers })) {
+            answered = ok(setValue(answered, target, 'arbeitgeber', field, value));
+          }
+          const result = buildLugImport(answered, target.definition, mapping, {
+            mandantennummer: '10001',
+            mode: 'neu',
+            inputs: INPUTS,
+          });
+          const at = `${target.definition.version} ${option}`;
+          const values = result.sheet.map((row) => row.value);
+          if (own) {
+            expect(result.problems, at).toEqual([]);
+            expect(values, at).toContain(own.value);
+          } else {
+            named.add(option);
+            expect(result.problems, at).toEqual([expect.stringContaining(`„${label}“`)]);
+          }
+        }
+      }
+    }
+    expect(named).toContain('ausbildungsverguetung');
+    expect(named).toContain('monatsstunden');
+  }, 60_000);
+
+  it('writes tax class V, for which the form asks no child allowances', () => {
+    everyVersion({ kinderfreibetraege: null, steuerklasse: '5' }, {}, (result, version) => {
+      expect(result.problems, version).toEqual([]);
+      expect(result.text ?? '', version).toContain(';11/2026;5;;0;');
+    });
+    // An answer still open in another class stays named, never written as 0.
+    everyVersion({ kinderfreibetraege: null }, {}, (result, version) => {
+      expect(result.problems, version).toEqual([expect.stringContaining('unvollständig')]);
+    });
+  });
+
+  it('writes the name prefixes the payroll program spells differently in its spelling', () => {
+    const spelling = {
+      'dos santos': 'dos Santos',
+      gil: 'Gil',
+      "de l '": "de l'",
+      'von der': 'von der',
+    };
+    for (const target of mappedForms()) {
+      const mapping = mappings.find((m) => mappingFor(m, target.definition)) as ExportMapping;
+      const base = createQuestionnaire(QUESTIONNAIRE_ID, target);
+      for (const anschriftAusland of [false, true]) {
+        for (const [chosen, expected] of Object.entries(spelling)) {
+          const person = { namensbestandteile: true, vorsatzwort: chosen, anschriftAusland };
+          const q = filled(target, 'person', person, base);
+          const values = buildLugImport(q, target.definition, mapping, {}).sheet.map(
+            (row) => row.value,
+          );
+          const at = `${target.definition.id} ${target.definition.version} ${chosen}`;
+          expect(values, at).toContain(expected);
+          if (chosen !== expected) expect(values, at).not.toContain(chosen);
+        }
+      }
+    }
   });
 
   it('says that a person without children under 25 has children all the same', () => {

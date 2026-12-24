@@ -80,6 +80,8 @@ Besondere Werte:
   Komma; anderer Text wird nicht übertragen und genannt.
 - `"maxLength": 40`: So viele Zeichen nimmt das Feld im Lohnprogramm; ein längerer Wert wird nicht
   übertragen und genannt.
+- `"spelling": { "<Wert>": "<Schreibweise>" }`: Werte, die das Programm anders schreibt; jeder andere
+  Wert bleibt, wie er ist (anders als bei `map`, das einen fehlenden Wert als „keine Zuordnung“ nennt).
 - `"companion": true`: Dieser Wert, z. B. der Monat „gültig ab“ eines Historienfelds, zählt nur
   zusammen mit den übrigen Werten des Felds.
 - `"optional": true`: Das Unterfeld darf leer bleiben; das Programm ergänzt es selbst.
