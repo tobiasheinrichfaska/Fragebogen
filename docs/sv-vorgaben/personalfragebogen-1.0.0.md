@@ -228,7 +228,7 @@
 | VL-30 | Haufe Studentenjobs, Kap. 5 | Student unbefristet, 24 Stunden mit Wochenendarbeit | 101 · 1111 · ÜB 1 | S O, PGR O, BGR O, ÜB A | 101 · 1111 · ÜB 1 | gleich |
 | VL-31 | Haufe Studentenjobs, Kap. 6 | Werkstudent 20 Stunden, später befristet Wochenendstunden dazu | 106 · 0100 · ÜB 1 | S O, PGR O, BGR O, ÜB A | 106 · 0100 · ÜB 1 | gleich |
 | VL-32 | Haufe Studentenjobs, Kap. 7 | Werkstudent 20 Stunden, in den Semesterferien 40 Stunden | 106 · 0100 | S O, PGR A, BGR O | 106 · 0100 · ÜB 1 | gleich |
-| VL-33 | Haufe Studentenjobs, Kap. 8 | Zweite Ferienbeschäftigung nach einer kurzfristigen, 40 Stunden | 106 · 0100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 106 · 0100 · ÜB 0 | gleich |
+| VL-33 | Haufe Studentenjobs, Kap. 8 | Zweite Ferienbeschäftigung nach einer kurzfristigen, 40 Stunden | 106 · 0100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 106 · 0100 (p) · ÜB 0 | gleich |
 | VL-34 | Haufe Kurzfristige Beschäftigung, Kap. 1 | Urlaubsvertretung nach zwei Vorbeschäftigungen: Zeitgrenze überschritten | 101 · 3111 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 101 (p) · 3111 (p) · ÜB 1 | gleich |
 | VL-35 | Haufe Kurzfristige Beschäftigung, Kap. 5 | Arbeitsuchender, Wochenendaushilfe 100 € | 110 · 0000 · ÜB 0 | S O, PGR O, BGR O, ÜB A | 110 · 0000 · ÜB 0 | gleich |
 | VL-36 | Haufe Mehrfachbeschäftigung, Kap. 1 | Kurzfristige Aushilfe im Einzelhandel, 2.000 € (Sechs-Tage-Woche) | 110 · 0000 · ÜB 0 | S O, PGR O, BGR O, ÜB A | 110 · 0000 · ÜB 0 | gleich |
@@ -262,7 +262,7 @@
 | VL-64 | Lexware FAQ Rentner | Altersrente eines Versorgungswerks nach der RAG | 119 · 3321 · ÜB 0 | S A, PGR O, BGR O, ÜB A | 119 · 3321 (p) · ÜB 0 | gleich |
 | VL-65 | Lexware FAQ Rentner | Pensionär wegen Alters nach der RAG, Beihilfe, privat versichert | 119 · 0320 · ÜB 1 | S A, PGR O, BGR O, ÜB A | 119 · 0320 (p) · ÜB 1 | gleich |
 | VL-66 | personalwissen Übersicht Studenten | Student in den Semesterferien Vollzeit 2.000 €, ohne Vorbeschäftigung | 110 · 0000 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 110 · 0000 · ÜB 0 | gleich |
-| VL-67 | personalwissen Übersicht Studenten | Student in den Semesterferien Vollzeit 2.000 €, nach einer Aushilfe im Frühjahr | 106 · 0100 · ÜB 1 | S A, PGR A, BGR A, ÜB A | 106 · 0100 · ÜB 1 | gleich |
+| VL-67 | personalwissen Übersicht Studenten | Student in den Semesterferien Vollzeit 2.000 €, nach einer Aushilfe im Frühjahr | 106 · 0100 · ÜB 1 | S A, PGR A, BGR A, ÜB A | 106 · 0100 (p) · ÜB 1 | gleich |
 | VL-68 | personalwissen Übersicht Studenten | Student im unbefristeten Minijob genau an der Grenze | 109 · 6100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 109 · 6100 · ÜB 0 | gleich |
 | VL-69 | lohn-info Geringfügige Beschäftigungen | Minijob durch Entgeltumwandlung: 600 € minus 200 € bAV | 109 · 6100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 109 · 6100 · ÜB 0 | gleich |
 | BL-01 | lohndialog Aktivrente 2026 | Altersvollrentner erreicht die Regelaltersgrenze während der Beschäftigung | 120 · 3111 · ÜB 0; ab 01.08.2026: 119 · 3321 | S A, PGR O, BGR O, ÜB A | 120 · 3111 · ÜB 0 | gleich |

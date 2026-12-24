@@ -277,6 +277,13 @@ export const WITHOUT_BAV_NOTE =
 const ALL_CONVERTED_NOTE =
   'Das Entgelt ist vollständig umgewandelt. Ist die Umwandlung wirksam, spricht mehr für „ohne Arbeitsentgelt“: dann 102 (Ausbildung, duales Studium) bzw. 105 (Praktikum) und Beitragsgruppen 0110 statt 121 und 1111. Bitte mit der Krankenkasse klären.';
 
+/**
+ * What a Minijob proposal says for a job without any pay: insurance as an employee needs pay
+ * (Rundschreiben Studenten und Praktikanten 23.11.2016, Tz. A 3.6 and overview 4).
+ */
+const UNPAID_NOTE =
+  'Kein Arbeitsentgelt: Ohne Entgelt entsteht keine Versicherungspflicht als Arbeitnehmer, und es gibt keinen Minijob zu melden – bitte prüfen, ob überhaupt eine Meldung nötig ist.';
+
 /** Where the answers about the bAV start among the arguments of a pay test; -1 without them. */
 const umwandlungAt = (
   types: readonly FieldType[],
@@ -633,7 +640,8 @@ const massgeblicheJaeg: HintTest = {
 /**
  * Minijob limit in the yearly view (Geringfügigkeits-Richtlinien): twelve months plus one-off
  * payments with entitlement against twelve times the monthly limit of the start year. `within`
- * chooses the direction; a year without data holds, uncertain.
+ * chooses the direction; a year without data holds, uncertain. So does a job without any pay: it is
+ * within the limit, but no Minijob (audit 2026-12-24).
  */
 function geringfuegigkeit(within: boolean): HintTest {
   return {
@@ -657,12 +665,14 @@ function geringfuegigkeit(within: boolean): HintTest {
         };
       }
       const max = (cents(limit) ?? 0) * 12;
+      const unpaid = within && yearly === 0;
       return {
         holds: within ? yearly <= max : yearly > max,
-        ...(pay.uncertain ? { uncertain: true } : {}),
+        ...(pay.uncertain || unpaid ? { uncertain: true } : {}),
         detail: [
           `${facts}; Geringfügigkeitsgrenze ${year}: 12 × ${euro(max / 12)} = ${euro(max)}.`,
           ...pay.notes,
+          ...(unpaid ? [UNPAID_NOTE] : []),
         ],
       };
     },
@@ -1131,6 +1141,8 @@ function negated(test: HintTest): HintTest {
 
 const WERKSTUDENT_STUNDEN = 20;
 const WERKSTUDENT_TAGE = 26 * 7;
+const UEBER_26_WOCHEN_NOTE =
+  '; in den letzten 12 Monaten schon mehr als 20 Wochenstunden – mehr als 26 Wochen im Jahr beenden es (Tz. A 1.2.4 d), bitte prüfen';
 const hours = (value: number) => String(value).replace('.', ',');
 
 /**
@@ -1138,10 +1150,12 @@ const hours = (value: number) => String(value).replace('.', ',');
  * Studenten und Praktikanten 23.11.2016, Tz. A 1.2.4, checked in the text 2026-11-02): only in the
  * semester breaks, or at most 20 hours a week in the lecture period with the other jobs together;
  * above that only with the hours beyond 20 at weekends, evenings or nights (example 1: 18 + 7 at the
- * weekend) and fixed to at most 26 weeks (examples 1, 2, 4). Missing hours or end, or more than 20 hours elsewhere in the last 12 months (the 26-week rule,
- * Tz. A 1.2.4 d): holds, uncertain. Arguments: semester breaks only, hours, the hours beyond 20 at
- * weekends, evenings or nights, fixed term, start, fixed until, more than 20 hours in the last 12
- * months, hours of the other jobs (column).
+ * weekend) and fixed to at most 26 weeks (examples 1, 2, 4). Holds, uncertain: missing hours of this
+ * job, or of another one while the sum stays within 20; a missing end; more than 20 hours elsewhere
+ * in the last 12 months next to a job above 20 hours or only in the semester breaks (the 26-week
+ * rule, Tz. A 1.2.4 b, d). Arguments: semester breaks only, hours, the hours beyond 20 at weekends,
+ * evenings or nights, fixed term, start, fixed until, more than 20 hours in the last 12 months, hours
+ * of the other jobs (column).
  */
 const werkstudentenprivileg: HintTest = {
   args: ['boolean', 'number', 'boolean', 'boolean', 'date', 'date', 'boolean', 'number'],
@@ -1151,8 +1165,9 @@ const werkstudentenprivileg: HintTest = {
     if (ferien === true) {
       return {
         holds: true,
+        ...(ueber20 === true ? { uncertain: true } : {}),
         detail: [
-          'Nur in der vorlesungsfreien Zeit: Werkstudentenprivileg unabhängig von den Stunden (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 b).',
+          `Nur in der vorlesungsfreien Zeit: Werkstudentenprivileg unabhängig von den Stunden (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 b)${ueber20 === true ? UEBER_26_WOCHEN_NOTE : ''}.`,
         ],
       };
     }
@@ -1174,9 +1189,18 @@ const werkstudentenprivileg: HintTest = {
         ? `${hours(own)} + ${hours(others)} Stunden anderer Beschäftigungen = ${hours(total)} Wochenstunden`
         : `${hours(total)} Wochenstunden`;
     if (total <= WERKSTUDENT_STUNDEN) {
+      const unknown = column(andere).some((value) => numberOrUndefined(value) === undefined);
       return {
         holds: true,
-        detail: [`${sum}: höchstens 20 (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a).`],
+        ...(unknown ? { uncertain: true } : {}),
+        detail: [
+          `${sum}: höchstens 20 (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a).`,
+          ...(unknown
+            ? [
+                'Die Stunden einer anderen Beschäftigung fehlen; sie zählen mit – bitte nachfragen und prüfen.',
+              ]
+            : []),
+        ],
       };
     }
     if (randzeiten !== true) {
@@ -1207,7 +1231,7 @@ const werkstudentenprivileg: HintTest = {
       holds: true,
       ...(open || ueber20 === true ? { uncertain: true } : {}),
       detail: [
-        `${sum}, die Stunden über 20 am Wochenende, abends oder nachts, höchstens 26 Wochen befristet: Werkstudentenprivileg (Tz. A 1.2.4 a)${ueber20 === true ? '; in den letzten 12 Monaten schon mehr als 20 Wochenstunden – mehr als 26 Wochen im Jahr beenden es (Tz. A 1.2.4 d), bitte prüfen' : ''}.`,
+        `${sum}, die Stunden über 20 am Wochenende, abends oder nachts, höchstens 26 Wochen befristet: Werkstudentenprivileg (Tz. A 1.2.4 a)${ueber20 === true ? UEBER_26_WOCHEN_NOTE : ''}.`,
       ],
     };
   },
@@ -1460,7 +1484,9 @@ const weitererMinijobUeberJaeg: HintTest = {
     const main = mains.reduce((sum, row) => sum + (row.cents ?? 0), 0) * 12;
     if (main > jaeg) return { holds: false, detail: [] };
     const later = minijobs.slice(1).reduce((sum, row) => sum + (row.cents ?? 0), 0) * 12;
-    const mine = (payOf(fixed, expected, kind, beitrag, zuschuss, on).cents ?? 0) * 12;
+    // With the one-off payments, as in the JAEG test that would follow (audit 2026-12-24).
+    const monthly = payOf(fixed, expected, kind, beitrag, zuschuss, on).cents ?? 0;
+    const mine = yearlyPay(monthly, oneOff ?? null, entitled ?? null).yearly;
     const total = main + later + mine;
     if (total <= jaeg) return { holds: false, detail: [] };
     // Above the limit of § 6 Abs. 8 SGB V the main job may already be free (see jaegBestand2026).

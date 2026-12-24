@@ -1285,6 +1285,117 @@ describe('two short-term jobs that are subject to insurance together', () => {
   });
 });
 
+// Audit 2026-12-24: proposals that rested on something not looked at stood without „prüfen“.
+describe('gaps that left a proposal without a check', () => {
+  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0'].map((version) =>
+    registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', `${version}.json`))),
+  );
+  const eachForm = it.each(FORMS.map((form) => [form.definition.version, form] as const));
+  const job = (rowId: string, jobArt: string, pay: string, more: Answers = {}): Answers => ({
+    rowId,
+    jobArbeitgeber: 'Anderer Betrieb',
+    jobArt,
+    jobSeit: '2025-01-01',
+    jobEntgeltMonat: pay,
+    ...more,
+  });
+
+  eachForm(
+    'semester breaks only, but over 20 hours elsewhere this year (RS Studenten Tz. A 1.2.4 b, d; Personalfragebogen %s)',
+    (_version, form) => {
+      const breaks = (ueber20hJahr: boolean) =>
+        assess(
+          { ...STUDENT, ueber20hJahr },
+          employer('werkstudent', monthly('2800.00'), {
+            agBeschaeftigungsbeginn: '2026-07-10',
+            agNurSemesterferien: true,
+            agBefristet: true,
+            agBefristetBis: '2026-10-14',
+          }),
+          form,
+        );
+      // The rule of the Personengruppe has no test in the frozen versions: only the digits can ask.
+      const { pgr, bgr } = breaks(true);
+      expect(pgr).toMatchObject({ value: '106' });
+      expect(bgr).toMatchObject({ value: '0100', check: true });
+      expect(bgr?.detail.join(' ')).toContain('mehr als 26 Wochen im Jahr beenden es');
+      expect(breaks(false).bgr).toMatchObject({ value: '0100', check: false });
+    },
+  );
+
+  eachForm(
+    'a Werkstudent whose other job names no hours (RS Studenten Tz. A 1.2.4 a; Personalfragebogen %s)',
+    (_version, form) => {
+      const next = (more: Answers) =>
+        assess(
+          {
+            ...STUDENT,
+            weitereBeschaeftigung: true,
+            weitereJobs: [job('r1', 'svpflichtig', '1500.00', more)],
+          },
+          werkstudent('15', { agMonatsentgelt: '1100.00' }),
+          form,
+        );
+      const open = next({});
+      expect(open.pgr).toMatchObject({ value: '106', check: true });
+      expect(open.bgr).toMatchObject({ value: '0100', check: true });
+      expect(open.pgr?.detail.join(' ')).toContain('Stunden einer anderen Beschäftigung fehlen');
+      expect(next({ jobStundenWoche: '5.00' }).pgr).toMatchObject({ value: '106', check: false });
+      expect(next({ jobStundenWoche: '10.00' }).pgr).toMatchObject({ value: '101' });
+    },
+  );
+
+  eachForm(
+    'a further Minijob that lifts the main job above the JAEG only with its bonus (GfR B 2.2.2.8; Personalfragebogen %s)',
+    (_version, form) => {
+      const further = (betrag: string) =>
+        assess(
+          {
+            ...person('minijob'),
+            weitereBeschaeftigung: true,
+            weitereJobs: [
+              job('r1', 'svpflichtig', '6300.00', { jobSeit: '2020-01-01' }),
+              job('r2', 'minijob', '20.00'),
+            ],
+          },
+          employer('minijob', monthly('100.00'), {
+            ...weihnachtsgeld(betrag, true),
+            agUeberJaeg: true,
+            agFirmenzahler: 'firmenzahler',
+          }),
+          form,
+        );
+      // 75.600 + 1.200 + 1.000 = 77.800 € > 77.400 €; the first Minijob does not count.
+      expect(further('1000.00').bgr).toMatchObject({ value: '1101', check: true });
+      expect(further('1000.00').bgr?.detail.join(' ')).toContain('77.800,00 € im Jahr');
+      // 77.400 € exactly is not above the JAEG.
+      expect(further('600.00').bgr?.detail.join(' ')).not.toContain('erst mit diesem Minijob');
+    },
+  );
+
+  eachForm(
+    'a voluntary internship without pay is no Minijob to report (RS Studenten, overview 4; Personalfragebogen %s)',
+    (_version, form) => {
+      const praktikum = (betrag: string) =>
+        assess(
+          { ...person('praktikum'), status: 'schulende' },
+          employer('praktikum', monthly(betrag), {
+            agPraktikumArt: 'freiwillig',
+            agBefristet: true,
+            agBefristetBis: '2026-08-31',
+          }),
+          form,
+        );
+      const unpaid = praktikum('0.00');
+      expect(unpaid.pgr).toMatchObject({ value: '109', check: true });
+      expect(unpaid.bgr).toMatchObject({ value: '6100', check: true });
+      expect(unpaid.pgr?.detail.join(' ')).toContain('Kein Arbeitsentgelt');
+      expect(praktikum('300.00').pgr).toMatchObject({ value: '109', check: false });
+      expect(praktikum('300.00').bgr).toMatchObject({ value: '6100', check: false });
+    },
+  );
+});
+
 const PROOF_SHORT: Record<string, string> = {
   'am Original geprüft': 'O',
   abgeleitet: 'A',

@@ -1008,6 +1008,11 @@ Key design decisions (details in `docs/plan.md`):
   converted completely (research 2026-12-24, `docs/rechtliches.md` § 11): more speaks for „ohne
   Arbeitsentgelt“ (102/105 · 0110), no official text found; the app keeps 121 · 1111 with „prüfen“
   and names the alternative at the 121 (from 1.3.0 on; up to 1.2.0 only the 1111 asks for a check).
+- **Werkstudent only in the semester breaks after other jobs above 20 hours (audit 2026-12-24):** the
+  Personengruppe rules 106 and 190 for the semester breaks have no test in the published versions, so
+  only the Beitragsgruppen (and the hint `werkstudentFraglich`) ask for a check of the 26 weeks; the app
+  does not count them. The Personengruppe itself needs a new form version. An unpaid voluntary
+  internship keeps the proposal 109 · 6100, with „prüfen“ and the note that nothing is a Minijob without pay.
 - **Dienstwagen up to 1.1.0:** proposes „1 %“ without „prüfen“ although private use is forbidden;
   fixed in 1.2.0 (published 2026-12-24, Tobias: „Dienstwagen freigeben“). The wrong rate for an electric car
   bought before 2019 lay in the shared test `viertelAnsatz` and is fixed for every version.
