@@ -1025,7 +1025,9 @@ Key design decisions (details in `docs/plan.md`):
   app can say it beforehand only, on the start page of the app opened from the home screen.
 - **Coverage and accessibility (2026-12-23):** 95.7 % of the lines and 88.5 % of the branches of
   `src/logic`, `src/io`, `src/build` and `deploy/` are run by the unit tests; the browser side of
-  `src/io` (`files.ts`, `environment.ts`, the two stores) and the UI is run by the end-to-end tests only, where nothing is measured. axe finds only
+  `src/io` (`files.ts`, `environment.ts`, the two stores) and the UI are run mainly by the end-to-end tests, where
+  nothing is measured; a few unit tests render single UI components or call single functions of
+  both (`tests/static/`, `tests/io/`), and the UI is not part of the figures. axe finds only
   what a machine can judge; what a screen reader reads out is checked by hand (MT-136, its nine steps
   are also read from Chromium's accessibility tree). One rule is left out for the days of the
   absence calendar: a day shows „3 U“ and is named „03.11.2026: Urlaub“ (WCAG 2.5.3, Label in Name),
