@@ -88,6 +88,11 @@ describe('parseMasterDataFragment', () => {
     expect(parseMasterDataFragment(hash)).toMatchObject({ ok: false, issue });
   });
 
+  it('takes a long fragment without the marker for no master-data link', () => {
+    const hash = `#abschnitt=${'x'.repeat(MASTER_DATA_LINK_MAX_LENGTH)}`;
+    expect(parseMasterDataFragment(hash)).toEqual({ ok: true, data: undefined });
+  });
+
   it('refuses more keys than allowed', () => {
     const keys = Array.from({ length: MASTER_DATA_LINK_MAX_KEYS + 1 }, (_, i) => `k${i}=x`);
     expect(parseMasterDataFragment(`#stammdaten=1&${keys.join('&')}`)).toMatchObject({
