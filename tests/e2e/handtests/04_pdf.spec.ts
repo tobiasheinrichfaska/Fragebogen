@@ -212,6 +212,18 @@ function codesBelow(maker: CanvasMaker, image: Raster, scale: number, top: numbe
   return strip(maker, image, Math.max(top, first[0] - margin(scale)), last[1] + margin(scale));
 }
 
+/**
+ * Photos of the QR pages: one per row of codes on the first page, then every further page whole.
+ * Cut by rows, so there are several photos even when all codes fit on one page (12 or 13 codes).
+ */
+function photosOf(maker: CanvasMaker, pages: readonly Raster[]): Raster[] {
+  const [firstPage, ...furtherPages] = pages;
+  if (!firstPage) throw new Error('no QR page');
+  const cuts = codeRows(firstPage, PHOTO).map(([, bottom]) => bottom + margin(PHOTO));
+  const ends = [...cuts.slice(0, -1), firstPage.height];
+  return [...ends.map((end, i) => strip(maker, firstPage, ends[i - 1] ?? 0, end)), ...furtherPages];
+}
+
 /** A "scanned" PDF: every image on a page of its own, as large as the scanned area. */
 async function scanPdf(images: readonly Raster[], scale: number, path: string): Promise<string> {
   const doc = await PDFDocument.create();
@@ -585,21 +597,15 @@ test('MT-35: photos of the codes are collected until all are read', async ({ pag
   const { path } = await createPdf(page, app, testInfo);
   keepOnFailure(testInfo, path);
   const { pages, maker } = await qrPageImages(path, PHOTO);
-  const [firstPage, ...furtherPages] = pages;
-  if (!firstPage) throw new Error('no QR page');
-  const cut = belowFirstCodeRow(firstPage, PHOTO);
-  // First the top row only, then the rest: the remainder of that page and any further QR page.
-  const photos = [
-    strip(maker, firstPage, 0, cut),
-    strip(maker, firstPage, cut, firstPage.height),
-    ...furtherPages,
-  ].map((image, i) =>
+  const photos = photosOf(maker, pages).map((image, i) =>
     keepOnFailure(testInfo, savePng(image, testInfo.outputPath(`foto-${i + 1}.png`))),
   );
 
   await press(stand(app), 'Fragebogen schließen');
   const [topRow, ...rest] = photos;
   if (!topRow) throw new Error('no photo');
+  // The top row is awaited; at least two more have to follow for two reads at a time.
+  expect(rest.length).toBeGreaterThan(1);
   await openFile(page, app, topRow);
   const first = await qrProgress(app);
   expect(first.found).toBeGreaterThan(0);
@@ -620,14 +626,7 @@ test('photos of a print-out stay collected when another file comes in between', 
   const { path } = await createPdf(page, app, testInfo);
   keepOnFailure(testInfo, path);
   const { pages, maker } = await qrPageImages(path, PHOTO);
-  const [firstPage, ...furtherPages] = pages;
-  if (!firstPage) throw new Error('no QR page');
-  const cut = belowFirstCodeRow(firstPage, PHOTO);
-  const [topRow = '', ...rest] = [
-    strip(maker, firstPage, 0, cut),
-    strip(maker, firstPage, cut, firstPage.height),
-    ...furtherPages,
-  ].map((image, i) =>
+  const [topRow = '', ...rest] = photosOf(maker, pages).map((image, i) =>
     keepOnFailure(testInfo, savePng(image, testInfo.outputPath(`foto-${i + 1}.png`))),
   );
   const broken = testInfo.outputPath('kaputt.png');

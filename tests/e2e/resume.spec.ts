@@ -110,7 +110,7 @@ test('a closed page offers the interrupted questionnaire and continues it', asyn
 
 test('an answer given right before the page closes is kept', async ({ page }) => {
   // Regression 2026-11-04 (1 of 48 runs): the save waited 300 ms, a page closed earlier lost the
-  // last answer. Now it is written at once when the page is hidden or closed.
+  // last answer. Now it is written at once on every change.
   await serve(page);
   await page.goto(`${ORIGIN}/`);
   await page
