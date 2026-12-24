@@ -364,7 +364,10 @@ function QuestionStep({
 
   const leave = (move: (s: Session) => Session) => {
     let current = session;
-    if (textLike) {
+    // A skipped required question passed again untouched stays unanswered, as skipping left it: null
+    // kept another role's proposal away (audit 2026-12-24).
+    const passedAgain = step.required && empty && !typedSince(first.text, text);
+    if (textLike && !passedAgain) {
       const committed = commit(text.trim() === '' ? null : text);
       if (!committed) return;
       current = committed;

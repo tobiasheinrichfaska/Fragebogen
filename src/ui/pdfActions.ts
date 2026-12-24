@@ -30,7 +30,7 @@ import { registryOf, type FormRegistry } from '../logic/formRegistry';
 import { sha256Hex } from '../logic/hash';
 import { pdfPasswordCandidates } from '../logic/passwords';
 import { assembleQrPayloads, QR_MESSAGES } from '../logic/qrParts';
-import { blockerLine, transmissionBlockers } from '../logic/requirements';
+import { blockerLine, completenessGaps, transmissionBlockers } from '../logic/requirements';
 import { markSaved, sessionFromFile, type Arrival, type Session } from '../logic/session';
 import {
   parseTransferFragment,
@@ -62,9 +62,10 @@ function pdfjs(): Promise<PdfJsLike> {
   return pdfjsModule;
 }
 
+/** `forFiling`: the Kanzlei files the PDF itself; the message then never speaks of passing it on. */
 export async function createPdf(
   session: Session,
-  password?: string,
+  { password, forFiling = false }: { password?: string | undefined; forFiling?: boolean } = {},
 ): Promise<{ session: Session; message: BannerMessage }> {
   const blockers = transmissionBlockers(session.questionnaire, session.form);
   if (blockers.length > 0) {
@@ -91,18 +92,22 @@ export async function createPdf(
       { sans: dataUrlBytes(sansUrl), bold: dataUrlBytes(boldUrl), mono: dataUrlBytes(monoUrl) },
     );
     const file = handOut(result.fileName, result.bytes, 'application/pdf');
+    const open = forFiling ? completenessGaps(session.questionnaire, session.form) : [];
     return {
       // On a phone nothing is written yet: saved only once shared or stored (Banner, onDelivered).
       session: file.delivery.download ? markSaved(session) : session,
       message: {
         file,
         tone: 'success',
-        text: result.protected
-          ? `PDF „${result.fileName}“ erstellt, mit Kennwort geschützt – zur Weitergabe an die nächste Station. Das Kennwort bitte auf einem anderen Weg weitergeben als die Datei.`
-          : result.complete
-            ? `PDF „${result.fileName}“ erstellt: vollständig. Bitte geben Sie die Datei selbst weiter – an: ${session.form.definition.recipient.label}.`
-            : `PDF „${result.fileName}“ erstellt – zur Weitergabe an die nächste Station. Sie enthält alle bisherigen Teile.`,
+        text: forFiling
+          ? `PDF „${result.fileName}“ erstellt${result.complete ? ': vollständig' : ''} – zur Ablage in der Personalakte.`
+          : result.protected
+            ? `PDF „${result.fileName}“ erstellt, mit Kennwort geschützt – zur Weitergabe an die nächste Station. Das Kennwort bitte auf einem anderen Weg weitergeben als die Datei.`
+            : result.complete
+              ? `PDF „${result.fileName}“ erstellt: vollständig. Bitte geben Sie die Datei selbst weiter – an: ${session.form.definition.recipient.label}.`
+              : `PDF „${result.fileName}“ erstellt – zur Weitergabe an die nächste Station. Sie enthält alle bisherigen Teile.`,
         detail: [
+          ...(open.length > 0 ? [`Noch offen: ${open.map(blockerLine).join(' ')}`] : []),
           `${result.pages} Seiten, davon die letzten mit ${result.qrCodes} QR-Codes für den Papierweg.`,
           ...(result.protected ? [PROTECTED_PDF_NOTE] : []),
         ],

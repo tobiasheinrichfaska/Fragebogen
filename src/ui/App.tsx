@@ -604,7 +604,7 @@ function Workspace({
     // Paint „PDF wird erstellt …“ before the work blocks the page.
     await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
     try {
-      const result = await createPdf(session, password);
+      const result = await createPdf(session, { password });
       report({ ...result.message, onDelivered: delivered(session) });
       // Something done while the page stood still wins; the PDF shows the state it was made for.
       if (currentSession.current !== session) return;

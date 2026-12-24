@@ -384,6 +384,31 @@ test('Enter passes a voluntary question left empty and a skipped one', async ({ 
   await expectQuiet(page, found);
 });
 
+test('„Weiter“ on a skipped required question left empty keeps it unanswered', async ({
+  page,
+}, testInfo) => {
+  const { found, app } = await openApp(page);
+  await personAtFamilyName(app);
+  await press(app, 'Vorerst überspringen');
+  await expect.poll(() => heading(app)).not.toBe(FAMILIENNAME);
+  await press(app, 'Zurück');
+  await expect.poll(() => heading(app)).toBe(FAMILIENNAME);
+  await press(app, 'Weiter');
+  await expect.poll(() => heading(app)).not.toBe(FAMILIENNAME);
+  await app.getByRole('button', { name: PAUSE_LINK }).click();
+  const { path } = await download(
+    page,
+    app,
+    'Zwischenstand speichern',
+    testInfo.outputPath('zwischenstand.json'),
+  );
+  // Still skipped and unanswered, so the employer's name for the person is proposed there later.
+  const saved = readFileSync(path, 'utf8');
+  expect(saved).toContain('"deferred":["familienname"]');
+  expect(saved).not.toContain('"familienname":null');
+  await expectQuiet(page, found);
+});
+
 test('a refused signature says why where the button is', async ({ page }) => {
   const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
   await press(app, 'Weiter zum Abschluss');
@@ -459,6 +484,37 @@ test('Kanzlei: a refused PDF says why at its button', async ({ page }, testInfo)
   await expect(refusal).toBeInViewport({ ratio: 1 });
   await expect(pdf).toBeFocused();
   await expectQuiet(page, found);
+});
+
+test('Kanzlei: the message about the PDF speaks of filing it, not of passing it on', async ({
+  page,
+  context,
+}, testInfo) => {
+  const { found, app } = await openTestApp(page, 'kanzlei-sofortmeldung-vollstaendig');
+  await press(app, 'PDF für die Personalakte');
+  const made = app.locator('.banner').filter({ hasText: 'PDF „' });
+  await expect(made).toContainText('erstellt: vollständig – zur Ablage in der Personalakte.');
+  await expect(made).not.toContainText('weiter');
+  await expectQuiet(page, found);
+
+  // Only the employer's part: filed as well, the message names what is still open.
+  const other = await context.newPage();
+  const second = await openTestApp(other, 'sofortmeldung-arbeitgeber-abgeschlossen');
+  const { path } = await download(
+    other,
+    second.app,
+    'Zwischenstand speichern',
+    testInfo.outputPath('arbeitgeber.json'),
+  );
+  await press(second.app, 'Fragebogen schließen');
+  await press(second.app, 'Eingänge zusammenführen');
+  await second.app.locator('input[type=file]').first().setInputFiles(path);
+  await press(second.app, 'PDF für die Personalakte');
+  const partial = second.app.locator('.banner').filter({ hasText: 'PDF „' });
+  await expect(partial).toContainText('erstellt – zur Ablage in der Personalakte.');
+  await expect(partial).toContainText('Noch offen: Ein erforderlicher Teil fehlt noch.');
+  await expect(partial).not.toContainText('nächste Station');
+  await expectQuiet(other, second.found);
 });
 
 test('Kanzlei: the link of a Mandant opens the form of the link the app was opened with', async ({

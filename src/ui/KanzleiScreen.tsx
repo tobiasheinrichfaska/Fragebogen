@@ -223,7 +223,7 @@ export function KanzleiScreen({
     try {
       // Paint „PDF wird erstellt …“ before the work blocks the page.
       await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
-      const created = await createPdf(session);
+      const created = await createPdf(session, { forFiling: true });
       setBanner({
         ...created.message,
         detail: [...(created.message.detail ?? []), ...refused],
