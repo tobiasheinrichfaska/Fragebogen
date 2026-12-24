@@ -17,6 +17,9 @@ export interface EarlierJob {
   entgelt: number | undefined;
 }
 
+/** A short-term job from the table of the person's other current jobs. */
+export type CurrentJob = Pick<EarlierJob, 'von' | 'bis'>;
+
 export interface ShortTermJob {
   beginn: IsoDate;
   bis: IsoDate | undefined;
@@ -24,6 +27,8 @@ export interface ShortTermJob {
   rahmenvereinbarung: boolean | undefined;
   befristet: boolean | undefined;
   frueher: readonly EarlierJob[];
+  /** Short-term jobs the person names as current ones; their working days are not asked. */
+  laufend?: readonly CurrentJob[];
   /** Agricultural business (GfR B 2.3.4): 15 weeks or 90 working days. */
   landwirtschaft?: boolean;
   /**
@@ -183,6 +188,30 @@ const earlierInYear = (job: ShortTermJob, keep: (row: EarlierJob) => boolean) =>
       (row.bis === undefined || row.bis.slice(0, 4) >= job.beginn.slice(0, 4)),
   );
 
+/**
+ * The current short-term jobs as rows to add up. One that is also entered among the earlier jobs
+ * (same start, or both running since before this year) counts only from the end given there on.
+ */
+function currentRows(job: ShortTermJob): EarlierJob[] {
+  const newYear = iso(parts(job.beginn).year, 1, 1);
+  const start = (von: IsoDate | undefined) => (von === undefined || von > newYear ? von : newYear);
+  const laufend = (job.laufend ?? []).map((row) => ({
+    ...row,
+    art: 'kurzfristig',
+    arbeitstage: undefined,
+    entgelt: undefined,
+  }));
+  return earlierInYear({ ...job, frueher: laufend }, () => true).flatMap((row) => {
+    const { von, bis } = row;
+    const entered = job.frueher.find(
+      (other) =>
+        other.art === 'kurzfristig' && von !== undefined && start(other.von) === start(von),
+    )?.bis;
+    if (entered === undefined) return [row];
+    return bis === undefined || bis <= entered ? [] : [{ ...row, von: addDays(entered, 1) }];
+  });
+}
+
 /** Over both limits: more than 90 calendar days and more than 70 working days (B 2.3.1, 2.3.2). */
 function over(sum: Sum, limits: Limits): Zeitgrenze {
   if (sum.tage <= limits.tage) return 'eingehalten';
@@ -196,9 +225,34 @@ const sumText = (sum: Sum) =>
 /**
  * The time limit (B 2.3, 2.3.1, 2.3.2): on its own limited in advance to three months or to 70
  * working days (also across the turn of the year); added up with the earlier short-term jobs of
- * the calendar year, 90 calendar days or 70 working days. Missing answers leave it open.
+ * the calendar year, 90 calendar days or 70 working days. Missing answers leave it open; so do
+ * current short-term jobs that lift the sum above 90 calendar days, their working days being unknown.
  */
 export function zeitgrenze(job: ShortTermJob): { status: Zeitgrenze; detail: string[] } {
+  const result = zeitgrenzeMitFrueheren(job);
+  if (result.status !== 'eingehalten') return result;
+  const current = currentRows(job);
+  if (current.length === 0) return result;
+  const rows = earlierInYear(job, (row) => row.art === 'kurzfristig');
+  const sum = addedUp(job, [...rows, ...current]);
+  if (!sum) {
+    return {
+      status: 'offen',
+      detail: [...result.detail, 'Zeitraum dieser oder einer noch laufenden Aushilfe fehlt.'],
+    };
+  }
+  const limits = limitsOf(job);
+  if (sum.tage <= limits.tage) return result;
+  return {
+    status: 'offen',
+    detail: [
+      `Mit den früheren und den noch laufenden Aushilfen im Kalenderjahr zusammen ${sum.tage} Kalendertage, die Arbeitstage der laufenden sind nicht bekannt; Grenze ${limits.text} (Geringfügigkeits-Richtlinien B 2.3.2).`,
+    ],
+  };
+}
+
+/** The time limit with the earlier jobs only. */
+function zeitgrenzeMitFrueheren(job: ShortTermJob): { status: Zeitgrenze; detail: string[] } {
   const limits = limitsOf(job);
   const threeMonths = job.bis === undefined ? undefined : job.bis <= limits.ende;
   const seventyDays =

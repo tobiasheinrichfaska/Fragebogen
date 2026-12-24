@@ -695,12 +695,16 @@ describe('the short-term tests', () => {
     };
     expect(run('kurzfristigGegebenBisGeringfuegigkeitsgrenze', parallel)).toEqual(no);
     expect(run('geringfuegigNebenKurzfristigen', parallel)).toEqual(no);
-    // Ended before this one began: it does not count.
+    // Ended before this one began: its pay does not count, its time in the calendar year does (B 2.3.2)
+    // – without its working days the choice stands with a check (audit 2026-12-24).
     const ended: Facts = {
       ...parallel,
       jobs: [['kurzfristig', '600.00', '2026-01-01', '2026-03-31']],
     };
-    expect(run('kurzfristigGegebenBisGeringfuegigkeitsgrenze', ended)).toEqual(yes);
+    const outcome = HINT_TESTS.kurzfristigGegebenBisGeringfuegigkeitsgrenze?.run(args(ended));
+    expect(outcome).toMatchObject({ holds: true, uncertain: true });
+    expect(outcome?.detail.join(' ')).not.toContain('€');
+    expect(outcome?.detail.join(' ')).toContain('Arbeitstage der laufenden sind nicht bekannt');
   });
 
   it('is berufsmäßig from earlier jobs only with pay above the limit (example 48)', () => {

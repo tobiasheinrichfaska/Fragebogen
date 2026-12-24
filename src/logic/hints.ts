@@ -936,6 +936,11 @@ function shortTermFacts(values: readonly FieldValue[]): ShortTermFacts | 'noYear
       arbeitstage: numberOrUndefined(column(vbTage)[i]),
       entgelt: cents(column(vbEntgelt)[i] ?? null),
     })),
+    laufend: column(jobArt).flatMap((art, i) =>
+      art === 'kurzfristig'
+        ? [{ von: isoOrUndefined(column(jobSeit)[i]), bis: isoOrUndefined(column(jobBis)[i]) }]
+        : [],
+    ),
     landwirtschaft: landwirtschaft === true,
     // Out of working life (GfR B 2.3.3.3): since the start of a full old-age pension, or since the
     // day a person in the household names.
@@ -976,8 +981,8 @@ function shortTermFacts(values: readonly FieldValue[]): ShortTermFacts | 'noYear
 function kurzfristigkeit(mode: 'gegeben' | 'bisGrenze' | 'werkstudent'): HintTest {
   return {
     args: KURZFRISTIG_ARGS,
-    describe: ([beginn = '', bis = '', tage = '', rahmen = '', , vbArt = '']) =>
-      `die Aushilfe von „${beginn}“ bis „${bis}“ (mit „${tage}“, „${rahmen}“ und den früheren Beschäftigungen laut „${vbArt}“) die Zeitgrenze von drei Monaten oder 70 Arbeitstagen einhält, nicht regelmäßig ist und ${mode === 'gegeben' ? 'nicht nach den früheren Beschäftigungen berufsmäßig mit einem Entgelt über der Geringfügigkeitsgrenze ist' : 'mit den gleichzeitigen oder im selben Monat liegenden Aushilfen höchstens die Geringfügigkeitsgrenze erreicht'}`,
+    describe: ([beginn = '', bis = '', tage = '', rahmen = '', , vbArt = '', ...rest]) =>
+      `die Aushilfe von „${beginn}“ bis „${bis}“ (mit „${tage}“, „${rahmen}“, den früheren Beschäftigungen laut „${vbArt}“ und den laufenden Aushilfen laut „${rest[8] ?? ''}“) die Zeitgrenze von drei Monaten oder 70 Arbeitstagen einhält, nicht regelmäßig ist und ${mode === 'gegeben' ? 'nicht nach den früheren Beschäftigungen berufsmäßig mit einem Entgelt über der Geringfügigkeitsgrenze ist' : 'mit den gleichzeitigen oder im selben Monat liegenden Aushilfen höchstens die Geringfügigkeitsgrenze erreicht'}`,
     run: (values) => {
       const facts = shortTermFacts(values);
       if (facts === undefined) return undefined;

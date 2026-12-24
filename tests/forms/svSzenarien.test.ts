@@ -116,6 +116,69 @@ describe('Personengruppe per scenario', () => {
   });
 });
 
+// Audit 2026-12-24: the time of a short-term job named among the current ones was left out.
+describe('a second short-term job next to a current one', () => {
+  const aushilfe = {
+    ...monatlich('1.500,00', 'kurzfristig'),
+    agBeschaeftigungsbeginn: '15.03.2026',
+    agKurzfristigBis: '30.04.2026',
+    agKurzfristigArbeitstage: '45',
+    agRahmenvereinbarung: false,
+  };
+  const current = (bis: string, earlier: Answers = { vorbeschJahr: false }) => ({
+    artLautVereinbarung: 'aushilfe',
+    weitereBeschaeftigung: true,
+    weitereJobs: [
+      {
+        rowId: 'r1',
+        jobArbeitgeber: 'Muster GmbH',
+        jobArt: 'kurzfristig',
+        jobSeit: '01.01.2026',
+        jobBefristetBis: bis,
+        jobEntgeltMonat: '800,00',
+      },
+    ],
+    ...earlier,
+  });
+
+  it('asks for a check when both together last more than 90 days', () => {
+    const { gruppe } = assess(aushilfe, current('31.03.2026'));
+    expect(gruppe).toMatchObject({ status: 'proposed', value: '110', check: true });
+    expect(JSON.stringify(gruppe)).toContain('137 Kalendertage');
+  });
+
+  it('stays 110 without a check within 90 days', () => {
+    expect(assess(aushilfe, current('31.01.2026')).gruppe).toMatchObject({
+      value: '110',
+      check: false,
+    });
+  });
+
+  it('counts a job entered in both tables once, with its working days', () => {
+    const earlier = (tage: string) => ({
+      vorbeschJahr: true,
+      vorbeschaeftigungen: [
+        {
+          rowId: 'r1',
+          vbArbeitgeber: 'Muster GmbH',
+          vbVon: '01.01.2026',
+          vbBis: '31.03.2026',
+          vbArt: 'kurzfristig',
+          vbArbeitstage: tage,
+          vbEntgeltMonat: '500,00',
+        },
+      ],
+    });
+    expect(assess(aushilfe, current('31.03.2026', earlier('20'))).gruppe).toMatchObject({
+      value: '110',
+      check: false,
+    });
+    expect(assess(aushilfe, current('31.03.2026', earlier('60'))).gruppe).toMatchObject({
+      value: '101',
+    });
+  });
+});
+
 describe('check hints per scenario', () => {
   it.each<[string, Answers, Answers, string[], string[]]>([
     [
