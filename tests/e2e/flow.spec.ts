@@ -655,10 +655,11 @@ test('the hosted build carries no test page (test folder build only)', () => {
   }
 });
 
-test('the hosted build carries no mapping to a payroll program (Kanzlei build only)', () => {
-  // A mapping names the program's fields (config/export.local.json, gitignored); only `--mode
-  // kanzlei` and the review preview bundle it. The markers come from the local file itself, so this
-  // public test names none of them; without the file there is nothing that could leak.
+test('the hosted build carries no mapping to a payroll program (the public app never does)', () => {
+  // A mapping names the program's fields (config/export.local.json, gitignored); only the
+  // Kanzlei build, the review preview and the test build (behind the login of the test zone) bundle
+  // it. The markers come from the local file itself, so this public test names none of them; without
+  // the file there is nothing that could leak.
   const html = readFileSync(APP, 'utf8');
   const local = fileURLToPath(new URL('../../config/export.local.json', import.meta.url));
   const markers = existsSync(local)
