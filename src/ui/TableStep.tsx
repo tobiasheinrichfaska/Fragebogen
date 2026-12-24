@@ -121,7 +121,7 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
 
   /**
    * The rows checked and answered; undefined when refused (the table shows where). "Weiter" also
-   * wants every cell of this page; a link that leaves keeps a half-filled row for the summary.
+   * wants every required cell of this page; a link that leaves keeps a half-filled row for the summary.
    */
   const commitRows = (requireCells = true): Session | undefined => {
     const check = normalizeRows(field, raw());

@@ -107,7 +107,7 @@ const RESUME_NOTES: Partial<Record<ResumeRead['kind'], BannerMessage>> = {
   },
 };
 
-/** A questionnaire prepared by a start link of the test area, opened in its interview. */
+/** What a start point of the test area opens, prepared for the test. */
 export interface PreparedStart {
   title: string;
   /** The interview of the open role, the overview „Wer füllt jetzt aus?“ or the Kanzlei station. */

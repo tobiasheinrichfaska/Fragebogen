@@ -963,7 +963,7 @@ table.sheet tr.sheet-mask th {
   margin: 0.75rem 0;
 }
 
-/* "Geschützte PDF": the password of a protected PDF while it is read */
+/* Both password dialogs: "Geschützte PDF" (reading one in) and "Mit Kennwort schützen?" (writing) */
 .password-dialog {
   width: min(28rem, calc(100% - 2rem));
   padding: 1.25rem;

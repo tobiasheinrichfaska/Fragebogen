@@ -153,8 +153,9 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
       <p className="muted">
         {method === 'none' ? '' : 'Das ist eine einfache elektronische Signatur. '}Mit dem Abschluss
         werden Ihre Angaben festgeschrieben: Ein Prüfwert zeigt später, ob etwas geändert wurde.
-        Datum, Uhrzeit und Gerät laut diesem Gerät werden vermerkt. Danach lassen sich die Angaben
-        nur noch als neue Fassung ändern.
+        Datum, Uhrzeit und Gerät laut diesem Gerät werden vermerkt. Den Abschluss können Sie
+        zurücknehmen, solange ihn noch keine andere Stelle bestätigt hat; danach lassen sich die
+        Angaben nur noch als neue Fassung ändern.
       </p>
       {method !== 'none' && (
         <details className="signature-basis">

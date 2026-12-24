@@ -74,8 +74,9 @@ export function RolesScreen(props: Props) {
     <>
       <Card title="Wer füllt jetzt aus?">
         <p className="muted">
-          Wählen Sie Ihre Rolle. Ein abgeschlossener Teil lässt sich danach nur noch als neue
-          Fassung ändern.
+          Wählen Sie Ihre Rolle. Einen abgeschlossenen Teil können Sie zurücknehmen, solange ihn
+          noch keine andere Stelle bestätigt hat; danach lässt er sich nur noch als neue Fassung
+          ändern.
         </p>
         <ul className="roles">
           {states.map((state) => {
@@ -138,8 +139,8 @@ export function RolesScreen(props: Props) {
           <div className="take-over">
             <p className="muted">
               Liegt schon ein anderer Fragebogen mit denselben Angaben vor? Seine Angaben lassen
-              sich in die noch offenen Teile übernehmen – nur in leere Felder, und alles bleibt zu
-              prüfen und zu unterschreiben.
+              sich in die noch offenen Teile übernehmen – nur in Felder, die leer oder nur vorbelegt
+              sind, und alles bleibt zu prüfen und zu unterschreiben.
             </p>
             <input
               ref={input}
