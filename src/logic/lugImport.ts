@@ -36,7 +36,7 @@ export interface LugEntries {
   mitarbeiternummer?: string;
   /** neu: the import creates the employee; vorhanden: it only completes an existing one. */
   mode?: EmployeeMode;
-  /** Values of the mapping's inputs, by input id. */
+  /** What stands in the boxes of the mapping's inputs, by input id; an untouched box is missing. */
   inputs?: Readonly<Record<string, string>>;
 }
 
@@ -65,7 +65,7 @@ export interface LugImport {
 
 export interface NeededInput {
   input: ExportInput;
-  /** Entered value, else the default; empty when neither. */
+  /** Entered value (an emptied box: empty), else the default; empty when neither. */
   value: string;
   problem?: string;
   /** Answers that help to fill it in, e.g. the health insurer the person named. */
@@ -114,6 +114,12 @@ function format(text: string, value: ExportValue): Resolved {
         : text === 'false'
           ? { text: 'N' }
           : { problem: `„${text}“ ist kein Ja/Nein` };
+    case 'factor': {
+      const digits = /^0?[.,](\d{1,3})$/.exec(text)?.[1];
+      return digits === undefined
+        ? { problem: `„${text}“ ist kein Faktor wie 0,912 – bitte von Hand eintragen` }
+        : { text: `0,${digits}` };
+    }
     default:
       return { text };
   }
@@ -146,10 +152,11 @@ function resolverFor(
   const fields = fieldsById(definition);
   const proposals = new Map(derive(questionnaire, definition).map((d) => [d.id, d] as const));
   const inputs = new Map((mapping.inputs ?? []).map((input) => [input.id, input] as const));
-  // Entered, else prefilled from the questionnaire, else the mapping's default.
+  // Entered, else prefilled from the questionnaire, else the mapping's default. An emptied box is an
+  // entry too: the value it showed must not come back unseen (audit 2026-12-24).
   const inputValue = (input: ExportInput): string => {
-    const typed = entered[input.id]?.trim();
-    if (typed) return typed;
+    const typed = entered[input.id];
+    if (typed !== undefined) return typed.trim();
     const from = input.defaultFrom === undefined ? undefined : resolve(input.defaultFrom);
     return (from && 'text' in from ? from.text : '') || input.default || '';
   };
@@ -228,6 +235,11 @@ function resolverFor(
     if (text === '') return { empty: true };
     const formatted = format(text, value);
     if (!('text' in formatted)) return formatted;
+    if (value.maxLength !== undefined && [...formatted.text].length > value.maxLength) {
+      return {
+        problem: `„${formatted.text}“ ist zu lang für das Lohnprogramm (höchstens ${value.maxLength} Zeichen) – bitte von Hand eintragen`,
+      };
+    }
     const escaped = escape(formatted.text);
     return 'text' in escaped && note !== undefined ? { ...escaped, note } : escaped;
   };
@@ -369,7 +381,14 @@ export function buildLugImport(
       // A field is written only complete; a combination with a gap stays out (the sheet shows why).
       // Companion values (e.g. a valid-from month) do not count when everything else is empty.
       const core = results.filter((_, i) => field.values[i]?.companion !== true);
-      if (results.some((r) => 'problem' in r) || core.every((r) => 'empty' in r)) continue;
+      if (results.some((r) => 'problem' in r)) {
+        // The problem names one sub-field; its neighbours (e.g. the tax class) stay out with it.
+        if (core.some((r) => 'text' in r)) {
+          problems.push(`${record.mask} – ${label}: unvollständig, nicht übertragen`);
+        }
+        continue;
+      }
+      if (core.every((r) => 'empty' in r)) continue;
       if (results.some((r, i) => 'empty' in r && field.values[i]?.optional !== true)) {
         problems.push(`${record.mask} – ${label}: unvollständig, nicht übertragen`);
         continue;

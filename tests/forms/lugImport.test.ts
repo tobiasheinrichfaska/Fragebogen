@@ -638,6 +638,44 @@ describe('inputs of the Kanzlei', () => {
     const needed = neededInputs(questionnaire(), definition, mapping(), { kasse: '1234' });
     expect(needed[1]?.problem).toBe('genau 8 Ziffern');
   });
+
+  // Audit 2026-12-24: an emptied box still exported the prefilled number, without a word.
+  it('takes an emptied box as empty, never as the prefilled number', () => {
+    const listed = questionnaire({ ...PERSON, krankenkasse: 'Techniker Krankenkasse' });
+    const inputs = { lohnart: '2000', kasse: '', stelle: ' ' };
+    const needed = neededInputs(listed, definition, mapping(), inputs);
+    expect(needed.map((n) => n.value)).toEqual(['2000', '', '']);
+    const result = buildLugImport(listed, definition, mapping(), {
+      mandantennummer: '123',
+      mode: 'neu',
+      inputs,
+    });
+    expect(result.text).not.toContain('15027365');
+    expect(result.problems).toEqual(
+      expect.arrayContaining([
+        'Beispiel|Kasse: „Kostenstelle“ oben eintragen – Datensatz nicht übertragen',
+      ]),
+    );
+    expect(result.sheet).toContainEqual({
+      mask: 'Beispiel|Kasse',
+      field: 'Krankenkasse › Nummer',
+      value: '',
+      problem: 'oben eintragen',
+    });
+  });
+
+  it.each(['Muster', '8712 7125'])('names text that is no entry („%s“) and blocks', (kasse) => {
+    const listed = questionnaire({ ...PERSON, krankenkasse: 'Techniker Krankenkasse' });
+    const inputs = { lohnart: '2000', kasse };
+    expect(neededInputs(listed, definition, mapping(), inputs)[1]?.problem).toBe('genau 8 Ziffern');
+    const result = buildLugImport(listed, definition, mapping(), {
+      mandantennummer: '123',
+      mode: 'neu',
+      inputs,
+    });
+    expect(result.blocking).toEqual(['„Betriebsnummer der Krankenkasse“: genau 8 Ziffern.']);
+    expect(result.text).toBeUndefined();
+  });
 });
 
 describe('child allowances, the first source that has a value, and notes', () => {
@@ -703,6 +741,104 @@ describe('child allowances, the first source that has a value, and notes', () =>
       mode: 'neu',
     });
     expect(ordinary.notes).toEqual([]);
+  });
+});
+
+// Audit 2026-12-24: the factor went into the file as typed (the file's decimal sign is the comma, so
+// the program ignores a point), and a text longer than the program's field without a word.
+describe('typed factor and length of the target field', () => {
+  const written = (value: ExportValue, answers: Answers, employer: Answers = {}) => {
+    const only: ExportMapping = {
+      ...mapping(),
+      records: [{ mask: 'X', fields: [{ name: 'F', values: [value] }] }],
+    };
+    expect(checkExportMapping(only, definition)).toEqual([]);
+    const result = buildLugImport(
+      questionnaire({ ...PERSON, ...answers }, { ...EMPLOYER, ...employer }),
+      definition,
+      only,
+      { mandantennummer: '123', mode: 'neu' },
+    );
+    expect(result.text).toBeDefined();
+    return { value: result.sheet[0]?.value, problems: result.problems };
+  };
+  const factor = (faktor: string) =>
+    written(
+      { field: 'faktor', format: 'factor' },
+      { dienstverhaeltnis: 'erstes', steuerklasse: '4f', faktor },
+    );
+
+  it.each([
+    ['0,912', '0,912'],
+    ['0.912', '0,912'],
+    [',9', '0,9'],
+  ])('writes the factor %s as %s', (typed, expected) => {
+    expect(factor(typed)).toEqual({ value: expected, problems: [] });
+  });
+
+  it.each(['null Komma neun', '912', '1,5', '0,9123'])('names „%s“ as no factor', (typed) => {
+    const { value, problems } = factor(typed);
+    expect(value).toBe('');
+    expect(problems).toEqual([
+      `X – F: „${typed}“ ist kein Faktor wie 0,912 – bitte von Hand eintragen`,
+    ]);
+  });
+
+  it('says that the neighbours of such a value in a combination field stay out too', () => {
+    const combined: ExportMapping = {
+      ...mapping(),
+      records: [
+        {
+          mask: 'X',
+          fields: [
+            {
+              name: 'Klasse(Klasse;Faktor)',
+              values: [{ field: 'steuerklasse' }, { field: 'faktor', format: 'factor' }],
+            },
+          ],
+        },
+      ],
+    };
+    const result = buildLugImport(
+      questionnaire({
+        ...PERSON,
+        dienstverhaeltnis: 'erstes',
+        steuerklasse: '4f',
+        faktor: 'unklar',
+      }),
+      definition,
+      combined,
+      { mandantennummer: '123', mode: 'neu' },
+    );
+    expect(result.problems).toEqual([
+      'X – Klasse › Faktor: „unklar“ ist kein Faktor wie 0,912 – bitte von Hand eintragen',
+      'X – Klasse: unvollständig, nicht übertragen',
+    ]);
+  });
+
+  it('names a text longer than the field of the program takes', () => {
+    const of = (agTaetigkeit: string) =>
+      written({ field: 'agTaetigkeit', maxLength: 8 }, {}, { agTaetigkeit });
+    expect(of('Verkäufe')).toEqual({ value: 'Verkäufe', problems: [] });
+    expect(of('Verkäufer')).toEqual({
+      value: '',
+      problems: [
+        'X – F: „Verkäufer“ ist zu lang für das Lohnprogramm (höchstens 8 Zeichen) – bitte von Hand eintragen',
+      ],
+    });
+  });
+
+  it('decodes both keys strictly', () => {
+    const decoded = (value: unknown) => {
+      const raw = structuredClone(mappingsRaw) as unknown as Record<string, unknown>[];
+      const record = (raw[0]?.records as Record<string, unknown>[])[0] as Record<string, unknown>;
+      record.fields = [{ name: 'X', values: [value] }];
+      const parsed = parseExportMappings(raw);
+      return parsed.ok ? parsed.mappings[0]?.records[0]?.fields[0]?.values[0] : undefined;
+    };
+    const value = { field: 'faktor', format: 'factor', maxLength: 5 };
+    expect(decoded(value)).toEqual(value);
+    expect(decoded({ field: 'faktor', maxLength: 0 })).toBeUndefined();
   });
 });
 

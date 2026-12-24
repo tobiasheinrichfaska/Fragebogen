@@ -51,7 +51,7 @@ export const ID =
   /^(?!(?:constructor|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|toLocaleString|toString|valueOf)$)[a-z][a-zA-Z0-9]{0,63}$/;
 /** Option ids may also be codes such as "101". */
 export const OPTION_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
-/** Explainer video path below the configured address: lower-case segments, e.g. `a/b-c`. */
+/** Path of a help page below the configured address: lower-case segments, e.g. `a/b-c`. */
 export const EXPLAINER_PATH = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){0,3}$/;
 const ISO_DATE_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
 /** A fixed day or `today` (minDate/maxDate). */

@@ -268,7 +268,7 @@ Code-Änderung.</p>
   <tr><td><code>type</code></td><td><code>text</code> · <code>date</code> · <code>choice</code> · <code>multiChoice</code> · <code>boolean</code> · <code>iban</code> · <code>taxId</code> · <code>svNumber</code> · <code>betriebsnummer</code> · <code>money</code> · <code>number</code> · <code>month</code> · <code>repeatGroup</code> · <code>file</code> · <code>calendar</code></td><td>ja</td><td>Feldtyp; bestimmt Normalisierung und Prüfung</td></tr>
   <tr><td><code>label</code></td><td>string</td><td>ja</td><td>Beschriftung</td></tr>
   <tr><td><code>question</code></td><td>string</td><td>nein</td><td>Wortlaut im Interview, z. B. „Wie lautet Ihr Familienname?“; ohne Angabe die Beschriftung</td></tr>
-  <tr><td><code>explainer</code></td><td>string (Pfad)</td><td>nein</td><td>Erklärvideo: Pfad unter der konfigurierten Video-Adresse der Kanzlei-Homepage, z. B. <code>sofortmeldung/versicherungsnummer</code> (Kleinbuchstaben, Ziffern, Bindestriche, höchstens vier Ebenen; nie eine volle Adresse). Wird mit dem Formular eingefroren, die Adresse bleibt Konfiguration.</td></tr>
+  <tr><td><code>explainer</code></td><td>string (Pfad)</td><td>nein</td><td>Hilfeseite („Wo finde ich …?“): Pfad unter der konfigurierten Adresse (<code>explainerBase</code>), z. B. <code>sofortmeldung/versicherungsnummer</code> (Kleinbuchstaben, Ziffern, Bindestriche, höchstens vier Ebenen; nie eine volle Adresse). Wird mit dem Formular eingefroren, die Adresse bleibt Konfiguration.</td></tr>
   <tr><td><code>help</code></td><td>string</td><td>nein</td><td>Kurze Hilfe zur Frage, z. B. wo eine Nummer steht</td></tr>
   <tr><td><code>required</code></td><td>boolean</td><td>ja</td><td>Immer Pflicht, solange das Feld verfügbar ist. Schließt <code>requiredIf</code> aus.</td></tr>
   <tr><td><code>requiredIf</code></td><td>Condition</td><td>nein</td><td>Pflicht nur, solange die Bedingung gilt, z. B. „Pflicht, wenn ‚Telefon‘ leer ist“</td></tr>
@@ -331,7 +331,7 @@ Nur <code>showIf</code>-Abhängigkeiten müssen kreisfrei sein; gegenseitiges <c
   <tr><td><code>title</code>, <code>text</code></td><td>string</td><td>ja</td><td>Hinweis bzw. Belehrung</td></tr>
   <tr><td><code>asOf</code></td><td>IsoDate</td><td>ja</td><td>Stand des Texts</td></tr>
   <tr><td><code>acknowledgement</code></td><td><code>read</code> | <code>paperHandout</code></td><td>ja</td><td><code>read</code>: in der App gelesen und bestätigt. <code>paperHandout</code>: Die Belehrung wird auf Papier ausgehändigt; der Fragebogen bestätigt nur die zusätzliche Aushändigung auf Papier.</td></tr>
-  <tr><td><code>explainer</code></td><td>string (Pfad)</td><td>nein</td><td>Erklärvideo zum Hinweis, wie bei Feldern</td></tr>
+  <tr><td><code>explainer</code></td><td>string (Pfad)</td><td>nein</td><td>Hilfeseite zum Hinweis, wie bei Feldern</td></tr>
   <tr><td><code>showIf</code></td><td>Condition</td><td>nein</td><td>Seit 12.11.2026: Der Hinweis gilt nur, solange die Bedingung über Felder derselben Rolle gilt (<code>activeInfoBlocks</code>) – z. B. eine Seite je Erklärung, die die Kanzlei vorlegt. Nur dann im Interview (nach der letzten gefragten Frage, die die Bedingung liest, sonst vorn), zu bestätigen, im Siegel und in der PDF; eine Bestätigung ohne geltende Bedingung fällt beim Abschließen weg.</td></tr>
   <tr><td><code>because</code></td><td>string</td><td>mit <code>showIf</code></td><td>Warum der Hinweis bedingt ist; nur mit <code>showIf</code></td></tr>
 </table>

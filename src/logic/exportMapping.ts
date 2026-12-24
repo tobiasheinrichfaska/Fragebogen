@@ -12,8 +12,11 @@ import type { Condition, FieldDefinition, FormDefinition } from './model';
 export const EXPORT_FORMAT = 'fragebogen.export';
 export const EXPORT_TARGETS = ['LuG'] as const;
 export type ExportTarget = (typeof EXPORT_TARGETS)[number];
-/** How a value is written: as stored text, date TT.MM.JJJJ, month MM/JJJJ, decimal comma, J/N. */
-export const EXPORT_FORMATS = ['text', 'date', 'month', 'decimal', 'jn'] as const;
+/**
+ * How a value is written: as stored text, date TT.MM.JJJJ, month MM/JJJJ, decimal comma, J/N, or a
+ * tax factor typed as free text ("0,912" or "0.912", § 39f EStG) with a comma.
+ */
+export const EXPORT_FORMATS = ['text', 'date', 'month', 'decimal', 'jn', 'factor'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
 
 /** One value: exactly one source, then slice, map and format in this order. */
@@ -42,6 +45,8 @@ export interface ExportValue {
   /** Stored value (choice id, "true"/"false" for yes/no) → target text; unmapped values are reported. */
   map?: Record<string, string>;
   format?: ExportFormat;
+  /** Characters the target field takes; a longer value is reported, never written. */
+  maxLength?: number;
   /** Inside a combination field: may stay empty (the program fills it, e.g. a state name). */
   optional?: boolean;
   /**
@@ -163,6 +168,7 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
     'code',
     'map',
     'format',
+    'maxLength',
     'optional',
     'companion',
   ]);
@@ -204,6 +210,8 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
         );
   const format =
     o.format === undefined ? undefined : d.literal(o.format, `${path}.format`, EXPORT_FORMATS);
+  const maxLength =
+    o.maxLength === undefined ? undefined : d.integer(o.maxLength, `${path}.maxLength`, 1);
   const optional = o.optional === undefined ? undefined : d.boolean(o.optional, `${path}.optional`);
   const companion =
     o.companion === undefined ? undefined : d.boolean(o.companion, `${path}.companion`);
@@ -225,6 +233,7 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
     ...(code === undefined ? {} : { code }),
     ...(map === undefined ? {} : { map }),
     ...(format === undefined ? {} : { format }),
+    ...(maxLength === undefined ? {} : { maxLength }),
     ...(optional === undefined ? {} : { optional }),
     ...(companion === undefined ? {} : { companion }),
   };

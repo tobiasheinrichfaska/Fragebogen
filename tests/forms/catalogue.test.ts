@@ -59,6 +59,19 @@ describe('docs/formulare/', () => {
     expect(missing).toEqual([]);
   });
 
+  // Audit 2026-12-24: last month's pay read as an amount the employer enters, Person and Lohnart as
+  // plain text.
+  it('says what fills a column from last month and where suggestions come from', () => {
+    const lohnmeldung = entries.find(({ form }) => form.definition.id === 'lohnmeldung');
+    if (!lohnmeldung) throw new Error('no Lohnmeldung');
+    const lines = formCatalogue(lohnmeldung.form, lohnmeldung.status).split('\n');
+    const rows = (id: string) => lines.filter((line) => line.includes(`(${id})`)).join('\n');
+    expect(rows('maVerguetungVormonat')).toContain(
+      'Betrag in Euro, Wert des Vormonats aus der Spalte „Stundenlohn bzw. Monatsentgelt (brutto)“; wird nur angezeigt, nie eingegeben',
+    );
+    expect(lines.filter((line) => line.includes('Vorschläge aus der Angabe „'))).toHaveLength(4);
+  });
+
   it('holds no catalogue of a removed form or draft', () => {
     const known = new Set(entries.map((entry) => entry.name));
     const stale = readdirSync(CATALOGUE_DIR).filter(

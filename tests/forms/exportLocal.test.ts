@@ -205,6 +205,37 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     ]);
   });
 
+  // Audit 2026-12-24: a factor typed with a point and a contract number longer than the program's
+  // field went into the file as they were.
+  it('writes the factor with a comma and names a contract number that is too long', () => {
+    const versions = definitionFiles(FORMS_DIR)
+      .filter((file) => file.file.endsWith('.json'))
+      .map((file) => registeredFrom(readJson(file.path)))
+      .filter((target) => target.definition.id === 'personalfragebogen');
+    expect(versions.length).toBeGreaterThan(0);
+    for (const target of versions) {
+      const { version } = target.definition;
+      const own = mappings.find((m) => mappingFor(m, target.definition)) as ExportMapping;
+      const base = createQuestionnaire(QUESTIONNAIRE_ID, target);
+      const person = { ...PERSON, steuerklasse: '4f', faktor: '0.912' };
+      const vwl = { agVwl: true, agVwlVertrag: 'Bausparvertrag Nr. 1234567890123' };
+      const q = filled(
+        target,
+        'arbeitgeber',
+        { ...EMPLOYER, ...vwl },
+        filled(target, 'person', person, base),
+      );
+      const result = buildLugImport(q, target.definition, own, {
+        mandantennummer: '10001',
+        mode: 'neu',
+        inputs: INPUTS,
+      });
+      expect(result.text ?? '', version).toContain(';4;0,912;');
+      expect(result.text ?? '', version).not.toContain('Bausparvertrag');
+      expect(result.problems.join(' '), version).toContain('zu lang für das Lohnprogramm');
+    }
+  });
+
   it('keeps the entry dates in a change of an employment (draft 1.1.0, agAnlass = aenderung)', () => {
     const lug110 = mappings.find((m) => mappingFor(m, draft110.definition)) as ExportMapping;
     expect(lug110).toBeDefined();

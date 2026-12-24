@@ -177,6 +177,47 @@ describe('flow plan of the Personalfragebogen', () => {
     expect(page).toContain('Wird nie gefragt');
   });
 
+  // Audit 2026-12-24: the plan said „immer“ for a station that is never missing.
+  it('says a station that only prefills is voluntary', () => {
+    const mandat = flowPlan(registeredFrom(readJson(join(FORMS_DIR, 'sepa-mandat', '1.2.0.json'))));
+    const needed = Object.fromEntries(mandat.stations.map((s) => [s.role.id, s.needed]));
+    expect(needed.kanzlei).toBe('freiwillig – belegt nur Angaben der anderen vor');
+    expect(needed.kontoinhaber).toBe('immer');
+  });
+
+  // Audit 2026-12-24: the plan put every notice first; the interview shows a conditional one after
+  // the last asked question its condition reads.
+  it('puts conditional notices after the questions they depend on', () => {
+    const draft = entries.find(({ form }) => form.definition.id === 'eigenbeleg');
+    if (!draft) throw new Error('no Eigenbeleg');
+    const plan = flowPlan(draft.form);
+    const station = plan.stations.find((s) => s.role.id === 'aussteller');
+    const art = station?.sections
+      .flatMap((section) => section.steps)
+      .find((step) => step.fieldId === 'vorgangsart');
+    expect(station?.notices).toContain('Wann ein Eigenbeleg hilft');
+    expect(station?.notices.join()).not.toContain('Keine Vorsteuer');
+    expect(station?.laterNotices.find((n) => n.title.startsWith('Keine Vorsteuer'))).toEqual({
+      title: expect.stringContaining('(nur wenn bei „Art des Vorgangs“'),
+      after: [art?.number],
+      fixed: false,
+    });
+    const page = flowPlanPage([{ plan, status: draft.status, older: [] }]);
+    expect(page).not.toMatch(/Zuerst die Hinweise:[^<]*Keine Vorsteuer/);
+    expect(page).toMatch(new RegExp(`Keine Vorsteuer[^<]*: nach Nr\\. ${art?.number}\\b`));
+  });
+
+  it('says a notice comes first once another station has fixed what it depends on', () => {
+    const zustimmung = flowPlan(
+      registeredFrom(readJson(join(FORMS_DIR, 'steuerfreigabe', '1.1.0.json'))),
+    );
+    const mandant = zustimmung.stations.find((s) => s.role.id === 'mandant');
+    expect(mandant?.laterNotices.length).toBeGreaterThan(0);
+    expect(mandant?.laterNotices.every((notice) => notice.fixed)).toBe(true);
+    const page = flowPlanPage([{ plan: zustimmung, status: 'Veröffentlicht', older: [] }]);
+    expect(page).toContain('ganz am Anfang, wenn eine andere Station das schon festgelegt hat');
+  });
+
   it('names a field without an explanation', () => {
     const definition = structuredClone(personal.definition);
     const field = definition.sections

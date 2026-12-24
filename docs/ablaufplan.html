@@ -555,7 +555,7 @@ wird aber nicht mit unterschrieben.</p>
 </ul></div>
 <section class="station" id="sepa-mandat-1.2.0-kanzlei">
 <h3>Station: Kanzlei (Zahlungsempfänger)</h3>
-<p class="meta">Wird gebraucht: immer · schließt ohne Unterschrift ab</p>
+<p class="meta">Wird gebraucht: freiwillig – belegt nur Angaben der anderen vor · schließt ohne Unterschrift ab</p>
 <h4>Zahlungsempfänger</h4>
 <ol class="flow">
 <li class="step level-0"><span class="num">1</span> <span class="q">Name des Zahlungsempfängers</span><div class="meta">Name des Zahlungsempfängers · Text · Pflicht</div></li>
@@ -765,7 +765,7 @@ wird aber nicht mit unterschrieben.</p>
 </ul></div>
 <section class="station" id="steuerfreigabe-1.1.0-kanzlei">
 <h3>Station: Kanzlei</h3>
-<p class="meta">Wird gebraucht: immer · schließt ohne Unterschrift ab</p>
+<p class="meta">Wird gebraucht: freiwillig – belegt nur Angaben der anderen vor · schließt ohne Unterschrift ab</p>
 <h4>Vorlage der Kanzlei</h4>
 <ol class="flow">
 <li class="step level-0"><span class="num">1</span> <span class="q">Für wen legen Sie die Erklärungen vor?</span><div class="meta">Mandant / Steuerpflichtiger · Text · Pflicht</div></li>
@@ -788,7 +788,13 @@ wird aber nicht mit unterschrieben.</p>
 <section class="station" id="steuerfreigabe-1.1.0-mandant">
 <h3>Station: Mandant / Steuerpflichtiger</h3>
 <p class="meta">Wird gebraucht: immer · unterschreibt</p>
-<p>Zuerst die Hinweise: „Steuererklärungen (nur wenn bei „Erklärungen“ „Einkommensteuererklärung“ angekreuzt ist oder bei „Erklärungen“ „Gesonderte und einheitliche Feststellungserklärung“ angekreuzt ist oder bei „Erklärungen“ „Gewinnermittlung (Anlage EÜR)“ angekreuzt ist oder bei „Erklärungen“ „Körperschaftsteuererklärung“ angekreuzt ist oder bei „Erklärungen“ „Gewerbesteuererklärung“ angekreuzt ist oder bei „Erklärungen“ „Umsatzsteuererklärung“ angekreuzt ist oder bei „Erklärungen“ „Zusammenfassende Meldung“ angekreuzt ist oder bei „Erklärungen“ „E-Bilanz“ angekreuzt ist)“, „Digitaler Finanzbericht (nur wenn bei „Erklärungen“ „Digitaler Finanzbericht (an Banken)“ angekreuzt ist)“, „Offenlegung oder Hinterlegung beim Unternehmensregister (nur wenn bei „Erklärungen“ „Offenlegung oder Hinterlegung beim Unternehmensregister“ angekreuzt ist)“, „Allgemeine Geschäftsbedingungen und Datenschutz“.</p>
+<p>Zuerst die Hinweise: „Allgemeine Geschäftsbedingungen und Datenschutz“.</p>
+<p>Hinweise mit Bedingung, jeweils direkt nach der letzten gestellten Frage, von der sie abhängen:</p>
+<ul>
+<li>„Steuererklärungen (nur wenn bei „Erklärungen“ „Einkommensteuererklärung“ angekreuzt ist oder bei „Erklärungen“ „Gesonderte und einheitliche Feststellungserklärung“ angekreuzt ist oder bei „Erklärungen“ „Gewinnermittlung (Anlage EÜR)“ angekreuzt ist oder bei „Erklärungen“ „Körperschaftsteuererklärung“ angekreuzt ist oder bei „Erklärungen“ „Gewerbesteuererklärung“ angekreuzt ist oder bei „Erklärungen“ „Umsatzsteuererklärung“ angekreuzt ist oder bei „Erklärungen“ „Zusammenfassende Meldung“ angekreuzt ist oder bei „Erklärungen“ „E-Bilanz“ angekreuzt ist)“: nach Nr. 3; ganz am Anfang, wenn eine andere Station das schon festgelegt hat.</li>
+<li>„Digitaler Finanzbericht (nur wenn bei „Erklärungen“ „Digitaler Finanzbericht (an Banken)“ angekreuzt ist)“: nach Nr. 3; ganz am Anfang, wenn eine andere Station das schon festgelegt hat.</li>
+<li>„Offenlegung oder Hinterlegung beim Unternehmensregister (nur wenn bei „Erklärungen“ „Offenlegung oder Hinterlegung beim Unternehmensregister“ angekreuzt ist)“: nach Nr. 3; ganz am Anfang, wenn eine andere Station das schon festgelegt hat.</li>
+</ul>
 <h4>Zustimmung</h4>
 <ol class="flow">
 <li class="step level-0"><span class="num">1</span> <span class="q">Für wen stimmen Sie zu?</span><div class="meta">Mandant / Steuerpflichtiger · Text · Pflicht</div><div class="taken">Legt die andere Station fest (Kanzlei: „Mandant / Steuerpflichtiger“): Liegt ihr abgeschlossener Teil schon vor, wird die Angabe übernommen und nicht gefragt.</div><div class="why">Warum: Den Namen nennt die Kanzlei; liegt ihr Teil vor, steht er hier fest und wird nicht gefragt.</div></li>
@@ -850,7 +856,16 @@ wird aber nicht mit unterschrieben.</p>
 <section class="station" id="austritt-0.1.0-arbeitgeber">
 <h3>Station: Arbeitgeber</h3>
 <p class="meta">Wird gebraucht: immer · unterschreibt</p>
-<p>Zuerst die Hinweise: „Wann die lohnabrechnende Stelle die Angaben braucht“, „Kündigung und Aufhebungsvertrag nur auf Papier (nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ oder „Kündigung durch die beschäftigte Person“ oder „Aufhebungsvertrag (Ende im Einvernehmen)“ gewählt ist)“, „Die Kündigung wirkt erst mit dem Zugang (nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ oder „Kündigung durch die beschäftigte Person“ gewählt ist)“, „Kündigungsfristen (nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ oder „Kündigung durch die beschäftigte Person“ oder „Aufhebungsvertrag (Ende im Einvernehmen)“ gewählt ist)“, „Besonderer Kündigungsschutz (nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ gewählt ist)“, „Betriebsrat, Massenentlassung, Ausbildung (nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ oder „Kündigung durch die beschäftigte Person“ oder „Aufhebungsvertrag (Ende im Einvernehmen)“ gewählt ist)“, „Freistellung und Resturlaub“, „Hinweis an die beschäftigte Person (nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ oder „Kündigung durch die beschäftigte Person“ oder „Aufhebungsvertrag (Ende im Einvernehmen)“ oder „Ende einer Befristung (das Datum ist erreicht oder der Zweck erfüllt)“ oder „Ende kraft Gesetzes oder Tarifvertrags, z. B. durch eine tarifliche Altersgrenze“ gewählt ist)“.</p>
+<p>Zuerst die Hinweise: „Wann die lohnabrechnende Stelle die Angaben braucht“, „Freistellung und Resturlaub“.</p>
+<p>Hinweise mit Bedingung, jeweils direkt nach der letzten gestellten Frage, von der sie abhängen:</p>
+<ul>
+<li>„Kündigung und Aufhebungsvertrag nur auf Papier (nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ oder „Kündigung durch die beschäftigte Person“ oder „Aufhebungsvertrag (Ende im Einvernehmen)“ gewählt ist)“: nach Nr. 7.</li>
+<li>„Die Kündigung wirkt erst mit dem Zugang (nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ oder „Kündigung durch die beschäftigte Person“ gewählt ist)“: nach Nr. 7.</li>
+<li>„Kündigungsfristen (nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ oder „Kündigung durch die beschäftigte Person“ oder „Aufhebungsvertrag (Ende im Einvernehmen)“ gewählt ist)“: nach Nr. 7.</li>
+<li>„Besonderer Kündigungsschutz (nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ gewählt ist)“: nach Nr. 7.</li>
+<li>„Betriebsrat, Massenentlassung, Ausbildung (nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ oder „Kündigung durch die beschäftigte Person“ oder „Aufhebungsvertrag (Ende im Einvernehmen)“ gewählt ist)“: nach Nr. 7.</li>
+<li>„Hinweis an die beschäftigte Person (nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ oder „Kündigung durch die beschäftigte Person“ oder „Aufhebungsvertrag (Ende im Einvernehmen)“ oder „Ende einer Befristung (das Datum ist erreicht oder der Zweck erfüllt)“ oder „Ende kraft Gesetzes oder Tarifvertrags, z. B. durch eine tarifliche Altersgrenze“ gewählt ist)“: nach Nr. 7.</li>
+</ul>
 <h4>Arbeitgeber und ausscheidende Person</h4>
 <ol class="flow">
 <li class="step level-0"><span class="num">1</span> <span class="q">Wie lautet Ihre Firma?</span><div class="meta">Firma des Arbeitgebers · Text · Pflicht</div></li>
@@ -1011,7 +1026,12 @@ wird aber nicht mit unterschrieben.</p>
 <section class="station" id="eigenbeleg-0.1.0-aussteller">
 <h3>Station: Ausstellende Person</h3>
 <p class="meta">Wird gebraucht: immer · unterschreibt</p>
-<p>Zuerst die Hinweise: „Wann ein Eigenbeleg hilft“, „Keine Vorsteuer (nur wenn bei „Art des Vorgangs“ „eine Ausgabe ohne Originalbeleg“ gewählt ist)“, „Die Rechnung der Gaststätte gehört dazu (nur wenn bei „Art des Vorgangs“ „die Angaben zu einer Bewirtung in einer Gaststätte, deren Rechnung Sie haben (Bewirtungsbeleg)“ gewählt ist)“, „Aufbewahren und abgeben“, „Richtige Angaben“.</p>
+<p>Zuerst die Hinweise: „Wann ein Eigenbeleg hilft“, „Aufbewahren und abgeben“, „Richtige Angaben“.</p>
+<p>Hinweise mit Bedingung, jeweils direkt nach der letzten gestellten Frage, von der sie abhängen:</p>
+<ul>
+<li>„Keine Vorsteuer (nur wenn bei „Art des Vorgangs“ „eine Ausgabe ohne Originalbeleg“ gewählt ist)“: nach Nr. 4.</li>
+<li>„Die Rechnung der Gaststätte gehört dazu (nur wenn bei „Art des Vorgangs“ „die Angaben zu einer Bewirtung in einer Gaststätte, deren Rechnung Sie haben (Bewirtungsbeleg)“ gewählt ist)“: nach Nr. 4.</li>
+</ul>
 <h4>Unternehmen und ausstellende Person</h4>
 <ol class="flow">
 <li class="step level-0"><span class="num">1</span> <span class="q">Für welches Unternehmen stellen Sie den Eigenbeleg aus?</span><div class="meta">Unternehmen · Text · Pflicht</div></li>

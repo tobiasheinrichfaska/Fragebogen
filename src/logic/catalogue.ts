@@ -86,8 +86,8 @@ const STATUS_LABELS: Readonly<Record<CatalogueStatus, string>> = {
 };
 
 const TEST_VERSION_LABEL =
-  'Eingefrorene Testfassung (0.x): darf vor dem ersten Release gelöscht werden, solange kein ' +
-  'echter Fragebogen damit ausgefüllt wurde';
+  'Eingefrorene Testfassung (0.x): darf entfernt werden, sobald keine Fragebögen mehr mit ihr ' +
+  'unterwegs sind';
 
 function statusLabel(status: CatalogueStatus, version: string): string {
   return status === 'published' && isTestVersion(version)
@@ -172,6 +172,10 @@ function fieldKind(
     field.suggestionsFrom === undefined ? undefined : REFERENCE_LISTS[field.suggestionsFrom];
   if (hints)
     kind += `, Vorschläge aus der Liste „${hints.title}“ (${hints.options.length} Einträge; ${hints.source}); freie Eingabe mit Hinweis`;
+  else if (field.suggestionsFrom !== undefined)
+    kind += `, Vorschläge aus der Angabe „${label(field.suggestionsFrom)}“; freie Eingabe möglich`;
+  if (field.carryFrom !== undefined)
+    kind += `, Wert des Vormonats aus der Spalte „${label(field.carryFrom)}“; wird nur angezeigt, nie eingegeben`;
   if (field.computed) kind += ` (berechnet: ${field.computed.fn})`;
   if (field.initial !== undefined) kind += `; vorbelegt: ${initialLabel(field, field.initial)}`;
   if (field.masterData !== undefined)
@@ -199,6 +203,11 @@ function shownPlaceholders(definition: FormDefinition, text: string): string {
   );
 }
 
+/** The columns of every table; ids are unique in a form. */
+function allColumns(definition: FormDefinition): FieldDefinition[] {
+  return definition.sections.flatMap((s) => s.fields.flatMap((field) => field.columns ?? []));
+}
+
 function fieldRows(definition: FormDefinition, field: FieldDefinition, prefix = ''): string[][] {
   const { input, requirement } = describeFieldRules(definition, field);
   const name = [
@@ -224,7 +233,7 @@ function fieldRows(definition: FormDefinition, field: FieldDefinition, prefix = 
             )
             .join(', sonst ')}`,
         ]),
-    ...(field.explainer === undefined ? [] : [`Erklärvideo: ${field.explainer}`]),
+    ...(field.explainer === undefined ? [] : [`Hilfeseite: ${field.explainer}`]),
   ].join('\n');
   const source = field.fromRole && fieldsById(definition).get(field.fromRole.field);
   const availability = [
@@ -246,14 +255,12 @@ function fieldRows(definition: FormDefinition, field: FieldDefinition, prefix = 
       : []),
     ...(field.because === undefined ? [] : [`Warum: ${field.because}`]),
   ].join('\n');
+  const labelOf = (id: string) =>
+    allColumns(definition).find((column) => column.id === id)?.label ?? fieldLabel(definition, id);
   const own = [
     name,
     roleLabel(definition, field.role),
-    fieldKind(
-      field,
-      (id) => fieldLabel(definition, id),
-      (condition) => describeCondition(condition, fieldsById(definition)),
-    ),
+    fieldKind(field, labelOf, (condition) => describeCondition(condition, fieldsById(definition))),
     availability,
     requirement,
     field.purpose,
@@ -320,8 +327,11 @@ function dependencyTree(definition: FormDefinition): string[] {
   ];
 }
 
+/** When a role that only prefills is needed; the flow plan says the same. */
+export const PREFILLS_ONLY = 'freiwillig – belegt nur Angaben der anderen vor';
+
 function roleRequired(definition: FormDefinition, role: RoleDefinition): string {
-  if (role.prefills === true) return 'freiwillig – belegt nur Angaben der anderen vor';
+  if (role.prefills === true) return PREFILLS_ONLY;
   if (!role.requiredIf) return 'immer';
   const condition = ROLE_CONDITIONS[role.requiredIf.kind](role.requiredIf, definition);
   return role.because === undefined ? condition : `${condition}\nWarum: ${role.because}`;
@@ -416,7 +426,7 @@ export function formCatalogue(form: RegisteredForm, status: CatalogueStatus): st
             `- Nur wenn ${describeCondition(block.showIf, fieldsById(definition))}`,
             ...(block.because === undefined ? [] : [`- Warum: ${block.because}`]),
           ]),
-      ...(block.explainer === undefined ? [] : [`- Erklärvideo: ${block.explainer}`]),
+      ...(block.explainer === undefined ? [] : [`- Hilfeseite: ${block.explainer}`]),
       '',
       ...quote(block.text),
     );

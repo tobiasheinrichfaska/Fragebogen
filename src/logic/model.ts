@@ -158,7 +158,7 @@ export interface FieldDefinition {
   /** Short help shown with the question, e.g. where to find a number. */
   help?: string;
   /**
-   * Explainer video: path below the configured video address of the Kanzlei homepage (e.g.
+   * Help page ("Wo finde ich …?"): path below the configured address (`explainerBase`, e.g.
    * `sofortmeldung/versicherungsnummer`). Frozen with the form; the host stays configuration.
    */
   explainer?: string;
@@ -370,7 +370,7 @@ export interface InfoBlock {
   /** "Stand" of the text. */
   asOf: IsoDate;
   acknowledgement: AcknowledgementKind;
-  /** Explainer video path, as for fields. */
+  /** Path of a help page, as for fields. */
   explainer?: string;
   /**
    * Shown and confirmed only while this condition over the role's own fields holds (Tobias

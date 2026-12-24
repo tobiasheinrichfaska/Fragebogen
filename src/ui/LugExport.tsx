@@ -166,7 +166,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
                 />
               ) : (
                 <input
-                  value={entered[needed.input.id] ?? needed.input.default ?? ''}
+                  value={entered[needed.input.id] ?? needed.value}
                   inputMode="numeric"
                   autoComplete="off"
                   aria-labelledby={`input-${needed.input.id}`}
@@ -292,8 +292,8 @@ function InputPicker({
       }
       onText={(typed) => {
         setTypedText(typed);
-        // Typed digits count as an entry where digits are allowed; anything else needs a pick.
-        onValue(needed.input.digits && /^\d+$/.test(typed.trim()) ? typed.trim() : '');
+        // Text that is neither an entry nor a fitting number is named at the box and blocks the file.
+        onValue(typed);
       }}
       onPick={(option) => {
         setTypedText(`${option.value} – ${option.label}`);

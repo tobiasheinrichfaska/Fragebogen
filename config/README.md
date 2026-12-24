@@ -71,6 +71,10 @@ Besondere Werte:
 - `"blank": true`: Diesen Wert kennt nur die Kanzlei, z. B. die Lohnart des Mandanten. Ist er Teil
   eines Einzelfelds, wird der ganze Datensatz nicht übertragen. Das Erfassungsblatt zeigt ihn mit
   „selbst erfassen“.
+- `"format": "factor"`: ein als Text getippter Steuerfaktor (`0,912` oder `0.912`), geschrieben mit
+  Komma; anderer Text wird nicht übertragen und genannt.
+- `"maxLength": 40`: So viele Zeichen nimmt das Feld im Lohnprogramm; ein längerer Wert wird nicht
+  übertragen und genannt.
 - `"companion": true`: Dieser Wert, z. B. der Monat „gültig ab“ eines Historienfelds, zählt nur
   zusammen mit den übrigen Werten des Felds.
 - `"optional": true`: Das Unterfeld darf leer bleiben; das Programm ergänzt es selbst.
@@ -80,7 +84,7 @@ Besondere Werte:
   aus der Liste gewählt hat), `when`, `context` = Antworten, die beim
   Ausfüllen helfen). Beispiele: Lohnart des Mandanten, Betriebsnummer und KK-Nr. der Krankenkasse,
   Kürzel einer „anderen“ Konfession. Gefragt wird nur, solange ein Datensatz sie braucht. Leer zählt wie
-  `blank`; ein Wert, der nicht passt, sperrt die Importdatei.
+  `blank`, auch ein geleertes Feld mit Vorbelegung; ein Wert, der nicht passt, sperrt die Importdatei.
 - `"first": [ … ]`: der erste dieser Werte, der etwas ergibt (z. B. die genaue Zahl der
   Kinderfreibeträge hinter „mehr als 3“, sonst die gewählte Zahl).
 - `"notes": { "<Wert>": "<Hinweis>" }`: Der Wert wird übertragen, aber mit Hinweis „im Importprotokoll
