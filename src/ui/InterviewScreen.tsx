@@ -551,8 +551,9 @@ function SummaryStep({
       {(summary.missingRequired.length > 0 ||
         summary.missingNotices.length > 0 ||
         summary.dateOrder.length > 0) && (
-        // Everything that keeps the part from being signed, in one place at the top (test report
-        // 2026-11-06: an unconfirmed notice further down was not found).
+        // Missing answers, unconfirmed notices and dates out of order, in one place at the top (test
+        // report 2026-11-06: an unconfirmed notice further down was not found). A date outside the
+        // validity and a special case also block signing; each has its own banner.
         <div className="skipped missing" role="group" aria-label="Fehlende Pflichtangaben">
           <p>
             <strong>Das fehlt noch, bevor Sie abschließen können:</strong>

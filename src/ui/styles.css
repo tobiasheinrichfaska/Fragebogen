@@ -955,7 +955,7 @@ table.sheet tr.sheet-mask th {
   border-bottom: 1px solid var(--border);
 }
 
-/* The chosen password of a PDF or link, in the dialog and below the button, to read out */
+/* The chosen password of a PDF or link, in the dialog and above the screen's buttons, to read out */
 .password-field input {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-size: 1.1rem;
