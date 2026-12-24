@@ -1333,7 +1333,7 @@ Key design decisions (details in `docs/plan.md`):
   confirmed notices live in the draft (`Part.acknowledged`) and survive the interim state — the
   former "re-confirm after loading" was an early implementation note, not a decision; "Alle Daten
   auf diesem Gerät löschen" always asks.
-- **Test page**: the catalogue holds the manual tests that remain since 2026-11-08 (24, only what
+- **Test page**: the catalogue holds the manual tests that remain since 2026-11-08 (only what
   needs a person or a real device), including those only the Kanzlei can run (upload, PDF
   counter-checks); a tester picks by area. Times come from the device clock; a run lives
   in one browser only (no sync between devices) until the report is sent to the test zone.
