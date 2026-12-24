@@ -123,7 +123,7 @@ describe('a choice from a list', () => {
 
 describe('definition rules for optionsFrom', () => {
   // The fixture form with one more person field (section 0 belongs to the person).
-  const problems = (f: Partial<FieldDefinition>) => {
+  const problems = (f: Partial<FieldDefinition>, following: readonly FieldDefinition[] = []) => {
     const parsed = parseFormDefinition(structuredClone(beispiel));
     if (!parsed.ok) throw new Error('fixture');
     const d = parsed.definition;
@@ -133,15 +133,35 @@ describe('definition rules for optionsFrom', () => {
     const probe = { ...field('deuevStaaten2025'), id: 'probeStaat', role, ...f };
     const changed: FormDefinition = {
       ...d,
-      sections: [{ ...first, fields: [...first.fields, probe] }, ...d.sections.slice(1)],
+      sections: [
+        { ...first, fields: [...first.fields, probe, ...following] },
+        ...d.sections.slice(1),
+      ],
     };
     return checkFormDefinition(changed).map((issue) => issue.message);
   };
 
-  it('accepts a known list on a choice field, with quick answers and conditions on keys', () => {
+  it('accepts a known list on a choice field, with quick answers', () => {
     expect(problems({})).toEqual([]);
     expect(problems({ quickAnswers: [{ label: 'Deutschland', value: 'Deutschland' }] })).toEqual(
       [],
+    );
+  });
+
+  it('checks conditions on a list field against the keys of the list', () => {
+    const role = beispiel.sections[0]?.fields[0]?.role ?? 'person';
+    const dependent = (value: string): FieldDefinition => ({
+      id: 'probeFolge',
+      role,
+      type: 'text',
+      label: 'Folge',
+      required: false,
+      purpose: 'Test',
+      showIf: { field: 'probeStaat', equals: value },
+    });
+    expect(problems({}, [dependent('Deutschland')])).toEqual([]);
+    expect(problems({}, [dependent('Atlantis')]).join()).toContain(
+      '"Atlantis" is not an option id',
     );
   });
 

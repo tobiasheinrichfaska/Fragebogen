@@ -1,16 +1,19 @@
 import {
+  PERSON_VALUES,
   QUESTIONNAIRE_ID,
   beispielForm,
   beispielRegistry,
+  fill,
   newVersion,
   ok,
+  personSealInput,
   personSigned,
   twoRoles,
   withEmployer,
 } from '../../tests/support/sample';
 import { buildFormRegistry } from './formRegistry';
 import type { Part, Questionnaire } from './model';
-import { addReceipt, startPart } from './questionnaire';
+import { addReceipt, createQuestionnaire, sealPart, startPart } from './questionnaire';
 import { contentHashOf, fieldHash, strokesHashOf } from './seal';
 import { encodeStrokes } from './strokes';
 import {
@@ -128,7 +131,7 @@ describe('verifyQuestionnaire — tamper matrix', () => {
       ['dataChanged@person'],
     ],
     [
-      'a hidden answer revived',
+      'a flipped gate answer',
       (q) => {
         const person = versionOf(q, 'person');
         person.data.weitereBeschaeftigung = false;
@@ -279,6 +282,22 @@ describe('verifyQuestionnaire — tamper matrix', () => {
       extra: [],
     });
     expect(person?.findings[0]?.detail).toEqual(['geändert: nachname', 'fehlt: bemerkungen']);
+  });
+
+  it('detects an answer added to a field that was hidden at sealing', () => {
+    const form = beispielForm();
+    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'person'));
+    q = fill(q, 'person', { ...PERSON_VALUES, weitereBeschaeftigung: false, weitereArt: null });
+    q = structuredClone(ok(sealPart(q, form, 'person', personSealInput())));
+    const person = versionOf(q, 'person');
+    expect(person.data).not.toHaveProperty('weitereArt');
+    expect(codes(verify(q))).toEqual([]);
+    person.data.weitereArt = 'minijob';
+    const verdict = verify(q);
+    expect(codes(verdict)).toEqual(['dataChanged@person']);
+    expect(verdict.parts[0]?.fieldDiff?.extra).toEqual(['weitereArt']);
+    forgeReseal(person);
+    expect(codes(verify(q))).toEqual(['fieldSetMismatch@person']);
   });
 
   it('does not let an altered part confirm others', () => {

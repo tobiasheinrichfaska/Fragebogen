@@ -170,7 +170,7 @@ describe('checkBetriebsnummer', () => {
   );
 
   it.each(['00012340', '10000004', '10512345', '11000004'])(
-    'rejects the first three digits of %s (001–099 or above 110)',
+    'rejects the first three digits of %s (only 001–099 or above 110 are allowed)',
     (number) => {
       expect(checkBetriebsnummer(number)).toEqual({ ok: false, issue: 'betriebsnummer.prefix' });
     },
