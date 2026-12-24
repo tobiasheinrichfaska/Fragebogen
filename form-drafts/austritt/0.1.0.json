@@ -1,7 +1,7 @@
 {
   "id": "austritt",
   "version": "0.1.0",
-  "revised": "2026-12-23T16:43",
+  "revised": "2026-12-24T13:45",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht.",
@@ -1709,10 +1709,13 @@
       "when": {
         "all": [
           { "field": "agAbfindung", "equals": "ja" },
-          { "field": "agBeendigungsart", "in": ["aufhebungsvertrag", "kuendigungArbeitgeber"] }
+          {
+            "field": "agBeendigungsart",
+            "in": ["kuendigungArbeitgeber", "kuendigungPerson", "aufhebungsvertrag"]
+          }
         ]
       },
-      "message": "Abfindung bei Aufhebungsvertrag oder Kündigung durch den Arbeitgeber: Prüfen, ob das Ende vor Ablauf der ordentlichen Kündigungsfrist des Arbeitgebers liegt; dann kann das Arbeitslosengeld ruhen. Nur zur Information für die Arbeitsbescheinigung.",
+      "message": "Abfindung bei Kündigung oder Aufhebungsvertrag: Prüfen, ob das Ende vor Ablauf der ordentlichen Kündigungsfrist des Arbeitgebers liegt – auch wenn die Person gekündigt hat; dann kann das Arbeitslosengeld ruhen. Nur zur Information für die Arbeitsbescheinigung.",
       "source": "§ 158 SGB III"
     },
     {

@@ -149,6 +149,16 @@ describe('payments because of the end', () => {
     );
   });
 
+  // Audit 2026-12-24: § 158 Abs. 1 SGB III does not ask who gave notice.
+  it.each(['kuendigungArbeitgeber', 'kuendigungPerson', 'aufhebungsvertrag'])(
+    'hints that the Arbeitslosengeld may rest for an Abfindung: %s',
+    (agBeendigungsart) => {
+      const end = { agBeendigungsart, agSonderfall: 'keiner' };
+      expect(hintIds(draftWith({ ...end, agAbfindung: 'ja' }))).toContain('abfindungRuhen');
+      expect(hintIds(draftWith({ ...end, agAbfindung: 'nein' }))).not.toContain('abfindungRuhen');
+    },
+  );
+
   it('takes an open Arbeitsentgelt after the end and then asks why', () => {
     const q = draftWith({ ...BASE, agEntgeltUeberEnde: 'offen' });
     expect(asked(q)).toContain('agUngewissGrund');
