@@ -1076,7 +1076,7 @@ function fieldShapes({ fields, roleIds, report }: CheckContext): void {
     if (isColumn && field.id === 'rowId')
       report(`${path}.id`, '"rowId" is reserved for the row id');
     // A column belongs to its table's role; its only condition is a row condition (showIf on
-    // earlier columns of the same row, see rowConditions), and it has no other extras.
+    // earlier columns of the same row, see rowConditions). Refused is what only top-level fields act on.
     for (const key of [
       'requiredIf',
       'initial',
@@ -1084,6 +1084,7 @@ function fieldShapes({ fields, roleIds, report }: CheckContext): void {
       'masterDataCases',
       'computed',
       'suggestedText',
+      'fromRole',
     ] as const) {
       if (isColumn && field[key] !== undefined)
         report(`${path}.${key}`, `table columns cannot have ${key}`);

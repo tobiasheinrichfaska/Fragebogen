@@ -292,6 +292,16 @@ describe('definition rules for fromRole and because', () => {
     expect(problems((fields) => change(steuerart(fields))).join('\n')).toContain(message);
   });
 
+  // Audit 2026-12-24: accepted, but only top-level fields are ever taken over, so nothing was copied.
+  it('refuses fromRole on a table column', () => {
+    const found = problems((fields) => {
+      const column = fields.get('ueber20hZeiten')?.columns?.find((c) => c.id === 'ueber20hVon');
+      if (!column) throw new Error('form changed');
+      column.fromRole = { role: 'arbeitgeber', field: 'agBeschaeftigungsbeginn' };
+    });
+    expect(found).toEqual([expect.stringContaining('table columns cannot have fromRole')]);
+  });
+
   it('refuses a because on a field without a condition and on a role that is always needed', () => {
     const found = problems((fields, definition) => {
       const name = fields.get('familienname');

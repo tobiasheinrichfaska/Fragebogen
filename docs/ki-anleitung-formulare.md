@@ -320,6 +320,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
 - `prefills` nur ohne Unterschrift und ohne `requiredIf`; mindestens eine andere Rolle füllt aus.
 - `masterData` und die Schlüssel in `masterDataCases` je Formular eindeutig, nur einzelne Werte (eine Mehrfachauswahl reist als ihre Antwort-IDs mit Komma, z. B. `sokaBau,ukbBayern`; keine Tabellen, Kalender oder Dateien), nie beides an einem Feld; derselbe Schlüssel bedeutet in allen Formularen dasselbe (Typ, Optionen, Format). Ein bedingtes Feld wird gefüllt, sobald seine Frage erscheint.
 - `exclusive` nur bei Antworten eines `multiChoice`, höchstens eine je Feld; die Meldung nennt ihre Bezeichnung.
+- `fromRole` nicht bei Tabellen und Tabellenspalten.
 - `fromRole` mit `onlyTaken`: nie `changeable` oder `required`, ohne `requiredIf`, `question`, `help`, `voluntary`, `masterData`, `masterDataCases`, `quickAnswers`, `suggestedText` und `explainer`.
 - `because` nur bei Feldern mit Bedingung oder `fromRole` und bei bedingten Rollen.
 
