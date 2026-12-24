@@ -233,6 +233,27 @@ describe('flow plan of the Personalfragebogen', () => {
     expect(page).toContain('ganz am Anfang, wenn eine andere Station das schon festgelegt hat');
   });
 
+  // Audit 2026-12-24: the plan listed such answers and columns as if they were always offered.
+  it('says which answers and table columns are offered only under a condition', () => {
+    const kindOf = (id: string, fieldId: string) => {
+      const entry = entries.find(({ form }) => form.definition.id === id);
+      if (!entry) throw new Error(`no ${id}`);
+      return flowPlan(entry.form)
+        .stations.flatMap((station) => station.sections.flatMap((section) => section.steps))
+        .find((step) => step.fieldId === fieldId)?.kind;
+    };
+    const documents = kindOf('personalfragebogen', 'agUnterlagen');
+    expect(documents).toContain(
+      'Lohnsteuerbescheinigungen früherer Arbeitgeber in diesem Jahr (nur wenn „Frühere ' +
+        'Beschäftigungen im Kalenderjahr“ mit „Ja“ beantwortet ist) · ',
+    );
+    expect(documents).toMatch(/Schwerbehindertenausweis oder Gleichstellungsbescheid \(nur wenn /);
+    const hourly = '(nur wenn bei „Art der Vergütung“ „Stundenlohn“ gewählt ist)';
+    const employees = kindOf('lohnmeldung', 'mitarbeitende');
+    expect(employees).toContain(`Ausgefallene Stunden Urlaub ${hourly}`);
+    expect(employees).toContain(`Ausgefallene Stunden Krankheit ${hourly}`);
+  });
+
   it('names a field without an explanation', () => {
     const definition = structuredClone(personal.definition);
     const field = definition.sections

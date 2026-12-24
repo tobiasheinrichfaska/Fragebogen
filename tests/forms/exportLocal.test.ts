@@ -485,6 +485,36 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     }
   }, 60_000);
 
+  // Audit 2026-12-24: with the kind of employment left to the Kanzlei („pruefen“) the flat tax and
+  // its shifting vanished without a word.
+  it('names the flat tax and its shifting when the kind of employment is still to be checked', () => {
+    const named = (result: LugImport, text: string) =>
+      result.problems.filter((problem) => problem.includes(text)).length;
+    const open = { agBeschaeftigungsart: 'pruefen', agMonatsentgelt: '500,00' };
+    for (const rate of ['2', '20', '25', '5']) {
+      for (const [agPauschalsteuerAbgewaelzt, shown] of [
+        [true, 'Ja'],
+        [false, 'Nein'],
+      ] as const) {
+        everyVersion(
+          {},
+          { ...open, agBesteuerung: `pauschal${rate}`, agPauschalsteuerAbgewaelzt },
+          (result, version) => {
+            expect(named(result, `„pauschal ${rate} %`), version).toBe(1);
+            expect(named(result, `Abwälzung der Pauschalsteuer: für „${shown}“`), version).toBe(1);
+          },
+        );
+      }
+    }
+    everyVersion({}, { ...open, agBesteuerung: 'pruefen' }, (result, version) => {
+      expect(named(result, 'Art der Lohnsteuer: für „Bitte die lohnabrechnende'), version).toBe(1);
+      expect(named(result, 'Abwälzung'), version).toBe(0);
+    });
+    everyVersion({}, { ...open, agBesteuerung: 'elstam' }, (result, version) => {
+      expect(named(result, 'Lohnsteuer'), version).toBe(0);
+    });
+  }, 60_000);
+
   // Audit 2026-12-24: only the employer's share was handed over; the deduction from the net pay
   // vanished without a word.
   it('names the savings rate of the capital-forming benefits, with its amount on the sheet', () => {

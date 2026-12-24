@@ -16,7 +16,7 @@ import {
 import type { RegisteredForm } from './formRegistry';
 import { describeHint } from './hints';
 import { REFERENCE_LISTS } from './options';
-import { PREFILLS_ONLY, translationText } from './catalogue';
+import { optionText, PREFILLS_ONLY, translationText } from './catalogue';
 import { describeValidity } from './validity';
 import type { Condition, FieldDefinition, FieldId, FormDefinition, RoleDefinition } from './model';
 
@@ -129,7 +129,7 @@ function shown(definition: FormDefinition, text: string): string {
   );
 }
 
-function kindOf(field: FieldDefinition): string {
+function kindOf(definition: FormDefinition, field: FieldDefinition): string {
   const list = field.optionsFrom === undefined ? undefined : REFERENCE_LISTS[field.optionsFrom];
   const hints =
     field.suggestionsFrom === undefined ? undefined : REFERENCE_LISTS[field.suggestionsFrom];
@@ -137,8 +137,21 @@ function kindOf(field: FieldDefinition): string {
     ? `aus der Liste „${list.title}“ (${list.options.length} Einträge; ${list.source})`
     : hints
       ? `Vorschläge aus der Liste „${hints.title}“ (${hints.options.length} Einträge; ${hints.source}), freie Eingabe mit Hinweis`
-      : field.options?.map((option) => option.label).join(' · ');
-  const columns = field.columns?.map((column) => column.label).join(' · ');
+      : field.options
+          ?.map((option) =>
+            // The condition may read any role's answers.
+            optionText(option, (when) => describeCondition(when, fieldsById(definition))),
+          )
+          .join(' · ');
+  // A column's condition names columns of its own table.
+  const own = new Map((field.columns ?? []).map((column) => [column.id, column]));
+  const columns = field.columns
+    ?.map((column) =>
+      column.showIf
+        ? `${column.label} (nur wenn ${describeCondition(column.showIf, own)})`
+        : column.label,
+    )
+    .join(' · ');
   if (options) return `${KIND[field.type]}: ${options}`;
   if (columns) return `${KIND[field.type]} mit den Spalten ${columns}`;
   return KIND[field.type];
@@ -234,7 +247,7 @@ function stationOf(definition: FormDefinition, role: RoleDefinition): FlowStatio
       fieldId: field.id,
       label: field.label,
       question: shown(definition, field.question ?? field.label),
-      kind: kindOf(field),
+      kind: kindOf(definition, field),
       level: dependencies.get(field.id)?.level ?? 0,
       requirement,
       ...(field.showIf ? { when: input } : {}),

@@ -15,6 +15,7 @@ import { optionsOf, REFERENCE_LISTS } from './options';
 import { describeRevised, describeValidity } from './validity';
 import type {
   AcknowledgementKind,
+  ChoiceOption,
   Condition,
   DateBound,
   FieldDefinition,
@@ -131,6 +132,17 @@ export const TEXT_FORMAT_LABELS: Readonly<Record<TextFormat, string>> = {
 const germanNumber = (value: number) => String(value).replace('.', ',');
 const germanBound = (bound: DateBound) => (bound === 'today' ? 'heute' : formatGermanDate(bound));
 
+/**
+ * An answer as the reviewer reads it; one offered only under a condition says so
+ * (optionConditions.ts, 2026-11-13). The flow plan says the same.
+ */
+export function optionText(option: ChoiceOption, when: (condition: Condition) => string): string {
+  return (
+    (option.showIf ? `${option.label} (nur wenn ${when(option.showIf)})` : option.label) +
+    (option.exclusive === true ? ' (nur allein wählbar)' : '')
+  );
+}
+
 function fieldKind(
   field: FieldDefinition,
   label: (id: string) => string,
@@ -157,13 +169,7 @@ function fieldKind(
   if (field.maxDate !== undefined) kind += `, spätestens ${germanBound(field.maxDate)}`;
   for (const rule of describeDateOrderRules(field, label)) kind += `, ${rule}`;
   if (field.options) {
-    // An answer offered only under a condition says so (optionConditions.ts, 2026-11-13).
-    const shown = field.options.map(
-      (option) =>
-        (option.showIf ? `${option.label} (nur wenn ${when(option.showIf)})` : option.label) +
-        (option.exclusive === true ? ' (nur allein wählbar)' : ''),
-    );
-    kind += `: ${shown.join(', ')}`;
+    kind += `: ${field.options.map((option) => optionText(option, when)).join(', ')}`;
   }
   const list = field.optionsFrom === undefined ? undefined : REFERENCE_LISTS[field.optionsFrom];
   if (list)

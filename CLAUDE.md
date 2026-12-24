@@ -1379,7 +1379,8 @@ Key design decisions (details in `docs/plan.md`):
   once this code is on the branch that is published — an older build refuses the unknown keys. Until
   then a factor typed with a point and texts that are too long go into the file as typed, the note
   is missing, pay and working-time models without a target and the VL savings rate are not named,
-  the shifting of a 20 % tax goes into the field of the 2 % tax, and
+  the shifting of a 20 % tax goes into the field of the 2 % tax, a flat tax with the kind of
+  employment left to the Kanzlei is not named, and
   `tests/forms/exportLocal.test.ts` fails with a copy of the old mapping. The
   published form versions keep the factor as free text.
 - **Insurer and flat tax where the proposal differs from the chosen kind (audit 2026-12-24):** if the
@@ -1389,6 +1390,8 @@ Key design decisions (details in `docs/plan.md`):
   The rate of a short-term helper's flat tax (25 %, 5 %) has no import field and is always named.
   Whether the person bears the flat tax is written for the 2 % of a Minijob and the 25 % and 5 % of a
   short-term helper; for any other rate (e.g. 20 % of a Minijob) it is named with its answer.
+  With the kind of employment left to the Kanzlei („prüfen lassen“) nothing of a flat tax is written:
+  the chosen tax and its shifting are named.
 - **JAEG hints:** the published 1.0.0 adds this job's own pay always, so for a Minijob employer the
   sum may hold a Minijob that is not added up (the hint says „dann nachrechnen“). 1.1.0 and later
   count a Minijob only where it is added up (`ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung`,
