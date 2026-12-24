@@ -549,8 +549,9 @@ Key design decisions (details in `docs/plan.md`):
   (no mapping for an answer, open proposal, incomplete combination field) are left out and listed; a
   record whose key only the Kanzlei knows (`blank`, e.g. the client's wage type for the salary) is not
   written at all, its values stay on the Erfassungsblatt; the valid-from month of a history field is a
-  `companion` (no value, no field). **Only `npm run build:kanzlei` (dist-kanzlei/) and the review preview
-  bundle the mapping** — the hosted app for the clients never does (E2E guard).
+  `companion` (no value, no field). **Only `npm run build:kanzlei` (dist-kanzlei/), the review preview
+  and the test build (behind the test zone's login) bundle the mapping** — the hosted app for the
+  clients never does (E2E guard; the job `package` refuses it, `markers` in `deploy/publish.json`).
   **2026-10-31 (Tobias: "Beschränkungen beheben", "PDF auch für die Akte"):** what only the Kanzlei knows
   it enters per questionnaire (`inputs`: wage types for salary and VL, Betriebsnummer and KK-Nr. of the
   health insurer — for Minijobs the person's own insurer in its own field —, the code of
@@ -1853,8 +1854,8 @@ in the cloud the same day):**
 `curl -I`):** the live app is served by BunnyCDN with the headers of the table below (HSTS, the CSP
 addition, `X-Frame-Options`, `Cache-Control: max-age=0`), and the test zone answers with a login
 (`WWW-Authenticate`). `testAddress` points to the test zone in the config (companion `704c800`); the
-live file of 2026-11-15 still carries the old `test/` until the next live build (see „Old links“
-below). Where the plan below still says „until the move“, that time is over.
+live file of 2026-11-15 still carried the old `test/`; the workflow has built the live app with the
+new address since 2026-12-20 (see „Old links“ below). Where the plan below still says „until the move“, that time is over.
 
 **Hosting move decided (Kanzlei PC session, 2026-11-15; bunny account and pull zone set up the same
 day):** Tobias: the Fragebogen
@@ -1873,8 +1874,8 @@ planned club.
     offline.
   - Old links into those folders were to be forwarded by bunny.net edge rules. That does not work
     (or was not set up): on 2026-11-16 `…/test/` answers 404 on the live zone, so the link
-    „Testbereich (für Tester)“ of the live app leads to an error page until the next live build
-    with the new `testAddress`.
+    „Testbereich (für Tester)“ of the live app led to an error page until the next live build
+    with the new `testAddress` (built by the workflow since 2026-12-20).
   - Tobias 2026-11-15: the side projects are rescued later. Idea, not decided: a second IONOS
     subdomain on the **same** webspace folder (no file moves), so they keep running under a new
     address; their browser storage and saved logins stay behind at the old address.

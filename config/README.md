@@ -56,9 +56,10 @@ hat der Build keine Übergabe. Mit ihr zeigt die Station „Kanzlei“ je Frageb
 in der Reihenfolge der Programmmasken und bietet die Importdatei an (Lohn und Gehalt:
 Kanzleiebene, Extras | Stammdatenimport).
 
-**Nur der Kanzlei-Build** (`npm run build:kanzlei`, Ausgabe `dist-kanzlei/`) und die Prüf-Vorschau
-enthalten die Zuordnung. Die gehostete App für die Mandanten (`npm run build`) enthält sie nie; ein
-E2E-Test prüft das.
+**Nur drei Builds enthalten die Zuordnung:** der Kanzlei-Build (`npm run build:kanzlei`, Ausgabe
+`dist-kanzlei/`), die Prüf-Vorschau (`npm run build:preview`, `dist-preview/`) und die Testfassung
+(`npm run build:test`, `dist-test/`), die nur hinter der Anmeldung der Testzone online liegt. Die gehostete App für die Mandanten (`npm run build`) enthält sie nie; das
+prüfen ein E2E-Test und vor dem Veröffentlichen der Job `package` (`deploy/README.md`).
 
 Aufbau (eine Liste, je Formular eine Zuordnung; `formVersion` beschränkt sie auf eine Fassung, z. B.
 die Sofortmeldung 0.2.0): siehe `src/logic/exportMapping.ts` und das frei erfundene Beispiel

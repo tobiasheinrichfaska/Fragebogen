@@ -15,8 +15,8 @@ import {
 const files = import.meta.glob<unknown>('../../forms/*/*.json', { eager: true, import: 'default' });
 
 /**
- * Review preview with the form drafts — never real data. `drafts` (local, with the payroll mapping)
- * and `testbereich` (the hosted test folder, without it).
+ * Review preview with the form drafts — never real data: `drafts` (local) and `testbereich` (the
+ * hosted test zone, behind its login). Both also carry the payroll mapping (vite.config.ts).
  */
 export const DRAFT_PREVIEW =
   import.meta.env.MODE === 'drafts' || import.meta.env.MODE === 'testbereich';
