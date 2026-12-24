@@ -1,6 +1,6 @@
 // Merging questionnaires at the Kanzlei (rules decided with the user, 2026-10-29):
-// - Every source is verified first; altered versions and open drafts are left out, with a note. A
-//   source whose merge record was altered contributes nothing.
+// - Every source is verified first; altered versions and open drafts are left out, with a note (one
+//   per role and file for drafts). A source whose merge record was altered contributes nothing.
 // - Identical versions (same contentHash) from several files are collapsed, with a note.
 // - Different versions of a role are accepted only as a supersedes chain — the person re-signed at
 //   the employer. The newer version wins, with a note naming the changed fields.
@@ -35,7 +35,7 @@ import { latestSealed } from './questionnaire';
 import { FORMAT, FORMAT_VERSION } from './questionnaireFile';
 import { completenessGaps, type Blocker } from './requirements';
 import { formatLocalDateTime } from './time';
-import { verifyQuestionnaire, type Verdict } from './verify';
+import { verifyQuestionnaire, type PartVerdict, type Verdict } from './verify';
 
 export interface MergeSource {
   questionnaire: Questionnaire;
@@ -415,14 +415,18 @@ function collectVersions(
 ): Map<RoleId, Map<Sha256Hex, Entry>> {
   const versions = new Map<RoleId, Map<Sha256Hex, Entry>>();
   for (const { source, verdict, trusted } of items) {
+    // Looked up by role and position once per file: a crafted one carries tens of thousands of parts.
+    const verdictsOf = new Map<RoleId, PartVerdict[]>();
+    for (const partVerdict of verdict.parts) {
+      const verdicts = verdictsOf.get(partVerdict.role) ?? [];
+      verdictsOf.set(partVerdict.role, verdicts);
+      verdicts[partVerdict.position] = partVerdict;
+    }
     for (const [role, parts] of Object.entries(source.questionnaire.parts)) {
       parts.forEach((part, position) => {
-        const partVerdict = verdict.parts.find((v) => v.role === role && v.position === position);
-        const version = part.seal ? `Fassung ${part.seal.payload.version}` : 'Entwurf';
-        if (!part.seal) {
-          notes.push({ code: 'draftIgnored', role, detail: [label(role)] });
-          return;
-        }
+        if (!part.seal) return;
+        const partVerdict = verdictsOf.get(role)?.[position];
+        const version = `Fassung ${part.seal.payload.version}`;
         if (!trusted || partVerdict?.level === 'invalid') {
           const reasons = trusted
             ? (partVerdict?.findings ?? []).filter((f) => f.severity === 'error').map((f) => f.code)
@@ -436,6 +440,8 @@ function collectVersions(
         if (existing) existing.sources.add(source.fileSha256);
         else entries.set(part.seal.contentHash, { part, sources: new Set([source.fileSha256]) });
       });
+      if (parts.some((part) => !part.seal))
+        notes.push({ code: 'draftIgnored', role, detail: [label(role)] });
     }
   }
   return versions;

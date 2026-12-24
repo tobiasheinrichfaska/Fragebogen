@@ -61,6 +61,16 @@ describe('normalizeText', () => {
     expect(value(normalizeText(raw, true))).toBe(expected);
   });
 
+  // Audit 2026-12-24: a run of line breaks inside a text was searched again from each of them, so a
+  // crafted quick answer froze the tab for minutes.
+  it('normalises a text with a long run of empty lines at once', () => {
+    const raw = `\n\na${'\n'.repeat(200_000)}b\n\n`;
+    const started = performance.now();
+    const text = value(normalizeText(raw, true));
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(text === raw.trim()).toBe(true);
+  });
+
   it('removes an invisible character between a letter and its combining mark before composing', () => {
     expect(value(normalizeText('e\u200b\u0301'))).toBe('é');
   });

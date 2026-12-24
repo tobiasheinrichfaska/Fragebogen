@@ -480,6 +480,32 @@ describe('mergeSources — what is left out', () => {
     expect(noteCodes(group)).toEqual(['draftIgnored@arbeitgeber']);
   });
 
+  // Audit 2026-12-24: every part searched all verdicts of its file, and every draft got a note of its
+  // own, so a crafted file blocked the Kanzlei station for seconds at every change of the inbox.
+  it('names the open drafts of a role once per file, however many a file carries', () => {
+    const draft = { role: 'arbeitgeber', status: 'draft' as const, data: {} };
+    const crafted: Questionnaire = {
+      ...personSigned(),
+      parts: { ...personSigned().parts, arbeitgeber: Array.from({ length: 40_000 }, () => draft) },
+    };
+    const started = performance.now();
+    const group = only(
+      merge([
+        { questionnaire: crafted, fileSha256: sha('1') },
+        {
+          questionnaire: ok(startPart(personSigned(), form, 'arbeitgeber')),
+          fileSha256: sha('2'),
+        },
+      ]),
+    );
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(Object.keys(merged(group).parts)).toEqual(['person']);
+    expect(noteCodes(group).filter((code) => code.startsWith('draftIgnored'))).toEqual([
+      'draftIgnored@arbeitgeber',
+      'draftIgnored@arbeitgeber',
+    ]);
+  });
+
   it('leaves out an altered copy and keeps the intact one', () => {
     const tampered = structuredClone(personSigned());
     const person = tampered.parts.person?.[0];

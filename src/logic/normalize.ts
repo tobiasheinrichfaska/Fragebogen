@@ -50,8 +50,14 @@ export function normalizeText(raw: string, multiline = false): Checked<string> {
     .replace(/\t/g, ' ')
     .normalize('NFC');
   if (!multiline) return accept(collapse(text));
+  // Empty lines at both ends are cut by index: a regular expression would search a long run of line
+  // breaks inside the text again from each of them.
   const lines = text.split('\n').map(collapse);
-  return accept(lines.join('\n').replace(/^\n+|\n+$/g, ''));
+  let start = 0;
+  let end = lines.length;
+  while (start < end && lines[start] === '') start++;
+  while (end > start && lines[end - 1] === '') end--;
+  return accept(lines.slice(start, end).join('\n'));
 }
 
 function collapse(text: string): string {
