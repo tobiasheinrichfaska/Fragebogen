@@ -141,7 +141,7 @@ describe('Sofortmeldung 1.1.0: texts', () => {
     ).toEqual(['versicherungsnummerWeichtAb', 'plzAuslandFormat']);
   });
 
-  it('changes nothing else against 1.0.0 but the sector, the exclusion, these texts and the foreign postcode', () => {
+  it('changes nothing else against 1.0.0 but the sector, the exclusion, these texts, the foreign postcode, the second guardian with its texts and the proposed names', () => {
     // 2026-11-13: the employer gets the person's names proposed (fromRole), and under joint
     // custody a second representative signs (role vertretung2, field vertretungUnterschrift;
     // since 2026-11-15 alone, alone with consent or together, with its confirmation and note).
