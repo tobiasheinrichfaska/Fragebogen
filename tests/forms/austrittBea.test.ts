@@ -82,6 +82,33 @@ describe('Befristung in the order of the Arbeitsbescheinigung (Nr. 62 to 67)', (
     ).not.toContain('befristungNichtSchriftlich');
     expect(fieldOf('agBefristungSchriftlich')?.help).toContain('§ 41 Abs. 3 SGB VI');
   });
+
+  // Audit 2026-12-24: the form of the fixed term decides only whether the fixed term ended the
+  // employment (§§ 16, 17 TzBfG); an end for another reason is not in doubt because of it.
+  it.each([
+    'kuendigungArbeitgeber',
+    'kuendigungPerson',
+    'aufhebungsvertrag',
+    'gesetzTarif',
+    'wechselIntern',
+    'betriebsuebergang',
+  ])('does not question an end for another reason over the form of the fixed term: %s', (art) => {
+    const missing = { agBefristungSchriftlich: 'nein' };
+    const textform = {
+      agBefristungUrspruenglichBis: '30.06.2027',
+      agBefristungAbschluss: '01.07.2024',
+      agBefristungSchriftlich: 'textformRegelaltersgrenze',
+    };
+    const other = { ...BEFRISTUNG, agBeendigungsart: art, agBefristet: true };
+    expect(hintIds(draftWith({ ...BEFRISTUNG, ...missing }))).toContain(
+      'befristungNichtSchriftlich',
+    );
+    expect(hintIds(draftWith({ ...other, ...missing }))).not.toContain(
+      'befristungNichtSchriftlich',
+    );
+    expect(hintIds(draftWith({ ...BEFRISTUNG, ...textform }))).toContain('textformVor2025');
+    expect(hintIds(draftWith({ ...other, ...textform }))).not.toContain('textformVor2025');
+  });
 });
 
 describe('Kündigung, Sozialauswahl and Abmahnung', () => {
