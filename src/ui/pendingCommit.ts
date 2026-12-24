@@ -14,12 +14,12 @@ export function usePendingRef(): PendingRef {
 }
 
 /** The active step offers its commit to the screen that holds the links. */
-export function usePendingCommit(pending: PendingRef | undefined, commit: CommitPending): void {
+export function usePendingCommit(pendingRef: PendingRef | undefined, commit: CommitPending): void {
   useEffect(() => {
-    if (!pending) return;
-    pending.current = commit;
+    if (!pendingRef) return;
+    pendingRef.current = commit;
     return () => {
-      if (pending.current === commit) pending.current = undefined;
+      if (pendingRef.current === commit) pendingRef.current = undefined;
     };
   });
 }

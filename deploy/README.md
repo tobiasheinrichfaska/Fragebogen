@@ -56,8 +56,9 @@ kommt also nur über einen Pull Request etwas hinein. Regeln als Daten:
   `npm ci` und der Build; die Verschlüsselung schützt das Paket also nur vor Außenstehenden, nicht
   vor fremdem Code, der in diesem Job läuft.
 - Job `publish` hat nur das Passwort seiner Speicherzone und führt nur `publish/` aus: Er lädt
-  Geändertes hoch (erst die App, zuletzt `sw.js`), löscht nie etwas und liest das Ergebnis zurück. Die Testzone muss
-  vorher und nachher ohne Anmeldung mit 401 antworten.
+  Geändertes hoch (erst Hilfeseiten, Bilder und Manifest, dann die App, zuletzt `sw.js`), löscht nie
+  etwas und liest das Ergebnis zurück. Die Testzone muss vorher und nachher ohne Anmeldung mit 401
+  antworten.
 - Je Umgebung `live` und `test` in GitHub: Variable `BUNNY_ZONE`, Secrets `BUNNY_STORAGE_PASSWORT`,
   `DEPLOY_KEY_FRAGEBOGEN_PRIVAT`, `BUNNY_HOST` (Hostname der Pull-Zone; steht nicht im Repo) und
   `PAKET_SCHLUESSEL` (Zufallswert, mindestens 32 Zeichen). Alle vier sind gesetzt.
