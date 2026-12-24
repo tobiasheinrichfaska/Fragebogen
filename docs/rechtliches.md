@@ -25,7 +25,11 @@ Listen in § 28a Abs. 4 SGB IV und § 2a Abs. 1 SchwarzArbG geändert. Die Kanzl
 - **entfallen:** Forstwirtschaft; in der Fleischwirtschaft ist das Fleischerhandwerk ausgenommen.
 
 Ob die neue Liste ab 30.12.2025 oder ab 01.01.2026 gilt, nennen die Quellen unterschiedlich
-(_nicht verifiziert_). Der Hinweistext im Formular (Stand 29.10.2026) nennt die aktuelle Liste.
+(_nicht verifiziert_). Seit der Sofortmeldung 1.1.0 steht die aktuelle Liste in den Antworten der
+Arbeitgeberfrage „Wirtschaftsbereich“ (`agBranche`); der Hinweis zu den Ausweispapieren (Stand
+04.11.2026) nennt die Bereiche nicht mehr. In den Fassungen 0.2.0 bis 1.0.0 steht die Liste im
+Hinweistext (Stand 29.10.2026).
+
 Die Sofortmeldung enthält weiterhin nur Familien- und Vornamen, die Versicherungsnummer (sonst Tag
 und Ort der Geburt und Anschrift), die Betriebsnummer des Arbeitgebers und den Tag der
 Beschäftigungsaufnahme.
