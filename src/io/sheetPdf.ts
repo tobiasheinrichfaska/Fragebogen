@@ -166,6 +166,10 @@ export async function writeSheetPdf(
     layout.heading('Übertragen, bitte im Importprotokoll prüfen', 10, line);
     for (const note of result.notes) layout.text(`– ${note}`, { size: 8.5 });
   }
+  if (result.checks.length > 0) {
+    layout.heading('Vorschläge der App – bitte prüfen', 10, line);
+    for (const check of result.checks) layout.text(`– ${check}`, { size: 8.5 });
+  }
   if ((mapping.howTo ?? []).length > 0) {
     layout.heading('Einspielen', 10, line);
     for (const step of mapping.howTo ?? []) layout.text(step, { size: 8.5 });

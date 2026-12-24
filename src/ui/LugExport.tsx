@@ -210,6 +210,15 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
           }}
         />
       )}
+      {result.checks.length > 0 && (
+        <Banner
+          message={{
+            tone: 'warning',
+            text: 'Vorschläge der App im Erfassungsblatt – bitte prüfen:',
+            detail: result.checks,
+          }}
+        />
+      )}
       {banner && <Banner message={banner} />}
       <div className="nav">
         <button type="button" onClick={() => setShowSheet(!showSheet)}>

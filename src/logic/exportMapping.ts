@@ -64,11 +64,27 @@ export interface ExportField {
   values: ExportValue[];
 }
 
+/**
+ * A record that belongs to a kind of employment (an insurer, a flat tax). The answer names the kind,
+ * the proposal may come out otherwise; where they differ, the record is left out and named, so the
+ * file never contradicts itself. A proposal in neither list, or none, leaves it to the answer.
+ */
+export interface ProposalFit {
+  derivation: string;
+  /** The answer that asks for the record. */
+  when: Condition;
+  /** Proposals that ask for the record. */
+  for: string[];
+  /** Proposals it must not go with. */
+  against: string[];
+}
+
 export interface ExportRecord {
   /** The program's mask path: menu items and mask, separated by "|". */
   mask: string;
   /** Written only while this condition (any role) holds. */
   when?: Condition;
+  fits?: ProposalFit;
   fields: ExportField[];
 }
 
@@ -239,6 +255,19 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
   };
 }
 
+function decodeFit(d: Decoder, raw: unknown, path: string): ProposalFit | undefined {
+  const o = d.object(raw, path, ['derivation', 'when', 'for', 'against']);
+  if (!o) return undefined;
+  const derivation = d.string(o.derivation, `${path}.derivation`, ID);
+  const when = decodeCondition(d, o.when, `${path}.when`, 0);
+  const values = (list: unknown, at: string) =>
+    d.array(list, at, (v, p) => d.string(v, p, MAP_KEY));
+  const wanted = values(o.for, `${path}.for`);
+  const against = values(o.against, `${path}.against`);
+  if (!derivation || !when || !wanted || !against) return undefined;
+  return { derivation, when, for: wanted, against };
+}
+
 function decodeInput(d: Decoder, raw: unknown, path: string): ExportInput | undefined {
   const o = d.object(raw, path, [
     'id',
@@ -380,10 +409,11 @@ function decodeMapping(d: Decoder, raw: unknown, path: string): ExportMapping | 
     o.records,
     `${path}.records`,
     (v, p) => {
-      const r = d.object(v, p, ['mask', 'when', 'fields']);
+      const r = d.object(v, p, ['mask', 'when', 'fits', 'fields']);
       if (!r) return undefined;
       const mask = d.string(r.mask, `${p}.mask`);
       const when = r.when === undefined ? undefined : decodeCondition(d, r.when, `${p}.when`, 0);
+      const fits = r.fits === undefined ? undefined : decodeFit(d, r.fits, `${p}.fits`);
       const fields = d.array(
         r.fields,
         `${p}.fields`,
@@ -399,7 +429,12 @@ function decodeMapping(d: Decoder, raw: unknown, path: string): ExportMapping | 
         1,
       );
       if (mask === undefined || fields === undefined) return undefined;
-      return { mask, ...(when === undefined ? {} : { when }), fields };
+      return {
+        mask,
+        ...(when === undefined ? {} : { when }),
+        ...(fits === undefined ? {} : { fits }),
+        fields,
+      };
     },
     1,
   );
@@ -608,6 +643,16 @@ export function checkExportMapping(
   }
   mapping.records.forEach((record, r) => {
     if (record.when) checkCondition(record.when, `$.records[${r}].when`);
+    if (record.fits) {
+      const { derivation, when } = record.fits;
+      if (!(definition.derivations ?? []).some((d) => d.id === derivation)) {
+        issues.push({
+          path: `$.records[${r}].fits.derivation`,
+          message: `unknown derivation "${derivation}"`,
+        });
+      }
+      checkCondition(when, `$.records[${r}].fits.when`);
+    }
     record.fields.forEach((field, f) => {
       const subs = subFields(field.name).length;
       if (field.values.length !== subs) {

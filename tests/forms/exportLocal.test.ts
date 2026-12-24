@@ -282,6 +282,83 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     });
   });
 
+  // Audit 2026-12-24: insurer, KV status and the 2 % tax followed the kind of employment the employer
+  // chose, while Personengruppe and Beitragsgruppen follow the proposal. Field names stay local, so
+  // the records are told apart by their labels being named as left out.
+  it('leaves out and names insurer and flat tax that do not fit the proposed Personengruppe', () => {
+    const named = (result: LugImport, text: string) =>
+      result.problems.filter((problem) => problem.includes(text)).length;
+    const minijob = { agBeschaeftigungsart: 'minijob', agBesteuerung: 'pauschal2' };
+    everyVersion({}, { ...minijob, agMonatsentgelt: '650,00' }, (result, version) => {
+      expect(named(result, 'passt nicht zum Vorschlag „Personengruppe“ (101)'), version).toBe(2);
+      expect(named(result, 'nach dem Vorschlag „Personengruppe“ (101) nötig'), version).toBe(1);
+      expect(result.text ?? '', version).not.toContain(';11/2026;12345678');
+      expect(result.checks, version).toEqual([expect.stringMatching(/^Personengruppe: 101 /)]);
+    });
+    // A privately insured person: the main insurer (pension insurance) is missing all the same.
+    everyVersion(
+      { krankenversicherung: 'privat', krankenkasse: null },
+      { ...minijob, agMonatsentgelt: '650,00' },
+      (result, version) => {
+        expect(named(result, '(101) nötig'), version).toBe(1);
+      },
+    );
+    everyVersion({}, { agMonatsentgelt: '500,00' }, (result, version) => {
+      expect(named(result, 'passt nicht zum Vorschlag „Personengruppe“ (109)'), version).toBe(1);
+      expect(named(result, '(109) nötig'), version).toBe(2);
+      expect(result.text ?? '', version).not.toContain(';11/2026;12345678');
+    });
+    everyVersion(
+      {},
+      {
+        agBeschaeftigungsart: 'kurzfristig',
+        agKurzfristigBis: '30.06.2027',
+        agKurzfristigArbeitstage: '100',
+        agRahmenvereinbarung: false,
+        agMonatsentgelt: '1.500,00',
+      },
+      (result, version) => {
+        expect(named(result, 'passt nicht zum Vorschlag „Personengruppe“ (101)'), version).toBe(2);
+        expect(named(result, '(101) nötig'), version).toBe(1);
+      },
+    );
+    everyVersion({}, { ...minijob, agMonatsentgelt: '500,00' }, (result, version) => {
+      expect(result.problems, version).toEqual([]);
+      expect(result.text ?? '', version).toContain(';11/2026;12345678\r\n');
+    });
+  });
+
+  it('keeps the 5 % tax of farm helpers apart from the 25 %, and names the rate to enter by hand', () => {
+    const shifted = (agBesteuerung: string) => {
+      const found: string[] = [];
+      everyVersion(
+        {},
+        {
+          agBeschaeftigungsart: 'kurzfristig',
+          agBefristet: true,
+          agBefristungsart: 'kalender',
+          agBefristetBis: '18.12.2026',
+          agKurzfristigBis: '18.12.2026',
+          agKurzfristigArbeitstage: '30',
+          agRahmenvereinbarung: false,
+          agMonatsentgelt: '1.500,00',
+          agBesteuerung,
+          agPauschalsteuerAbgewaelzt: true,
+        },
+        (result, version) => {
+          const rate = agBesteuerung === 'pauschal5' ? 'pauschal 5 %' : 'pauschal 25 %';
+          expect(result.problems, version).toEqual([expect.stringContaining(rate)]);
+          const rows = result.sheet.filter((row) => row.value === 'Ja');
+          expect(rows, version).toHaveLength(1);
+          found.push(rows[0]?.field ?? '');
+        },
+      );
+      expect(new Set(found).size).toBe(1);
+      return found[0];
+    };
+    expect(shifted('pauschal5')).not.toBe(shifted('pauschal25'));
+  });
+
   it('keeps the entry dates in a change of an employment (1.1.0, agAnlass = aenderung)', () => {
     const lug110 = mappings.find((m) => mappingFor(m, form110.definition)) as ExportMapping;
     expect(lug110).toBeDefined();

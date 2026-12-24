@@ -88,8 +88,16 @@ Besondere Werte:
   `blank`, auch ein geleertes Feld mit Vorbelegung; ein Wert, der nicht passt, sperrt die Importdatei.
 - `"first": [ … ]`: der erste dieser Werte, der etwas ergibt (z. B. die genaue Zahl der
   Kinderfreibeträge hinter „mehr als 3“, sonst die gewählte Zahl).
+- `"fits": { "derivation": "personengruppe", "when": …, "for": ["101"], "against": ["109", "110"] }`
+  an einem Datensatz, der zu einer Art der Beschäftigung gehört (Krankenkasse, Pauschalsteuer): Er
+  wird geschrieben, solange die Angabe (`when`) ihn verlangt. Steht der Vorschlag der App dagegen
+  (`against`), oder verlangt nur der Vorschlag ihn (`for`), bleibt er weg und wird unter „Nicht
+  übertragen“ genannt. So widerspricht sich die Datei nicht, wenn der Arbeitgeber z. B. „Minijob“
+  gewählt hat, der Vorschlag aber 101 lautet.
 - `"notes": { "<Wert>": "<Hinweis>" }`: Der Wert wird übertragen, aber mit Hinweis „im Importprotokoll
   prüfen“ (z. B. Personengruppe 120, die in der Werteliste der LuG-Feldbeschreibung V16.1 fehlt).
+  Einen Vorschlag, den die App selbst mit „prüfen“ kennzeichnet, nennt sie ohne Eintrag hier unter
+  „Vorschläge der App – bitte prüfen“ mit seiner Begründung.
 
 **Mitarbeiter neu anlegen oder vorhandenen ergänzen** (Pflichtwahl in der Station): „neu anlegen“
 schreibt die spezielle Satzbeschreibung `mitarbeiterNeu`, „vorhandenen ergänzen“ nur `mitarbeiterSel`

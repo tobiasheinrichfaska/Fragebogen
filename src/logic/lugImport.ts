@@ -4,7 +4,7 @@
 // cannot be written is left out and named; what only the Kanzlei knows it enters per questionnaire.
 import { evaluateCondition } from './conditions';
 import { isIsoDate } from './dates';
-import { derive } from './derivations';
+import { derive, proposalLine, type DerivationResult } from './derivations';
 import { displayValue } from './display';
 import {
   inputProblem,
@@ -13,6 +13,7 @@ import {
   type ExportField,
   type ExportInput,
   type ExportMapping,
+  type ExportRecord,
   type ExportValue,
 } from './exportMapping';
 import { fieldsById } from './form';
@@ -28,7 +29,7 @@ export interface SheetRow {
   /** The value as written into the file; empty = nothing to enter. */
   value: string;
   problem?: string;
-  /** Written, but to be checked (e.g. a value the program's description does not list). */
+  /** To be checked (e.g. a value the program's description does not list, a doubtful proposal). */
   note?: string;
 }
 
@@ -49,6 +50,8 @@ export interface LugImport {
   problems: string[];
   /** Values written that should be checked in the program's import report. */
   notes: string[];
+  /** Proposals on the sheet the app itself is not sure of, each once with its reason. */
+  checks: string[];
   /** Why no file can be written (e.g. missing Mandantennummer). */
   blocking: string[];
   /** Whom the file is about — to compare with the program before reading it in. */
@@ -89,7 +92,8 @@ const baseName = (name: string) => {
 };
 
 type Resolved =
-  | { text: string; note?: string }
+  /** `check`: the proposal the value comes from, when it needs a closer look. */
+  | { text: string; note?: string; check?: DerivationResult }
   | { empty: true }
   /** An input the Kanzlei has not filled in (its label). */
   | { missing: string }
@@ -202,7 +206,7 @@ function resolverFor(
       if (proposal?.status !== 'proposed' || proposal.value === undefined) {
         return { problem: `Vorschlag „${proposal?.label ?? value.derivation}“ fehlt` };
       }
-      return { text: proposal.value };
+      return { text: proposal.value, ...(proposal.check ? { check: proposal } : {}) };
     }
     if (value.field !== undefined) {
       const stored = values.valueOf(value.field);
@@ -257,10 +261,34 @@ function resolverFor(
       };
     }
     const escaped = escape(formatted.text);
-    return 'text' in escaped && note !== undefined ? { ...escaped, note } : escaped;
+    if (!('text' in escaped)) return escaped;
+    return {
+      ...escaped,
+      ...(note === undefined ? {} : { note }),
+      ...(found.check === undefined ? {} : { check: found.check }),
+    };
   };
 
-  return { values, applies, fields, resolve, inputValue };
+  /** Whether the record is written; a reason when answer and proposal differ about it. */
+  const recordState = (record: ExportRecord): 'written' | 'none' | { conflict: string } => {
+    if (!applies(record.when)) return 'none';
+    if (record.fits === undefined) return 'written';
+    const asked = applies(record.fits.when);
+    const proposal = proposals.get(record.fits.derivation);
+    const value = proposal?.status === 'proposed' ? proposal.value : undefined;
+    if (proposal !== undefined && value !== undefined) {
+      const shown = `Vorschlag „${proposal.label}“ (${value})`;
+      if (asked && record.fits.against.includes(value)) {
+        return { conflict: `passt nicht zum ${shown}` };
+      }
+      if (!asked && record.fits.for.includes(value)) {
+        return { conflict: `nach dem ${shown} nötig, nach den Angaben nicht` };
+      }
+    }
+    return asked ? 'written' : 'none';
+  };
+
+  return { values, recordState, applies, fields, resolve, inputValue };
 }
 
 /** The inputs the Kanzlei has to fill in for this questionnaire, in the mapping's order. */
@@ -270,7 +298,7 @@ export function neededInputs(
   mapping: ExportMapping,
   entered: Readonly<Record<string, string>> = {},
 ): NeededInput[] {
-  const { values, applies, fields, inputValue } = resolverFor(
+  const { values, recordState, applies, fields, inputValue } = resolverFor(
     questionnaire,
     definition,
     mapping,
@@ -278,7 +306,7 @@ export function neededInputs(
   );
   const used = new Set(
     mapping.records
-      .filter((record) => applies(record.when))
+      .filter((record) => recordState(record) === 'written')
       .flatMap((record) => record.fields.flatMap((field) => field.values.flatMap(inputIdsOf))),
   );
   return (mapping.inputs ?? [])
@@ -300,6 +328,8 @@ export function neededInputs(
       };
     });
 }
+
+const CHECK_NOTE = 'Vorschlag – bitte prüfen';
 
 const NUMBER_MESSAGES: Readonly<
   Record<LugImport['employee']['source'], (number: string) => string>
@@ -331,7 +361,7 @@ export function buildLugImport(
   mapping: ExportMapping,
   entries: LugEntries,
 ): LugImport {
-  const { applies, resolve } = resolverFor(
+  const { recordState, resolve } = resolverFor(
     questionnaire,
     definition,
     mapping,
@@ -341,9 +371,20 @@ export function buildLugImport(
   const sheet: SheetRow[] = [];
   const problems: string[] = [];
   const notes: string[] = [];
+  const doubtful = new Map<string, string>();
   const records: { mask: string; fields: ExportField[]; written: string[]; notes: string[] }[] = [];
   for (const record of mapping.records) {
-    if (!applies(record.when)) continue;
+    const state = recordState(record);
+    if (state === 'none') continue;
+    if (state !== 'written') {
+      for (const field of record.fields) {
+        const label = field.label ?? baseName(field.name);
+        sheet.push({ mask: record.mask, field: label, value: '', problem: state.conflict });
+      }
+      const labels = record.fields.map((field) => field.label ?? baseName(field.name)).join(', ');
+      problems.push(`${record.mask} – ${labels}: ${state.conflict} – Datensatz nicht übertragen`);
+      continue;
+    }
     const used: ExportField[] = [];
     const written: string[] = [];
     const recordNotes: string[] = [];
@@ -369,11 +410,16 @@ export function buildLugImport(
         } else if (value?.blank && value.optional !== true) {
           sheet.push({ mask: record.mask, field: sub, value: '', problem: 'selbst erfassen' });
         } else if ('text' in result) {
+          const marks = [
+            ...(result.note === undefined ? [] : [result.note]),
+            ...(result.check === undefined ? [] : [CHECK_NOTE]),
+          ];
+          if (result.check) doubtful.set(result.check.id, proposalLine(result.check));
           sheet.push({
             mask: record.mask,
             field: sub,
             value: result.text,
-            ...(result.note === undefined ? {} : { note: result.note }),
+            ...(marks.length === 0 ? {} : { note: marks.join(' · ') }),
           });
           if (result.note !== undefined) fieldNotes.push(`${record.mask} – ${sub}: ${result.note}`);
         } else {
@@ -427,6 +473,8 @@ export function buildLugImport(
     }
   }
 
+  const checks = [...doubtful.values()];
+
   const textOf = (value: ExportValue | undefined) => {
     const result = value === undefined ? { empty: true as const } : resolve(value);
     return 'text' in result ? result.text : '';
@@ -474,7 +522,7 @@ export function buildLugImport(
           return 'text' in result ? result.text : '';
         })
       : [];
-  if (blocking.length > 0) return { sheet, problems, notes, blocking, employee };
+  if (blocking.length > 0) return { sheet, problems, notes, checks, blocking, employee };
   const confirm = employeeQuestion(mapping.title, mandant, employee, entries.mode ?? 'neu');
 
   const idOf = (special: string) => special.split(';')[0]?.trim() ?? '';
@@ -514,5 +562,14 @@ export function buildLugImport(
     ...records.map((record, i) => `${1000 + i};${record.written.join(';')}`),
     '',
   ];
-  return { text: lines.join('\r\n'), sheet, problems, notes, blocking, employee, confirm };
+  return {
+    text: lines.join('\r\n'),
+    sheet,
+    problems,
+    notes,
+    checks,
+    blocking,
+    employee,
+    confirm,
+  };
 }

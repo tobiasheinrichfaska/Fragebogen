@@ -108,6 +108,31 @@ describe('Erfassungsblatt as PDF', () => {
     }
   });
 
+  // Audit 2026-12-24: the sheet for the personnel file showed a doubtful proposal like a sure one.
+  it('names the proposals to check with their reason', async () => {
+    const doubtful = { ...result, checks: ['Personengruppe: 101 – Als Minijob vorgesehen.'] };
+    const sheet = await writeSheetPdf(
+      {
+        questionnaire,
+        definition: form.definition,
+        mapping,
+        result: doubtful,
+        inputs: [],
+        mandant: '123',
+        mode: 'neu',
+        config: {},
+        created: { local: '2026-10-31T10:00:00.000+01:00', utc: '2026-10-31T09:00:00.000Z' },
+      },
+      FONTS,
+    );
+    const textOf = async (bytes: Uint8Array) =>
+      (await readPdfText(pdfjs as unknown as PdfJsLike, bytes)).lines.join('\n');
+    const all = await textOf(sheet.bytes);
+    expect(all).toContain('Vorschläge der App – bitte prüfen');
+    expect(all).toContain('Personengruppe: 101 – Als Minijob vorgesehen.');
+    expect(await textOf(written.bytes)).not.toContain('Vorschläge der App');
+  });
+
   it('carries PDF/A markers, but no script, attachment or launch action', () => {
     const raw = Buffer.from(written.bytes).toString('latin1');
     expect(raw).toMatch(/pdfaid:part[^0-9]*2/);
@@ -123,7 +148,7 @@ describe('Erfassungsblatt as PDF', () => {
 describe('Erfassungsblatt — where a page ends', () => {
   const entries = { mandantennummer: '123', mode: 'neu' as const, inputs: { lohnart: '2000' } };
   const base = buildLugImport(questionnaire, form.definition, mapping, entries);
-  const sheetWith = (rows: number, list: 'problems' | 'notes' | 'none') =>
+  const sheetWith = (rows: number, list: 'problems' | 'notes' | 'checks' | 'none') =>
     writeSheetPdf(
       {
         questionnaire,
@@ -142,6 +167,7 @@ describe('Erfassungsblatt — where a page ends', () => {
           ],
           problems: list === 'problems' ? ['Beispiel – Feld: selbst erfassen'] : [],
           notes: list === 'notes' ? ['Beispiel – Feld: bitte prüfen'] : [],
+          checks: list === 'checks' ? ['Vorschlag: 101 – bitte prüfen'] : [],
         },
         inputs: [],
         mandant: '123',
@@ -155,7 +181,7 @@ describe('Erfassungsblatt — where a page ends', () => {
   it('never ends a page with a heading', async () => {
     const ends: string[] = [];
     let pagesSeen = 1;
-    for (const list of ['none', 'problems', 'notes'] as const) {
+    for (const list of ['none', 'problems', 'notes', 'checks'] as const) {
       for (let rows = 30; rows <= 60; rows++) {
         const written = await sheetWith(rows, list);
         pagesSeen = Math.max(pagesSeen, written.pages);

@@ -647,6 +647,9 @@ test('MT-69: the Erfassungsblatt as a PDF of its own for the personnel file', as
   expect(has('Übertragen, bitte im Importprotokoll prüfen'), 'to check, as on screen').toBe(
     await banners('Übertragen, bitte im Importprotokoll prüfen:'),
   );
+  expect(has('Vorschläge der App – bitte prüfen'), 'doubtful proposals, as on screen').toBe(
+    await banners('Vorschläge der App im Erfassungsblatt – bitte prüfen:'),
+  );
   expect(has('Einspielen'), 'how to read it in').toBe((mapping.howTo ?? []).length > 0);
 
   // One document per file: the PDF for the personnel file carries no Erfassungsblatt.

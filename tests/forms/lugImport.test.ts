@@ -920,6 +920,170 @@ describe('a value the file cannot show', () => {
   });
 });
 
+// Audit 2026-12-24: a doubtful proposal went onto the sheet and into the file like a sure value.
+describe('a proposal to check', () => {
+  const build = (employer: Answers) =>
+    buildLugImport(
+      questionnaire(PERSON, { ...EMPLOYER, ...employer }),
+      definition,
+      { ...mapping(), records: mapping().records.filter((r) => /Gruppe/.test(r.mask)) },
+      { mandantennummer: '123', mode: 'neu' },
+    );
+
+  it('is named once with its reason, and marked in every row of the sheet', () => {
+    const doubtful = build({ agBeschaeftigungsart: 'minijob', agMonatsentgelt: '650,00' });
+    expect(doubtful.checks).toEqual([
+      expect.stringMatching(/^Personengruppe: 101 – Als Minijob vorgesehen.* Bitte prüfen\.$/),
+    ]);
+    expect(doubtful.sheet.filter((row) => row.field === 'PGS')).toEqual([
+      expect.objectContaining({ value: '101', note: 'Vorschlag – bitte prüfen' }),
+    ]);
+    // Still written; the import report of the program has nothing to say about it.
+    expect(doubtful.text).toContain(';101\r\n');
+    expect(doubtful.notes).toEqual([]);
+  });
+
+  it('says nothing about a sure one', () => {
+    const sure = build({});
+    expect(sure.sheet.some((row) => row.value === '101')).toBe(true);
+    expect(sure.checks).toEqual([]);
+    expect(sure.sheet.some((row) => row.note !== undefined)).toBe(false);
+  });
+
+  it('names a joined proposal once for its slices, and keeps the note of the mapping', () => {
+    // Privately insured below the JAEG: the KV digit is doubtful, all four digits are one proposal.
+    const slices = buildLugImport(
+      questionnaire({ ...withoutKey(PERSON, 'krankenkasse'), krankenversicherung: 'privat' }),
+      definition,
+      mapping(),
+      { mandantennummer: '123', mode: 'neu' },
+    );
+    const own = {
+      ...mapping(),
+      records: [
+        {
+          mask: 'X',
+          fields: ['A', 'B'].map((name) => ({
+            name,
+            values: [{ derivation: 'personengruppe', notes: { '109': 'im Protokoll ansehen' } }],
+          })),
+        },
+      ],
+    };
+    const twice = buildLugImport(
+      questionnaire(PERSON, { ...EMPLOYER, agMonatsentgelt: '500,00' }),
+      definition,
+      own,
+      { mandantennummer: '123', mode: 'neu' },
+    );
+    expect(slices.checks).toEqual([expect.stringMatching(/^Beitragsgruppen .*: 1111 – /)]);
+    expect(slices.sheet.filter((row) => row.note !== undefined)).toHaveLength(4);
+    expect(twice.checks).toEqual([expect.stringMatching(/^Personengruppe: 109 /)]);
+    expect(twice.notes).toEqual(['X – A: im Protokoll ansehen', 'X – B: im Protokoll ansehen']);
+    expect(twice.sheet[0]?.note).toBe('im Protokoll ansehen · Vorschlag – bitte prüfen');
+  });
+});
+
+// Audit 2026-12-24: the records followed the kind of employment chosen, the keys the proposal.
+describe('a record that has to fit a proposal', () => {
+  const withFit = (): ExportMapping => ({
+    ...mapping(),
+    records: [
+      {
+        mask: 'Beispiel|Kasse',
+        fits: {
+          derivation: 'personengruppe',
+          when: { not: { field: 'agBeschaeftigungsart', equals: 'minijob' } },
+          for: ['101'],
+          against: ['109'],
+        },
+        fields: [{ name: 'Kasse', label: 'Krankenkasse', values: [{ input: 'kasse' }] }],
+      },
+      {
+        mask: 'Beispiel|Minijob',
+        fits: {
+          derivation: 'personengruppe',
+          when: { field: 'agBeschaeftigungsart', equals: 'minijob' },
+          for: ['109'],
+          against: ['101'],
+        },
+        fields: [{ name: 'Mini', values: [{ const: 'J' }] }],
+      },
+    ],
+  });
+  const build = (agBeschaeftigungsart: string, agMonatsentgelt: string) => {
+    const q = questionnaire(PERSON, { ...EMPLOYER, agBeschaeftigungsart, agMonatsentgelt });
+    const inputs = { kasse: '12345678' };
+    return {
+      asked: neededInputs(q, definition, withFit()).map((n) => n.input.id),
+      ...buildLugImport(q, definition, withFit(), { mandantennummer: '123', mode: 'neu', inputs }),
+    };
+  };
+
+  it('is written while answer and proposal agree, and silent while both speak against it', () => {
+    const main = build('svpflichtig', '2.500,00');
+    expect(main.problems).toEqual([]);
+    expect(main.asked).toEqual(['kasse']);
+    expect(main.text).toContain('\r\n1000;12345678\r\n');
+    expect(main.sheet).toHaveLength(1);
+    const mini = build('minijob', '500,00');
+    expect(mini.problems).toEqual([]);
+    expect(mini.asked).toEqual([]);
+    expect(mini.text).toContain('\r\n1000;J\r\n');
+  });
+
+  it('is left out and named both ways when they differ', () => {
+    const above = build('minijob', '650,00');
+    expect(above.problems).toEqual([
+      'Beispiel|Kasse – Krankenkasse: nach dem Vorschlag „Personengruppe“ (101) nötig, nach den Angaben nicht – Datensatz nicht übertragen',
+      'Beispiel|Minijob – Mini: passt nicht zum Vorschlag „Personengruppe“ (101) – Datensatz nicht übertragen',
+    ]);
+    expect(above.sheet.map((row) => [row.field, row.value, row.problem !== undefined])).toEqual([
+      ['Krankenkasse', '', true],
+      ['Mini', '', true],
+    ]);
+    expect(above.asked).toEqual([]);
+    expect(above.text).not.toContain('1000;');
+    expect(build('svpflichtig', '500,00').problems).toEqual([
+      expect.stringContaining('Krankenkasse: passt nicht zum Vorschlag „Personengruppe“ (109)'),
+      expect.stringContaining('Mini: nach dem Vorschlag „Personengruppe“ (109) nötig'),
+    ]);
+  });
+
+  it('follows the answer while the proposal is neither for nor against it', () => {
+    const pruefen = build('pruefen', '2.500,00');
+    expect(pruefen.problems).toEqual([]);
+    expect(pruefen.text).toContain('\r\n1000;12345678\r\n');
+  });
+
+  it('is decoded strictly and checked against the form', () => {
+    const raw = (fits: unknown) => [
+      { ...structuredClone(mappingsRaw)[0], records: [{ ...withFit().records[0], fits }] },
+    ];
+    const fits = withFit().records[0]?.fits;
+    const parsed = parseExportMappings(raw(fits));
+    expect(parsed.ok && parsed.mappings[0]?.records[0]?.fits).toEqual(fits);
+    expect(parseExportMappings(raw({ ...fits, against: 'x' })).ok).toBe(false);
+    expect(parseExportMappings(raw({ ...fits, extra: true })).ok).toBe(false);
+    expect(checkExportMapping(withFit(), definition)).toEqual([]);
+    const broken = withFit();
+    broken.records[0] = {
+      mask: 'X',
+      fields: [{ name: 'A', values: [{ const: '1' }] }],
+      fits: {
+        derivation: 'gibtsNicht',
+        when: { field: 'auchNicht', equals: 'x' },
+        for: [],
+        against: [],
+      },
+    };
+    expect(checkExportMapping(broken, definition).map((i) => i.message)).toEqual([
+      'unknown derivation "gibtsNicht"',
+      'unknown field "auchNicht"',
+    ]);
+  });
+});
+
 describe('Windows-1252', () => {
   it('encodes umlauts, ß and the euro sign as single bytes', () => {
     const encoded = encodeWindows1252('Äöüß €');
