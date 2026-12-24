@@ -144,6 +144,21 @@ describe('leafProblem', () => {
     const problem = leafProblem(leaf, field(target));
     expect(problem && `${problem.at}: ${problem.message}`).toBe(expected);
   });
+
+  // Audit 2026-12-24: every id was compared with every option and all unknown ones were named, so a
+  // crafted definition froze the tab for about 17 seconds before it was refused.
+  it('refuses tens of thousands of unknown ids at once and names only the first', () => {
+    const options = Array.from({ length: 30_000 }, (_, i) => ({ id: `o${i}`, label: 'O' }));
+    const ids = Array.from({ length: 60_000 }, (_, i) => `x${i}`);
+    const started = performance.now();
+    const problem = leafProblem({ field: 'kvArt', in: ids }, { ...field('kvArt'), options });
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(problem).toEqual({
+      at: 'in',
+      message:
+        '"x0", "x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9" and 59990 more is not an option id',
+    });
+  });
 });
 
 describe('describeCondition', () => {

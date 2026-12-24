@@ -7,12 +7,14 @@ import {
   guardianForm,
   kanzleiReceipt,
   minorSigned,
+  newVersion,
   note,
   ok,
   personSealInput,
   personSigned,
   withEmployer,
 } from '../../tests/support/sample';
+import { definitionHash, registryOf } from './formRegistry';
 import { canonicalize } from './jcs';
 import { decide, EMPTY_INBOX } from './kanzlei';
 import { mergeSources, type MergeGroup, type MergeResult, type MergeSource } from './merge';
@@ -27,6 +29,7 @@ import {
   setValue,
   startPart,
 } from './questionnaire';
+import { contentHashOf, fieldHash } from './seal';
 import { verifyQuestionnaire } from './verify';
 import { decodeQuestionnaire } from './questionnaireFile';
 
@@ -615,7 +618,7 @@ describe('mergeSources — questionnaires without a shared id', () => {
 
 // Audit 2026-12-24: a crafted merge record (its hash needs no secret) froze the Kanzlei station on
 // every change of the inbox — for 20 seconds and more, growing with the square of the entries.
-describe('mergeSources — crafted merge records', () => {
+describe('mergeSources — crafted files', () => {
   const withDecisions = (decisions: MergeDecision[]): MergeSource => {
     const mergeRecord = {
       sources: [{ fileSha256: sha('8'), questionnaireId: QUESTIONNAIRE_ID }],
@@ -659,6 +662,55 @@ describe('mergeSources — crafted merge records', () => {
       expect(only(merge([source])).questionnaireId).toBe(ids.at(-1));
     });
     expect(elapsed).toBeLessThan(3000);
+  });
+
+  // The same audit: every changed field looked up all fields of the form anew.
+  it('names thousands of changed fields at once', () => {
+    const count = 8000;
+    const { definition } = form;
+    const [section] = definition.sections;
+    if (!section) throw new Error('no section');
+    const added = Array.from({ length: count }, (_, i) => ({
+      id: `f${i}`,
+      role: 'person',
+      type: 'text' as const,
+      label: `Feld ${i}`,
+      required: false,
+      purpose: 'F',
+    }));
+    const large = {
+      ...definition,
+      sections: [...definition.sections, { ...section, fields: added }],
+    };
+    const hash = definitionHash(large);
+    const q = structuredClone(newVersion());
+    q.form.definitionHash = hash;
+    delete q.parts.arbeitgeber;
+    let previous: string | undefined;
+    q.parts.person?.forEach(({ seal, data }, version) => {
+      if (!seal) throw new Error('not sealed');
+      const { payload } = seal;
+      payload.form.definitionHash = hash;
+      if (previous !== undefined) payload.supersedes = previous;
+      for (const { id } of added) data[id] = `Wert ${version}`;
+      payload.fieldHashes = Object.fromEntries(
+        Object.entries(data).map(([id, value]) => [id, fieldHash(payload.nonce, id, value)]),
+      );
+      previous = seal.contentHash = contentHashOf(payload);
+    });
+    let group: MergeGroup | undefined;
+    const elapsed = timed(() => {
+      group = only(
+        mergeSources([{ questionnaire: q, fileSha256: sha('1') }], {
+          registry: registryOf([{ definition: large, definitionHash: hash }]),
+        }),
+      );
+    });
+    expect(elapsed).toBeLessThan(3000);
+    const newer = group?.notes.find((n) => n.code === 'newerVersionWins');
+    expect(newer?.detail[2]).toBe(
+      `geändert: Bemerkungen, ${added.map((field) => field.label).join(', ')}`,
+    );
   });
 });
 

@@ -4,7 +4,7 @@ import { describeCalendar } from './calendar';
 import { formatGermanDate, isIsoDate, isIsoMonth, MONTH_NAMES } from './dates';
 import type { FieldDefinition, FieldType, FieldValue, InputType } from './model';
 import { columnShown } from './normalize';
-import { optionsOf } from './options';
+import { optionLabelsOf } from './options';
 
 export const EMPTY_VALUE = '–';
 
@@ -84,7 +84,7 @@ function germanMonth(value: string): string {
 }
 
 function optionLabel(field: FieldDefinition, id: string): string {
-  return optionsOf(field).find((option) => option.id === id)?.label ?? id;
+  return optionLabelsOf(field).get(id) ?? id;
 }
 
 const FORMATTERS: Readonly<
@@ -100,10 +100,11 @@ const FORMATTERS: Readonly<
   multiChoice: (value, field) => {
     if (!Array.isArray(value)) return String(value);
     const ids = value.map(String);
-    const order = optionsOf(field).map((option) => option.id);
-    const known = order.filter((id) => ids.includes(id));
-    const unknown = ids.filter((id) => !order.includes(id));
-    return [...known, ...unknown].map((id) => optionLabel(field, id)).join(', ');
+    const labels = optionLabelsOf(field);
+    const chosen = new Set(ids);
+    const known = [...labels].filter(([id]) => chosen.has(id)).map(([, label]) => label);
+    const unknown = ids.filter((id) => !labels.has(id));
+    return [...known, ...unknown].join(', ');
   },
   iban: (value) => (typeof value === 'string' ? groupedText('iban', value) : String(value)),
   taxId: (value) => (typeof value === 'string' ? groupedText('taxId', value) : String(value)),

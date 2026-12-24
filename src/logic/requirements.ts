@@ -9,7 +9,7 @@ import { activeExclusions } from './hints';
 import { describeValidity, outsideValidity, validityRole } from './validity';
 import { describeCondition, evaluateCondition } from './conditions';
 import {
-  fieldLabel,
+  fieldLabelIn,
   fieldsById,
   missingRequired,
   roleLabel,
@@ -209,6 +209,7 @@ export function transmissionBlockers(
     throw new RangeError('The form does not belong to this questionnaire');
   }
   const { definition } = form;
+  const fields = fieldsById(definition);
   const blockers: Blocker[] = [];
   const add = (code: BlockerCode, role?: RoleId, detail: readonly string[] = []) => {
     blockers.push({ code, ...(role === undefined ? {} : { role }), detail });
@@ -227,7 +228,7 @@ export function transmissionBlockers(
     }
     const missing = part ? missingRequired(definition, role.id, part.data) : [];
     if (missing.length > 0) {
-      const labels = missing.map((id) => fieldLabel(definition, id));
+      const labels = missing.map((id) => fieldLabelIn(fields, id));
       add('requiredFieldMissing', role.id, [role.label, ...labels]);
     }
   }

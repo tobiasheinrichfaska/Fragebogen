@@ -11,7 +11,7 @@ import {
   type FieldValue,
 } from './model';
 import { formatGermanDate, isIsoDate } from './dates';
-import { optionsOf, REFERENCE_SETS } from './options';
+import { optionLabelsOf, REFERENCE_SETS } from './options';
 
 export type LeafCondition = Extract<Condition, { field: FieldId }>;
 export const CONDITION_OPERATORS = [
@@ -36,11 +36,14 @@ interface OperatorSpec {
 }
 
 const isOption = (target: FieldDefinition, id: unknown) =>
-  typeof id === 'string' && optionsOf(target).some((option) => option.id === id);
+  typeof id === 'string' && optionLabelsOf(target).has(id);
+
+/** How many ids that are no options a message names. */
+const MAX_IDS_NAMED = 10;
 
 function shown(target: FieldDefinition, operand: unknown): string {
   if (typeof operand === 'boolean') return operand ? 'Ja' : 'Nein';
-  return optionsOf(target).find((option) => option.id === operand)?.label ?? String(operand);
+  return optionLabelsOf(target).get(String(operand)) ?? String(operand);
 }
 
 const DECIMAL = /^-?\d+(\.\d+)?$/;
@@ -64,7 +67,11 @@ const OPERATORS: Readonly<Record<ConditionOperator, OperatorSpec>> = {
     checkOperand: (operand, target) => {
       if (!Array.isArray(operand) || operand.length === 0) return 'expected a non-empty list';
       const unknown = operand.filter((id) => !isOption(target, id));
-      if (unknown.length > 0) return `"${unknown.join('", "')}" is not an option id`;
+      if (unknown.length > 0) {
+        const more = unknown.length - MAX_IDS_NAMED;
+        const named = `"${unknown.slice(0, MAX_IDS_NAMED).join('", "')}"`;
+        return `${more > 0 ? `${named} and ${more} more` : named} is not an option id`;
+      }
       return new Set(operand).size === operand.length ? undefined : 'lists an option twice';
     },
     evaluate: (value, operand) =>

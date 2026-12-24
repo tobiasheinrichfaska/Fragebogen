@@ -165,6 +165,24 @@ export function optionsOf(
   return field.optionsFrom === undefined ? [] : (REFERENCE_LISTS[field.optionsFrom]?.options ?? []);
 }
 
+const LABELS = new WeakMap<readonly ChoiceOption[], ReadonlyMap<string, string>>();
+
+/**
+ * The field's option ids with their labels, in the order of the options. Built once per option
+ * list: a file may bring a form with tens of thousands of options and as many ids to look up.
+ */
+export function optionLabelsOf(
+  field: Pick<FieldDefinition, 'options' | 'optionsFrom'>,
+): ReadonlyMap<string, string> {
+  const options = optionsOf(field);
+  let labels = LABELS.get(options);
+  if (!labels) {
+    labels = new Map(options.map((option) => [option.id, option.label]));
+    LABELS.set(options, labels);
+  }
+  return labels;
+}
+
 const lower = (text: string): string => text.toLocaleLowerCase('de');
 
 /** Lower case without accents, ß as ss: "Müller" and "muller" find each other. */

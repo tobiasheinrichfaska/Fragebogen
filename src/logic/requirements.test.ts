@@ -15,7 +15,7 @@ import {
   twoRoles,
   withGuardian,
 } from '../../tests/support/sample';
-import type { RegisteredForm } from './formRegistry';
+import { definitionHash, type RegisteredForm } from './formRegistry';
 import type { Part, Questionnaire } from './model';
 import { createQuestionnaire, sealPart, setValue, startPart } from './questionnaire';
 import {
@@ -348,6 +348,42 @@ describe('transmissionBlockers — required fields', () => {
         role: 'person',
         detail: ['Beschäftigte Person', 'Telefon', 'E-Mail'],
       },
+    ]);
+  });
+
+  // Audit 2026-12-24: every missing answer looked up all fields anew, so a crafted file held the
+  // overview and the Kanzlei station for more than half a minute on every render.
+  it('names thousands of missing answers at once', () => {
+    const count = 8000;
+    const q = structuredClone(personSigned());
+    const person = q.parts.person?.[0];
+    const { definition } = beispielForm();
+    const [section] = definition.sections;
+    if (!person?.seal || !section) throw new Error('no sealed part or section');
+    const added = Array.from({ length: count }, (_, i) => ({
+      id: `f${i}`,
+      role: 'person',
+      type: 'text' as const,
+      label: `Feld ${i}`,
+      required: true,
+      purpose: 'F',
+    }));
+    const large = {
+      ...definition,
+      sections: [...definition.sections, { ...section, fields: added }],
+    };
+    const form = { definition: large, definitionHash: definitionHash(large) };
+    q.form.definitionHash = form.definitionHash;
+    person.seal.payload.form.definitionHash = form.definitionHash;
+    for (const { id } of added) person.data[id] = null;
+    forgeReseal(person);
+    const started = performance.now();
+    const blockers = transmissionBlockers(q, form);
+    expect(performance.now() - started).toBeLessThan(3000);
+    expect(codes(blockers)).toEqual(['requiredFieldMissing@person']);
+    expect(blockers[0]?.detail).toEqual([
+      'Beschäftigte Person',
+      ...added.map((field) => field.label),
     ]);
   });
 

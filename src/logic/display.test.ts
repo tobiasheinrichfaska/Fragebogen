@@ -75,6 +75,24 @@ describe('displayValue', () => {
     );
   });
 
+  it('shows ids that are no options last, in stored order and as often as stored', () => {
+    const stored = ['x', 'b', 'x', 'a', 'a'];
+    expect(displayValue(field('multiChoice', { options: OPTIONS }), stored)).toBe(
+      'Erste, Zweite, x, x',
+    );
+  });
+
+  // Audit 2026-12-24: options times chosen ids, so a crafted sealed part froze every screen that
+  // showed it for about 15 seconds.
+  it('shows tens of thousands of choices at once', () => {
+    const options = Array.from({ length: 25_000 }, (_, i) => ({ id: `o${i}`, label: `L${i}` }));
+    const stored = ['o1', 'o0', ...Array.from({ length: 60_000 }, (_, i) => `x${i}`)];
+    const started = performance.now();
+    const shown = displayValue(field('multiChoice', { options }), stored);
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(shown.startsWith('L0, L1, x0, x1, ')).toBe(true);
+  });
+
   it('shows unanswered fields as a dash', () => {
     expect(displayValue(field('text'), null)).toBe(EMPTY_VALUE);
     expect(displayValue(field('text'), undefined)).toBe(EMPTY_VALUE);
