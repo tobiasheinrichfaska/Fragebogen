@@ -167,10 +167,10 @@ export function parseManualTests(markdown: string, source: string): ManualTestFi
 }
 
 export type InlineToken =
-  /** `code`: a value to enter (copyable in the steps); `kbd`: one to type by hand (`<kbd>…</kbd>`). */
+  /** `code`: a value to enter; `kbd`: one to type by hand (`<kbd>…</kbd>`). */
   | { kind: 'text' | 'strong' | 'em' | 'code' | 'kbd'; text: string }
   | { kind: 'link'; text: string; href: string }
-  /** A reference to another test ("MT-10", "MT-83/84" gives two), clickable on the test page. */
+  /** A reference to another test ("MT-10"); in "MT-83/84" only the first is one, so write both ids. */
   | { kind: 'ref'; text: string; id: string }
   /** `[text](start:<id>)`: opens a prepared start point in the app (test area only). */
   | { kind: 'start'; text: string; id: string };

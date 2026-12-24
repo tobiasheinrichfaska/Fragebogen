@@ -164,9 +164,11 @@ export function mergedMasterData(
 /**
  * What the link did with a field in this session: `filled` (the value is the link's), `released`
  * (the field holds an answer — given, changed or cleared by a person — and is never touched
- * again), `refused` (the form did not accept the value; tried again only for another key). Only
- * for reporting each field once: whether a value is the link's is marked in the draft itself
- * (Part.preset), so it holds after an interim file, too.
+ * again), `refused` (the form did not accept the value; tried again only for another key).
+ * These decide what applyMasterData fills, so pass them on: they keep a link value the person
+ * emptied from coming back and a refused one from being tried again, and let each field be reported
+ * once. They last only while the questionnaire is open; whether a present value is the link's is
+ * marked in the draft itself (Part.preset), so that holds after an interim file, too.
  */
 export interface MasterDataFill {
   key: string;
