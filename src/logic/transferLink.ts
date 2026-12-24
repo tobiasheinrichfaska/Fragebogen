@@ -30,7 +30,7 @@ import { sha256Hex } from './hash';
 import { canonicalize } from './jcs';
 import type { FormDefinition, Questionnaire, SealPayload } from './model';
 import { transmissionBlockers } from './requirements';
-import { fieldHashesOf } from './seal';
+import { fieldHashesOf, NONCE_PATTERN } from './seal';
 
 const MARKER = 'weitergabe';
 /** Open link, compact (written). Version 1 (full) is still read. */
@@ -145,6 +145,8 @@ export function expandText(text: string): string | undefined {
         payload === null ||
         'fieldHashes' in payload ||
         typeof payload.nonce !== 'string' ||
+        // Hashed once per field below: only a real nonce, never a crafted long text (audit 2026-12-24).
+        !NONCE_PATTERN.test(payload.nonce) ||
         typeof p?.data !== 'object' ||
         p.data === null ||
         Array.isArray(p.data)

@@ -58,6 +58,17 @@ describe('check hints of the Personalfragebogen 1.0.0', () => {
     expect(() => derive(q, form.definition)).not.toThrow();
   });
 
+  // Audit 2026-12-24: the Regelaltersgrenze of a crafted birth date fell into the year 10066, which
+  // no date can hold, and the Kanzlei page went blank. The app itself refuses such a birth date.
+  it('stands a birth date of the year 9999 from a crafted file', () => {
+    const q = answers({ geburtsdatum: '17.05.1990' }, { agBeschaeftigungsbeginn: '02.01.2026' });
+    const data = q.parts.person?.[0]?.data;
+    if (!data) throw new Error('no person part');
+    data.geburtsdatum = '9999-12-31';
+    expect(() => checkHints(q, form.definition)).not.toThrow();
+    expect(() => derive(q, form.definition)).not.toThrow();
+  });
+
   it('flags a registered job seeker planned as short-term help', () => {
     const q = answers(
       { status: 'arbeitslos', artLautVereinbarung: 'aushilfe' },

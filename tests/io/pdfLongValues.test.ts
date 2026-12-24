@@ -4,9 +4,10 @@
 // den Angaben vorn“. Fictitious data from the start point of the Monatsmeldung.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { PDFFont } from '@cantoo/pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { readPdfText, type PdfJsLike } from '../../src/io/pdfReader';
-import { writeQuestionnairePdf, type PdfFonts } from '../../src/io/pdfWriter';
+import { wrap, writeQuestionnairePdf, type PdfFonts } from '../../src/io/pdfWriter';
 import { buildStartPoint, parseStartPoint, type StartPoint } from '../../src/logic/startPoints';
 import { DRAFTS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { keepForPdfa } from '../support/pdfaOut';
@@ -347,4 +348,41 @@ describe('where a value goes on over the next page', () => {
     expect(crossed).toBe(true);
     expect(torn).toEqual([]);
   }, 300_000);
+});
+
+// Audit 2026-12-24: a word wider than the column was measured nearly whole again for every character
+// of every line, so 3,000 characters without a space took 37 s and a crafted file froze the tab.
+describe('a word wider than the column', () => {
+  /** A font whose letters are 0.3 or 0.9 of the size wide, counting the characters it measures. */
+  function countingFont() {
+    const counted = { characters: 0 };
+    const widthOfTextAtSize = (text: string, size: number) => {
+      counted.characters += text.length;
+      return [...text].reduce((sum, char) => sum + (char === 'i' ? 0.3 : 0.9) * size, 0);
+    };
+    return { counted, font: { widthOfTextAtSize } as unknown as PDFFont };
+  }
+
+  it('fills every line as far as it goes and loses nothing', () => {
+    const { font: plain } = countingFont();
+    const word = 'iiWiWWWiiiiW'.repeat(40);
+    const lines = wrap(`vorn ${word}`, plain, 10, 100);
+    expect(lines[0]).toBe('vorn');
+    expect(lines.slice(1).join('')).toBe(word);
+    lines.slice(1, -1).forEach((line, i) => {
+      expect(plain.widthOfTextAtSize(line, 10)).toBeLessThanOrEqual(100);
+      const following = lines[i + 2]?.[0] ?? '';
+      expect(plain.widthOfTextAtSize(line + following, 10)).toBeGreaterThan(100);
+    });
+  });
+
+  it('is cut one character a line in a column narrower than a character', () => {
+    expect(wrap('WWW', countingFont().font, 10, 5)).toEqual(['W', 'W', 'W']);
+  });
+
+  it('is measured in proportion to its length', () => {
+    const { counted, font: counting } = countingFont();
+    wrap('-'.repeat(2000), counting, 9.5, 330);
+    expect(counted.characters).toBeLessThan(2000 * 20);
+  });
 });

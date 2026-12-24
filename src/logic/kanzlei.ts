@@ -149,6 +149,14 @@ export function describeDecision(
 }
 
 /**
+ * A file's name as a receipt takes it: composed characters (a Mac writes „ü“ as u and a combining
+ * diaeresis) and well-formed text. It is only a label; the SHA-256 identifies the file.
+ */
+function recordedName(name: string): string {
+  return name.replace(/\p{Surrogate}/gu, '\u{FFFD}').normalize('NFC');
+}
+
+/**
  * The merged questionnaire with a Kanzlei receipt for every file it came from: arrival time and the
  * file's sealed parts that went into the result. A part already received by the Kanzlei (an earlier
  * receipt, or the same part in an earlier file) is not recorded twice, so a merged file read again
@@ -196,7 +204,7 @@ export function withKanzleiReceipts(
       receivedAtUtc: file.received.utc,
       timeZone: file.received.timeZone,
       source: 'app',
-      fileName: file.name,
+      fileName: recordedName(file.name),
       fileSha256: file.fileSha256,
       parts,
       appVersion,

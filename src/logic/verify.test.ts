@@ -379,6 +379,29 @@ describe('verifyQuestionnaire — versions and chain', () => {
     expect(codes(verify(q)).sort()).toEqual([...expected].sort());
   });
 
+  // Audit 2026-12-24: level 2 needs another role; a second version naming the first as received
+  // confirmed it although no other station had ever had it.
+  it('does not let a later version of the same role confirm the earlier one', () => {
+    const q = structuredClone(newVersion());
+    delete q.parts.arbeitgeber;
+    q.receipts = [];
+    const v2 = versionOf(q, 'person', 1);
+    sealOf(v2).payload.receivedParts = [
+      {
+        role: 'person',
+        contentHash: sealOf(versionOf(q, 'person', 0)).contentHash,
+        receivedAtLocal: '2026-10-31T10:30:00.000+01:00',
+        receivedAtUtc: '2026-10-31T09:30:00.000Z',
+        source: 'file',
+      },
+    ];
+    forgeReseal(v2);
+    const verdict = verify(q);
+    expect(levels(verdict)).toEqual({ 'person#0': 'consistent', 'person#1': 'consistent' });
+    expect(verdict.parts[0]?.confirmations).toEqual([]);
+    expect(codes(verdict)).toEqual(['referencesOwnRole@person']);
+  });
+
   it('flags a receipt that received an older version', () => {
     const q = newVersion();
     const v1 = sealOf(versionOf(q, 'person', 0));

@@ -3,8 +3,9 @@
 // with such an id decoded and verified, then made the Kanzlei merge throw (blank app). Such ids are
 // refused wherever an id is decoded — in a form definition and in a questionnaire file.
 import beispiel from '../../tests/fixtures/forms/beispiel/1.0.0.json';
-import { twoRoles } from '../../tests/support/sample';
-import { ID, parseFormDefinition } from './formDefinition';
+import { QUESTIONNAIRE_ID, twoRoles } from '../../tests/support/sample';
+import { fileNameFor } from './fileNames';
+import { FORM_ID, ID, parseFormDefinition } from './formDefinition';
 import { decodeQuestionnaire } from './questionnaireFile';
 
 const SHAPE = /^[a-z][a-zA-Z0-9]{0,63}$/;
@@ -26,6 +27,15 @@ describe('ids named like members of Object.prototype', () => {
     const text = JSON.stringify(beispiel).replaceAll('"arbeitgeber"', '"constructor"');
     const result = parseFormDefinition(JSON.parse(text));
     expect(result.ok).toBe(false);
+  });
+
+  // Audit 2026-12-24: a form id may be such a name; looked up as a file name it found the inherited
+  // function, and neither PDF nor interim file could be written.
+  it('names the file of a form called "constructor" like any other', () => {
+    expect(FORM_ID.test('constructor')).toBe(true);
+    expect(fileNameFor('constructor', QUESTIONNAIRE_ID, 'interim')).toBe(
+      `Constructor_${QUESTIONNAIRE_ID.slice(0, 8)}_Zwischenstand.json`,
+    );
   });
 
   it.each([

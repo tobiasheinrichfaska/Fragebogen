@@ -33,6 +33,26 @@ describe('displayValue', () => {
     expect(displayValue(field(type), value as never)).toBe(shown);
   });
 
+  it.each<[FieldType, string, string]>([
+    ['money', '12.00', '12,00 €'],
+    ['money', '123.00', '123,00 €'],
+    ['money', '1234.00', '1.234,00 €'],
+    ['money', 'abc', 'abc,00 €'],
+    ['number', '-1234567.5', '\u22121.234.567,5'],
+    ['number', '999', '999'],
+  ])('groups the digits of %s %j → %j', (type, value, shown) => {
+    expect(displayValue(field(type), value)).toBe(shown);
+  });
+
+  // Audit 2026-12-24: the grouping looked to the end of the number at every digit, so a crafted link
+  // of 1,500 characters with a number of 300,000 digits froze the tab for minutes.
+  it.each<FieldType>(['money', 'number'])('groups a crafted endless %s at once', (type) => {
+    const started = performance.now();
+    const shown = displayValue(field(type), '1'.repeat(150_000));
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(shown.startsWith('111.111.111.')).toBe(true);
+  });
+
   it('shows option labels, not ids', () => {
     expect(displayValue(field('choice', { options: OPTIONS }), 'b')).toBe('Zweite');
     expect(displayValue(field('multiChoice', { options: OPTIONS }), ['a', 'b'])).toBe(

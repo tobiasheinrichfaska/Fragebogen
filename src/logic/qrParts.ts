@@ -8,10 +8,14 @@ import { inflatePackage } from './dataPages';
 export const QR_TAG = 'FBQ1';
 /** Bytes of package data per code: about QR version 22 at error correction M (≈ 5 cm printed). */
 export const QR_CHUNK_BYTES = 700;
-export const QR_MAX_PARTS = 99;
+/**
+ * Highest part number the header can hold. It was 99 until 2026-12-24, which a Personalfragebogen
+ * corrected several times exceeds.
+ */
+export const QR_MAX_PARTS = 999;
 
 const NEWLINE = 0x0a;
-const HEADER = /^FBQ1 ([0-9a-f-]{36}) (\d{1,2})\/(\d{1,2}) ([0-9a-f]{16})$/;
+const HEADER = /^FBQ1 ([0-9a-f-]{36}) (\d{1,3})\/(\d{1,3}) ([0-9a-f]{16})$/;
 
 export function qrPayloads(
   compressed: Uint8Array,

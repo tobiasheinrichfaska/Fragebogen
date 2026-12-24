@@ -27,7 +27,9 @@ import { decodeDataLines } from '../../src/logic/dataPages';
 import { registryOf } from '../../src/logic/formRegistry';
 import { canonicalize } from '../../src/logic/jcs';
 import { pdfPasswordCandidates } from '../../src/logic/passwords';
-import type { Session } from '../../src/logic/session';
+import { seal, startNewVersion, type Session, type SessionResult } from '../../src/logic/session';
+import { encodeStrokes } from '../../src/logic/strokes';
+import { note } from '../support/sample';
 import {
   completeSofortmeldung,
   employerOnly,
@@ -77,6 +79,35 @@ async function write(session: Session, appAddress?: string) {
   );
 }
 
+/** The person signs `count` new versions, each with a long drawn signature (invented strokes). */
+function manyVersions(session: Session, count: number): Session {
+  const must = (result: SessionResult): Session => {
+    if (!result.ok) throw new Error(`${result.message} ${result.detail.join(', ')}`);
+    return result.session;
+  };
+  let state = 1;
+  const next = (below: number) => {
+    state = (state * 48271) % 2147483647;
+    return state % below;
+  };
+  return Array.from({ length: count }, (_, i) => i).reduce((s, i) => {
+    const minute = String(i + 1).padStart(2, '0');
+    const at = {
+      local: `2026-10-30T09:${minute}:00.000+01:00`,
+      utc: `2026-10-30T08:${minute}:00.000Z`,
+    };
+    const stroke = Array.from({ length: 4000 }, () => ({ x: next(1000), y: next(400) }));
+    return must(
+      seal(must(startNewVersion(s, 'person')), {
+        nonce: String(i + 1).padStart(32, '0'),
+        systemNote: note(at.local, at.utc, ['touch']),
+        signature: { method: 'drawn', strokes: encodeStrokes([stroke]) },
+        now: at,
+      }),
+    );
+  }, session);
+}
+
 async function readBack(bytes: Uint8Array) {
   const text = await readPdfText(PDFJS, bytes);
   const lines = decodeDataLines(text.lines);
@@ -105,6 +136,17 @@ describe('questionnaire PDF', () => {
     if (!decoded.ok) return;
     expect(canonicalize(decoded.questionnaire)).toBe(canonicalize(session.questionnaire));
     expect(decoded.origin).toBe('published');
+  }, 60_000);
+
+  // Audit 2026-12-24: above 99 QR codes the whole PDF failed („Die PDF ließ sich nicht erstellen.“),
+  // reached by a few corrected versions, each with its drawn signature.
+  it('is written with more than 99 QR codes after many corrected versions', async () => {
+    const corrected = manyVersions(session, 8);
+    const many = await write(corrected);
+    expect(many.qrCodes).toBeGreaterThan(99);
+    const { decoded } = await readBack(many.bytes);
+    if (!decoded.ok) throw new Error('not decoded');
+    expect(canonicalize(decoded.questionnaire)).toBe(canonicalize(corrected.questionnaire));
   }, 60_000);
 
   it('is marked complete and named after the rules', () => {

@@ -32,6 +32,23 @@ describe('qrPayloads / assembleQrPayloads', () => {
     });
   });
 
+  // Audit 2026-12-24: a Personalfragebogen corrected several times needs more than 99 codes; the part
+  // numbers had two digits, and no PDF could be written at all.
+  it('numbers more than 99 parts and reads them back', () => {
+    let state = 1;
+    const text = Array.from({ length: 95_000 }, () => {
+      state = (state * 48271) % 2147483647;
+      return String.fromCharCode(48 + (state % 64));
+    }).join('');
+    const parts = payloads(text);
+    expect(parts.length).toBeGreaterThan(99);
+    expect(assembleQrPayloads([...parts].reverse())).toMatchObject({
+      ok: true,
+      text,
+      total: parts.length,
+    });
+  });
+
   it('names the missing parts', () => {
     const parts = payloads();
     expect(assembleQrPayloads(parts.slice(1))).toEqual({

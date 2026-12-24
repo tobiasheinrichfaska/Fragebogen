@@ -44,6 +44,7 @@ export type FindingCode =
   | 'staleAtReceipt'
   | 'referencesOtherVersion'
   | 'referencesUnknownPart'
+  | 'referencesOwnRole'
   | 'linkedByDecision'
   | 'mergeAltered';
 
@@ -68,6 +69,7 @@ export const FINDING_SEVERITY: Readonly<Record<FindingCode, Severity>> = {
   staleAtReceipt: 'warning',
   referencesOtherVersion: 'warning',
   referencesUnknownPart: 'warning',
+  referencesOwnRole: 'warning',
   linkedByDecision: 'warning',
   mergeAltered: 'error',
 };
@@ -94,6 +96,7 @@ export const FINDING_MESSAGES: Readonly<Record<FindingCode, string>> = {
   staleAtReceipt: 'Der Teil war beim Eingang ungewöhnlich alt.',
   referencesOtherVersion: 'Der Verweis gilt einer älteren Fassung.',
   referencesUnknownPart: 'Der Verweis gilt einer Fassung, die nicht vorliegt.',
+  referencesOwnRole: 'Der Verweis gilt einem Teil derselben Rolle. Er zählt nicht als Bestätigung.',
   linkedByDecision:
     'Zugeordnet durch Entscheidung bei der Zusammenführung – es gibt keine kryptografische Verknüpfung.',
   mergeAltered:
@@ -432,6 +435,11 @@ function confirmByOtherSeals(sealedParts: ReadonlyMap<PartVerdict, Part>, tolera
       const add = (code: FindingCode, detail: readonly string[]) => {
         receiver.findings.push(finding(code, detail, receiver.role, receiver.version));
       };
+      // The app never seals this: a station does not receive its own part (audit 2026-12-24).
+      if (received.role === receiver.role) {
+        add('referencesOwnRole', [label]);
+        continue;
+      }
       if (!sameInstant(received.receivedAtLocal, received.receivedAtUtc)) {
         add('timeInconsistent', [`Eingang ${label}`]);
       }

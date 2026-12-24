@@ -211,6 +211,17 @@ describe('compact links, version 3 (2026-11-24)', () => {
     expect(asV2).toMatchObject({ ok: true, kind: 'locked' });
   });
 
+  // Audit 2026-12-24: the nonce of a crafted link (680,000 characters, 300 fields) was hashed once
+  // per field before anything was checked, at every read for seconds.
+  it('rebuilds no hashes from a nonce that is none', () => {
+    const text = canonicalize({
+      parts: {
+        person: [{ data: { a: 'x' }, seal: { payload: { nonce: 'a'.repeat(33) } } }],
+      },
+    });
+    expect(expandText(text)).toBe(text);
+  });
+
   it('names a text that is no JSON damaged', () => {
     expect(expandText('{nicht json')).toBeUndefined();
   });

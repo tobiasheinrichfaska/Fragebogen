@@ -172,6 +172,20 @@ describe('Kanzlei inbox', () => {
     expect(verdict.parts.every((p) => p.level === 'confirmed')).toBe(true);
   });
 
+  // Audit 2026-12-24: a Mac writes "ü" as u + combining diaeresis; the receipt was refused with an
+  // English technical text and the part stayed unconfirmed. The name is only a label here.
+  it.each([
+    ['Mu\u0308ller.pdf', 'Müller.pdf'],
+    ['M\ud800ller.pdf', 'M\ufffdller.pdf'],
+  ])('records the receipt of a file named %j', (name, recorded) => {
+    const inbox = inboxOf(file(completeSofortmeldung().questionnaire, name, 1));
+    const [group] = mergeInbox(inbox, published).groups;
+    if (!group) throw new Error('no group');
+    const result = withKanzleiReceipts(group, inbox, '0.1.0');
+    expect(result?.refused).toEqual([]);
+    expect(result?.questionnaire.receipts.map((r) => r.fileName)).toEqual([recorded]);
+  });
+
   // Audit 2026-11-14: the receipt went to the first file listing the part's hash, even when that
   // file's copy was altered and left out of the merge.
   it('gives the receipt to the file whose copy went in, not to an altered copy that came first', () => {

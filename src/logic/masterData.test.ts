@@ -5,6 +5,7 @@ import {
   masterDataRoleLabels,
   masterDataRolesText,
 } from './masterData';
+import { masterDataFragment } from './masterDataLink';
 import type { FieldDefinition, FormDefinition, Questionnaire } from './model';
 import { createQuestionnaire, currentPart, startPart } from './questionnaire';
 
@@ -28,6 +29,18 @@ describe('masterDataOf', () => {
     expect(masterDataOf(definition, 'arbeitgeber', dataOf(employerDraft()))).toEqual({});
     expect(masterDataOf(definition, 'person', { nachname: 'Musterfrau' })).toEqual({});
   });
+
+  // Audit 2026-12-24: a crafted file with an object as the value blanked the page, because the link
+  // for next time refuses what is no text while the summary is drawn.
+  it.each([[{ a: 'b' }], [[{ a: 'b' }]], [[]], [['x', null]], ['']])(
+    'leaves out a stored value a link cannot carry: %j',
+    (value) => {
+      const data = { ...dataOf(employerDraft()), agFirma: value };
+      const collected = masterDataOf(definition, 'arbeitgeber', data);
+      expect(collected).toEqual({});
+      expect(masterDataFragment(collected).ok).toBe(true);
+    },
+  );
 });
 
 describe('masterDataRoleLabels', () => {

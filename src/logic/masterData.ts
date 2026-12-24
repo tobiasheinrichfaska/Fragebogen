@@ -131,7 +131,8 @@ function visibleValues(definition: FormDefinition, role: RoleId, data: PartData)
 
 /**
  * The role's master data in this part: answered, available fields only, each under the key its
- * case names (an answer that does not fit the case is left out), yes/no as "ja"/"nein".
+ * case names (an answer that does not fit the case is left out), yes/no as "ja"/"nein". A stored
+ * value that is no text a link can carry — only a crafted file holds one — is left out, too.
  */
 export function masterDataOf(definition: FormDefinition, role: RoleId, data: PartData): MasterData {
   const valueOf = visibleValues(definition, role, data);
@@ -140,7 +141,9 @@ export function masterDataOf(definition: FormDefinition, role: RoleId, data: Par
       const value = valueOf(field.id);
       const key = masterDataKeyFor(field, valueOf);
       if (key === undefined || value === null || !fits(key, value)) return [];
-      return [[key.key, linkValue(value)]];
+      if (Array.isArray(value) && !value.every((entry) => typeof entry === 'string')) return [];
+      const text = linkValue(value);
+      return typeof text === 'string' && text !== '' ? [[key.key, text]] : [];
     }),
   );
 }

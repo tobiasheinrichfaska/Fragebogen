@@ -178,6 +178,31 @@ export class Layout {
   }
 }
 
+/**
+ * How many leading characters of `text` fit the width, at least one. Searched from the front in
+ * doubling steps, so a long word is not measured whole for every line (audit 2026-12-24).
+ */
+function fittingLength(text: string, font: PDFFont, size: number, width: number): number {
+  const fits = (count: number) => font.widthOfTextAtSize(text.slice(0, count), size) <= width;
+  let low = 1;
+  let high = 2;
+  while (high < text.length && fits(high)) {
+    low = high;
+    high *= 2;
+  }
+  if (high >= text.length) {
+    high = text.length;
+    if (fits(high)) return high;
+  }
+  // `low` fits (or is the minimum), `high` does not.
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (fits(middle)) low = middle;
+    else high = middle;
+  }
+  return low;
+}
+
 export function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
   const lines: string[] = [];
   for (const paragraph of text.split('\n')) {
@@ -191,9 +216,9 @@ export function wrap(text: string, font: PDFFont, size: number, width: number): 
       if (line !== '') lines.push(line);
       // A single word wider than the column (hashes, IBAN without spaces) is cut hard.
       let rest = word;
-      while (font.widthOfTextAtSize(rest, size) > width && rest.length > 1) {
-        let cut = rest.length - 1;
-        while (cut > 1 && font.widthOfTextAtSize(rest.slice(0, cut), size) > width) cut--;
+      for (;;) {
+        const cut = fittingLength(rest, font, size, width);
+        if (cut >= rest.length) break;
         lines.push(rest.slice(0, cut));
         rest = rest.slice(cut);
       }

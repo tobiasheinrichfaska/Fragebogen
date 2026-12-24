@@ -46,13 +46,14 @@ const EXTENSION: Readonly<Record<FileKind, string>> = {
 };
 
 /** Where the form id reads otherwise than its title (Chrome evaluation 2026-11-13, part 3 B25). */
-const FILE_NAMES: Readonly<Record<string, string>> = {
-  lohnmeldung: 'Monatsmeldung',
-  steuerfreigabe: 'Zustimmung',
-};
+// A Map: a form id from a file may be named like a member of Object.prototype („constructor“).
+const FILE_NAMES: ReadonlyMap<string, string> = new Map([
+  ['lohnmeldung', 'Monatsmeldung'],
+  ['steuerfreigabe', 'Zustimmung'],
+]);
 
 function formName(formId: string): string {
-  const named = FILE_NAMES[formId];
+  const named = FILE_NAMES.get(formId);
   if (named !== undefined) return named;
   return formId
     .split('-')
