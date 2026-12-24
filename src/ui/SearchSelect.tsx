@@ -100,7 +100,16 @@ export function SearchSelect({
         }}
       />
       {open && (
-        <ul id={listId} role="listbox" className="search-list">
+        <ul
+          id={listId}
+          role="listbox"
+          className="search-list"
+          // Else the scrolling list is a tab stop that goes with the box's focus (audit 2026-12-24).
+          tabIndex={-1}
+          // Keeps the focus in the box, so blur closes the list neither before an entry is chosen
+          // nor while its scroll bar is dragged.
+          onMouseDown={(event) => event.preventDefault()}
+        >
           {shown.map((option, i) => (
             <li
               key={option.value}
@@ -108,11 +117,7 @@ export function SearchSelect({
               role="option"
               aria-selected={i === active}
               className={i === active ? 'active' : undefined}
-              // mousedown keeps the focus in the box, so blur does not close the list first
-              onMouseDown={(event) => {
-                event.preventDefault();
-                pick(option);
-              }}
+              onMouseDown={() => pick(option)}
             >
               {show(option)}
             </li>

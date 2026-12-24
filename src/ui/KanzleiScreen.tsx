@@ -57,7 +57,10 @@ interface Props {
   rememberedForm?: string;
   /** Inputs prepared by a start point of the test area. */
   initialInbox?: Inbox;
-  /** Whether the inbox holds files of this visit: they are lost when the station is left. */
+  /**
+   * Whether files of this visit are read in, partly read (photos of a print-out) or still being
+   * read: they are lost when the station is left.
+   */
   onFilled: (filled: boolean) => void;
   /** Whether the form of the Stammdaten-Link holds entries that are in no copied link yet. */
   onLinkTyped: (typed: boolean) => void;
@@ -118,7 +121,8 @@ export function KanzleiScreen({
   const forms = useMemo(() => inboxRegistry(registry, inbox), [inbox, registry]);
   const fileName = (sha: string) => inbox.files.find((f) => f.fileSha256 === sha)?.name ?? sha;
 
-  const filled = inbox !== initialInbox && inbox.files.length > 0;
+  // Leaving also loses the QR codes of photos read so far and a file still being read.
+  const filled = (inbox !== initialInbox && inbox.files.length > 0) || collected.length > 0 || busy;
   useEffect(() => onFilled(filled), [onFilled, filled]);
 
   const addFiles = async (files: readonly File[]) => {

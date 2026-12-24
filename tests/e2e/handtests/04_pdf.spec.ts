@@ -333,6 +333,19 @@ test('MT-30: the complete PDF — file name, first page, footer on every page, o
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-24: with a password it spoke of the next station and named no recipient.
+test('MT-30: the message on the complete PDF with a password names the recipient too', async ({
+  page,
+}, testInfo) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const { name } = await createPdf(page, app, testInfo, 'Mit Kennwort schützen');
+  expect(name).toMatch(/_vollstaendig\.pdf$/);
+  await expect(app.locator('.banner-success').filter({ hasText: 'PDF „' })).toContainText(
+    `PDF „${name}“ erstellt, mit Kennwort geschützt: vollständig. Bitte geben Sie die Datei selbst weiter – an: Lohnabrechnende Stelle. Das Kennwort bitte auf einem anderen Weg weitergeben als die Datei.`,
+  );
+  await expectQuiet(page, found);
+});
+
 test('MT-30: a drawn signature is set as lines, not as an image', async ({ page }, testInfo) => {
   test.slow();
   const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
@@ -656,6 +669,34 @@ test('photos of a print-out stay collected when another file comes in between', 
   await press(app, 'Zur Startseite');
   await openFile(page, app, topRow);
   await qrProgress(app);
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-24: the codes read so far went without a question.
+test('leaving the Kanzlei station with photos of a print-out only partly read asks first', async ({
+  page,
+}, testInfo) => {
+  test.slow();
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const { path } = await createPdf(page, app, testInfo);
+  const { pages, maker } = await qrPageImages(path, PHOTO);
+  const [first] = photosOf(maker, pages);
+  if (!first) throw new Error('no photo');
+  const photo = savePng(first, testInfo.outputPath('foto-1.png'));
+  await press(stand(app), 'Fragebogen schließen');
+  await press(app, 'Eingänge zusammenführen');
+  const asked: string[] = [];
+  page.removeAllListeners('dialog');
+  page.on('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await app.locator('input[type=file]').first().setInputFiles(photo);
+  const progress = app.locator('.file-reports .banner').filter({ hasText: /QR-Codes: \d+ von/ });
+  await expect(progress).toBeVisible();
+  await press(app, 'Zur Startseite');
+  await expect.poll(() => asked).toEqual([expect.stringContaining('gehen verloren')]);
+  await expect(progress).toBeVisible();
   await expectQuiet(page, found);
 });
 

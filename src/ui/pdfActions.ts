@@ -61,6 +61,8 @@ function pdfjs(): Promise<PdfJsLike> {
   return pdfjsModule;
 }
 
+const PASSWORD_APART = ' Das Kennwort bitte auf einem anderen Weg weitergeben als die Datei.';
+
 /** `forFiling`: the Kanzlei files the PDF itself; the message then never speaks of passing it on. */
 export async function createPdf(
   session: Session,
@@ -100,10 +102,10 @@ export async function createPdf(
         tone: 'success',
         text: forFiling
           ? `PDF „${result.fileName}“ erstellt${result.complete ? ': vollständig' : ''} – zur Ablage in der Personalakte.`
-          : result.protected
-            ? `PDF „${result.fileName}“ erstellt, mit Kennwort geschützt – zur Weitergabe an die nächste Station. Das Kennwort bitte auf einem anderen Weg weitergeben als die Datei.`
-            : result.complete
-              ? `PDF „${result.fileName}“ erstellt: vollständig. Bitte geben Sie die Datei selbst weiter – an: ${session.form.definition.recipient.label}.`
+          : result.complete
+            ? `PDF „${result.fileName}“ erstellt${result.protected ? ', mit Kennwort geschützt' : ''}: vollständig. Bitte geben Sie die Datei selbst weiter – an: ${session.form.definition.recipient.label}.${result.protected ? PASSWORD_APART : ''}`
+            : result.protected
+              ? `PDF „${result.fileName}“ erstellt, mit Kennwort geschützt – zur Weitergabe an die nächste Station.${PASSWORD_APART}`
               : `PDF „${result.fileName}“ erstellt – zur Weitergabe an die nächste Station. Sie enthält alle bisherigen Teile.`,
         detail: [
           ...(open.length > 0 ? [`Noch offen: ${open.map(blockerLine).join(' ')}`] : []),

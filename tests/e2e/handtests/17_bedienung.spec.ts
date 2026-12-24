@@ -249,6 +249,55 @@ test('search list: the entry marked with the arrow keys stays in sight', async (
   await expectQuiet(page, found);
 });
 
+// The scrolling list was a tab stop of its own, gone with the focus on it (audit 2026-12-24).
+test('search list: Tab leaves the open list for the next control', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'personalfragebogen-person-ab-geburtsdatum');
+  await box(app).fill('17.05.1990');
+  await press(app, 'Weiter');
+  await expect.poll(() => heading(app)).toBe('Sind Sie in Deutschland geboren?');
+  await press(app, 'Nein');
+  await expect.poll(() => heading(app)).toBe('In welchem Staat sind Sie geboren?');
+  const list = app.locator('.search-list');
+  await app.getByRole('combobox').fill('a');
+  await expect(list).toBeVisible();
+  expect(await list.evaluate((own) => own.scrollHeight > own.clientHeight)).toBe(true);
+  await page.keyboard.press('Tab');
+  await expect(list).toHaveCount(0);
+  await expect(app.getByRole('button', { name: 'Zurück', exact: true })).toBeFocused();
+  // A press beside the entries (the scroll bar, the line „weitere“) leaves the list open.
+  await app.getByRole('combobox').focus();
+  await list.locator('li.muted').click();
+  await expect(app.getByRole('combobox')).toBeFocused();
+  await expect(list).toBeVisible();
+  await expectQuiet(page, found);
+});
+
+test('leaving the Kanzlei station while a file is being read asks first', async ({
+  page,
+}, testInfo) => {
+  await slowReading(page);
+  const { found, app } = await openApp(page);
+  await press(app, 'Eingänge zusammenführen');
+  const broken = testInfo.outputPath('kaputt.pdf');
+  writeFileSync(broken, 'keine PDF');
+  const asked: string[] = [];
+  page.removeAllListeners('dialog');
+  page.on('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await app.locator('input[type=file]').first().setInputFiles(broken);
+  await expect(app.getByRole('button', { name: 'Wird gelesen …' })).toBeVisible();
+  await press(app, 'Zur Startseite');
+  await expect.poll(() => asked).toEqual([expect.stringContaining('gehen verloren')]);
+  await expect(app.getByRole('alert').filter({ hasText: 'kaputt.pdf' })).toBeVisible();
+  // Read and nothing taken in: nothing to lose.
+  await press(app, 'Zur Startseite');
+  await expect(app.getByRole('button', { name: 'Dateien hinzufügen …' })).toHaveCount(0);
+  expect(asked).toHaveLength(1);
+  await expectQuiet(page, found);
+});
+
 test('Kanzlei: a file that could not be read is reported in sight', async ({ page }, testInfo) => {
   const { found, app } = await openTestApp(page);
   await press(app, 'Eingänge zusammenführen');
