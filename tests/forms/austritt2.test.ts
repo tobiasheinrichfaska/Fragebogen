@@ -57,14 +57,29 @@ describe('date of the Kündigung only for a paper one', () => {
     expect(field?.required).toBe(false);
   });
 
+  const ABGEMAHNT = {
+    ...KUENDIGUNG,
+    agKuendigungsgrund: 'verhaltensbedingt',
+    agAbmahnung: true,
+    agAbmahnungDatum: '10.11.2026',
+  };
+
   it('keeps the follow-up rules quiet while the date is empty', () => {
     const q = draftWith({
-      ...KUENDIGUNG,
+      ...ABGEMAHNT,
       agKuendigungForm: 'anders',
       agKuendigungZugang: '20.11.2026',
     });
+    expect(data(q).agAbmahnungDatum).toBe('2026-11-10');
     expect(hintIds(q)).not.toContain('schreibenNachZugang');
     expect(hintIds(q)).not.toContain('abmahnungNachKuendigung');
+  });
+
+  it('hints at an Abmahnung dated after the letter, not at an earlier one', () => {
+    const letter = (date: string) =>
+      hintIds(draftWith({ ...ABGEMAHNT, agKuendigungForm: 'papier', agKuendigungDatum: date }));
+    expect(letter('09.11.2026')).toContain('abmahnungNachKuendigung');
+    expect(letter('11.11.2026')).not.toContain('abmahnungNachKuendigung');
   });
 });
 

@@ -148,9 +148,11 @@ describe.each(CASES)(
 );
 
 describe('definition rule: two fields may propose each other, nothing else may chain', () => {
-  const draft = registeredFrom(readJson(join(FORMS_DIR, 'sofortmeldung', '1.1.0.json'))).definition;
+  const published = registeredFrom(
+    readJson(join(FORMS_DIR, 'sofortmeldung', '1.1.0.json')),
+  ).definition;
   const problems = (change: (fields: Map<string, FieldDefinition>) => void) => {
-    const definition = structuredClone(draft);
+    const definition = structuredClone(published);
     change(new Map(definition.sections.flatMap((s) => s.fields).map((f) => [f.id, f])));
     return checkFormDefinition(definition).map((issue) => `${issue.path} ${issue.message}`);
   };

@@ -100,7 +100,7 @@ describe('Personalfragebogen: the end of a fixed term', () => {
   // B27; tests/forms/chromeEvaluierung.test.ts) — help texts only.
   // And (2026-11-13) the employer's proposed names, the second representative under joint custody,
   // the documents offered only where they fit (option conditions, tests/forms/unterlagen.test.ts).
-  it('1.1.0 differs from 1.0.0 only in its version, its stamp, the date rules, help texts and 2027', () => {
+  it('1.1.0 differs from 1.0.0 only by the changes listed here', () => {
     const SECOND = ['vertretung2', 'vertretungUnterschrift'];
     // 2026-11-15 (Tobias: „ja“): alone, alone with the other parent's consent, or together — the
     // guardian's confirmation says so, a legal note names the consent to the contract.

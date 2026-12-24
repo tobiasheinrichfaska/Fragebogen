@@ -1,7 +1,8 @@
 // The Eigenbeleg draft through the engine (Tobias 2026-11-04): one form for an expense without an
-// original receipt and for the cash events Privatentnahme, Einlage and Geldtransit. Bewirtung is
-// selectable with a warning, never an exclusion; amounts from 250 € only raise a check hint; the
-// Belegnummer is optional. Fictitious data.
+// original receipt, for the Bewirtungsbeleg to an existing restaurant bill and for the cash events
+// Privatentnahme, Einlage and Geldtransit. Bewirtung without a bill is selectable with a warning,
+// never an exclusion; amounts from 250 € only raise a check hint; the Belegnummer is optional.
+// Fictitious data.
 import { join } from 'node:path';
 import { activeExclusions, checkHints } from '../../src/logic/hints';
 import { activeInfoBlocks, visibleFields } from '../../src/logic/form';
@@ -124,7 +125,7 @@ function sealsCleanly(q: Questionnaire): Questionnaire {
   return signed;
 }
 
-describe('one form for four kinds, each with its own questions', () => {
+describe('an expense and the cash events, each with its own questions', () => {
   it('asks an expense paid from the till what the voucher needs, and seals it', () => {
     const q = draftWith(PARKEN, END);
     expect(asked(q)).toEqual([

@@ -32,7 +32,7 @@ import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
 const FILE = join(__dirname, '..', '..', 'config', 'export.local.json');
 const form = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.0.0.json')));
-const draft110 = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.1.0.json')));
+const form110 = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.1.0.json')));
 const sofort = newestPublished('sofortmeldung');
 const sofortFrozen = registeredFrom(
   readJson(join(FIXTURE_FORMS_DIR, 'sofortmeldung', '0.1.0.json')),
@@ -283,13 +283,13 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
   });
 
   it('keeps the entry dates in a change of an employment (1.1.0, agAnlass = aenderung)', () => {
-    const lug110 = mappings.find((m) => mappingFor(m, draft110.definition)) as ExportMapping;
+    const lug110 = mappings.find((m) => mappingFor(m, form110.definition)) as ExportMapping;
     expect(lug110).toBeDefined();
-    const base = createQuestionnaire(QUESTIONNAIRE_ID, draft110);
+    const base = createQuestionnaire(QUESTIONNAIRE_ID, form110);
     const make = (employer: Answers) =>
-      filled(draft110, 'arbeitgeber', employer, filled(draft110, 'person', PERSON, base));
+      filled(form110, 'arbeitgeber', employer, filled(form110, 'person', PERSON, base));
     const run = (employer: Answers, mode: 'neu' | 'vorhanden') =>
-      buildLugImport(make(employer), draft110.definition, lug110, {
+      buildLugImport(make(employer), form110.definition, lug110, {
         mandantennummer: '10001',
         mode,
         inputs: INPUTS,

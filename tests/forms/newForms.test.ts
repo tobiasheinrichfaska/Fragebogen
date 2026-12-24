@@ -1,6 +1,6 @@
-// The new form drafts of 2026-10-30 through the engine (the tax-return consent has its own file,
-// steuerfreigabe.test.ts): monthly payroll report (taken over from last month), company car (questions
-// per drive, both parts sealable). Fictitious data.
+// Two forms begun on 2026-10-30 through the engine (the tax-return consent has its own file,
+// steuerfreigabe.test.ts): the draft of the monthly payroll report (taken over from last month) and
+// the published company car form 1.1.0 (questions per drive, both parts sealable). Fictitious data.
 import { join } from 'node:path';
 import { answerSuggestions } from '../../src/logic/answerSuggestions';
 import { displayValue, fillPlaceholders } from '../../src/logic/display';

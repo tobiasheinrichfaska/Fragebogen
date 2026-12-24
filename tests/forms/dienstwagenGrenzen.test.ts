@@ -244,7 +244,7 @@ describe('Dienstwagen — the proposed rate', () => {
   });
 });
 
-describe('Dienstwagen — facts date and drives to work', () => {
+describe('Dienstwagen — facts date', () => {
   it('takes the validity from the day the facts apply', () => {
     expect(form.definition.validity?.field).toBe('agAngabenAb');
   });

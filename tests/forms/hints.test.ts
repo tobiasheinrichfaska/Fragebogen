@@ -1,5 +1,5 @@
-// Check hints (Prüfhinweise): definition rules on a fixture and the hints of the Personalfragebogen
-// 1.0.0 for combined answers of person and employer. Fictitious data.
+// Check hints (Prüfhinweise): the hints of the Personalfragebogen 1.0.0 for combined answers of person
+// and employer, and the definition rules on changed copies of that form. Fictitious data.
 import { join } from 'node:path';
 import { visibleFields } from '../../src/logic/form';
 import { checkFormDefinition } from '../../src/logic/formDefinition';
