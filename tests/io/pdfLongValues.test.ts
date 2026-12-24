@@ -187,7 +187,10 @@ describe('where a value goes on over the next page', () => {
       const byPage = await pages(await pdfWith(1, text));
       const alone = [...byPage].filter(([, texts]) => texts.length === 1);
       expect(alone).toEqual([]);
+      // Not alone, but also not left behind at the end of a full page (audit 2026-12-24).
+      const heading = [...byPage].filter(([, texts]) => texts.includes('Besonderheiten'));
       expect(pageOf(byPage, 'w1 ')).toBeDefined();
+      expect(heading.map(([page]) => page)).toEqual([pageOf(byPage, 'w1 ')]);
     },
     60_000,
   );

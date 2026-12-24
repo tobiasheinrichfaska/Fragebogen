@@ -785,7 +785,7 @@
           }
         ]
       },
-      "hinweis": "Trägt der Arbeitgeber 600 € ein (nach Umwandlung), stimmt der Vorschlag; die Frage lautet aber „Monatsentgelt (brutto)“."
+      "hinweis": "Der Arbeitgeber trägt das Brutto von 720 € und den Vertrag über 120 € ein; die App zieht das umgewandelte Entgelt selbst ab."
     },
     {
       "id": "GFR-15a",
