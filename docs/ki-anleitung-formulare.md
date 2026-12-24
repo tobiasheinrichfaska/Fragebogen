@@ -336,6 +336,11 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   eine Entgeltumwandlung (Beitrag minus Zuschuss, höchstens 4 % der Beitragsbemessungsgrenze der
   Rentenversicherung) mindert das Entgelt.
 
+  Andere Beschäftigungen, die vor dem Beginn dieser Beschäftigung enden („befristet bis“) oder erst danach
+  anfangen („seit“), rechnen die Vorschläge und Ausschlüsse nicht mit; die Prüfhinweise lassen nur die
+  beendeten weg. Die App findet die Spalten und den Beginn über die Aushilfe-Tests in den Regeln (nur
+  diese zählen eine Aushilfe des Jahres weiter); ohne einen solchen Test zählt jede Zeile.
+
 ## Regeln, die die App zusätzlich prüft
 
 - Kennungen eindeutig (Felder formularweit, Spalten eingeschlossen); Optionen nur bei Auswahlfeldern.

@@ -15,6 +15,7 @@ import {
   valuesOf,
   withBav,
   WITHOUT_BAV_NOTE,
+  type JobsKept,
   type Reading,
 } from './hints';
 import type { Derivation, DerivationRule, FormDefinition, Questionnaire } from './model';
@@ -49,6 +50,17 @@ export function proposalLine(proposal: DerivationResult): string {
   );
 }
 
+const days = (dates: readonly string[]) =>
+  [...new Set(dates)]
+    .sort()
+    .map((date) => formatGermanDate(date))
+    .join(', ');
+/** Said where other jobs that start after this one, or end before it, would change the value. */
+const LATER_JOBS_NOTE = (from: readonly string[], value: string) =>
+  `Nicht mitgerechnet, was erst nach dem Beginn dieser Beschäftigung hinzukommt (andere Beschäftigung ab ${days(from)}); mit ihr ergibt sich ab dann „${value}“ – bitte prüfen.`;
+const ENDED_JOBS_NOTE = (until: readonly string[], value: string) =>
+  `Nicht mitgerechnet, was vor dem Beginn dieser Beschäftigung endet (andere Beschäftigung bis ${days(until)}; mit ihr wäre es „${value}“): Zusammengerechnet werden nur gleichzeitige Beschäftigungen (§ 8 Abs. 2 SGB IV).`;
+
 function result(
   derivation: Derivation,
   status: DerivationStatus,
@@ -74,7 +86,9 @@ export function derive(
   const derivations = definition.derivations ?? [];
   if (derivations.length === 0) return [];
   const excluded = activeExclusions(questionnaire, definition);
-  const values = valuesOf(questionnaire, definition);
+  // The proposal is for the first day: other jobs that do not run on it are left out and compared.
+  const values = valuesOf(questionnaire, definition, { ended: false, later: false });
+  const { ended, later } = values.notAtStart();
   const owners = ownersOf(definition);
   const filled = withBav(definition, values);
   const term = shorterThanAYear(definition, values);
@@ -96,12 +110,12 @@ export function derive(
         `Es fehlt noch der Teil ${missing.map((role) => `„${role.label}“`).join(' und ')}.`,
       );
     }
-    const first = (read?: Reading) => {
+    const first = (read?: Reading, from = values) => {
       for (const rule of rules) {
-        const outcome = ruleHolds(rule, values, read);
+        const outcome = ruleHolds(rule, from, read);
         if (!outcome.holds) continue;
         const value =
-          rule.valueFrom === undefined ? rule.value : (values.valueOf(rule.valueFrom) ?? undefined);
+          rule.valueFrom === undefined ? rule.value : (from.valueOf(rule.valueFrom) ?? undefined);
         if (typeof value === 'string') return { rule, outcome, value };
       }
       return undefined;
@@ -116,6 +130,12 @@ export function derive(
     // The same for a term of less than a year, which no pay test gets (audit 2026-12-24).
     const complete = first(filled)?.value;
     const inTerm = term && first((types, args) => term.read(types, filled(types, args)))?.value;
+    const jobsKept = (kept: JobsKept, dates: readonly string[]) =>
+      dates.length === 0
+        ? undefined
+        : first(undefined, valuesOf(questionnaire, definition, kept))?.value;
+    const withLater = jobsKept({ ended: false, later: true }, later);
+    const withEnded = jobsKept({ ended: true, later: false }, ended);
     const notes = [
       ...(complete === value ? [] : [WITHOUT_BAV_NOTE]),
       ...BAV_READINGS.filter(
@@ -124,11 +144,20 @@ export function derive(
       ...(term === undefined || inTerm === undefined || inTerm === complete
         ? []
         : [term.note(shownValue(inTerm))]),
+      ...(withLater === undefined || withLater === value
+        ? []
+        : [LATER_JOBS_NOTE(later, shownValue(withLater))]),
     ];
     return result(derivation, 'proposed', rule.reason, {
       value,
       check: rule.check === true || outcome.uncertain || notes.length > 0,
-      detail: [...outcome.detail, ...notes.filter((note) => !outcome.detail.includes(note))],
+      detail: [
+        ...outcome.detail,
+        ...notes.filter((note) => !outcome.detail.includes(note)),
+        ...(withEnded === undefined || withEnded === value
+          ? []
+          : [ENDED_JOBS_NOTE(ended, shownValue(withEnded))]),
+      ],
     });
   };
   // Several joined proposals may name the same table; it is evaluated once (audit 2026-12-24).

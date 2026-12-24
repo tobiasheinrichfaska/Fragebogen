@@ -1345,6 +1345,37 @@ describe('Übergangsbereich', () => {
   });
 });
 
+describe('Kolleg und Abendschule', () => {
+  // Up to 1.3.0 one answer for both, 101 · 1111 (audit 2026-12-24; docs/rechtliches.md § 12).
+  it.each([
+    ['allgemein', '101 · 1101'],
+    ['kolleg', '101 · 1101 (p)'],
+    ['abendschule', '101 · 1111'],
+    ['beruflich', '101 · 1111'],
+  ])('%s: %s', (schulart, expected) => {
+    const pupil = person({ geburtsdatum: '2004-05-05', status: 'schueler', schulart });
+    expect(proposals(pupil, employer({ agMonatsentgelt: '800.00' }))).toBe(expected);
+  });
+});
+
+describe('Pflichtpraktikum während des Studiums', () => {
+  const pflicht = praktikum({ agPraktikumArt: 'pflichtStudium', agMonatsentgelt: '900.00' });
+  const intern = (more: Answers) => person({ artLautVereinbarung: 'praktikum', ...more });
+
+  it.each(['studienbewerber', 'schulende', 'arbeitnehmer', 'arbeitslos'])(
+    'asks for a check of someone who names no studies (%s)',
+    (status) => {
+      expect(proposals(intern({ status }), pflicht, before)).toBe('190 · 0000');
+      expect(proposals(intern({ status }), pflicht)).toBe('190 (p) · 0000 (p)');
+      expect(assess(intern({ status }), pflicht, form).pgr?.reason).toContain('105');
+    },
+  );
+
+  it('is 190 without a doubt for a student', () => {
+    expect(proposals(student({ artLautVereinbarung: 'praktikum' }), pflicht)).toBe('190 · 0000');
+  });
+});
+
 describe('Pension wegen Alters neben einer vorgezogenen Altersvollrente', () => {
   it.each(['beantragt', 'offen'])('is free without a doubt, Versorgungswerk „%s“', (state) => {
     // 1.3.0 does not know these answers.

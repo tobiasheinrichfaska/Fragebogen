@@ -90,7 +90,7 @@ export const proposals = (p: Answers, a: Answers, of = form) => {
   return `${shownValue(r.pgr)} · ${shownValue(r.bgr)}`;
 };
 /** The questionnaire with the answers of both roles; an answer whose question is not asked is left out. */
-const withBoth = (p: Answers, a: Answers, of: typeof form) => {
+export const withBoth = (p: Answers, a: Answers, of: typeof form) => {
   let q = createQuestionnaire(QUESTIONNAIRE_ID, of);
   for (const [role, answers] of [
     ['person', p],

@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T21:30",
+  "revised": "2026-12-24T21:44",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -797,8 +797,12 @@
               "label": "berufliche Schule"
             },
             {
-              "id": "abend",
-              "label": "Abendschule oder Kolleg"
+              "id": "kolleg",
+              "label": "Kolleg (zweiter Bildungsweg, Unterricht tagsüber)"
+            },
+            {
+              "id": "abendschule",
+              "label": "Abendschule (Abendgymnasium, Abendrealschule)"
             }
           ]
         },
@@ -1690,7 +1694,7 @@
           "type": "repeatGroup",
           "label": "Andere Beschäftigungen",
           "question": "Welche anderen Beschäftigungen haben Sie zurzeit?",
-          "help": "Für jede Beschäftigung eine Zeile, auch Minijobs und Beschäftigungen im Ausland. Beträge und Stunden genügen ungefähr.",
+          "help": "Für jede Beschäftigung eine Zeile, auch Minijobs und Beschäftigungen im Ausland. Beträge und Stunden genügen ungefähr. Ist eine gekündigt oder endet sie aus einem anderen Grund, tragen Sie ihren letzten Tag bei „befristet bis“ ein: Was endet, bevor diese Beschäftigung beginnt, wird nicht mit ihr zusammengerechnet.",
           "required": true,
           "purpose": "Zusammenrechnung mehrerer Beschäftigungen (§ 8 Abs. 2 SGB IV), Gesamtentgelt im Übergangsbereich und Beitragsbemessungsgrenze (§ 22 Abs. 2 SGB IV), einheitliche Befreiung von der Rentenversicherung",
           "showIf": {
@@ -8751,6 +8755,24 @@
         },
         {
           "value": "190",
+          "check": true,
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtStudium"
+              },
+              { "not": { "field": "status", "equals": "student" } }
+            ]
+          },
+          "reason": "Vorgeschriebenes Praktikum während des Studiums: nur in der Unfallversicherung versichert, aber nur, wer eingeschrieben ist – die Person gibt kein Studium an. Ohne Einschreibung ist es ein Vor- oder Nachpraktikum: 105 mit Beitragsgruppen 1111 (ohne Entgelt 0110)."
+        },
+        {
+          "value": "190",
           "when": {
             "all": [
               {
@@ -15321,6 +15343,24 @@
               "jobRvBefreit"
             ]
           }
+        },
+        {
+          "value": "0",
+          "check": true,
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtStudium"
+              },
+              { "not": { "field": "status", "equals": "student" } }
+            ]
+          },
+          "reason": "Vorgeschriebenes Praktikum während des Studiums: nur unfallversichert (Personengruppe 190 nur mit 0000), aber nur, wer eingeschrieben ist – die Person gibt kein Studium an. Als Vor- oder Nachpraktikum wäre es beitragspflichtig."
         },
         {
           "value": "0",
@@ -22487,6 +22527,23 @@
               {
                 "field": "schulart",
                 "equals": "allgemein"
+              }
+            ]
+          }
+        },
+        {
+          "value": "0",
+          "check": true,
+          "reason": "Kolleg mit Unterricht tagsüber: führt zu demselben Abschluss wie eine allgemeinbildende Schule, deshalb arbeitslosenversicherungsfrei (§ 27 Abs. 4 S. 1 Nr. 1 SGB III); 1 nur, wenn der Unterricht außerhalb der üblichen Arbeitszeit liegt (S. 2).",
+          "when": {
+            "all": [
+              {
+                "field": "status",
+                "equals": "schueler"
+              },
+              {
+                "field": "schulart",
+                "equals": "kolleg"
               }
             ]
           }

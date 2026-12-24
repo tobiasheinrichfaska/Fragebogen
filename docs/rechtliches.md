@@ -454,6 +454,18 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Zwischenpraktika nicht mitzählen. Mit Befreiung für das Versorgungswerk bleibt nur die
   Unfallversicherung → 190 (DEÜV Anlage 2). Die Art eines nicht vorgeschriebenen Praktikums spielt keine
   Rolle: Auch im Orientierungspraktikum gilt die Regel, wenn es nicht kurzfristig oder Minijob ist.
+- **Mehrere Beschäftigungen:** Zusammengerechnet wird nur, was gleichzeitig besteht (§ 8 Abs. 2 SGB IV;
+  Rundschreiben Übergangsbereich vom 20.12.2022, Tz. 4.3.4). Der Vorschlag gilt für den ersten Tag: Eine
+  andere Beschäftigung, die vorher endet, zählt nicht mit; eine, die erst danach anfängt, zählt ab dann →
+  prüfen. Das gilt in allen Fassungen des Formulars.
+- **Kolleg und Abendschule:** Schüler allgemeinbildender Schulen sind arbeitslosenversicherungsfrei, dazu
+  gehören andere gleichwertige Schulen, die zu demselben Abschluss führen (§ 27 Abs. 4 S. 1 Nr. 1 SGB III;
+  Bundesagentur für Arbeit, Fachliche Weisungen zu § 27 SGB III, 07/2026, 27.4.1 Abs. 1); ausgenommen ist
+  nur Unterricht außerhalb der üblichen Arbeitszeit, also die Abendschule (S. 2; Abs. 6). Deshalb Kolleg →
+  AV 0, prüfen (die Weisungen nennen das Kolleg nicht ausdrücklich), Abendschule → AV 1.
+- **Pflichtpraktikum während des Studiums** (190 · 0000): setzt die Einschreibung voraus (§ 6 Abs. 1 Nr. 3
+  SGB V, § 27 Abs. 4 S. 1 Nr. 2 SGB III, § 5 Abs. 3 SGB VI). Nennt die Person kein Studium → prüfen; als
+  Vor- oder Nachpraktikum wäre es 105 · 1111.
 - **Regelaltersgrenze:** Die Altersvollrente macht erst _nach Ablauf des Monats_ rentenversicherungsfrei,
   in dem die Grenze erreicht wird (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI), ebenso das Alter in der
   Arbeitslosenversicherung (§ 28 Abs. 1 Nr. 1 SGB III). Bis dahin 120 mit RV 1 und AV 1, ab dem

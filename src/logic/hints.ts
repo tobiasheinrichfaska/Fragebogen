@@ -2564,11 +2564,43 @@ const currentPart = (questionnaire: Questionnaire, role: RoleId) =>
 
 export interface Values {
   valueOf: (id: FieldId) => FieldValue;
-  argumentOf: (id: FieldId) => FieldValue;
+  /** `shortTerm`: for a short-term test, which counts helper jobs of the year itself (B 2.3.2). */
+  argumentOf: (id: FieldId, shortTerm?: boolean) => FieldValue;
+  /** The other jobs that do not run on the first day of this one: their last or first days. */
+  notAtStart: () => { ended: IsoDate[]; later: IsoDate[] };
 }
 
-/** Values of the current parts (drafts included); hidden fields count as unanswered. */
-export function valuesOf(questionnaire: Questionnaire, definition: FormDefinition): Values {
+/** Which of the other jobs that do not run on the first day of this one the tests still get. */
+export interface JobsKept {
+  ended: boolean;
+  later: boolean;
+}
+
+/**
+ * This job's first day and the columns kind, start and end of the other jobs, as the form's
+ * short-term rules name them (like the end in `shorterThanAYear`): no other test gets the end.
+ */
+function jobColumns(definition: FormDefinition) {
+  const args = (definition.derivations ?? [])
+    .flatMap((derivation) => derivation.rules ?? [])
+    .find(({ test }) => test !== undefined && HINT_TESTS[test.fn]?.args === KURZFRISTIG_ARGS)
+    ?.test?.args;
+  const [start, art, seit, bis] = [0, KURZFRISTIG_JOB_ART, 16, 17].map((at) => args?.[at]);
+  return start === undefined || art === undefined || seit === undefined || bis === undefined
+    ? undefined
+    : { start, art, seit, bis };
+}
+
+/**
+ * Values of the current parts (drafts included); hidden fields count as unanswered. Only jobs held at
+ * the same time are added up (§ 8 Abs. 2 SGB IV; audit 2026-12-24), so `kept` leaves out other jobs
+ * that end before this one starts or start after its first day.
+ */
+export function valuesOf(
+  questionnaire: Questionnaire,
+  definition: FormDefinition,
+  kept: JobsKept = { ended: true, later: true },
+): Values {
   const owners = ownersOf(definition);
   const visible = new Map<RoleId, ReadonlyMap<FieldId, boolean>>();
   const valueOf = (id: FieldId): FieldValue => {
@@ -2589,17 +2621,55 @@ export function valuesOf(questionnaire: Questionnaire, definition: FormDefinitio
       for (const column of field.columns ?? []) tables.set(column.id, field);
     }
   }
-  const argumentOf = (id: FieldId): FieldValue => {
+  const cell = (row: FieldValue, id: FieldId): FieldValue =>
+    row !== null && typeof row === 'object' && !Array.isArray(row) ? (row[id] ?? null) : null;
+  const jobs = jobColumns(definition);
+  const jobTable = jobs && tables.get(jobs.seit);
+  const first = jobs && isoOrUndefined(valueOf(jobs.start));
+  const endedOn = (row: FieldValue) => {
+    const until = jobs && isoOrUndefined(cell(row, jobs.bis));
+    return until !== undefined && first !== undefined && until < first ? until : undefined;
+  };
+  const laterFrom = (row: FieldValue) => {
+    const from = jobs && isoOrUndefined(cell(row, jobs.seit));
+    return from !== undefined && first !== undefined && from > first && endedOn(row) === undefined
+      ? from
+      : undefined;
+  };
+  const counts = (row: FieldValue) =>
+    (kept.ended || endedOn(row) === undefined) && (kept.later || laterFrom(row) === undefined);
+  const argumentOf = (id: FieldId, shortTerm = false): FieldValue => {
     const table = tables.get(id);
     if (!table) return valueOf(id);
     const rows = valueOf(table.id);
     if (!Array.isArray(rows)) return null;
-    return rows.map((row) =>
-      row !== null && typeof row === 'object' && !Array.isArray(row) ? (row[id] ?? null) : null,
-    );
+    return rows
+      .filter(
+        (row) =>
+          table !== jobTable ||
+          counts(row) ||
+          (shortTerm && jobs !== undefined && cell(row, jobs.art) === 'kurzfristig'),
+      )
+      .map((row) => cell(row, id));
   };
-  return { valueOf, argumentOf };
+  const notAtStart = () => {
+    const rows = column(jobTable && valueOf(jobTable.id));
+    return {
+      ended: rows.flatMap((row) => endedOn(row) ?? []),
+      later: rows.flatMap((row) => laterFrom(row) ?? []),
+    };
+  };
+  return { valueOf, argumentOf, notAtStart };
 }
+
+/** A hint still names a job that starts later: the JAEG hints say from when it counts. */
+const IN_HINTS: JobsKept = { ended: false, later: true };
+
+/** The arguments of a named test, a table column as the list of its cells. */
+const testArguments = (test: NonNullable<CheckHint['test']>, values: Values) => {
+  const shortTerm = HINT_TESTS[test.fn]?.args === KURZFRISTIG_ARGS;
+  return test.args.map((id) => values.argumentOf(id, shortTerm));
+};
 
 /**
  * Whether a condition and named test hold, with the test's facts. `read`: the test's arguments read
@@ -2615,7 +2685,7 @@ export function ruleHolds(
   }
   if (!rule.test) return { holds: true, detail: [], uncertain: false };
   const test = HINT_TESTS[rule.test.fn];
-  const args = rule.test.args.map(values.argumentOf);
+  const args = testArguments(rule.test, values);
   const outcome = test?.run(read(test.args, args));
   return {
     holds: outcome?.holds === true,
@@ -2635,7 +2705,7 @@ function holding(
     if (hint.when && !evaluateCondition(hint.when, values.valueOf)) continue;
     let detail: string[] = [];
     if (hint.test) {
-      const outcome = HINT_TESTS[hint.test.fn]?.run(hint.test.args.map(values.argumentOf));
+      const outcome = HINT_TESTS[hint.test.fn]?.run(testArguments(hint.test, values));
       if (!outcome?.holds) continue;
       detail = outcome.detail;
     }
@@ -2657,7 +2727,8 @@ export function activeExclusions(
   questionnaire: Questionnaire,
   definition: FormDefinition,
 ): HintResult[] {
-  return holding(definition.exclusions ?? [], valuesOf(questionnaire, definition), () => true);
+  const values = valuesOf(questionnaire, definition, { ended: false, later: false });
+  return holding(definition.exclusions ?? [], values, () => true);
 }
 
 /**
@@ -2665,7 +2736,7 @@ export function activeExclusions(
  * version, a draft included), hidden fields counting as unanswered.
  */
 export function checkHints(questionnaire: Questionnaire, definition: FormDefinition): HintResult[] {
-  const values = valuesOf(questionnaire, definition);
+  const values = valuesOf(questionnaire, definition, IN_HINTS);
   const { valueOf } = values;
   const owners = ownersOf(definition);
   const results = holding(definition.checkHints ?? [], values, (hint) =>
@@ -2706,7 +2777,7 @@ export function fillingHints(
     (hint) => hint.showWhileFilling === true && [...rolesOf(hint, owners)].every((r) => r === role),
   );
   const fields = new Map(own.map((hint) => [hint.id, hintFields(hint)]));
-  const values = valuesOf(questionnaire, definition);
+  const values = valuesOf(questionnaire, definition, IN_HINTS);
   const defined = holding(own, values, () => Boolean(currentPart(questionnaire, role))).map(
     (result) => ({ ...result, fields: fields.get(result.id) ?? [] }),
   );
