@@ -196,6 +196,11 @@ export function initialData(definition: FormDefinition, role: RoleId): Record<Fi
   );
 }
 
+/** A day proposed as today (the date of signing): it belongs to one signature, never to the next. */
+export function proposedAsToday(field: FieldDefinition): boolean {
+  return field.type === 'date' && field.suggestedText !== undefined;
+}
+
 /** The data as it is sealed: visible fields only, unanswered ones as null. */
 export function sealableData(
   definition: FormDefinition,

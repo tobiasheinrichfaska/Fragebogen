@@ -15,6 +15,7 @@ import {
   missingRequired,
   noticeHash,
   ownerOfField,
+  proposedAsToday,
   roleOf,
   sealableData,
   takenOverValue,
@@ -214,8 +215,20 @@ function matchesForm(questionnaire: Questionnaire, form: RegisteredForm): boolea
 }
 
 /**
+ * What a sealed version hands to the draft that follows it: every answer but a day proposed as
+ * today — the old date of signing would stand in what is signed anew (audit 2026-12-24).
+ */
+function answersOf(part: Part, form: RegisteredForm): Part['data'] {
+  const data = { ...part.data };
+  for (const field of fieldsOfRole(form.definition, part.role)) {
+    if (proposedAsToday(field)) Reflect.deleteProperty(data, field.id);
+  }
+  return data;
+}
+
+/**
  * Opens a draft for the role. The first version starts with the form's preselected answers; after
- * an earlier seal the draft starts from that version's data (new version).
+ * an earlier seal the draft starts from that version's answers (new version, `answersOf`).
  */
 export function startPart(
   questionnaire: Questionnaire,
@@ -226,9 +239,9 @@ export function startPart(
   if (!roleOf(form.definition, role)) return refuse('unknownRole', [role]);
   if (currentPart(questionnaire, role)?.status === 'draft') return refuse('draftExists', [role]);
   const previous = latestSealed(questionnaire, role);
-  // A new version starts from what the role signed — answers, every one; the first version starts
-  // with the form's preselections, marked as such (Part.preset).
-  const data = previous ? { ...previous.data } : initialData(form.definition, role);
+  // What the role signed are answers, every one; the first version starts with the form's
+  // preselections, marked as such (Part.preset).
+  const data = previous ? answersOf(previous, form) : initialData(form.definition, role);
   const preset = previous ? {} : Object.fromEntries(Object.keys(data).map((id) => [id, 'initial']));
   const draft = withPreset(
     { role, status: 'draft', data },
@@ -555,8 +568,8 @@ export function leaveQuestionEmpty(
 
 /**
  * Withdraws the role's latest seal before it was passed on ("Unterschrift zurücknehmen"): the sealed
- * version becomes a draft again with its data, the old signature is dropped and no version chain is
- * created. Refused once anything relies on that version — another part's receipt note or a station's
+ * version becomes a draft again with its answers (`answersOf`), the old signature is dropped and no
+ * version chain is created. Refused once anything relies on that version — another part's receipt note or a station's
  * receipt; a change must then be signed as a new version (startPart).
  */
 export function reopenPart(
@@ -586,7 +599,7 @@ export function reopenPart(
       .map((receipt) => receipt.station),
   ];
   if (users.length > 0) return refuse('versionInUse', users);
-  const draft: Part = { role, status: 'draft', data: { ...last.data } };
+  const draft: Part = { role, status: 'draft', data: answersOf(last, form) };
   return done(withVersions(questionnaire, role, [...versions.slice(0, -1), draft]));
 }
 

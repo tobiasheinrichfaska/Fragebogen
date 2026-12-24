@@ -13,6 +13,7 @@ import {
   fieldsOfRole,
   infoBlocksOfRole,
   noticeHash,
+  proposedAsToday,
   roleLabel,
 } from './form';
 import type { RegisteredForm } from './formRegistry';
@@ -143,7 +144,7 @@ export function prefillFrom(
         field.fromRole?.onlyTaken === true ||
         // A day proposed as today (the date of signing) belongs to this questionnaire: the other
         // file's day would hide the proposal and the question (audit 2026-12-24).
-        (field.type === 'date' && field.suggestedText !== undefined) ||
+        proposedAsToday(field) ||
         !origin ||
         origin.role !== role.id ||
         origin.type !== field.type ||

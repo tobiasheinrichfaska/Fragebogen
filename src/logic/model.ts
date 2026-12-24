@@ -263,7 +263,8 @@ export interface FieldDefinition {
    * `text` fields from earlier answers of the same role, e.g. `{mandantennummer}0000001` for the
    * Mandatsreferenz — proposed only when every `{fieldId}` holds a visible answer; several
    * templates are tried in turn (e.g. the deviating holder's name, else the payer's); `date` fields
-   * only `today`. Stored like typed text once the person moves on, and can be changed or left empty.
+   * only `today`, asked anew in a new version or after the signature was taken back. Stored like
+   * typed text once the person moves on, and can be changed or left empty.
    */
   suggestedText?: string | string[];
   /** `text` only: a named format the answer must have, e.g. a German postcode. */

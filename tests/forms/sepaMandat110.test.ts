@@ -27,6 +27,7 @@ import {
   seal,
   sessionFromFile,
   signingOverview,
+  startNewVersion,
   startSession,
   stepsFor,
   type Session,
@@ -331,6 +332,33 @@ describe('who signs (Tobias 2026-11-05)', () => {
     const role = form.definition.roles.find((r) => r.id === 'kontoinhaber');
     if (!part?.seal || !role) throw new Error('not sealed');
     expect(signerName(role, part.data, part.seal.payload.signature)).toBe('Erika Musterfrau');
+  });
+
+  // Audit 2026-12-24: the old day counted as an answer, so the mandate signed anew kept it.
+  it.each([
+    ['a new version', startNewVersion],
+    ['a signature taken back', reopen],
+  ])('asks the day of signing anew after %s', (_, again) => {
+    const signed = must(holderSigned(kanzleiSealed(ACCOUNT), SIGNING));
+    const s = must(again(signed, 'kontoinhaber'));
+    expect(stepsFor(s)).toContainEqual(
+      expect.objectContaining({ fieldId: 'unterschriftDatum', state: 'open' }),
+    );
+    expect(box(s, 'kontoinhaber', 'unterschriftDatum')).toEqual({
+      text: '05.11.2026',
+      suggested: true,
+    });
+    expect(value(s, 'kontoinhaber', 'unterschriftOrt')).toBe('Musterstadt');
+    expect(sealed(s, 'c3', 'Erika Musterfrau')).toMatchObject({
+      ok: false,
+      detail: ['Datum'],
+    });
+    expect(
+      sealed(must(answer(s, 'unterschriftDatum', '05.11.2026')), 'c3', 'Erika Musterfrau').ok,
+    ).toBe(true);
+    expect(latestSealed(signed.questionnaire, 'kontoinhaber')?.data.unterschriftDatum).toBe(
+      '2026-11-05',
+    );
   });
 
   it('warns when the typed signature names someone else', () => {

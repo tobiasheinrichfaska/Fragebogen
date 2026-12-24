@@ -59,6 +59,7 @@ describe('German postcode (textFormat postleitzahlDe)', () => {
     ['Erika.Muster@Beispiel.DE', 'Erika.Muster@beispiel.de'],
     [' erika@mail.beispiel-firma.com ', 'erika@mail.beispiel-firma.com'],
     ['jörg@müller.de', 'jörg@müller.de'],
+    ['erika @ beispiel.de', 'erika@beispiel.de'],
   ])('e-mail %j → %s', (raw, stored) => {
     const mail: FieldDefinition = { ...plain, textFormat: 'email' };
     expect(normalizeFieldValue(mail, raw)).toEqual({ ok: true, value: stored, warnings: [] });
@@ -76,6 +77,11 @@ describe('German postcode (textFormat postleitzahlDe)', () => {
     'erika@-beispiel.de',
     'eri(ka)@beispiel.de',
     'erika@beispiel.de1',
+    // Audit 2026-12-24: joined to another address without a word.
+    'erika muster@beispiel.de',
+    'Erika Musterfrau erika@beispiel.de',
+    'erika@beispiel.de oder',
+    'erika@beispiel.de. Danke',
   ])('e-mail %j is refused', (raw) => {
     const mail: FieldDefinition = { ...plain, textFormat: 'email' };
     expect(normalizeFieldValue(mail, raw)).toEqual({ ok: false, issue: 'email.format' });

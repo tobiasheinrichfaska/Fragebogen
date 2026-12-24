@@ -245,8 +245,9 @@ const TEXT_FORMAT_CHECKS: Readonly<Record<TextFormat, (text: string) => Checked<
   },
   // E-mail address: one @, a local part without spaces or brackets, a domain with at least one dot
   // and a top-level domain of letters; the domain is stored in small letters (it is case-blind).
+  // Only spaces around the @ are dropped: any other joins words to another address (audit 2026-12-24).
   email: (text) => {
-    const compact = text.replace(/\s/g, '');
+    const compact = text.trim().replace(/\s*@\s*/g, '@');
     const at = compact.lastIndexOf('@');
     const local = compact.slice(0, at);
     const domain = compact.slice(at + 1).toLocaleLowerCase('de-DE');
