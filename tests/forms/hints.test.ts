@@ -1,5 +1,5 @@
 // Check hints (Prüfhinweise): definition rules on a fixture and the hints of the Personalfragebogen
-// draft for combined answers of person and employer. Fictitious data.
+// 1.0.0 for combined answers of person and employer. Fictitious data.
 import { join } from 'node:path';
 import { visibleFields } from '../../src/logic/form';
 import { checkFormDefinition } from '../../src/logic/formDefinition';
@@ -32,7 +32,7 @@ function answers(
 
 const ids = (q: Questionnaire) => checkHints(q, form.definition).map((hint) => hint.id);
 
-describe('check hints of the Personalfragebogen draft', () => {
+describe('check hints of the Personalfragebogen 1.0.0', () => {
   // Audit 2026-11-14: a birth date after the start of work (a typo, or "010526" read as 2026) made
   // ageOn throw inside the KV rules of a privately insured person — no PDF, and the Kanzlei merge
   // crashed. The age is then unknown, as elsewhere.
@@ -180,7 +180,7 @@ describe('check hints — definition rules', () => {
     return checkFormDefinition(d).map((issue) => issue.message);
   };
 
-  it('accepts the draft', () => {
+  it('accepts the published version', () => {
     expect(problems(() => undefined)).toEqual([]);
   });
 

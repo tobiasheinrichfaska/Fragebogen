@@ -107,7 +107,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
       ...entries,
     });
 
-  it('decodes and fits the Personalfragebogen and the Sofortmeldung drafts', () => {
+  it('decodes and fits the Personalfragebogen and the Sofortmeldung', () => {
     expect(parsed.ok ? [] : parsed.issues).toEqual([]);
     expect(lug).toBeDefined();
     for (const target of [form, sofort]) {
@@ -236,7 +236,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     }
   });
 
-  it('keeps the entry dates in a change of an employment (draft 1.1.0, agAnlass = aenderung)', () => {
+  it('keeps the entry dates in a change of an employment (1.1.0, agAnlass = aenderung)', () => {
     const lug110 = mappings.find((m) => mappingFor(m, draft110.definition)) as ExportMapping;
     expect(lug110).toBeDefined();
     const base = createQuestionnaire(QUESTIONNAIRE_ID, draft110);

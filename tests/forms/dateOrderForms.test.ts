@@ -1,7 +1,7 @@
 // Date order in the forms (Tobias 2026-11-13, choice "1": a bound to another field, in new form
 // versions). Found by the walk over every form: the Personalfragebogen 1.0.0 took an end of a fixed
 // term before the start without a word and then called it a term of under a week. Version 1.1.0
-// (draft) refuses it as it is typed; 1.0.0 stays frozen as it was published.
+// refuses it as it is typed; 1.0.0 stays frozen as it was published.
 import { join } from 'node:path';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { dateOrderRules } from '../../src/logic/dateOrder';

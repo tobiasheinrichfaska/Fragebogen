@@ -1,5 +1,5 @@
 // Taking answers over from another questionnaire: the Sofortmeldung into the Personalfragebogen
-// (draft), and last month's values into a new questionnaire of the same form with month values
+// 1.0.0, and last month's values into a new questionnaire of the same form with month values
 // left empty. Fictitious data.
 import { join } from 'node:path';
 import {

@@ -1,6 +1,6 @@
 // Findings of the Claude-in-Chrome evaluation of the public app (2026-11-13, import
 // chrome-evaluierung-teil1.json) that change form texts. Published versions stay frozen; the
-// fixes live in the drafts that will replace them.
+// fixes live in the versions that followed them and in the drafts.
 import { join } from 'node:path';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { visibility } from '../../src/logic/form';
@@ -115,7 +115,7 @@ describe('Zustimmung: restrictions are named after whose they are', () => {
 });
 
 // Part 3 (Austritt, Dienstwagen, Eigenbeleg, Monatsmeldung): wording and legal precision.
-describe('part 3: texts of the drafts', () => {
+describe('part 3: texts of the drafts and the Dienstwagen', () => {
   const text = (id: string) => JSON.stringify(load(DRAFTS_DIR, id, '0.1.0').definition);
 
   it('B6, B7: Austritt counts the periods from the day after the notice, the report from the end', () => {

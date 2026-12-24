@@ -1,5 +1,5 @@
 // The Personengruppe as a proposal (Tobias 2026-10-30): the rule table of the Personalfragebogen
-// draft, first match wins (order after DEÜV Anlage 2). Never decided by the app. Fictitious data.
+// 1.0.0, first match wins (order after DEÜV Anlage 2). Never decided by the app. Fictitious data.
 import { join } from 'node:path';
 import { derive } from '../../src/logic/derivations';
 import { checkFormDefinition } from '../../src/logic/formDefinition';

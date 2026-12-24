@@ -1,4 +1,4 @@
-// The Personalfragebogen draft through the engine: which questions each employment variant gets,
+// The Personalfragebogen 1.0.0 through the engine: which questions each employment variant gets,
 // and that a complete person part and employer part can be sealed. Fictitious data.
 import { join } from 'node:path';
 import { missingRequired, visibleFields } from '../../src/logic/form';
@@ -43,7 +43,7 @@ const BASE_PERSON: Record<string, FieldValue> = {
   sozialkasseBetrieb: 'nein',
 };
 
-describe('Personalfragebogen draft — questions per variant', () => {
+describe('Personalfragebogen 1.0.0 — questions per variant', () => {
   it('asks a student in a Minijob the student questions and the Minijob pension question', () => {
     const ids = visible('person', {
       ...BASE_PERSON,
@@ -198,7 +198,7 @@ describe('Personalfragebogen draft — questions per variant', () => {
   });
 });
 
-describe('Personalfragebogen draft — complete parts can be sealed', () => {
+describe('Personalfragebogen 1.0.0 — complete parts can be sealed', () => {
   const at = { local: '2026-10-30T10:00:00.000+01:00', utc: '2026-10-30T09:00:00.000Z' };
 
   it('seals a student in a Minijob with a table of longer working periods', () => {

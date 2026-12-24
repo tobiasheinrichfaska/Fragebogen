@@ -2,7 +2,7 @@
 // template): the Kanzlei only prefills client, date of its letter and the returns it sent; one
 // person consents (Einzelveranlagung, firms) or two (Zusammenveranlagung). No tax number, no
 // client number, no further questions. Fixed packages (KSt, GewSt, Zerlegung only with GewSt), one
-// page per return the Kanzlei names, the AGB sent with the returns, and the PDF first once every
+// page per recipient of what the Kanzlei names, the AGB sent with the returns, and the PDF first once every
 // part is done. Published as 1.0.0 on 2026-11-14 (Tobias). Fictitious data.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

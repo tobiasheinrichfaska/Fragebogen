@@ -163,7 +163,7 @@ describe('master-data keys across versions (bookmark links stay valid)', () => {
     }
   });
 
-  it('the Sofortmeldung link fills firm and Betriebsnummer in both versions', () => {
+  it('firm and Betriebsnummer are the master data of the Sofortmeldung in both versions', () => {
     expect([...keysOf(form.definition)].sort()).toEqual(['betriebsnummer', 'firma']);
     expect([...keysOf(older.definition)].sort()).toEqual(['betriebsnummer', 'firma']);
   });

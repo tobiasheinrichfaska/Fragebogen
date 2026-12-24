@@ -1,4 +1,4 @@
-// Sofortmeldung draft 1.1.0 (Tobias 2026-11-04): the employer chooses the sector — § 28a Abs. 4
+// Sofortmeldung 1.1.0 (Tobias 2026-11-04): the employer chooses the sector — § 28a Abs. 4
 // SGB IV and § 2a Abs. 1 SchwarzArbG list the same eleven — so the notice on carrying ID papers
 // no longer needs the list; "keiner dieser Bereiche" is a special case the form is not meant for.
 // The sector travels in the bookmark link. Example for the birth place: the neue Bundesländer.

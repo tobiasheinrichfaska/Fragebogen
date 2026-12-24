@@ -160,7 +160,7 @@ describe('definition rule: two fields may propose each other, nothing else may c
     return field;
   };
 
-  it('accepts the mutual proposal of the draft', () => {
+  it('accepts the mutual proposal of the published version', () => {
     expect(problems(() => undefined)).toEqual([]);
   });
 

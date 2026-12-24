@@ -1,4 +1,4 @@
-// Sofortmeldung 0.2.0 draft (review of 2026-10-30): "abroad?" before the postcode, a German
+// Sofortmeldung 0.2.0 (review of 2026-10-30): "abroad?" before the postcode, a German
 // postcode is checked, a foreign one is free text; quick answers and the birth-name placeholder.
 import { join } from 'node:path';
 import { fillPlaceholders } from '../../src/logic/display';
@@ -11,7 +11,7 @@ const form = registeredFrom(readJson(join(FORMS_DIR, 'sofortmeldung', '0.2.0.jso
 const fields = fieldsById(form.definition);
 const person = () => ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'person'));
 
-describe('Sofortmeldung 0.2.0 draft', () => {
+describe('Sofortmeldung 0.2.0', () => {
   it('asks "abroad?" before the postcode', () => {
     const order = visibleFields(form.definition, 'person', { anschriftAusland: false }).map(
       (f) => f.id,

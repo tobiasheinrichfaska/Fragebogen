@@ -1,7 +1,7 @@
 // Every form and draft played through as a person does (2026-11-13, after the bug of 2026-11-12:
 // a confirmation page lay before the start of a role and only turned up as missing in the
 // summary). Each role in turn is entered fresh and walked with "Weiter" only, answering with
-// invented values (tests/support/sampleAnswers.ts), in two variants of the choices. Whatever the
+// invented values (tests/support/sampleAnswers.ts), in three variants of the choices. Whatever the
 // summary then reports as missing must have been shown on the way, and the chain must reach every
 // role the questionnaire needs — so a new form is covered the day it is added.
 import { fieldsById } from '../../src/logic/form';

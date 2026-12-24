@@ -238,7 +238,7 @@ describe('definition rules for fromRole and because', () => {
     return field;
   };
 
-  it('accepts the draft as it is', () => {
+  it('accepts the published version as it is', () => {
     expect(problems(() => undefined)).toEqual([]);
   });
 

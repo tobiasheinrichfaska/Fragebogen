@@ -1,4 +1,4 @@
-// The SEPA-Mandat draft through the engine (Tobias 2026-11-05): the Kanzlei fills first, its
+// The SEPA-Mandat 1.0.0 through the engine (Tobias 2026-11-05): the Kanzlei fills first, its
 // standard data (creditor name, address, Gläubiger-ID) from its Stammdaten-Link, the Mandatsreferenz
 // from a link or empty ("wird separat mitgeteilt"). The account holder's own part repeats creditor,
 // Gläubiger-ID and contract (fromRole), so a mandate never goes out without them; a joint account
