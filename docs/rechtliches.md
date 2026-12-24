@@ -149,7 +149,8 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
   - **Ohne Angabe zum Dienstverhältnis** gilt Steuerklasse VI (BMF 13.12.2024, Rn. 49).
   - **Fehlende Steuer-ID:** höchstens drei Monate vorläufige Merkmale, danach rückwirkend
     Steuerklasse VI (§ 39c Abs. 1 EStG); ohne zugeteilte ID Bescheinigung des Finanzamts (§ 39e
-    Abs. 8 EStG).
+    Abs. 8 EStG). Seit 1.4.0 fragt der Fragebogen vorher, ob es schon eine Nummer gibt; ohne sie kann
+    die Person trotzdem abschließen, und ein Prüfhinweis nennt der lohnabrechnenden Stelle die Folgen.
   - Die Steuer-ID dient zugleich der Anmeldung zum Kinderabruf (§ 55a Abs. 3 SGB XI).
   - **Minijob und kurzfristige Aushilfe (Tobias, 30.10.2026):** Ob pauschal versteuert wird
     (§ 40a EStG), entscheidet der Arbeitgeber. Bei Pauschalsteuer werden keine ELStAM abgerufen;

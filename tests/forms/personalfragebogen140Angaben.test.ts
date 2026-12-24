@@ -429,6 +429,32 @@ describe('answers that cannot be right are refused, unclear ones explained', () 
   });
 });
 
+// Audit 2026-12-24: the help told a person without a number to skip a question that blocked signing.
+describe('a person who has no Steuer-Identifikationsnummer yet (§ 39c Abs. 1, § 39e Abs. 8 EStG)', () => {
+  const missing = (answers: Answers) =>
+    missingRequired(form.definition, 'person', dataOf('person', answers));
+
+  it('asks for the number only after „Ja“, which is preselected', () => {
+    expect(dataOf('person', person()).steuerIdVorhanden).toBe(true);
+    expect(missing(person())).toContain('steuerId');
+    expect(missing(person({ steuerId: '86095742719' }))).not.toContain('steuerId');
+    const without = person({ steuerIdVorhanden: false });
+    expect(asked('person', 'steuerId', without)).toBe(false);
+    expect(missing(without)).not.toContain('steuerId');
+    expect(missing(without)).not.toContain('steuerIdVorhanden');
+  });
+
+  it('tells the Kanzlei that the number is still to come', () => {
+    expect(hints(person({ steuerIdVorhanden: false }), employer())).toContain('steuerIdFehlt');
+    expect(hints(person({ steuerId: '86095742719' }), employer())).not.toContain('steuerIdFehlt');
+  });
+
+  it('no longer sends the person to a button that leads nowhere', () => {
+    expect(fieldOf('steuerId').help).not.toContain('Vorerst überspringen');
+    expect(fieldOf('steuerIdVorhanden').help).toMatch(/drei Monate[^.]*vorläufige Steuerklasse/);
+  });
+});
+
 describe('texts that no longer contradict the questions', () => {
   const notice = (of = form) =>
     of.definition.infoBlocks.find((block) => block.id === 'datenschutz')?.text ?? '';
@@ -468,6 +494,20 @@ describe('texts that no longer contradict the questions', () => {
     const help = fieldOf('agVorlesungszeitStunden').help;
     expect(help).not.toContain('überwiegend');
     expect(help).toMatch(/Stunden über 20 hinaus.*26 Wochen/);
+  });
+
+  // Audit 2026-12-24: a working pensioner chose „Arbeitnehmer“ and was never asked about the pension.
+  it('sends whoever draws a Pension to „im Ruhestand“, also when working', () => {
+    expect(fieldOf('status').help).toMatch(/Pension[^.]*„im Ruhestand“[^.]*arbeiten/);
+    const pensioner = person({
+      geburtsdatum: '1965-05-17',
+      status: 'ruhestand',
+      bezugPension: true,
+      pensionArt: 'alter',
+      beamtBeihilfe: true,
+      krankenversicherung: 'privat',
+    });
+    expect(proposals(pensioner, employer())).toMatch(/^119 · 031/);
   });
 
   it('names the source of the outlook on further employment; no draft carries a working note', () => {

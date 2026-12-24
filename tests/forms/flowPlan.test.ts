@@ -244,8 +244,8 @@ describe('flow plan of the Personalfragebogen', () => {
     };
     const documents = kindOf('personalfragebogen', 'agUnterlagen');
     expect(documents).toContain(
-      'Lohnsteuerbescheinigungen früherer Arbeitgeber in diesem Jahr (nur wenn „Frühere ' +
-        'Beschäftigungen im Kalenderjahr“ mit „Ja“ beantwortet ist) · ',
+      'Lohnsteuerbescheinigungen früherer Arbeitgeber in diesem Jahr (nur wenn nicht zutrifft, ' +
+        'dass „Frühere Beschäftigungen im Kalenderjahr“ mit „Nein“ beantwortet ist) · ',
     );
     expect(documents).toMatch(/Schwerbehindertenausweis oder Gleichstellungsbescheid \(nur wenn /);
     const hourly = '(nur wenn bei „Art der Vergütung“ „Stundenlohn“ gewählt ist)';

@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T20:44",
+  "revised": "2026-12-24T21:00",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -602,7 +602,7 @@
           "type": "choice",
           "label": "Status zu Beginn der Beschäftigung",
           "question": "Was machen Sie hauptsächlich, wenn diese Beschäftigung beginnt?",
-          "help": "Wählen Sie das, was am meisten zutrifft. Sind Sie in Elternzeit oder unbezahltem Urlaub, wählen Sie das Arbeits- oder Beamtenverhältnis, das ruht. Eine Rente oder Grundsicherungsgeld fragen wir gleich danach gesondert.",
+          "help": "Wählen Sie das, was am meisten zutrifft. Sind Sie in Elternzeit oder unbezahltem Urlaub, wählen Sie das Arbeits- oder Beamtenverhältnis, das ruht. Beziehen Sie eine Pension, wählen Sie „im Ruhestand“, auch wenn Sie weiter arbeiten; nur dann fragen wir nach ihr. Eine Rente oder Grundsicherungsgeld fragen wir gleich danach gesondert.",
           "required": true,
           "purpose": "Beurteilung der Versicherungspflicht und der Personengruppe (§§ 5 ff. SGB V, §§ 5 f. SGB VI, §§ 25 ff. SGB III, § 8 SGB IV); Prüfung einer kurzfristigen oder geringfügigen Beschäftigung (§ 8 SGB IV, Geringfügigkeits-Richtlinien)",
           "options": [
@@ -682,7 +682,7 @@
             "field": "status",
             "equals": "ruhestand"
           },
-          "because": "Eine Pension gibt es nur im Ruhestand; wer Versorgung nach beamtenrechtlichen Grundsätzen wegen Alters bezieht, ist rentenversicherungsfrei (§ 5 Abs. 4 SGB VI).",
+          "because": "Wer eine Pension bezieht, wählt bei der Hauptfrage „im Ruhestand“, auch neben einer Arbeit; wer Versorgung nach beamtenrechtlichen Grundsätzen wegen Alters bezieht, ist rentenversicherungsfrei (§ 5 Abs. 4 SGB VI).",
           "purpose": "Versicherungsfreiheit bei Versorgung nach beamtenrechtlichen Grundsätzen (§ 5 Abs. 4 SGB VI, § 6 Abs. 1 SGB V)"
         },
         {
@@ -2587,14 +2587,30 @@
       "title": "Steuer",
       "fields": [
         {
+          "id": "steuerIdVorhanden",
+          "role": "person",
+          "type": "boolean",
+          "label": "Steuer-Identifikationsnummer schon vorhanden",
+          "question": "Haben Sie schon eine Steuer-Identifikationsnummer?",
+          "help": "„Nein“ gilt nur, wenn Sie noch nie eine bekommen haben, zum Beispiel weil Sie gerade erst nach Deutschland gezogen sind. Reichen Sie die Nummer dann Ihrem Arbeitgeber nach, sobald Sie sie haben: Höchstens drei Monate lang gilt eine vorläufige Steuerklasse, danach rückwirkend Steuerklasse VI. Kennen Sie Ihre Nummer nur nicht auswendig, bleiben Sie bei „Ja“.",
+          "required": true,
+          "initial": true,
+          "purpose": "Lohnsteuerabzug, solange die Nummer noch fehlt (§ 39c Abs. 1, § 39e Abs. 8 EStG)"
+        },
+        {
           "id": "steuerId",
           "role": "person",
           "explainer": "steuer-id",
           "type": "taxId",
           "label": "Steuerliche Identifikationsnummer",
           "question": "Wie lautet Ihre Steuer-Identifikationsnummer?",
-          "help": "Sie hat 11 Ziffern und steht zum Beispiel auf Ihrer letzten Lohnsteuerbescheinigung, Ihrem Einkommensteuerbescheid oder dem Schreiben des Bundeszentralamts für Steuern. Haben Sie noch keine, wählen Sie „Vorerst überspringen“ und sagen Sie es Ihrem Arbeitgeber: Höchstens drei Monate lang gilt dann eine vorläufige Steuerklasse, danach Steuerklasse VI. Sie wird auch bei einem Minijob gebraucht: Der Arbeitgeber gibt sie in den Meldungen an.",
+          "help": "Sie hat 11 Ziffern und steht zum Beispiel auf Ihrer letzten Lohnsteuerbescheinigung, Ihrem Einkommensteuerbescheid oder dem Schreiben des Bundeszentralamts für Steuern. Sie wird auch bei einem Minijob gebraucht: Der Arbeitgeber gibt sie in den Meldungen an.",
           "required": true,
+          "showIf": {
+            "field": "steuerIdVorhanden",
+            "equals": true
+          },
+          "because": "Wer noch keine Steuer-Identifikationsnummer bekommen hat, kann sie nicht angeben; sie wird nachgereicht (§ 39c Abs. 1, § 39e Abs. 8 EStG).",
           "purpose": "Abruf der elektronischen Lohnsteuerabzugsmerkmale beim Bundeszentralamt für Steuern (§ 39e Abs. 4 EStG) und der Kinderzahl für den Pflegeversicherungsbeitrag (§ 55a Abs. 3 SGB XI); Pflichtangabe auch in Minijob-Meldungen"
         },
         {
@@ -6448,8 +6464,10 @@
               "id": "lstbVorarbeitgeber",
               "label": "Lohnsteuerbescheinigungen früherer Arbeitgeber in diesem Jahr",
               "showIf": {
-                "field": "vorbeschJahr",
-                "equals": true
+                "not": {
+                  "field": "vorbeschJahr",
+                  "equals": false
+                }
               }
             },
             {
@@ -8094,6 +8112,15 @@
       "message": "Die Postleitzahl hat nicht das Format, das die Meldungen zur Sozialversicherung für diesen Staat verlangen. Bitte prüfen.",
       "source": "Gemeinsames Rundschreiben Meldeverfahren, Anlage 18",
       "showWhileFilling": true
+    },
+    {
+      "id": "steuerIdFehlt",
+      "when": {
+        "field": "steuerIdVorhanden",
+        "equals": false
+      },
+      "message": "Die Person hat noch keine Steuer-Identifikationsnummer: nachreichen lassen, auch für die Meldungen. Beim Lohnsteuerabzug nach den Lohnsteuermerkmalen gelten bis dahin höchstens drei Kalendermonate lang vorläufige Merkmale, danach rückwirkend Steuerklasse VI. Wird keine Nummer zugeteilt, stellt das Finanzamt auf Antrag eine Bescheinigung für den Lohnsteuerabzug aus.",
+      "source": "§ 39c Abs. 1, § 39e Abs. 8 EStG"
     },
     {
       "id": "pauschalsteuerArt",
