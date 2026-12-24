@@ -76,7 +76,7 @@ export function derive(
   const values = valuesOf(questionnaire, definition);
   const filled = withBav(definition, values);
   const term = shorterThanAYear(definition, values);
-  const single = (derivation: Derivation): DerivationResult => {
+  const evaluate = (derivation: Derivation): DerivationResult => {
     if (excluded.length > 0) {
       return result(derivation, 'excluded', 'Sonderfall – bitte selbst beurteilen.', {
         detail: excluded.map((e) => e.message),
@@ -128,6 +128,13 @@ export function derive(
       check: rule.check === true || outcome.uncertain || notes.length > 0,
       detail: [...outcome.detail, ...notes.filter((note) => !outcome.detail.includes(note))],
     });
+  };
+  // Several joined proposals may name the same table; it is evaluated once (audit 2026-12-24).
+  const evaluated = new Map<Derivation, DerivationResult>();
+  const single = (derivation: Derivation): DerivationResult => {
+    const known = evaluated.get(derivation) ?? evaluate(derivation);
+    evaluated.set(derivation, known);
+    return known;
   };
   const byId = new Map(derivations.map((derivation) => [derivation.id, derivation]));
   // A joined proposal: every part must give a value; the parts' reasons become its facts.

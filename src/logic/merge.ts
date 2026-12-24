@@ -6,7 +6,8 @@
 //   the employer. The newer version wins, with a note naming the changed fields.
 // - Anything else (competing versions, a missing predecessor, different form versions) is a
 //   conflict. The app never picks: a human decides (`chooseVersion`), and the decision goes into
-//   the merge record.
+//   the merge record. A choice carried in a file that was read in settles only the versions of the
+//   files that merge knew; a version arriving later is a conflict again (audit 2026-12-24).
 // - Questionnaires without a shared id are joined only by a human `link` decision; the app proposes
 //   candidates via the form's matchKeys.
 // The result is again a questionnaire, so merging is associative: merging a merged file with
@@ -214,6 +215,9 @@ export function mergeSources(sources: readonly MergeSource[], options: MergeOpti
 
 type VersionChoice = Extract<MergeDecision, { kind: 'chooseVersion' }>;
 
+const includesDecision = (decisions: readonly MergeDecision[], decision: MergeDecision) =>
+  decisions.some((d) => canonicalize(d) === canonicalize(decision));
+
 /**
  * The version choice that holds for a role (audit 2026-11-14): the human's choices in this merge
  * replace those carried in merged files, and choices that name different versions hold none — the
@@ -225,13 +229,28 @@ function choiceFor(
   fresh: readonly MergeDecision[],
 ): VersionChoice | undefined {
   const own = choices.filter((d) => d.role === role);
-  const isFresh = (d: VersionChoice) => fresh.some((f) => canonicalize(f) === canonicalize(d));
+  const isFresh = (d: VersionChoice) => includesDecision(fresh, d);
   // The human's choices rule; differing ones hold none. A choice for a joined group replaces the
   // earlier ones of its members where it is made (kanzlei `decide`), not here: the group takes the
   // smallest id, so a member's earlier choice would look like one for the group (loop 3).
   const ruling = own.some(isFresh) ? own.filter(isFresh) : own;
   const [first] = ruling;
   return first && ruling.every((d) => d.contentHash === first.contentHash) ? first : undefined;
+}
+
+/** The files among which the group's merged files record this choice: only their versions it settles. */
+function filesComparedFor(choice: VersionChoice, items: readonly Checked[]): Set<Sha256Hex> {
+  const records = items.flatMap(({ source, trusted }) => {
+    const record = trusted ? source.questionnaire.mergeRecord : undefined;
+    const made = record?.decisions.some(
+      (d) =>
+        d.kind === 'chooseVersion' &&
+        d.role === choice.role &&
+        d.contentHash === choice.contentHash,
+    );
+    return record && made ? [record] : [];
+  });
+  return new Set(records.flatMap((record) => record.sources.map((s) => s.fileSha256)));
 }
 
 function mergeGroup(
@@ -297,7 +316,15 @@ function mergeGroup(
   for (const role of roleOrder(definition, [...versions.keys()])) {
     const entries = versions.get(role) ?? new Map<Sha256Hex, Entry>();
     const choice = ruling.find((d) => d.role === role);
-    const resolved = resolveChain(entries, choice?.contentHash);
+    const carried = choice !== undefined && !includesDecision(fresh, choice);
+    let resolved = resolveChain(entries, choice?.contentHash);
+    if (carried && 'chain' in resolved) {
+      const compared = filesComparedFor(choice, items);
+      const unknown = resolved.dropped.some(
+        (entry) => ![...entry.sources].some((sha) => compared.has(sha)),
+      );
+      if (unknown) resolved = resolveChain(entries, undefined);
+    }
     if ('conflict' in resolved) {
       conflicts.push({
         code: resolved.conflict,
@@ -308,7 +335,7 @@ function mergeGroup(
       });
       continue;
     }
-    describeChain(resolved, role, label, definition, notes);
+    describeChain(resolved, role, label, definition, notes, carried);
     parts[role] = resolved.chain.map((entry) => entry.part);
   }
   if (conflicts.length > 0) return group;
@@ -444,6 +471,7 @@ function describeChain(
   label: (role: RoleId) => string,
   definition: FormDefinition | undefined,
   notes: MergeNote[],
+  carried: boolean,
 ): void {
   const labelOf = (id: FieldId) => (definition ? fieldLabel(definition, id) : id);
   for (const entry of resolved.chain) {
@@ -478,6 +506,7 @@ function describeChain(
         label(role),
         kept ? `gilt: ${versionText(kept)}` : '',
         ...resolved.dropped.map((entry) => `verworfen: ${versionText(entry)}`),
+        ...(carried ? ['ausgewählt in einer eingelesenen Datei'] : []),
       ],
     });
   }

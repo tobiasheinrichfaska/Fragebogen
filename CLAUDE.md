@@ -394,14 +394,16 @@ Key design decisions (details in `docs/plan.md`):
 - **Merge rule (decided 2026-10-29, `merge.ts`):** same hash → collapse with a note;
   different versions of a role only as a `supersedes` chain (person re-signs at the employer) →
   the newer wins, with a note and the changed fields; anything else is a conflict, never picked
-  automatically. Fields covered by different signing dates must be visible (footnotes, one
-  signature line per covering version — `signatureLayout`, printed in step 8). Sources are verified
-  first (altered versions, drafts and files with an altered merge record are left out, with a note);
-  separate questionnaires are joined only by a human `link` decision (proposed via `matchKeys`) and
-  then verify as `linkedByDecision` (no cryptographic link). The merged id is the smallest joined
-  id; the merge record lists the original files and the human decisions; `mergeHash` covers record,
-  receipts and all part hashes (`mergeAltered` otherwise). Merging is associative, order-independent
-  and idempotent (property tests).
+  automatically. A choice carried in a file that was read in settles only versions from the files
+  its merge record names; a version arriving later is a conflict again (2026-12-24). Fields covered
+  by different signing dates must be visible (footnotes, one signature line per covering version —
+  `signatureLayout`, printed in step 8). Sources are verified first (altered versions, drafts and
+  files with an altered merge record are left out, with a note); separate questionnaires are joined
+  only by a human `link` decision (proposed via `matchKeys`) and then verify as `linkedByDecision`
+  (no cryptographic link). The merged id is the smallest joined id; the merge record lists the
+  original files and the human decisions; `mergeHash` covers record, receipts and all part hashes
+  (`mergeAltered` otherwise). Merging is associative, order-independent and idempotent (property
+  tests).
 - **Signature plausibility:** drawn ≥ 5 points and ≥ 40 units wide (box 1000), typed ≥ 2 letters;
   rejects accidental taps, says nothing about whose signature it is.
 - **Receipts** carry `source: 'app' | 'datev'` — the DATEV filing date is the trusted time anchor.

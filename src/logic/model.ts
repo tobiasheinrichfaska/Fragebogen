@@ -684,3 +684,8 @@ export interface Questionnaire {
 export const MAX_ROWS = 30;
 /** The most rows a table may name (`maxRows`, 2026-11-15). */
 export const TABLE_ROWS_LIMIT = 100;
+/**
+ * The most roles a form may have (audit 2026-12-24): a file brings its own definition, and a crafted
+ * chain of hundreds of conditional roles froze the tab. The published forms have at most four.
+ */
+export const ROLES_LIMIT = 20;

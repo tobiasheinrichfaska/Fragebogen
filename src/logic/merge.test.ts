@@ -93,10 +93,10 @@ function resignedAtEmployer(): Questionnaire {
 }
 
 /** A second, independent first version of the person's part under the same id (not a chain). */
-function competingPerson(): Questionnaire {
+function competingPerson(nachname = 'Musterfrau-Beispiel', nonce = 'd'): Questionnaire {
   let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'person'));
-  q = fill(q, 'person', { ...PERSON_VALUES, nachname: 'Musterfrau-Beispiel' });
-  return ok(sealPart(q, form, 'person', personSealInput({ nonce: 'd'.repeat(32) })));
+  q = fill(q, 'person', { ...PERSON_VALUES, nachname });
+  return ok(sealPart(q, form, 'person', personSealInput({ nonce: nonce.repeat(32) })));
 }
 
 /** The employer filled in a questionnaire of its own (other id), without the person's part. */
@@ -337,6 +337,59 @@ describe('mergeSources — one questionnaire', () => {
     it('keeps a carried choice when nothing contradicts it', () => {
       const group = only(merge([{ questionnaire: mergedChoosing(higher), fileSha256: sha('3') }]));
       expect(merged(group).mergeRecord?.decisions).toEqual([choose(hashOf(higher))]);
+    });
+
+    // Audit 2026-12-24: a choice carried in a file settled versions nobody had compared it with — a
+    // third version arriving later was dropped without a question, and a crafted record let the
+    // sender's own version win.
+    describe('against versions that arrive later', () => {
+      const third = () => competingPerson('Dritte Fassung', '9');
+      const mergedFile = () => ({ questionnaire: mergedChoosing(lower), fileSha256: sha('3') });
+
+      it('settles a version of the merge it was made in, and says where the choice comes from', () => {
+        const group = only(merge([mergedFile(), ...both()]));
+        expect(group.conflicts).toEqual([]);
+        expect(merged(group).parts.person?.map((p) => p.seal?.contentHash)).toEqual([
+          hashOf(lower),
+        ]);
+        expect(group.notes.find((n) => n.code === 'versionChosen')?.detail).toContain(
+          'ausgewählt in einer eingelesenen Datei',
+        );
+      });
+
+      it('shows the conflict for a version that merge did not know', () => {
+        const later = { questionnaire: third(), fileSha256: sha('5') };
+        const group = only(merge([mergedFile(), later]));
+        expect(group.conflicts.map((c) => c.code)).toEqual(['versionConflict']);
+        expect(group.conflicts[0]?.candidates.map((c) => c.contentHash).sort()).toEqual(
+          [hashOf(lower), hashOf(third())].sort(),
+        );
+        expect(group.questionnaire).toBeUndefined();
+
+        const chosen = only(merge([mergedFile(), later], [choose(hashOf(lower))]));
+        expect(chosen.conflicts).toEqual([]);
+        const detail = chosen.notes.find((n) => n.code === 'versionChosen')?.detail;
+        expect(detail).not.toContain('ausgewählt in einer eingelesenen Datei');
+      });
+
+      it('lets no record of another file choose the own version of its sender', () => {
+        const own = third();
+        const mergeRecord = {
+          sources: [{ fileSha256: sha('8'), questionnaireId: QUESTIONNAIRE_ID }],
+          decisions: [choose(hashOf(own))],
+        };
+        const crafted = { ...own, mergeRecord };
+        const group = only(
+          merge([
+            {
+              questionnaire: { ...crafted, mergeHash: mergeHashOf(crafted) },
+              fileSha256: sha('7'),
+            },
+            { questionnaire: personSigned(), fileSha256: sha('1') },
+          ]),
+        );
+        expect(group.conflicts.map((c) => c.code)).toEqual(['versionConflict']);
+      });
     });
   });
 

@@ -36,6 +36,7 @@ import {
   TEXT_FORMATS,
   DEUEV_RULES,
   MASTER_DATA_FORM_KEY,
+  ROLES_LIMIT,
   TABLE_ROWS_LIMIT,
 } from './model';
 
@@ -161,6 +162,9 @@ function decodeForm(d: Decoder, raw: unknown, path: string): FormDefinition | un
     SIGNATURE_POLICIES,
   );
   const roles = d.array(o.roles, `${path}.roles`, (v, p) => decodeRole(d, v, p), 1);
+  if (roles && roles.length > ROLES_LIMIT) {
+    d.report(`${path}.roles`, `at most ${ROLES_LIMIT} roles`);
+  }
   const recipientObject = d.object(o.recipient, `${path}.recipient`, ['label']);
   const recipientLabel =
     recipientObject && d.string(recipientObject.label, `${path}.recipient.label`);
@@ -1346,6 +1350,13 @@ function computedFields({ fields, report }: CheckContext): void {
 }
 
 function roles({ definition, fields, report }: CheckContext): void {
+  /** Per conditional role the role that decides it. */
+  const decidedBy = new Map<string, RoleId | undefined>(
+    definition.roles.map((role) => [
+      role.id,
+      role.requiredIf && triggerRoleOf(definition, role.requiredIf),
+    ]),
+  );
   definition.roles.forEach((role, i) => {
     const path = `$.roles[${i}]`;
     const condition = role.requiredIf;
@@ -1373,8 +1384,7 @@ function roles({ definition, fields, report }: CheckContext): void {
         let next: string | undefined = [...owners][0];
         while (next !== undefined && !seen.has(next)) {
           seen.add(next);
-          const condition = definition.roles.find((candidate) => candidate.id === next)?.requiredIf;
-          next = condition ? triggerRoleOf(definition, condition) : undefined;
+          next = decidedBy.get(next);
         }
         if (next !== undefined) {
           report(`${path}.requiredIf.when`, 'the deciding roles form a cycle');

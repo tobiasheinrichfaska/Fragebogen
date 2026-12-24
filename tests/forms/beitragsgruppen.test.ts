@@ -228,6 +228,36 @@ describe('Beitragsgruppen per scenario', () => {
       'taetigkeitsschluessel',
     ]);
   });
+
+  // Audit 2026-12-24: every joined proposal evaluated its rule tables anew, so a crafted definition
+  // with thousands of them blocked the Kanzlei station and the PDF.
+  it('evaluates a rule table once, however many joined proposals name it', () => {
+    const readsWith = (copies: number) => {
+      let reads = 0;
+      const derivations = (definition.derivations ?? []).flatMap((derivation) => {
+        const { rules, parts } = derivation;
+        if (parts) {
+          return Array.from({ length: copies }, (_, i) => ({
+            ...derivation,
+            id: `${derivation.id}${i}`,
+          }));
+        }
+        return [
+          Object.defineProperty({ ...derivation }, 'rules', {
+            get: () => {
+              reads += 1;
+              return rules;
+            },
+          }),
+        ];
+      });
+      const q = createQuestionnaire(QUESTIONNAIRE_ID, form);
+      const results = derive(q, { ...definition, derivations });
+      expect(results.filter((r) => r.id.startsWith('beitragsgruppen'))).toHaveLength(copies);
+      return reads;
+    };
+    expect(readsWith(20)).toBe(readsWith(1));
+  });
 });
 
 describe('Kennzeichen Übergangsbereich', () => {
