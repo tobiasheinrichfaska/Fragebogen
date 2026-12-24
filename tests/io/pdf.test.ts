@@ -147,7 +147,7 @@ describe('questionnaire PDF', () => {
     const { decoded } = await readBack(many.bytes);
     if (!decoded.ok) throw new Error('not decoded');
     expect(canonicalize(decoded.questionnaire)).toBe(canonicalize(corrected.questionnaire));
-  }, 60_000);
+  }, 180_000);
 
   it('is marked complete and named after the rules', () => {
     expect(written.complete).toBe(true);

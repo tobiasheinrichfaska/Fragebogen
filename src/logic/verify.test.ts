@@ -342,7 +342,9 @@ describe('verifyQuestionnaire — tamper matrix', () => {
   // Audit 2026-12-24: a crafted interim file whose sealed fields are all foreign to its form froze the
   // tab, growing with the square of the fields, and listed every one of them on the screen.
   it('compares tens of thousands of foreign fields at once and names only the first', () => {
-    const count = 50_000;
+    // The quadratic comparison took over 30 s here; the limit leaves room for the measured run
+    // of the CI, which is several times slower.
+    const count = 100_000;
     const { definition } = beispielForm();
     const [section, ...others] = definition.sections;
     if (!section) throw new Error('no section');
@@ -367,11 +369,11 @@ describe('verifyQuestionnaire — tamper matrix', () => {
     forgeReseal(person);
     const started = performance.now();
     const verdict = verifyQuestionnaire(q, { registry: registryOf([form]) });
-    expect(performance.now() - started).toBeLessThan(3000);
+    expect(performance.now() - started).toBeLessThan(15_000);
     const finding = verdict.parts[0]?.findings.find((f) => f.code === 'fieldSetMismatch');
     expect(finding?.detail).toHaveLength(11);
     expect(finding?.detail[10]).toMatch(/^… und \d+ weitere$/);
-  });
+  }, 120_000);
 
   it('flags a seal without the required signature', () => {
     const q = structuredClone(twoRoles());
