@@ -1325,3 +1325,107 @@ test('„Zwischenstand gespeichert“ goes once a notice is confirmed after it',
   await expect(savedMessage(app)).toHaveCount(0);
   await expectQuiet(page, found);
 });
+
+/** A page that has just come drops a second click anyway; these pages have been there a while. */
+const LONG_ENOUGH = 600;
+
+test('a double click on „entfernen“ takes one row and leaves the next one as it is', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await app
+    .locator('.summary-row')
+    .filter({ hasText: 'Musterfrau' })
+    .first()
+    .getByRole('button', { name: 'ändern' })
+    .click();
+  // The pay of the next person stands where the button was.
+  const pay = app
+    .locator('.table-row')
+    .filter({ hasText: 'Beispiel, Max' })
+    .locator('[role=radio][aria-checked=true]');
+  const before = await pay.allInnerTexts();
+  await page.waitForTimeout(LONG_ENOUGH);
+  await app.getByRole('button', { name: / 1 entfernen$/ }).dblclick({ delay: 80 });
+  await expect(app.locator('.table-row')).toHaveCount(1);
+  expect(await pay.allInnerTexts()).toEqual(before);
+  await expectQuiet(page, found);
+});
+
+test('a double click on „entfernen“ leaves the other files in the inbox', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'kanzlei-zwei-fassungen');
+  const files = app.locator('.inbox li');
+  await expect(files).toHaveCount(2);
+  await page.waitForTimeout(LONG_ENOUGH);
+  await files.first().getByRole('button', { name: 'entfernen' }).dblclick({ delay: 80 });
+  await expect(files).toHaveCount(1);
+  await page.waitForTimeout(LONG_ENOUGH);
+  await expect(files).toHaveCount(1);
+  // A click of its own counts at once.
+  await files.first().getByRole('button', { name: 'entfernen' }).click();
+  await expect(files).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
+test('a double click on „leer lassen“ leaves one skipped question empty', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-person-ab-geburtsname');
+  for (let i = 0; i < 40; i++) {
+    const at = await heading(app);
+    if (at === 'Zusammenfassung') break;
+    const skip = app.getByRole('button', { name: 'Vorerst überspringen' });
+    await (
+      (await skip.isVisible()) ? skip : app.getByRole('button', { name: 'Weiter', exact: true })
+    ).click();
+    await expect.poll(() => heading(app)).not.toBe(at);
+  }
+  const skipped = app.getByRole('group', { name: 'Übersprungene Fragen' }).locator('li > span');
+  const before = await skipped.allInnerTexts();
+  expect(before.length).toBeGreaterThan(1);
+  await page.waitForTimeout(LONG_ENOUGH);
+  await app.getByRole('button', { name: 'leer lassen' }).first().dblclick({ delay: 80 });
+  await page.waitForTimeout(LONG_ENOUGH);
+  expect(await skipped.allInnerTexts()).toEqual(before.slice(1));
+  await expectQuiet(page, found);
+});
+
+test('a double click on „PDF erstellen“ never answers „Mit Kennwort schützen?“ unseen', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  let downloads = 0;
+  let met = 0;
+  page.on('download', () => (downloads += 1));
+  const create = app.getByRole('button', { name: 'PDF erstellen' });
+  const dialog = page.getByRole('dialog', { name: 'Mit Kennwort schützen?' });
+  // Where each button of the dialog stands.
+  await create.click();
+  const places = await dialog
+    .getByRole('button')
+    .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().toJSON()));
+  await dialog.getByRole('button', { name: 'Abbrechen' }).click();
+  expect(places).toHaveLength(3);
+  for (const place of places as DOMRect[]) {
+    // Scrolled until the button lies at the height of that answer, in any part they share.
+    await create.evaluate((button, height) => {
+      const top = () => button.getBoundingClientRect().top - height;
+      for (let at = button.parentElement; at; at = at.parentElement) at.scrollTop += top();
+    }, place.top);
+    const area = await create.boundingBox();
+    if (!area) throw new Error('no button');
+    const left = Math.max(area.x, place.left);
+    const right = Math.min(area.x + area.width, place.right);
+    if (right - left < 10 || Math.abs(area.y - place.top) > 5) continue;
+    await page.mouse.dblclick((left + right) / 2, area.y + area.height / 2, { delay: 80 });
+    await page.waitForTimeout(LONG_ENOUGH);
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Ohne Kennwort' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(dialog).toHaveCount(0);
+    met += 1;
+  }
+  expect(met).toBeGreaterThan(0);
+  expect(downloads).toBe(0);
+  await expectQuiet(page, found);
+});

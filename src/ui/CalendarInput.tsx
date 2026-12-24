@@ -12,6 +12,7 @@ import {
 } from '../logic/calendar';
 import { formatGermanDate, isIsoMonth, MONTH_NAMES } from '../logic/dates';
 import type { FieldDefinition, FieldValue } from '../logic/model';
+import { contentMoved } from './strayClicks';
 
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
@@ -104,6 +105,7 @@ export function CalendarInput({ field, id, value, month, onChoose, ...invalid }:
             onClick={() => {
               // The button goes with its message: the focus stays at this calendar.
               table.current?.focus({ preventScroll: true });
+              contentMoved();
               choose(entries.filter((entry) => entry.date.startsWith(`${month}-`)));
             }}
           >

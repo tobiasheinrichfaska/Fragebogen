@@ -24,6 +24,7 @@ import { encodeWindows1252 } from '../logic/windows1252';
 import { Banner, type BannerMessage } from './common';
 import { createSheetPdf } from './pdfActions';
 import { SearchSelect } from './SearchSelect';
+import { contentMoved } from './strayClicks';
 
 interface Props {
   questionnaire: Questionnaire;
@@ -57,7 +58,10 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
   const question = useRef<HTMLDivElement>(null);
   const questionId = useId();
   useEffect(() => {
-    if (asking) question.current?.querySelector('button')?.focus();
+    if (!asking) return;
+    // The focus may scroll its answers under the pointer of a double click.
+    contentMoved();
+    question.current?.querySelector('button')?.focus();
   }, [asking]);
   const endQuestion = () => {
     fileButton.current?.focus();

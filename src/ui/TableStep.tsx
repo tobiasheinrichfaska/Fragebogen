@@ -33,6 +33,7 @@ import { Card, Explainer } from './common';
 import { isTextLike, rowAfterRemoval } from './fieldKinds';
 import { FieldInput } from './FieldInput';
 import { usePendingCommit, useTyped, type PendingRef } from './pendingCommit';
+import { contentMoved } from './strayClicks';
 
 interface Row {
   rowId: string;
@@ -300,6 +301,8 @@ export function TableStep({
                     );
                     focusAfterChange.current =
                       neighbour === undefined ? headingId : `field-${field.id}-${neighbour}-row`;
+                    // The next row moves up under the pointer.
+                    contentMoved();
                     setRows(remaining);
                     setError(undefined);
                   }}
@@ -318,6 +321,8 @@ export function TableStep({
               if (!canAddRow(field, rows.length + 1)) {
                 focusAfterChange.current = `field-${field.id}-${rowId}-row`;
               }
+              // The new row comes where the button was.
+              contentMoved();
               setRows([...rows, { rowId, cells: {} }]);
             }}
           >

@@ -1,6 +1,8 @@
 // The second click of a double click lands on the page the first one led to: it answered a question
 // the person never saw (audit 2026-12-24). The app's frame drops such clicks, also on the pages
-// before the workspace (access notice, password of a link).
+// before the workspace (access notice, password of a link). The same holds where the page stays but
+// something else comes under the pointer: a dialog opens or closes, an entry goes and the next one
+// moves up (`contentMoved`).
 import { useCallback, useEffect, useRef } from 'react';
 
 /** Longest usual time between the clicks of a double click; the browser counts them (`detail`). */
@@ -18,6 +20,14 @@ export function isStrayClick(count: number, touch: boolean, shownMs: number): bo
   );
 }
 
+/** When a page or something in it last changed its place; one for all, as there is one pointer. */
+let movedAt = -Infinity;
+
+/** Call it when a click brings something else under the pointer although the page stays. */
+export function contentMoved(): void {
+  movedAt = performance.now();
+}
+
 interface CapturedClick {
   detail: number;
   timeStamp: number;
@@ -30,19 +40,18 @@ export function useStrayClicks(page: string): {
   onPointerDownCapture: (event: { pointerType: string }) => void;
   onClickCapture: (event: CapturedClick) => void;
 } {
-  const shownAt = useRef(-Infinity);
   const touch = useRef(false);
   const shown = useRef(page);
   useEffect(() => {
     if (shown.current === page) return;
     shown.current = page;
-    shownAt.current = performance.now();
+    contentMoved();
   }, [page]);
   const onPointerDownCapture = useCallback((event: { pointerType: string }) => {
     touch.current = event.pointerType === 'touch';
   }, []);
   const onClickCapture = useCallback((event: CapturedClick) => {
-    if (!isStrayClick(event.detail, touch.current, event.timeStamp - shownAt.current)) return;
+    if (!isStrayClick(event.detail, touch.current, event.timeStamp - movedAt)) return;
     event.preventDefault();
     event.stopPropagation();
   }, []);
