@@ -44,6 +44,7 @@ import { Banner, Card, type BannerMessage } from './common';
 import { FormView } from './FormView';
 import { LugExport } from './LugExport';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
+import { useCardFocus } from './focus';
 import { usePasswordDialog } from './usePasswordDialog';
 import { createPdf, openAnyFile, unreadableFile } from './pdfActions';
 import { withDetail } from '../logic/issues';
@@ -81,11 +82,14 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
       },
     })),
   );
+  // Folded while every file was read; what needs a look is never hidden (audit 2026-12-24).
+  const [reportsOpen, setReportsOpen] = useState(false);
   const [collected, setCollected] = useState<Uint8Array[]>([]);
   const [viewing, setViewing] = useState<string | undefined>();
   const [banner, setBanner] = useState<BannerMessage | undefined>();
   const [busy, setBusy] = useState(false);
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
+  const keepFocus = useCardFocus();
   const input = useRef<HTMLInputElement>(null);
   const merged = useMemo(() => mergeInbox(inbox, registry), [inbox, registry]);
   const forms = useMemo(() => inboxRegistry(registry, inbox), [inbox, registry]);
@@ -148,6 +152,8 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
       setInbox((current) => taken.reduce((acc, entry) => addToInbox(acc, entry).inbox, current));
       setCollected(codes);
       setReports((current) => [...current, ...added]);
+      const toCheck = added.some((r) => r.message.tone === 'error' || r.message.tone === 'warning');
+      if (toCheck || codes.length > 0) setReportsOpen(true);
       setBusy(false);
     }
   };
@@ -240,7 +246,11 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
           </button>
         </div>
         {reports.length > 0 && (
-          <details className="file-reports">
+          <details
+            className="file-reports"
+            open={reportsOpen}
+            onToggle={(event) => setReportsOpen(event.currentTarget.open)}
+          >
             <summary>Prüfergebnis je Datei ({reports.length})</summary>
             {reports.map((report, i) => (
               <Banner
@@ -266,7 +276,10 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                 <button
                   type="button"
                   className="link"
-                  onClick={() => setInbox(removeFromInbox(inbox, file.fileSha256))}
+                  onClick={(event) => {
+                    keepFocus(event.currentTarget);
+                    setInbox(removeFromInbox(inbox, file.fileSha256));
+                  }}
                 >
                   entfernen
                 </button>
@@ -301,14 +314,15 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                 </span>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={(event) => {
+                    keepFocus(event.currentTarget);
                     setInbox(
                       decide(inbox, {
                         kind: 'link',
                         questionnaireIds: [...proposal.questionnaireIds],
                       }),
-                    )
-                  }
+                    );
+                  }}
                 >
                   Zusammenführen
                 </button>
@@ -344,7 +358,10 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                 group={group}
                 definition={definition}
                 fileName={fileName}
-                onChoose={(decision) => setInbox(decide(inbox, decision, group.sourceIds))}
+                onChoose={(decision, pressed) => {
+                  keepFocus(pressed);
+                  setInbox(decide(inbox, decision, group.sourceIds));
+                }}
               />
             ))}
             {group.notes.length > 0 && (
@@ -407,7 +424,10 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                       <button
                         type="button"
                         className="link"
-                        onClick={() => setInbox(withdraw(inbox, decision))}
+                        onClick={(event) => {
+                          keepFocus(event.currentTarget);
+                          setInbox(withdraw(inbox, decision));
+                        }}
                       >
                         zurücknehmen
                       </button>
@@ -480,7 +500,7 @@ function ConflictView({
   group: MergeGroup;
   definition: FormDefinition | undefined;
   fileName: (sha: string) => string;
-  onChoose: (decision: MergeDecision) => void;
+  onChoose: (decision: MergeDecision, pressed: HTMLElement) => void;
 }) {
   const fields = definition ? fieldsById(definition) : new Map();
   const role = conflict.role;
@@ -528,13 +548,16 @@ function ConflictView({
                   <td key={candidate.contentHash}>
                     <button
                       type="button"
-                      onClick={() =>
-                        onChoose({
-                          kind: 'chooseVersion',
-                          questionnaireId: group.questionnaireId,
-                          role,
-                          contentHash: candidate.contentHash,
-                        })
+                      onClick={(event) =>
+                        onChoose(
+                          {
+                            kind: 'chooseVersion',
+                            questionnaireId: group.questionnaireId,
+                            role,
+                            contentHash: candidate.contentHash,
+                          },
+                          event.currentTarget,
+                        )
                       }
                     >
                       Diese Fassung gilt

@@ -212,6 +212,23 @@ describe('search lists (filterOptions)', () => {
     }));
     expect(filterOptions(states, 'deutschl').shown.map((o) => o.label)).toContain('Deutschland');
   });
+
+  // Audit 2026-12-24: "britisch" listed "britisch (BOTC)" first, "Großherzog" the entry with ss —
+  // and Enter takes the first one.
+  it.each(Object.keys(REFERENCE_LISTS))('puts an entry typed in full first (%s)', (id) => {
+    const options = (REFERENCE_LISTS[id]?.options ?? []).map((o) => ({
+      value: o.id,
+      label: o.label,
+      keywords: searchWordsOf(id, o.id),
+    }));
+    for (const typed of [(text: string) => text, (text: string) => text.toLocaleUpperCase('de')]) {
+      const missed = options.filter((option) => {
+        const first = filterOptions(options, typed(option.label)).shown[0]?.label;
+        return typed(first ?? '') !== typed(option.label);
+      });
+      expect(missed.map((option) => option.label)).toEqual([]);
+    }
+  });
 });
 
 describe('statutory health insurers (gkvKrankenkassen202610)', () => {

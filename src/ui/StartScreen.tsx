@@ -26,6 +26,8 @@ interface Props {
   registry: FormRegistry;
   onNew: (form: RegisteredForm) => void;
   onOpen: (file: File) => void;
+  /** A file is being read; a scan or photo takes many seconds. */
+  reading: boolean;
   onKanzlei: () => void;
   onMasterDataLink: () => void;
   onClearAll: () => void;
@@ -35,6 +37,7 @@ export function StartScreen({
   registry,
   onNew,
   onOpen,
+  reading,
   onKanzlei,
   onMasterDataLink,
   onClearAll,
@@ -94,6 +97,10 @@ export function StartScreen({
         <button type="button" onClick={() => input.current?.click()}>
           Datei öffnen …
         </button>
+        {/* The button stays usable: photos of a print-out may be opened one after the other. */}
+        <p role="status" className="muted">
+          {reading ? 'Wird gelesen … Bei einem Scan oder Foto kann das eine Weile dauern.' : ''}
+        </p>
       </Card>
       <Card title="Stammdaten-Link">
         <p>

@@ -5,11 +5,12 @@ import { join } from 'node:path';
 import { checkFormDefinition } from '../../src/logic/formDefinition';
 import { nextMissingStep, type InterviewStep } from '../../src/logic/interview';
 import type { FieldDefinition, FormDefinition } from '../../src/logic/model';
-import { createQuestionnaire } from '../../src/logic/questionnaire';
+import { createQuestionnaire, currentPart } from '../../src/logic/questionnaire';
 import {
   acknowledge,
   answer,
   defer,
+  deferEmptied,
   editFromSummary,
   enterRole,
   goTo,
@@ -118,6 +119,19 @@ describe('revising: "Weiter" or straight to the next missing answer', () => {
       'question:familienname',
     );
     expect(nextChoice(deferred).skip?.key).toBe('question:geburtsdatum');
+  });
+
+  it('skips a question whose stored answer was just deleted in its box (audit 2026-12-24)', () => {
+    const at = goTo(person(BASE), 'question:familienname');
+    // Offered while the box is empty, although the old answer is still stored.
+    expect(defer(at, 'familienname').ok).toBe(false);
+    const skipped = must(deferEmptied(at, 'familienname'));
+    const part = currentPart(skipped.questionnaire, 'person');
+    expect(part?.data.familienname).toBeNull();
+    expect(part?.deferred).toEqual(['familienname']);
+    // Never answered stays so: another role's proposal may still come.
+    const open = must(deferEmptied(at, 'geburtsdatum'));
+    expect(currentPart(open.questionnaire, 'person')?.data).not.toHaveProperty('geburtsdatum');
   });
 
   it('offers no shortcut while the next question is still open', () => {

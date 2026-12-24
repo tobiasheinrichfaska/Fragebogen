@@ -25,7 +25,7 @@ import {
   acknowledge,
   answer,
   currentStep,
-  defer,
+  deferEmptied,
   editFromSummary,
   filledFromLink,
   preselected,
@@ -47,7 +47,7 @@ import { outsideValidityAdviceFor } from '../logic/validity';
 import { Banner, Card, Explainer, NoticeText, type BannerMessage } from './common';
 import { MasterDataLink } from './MasterDataLink';
 import { isTextLike, takesStepFocus, typedSince } from './fieldKinds';
-import { focusHeading, focusIsLost } from './focus';
+import { focusHeading, focusIsLost, useCardFocus } from './focus';
 import { FieldInput } from './FieldInput';
 import { TableStep } from './TableStep';
 import { usePendingCommit, usePendingRef, type PendingRef } from './pendingCommit';
@@ -317,11 +317,14 @@ function QuestionStep({
   );
   const [text, setText] = useState(first.text);
   const [error, setError] = useState<string | undefined>();
-  // Before the early return, like every hook: the links of the screen take the typed text over; a
-  // proposal is not answered by passing it, as with "Zurück" (audit 2026-12-23).
+  const keepFocus = useCardFocus();
+  // Before the early return, like every hook: the links of the screen take the typed text over; an
+  // untouched step stays as it is, as with "Zurück": a proposal is not answered by passing it (audit
+  // 2026-12-23), nor an open question as left empty, which kept another role's proposal away
+  // (audit 2026-12-24).
   usePendingCommit(pending, () => {
     if (!field || !isTextLike(field)) return session;
-    if (first.suggested && !typedSince(first.text, text)) return session;
+    if (!typedSince(first.text, text)) return session;
     const result = answer(session, field.id, text.trim() === '' ? null : text);
     if (!result.ok) {
       setError(result.message);
@@ -399,7 +402,7 @@ function QuestionStep({
   };
 
   const putBack = () => {
-    const result = defer(session, field.id);
+    const result = deferEmptied(session, field.id);
     if (!result.ok) {
       setError(result.message);
       return;
@@ -450,7 +453,14 @@ function QuestionStep({
         />
         {clearable && (
           <p className="clear-choice">
-            <button type="button" className="link" onClick={clear}>
+            <button
+              type="button"
+              className="link"
+              onClick={(event) => {
+                keepFocus(event.currentTarget);
+                clear();
+              }}
+            >
               Auswahl aufheben
             </button>
           </p>
@@ -500,6 +510,7 @@ function SummaryStep({
   onSign,
   onSaveInterim,
 }: Props & Steps) {
+  const keepFocus = useCardFocus();
   const summary = summaryOf(session);
   const role = session.role;
   const definition = session.form.definition;
@@ -646,7 +657,8 @@ function SummaryStep({
                 <button
                   type="button"
                   className="link"
-                  onClick={() => {
+                  onClick={(event) => {
+                    keepFocus(event.currentTarget);
                     const result = leaveEmpty(session, id);
                     if (result.ok) onSession(result.session);
                     else onBanner({ tone: 'error', text: result.message });

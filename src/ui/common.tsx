@@ -19,7 +19,8 @@ export interface BannerMessage {
 
 export function Banner({ message, onClose }: { message: BannerMessage; onClose?: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [shareNote, setShareNote] = useState<string>();
+  // Of the message it was shared from: the next one is drawn in the same place (audit 2026-12-24).
+  const [notShared, setNotShared] = useState<BannerMessage>();
   const file = message.file;
   const offers = file !== undefined && (file.delivery.share || file.delivery.save);
   useEffect(() => {
@@ -29,11 +30,7 @@ export function Banner({ message, onClose }: { message: BannerMessage; onClose?:
   const share = async () => {
     if (!file) return;
     const outcome = await shareFile(file);
-    setShareNote(
-      outcome === 'downloaded'
-        ? 'Teilen hat nicht geklappt; die Datei wurde stattdessen heruntergeladen.'
-        : undefined,
-    );
+    setNotShared(outcome === 'downloaded' ? message : undefined);
     if (outcome !== 'cancelled') message.onDelivered?.();
   };
   const save = () => {
@@ -70,7 +67,11 @@ export function Banner({ message, onClose }: { message: BannerMessage; onClose?:
             )}
           </div>
         )}
-        {shareNote && <p className="muted">{shareNote}</p>}
+        {notShared === message && (
+          <p className="muted">
+            Teilen hat nicht geklappt; die Datei wurde stattdessen heruntergeladen.
+          </p>
+        )}
       </div>
       {onClose && (
         <button type="button" className="link" onClick={onClose} aria-label="Meldung schließen">

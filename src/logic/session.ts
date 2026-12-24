@@ -734,6 +734,18 @@ export function defer(session: Session, fieldId: string): SessionResult {
   return fromTransition(session, deferQuestion(session.questionnaire, session.form, role, fieldId));
 }
 
+/**
+ * "Vorerst überspringen" while the question's box or table is empty: an answer still stored was just
+ * deleted there and goes first (audit 2026-12-24); a question never answered stays unanswered.
+ */
+export function deferEmptied(session: Session, fieldId: string): SessionResult {
+  const { role } = session;
+  const stored = role && currentPart(session.questionnaire, role)?.data[fieldId];
+  if (stored === undefined || stored === null) return defer(session, fieldId);
+  const emptied = answer(session, fieldId, null);
+  return emptied.ok ? defer(emptied.session, fieldId) : emptied;
+}
+
 /** "Leer lassen" for a skipped voluntary question (see leaveQuestionEmpty). */
 export function leaveEmpty(session: Session, fieldId: string): SessionResult {
   const role = activeRole(session);

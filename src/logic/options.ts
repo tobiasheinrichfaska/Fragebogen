@@ -165,14 +165,17 @@ export function optionsOf(
   return field.optionsFrom === undefined ? [] : (REFERENCE_LISTS[field.optionsFrom]?.options ?? []);
 }
 
+const lower = (text: string): string => text.toLocaleLowerCase('de');
+
 /** Lower case without accents, ß as ss: "Müller" and "muller" find each other. */
 function fold(text: string): string {
-  return text.toLocaleLowerCase('de').replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
+  return lower(text).replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
 }
 
 /**
  * Search list: entries containing every typed word (in label or value); an exact value first,
- * then those starting with the typed text; at most `limit`, `more` = how many matched beyond that.
+ * then an exact label — as typed before without accents, so "Großherzog" is not "Grossherzog" —, then
+ * those starting with the typed text; at most `limit`, `more` = how many matched beyond that.
  */
 export function filterOptions<T extends { label: string; value?: string; keywords?: string }>(
   options: readonly T[],
@@ -185,11 +188,15 @@ export function filterOptions<T extends { label: string; value?: string; keyword
     const text = fold(`${option.value ?? ''} ${option.label} ${option.keywords ?? ''}`);
     return words.every((word) => text.includes(word));
   });
-  // An exact value (e.g. a typed code) first, then entries starting with the text, then the rest.
+  const exact = lower(query.trim());
+  // Enter takes the first entry, so one typed in full must come first (audit 2026-12-24).
   const rank = (option: T) => {
-    const value = fold(option.value ?? '');
-    if (value === start) return 0;
-    return fold(option.label).startsWith(start) || value.startsWith(start) ? 1 : 2;
+    const [value, label] = [option.value ?? '', option.label];
+    if (lower(value) === exact) return 0;
+    if (lower(label) === exact) return 1;
+    if (fold(value) === start) return 2;
+    if (fold(label) === start) return 3;
+    return fold(label).startsWith(start) || fold(value).startsWith(start) ? 4 : 5;
   };
   const sorted = start === '' ? matches : [...matches].sort((a, b) => rank(a) - rank(b));
   return { shown: sorted.slice(0, limit), more: Math.max(0, sorted.length - limit) };

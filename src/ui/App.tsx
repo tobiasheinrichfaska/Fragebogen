@@ -298,6 +298,11 @@ function Workspace({
       ? { kind: START_SCREENS[start.screen] }
       : { kind: received?.entered ? 'interview' : received || linked ? 'roles' : 'start' },
   );
+  // Likewise the screen: only the start page opens a file (audit 2026-12-24).
+  const currentScreen = useRef(screen);
+  useLayoutEffect(() => {
+    currentScreen.current = screen;
+  }, [screen]);
   // An interrupted questionnaire of this browser (hosted app only); read once at the start.
   const storage = useMemo(() => resumeAllowed(location.protocol), []);
   const [resumeRead] = useState<ResumeRead>(() =>
@@ -525,9 +530,19 @@ function Workspace({
       return opened;
     });
 
+  // How many files opened on the start page are still being read.
+  const [reading, setReading] = useState(0);
   const open = async (file: File) => {
-    const opened = await readOpened(file);
+    setReading((count) => count + 1);
+    const opened = await readOpened(file).finally(() => setReading((count) => count - 1));
     if (opened?.kind !== 'session') return;
+    // Whatever was begun while the file was read is never replaced by it.
+    if (currentScreen.current.kind !== 'start') {
+      return setBanner({
+        tone: 'warning',
+        text: `„${file.name}“ wurde gelesen, aber nicht geöffnet, weil Sie inzwischen etwas anderes begonnen haben. Bitte die Datei später auf der Startseite noch einmal öffnen.`,
+      });
+    }
     setSession(opened.session);
     setScreen({ kind: 'roles' });
     setBanner(opened.message);
@@ -748,6 +763,7 @@ function Workspace({
             registry={registry}
             onNew={startNew}
             onOpen={(f) => void open(f)}
+            reading={reading > 0}
             onKanzlei={() => {
               setBanner(undefined);
               setScreen({ kind: 'kanzlei' });

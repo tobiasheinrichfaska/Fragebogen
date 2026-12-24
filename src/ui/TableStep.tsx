@@ -21,7 +21,7 @@ import {
 import { currentPart } from '../logic/questionnaire';
 import {
   answer,
-  defer,
+  deferEmptied,
   nextChoice,
   nextStep,
   previousStep,
@@ -159,15 +159,16 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
     }
     return result.session;
   };
-  usePendingCommit(pending, () => commitRows(false));
+  // The rows typed here, half-filled ones too; an untouched table stays as it is (cycle 8).
+  const typedRows = () => (rows === untouched ? session : commitRows(false));
+  usePendingCommit(pending, typedRows);
   const leave = (move: (s: Session) => Session) => {
     const committed = commitRows();
     if (committed) onSession(move(committed));
   };
   const next = () => leave(nextStep);
-  // "Zurück" keeps the rows typed here, half-filled ones too (audit 2026-12-23, cycle 8).
   const back = () => {
-    const committed = rows === untouched ? session : commitRows(false);
+    const committed = typedRows();
     if (committed) onSession(previousStep(committed));
   };
   const choice = nextChoice(session, steps);
@@ -297,7 +298,7 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
           <button
             type="button"
             onClick={() => {
-              const result = defer(session, field.id);
+              const result = deferEmptied(session, field.id);
               if (result.ok) onSession(nextStep(result.session));
               else setError({ text: result.message });
             }}

@@ -4,6 +4,7 @@
 import { describeInputTypes } from '../logic/display';
 import { roleLabel } from '../logic/form';
 import { latestSealed } from '../logic/questionnaire';
+import { blockerLine, transmissionBlockers } from '../logic/requirements';
 import { allPartsDone, type Session } from '../logic/session';
 import { formatLocalDateTime } from '../logic/time';
 import type { TransferOffer } from '../logic/transferLink';
@@ -40,13 +41,16 @@ export function DoneScreen({
   const note = part?.seal?.payload.systemNote;
   const protection = useProtection();
   const done = allPartsDone(session);
+  // The PDF waits for the open parts, as in the overview (audit 2026-12-24).
+  const blockers = transmissionBlockers(session.questionnaire, session.form);
+  const blocked = blockers.length > 0;
   // Once the PDF is made, „Zur Übersicht“ leads on; a second PDF stays possible (part 3 B11).
   const pdfFirst = done && !pdfMade;
   const pdfButton = (
     <button
       type="button"
       className={pdfFirst ? 'primary' : undefined}
-      disabled={pdfBusy}
+      disabled={blocked || pdfBusy}
       onClick={() => protection.withProtection(onPdf)}
     >
       {pdfBusy ? 'PDF wird erstellt …' : 'PDF erstellen'}
@@ -80,7 +84,9 @@ export function DoneScreen({
         <p>
           Füllt noch jemand auf diesem Gerät aus? Dann geben Sie das Gerät weiter und wählen dort
           die eigene Rolle. Sonst geben Sie {transfer.kind === 'link' ? 'den Link unten oder ' : ''}
-          die PDF weiter.
+          {blocked ? 'den gespeicherten Zwischenstand' : 'die PDF'} weiter.
+          {blocked &&
+            ` Die PDF lässt sich noch nicht erstellen: ${blockers.map(blockerLine).join(' ')}`}
         </p>
       )}
       {protection.status}

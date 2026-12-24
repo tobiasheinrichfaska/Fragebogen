@@ -1,7 +1,7 @@
 // Pick list with search: what is typed filters the list (every word must appear), arrow keys and
 // Enter choose, a click chooses. Same behaviour in every browser (a <datalist> filters differently
 // per engine and barely works on iOS). Filtering is pure (filterOptions in the logic layer).
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { filterOptions } from '../logic/options';
 
 export interface SearchOption {
@@ -46,6 +46,10 @@ export function SearchSelect({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const { shown, more } = filterOptions(options, text);
+  // The marked entry stays in sight: Enter takes it (audit 2026-12-24).
+  useEffect(() => {
+    document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: 'nearest' });
+  }, [listId, active]);
   const pick = (option: SearchOption | undefined) => {
     if (!option) return;
     onPick(option);

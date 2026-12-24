@@ -151,15 +151,17 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
       )}
 
       <p className="muted">
-        Das ist eine einfache elektronische Signatur. Mit dem Abschluss werden Ihre Angaben
-        festgeschrieben: Ein Prüfwert zeigt später, ob etwas geändert wurde. Datum, Uhrzeit und
-        Gerät laut diesem Gerät werden vermerkt. Danach lassen sich die Angaben nur noch als neue
-        Fassung ändern.
+        {method === 'none' ? '' : 'Das ist eine einfache elektronische Signatur. '}Mit dem Abschluss
+        werden Ihre Angaben festgeschrieben: Ein Prüfwert zeigt später, ob etwas geändert wurde.
+        Datum, Uhrzeit und Gerät laut diesem Gerät werden vermerkt. Danach lassen sich die Angaben
+        nur noch als neue Fassung ändern.
       </p>
-      <details className="signature-basis">
-        <summary>Warum genügt das?</summary>
-        <p>{definition.signatureBasis ?? SIGNATURE_POLICY_LABELS[definition.signaturePolicy]}</p>
-      </details>
+      {method !== 'none' && (
+        <details className="signature-basis">
+          <summary>Warum genügt das?</summary>
+          <p>{definition.signatureBasis ?? SIGNATURE_POLICY_LABELS[definition.signaturePolicy]}</p>
+        </details>
+      )}
       <div className="nav">
         <button type="button" className="back" onClick={onBack}>
           Zurück zur Zusammenfassung
