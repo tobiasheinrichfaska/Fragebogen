@@ -28,6 +28,7 @@ export function UnlockLinkScreen({
   const available = lockAvailable();
 
   const open = async () => {
+    if (busy) return;
     if (passwordKeyText(typed) === '') {
       setIssue('noPassword');
       return;
@@ -85,7 +86,7 @@ export function UnlockLinkScreen({
               <button type="button" onClick={onSkip}>
                 Ohne diesen Link weiter
               </button>
-              <button type="submit" className="primary" disabled={busy}>
+              <button type="submit" className="primary" aria-disabled={busy}>
                 {busy ? 'Wird geöffnet …' : 'Öffnen'}
               </button>
             </div>

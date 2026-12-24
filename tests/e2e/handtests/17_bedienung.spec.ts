@@ -1,10 +1,14 @@
 // Findings of the audit of 2026-12-24 that only show in the running app: a file read slowly never
 // replaces what was begun meanwhile, an emptied question can be skipped, a question left untouched
 // stays unanswered, messages where they are seen, texts that fit the state, the keyboard focus after
-// a button that goes with its entry or a dialog, Enter doing what the button does. Fictitious data only.
-import { readFileSync, writeFileSync } from 'node:fs';
+// a button that goes with its entry or a dialog, Enter doing what the button does, a double click that
+// answers one question only. Fictitious data only.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { lockedTransferFragment, TRANSFER_LOCK } from '../../../src/logic/transferLink';
 import {
+  answerUntil,
   download,
   expectQuiet,
   formFields,
@@ -20,6 +24,8 @@ const SOFORT = 'Personalfragebogen: Angaben für die Sofortmeldung';
 const SUMMARY_LINK = 'Zur Zusammenfassung – alle Angaben ansehen und ändern';
 const PAUSE_LINK = 'Unterbrechen – zur Übersicht (Angaben bleiben erhalten)';
 const FAMILIENNAME = 'Wie lautet Ihr Familienname?';
+/** The hand-over to the payroll program needs the local mapping. */
+const MAPPING = fileURLToPath(new URL('../../../config/export.local.json', import.meta.url));
 
 const box = (app: Locator) => app.locator('.question input').first();
 const questionnaire = (app: Locator) => app.locator('.app-header .muted');
@@ -499,5 +505,188 @@ test('„PDF erstellen“ is locked while the PDF is written and keeps the focus
   // Long enough for a second PDF, which took the time of the first.
   await page.waitForTimeout(2000);
   expect(downloads).toBe(1);
+  await expectQuiet(page, found);
+});
+
+/** The employer's part of the Personalfragebogen, opened at the question of `fieldId`. */
+async function employerAt(app: Locator, fieldId: string): Promise<void> {
+  await press(app, 'Ich bin: Arbeitgeber');
+  await answerUntil(app, formFields('personalfragebogen', false), {}, fieldId);
+}
+const FARM = /^Ist der Betrieb ein landwirtschaftlicher Betrieb/;
+const SOZIALKASSE = /^Nimmt Ihr Betrieb an einem Sozialkassenverfahren teil/;
+
+test('a double click answers one question, never the next one too', async ({ page }) => {
+  const { found, app } = await openApp(page, '#stammdaten=1&formular=personalfragebogen');
+  await employerAt(app, 'agLandwirtschaft');
+  await expect.poll(() => heading(app)).toMatch(FARM);
+  // The press of a hand, long enough for the next question to be drawn between the clicks.
+  await app.getByRole('radio').last().dblclick({ delay: 80 });
+  await expect.poll(() => heading(app)).toMatch(SOZIALKASSE);
+  await expect(app.locator('.question')).toContainText('Vorbelegt – bitte prüfen.');
+  // „Weiter“ too: the preselected question after it is not accepted unseen.
+  await app.getByRole('button', { name: 'Zurück' }).click();
+  await expect.poll(() => heading(app)).toMatch(FARM);
+  await app.getByRole('button', { name: 'Weiter', exact: true }).dblclick({ delay: 80 });
+  await expect.poll(() => heading(app)).toMatch(SOZIALKASSE);
+  await app.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await expect.poll(() => heading(app)).not.toMatch(SOZIALKASSE);
+  await expectQuiet(page, found);
+});
+
+test.describe('on a tablet', () => {
+  test.use({ viewport: { width: 800, height: 1100 }, hasTouch: true });
+
+  test('a double tap answers one question, never the next one too', async ({ page }) => {
+    const { found, app } = await openApp(page, '#stammdaten=1&formular=personalfragebogen');
+    await employerAt(app, 'agLandwirtschaft');
+    const button = app.getByRole('radio').last();
+    // Tall enough that nothing scrolls: the next question's answers stand at the same place.
+    // The page has come to rest, and a tap counts once the question was there for a moment.
+    await page.waitForTimeout(500);
+    const area = await button.boundingBox();
+    if (!area) throw new Error('no answer button');
+    const at = [area.x + area.width / 2, area.y + area.height / 2] as const;
+    await page.touchscreen.tap(...at);
+    await page.touchscreen.tap(...at);
+    await expect.poll(() => heading(app)).toMatch(SOZIALKASSE);
+    await page.waitForTimeout(400);
+    await app.getByRole('radio', { name: 'Nein' }).tap();
+    await expect.poll(() => heading(app)).not.toMatch(SOZIALKASSE);
+    await expectQuiet(page, found);
+  });
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true });
+
+  test('the outcome of a file action comes into sight', async ({ page }, testInfo) => {
+    await slowReading(page);
+    const broken = testInfo.outputPath('kaputt.json');
+    writeFileSync(broken, '{"x":1}');
+    const { found, app } = await openApp(page);
+    const open = app.getByRole('button', { name: 'Datei öffnen …' });
+    await open.scrollIntoViewIfNeeded();
+    await app.locator('input[type=file]').setInputFiles(broken);
+    await expect(app.locator('.banner-error')).toBeInViewport({ ratio: 1 });
+
+    // The overview: it says that it reads, then what came of it.
+    await press(app, 'Personalfragebogen');
+    const takeOver = app.getByRole('button', { name: 'Angaben aus einer anderen Datei' });
+    await takeOver.scrollIntoViewIfNeeded();
+    await app.locator('input[type=file]').setInputFiles(broken);
+    await expect(app.locator('.take-over').getByRole('status')).toContainText('Wird gelesen …');
+    await expect(app.locator('.banner-error')).toBeInViewport({ ratio: 1 });
+    await expect(app.locator('.take-over').getByRole('status')).toHaveText('');
+
+    // The interim file at the end of a long summary.
+    await press(app, 'Ich bin: Arbeitgeber');
+    await app.getByRole('button', { name: SUMMARY_LINK }).click();
+    await press(app, 'Zwischenstand speichern');
+    await expect(
+      app.locator('.banner-success').filter({ hasText: 'Zwischenstand' }),
+    ).toBeInViewport({ ratio: 1 });
+    await expectQuiet(page, found);
+  });
+});
+
+test('Kanzlei: what a file led to goes once its questionnaire changed', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'kanzlei-zwei-fassungen');
+  await app.getByRole('button', { name: 'Diese Fassung gilt' }).first().click();
+  await press(app, 'Daten speichern (JSON)');
+  const saved = app.locator('.banner').filter({ hasText: 'Daten der Zusammenführung gespeichert' });
+  await expect(saved).toBeVisible();
+  await app.getByRole('button', { name: 'zurücknehmen' }).click();
+  await expect(app.getByRole('button', { name: 'Diese Fassung gilt' }).first()).toBeVisible();
+  await expect(saved).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
+test('a link to a form without master data says nothing about its data', async ({ page }) => {
+  const { found, app } = await openApp(page, '#stammdaten=1&formular=steuerfreigabe');
+  const banner = app.locator('.banner-info').filter({ hasText: 'aus Ihrem Lesezeichen' });
+  await expect(banner.locator('p').first()).toHaveText(
+    /^Neuer Fragebogen „[^“]+“ aus Ihrem Lesezeichen\.$/,
+  );
+  await press(app, 'Fragebogen schließen');
+  await press(app, 'Stammdaten-Link');
+  await app.getByLabel('Was soll der Link öffnen?').selectOption('steuerfreigabe');
+  await expect(app.locator('.master-link-form')).toContainText(
+    /Geöffnet beginnt er einen neuen Fragebogen „[^“]+“\.$/,
+  );
+  await expectQuiet(page, found);
+});
+
+test('the focus follows the password question and stays after a wrong password', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  await app.getByRole('button', { name: 'PDF erstellen' }).press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Mit Kennwort schützen?' });
+  await expect(dialog.getByRole('button', { name: 'Ohne Kennwort' })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Mit Kennwort schützen' }).press('Enter');
+  await expect(dialog.getByLabel('Kennwort', { exact: true })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Zurück' }).press('Enter');
+  await expect(dialog.getByRole('button', { name: 'Ohne Kennwort' })).toBeFocused();
+  await expectQuiet(page, found);
+
+  // Never opened, so any bytes will do.
+  const link = lockedTransferFragment({
+    salt: new Uint8Array(TRANSFER_LOCK.saltBytes),
+    iv: new Uint8Array(TRANSFER_LOCK.ivBytes),
+    ciphertext: new Uint8Array(64),
+  });
+  if (!link.ok) throw new Error('link too long');
+  await page.goto('about:blank');
+  const locked = await openApp(page, link.fragment);
+  await locked.app.getByLabel('Kennwort').fill('falsch');
+  const open = locked.app.getByRole('button', { name: 'Öffnen' });
+  await open.press('Enter');
+  await expect(locked.app.getByRole('alert')).toContainText('Das Kennwort passt nicht');
+  await expect(open).toBeFocused();
+  await expectQuiet(page, locked.found);
+});
+
+test('hand-over to the payroll program: the entry of the box found again, one sheet, the focus', async ({
+  page,
+}) => {
+  test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+  const { found, app } = await openTestApp(page, 'kanzlei-personalfragebogen-vollstaendig');
+  const exp = app.locator('.export');
+  // An entry of a list just chosen or prefilled is what its list shows, not „Kein Eintrag passt.“
+  const boxes = exp.getByRole('combobox');
+  for (let i = 0; i < (await boxes.count()); i++) {
+    await boxes.nth(i).focus();
+    if ((await boxes.nth(i).inputValue()) === '') await exp.getByRole('option').first().click();
+    await boxes.nth(i).blur();
+    const text = await boxes.nth(i).inputValue();
+    await boxes.nth(i).focus();
+    expect((await exp.getByRole('option').first().textContent()) === text, `box ${i + 1}`).toBe(
+      true,
+    );
+    await boxes.nth(i).blur();
+  }
+
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  const sheet = exp.getByRole('button', { name: 'Erfassungsblatt als PDF' });
+  await sheet.dblclick();
+  await expect.poll(() => downloads).toBe(1);
+  await expect(sheet).toBeEnabled();
+  // Long enough for a second one.
+  await page.waitForTimeout(2000);
+  expect(downloads).toBe(1);
+
+  await exp.locator('.export-numbers input').first().fill('10001');
+  await exp.locator('.export-numbers input').last().fill('43');
+  await exp.getByRole('radio', { name: 'neu anlegen' }).check();
+  const file = exp.getByRole('button', { name: 'Importdatei herunterladen' });
+  await expect(file).toBeEnabled();
+  await file.press('Enter');
+  const question = exp.getByRole('alertdialog', { name: 'Sicherheitsfrage' });
+  await expect(question.getByRole('button', { name: 'Abbrechen' })).toBeFocused();
+  await question.getByRole('button', { name: 'Abbrechen' }).press('Enter');
+  await expect(question).toHaveCount(0);
+  await expect(file).toBeFocused();
   await expectQuiet(page, found);
 });

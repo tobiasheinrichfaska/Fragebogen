@@ -11,7 +11,7 @@ import { DRAFT_HASHES } from '../io/bundledForms';
 import { offlineStartState, onOfflineStart, openedAsApp } from '../io/webApp';
 import { offlineStartNote } from '../logic/webApp';
 import { describeValidity } from '../logic/validity';
-import { Banner, Card } from './common';
+import { Banner, Card, READING_TEXT } from './common';
 import { TEST_AREA } from './testbereich/catalogue';
 import { resumeAllowed } from '../logic/resume';
 
@@ -99,7 +99,7 @@ export function StartScreen({
         </button>
         {/* The button stays usable: photos of a print-out may be opened one after the other. */}
         <p role="status" className="muted">
-          {reading ? 'Wird gelesen … Bei einem Scan oder Foto kann das eine Weile dauern.' : ''}
+          {reading ? READING_TEXT : ''}
         </p>
       </Card>
       <Card title="Stammdaten-Link">

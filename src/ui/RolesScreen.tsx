@@ -10,7 +10,7 @@ import {
 } from '../logic/requirements';
 import { roleStates, takeOverOffered, type RoleState, type Session } from '../logic/session';
 import type { TransferOffer } from '../logic/transferLink';
-import { Banner, Card, FormScope } from './common';
+import { Banner, Card, FormScope, READING_TEXT } from './common';
 import { useProtection } from './useProtection';
 import { TransferLinkSection } from './TransferLinkSection';
 
@@ -22,6 +22,8 @@ interface Props {
   onDiscardDraft: (role: string) => void;
   onSaveInterim: () => void;
   onTakeOver: (file: File) => void;
+  /** A file for the takeover is being read. */
+  takingOver: boolean;
   onPdf: (password: string | undefined) => void;
   pdfBusy: boolean;
   onClose: () => void;
@@ -54,6 +56,7 @@ export function RolesScreen(props: Props) {
     onDiscardDraft,
     onSaveInterim,
     onTakeOver,
+    takingOver,
     onPdf,
     pdfBusy,
     onClose,
@@ -158,6 +161,9 @@ export function RolesScreen(props: Props) {
             <button type="button" onClick={() => input.current?.click()}>
               Angaben aus einer anderen Datei übernehmen …
             </button>
+            <p role="status" className="muted">
+              {takingOver ? READING_TEXT : ''}
+            </p>
           </div>
         )}
       </Card>

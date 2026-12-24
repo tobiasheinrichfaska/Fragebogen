@@ -1,7 +1,7 @@
 // Kanzlei: hand-over to the payroll program — Erfassungsblatt in the order of its masks (screen and
 // PDF for the Personalakte) and the master-data import file (only in builds with a local mapping,
 // config/export.local.json). What only the Kanzlei knows it enters here per questionnaire.
-import { useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { downloadFile } from '../io/files';
 import { MODE_TEXT } from '../io/sheetPdf';
 import {
@@ -43,7 +43,21 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
   const [entered, setEntered] = useState<Record<string, string>>({});
   const [showSheet, setShowSheet] = useState(false);
   const [asking, setAsking] = useState(false);
+  // Locked while the sheet is written, so a double click does not write two (audit 2026-12-24).
+  const [writing, setWriting] = useState(false);
   const [banner, setBanner] = useState<BannerMessage | undefined>();
+  // The safety question takes the focus when it opens and gives it back when it goes (audit
+  // 2026-12-24).
+  const fileButton = useRef<HTMLButtonElement>(null);
+  const question = useRef<HTMLDivElement>(null);
+  const questionId = useId();
+  useEffect(() => {
+    if (asking) question.current?.querySelector('button')?.focus();
+  }, [asking]);
+  const endQuestion = () => {
+    fileButton.current?.focus();
+    setAsking(false);
+  };
   const unfit = useMemo(() => checkExportMapping(mapping, definition), [mapping, definition]);
   const inputs = useMemo(
     () => neededInputs(questionnaire, definition, mapping, entered),
@@ -85,7 +99,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
       return;
     }
     setBanner(undefined);
-    setAsking(false);
+    endQuestion();
     downloadFile(
       importFileName(mapping.target, mandant.trim(), result.employee.number),
       encoded.bytes,
@@ -94,17 +108,25 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
   };
 
   const sheetPdf = async () => {
-    setBanner(
-      await createSheetPdf({
-        questionnaire,
-        definition,
-        mapping,
-        result,
-        inputs,
-        mandant: mandant.trim(),
-        ...(mode === undefined ? {} : { mode }),
-      }),
-    );
+    if (writing) return;
+    setWriting(true);
+    try {
+      // Paint „PDF wird erstellt …“ before the work blocks the page.
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      setBanner(
+        await createSheetPdf({
+          questionnaire,
+          definition,
+          mapping,
+          result,
+          inputs,
+          mandant: mandant.trim(),
+          ...(mode === undefined ? {} : { mode }),
+        }),
+      );
+    } finally {
+      setWriting(false);
+    }
   };
 
   const { employee } = result;
@@ -224,10 +246,11 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
         <button type="button" onClick={() => setShowSheet(!showSheet)}>
           {showSheet ? 'Erfassungsblatt schließen' : 'Erfassungsblatt ansehen'}
         </button>
-        <button type="button" onClick={() => void sheetPdf()}>
-          Erfassungsblatt als PDF
+        <button type="button" aria-disabled={writing} onClick={() => void sheetPdf()}>
+          {writing ? 'PDF wird erstellt …' : 'Erfassungsblatt als PDF'}
         </button>
         <button
+          ref={fileButton}
           type="button"
           className="primary"
           disabled={result.text === undefined}
@@ -237,12 +260,18 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
         </button>
       </div>
       {asking && result.text !== undefined && result.confirm && (
-        <div className="safety-question" role="alertdialog" aria-label="Sicherheitsfrage">
-          <p>
+        <div
+          ref={question}
+          className="safety-question"
+          role="alertdialog"
+          aria-label="Sicherheitsfrage"
+          aria-describedby={questionId}
+        >
+          <p id={questionId}>
             <strong>Sicherheitsfrage:</strong> {result.confirm}
           </p>
           <div className="nav">
-            <button type="button" onClick={() => setAsking(false)}>
+            <button type="button" onClick={endQuestion}>
               Abbrechen
             </button>
             <button type="button" className="primary" onClick={download}>

@@ -3,7 +3,7 @@
 // a box on the screen, 2026-11-06). The choice holds for the screen — one password for the PDF and
 // the link — and can be changed there; it lives in the screen's state only, never in the
 // questionnaire or the browser memory.
-import { useState, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { newPassword } from '../io/environment';
 import { useModalDialog } from './focus';
 import { MasterDataLink } from './MasterDataLink';
@@ -25,6 +25,14 @@ export function ProtectionDialog({
   const [password, setPassword] = useState<string | undefined>(current?.password);
   const [step, setStep] = useState<'ask' | 'password'>('ask');
   useModalDialog(ref);
+  // Each step begins at its main point: „Ohne Kennwort“, then the password, which is read out. After
+  // showModal, which takes the first button; the pressed button goes with its step (audit 2026-12-24).
+  const without = useRef<HTMLButtonElement>(null);
+  const shownPassword = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (step === 'ask') without.current?.focus();
+    else shownPassword.current?.querySelector('input')?.focus();
+  }, [step]);
   return (
     <dialog
       ref={ref}
@@ -55,14 +63,14 @@ export function ProtectionDialog({
             >
               Mit Kennwort schützen
             </button>
-            <button type="button" className="primary" autoFocus onClick={() => onChoose({})}>
+            <button ref={without} type="button" className="primary" onClick={() => onChoose({})}>
               Ohne Kennwort
             </button>
           </div>
         </>
       ) : (
         <>
-          <div className="password-field">
+          <div ref={shownPassword} className="password-field">
             <MasterDataLink url={password ?? ''} label="Kennwort" copiedText="Kennwort kopiert." />
           </div>
           <p className="muted">{PASS_ON}</p>

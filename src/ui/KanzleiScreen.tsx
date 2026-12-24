@@ -73,6 +73,15 @@ const PART_STATUS = {
   draft: 'Entwurf',
 } as const;
 
+/** What a group consists of: its files and the decisions that concern it. */
+function groupState(group: MergeGroup, inbox: Inbox): string {
+  return JSON.stringify([
+    group.questionnaireId,
+    filesOfGroup(group, inbox).map((file) => file.fileSha256),
+    decisionsOfGroup(group, inbox),
+  ]);
+}
+
 export function KanzleiScreen({
   registry,
   remembered,
@@ -96,7 +105,8 @@ export function KanzleiScreen({
   const [collected, setCollected] = useState<Uint8Array[]>([]);
   const [viewing, setViewing] = useState<string | undefined>();
   // What writing a group's file led to, shown in its card at the pressed button (audit 2026-12-24).
-  const [written, setWritten] = useState<{ group: string; message: BannerMessage } | undefined>();
+  // Only for the state of the group it was written from: a refusal is over once the missing part came.
+  const [written, setWritten] = useState<{ state: string; message: BannerMessage } | undefined>();
   const [busy, setBusy] = useState(false);
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   const keepFocus = useCardFocus();
@@ -175,7 +185,7 @@ export function KanzleiScreen({
   const write = async (group: MergeGroup, kind: 'pdf' | 'json') => {
     if (writing !== undefined) return;
     const setBanner = (message: BannerMessage) =>
-      setWritten({ group: group.questionnaireId, message });
+      setWritten({ state: groupState(group, inbox), message });
     const result = withKanzleiReceipts(group, inbox, APP_VERSION);
     const form = result && forms.byHash(result.questionnaire.form.definitionHash);
     if (!result || !form) {
@@ -450,7 +460,7 @@ export function KanzleiScreen({
                 </ul>
               </div>
             )}
-            {written?.group === group.questionnaireId && (
+            {written?.state === groupState(group, inbox) && (
               <Banner message={written.message} onClose={() => setWritten(undefined)} />
             )}
             {ready && (

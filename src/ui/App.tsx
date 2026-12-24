@@ -65,6 +65,7 @@ import { MasterDataLinkForm } from './MasterDataLinkForm';
 import { RolesScreen } from './RolesScreen';
 import { SignatureScreen } from './SignatureScreen';
 import { StartScreen } from './StartScreen';
+import { useStrayClicks } from './strayClicks';
 import {
   createPdf,
   fromResumeText,
@@ -231,10 +232,16 @@ function startBanner(
     };
   }
   if (remembered.form === undefined) return undefined;
+  // Neither every form nor every link carries master data.
+  const roles = linked ? masterDataRolesText(linked.definition) : '';
+  const filled =
+    roles === '' || Object.keys(remembered.data ?? {}).length === 0
+      ? ''
+      : ` Die Angaben aus dem Link stehen schon im Teil ${roles}.`;
   return linked
     ? {
         tone: 'info',
-        text: `Neuer Fragebogen „${linked.definition.title}“ aus Ihrem Lesezeichen. Die Angaben aus dem Link stehen schon im Teil ${masterDataRolesText(linked.definition)}.`,
+        text: `Neuer Fragebogen „${linked.definition.title}“ aus Ihrem Lesezeichen.${filled}`,
       }
     : {
         tone: 'warning',
@@ -327,6 +334,8 @@ function Workspace({
   const [banner, setBanner] = useState<BannerMessage | undefined>(
     () => transferred?.message ?? startBanner(start, remembered, linked),
   );
+  /** A message that answers a click: brought into sight, the button may be far below it. */
+  const report = (message: BannerMessage) => setBanner({ ...message, reveal: true });
 
   // The answers of a link stay out of the address bar once read: a reload does not read them again.
   // A master-data link that was read goes too (audit 2026-11-18): the same link opened again in
@@ -355,6 +364,7 @@ function Workspace({
   const page = `${screen.kind}|${session?.role ?? ''}|${session?.stepKey ?? ''}|${draftsDropped}`;
   const shownPage = useRef(page);
   const shownScreen = useRef<HTMLDivElement>(null);
+  const strayClicks = useStrayClicks(page);
   useEffect(() => {
     if (shownPage.current === page) return;
     shownPage.current = page;
@@ -415,7 +425,7 @@ function Workspace({
 
   const apply = (result: SessionResult, next: Screen): boolean => {
     if (!result.ok) {
-      setBanner({ tone: 'error', text: result.message, detail: result.detail });
+      report({ tone: 'error', text: result.message, detail: result.detail });
       return false;
     }
     setSession(result.session);
@@ -503,7 +513,7 @@ function Workspace({
     );
     const { download } = file.delivery;
     if (download) setSession(markSaved(session));
-    setBanner({
+    report({
       file,
       onDelivered: delivered(session),
       tone: 'success',
@@ -519,12 +529,12 @@ function Workspace({
       const { result: opened } = await openAnyFile(file, registry, collected.current, askPassword);
       if (opened.kind === 'partial') {
         collected.current = opened.collected;
-        setBanner(opened.message);
+        report(opened.message);
         return undefined;
       }
       if (opened.codesDone) collected.current = [];
       if (opened.kind === 'error') {
-        setBanner(opened.message);
+        report(opened.message);
         return undefined;
       }
       return opened;
@@ -538,7 +548,7 @@ function Workspace({
     if (opened?.kind !== 'session') return;
     // Whatever was begun while the file was read is never replaced by it.
     if (currentScreen.current.kind !== 'start') {
-      return setBanner({
+      return report({
         tone: 'warning',
         text: `„${file.name}“ wurde gelesen, aber nicht geöffnet, weil Sie inzwischen etwas anderes begonnen haben. Bitte die Datei später auf der Startseite noch einmal öffnen.`,
       });
@@ -548,12 +558,15 @@ function Workspace({
     setBanner(opened.message);
   };
 
+  // Likewise of the files read for a takeover, said at its own button (audit 2026-12-24).
+  const [takingOver, setTakingOver] = useState(0);
   const takeOverFile = async (file: File) => {
     if (!session) return;
-    const opened = await readOpened(file);
+    setTakingOver((count) => count + 1);
+    const opened = await readOpened(file).finally(() => setTakingOver((count) => count - 1));
     if (opened?.kind !== 'session') return;
     if (currentSession.current !== session) {
-      return setBanner({
+      return report({
         tone: 'warning',
         text: 'Der Fragebogen wurde geändert, während die Datei gelesen wurde. Bitte die Datei noch einmal übernehmen.',
       });
@@ -563,9 +576,9 @@ function Workspace({
       form: opened.session.form,
       altered: opened.altered,
     });
-    if (!result.ok) return setBanner({ tone: 'error', text: result.message });
+    if (!result.ok) return report({ tone: 'error', text: result.message });
     setSession(result.session);
-    setBanner({
+    report({
       tone: result.applied === 0 ? 'warning' : 'info',
       text:
         result.applied === 0
@@ -586,7 +599,7 @@ function Workspace({
     await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
     try {
       const result = await createPdf(session, password);
-      setBanner({ ...result.message, onDelivered: delivered(session) });
+      report({ ...result.message, onDelivered: delivered(session) });
       // Something done while the page stood still wins; the PDF shows the state it was made for.
       if (currentSession.current !== session) return;
       setSession(result.session);
@@ -757,7 +770,7 @@ function Workspace({
       {banner && <Banner message={banner} onClose={() => setBanner(undefined)} />}
       {passwordDialog}
 
-      <div ref={shownScreen}>
+      <div ref={shownScreen} {...strayClicks}>
         {screen.kind === 'start' && (
           <StartScreen
             registry={registry}
@@ -808,6 +821,7 @@ function Workspace({
             onDiscardDraft={discardOneDraft}
             onSaveInterim={saveInterim}
             onTakeOver={(f) => void takeOverFile(f)}
+            takingOver={takingOver > 0}
             onPdf={(password) => void pdf(password)}
             pdfBusy={pdfBusy}
             onClose={close}

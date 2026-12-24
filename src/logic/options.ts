@@ -172,27 +172,34 @@ function fold(text: string): string {
   return lower(text).replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
 }
 
+/** The words of a text; signs standing alone, like the dash of "number – name", are none. */
+function wordsOf(text: string): string[] {
+  return text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
+}
+
 /**
- * Search list: entries containing every typed word (in label or value); an exact value first,
- * then an exact label — as typed before without accents, so "Großherzog" is not "Grossherzog" —, then
- * those starting with the typed text; at most `limit`, `more` = how many matched beyond that.
+ * Search list: entries containing every typed word (in label or value; a dash alone is none); an
+ * exact value or "value – label", as a box shows a chosen entry, first, then an exact label — as
+ * typed before without accents, so "Großherzog" is not "Grossherzog" —, then those starting with the
+ * typed text; at most `limit`, `more` = how many matched beyond that.
  */
 export function filterOptions<T extends { label: string; value?: string; keywords?: string }>(
   options: readonly T[],
   query: string,
   limit = 50,
 ): { shown: T[]; more: number } {
-  const words = fold(query).split(/\s+/).filter(Boolean);
+  const words = wordsOf(fold(query));
   const start = fold(query.trim());
   const matches = options.filter((option) => {
     const text = fold(`${option.value ?? ''} ${option.label} ${option.keywords ?? ''}`);
     return words.every((word) => text.includes(word));
   });
   const exact = lower(query.trim());
+  const typed = words.join(' ');
   // Enter takes the first entry, so one typed in full must come first (audit 2026-12-24).
   const rank = (option: T) => {
     const [value, label] = [option.value ?? '', option.label];
-    if (lower(value) === exact) return 0;
+    if (lower(value) === exact || wordsOf(fold(`${value} ${label}`)).join(' ') === typed) return 0;
     if (lower(label) === exact) return 1;
     if (fold(value) === start) return 2;
     if (fold(label) === start) return 3;

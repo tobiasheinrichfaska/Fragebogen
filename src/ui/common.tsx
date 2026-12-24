@@ -8,12 +8,17 @@ import { describeValidity } from '../logic/validity';
 import { keyedLines } from './fieldKinds';
 import { focusHeading } from './focus';
 
+/** Said next to the button that opened a file, while the file is read. */
+export const READING_TEXT = 'Wird gelesen … Bei einem Scan oder Foto kann das eine Weile dauern.';
+
 export interface BannerMessage {
   tone: 'error' | 'warning' | 'info' | 'success';
   text: string;
   detail?: readonly string[];
   /** A file just written: "Teilen" / "Speichern" where its delivery offers them. */
   file?: OutFile;
+  /** The answer to a click further down the page: brought into sight (audit 2026-12-24). */
+  reveal?: true;
   /** Called once "Teilen" or "Speichern" has handed the file over (not when the person gave up). */
   onDelivered?: () => void;
 }
@@ -24,10 +29,11 @@ export function Banner({ message, onClose }: { message: BannerMessage; onClose?:
   const [notShared, setNotShared] = useState<BannerMessage>();
   const file = message.file;
   const offers = file !== undefined && (file.delivery.share || file.delivery.save);
+  const reveal = offers || message.reveal === true;
   useEffect(() => {
     // On a phone the banner sits above the button that wrote the file; bring it into view.
-    if (offers) ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-  }, [offers, message]);
+    if (reveal) ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [reveal, message]);
   const share = async () => {
     if (!file) return;
     const outcome = await shareFile(file);

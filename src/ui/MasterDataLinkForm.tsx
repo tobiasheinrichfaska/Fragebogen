@@ -124,6 +124,12 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
       ? masterDataFragment(record, opens === '' ? undefined : opens)
       : undefined;
   const exclusions = shown ? masterDataExclusions(opened ? [opened] : forms, record) : [];
+  // Neither every form nor every link carries master data.
+  const roles = opened ? masterDataRolesText(opened.definition) : '';
+  const filled =
+    roles === '' || Object.keys(record).length === 0
+      ? ''
+      : `; die Angaben aus dem Link stehen dort schon im Teil ${roles}`;
   const base = masterDataLinkBase(location.href, APP_CONFIG.appAddress);
 
   const readPasted = () => {
@@ -293,7 +299,7 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
               {MASTER_DATA_LINK_MAX_LENGTH.toLocaleString('de-DE')} Zeichen. Legen Sie den Link als
               Lesezeichen an oder geben Sie ihn weiter.{' '}
               {opened
-                ? `Geöffnet beginnt er einen neuen Fragebogen „${opened.definition.title}“; die Angaben aus dem Link stehen dort schon im Teil ${masterDataRolesText(opened.definition)}.`
+                ? `Geöffnet beginnt er einen neuen Fragebogen „${opened.definition.title}“${filled}.`
                 : 'Geöffnet trägt er die Angaben in jeden neuen Fragebogen ein.'}
             </p>
           </>

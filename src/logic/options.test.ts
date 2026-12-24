@@ -201,6 +201,21 @@ describe('search lists (filterOptions)', () => {
     expect(values('Israel')).toEqual(['ib', 'is']);
   });
 
+  // Audit 2026-12-24: a box that shows "number – name" found nothing for its own entry.
+  it('finds an entry by its value and label joined by a dash, and puts it first', () => {
+    const shown = (o: { value: string; label: string }) => `${o.value} – ${o.label}`;
+    const insurers = [
+      { value: '12345671', label: 'Beispielkasse (Nord, früher 1)' },
+      { value: '1', label: 'Beispielkasse' },
+    ];
+    for (const list of [OPTIONS, insurers]) {
+      for (const option of list) {
+        expect(filterOptions(list, shown(option)).shown[0]).toEqual(option);
+      }
+    }
+    expect(values('–')).toEqual(['fb', 'ib', 'is']);
+  });
+
   it('shows at most the limit and says how many more match', () => {
     expect(filterOptions(OPTIONS, '', 2)).toEqual({ shown: OPTIONS.slice(0, 2), more: 1 });
   });

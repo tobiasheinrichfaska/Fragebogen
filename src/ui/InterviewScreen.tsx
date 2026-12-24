@@ -665,7 +665,7 @@ function SummaryStep({
                     keepFocus(event.currentTarget);
                     const result = leaveEmpty(session, id);
                     if (result.ok) onSession(result.session);
-                    else onBanner({ tone: 'error', text: result.message });
+                    else onBanner({ tone: 'error', text: result.message, reveal: true });
                   }}
                 >
                   leer lassen
