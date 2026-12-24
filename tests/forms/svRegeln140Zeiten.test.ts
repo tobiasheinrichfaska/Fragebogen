@@ -315,6 +315,19 @@ const CASES: Record<string, Row[]> = {
       '110 · 0000',
     ],
     [
+      'Beginn im Februar 2027, frühere Aushilfe über den Jahreswechsel',
+      aushilfe(frueher('2026-12-01', '2027-01-31', '42')),
+      shortTerm({
+        agBeschaeftigungsbeginn: '2027-02-01',
+        agKurzfristigBis: '2027-04-30',
+        agBefristetBis: '2027-04-30',
+        agKurzfristigArbeitstage: '62',
+        agMonatsentgelt: '1500.00',
+      }),
+      '101 (p) · 1111',
+      '101 (p) · 1111',
+    ],
+    [
       'Verlängerung, frühere Zeit nicht eingetragen',
       aushilfe({ vorbeschJahr: false }),
       verlaengerung(),
