@@ -16,8 +16,8 @@ Kanzlei (Testmandant).
 
 **Voraussetzungen:**
 
-- Kanzlei-Build mit `config/export.local.json`: `npm run build:kanzlei` (für den Entwurf des
-  Personalfragebogens die Vorschau: `npm run build:preview`).
+- Kanzlei-Build mit `config/export.local.json`: `npm run build:kanzlei` (im
+  Testbereich ist die Zuordnung schon geladen).
 - **Ein Testmandant** in Lohn und Gehalt, nie ein echter Mandant.
 
 **Schritte:**
@@ -58,8 +58,8 @@ Schritt 7 öffnet ein zweiter Startlink den Personalfragebogen derselben Person.
 
 **Testbereich:** nur in der Kanzlei – braucht einen Testmandanten in Lohn und Gehalt.
 
-**Voraussetzungen:** Fassung mit Entwürfen und Zuordnung (im Testbereich schon geladen; lokal
-`npm run build:preview`), **ein Testmandant** in Lohn und Gehalt, nie ein echter Mandant.
+**Voraussetzungen:** Fassung mit der Zuordnung `config/export.local.json` (im Testbereich schon geladen;
+lokal `npm run build:kanzlei`), **ein Testmandant** in Lohn und Gehalt, nie ein echter Mandant.
 
 **Schritte:**
 
