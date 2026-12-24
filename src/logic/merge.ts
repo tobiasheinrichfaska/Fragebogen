@@ -164,7 +164,14 @@ class IdSets {
     ) {
       root = next;
     }
-    this.parent.set(id, root);
+    // Every id on the way points to the root now: a crafted record listing its ids from the largest
+    // to the smallest would else build a chain walked anew for each of them (audit 2026-12-24).
+    for (let at = id; at !== root;) {
+      const next = this.parent.get(at) ?? root;
+      this.parent.set(at, root);
+      at = next;
+    }
+    this.parent.set(root, root);
     return root;
   }
 
@@ -207,16 +214,18 @@ export function mergeSources(sources: readonly MergeSource[], options: MergeOpti
     const group = ids.find(item.source.questionnaire.questionnaireId);
     members.set(group, [...(members.get(group) ?? []), item]);
   }
+  const freshKeys = new Set(fresh.map((d) => canonicalize(d)));
+  const isFresh = (d: MergeDecision) => freshKeys.has(canonicalize(d));
   const groups = [...members.entries()]
     .sort(([a], [b]) => byText(a, b))
-    .map(([groupId, items]) => mergeGroup(groupId, items, decisions, fresh, ids, registry));
+    .map(([groupId, items]) => mergeGroup(groupId, items, decisions, isFresh, ids, registry));
   return { groups, proposals: proposeLinks(groups, registry) };
 }
 
 type VersionChoice = Extract<MergeDecision, { kind: 'chooseVersion' }>;
 
-const includesDecision = (decisions: readonly MergeDecision[], decision: MergeDecision) =>
-  decisions.some((d) => canonicalize(d) === canonicalize(decision));
+/** Whether a decision is one of the human's in this merge, not only carried in a merged file. */
+type IsFresh = (decision: MergeDecision) => boolean;
 
 /**
  * The version choice that holds for a role (audit 2026-11-14): the human's choices in this merge
@@ -226,14 +235,14 @@ const includesDecision = (decisions: readonly MergeDecision[], decision: MergeDe
 function choiceFor(
   role: RoleId,
   choices: readonly VersionChoice[],
-  fresh: readonly MergeDecision[],
+  isFresh: IsFresh,
 ): VersionChoice | undefined {
   const own = choices.filter((d) => d.role === role);
-  const isFresh = (d: VersionChoice) => includesDecision(fresh, d);
   // The human's choices rule; differing ones hold none. A choice for a joined group replaces the
   // earlier ones of its members where it is made (kanzlei `decide`), not here: the group takes the
   // smallest id, so a member's earlier choice would look like one for the group (loop 3).
-  const ruling = own.some(isFresh) ? own.filter(isFresh) : own;
+  const made = own.filter(isFresh);
+  const ruling = made.length > 0 ? made : own;
   const [first] = ruling;
   return first && ruling.every((d) => d.contentHash === first.contentHash) ? first : undefined;
 }
@@ -257,7 +266,7 @@ function mergeGroup(
   groupId: string,
   items: readonly Checked[],
   decisions: readonly MergeDecision[],
-  fresh: readonly MergeDecision[],
+  isFresh: IsFresh,
   ids: IdSets,
   registry: FormRegistry,
 ): MergeGroup {
@@ -267,8 +276,9 @@ function mergeGroup(
   );
   const choices = relevant.filter((d): d is VersionChoice => d.kind === 'chooseVersion');
   const ruling = uniqueSorted(
-    choices.flatMap((d) => {
-      const holds = choiceFor(d.role, choices, fresh);
+    // Once per role, not per choice: a file may carry thousands for one role (audit 2026-12-24).
+    [...new Set(choices.map((d) => d.role))].flatMap((role) => {
+      const holds = choiceFor(role, choices, isFresh);
       return holds ? [holds] : [];
     }),
   );
@@ -316,7 +326,7 @@ function mergeGroup(
   for (const role of roleOrder(definition, [...versions.keys()])) {
     const entries = versions.get(role) ?? new Map<Sha256Hex, Entry>();
     const choice = ruling.find((d) => d.role === role);
-    const carried = choice !== undefined && !includesDecision(fresh, choice);
+    const carried = choice !== undefined && !isFresh(choice);
     let resolved = resolveChain(entries, choice?.contentHash);
     if (carried && 'chain' in resolved) {
       const compared = filesComparedFor(choice, items);

@@ -569,6 +569,55 @@ describe('mergeSources — questionnaires without a shared id', () => {
   });
 });
 
+// Audit 2026-12-24: a crafted merge record (its hash needs no secret) froze the Kanzlei station on
+// every change of the inbox — for 20 seconds and more, growing with the square of the entries.
+describe('mergeSources — crafted merge records', () => {
+  const withDecisions = (decisions: MergeDecision[]): MergeSource => {
+    const mergeRecord = {
+      sources: [{ fileSha256: sha('8'), questionnaireId: QUESTIONNAIRE_ID }],
+      decisions,
+    };
+    const crafted = { ...personSigned(), mergeRecord };
+    return { questionnaire: { ...crafted, mergeHash: mergeHashOf(crafted) }, fileSha256: sha('1') };
+  };
+  const hex = (i: number, digits: number) => i.toString(16).padStart(digits, '0');
+  const timed = (run: () => void) => {
+    const started = performance.now();
+    run();
+    return performance.now() - started;
+  };
+
+  it('settles thousands of carried choices for one role at once, next to an own decision', () => {
+    const source = withDecisions(
+      Array.from({ length: 2000 }, (_, i) => ({
+        kind: 'chooseVersion',
+        questionnaireId: QUESTIONNAIRE_ID,
+        role: 'person',
+        contentHash: hex(i, 64),
+      })),
+    );
+    const own: MergeDecision = { kind: 'link', questionnaireIds: [OTHER_ID, QUESTIONNAIRE_ID] };
+    const elapsed = timed(() => {
+      const group = only(merge([source], [own]));
+      // Choices that name different versions hold none.
+      expect(merged(group).mergeRecord?.decisions).toEqual([own]);
+    });
+    expect(elapsed).toBeLessThan(3000);
+  });
+
+  it('joins thousands of linked ids at once, listed from the largest to the smallest', () => {
+    const ids = Array.from(
+      { length: 20000 },
+      (_, i) => `${hex(20000 - i, 8)}-0000-4000-8000-000000000000`,
+    );
+    const source = withDecisions([{ kind: 'link', questionnaireIds: [QUESTIONNAIRE_ID, ...ids] }]);
+    const elapsed = timed(() => {
+      expect(only(merge([source])).questionnaireId).toBe(ids.at(-1));
+    });
+    expect(elapsed).toBeLessThan(3000);
+  });
+});
+
 describe('mergeSources — properties', () => {
   const a: MergeSource = { questionnaire: personSigned(), fileSha256: sha('1') };
   const b: MergeSource = { questionnaire: withEmployer(personSigned()), fileSha256: sha('2') };
