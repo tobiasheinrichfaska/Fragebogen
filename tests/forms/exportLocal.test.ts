@@ -226,6 +226,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     person: Answers,
     employer: Answers,
     check: (result: LugImport, version: string) => void,
+    inputs: Record<string, string> = {},
   ) => {
     const versions = mappedForms().filter((f) => f.definition.id === 'personalfragebogen');
     expect(versions.length).toBeGreaterThan(0);
@@ -241,7 +242,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
       const result = buildLugImport(q, target.definition, own, {
         mandantennummer: '10001',
         mode: 'neu',
-        inputs: INPUTS,
+        inputs: { ...INPUTS, ...inputs },
       });
       check(result, target.definition.version);
     }
@@ -447,6 +448,69 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
       return found[0];
     };
     expect(shifted('pauschal5')).not.toBe(shifted('pauschal25'));
+  });
+
+  // Audit 2026-12-24: the shifting of a 20 % tax went into the field of the 2 % tax.
+  it('writes the shifting of a flat tax only for the 2 % of a Minijob, and names it for a rate without a field', () => {
+    const yesOrNo = (result: LugImport) =>
+      result.sheet.map((row) => row.value).filter((value) => value === 'Ja' || value === 'Nein');
+    for (const [agPauschalsteuerAbgewaelzt, shown] of [
+      [true, 'Ja'],
+      [false, 'Nein'],
+    ] as const) {
+      const taxed = (agBeschaeftigungsart: string, rate: string) => ({
+        agBeschaeftigungsart,
+        agMonatsentgelt: '500,00',
+        agBesteuerung: `pauschal${rate}`,
+        agPauschalsteuerAbgewaelzt,
+      });
+      everyVersion({}, taxed('minijob', '2'), (result, version) => {
+        expect(result.problems, version).toEqual([]);
+        expect(yesOrNo(result), version).toEqual([shown]);
+      });
+      for (const [kind, rate] of [
+        ['minijob', '20'],
+        ['minijob', '25'],
+        ['minijob', '5'],
+        ['kurzfristig', '2'],
+        ['kurzfristig', '20'],
+      ] as const) {
+        everyVersion({}, taxed(kind, rate), (result, version) => {
+          expect(yesOrNo(result), version).toEqual([]);
+          const named = (text: string) => result.problems.filter((p) => p.includes(text)).length;
+          expect(named(`„pauschal ${rate} %`), version).toBe(1);
+          expect(named(`Abwälzung der Pauschalsteuer: für „${shown}“`), version).toBe(1);
+        });
+      }
+    }
+  }, 60_000);
+
+  // Audit 2026-12-24: only the employer's share was handed over; the deduction from the net pay
+  // vanished without a word.
+  it('names the savings rate of the capital-forming benefits, with its amount on the sheet', () => {
+    const vwl = {
+      agVwl: true,
+      agVwlArbeitgeber: '10,00',
+      agVwlSparrate: '41,23',
+      agVwlInstitut: 'Musterbank',
+      agVwlVertrag: 'V-77',
+      agVwlSeit: '01.2020',
+      agVwlIban: 'DE89 3704 0044 0532 0130 00',
+    };
+    everyVersion(
+      {},
+      vwl,
+      (result, version) => {
+        expect(result.problems, version).toEqual([expect.stringContaining('Sparrate')]);
+        expect(
+          result.sheet.map((row) => row.value),
+          version,
+        ).toContain('41,23');
+        expect(result.text ?? '', version).toContain(';2100;10,00');
+        expect(result.text ?? '', version).not.toContain('41,23');
+      },
+      { lohnartVwl: '2100' },
+    );
   });
 
   it('keeps the entry dates in a change of an employment (1.1.0, agAnlass = aenderung)', () => {
