@@ -249,6 +249,8 @@ describe('check hints — definition rules', () => {
       'belegSpaeterErstellt',
       'bicPasstNichtZurIban',
       'geringfuegigEntlohnt',
+      'geringfuegigEntlohntBefreiungRechtzeitig',
+      'geringfuegigEntlohntNachRegelaltersgrenze',
       'geringfuegigEntlohntNebenBefreitemMinijob',
       'geringfuegigEntlohntOhneAnderenMinijob',
       'geringfuegigNebenKurzfristigen',
@@ -259,6 +261,7 @@ describe('check hints — definition rules', () => {
       'imUebergangsbereich',
       'inSpaeteremMonat',
       'keinArbeitsentgelt',
+      'keineAusbildungsverguetung',
       'kuerzerAlsEineWoche',
       'kuerzerAlsZehnWochen',
       'kurzfristigBefristetBisDreiMonate',
@@ -535,6 +538,24 @@ describe('training without pay', () => {
     expect(none('0.01')?.holds).toBe(false);
     expect(none(['300.00'])?.holds).toBe(false);
     expect(none(null, null)).toBeUndefined();
+  });
+
+  // Audit 2026-12-24: with the column of the dates the row valid on the day counts.
+  it('takes the row valid on the start day, before the first one the earliest', () => {
+    const lowOn = (pay: (string | null)[], from: (string | null)[], on = '2026-08-01') =>
+      HINT_TESTS.hoechstensGeringverdienergrenze?.run([pay, on, null, null, null, from])?.holds;
+    const noneOn = (pay: (string | null)[], from: (string | null)[], on = '2026-08-01') =>
+      HINT_TESTS.keineAusbildungsverguetung?.run([pay, from, on])?.holds;
+    const years = ['2025-08-01', '2026-08-01', '2027-08-01'];
+    expect(lowOn(['300.00', '900.00', '1000.00'], years)).toBe(false);
+    expect(lowOn(['300.00', '900.00', '1000.00'], years, '2026-07-31')).toBe(true);
+    expect(lowOn(['900.00', '300.00'], ['2027-08-01', '2026-08-01'])).toBe(true);
+    expect(lowOn(['900.00', '300.00'], ['2028-08-01', '2027-08-01'])).toBe(true);
+    expect(noneOn(['0.00', '900.00'], years.slice(0, 2))).toBe(false);
+    expect(noneOn(['0.00', '900.00'], years.slice(0, 2), '2026-07-31')).toBe(true);
+    // Without a date the first row, as in the versions before 1.4.0.
+    expect(noneOn(['0.00', '900.00'], [null, null])).toBe(true);
+    expect(noneOn([], [])).toBeUndefined();
   });
 });
 

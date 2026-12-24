@@ -416,6 +416,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
         // Its optional arguments are the bAV, not the JAEG (audit 2026-12-23).
         call.fn !== 'hoechstensGeringverdienergrenze' &&
         call.fn !== 'keinArbeitsentgelt' &&
+        call.fn !== 'keineAusbildungsverguetung' &&
         // Its optional arguments are the hours and weeks of a shift cycle (1.4.0).
         call.fn !== 'werkstudentenprivilegNachArbeitszeit' &&
         // Theirs are earlier time with this employer, parental leave and other Minijobs (1.4.0).

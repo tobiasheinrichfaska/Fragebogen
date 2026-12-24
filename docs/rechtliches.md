@@ -438,10 +438,13 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Stunden oder in Vollzeit AV 1; Stunden unbekannt → AV 0. Immer prüfen.
 - **Altersvollrente oder Versorgung wegen Alters und kein Minijob:** Übersteigt ein als Minijob vorgesehenes
   Entgelt die Geringfügigkeitsgrenze, allein oder zusammengerechnet, gelten dieselben Personengruppen wie
-  sonst: 119, vor der Regelaltersgrenze oder mit Verzicht 120 (DEÜV Anlage 2) → prüfen.
+  sonst: 119, vor der Regelaltersgrenze oder mit Verzicht 120 (DEÜV Anlage 2) → prüfen. Dasselbe gilt für
+  Studierende mit Altersrente oder Pension, wenn die Werkstudentenregel nicht gilt (zu viele Wochenstunden,
+  Promotion, Urlaubssemester); sind Studium oder Wochenstunden unklar, heißt es „prüfen“.
 - **Ausbildung und vorgeschriebenes Vor- oder Nachpraktikum:** Geringverdienergrenze (121) und „ohne
   Arbeitsentgelt“ (0110) hängen am Betrag, nicht an der Art der Vergütung (DEÜV Anlage 2; Rundschreiben
-  Studenten und Praktikanten vom 23.11.2016, Teil C).
+  Studenten und Praktikanten vom 23.11.2016, Teil C). Bei einer Vergütung je Ausbildungsjahr zählt die Zeile,
+  die am Beginn der Beschäftigung oder am Tag der Änderung gilt.
 - **Werkstudentenregel** (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 S. 1 Nr. 2 SGB III; Rundschreiben Teil A):
   nicht bei Promotion (Tz. 1.2.2 d) und im Urlaubssemester (Tz. 1.3) → 101. Berufsbegleitend oder dual:
   nicht, wenn Studium und Beschäftigung prägend zusammenhängen (Tz. 1.4, 2.4), sonst möglich (Tz.
@@ -466,7 +469,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Entspricht sie einer vollen Erwerbsminderungsrente, ist auch die Arbeitslosenversicherung frei (§ 28
   Abs. 1 Nr. 3 SGB III). Dasselbe gilt für Personen, die bisher privat oder nicht versichert waren und
   durch die Beschäftigung versicherungspflichtig werden, und bis zum Jahresende nach einer
-  Entgelterhöhung über die Jahresarbeitsentgeltgrenze → KV 3, prüfen.
+  Entgelterhöhung über die Jahresarbeitsentgeltgrenze → KV 3, prüfen. Eine Befristung auf weniger als zehn
+  Wochen (§ 44 Abs. 2 S. 1 Nr. 3 SGB V) führt auch bei ihnen zu KV 3, prüfen.
 - **Entgelterhöhung über die Jahresarbeitsentgeltgrenze:** Die Versicherungspflicht endet erst mit
   Ablauf des Kalenderjahres, wenn auch die Grenze des nächsten Jahres überschritten wird (§ 6 Abs. 4
   SGB V) → bei einer Änderung zunächst KV 1 (ohne Anspruch auf Krankengeld 3), prüfen.
@@ -489,7 +493,9 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   aufgenommenen Minijobs und endet mit dem letzten → RV 5, wenn ein anderer laufender Minijob befreit ist;
   „schon befreit“ ohne anderen Minijob → RV 1, prüfen (Ausnahme: derselbe Arbeitgeber, unter zwei
   Monaten). Im nicht vorgeschriebenen Praktikum während des Studiums fällt kein Pauschalbeitrag an (§ 172
-  Abs. 3 S. 2 SGB VI) → RV 0.
+  Abs. 3 S. 2 SGB VI) → RV 0. Ist die Person zugleich nicht gesetzlich krankenversichert, bleibt nur die
+  Unfallversicherung → 190 mit 0000 (Geringfügigkeits-Richtlinien 2026 D 1), prüfen: Die ältere Übersicht im
+  Rundschreiben Studenten und Praktikanten vom 23.11.2016 nennt noch 109.
 - **Werkstudent und nicht vorgeschriebenes Praktikum als Minijob:** Bis zur Geringfügigkeitsgrenze sind auch
   sie geringfügig entlohnt (§ 8 Abs. 1 Nr. 1 SGB IV) → 109. Deshalb fragt der Fragebogen dort ebenfalls nach
   der Befreiung, der Art der Lohnsteuer (§ 40a Abs. 2 EStG knüpft an § 8 SGB IV an, nicht an die Bezeichnung)
@@ -548,7 +554,7 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
 
 ## Quellen
 
-- Zu Abschnitt 12 (abgerufen 24.12.2026): §§ 5, 6, 50, 175, 243 SGB V
+- Zu Abschnitt 12 (abgerufen 24.12.2026): §§ 5, 6, 44, 50, 175, 243 SGB V
   (https://www.gesetze-im-internet.de/sgb_5/), §§ 5, 172, 235 SGB VI
   (https://www.gesetze-im-internet.de/sgb_6/), §§ 27, 28 SGB III
   (https://www.gesetze-im-internet.de/sgb_3/), § 20 SGB XI

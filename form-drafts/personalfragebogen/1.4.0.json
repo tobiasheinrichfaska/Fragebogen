@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T21:00",
+  "revised": "2026-12-24T21:21",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -8539,7 +8539,14 @@
           },
           "test": {
             "fn": "hoechstensGeringverdienergrenze",
-            "args": ["avBetrag", "agBeschaeftigungsbeginn", "agBav", "bavBeitrag", "bavZuschuss"]
+            "args": [
+              "avBetrag",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "avGueltigAb"
+            ]
           },
           "reason": "Ausbildung mit einer Vergütung bis zur Geringverdienergrenze: Der Arbeitgeber trägt die Beiträge allein (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV)."
         },
@@ -8679,7 +8686,14 @@
           },
           "test": {
             "fn": "hoechstensGeringverdienergrenze",
-            "args": ["avBetrag", "agBeschaeftigungsbeginn", "agBav", "bavBeitrag", "bavZuschuss"]
+            "args": [
+              "avBetrag",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "avGueltigAb"
+            ]
           },
           "reason": "Vorgeschriebenes Vor- oder Nachpraktikum mit einer Vergütung bis zur Geringverdienergrenze."
         },
@@ -9688,6 +9702,20 @@
                   "field": "agArbeitszeitform",
                   "equals": "vollzeit"
                 }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "in": ["altersvoll", "versorgungswerkAlter"]
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -10323,6 +10351,387 @@
           }
         },
         {
+          "value": "190",
+          "reason": "Nicht vorgeschriebenes Praktikum während des Studiums, Minijob ohne Pauschalbeitrag zur Krankenversicherung (nicht gesetzlich versichert) und ohne Rentenversicherungsbeitrag (die Befreiung besteht aus einem anderen laufenden Minijob; § 172 Abs. 3 S. 2 SGB VI): nur in der Unfallversicherung versichert – Personengruppe 190, Beitragsgruppe 0000 (Geringfügigkeits-Richtlinien D 1). Die ältere Übersicht im Rundschreiben Studenten und Praktikanten vom 23.11.2016 lässt hier noch 109 zu.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "not": {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
+              },
+              {
+                "not": {
+                  "field": "fachsemester",
+                  "greaterThan": "25"
+                }
+              },
+              {
+                "field": "studienArt",
+                "in": ["vollzeit", "teilzeit", "dual"]
+              },
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "not": {
+                  "field": "rvBefreiungWunsch",
+                  "equals": "ja"
+                }
+              },
+              {
+                "not": {
+                  "field": "rvVerzicht",
+                  "equals": "ja"
+                }
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "field": "ragErreicht",
+                      "equals": "ja"
+                    },
+                    {
+                      "any": [
+                        {
+                          "field": "rentenart",
+                          "equals": "altersvoll"
+                        },
+                        {
+                          "field": "rvNieVersichert",
+                          "in": ["nieVersichert", "erstattung"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntNebenBefreitemMinijob",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo",
+              "jobRvBefreit"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "190",
+          "reason": "Nicht vorgeschriebenes Praktikum während des Studiums, Minijob ohne Pauschalbeitrag zur Krankenversicherung (nicht gesetzlich versichert) und ohne Rentenversicherungsbeitrag (Befreiung auf Antrag; § 172 Abs. 3 S. 2 SGB VI): nur in der Unfallversicherung versichert – Personengruppe 190, Beitragsgruppe 0000 (Geringfügigkeits-Richtlinien D 1). Die ältere Übersicht im Rundschreiben Studenten und Praktikanten vom 23.11.2016 lässt hier noch 109 zu.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "not": {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
+              },
+              {
+                "not": {
+                  "field": "fachsemester",
+                  "greaterThan": "25"
+                }
+              },
+              {
+                "field": "studienArt",
+                "in": ["vollzeit", "teilzeit", "dual"]
+              },
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "rvBefreiungWunsch",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntBefreiungRechtzeitig",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo",
+              "agRvBefreiungEingang"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "109",
+          "reason": "Nicht vorgeschriebenes Praktikum mit einem Entgelt bis zur Geringfügigkeitsgrenze: Minijob – nicht vorgeschriebene Praktika werden wie andere Beschäftigungen beurteilt (Rundschreiben Studenten und Praktikanten, Übersicht 3 und 4; Geringfügigkeits-Richtlinien C 2.5).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "not": {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
+              },
+              {
+                "not": {
+                  "field": "fachsemester",
+                  "greaterThan": "25"
+                }
+              },
+              {
+                "field": "studienArt",
+                "in": ["vollzeit", "teilzeit", "dual"]
+              },
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "rvBefreiungWunsch",
+                "equals": "schonBefreit"
+              },
+              {
+                "not": {
+                  "field": "rentenart",
+                  "equals": "altersvoll"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntOhneAnderenMinijob",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo",
+              "jobRvBefreit"
+            ]
+          }
+        },
+        {
+          "value": "190",
+          "reason": "Nicht vorgeschriebenes Praktikum während des Studiums, Minijob ohne Pauschalbeitrag zur Krankenversicherung (nicht gesetzlich versichert) und ohne Rentenversicherungsbeitrag (schon befreit oder wegen einer Altersrente des Versorgungswerks versicherungsfrei; § 172 Abs. 3 S. 2 SGB VI): nur in der Unfallversicherung versichert – Personengruppe 190, Beitragsgruppe 0000 (Geringfügigkeits-Richtlinien D 1). Die ältere Übersicht im Rundschreiben Studenten und Praktikanten vom 23.11.2016 lässt hier noch 109 zu.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "not": {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
+              },
+              {
+                "not": {
+                  "field": "fachsemester",
+                  "greaterThan": "25"
+                }
+              },
+              {
+                "field": "studienArt",
+                "in": ["vollzeit", "teilzeit", "dual"]
+              },
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "any": [
+                  {
+                    "field": "rvBefreiungWunsch",
+                    "equals": "schonBefreit"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "rentenart",
+                        "equals": "versorgungswerkAlter"
+                      },
+                      {
+                        "not": {
+                          "field": "rvVerzicht",
+                          "equals": "ja"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohnt",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "190",
+          "reason": "Nicht vorgeschriebenes Praktikum während des Studiums, Minijob ohne Pauschalbeitrag zur Krankenversicherung (nicht gesetzlich versichert) und ohne Rentenversicherungsbeitrag (nach der Regelaltersgrenze versicherungsfrei; § 172 Abs. 3 S. 2 SGB VI): nur in der Unfallversicherung versichert – Personengruppe 190, Beitragsgruppe 0000 (Geringfügigkeits-Richtlinien D 1). Die ältere Übersicht im Rundschreiben Studenten und Praktikanten vom 23.11.2016 lässt hier noch 109 zu.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "not": {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
+              },
+              {
+                "not": {
+                  "field": "fachsemester",
+                  "greaterThan": "25"
+                }
+              },
+              {
+                "field": "studienArt",
+                "in": ["vollzeit", "teilzeit", "dual"]
+              },
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "equals": "altersvoll"
+                  },
+                  {
+                    "field": "rvNieVersichert",
+                    "in": ["nieVersichert", "erstattung"]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "field": "rvVerzicht",
+                  "equals": "ja"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntNachRegelaltersgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo",
+              "geburtsdatum"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "109",
           "reason": "Nicht vorgeschriebenes Praktikum mit einem Entgelt bis zur Geringfügigkeitsgrenze: Minijob – nicht vorgeschriebene Praktika werden wie andere Beschäftigungen beurteilt (Rundschreiben Studenten und Praktikanten, Übersicht 3 und 4; Geringfügigkeits-Richtlinien C 2.5).",
           "when": {
@@ -10387,6 +10796,20 @@
               {
                 "field": "studienArt",
                 "equals": "dual"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "in": ["altersvoll", "versorgungswerkAlter"]
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -10405,6 +10828,20 @@
                 "not": {
                   "field": "status",
                   "equals": "student"
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "in": ["altersvoll", "versorgungswerkAlter"]
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  ]
                 }
               }
             ]
@@ -10431,6 +10868,20 @@
                 "not": {
                   "field": "grundsicherung",
                   "equals": true
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "in": ["altersvoll", "versorgungswerkAlter"]
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  ]
                 }
               }
             ]
@@ -10492,6 +10943,20 @@
                 "not": {
                   "field": "grundsicherung",
                   "equals": true
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "in": ["altersvoll", "versorgungswerkAlter"]
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  ]
                 }
               }
             ]
@@ -10565,6 +11030,20 @@
               {
                 "field": "urlaubssemester",
                 "equals": true
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "in": ["altersvoll", "versorgungswerkAlter"]
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  ]
+                }
               }
             ]
           }
@@ -10601,6 +11080,20 @@
               {
                 "field": "studienArt",
                 "equals": "promotion"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "in": ["altersvoll", "versorgungswerkAlter"]
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  ]
+                }
               }
             ]
           }
@@ -10637,7 +11130,283 @@
               {
                 "field": "fachsemester",
                 "greaterThan": "25"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "in": ["altersvoll", "versorgungswerkAlter"]
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  ]
+                }
               }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "120",
+          "reason": "Mehr als 26 Wochen im Jahr mit über 20 Wochenstunden beschäftigt: dem Erscheinungsbild nach nicht mehr studierend, daher auch in den Semesterferien keine Werkstudentenregel – versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d). Wegen der Altersrente mit Rentenversicherungspflicht 120 (vor dem Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird, oder mit Verzicht auf die Versicherungsfreiheit; § 5 Abs. 4 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      },
+                      {
+                        "field": "status",
+                        "equals": "student"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "not": {
+                        "field": "status",
+                        "equals": "student"
+                      }
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "studienArt",
+                      "in": ["promotion", "dual"]
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "ueber20hJahr",
+                "equals": true
+              },
+              {
+                "any": [
+                  {
+                    "field": "agNurSemesterferien",
+                    "equals": true
+                  },
+                  {
+                    "field": "agRandzeiten",
+                    "equals": true
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "rentenart",
+                            "in": ["altersvoll", "versorgungswerkAlter"]
+                          },
+                          {
+                            "field": "pensionArt",
+                            "equals": "alter"
+                          }
+                        ]
+                      },
+                      {
+                        "field": "rvVerzicht",
+                        "equals": "ja"
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      },
+                      {
+                        "not": {
+                          "field": "pensionArt",
+                          "equals": "alter"
+                        }
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "geburtsdatum",
+                              "onOrBefore": "1959-11-02"
+                            },
+                            {
+                              "field": "ragErreicht",
+                              "equals": "ja"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "field": "versorgungswerk",
+                          "equals": "befreit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "mehrAls26WochenUeber20Stunden",
+            "args": [
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden",
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agArbeitszeitform",
+              "agVorlesungszeitStunden"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "119",
+          "reason": "Mehr als 26 Wochen im Jahr mit über 20 Wochenstunden beschäftigt: dem Erscheinungsbild nach nicht mehr studierend, daher auch in den Semesterferien keine Werkstudentenregel – versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d). Wegen der Altersrente oder Versorgung ohne Rentenversicherungspflicht 119 (§ 5 Abs. 4 S. 1 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      },
+                      {
+                        "field": "status",
+                        "equals": "student"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "not": {
+                        "field": "status",
+                        "equals": "student"
+                      }
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "studienArt",
+                      "in": ["promotion", "dual"]
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "ueber20hJahr",
+                "equals": true
+              },
+              {
+                "any": [
+                  {
+                    "field": "agNurSemesterferien",
+                    "equals": true
+                  },
+                  {
+                    "field": "agRandzeiten",
+                    "equals": true
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "field": "versorgungswerk",
+                      "equals": "befreit"
+                    },
+                    {
+                      "not": {
+                        "any": [
+                          {
+                            "field": "geburtsdatum",
+                            "onOrBefore": "1959-11-02"
+                          },
+                          {
+                            "field": "ragErreicht",
+                            "equals": "ja"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "not": {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "mehrAls26WochenUeber20Stunden",
+            "args": [
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden",
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agArbeitszeitform",
+              "agVorlesungszeitStunden"
             ]
           },
           "check": true
@@ -10912,6 +11681,20 @@
               {
                 "field": "studienArt",
                 "equals": "teilzeit"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "studienArt",
+                      "in": ["promotion", "dual"]
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -10955,6 +11738,20 @@
                 "not": {
                   "field": "fachsemester",
                   "greaterThan": "25"
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "studienArt",
+                      "in": ["promotion", "dual"]
+                    }
+                  ]
                 }
               }
             ]
@@ -11151,6 +11948,24 @@
               {
                 "field": "studienArt",
                 "equals": "teilzeit"
+              },
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "studienArt",
+                      "in": ["promotion", "dual"]
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -11190,6 +12005,24 @@
                 "not": {
                   "field": "fachsemester",
                   "greaterThan": "25"
+                }
+              },
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "studienArt",
+                      "in": ["promotion", "dual"]
+                    }
+                  ]
                 }
               }
             ]
@@ -11361,6 +12194,24 @@
               {
                 "field": "studienArt",
                 "equals": "teilzeit"
+              },
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "studienArt",
+                      "in": ["promotion", "dual"]
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -11393,6 +12244,24 @@
                   "field": "fachsemester",
                   "greaterThan": "25"
                 }
+              },
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "studienArt",
+                      "in": ["promotion", "dual"]
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -11415,8 +12284,26 @@
           "value": "101",
           "reason": "Werkstudent(in), aber mehr als 20 Wochenstunden in der Vorlesungszeit (nicht überwiegend am Wochenende, abends oder nachts, oder unbefristet bzw. länger als 26 Wochen): kein Werkstudentenprivileg, versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4).",
           "when": {
-            "field": "agBeschaeftigungsart",
-            "equals": "werkstudent"
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "in": ["altersvoll", "versorgungswerkAlter"]
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         {
@@ -11435,9 +12322,249 @@
               {
                 "field": "status",
                 "equals": "student"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "in": ["altersvoll", "versorgungswerkAlter"]
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  ]
+                }
               }
             ]
           }
+        },
+        {
+          "value": "101",
+          "reason": "Eine Altersrente oder Pension neben dem Studium. Ob die Werkstudentenregel gilt (106) oder die Beschäftigung kurzfristig ist (110), ist nach den Angaben zu Studium, Befristung und Wochenstunden offen – bitte klären; sonst: Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird, und für diese Beschäftigung zugunsten des Versorgungswerks befreit: nicht rentenversicherungspflichtig, daher nicht 120 (DEÜV Anlage 2 und 16: 120 nur mit Rentenversicherung 1). Ab dem Folgemonat 119.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "all": [
+                          {
+                            "field": "status",
+                            "equals": "student"
+                          },
+                          {
+                            "field": "studienArt",
+                            "equals": "vollzeit"
+                          },
+                          {
+                            "field": "urlaubssemester",
+                            "equals": false
+                          },
+                          {
+                            "not": {
+                              "field": "fachsemester",
+                              "greaterThan": "25"
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "minijob"
+                              },
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "kurzfristig"
+                              },
+                              {
+                                "all": [
+                                  {
+                                    "field": "agBeschaeftigungsart",
+                                    "equals": "svpflichtig"
+                                  },
+                                  {
+                                    "not": {
+                                      "field": "agArbeitszeitmodell",
+                                      "equals": "altersteilzeit"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "in": [
+                            "festeTage",
+                            "wechselnd",
+                            "gleitzeit",
+                            "vertrauen",
+                            "abruf",
+                            "monatsstunden",
+                            "jahresarbeitszeit",
+                            "schicht"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitform",
+                          "equals": "vollzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "studienArt",
+                        "equals": "dual"
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "not": {
+                          "field": "status",
+                          "equals": "student"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "field": "agBefristet",
+                        "equals": true
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "fachsemester",
+                        "greaterThan": "25"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeBisMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
         },
         {
           "value": "101",
@@ -11736,6 +12863,250 @@
         },
         {
           "value": "120",
+          "reason": "Eine Altersrente oder Pension neben dem Studium. Ob die Werkstudentenregel gilt (106) oder die Beschäftigung kurzfristig ist (110), ist nach den Angaben zu Studium, Befristung und Wochenstunden offen – bitte klären; sonst: Vollrente wegen Alters nach der Regelaltersgrenze oder Versorgung wegen Alters (Pension, Versorgungswerk), mit Verzicht auf die Rentenversicherungsfreiheit (§ 5 Abs. 4 S. 2 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "all": [
+                          {
+                            "field": "status",
+                            "equals": "student"
+                          },
+                          {
+                            "field": "studienArt",
+                            "equals": "vollzeit"
+                          },
+                          {
+                            "field": "urlaubssemester",
+                            "equals": false
+                          },
+                          {
+                            "not": {
+                              "field": "fachsemester",
+                              "greaterThan": "25"
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "minijob"
+                              },
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "kurzfristig"
+                              },
+                              {
+                                "all": [
+                                  {
+                                    "field": "agBeschaeftigungsart",
+                                    "equals": "svpflichtig"
+                                  },
+                                  {
+                                    "not": {
+                                      "field": "agArbeitszeitmodell",
+                                      "equals": "altersteilzeit"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "in": [
+                            "festeTage",
+                            "wechselnd",
+                            "gleitzeit",
+                            "vertrauen",
+                            "abruf",
+                            "monatsstunden",
+                            "jahresarbeitszeit",
+                            "schicht"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitform",
+                          "equals": "vollzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "studienArt",
+                        "equals": "dual"
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "not": {
+                          "field": "status",
+                          "equals": "student"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "field": "agBefristet",
+                        "equals": true
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "fachsemester",
+                        "greaterThan": "25"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "geburtsdatum",
+                            "onOrBefore": "1959-11-02"
+                          },
+                          {
+                            "field": "ragErreicht",
+                            "equals": "ja"
+                          }
+                        ]
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "120",
           "when": {
             "all": [
               {
@@ -11943,6 +13314,226 @@
         },
         {
           "value": "119",
+          "reason": "Eine Altersrente oder Pension neben dem Studium. Ob die Werkstudentenregel gilt (106) oder die Beschäftigung kurzfristig ist (110), ist nach den Angaben zu Studium, Befristung und Wochenstunden offen – bitte klären; sonst: Versorgung wegen Alters (Pension, Versorgungswerk): rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "all": [
+                          {
+                            "field": "status",
+                            "equals": "student"
+                          },
+                          {
+                            "field": "studienArt",
+                            "equals": "vollzeit"
+                          },
+                          {
+                            "field": "urlaubssemester",
+                            "equals": false
+                          },
+                          {
+                            "not": {
+                              "field": "fachsemester",
+                              "greaterThan": "25"
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "minijob"
+                              },
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "kurzfristig"
+                              },
+                              {
+                                "all": [
+                                  {
+                                    "field": "agBeschaeftigungsart",
+                                    "equals": "svpflichtig"
+                                  },
+                                  {
+                                    "not": {
+                                      "field": "agArbeitszeitmodell",
+                                      "equals": "altersteilzeit"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "in": [
+                            "festeTage",
+                            "wechselnd",
+                            "gleitzeit",
+                            "vertrauen",
+                            "abruf",
+                            "monatsstunden",
+                            "jahresarbeitszeit",
+                            "schicht"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitform",
+                          "equals": "vollzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "studienArt",
+                        "equals": "dual"
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "not": {
+                          "field": "status",
+                          "equals": "student"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "field": "agBefristet",
+                        "equals": true
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "fachsemester",
+                        "greaterThan": "25"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "119",
           "reason": "Kein Minijob: Das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV), die Geringfügigkeitsgrenze oder fehlt. Versorgung wegen Alters (Pension, Versorgungswerk): rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI).",
           "when": {
             "all": [
@@ -12084,6 +13675,222 @@
           },
           "test": {
             "fn": "regelaltersgrenzeNichtErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
+          "value": "120",
+          "reason": "Eine Altersrente oder Pension neben dem Studium. Ob die Werkstudentenregel gilt (106) oder die Beschäftigung kurzfristig ist (110), ist nach den Angaben zu Studium, Befristung und Wochenstunden offen – bitte klären; sonst: Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: versicherungspflichtig (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI). Ab dem Folgemonat rentenversicherungsfrei – dann mit 119 ummelden, wenn die Person nicht verzichtet.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "all": [
+                          {
+                            "field": "status",
+                            "equals": "student"
+                          },
+                          {
+                            "field": "studienArt",
+                            "equals": "vollzeit"
+                          },
+                          {
+                            "field": "urlaubssemester",
+                            "equals": false
+                          },
+                          {
+                            "not": {
+                              "field": "fachsemester",
+                              "greaterThan": "25"
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "minijob"
+                              },
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "kurzfristig"
+                              },
+                              {
+                                "all": [
+                                  {
+                                    "field": "agBeschaeftigungsart",
+                                    "equals": "svpflichtig"
+                                  },
+                                  {
+                                    "not": {
+                                      "field": "agArbeitszeitmodell",
+                                      "equals": "altersteilzeit"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "in": [
+                            "festeTage",
+                            "wechselnd",
+                            "gleitzeit",
+                            "vertrauen",
+                            "abruf",
+                            "monatsstunden",
+                            "jahresarbeitszeit",
+                            "schicht"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitform",
+                          "equals": "vollzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "studienArt",
+                        "equals": "dual"
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "not": {
+                          "field": "status",
+                          "equals": "student"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "field": "agBefristet",
+                        "equals": true
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "fachsemester",
+                        "greaterThan": "25"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeBisMonatsende",
             "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
           },
           "check": true
@@ -12290,6 +14097,218 @@
               {
                 "field": "rvVerzicht",
                 "equals": "beratung"
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "119",
+          "reason": "Eine Altersrente oder Pension neben dem Studium. Ob die Werkstudentenregel gilt (106) oder die Beschäftigung kurzfristig ist (110), ist nach den Angaben zu Studium, Befristung und Wochenstunden offen – bitte klären; sonst: Vollrente wegen Alters nach dem Monat, in dem die Regelaltersgrenze erreicht wurde: rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "all": [
+                          {
+                            "field": "status",
+                            "equals": "student"
+                          },
+                          {
+                            "field": "studienArt",
+                            "equals": "vollzeit"
+                          },
+                          {
+                            "field": "urlaubssemester",
+                            "equals": false
+                          },
+                          {
+                            "not": {
+                              "field": "fachsemester",
+                              "greaterThan": "25"
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "minijob"
+                              },
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "kurzfristig"
+                              },
+                              {
+                                "all": [
+                                  {
+                                    "field": "agBeschaeftigungsart",
+                                    "equals": "svpflichtig"
+                                  },
+                                  {
+                                    "not": {
+                                      "field": "agArbeitszeitmodell",
+                                      "equals": "altersteilzeit"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "in": [
+                            "festeTage",
+                            "wechselnd",
+                            "gleitzeit",
+                            "vertrauen",
+                            "abruf",
+                            "monatsstunden",
+                            "jahresarbeitszeit",
+                            "schicht"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitform",
+                          "equals": "vollzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "studienArt",
+                        "equals": "dual"
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "not": {
+                          "field": "status",
+                          "equals": "student"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "field": "agBefristet",
+                        "equals": true
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      },
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "not": {
+                          "field": "grundsicherung",
+                          "equals": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "field": "fachsemester",
+                        "greaterThan": "25"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
               }
             ]
           },
@@ -13180,8 +15199,8 @@
             "in": ["ausbildung", "dualesStudium"]
           },
           "test": {
-            "fn": "keinArbeitsentgelt",
-            "args": ["avBetrag", "avBetrag"]
+            "fn": "keineAusbildungsverguetung",
+            "args": ["avBetrag", "avGueltigAb", "agBeschaeftigungsbeginn"]
           }
         },
         {
@@ -13249,8 +15268,8 @@
             ]
           },
           "test": {
-            "fn": "keinArbeitsentgelt",
-            "args": ["avBetrag", "avBetrag"]
+            "fn": "keineAusbildungsverguetung",
+            "args": ["avBetrag", "avGueltigAb", "agBeschaeftigungsbeginn"]
           }
         },
         {
@@ -13879,6 +15898,103 @@
               "elternzeitAnderswo"
             ]
           }
+        },
+        {
+          "value": "3",
+          "reason": "Mehr als 26 Wochen im Jahr mit über 20 Wochenstunden: keine Werkstudentenregel, versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d). Neben einer Altersvollrente, einer Rente wegen voller Erwerbsminderung oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: ermäßigter Beitrag (§ 50 Abs. 1, § 243 SGB V).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      },
+                      {
+                        "field": "status",
+                        "equals": "student"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "not": {
+                        "field": "status",
+                        "equals": "student"
+                      }
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "studienArt",
+                      "in": ["promotion", "dual"]
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "ueber20hJahr",
+                "equals": true
+              },
+              {
+                "any": [
+                  {
+                    "field": "agNurSemesterferien",
+                    "equals": true
+                  },
+                  {
+                    "field": "agRandzeiten",
+                    "equals": true
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter", "emVoll"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "in": ["alter", "dienstunfaehigkeit"]
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "in": ["altersvoll", "emVoll"]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "mehrAls26WochenUeber20Stunden",
+            "args": [
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden",
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agArbeitszeitform",
+              "agVorlesungszeitStunden"
+            ]
+          },
+          "check": true
         },
         {
           "value": "1",
@@ -15385,15 +17501,6 @@
           "check": true
         },
         {
-          "value": "1",
-          "reason": "Privat oder anderweitig versichert, aber kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen.",
-          "when": {
-            "field": "krankenversicherung",
-            "in": ["privat", "anderweitig"]
-          },
-          "check": true
-        },
-        {
           "value": "0",
           "reason": "Zurzeit nicht versichert, aber hauptberuflich selbständig: nicht krankenversicherungspflichtig, auch nicht aus einer Beschäftigung daneben (§ 5 Abs. 5 SGB V). Ob die Selbständigkeit hauptberuflich ist, entscheidet die Krankenkasse – klären, auch die Absicherung der Person.",
           "when": {
@@ -15440,6 +17547,66 @@
                 ]
               }
             ]
+          },
+          "check": true
+        },
+        {
+          "value": "3",
+          "reason": "Nicht gesetzlich versichert und kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Im Voraus auf weniger als zehn Wochen befristet; die ruhende Hauptbeschäftigung zahlt bei Krankheit kein Entgelt fort: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "agBefristet",
+                "equals": true
+              },
+              {
+                "field": "ruhendeBeschaeftigung",
+                "in": ["elternzeitHier", "unbezahlterUrlaub"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "kuerzerAlsZehnWochen",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "ruhendeBeschaeftigung",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "3",
+          "reason": "Nicht gesetzlich versichert und kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Im Voraus auf weniger als zehn Wochen befristet und keine Hauptbeschäftigung daneben: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "agBefristet",
+                "equals": true
+              }
+            ]
+          },
+          "test": {
+            "fn": "kuerzerAlsZehnWochen",
+            "args": ["agBeschaeftigungsbeginn", "agBefristetBis", "jobArt", "elternzeitAnderswo"]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Privat oder anderweitig versichert, aber kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen.",
+          "when": {
+            "field": "krankenversicherung",
+            "in": ["privat", "anderweitig"]
           },
           "check": true
         },
@@ -19489,6 +21656,99 @@
           "check": true
         },
         {
+          "value": "2",
+          "reason": "Mehr als 26 Wochen im Jahr mit über 20 Wochenstunden: keine Werkstudentenregel, versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d). Nach dem Monat, in dem die Regelaltersgrenze erreicht wurde, arbeitslosenversicherungsfrei (§ 28 Abs. 1 Nr. 1 SGB III); der Arbeitgeber trägt die Hälfte (§ 346 Abs. 3 SGB III).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      },
+                      {
+                        "field": "status",
+                        "equals": "student"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "not": {
+                        "field": "status",
+                        "equals": "student"
+                      }
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "studienArt",
+                      "in": ["promotion", "dual"]
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "ueber20hJahr",
+                "equals": true
+              },
+              {
+                "any": [
+                  {
+                    "field": "agNurSemesterferien",
+                    "equals": true
+                  },
+                  {
+                    "field": "agRandzeiten",
+                    "equals": true
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "geburtsdatum",
+                    "onOrBefore": "1959-11-02"
+                  },
+                  {
+                    "field": "ragErreicht",
+                    "equals": "ja"
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "mehrAls26WochenUeber20Stunden",
+            "args": [
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden",
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agArbeitszeitform",
+              "agVorlesungszeitStunden"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "1",
           "reason": "Mehr als 26 Wochen im Jahr mit über 20 Wochenstunden: keine Werkstudentenregel, versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d).",
           "when": {
@@ -20633,8 +22893,8 @@
             "in": ["ausbildung", "dualesStudium"]
           },
           "test": {
-            "fn": "keinArbeitsentgelt",
-            "args": ["avBetrag", "avBetrag"]
+            "fn": "keineAusbildungsverguetung",
+            "args": ["avBetrag", "avGueltigAb", "agBeschaeftigungsbeginn"]
           }
         },
         {
@@ -20702,8 +22962,8 @@
             ]
           },
           "test": {
-            "fn": "keinArbeitsentgelt",
-            "args": ["avBetrag", "avBetrag"]
+            "fn": "keineAusbildungsverguetung",
+            "args": ["avBetrag", "avGueltigAb", "agBeschaeftigungsbeginn"]
           }
         },
         {

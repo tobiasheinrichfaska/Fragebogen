@@ -361,15 +361,20 @@ export function withBav(definition: FormDefinition, values: Values): Reading {
   const added: readonly FieldType[] = ['date', ...UMWANDLUNG_ARGS];
   const start = MINIJOB_ARGS.indexOf('date');
   const bav = ids?.slice(MINIJOB_ARGS.length - UMWANDLUNG_ARGS.length, MINIJOB_ARGS.length) ?? [];
-  return (types, args) =>
-    ids === undefined ||
-    types.length !== args.length + added.length ||
-    !added.every((type, k) => types[args.length + k] === type)
+  return (types, args) => {
+    // A test may already have the start day; what follows the bAV arguments stays out.
+    const known = [0, 1].find((from) =>
+      added.slice(from).every((type, k) => types[args.length + k] === type),
+    );
+    return ids === undefined || known === undefined
       ? args
       : [
           ...args,
-          ...[ids[start], ...bav].map((id) => (id === undefined ? null : values.argumentOf(id))),
+          ...[ids[start], ...bav]
+            .slice(known)
+            .map((id) => (id === undefined ? null : values.argumentOf(id))),
         ];
+  };
 }
 
 /**
@@ -523,6 +528,31 @@ function ownMonthlyInYearlyView(
 /** An amount, or the first row of a table column. */
 const firstAmount = (pay: FieldValue | undefined) =>
   cents(Array.isArray(pay) ? (pay[0] ?? null) : (pay ?? null));
+
+/**
+ * The amount of a table that counts on a day: of the row valid last by then, before the first one of
+ * the earliest (audit 2026-12-24: a trainee in the second year got the pay of the first). Without
+ * the column of the dates, or without a date in it, the first row as before.
+ */
+function amountOn(
+  pay: FieldValue | undefined,
+  validFrom: FieldValue | undefined,
+  on: FieldValue | undefined,
+) {
+  const day = isoOrUndefined(on ?? null);
+  const rows = column(validFrom).flatMap((value, i) => {
+    const from = isoOrUndefined(value);
+    return from === undefined ? [] : [{ from, i }];
+  });
+  if (!Array.isArray(pay) || day === undefined || rows.length === 0) return firstAmount(pay);
+  const begun = rows.filter((row) => row.from <= day);
+  const row = (begun.length > 0 ? begun : rows).reduce((best, next) =>
+    (begun.length > 0 ? next.from > best.from : next.from < best.from) ? next : best,
+  );
+  return cents(pay[row.i] ?? null);
+}
+const amountOnText = (pay: string, validFrom: string, on: string) =>
+  `„${pay}“ (die Zeile, die laut „${validFrom}“ am „${on}“ gilt, vor der ersten die früheste)`;
 
 const yearOf = (on: FieldValue | undefined) =>
   typeof on === 'string' && isIsoDate(on) ? on.slice(0, 4) : undefined;
@@ -888,6 +918,26 @@ const minijobMitAnderem = (mode: 'nebenBefreitem' | 'ohneAnderen') =>
     MINIJOB_ARGS.indexOf('choice'),
     MINIJOB_LEAVE_ARGS.length,
   );
+
+/** A Minijob test with one more date, compared with the start day (audit 2026-12-24). */
+const minijobMitDatum = (
+  holds: (date: FieldValue, on: FieldValue) => boolean,
+  describe: (date: string, on: string) => string,
+): HintTest => ({
+  args: [...MINIJOB_LEAVE_ARGS, 'date'],
+  describe: (labels) =>
+    `${geringfuegigEntlohnt.describe(labels.slice(0, -1))} und ${describe(labels.at(-1) ?? '', labels[MINIJOB_ARGS.indexOf('date')] ?? '')}`,
+  run: (values) => {
+    const outcome = geringfuegigEntlohnt.run(values.slice(0, MINIJOB_LEAVE_ARGS.length));
+    if (!outcome?.holds) return outcome;
+    return holds(
+      values[MINIJOB_LEAVE_ARGS.length] ?? null,
+      values[MINIJOB_ARGS.indexOf('date')] ?? null,
+    )
+      ? outcome
+      : { holds: false, detail: [] };
+  },
+});
 
 /**
  * A Minijob next to a main employment: free in the unemployment insurance even when it is added to
@@ -2184,6 +2234,17 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   geringfuegigEntlohnt,
   geringfuegigEntlohntNebenBefreitemMinijob: minijobMitAnderem('nebenBefreitem'),
   geringfuegigEntlohntOhneAnderenMinijob: minijobMitAnderem('ohneAnderen'),
+  // Free of the RV from the start: the request not received in a later month (inSpaeteremMonat), or
+  // the month of the Regelaltersgrenze over (regelaltersgrenzeNachMonatsende).
+  geringfuegigEntlohntBefreiungRechtzeitig: minijobMitDatum(
+    (received, on) => HINT_TESTS.inSpaeteremMonat?.run([received, on])?.holds !== true,
+    (received, on) => `„${received}“ nicht in einem späteren Kalendermonat als „${on}“ liegt`,
+  ),
+  geringfuegigEntlohntNachRegelaltersgrenze: minijobMitDatum(
+    (birth, on) => HINT_TESTS.regelaltersgrenzeNachMonatsende?.run([birth, on])?.holds === true,
+    (birth, on) =>
+      `laut „${birth}“ am „${on}“ der Monat, in dem die Regelaltersgrenze erreicht wurde, abgelaufen ist`,
+  ),
   geringfuegigNebenKurzfristigen,
   geringfuegigNebenKurzfristigenUndBefreitemMinijob:
     kurzfristigAlsMinijobMitAnderem('nebenBefreitem'),
@@ -2255,14 +2316,17 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   },
   // Not without pay: DEÜV Anlage 2 (121) "Dies gilt nicht für Auszubildende ohne Arbeitsentgelt".
   // The bAV counts since 2026-12-23 (audit): the Personalfragebogen up to 1.2.0 hands over the pay
-  // only (`withBav` adds the rest), 1.3.0 hands over the bAV itself.
+  // only (`withBav` adds the rest), 1.3.0 hands over the bAV itself, 1.4.0 also from when each row
+  // of the training pay is valid.
   hoechstensGeringverdienergrenze: {
-    args: ['money', 'date', ...UMWANDLUNG_ARGS],
-    optional: 1 + UMWANDLUNG_ARGS.length,
-    describe: ([pay = '', , kind]) =>
-      `„${pay}“ (bei einer Tabelle die erste Zeile${kind === undefined ? '' : `; nach Abzug einer Entgeltumwandlung laut „${kind}“`}) über 0 € und höchstens 325 € im Monat beträgt`,
-    run: ([pay, on, kind, beitrag, zuschuss]) => {
-      const gross = firstAmount(pay);
+    args: ['money', 'date', ...UMWANDLUNG_ARGS, 'date'],
+    optional: 2 + UMWANDLUNG_ARGS.length,
+    describe: ([pay = '', on = '', kind, , , validFrom]) =>
+      validFrom === undefined
+        ? `„${pay}“ (bei einer Tabelle die erste Zeile${kind === undefined ? '' : `; nach Abzug einer Entgeltumwandlung laut „${kind}“`}) über 0 € und höchstens 325 € im Monat beträgt`
+        : `${amountOnText(pay, validFrom, on)}, nach Abzug einer Entgeltumwandlung laut „${kind ?? ''}“, über 0 € und höchstens 325 € im Monat beträgt`,
+    run: ([pay, on, kind, beitrag, zuschuss, validFrom]) => {
+      const gross = amountOn(pay, validFrom, on);
       if (gross === undefined) return undefined;
       const off = umwandlung(kind, beitrag, zuschuss, on);
       const amount = Math.max(0, gross - off.cents);
@@ -2288,6 +2352,19 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
       `„${fixed}“ bzw. „${expected}“ (bei einer Tabelle die erste Zeile) 0 € beträgt`,
     run: ([fixed, expected, on, kind, beitrag, zuschuss]) => {
       const gross = firstAmount(fixed) ?? firstAmount(expected);
+      if (gross === undefined) return undefined;
+      const amount = Math.max(0, gross - umwandlung(kind, beitrag, zuschuss, on).cents);
+      return { holds: amount === 0, detail: amount === 0 ? ['Kein Arbeitsentgelt.'] : [] };
+    },
+  },
+  // The same for a table of the pay per training year: the row valid on the start day counts.
+  keineAusbildungsverguetung: {
+    args: ['money', 'date', 'date', ...UMWANDLUNG_ARGS],
+    optional: UMWANDLUNG_ARGS.length,
+    describe: ([pay = '', validFrom = '', on = '']) =>
+      `${amountOnText(pay, validFrom, on)} 0 € beträgt`,
+    run: ([pay, validFrom, on, kind, beitrag, zuschuss]) => {
+      const gross = amountOn(pay, validFrom, on);
       if (gross === undefined) return undefined;
       const amount = Math.max(0, gross - umwandlung(kind, beitrag, zuschuss, on).cents);
       return { holds: amount === 0, detail: amount === 0 ? ['Kein Arbeitsentgelt.'] : [] };

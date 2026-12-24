@@ -38,6 +38,16 @@ import {
 
 type Row = [string, Answers, Answers, string, string];
 
+/** Answers of a student that the pension adds. */
+const early = { bezugRente: true, rentenart: 'altersvoll' };
+const workPension = {
+  geburtsdatum: '1955-05-05',
+  bezugRente: true,
+  rentenart: 'versorgungswerkAlter',
+  rvVerzicht: 'nein',
+};
+const SECOND_YEAR = { agAnlass: 'aenderung', agBeschaeftigungsbeginn: '2026-08-01' };
+
 const CASES: Record<string, Row[]> = {
   'hauptberuflich Selbständige sind nicht kv-pflichtig (§ 5 Abs. 5 SGB V)': [
     ['gesetzlich', person(selfEmployed), employer(), '101 · 1111', '101 · 0110 (p)'],
@@ -916,6 +926,247 @@ const CASES: Record<string, Row[]> = {
       '101 · 1111 (p)',
     ],
   ],
+  'eine Altersrente zählt auch, wenn die Werkstudentenregel nicht gilt (DEÜV Anlage 2)': [
+    [
+      'Vollrente vor der Regelaltersgrenze, Werkstudent mit 30 Stunden',
+      student({ ...early, geburtsdatum: '1963-05-05' }),
+      werkstudent({ agVorlesungszeitStunden: '30.00', agRandzeiten: false }),
+      '101 · 3111',
+      '120 · 3111',
+    ],
+    [
+      'Vollrente vor der Regelaltersgrenze, freiwilliges Praktikum mit 30 Stunden',
+      student({ ...early, geburtsdatum: '1963-05-05' }),
+      praktikum({ agVorlesungszeitStunden: '30.00', agRandzeiten: false }),
+      '101 · 3111',
+      '120 · 3111',
+    ],
+    [
+      'Vollrente nach der Regelaltersgrenze, Werkstudent mit 30 Stunden',
+      student({ ...early, geburtsdatum: '1955-05-05', rvVerzicht: 'nein' }),
+      werkstudent({ agVorlesungszeitStunden: '30.00', agRandzeiten: false }),
+      '101 · 3321 (p)',
+      '119 · 3321',
+    ],
+    [
+      'Altersrente des Versorgungswerks, Promotion',
+      student({ ...workPension, studienArt: 'promotion' }),
+      werkstudent({ agMonatsentgelt: '3000.00' }),
+      '106 · 0300',
+      '119 · 3321',
+    ],
+    [
+      'Altersrente des Versorgungswerks, Urlaubssemester, Verzicht',
+      student({ ...workPension, urlaubssemester: true, rvVerzicht: 'ja' }),
+      werkstudent({ agMonatsentgelt: '3000.00' }),
+      '106 · 0100',
+      '120 · 3121',
+    ],
+    [
+      'mehr als 25 Fachsemester: weiter zu prüfen',
+      student({ ...workPension, fachsemester: '30' }),
+      werkstudent({ agMonatsentgelt: '3000.00' }),
+      '101 (p) · 3321 (p)',
+      '119 (p) · 3321 (p)',
+    ],
+    [
+      'Vollrente vor der Regelaltersgrenze, duales Studium: weiter zu prüfen',
+      student({ ...early, geburtsdatum: '1963-05-05', studienArt: 'dual' }),
+      werkstudent(),
+      '106 · 0100',
+      '120 (p) · 3111 (p)',
+    ],
+    [
+      'mehr als 26 Wochen über 20 Stunden: weiter zu prüfen',
+      { ...over20('2025-07-15', '2026-02-28'), ...early, geburtsdatum: '1963-05-05' },
+      holidays(),
+      '106 · 0100 (p)',
+      '120 (p) · 3111 (p)',
+    ],
+    [
+      'als versicherungspflichtig vorgesehen, Stunden unbekannt: weiter zu prüfen',
+      student({ ...early, geburtsdatum: '1963-05-05' }),
+      employer({ agArbeitszeitmodell: 'anderes', agWochenstunden: null }),
+      '120 · 3111',
+      '120 (p) · 3111 (p)',
+    ],
+    [
+      'die Werkstudentenregel gilt: weiter 106',
+      student({ ...workPension }),
+      werkstudent(),
+      '106 · 0300',
+      '106 · 0300',
+    ],
+  ],
+  'die Ausbildungsvergütung am Beginn oder Änderungstag zählt, nicht die erste Zeile': [
+    [
+      'Änderung ins zweite Jahr mit 900 €',
+      person(),
+      training({
+        ...SECOND_YEAR,
+        ...allowances(['300.00', '2025-08-01'], ['900.00', '2026-08-01']),
+      }),
+      '121 · 1111',
+      '102 · 1111',
+    ],
+    [
+      'erstes Jahr ohne Vergütung, jetzt 900 €',
+      person(),
+      training({ ...SECOND_YEAR, ...allowances(['0.00', '2025-08-01'], ['900.00', '2026-08-01']) }),
+      '102 · 0110',
+      '102 · 1111',
+    ],
+    [
+      'dasselbe im dualen Studium',
+      person(),
+      training({
+        ...SECOND_YEAR,
+        ...allowances(['0.00', '2025-08-01'], ['900.00', '2026-08-01']),
+        agBeschaeftigungsart: 'dualesStudium',
+      }),
+      '102 · 0110',
+      '102 · 1111',
+    ],
+    [
+      'das spätere Jahr steht zuerst',
+      person(),
+      training(allowances(['900.00', '2027-03-01'], ['300.00', '2026-03-01'])),
+      '102 · 1111',
+      '121 · 1111',
+    ],
+    [
+      'alle Zeilen gelten erst nach dem Beginn: die früheste',
+      person(),
+      training(allowances(['900.00', '2027-04-01'], ['300.00', '2026-04-01'])),
+      '102 · 1111',
+      '121 · 1111',
+    ],
+  ],
+  'Minijob im freiwilligen Praktikum ohne KV- und RV-Beitrag: 190 (Geringfügigkeits-Richtlinien D 1)':
+    [
+      [
+        'privat versichert, Befreiung gewünscht',
+        intern({ rvBefreiungWunsch: 'ja' }),
+        smallInternship(),
+        '109 · 0100',
+        '190 (p) · 0000',
+      ],
+      [
+        'anderweitig versichert, Teilzeitstudium',
+        intern({
+          krankenversicherung: 'anderweitig',
+          studienArt: 'teilzeit',
+          rvBefreiungWunsch: 'ja',
+        }),
+        smallInternship(),
+        '109 · 0100',
+        '190 (p) · 0000 (p)',
+      ],
+      [
+        'keine Befreiung: weiter 109',
+        intern({ rvBefreiungWunsch: 'nein' }),
+        smallInternship(),
+        '109 · 0100',
+        '109 · 0100',
+      ],
+      [
+        'Antrag erst im Folgemonat eingegangen: bis dahin 109',
+        intern({ rvBefreiungWunsch: 'ja' }),
+        smallInternship({ agUnterlagen: ['rvBefreiung'], agRvBefreiungEingang: '2026-04-02' }),
+        '109 · 0100',
+        '109 · 0100 (p)',
+      ],
+      [
+        'ein anderer laufender Minijob ist befreit',
+        intern({ rvBefreiungWunsch: 'nein', ...runningMinijob('ja') }),
+        smallInternship({ agMonatsentgelt: '200.00' }),
+        '109 · 0100',
+        '190 (p) · 0000',
+      ],
+      [
+        'schon befreit, aber kein anderer Minijob: weiter 109',
+        intern({ rvBefreiungWunsch: 'schonBefreit' }),
+        smallInternship(),
+        '109 · 0100',
+        '109 · 0100 (p)',
+      ],
+      [
+        'Vollrente nach der Regelaltersgrenze',
+        intern({ ...early, geburtsdatum: '1955-05-05', rvVerzicht: 'nein' }),
+        smallInternship(),
+        '109 · 0300',
+        '190 (p) · 0000',
+      ],
+      [
+        'Vollrente vor der Regelaltersgrenze: weiter 109',
+        intern({ ...early, geburtsdatum: '1963-05-05', rvBefreiungWunsch: 'nein' }),
+        smallInternship(),
+        '109 · 0100',
+        '109 · 0100',
+      ],
+      [
+        'gesetzlich versichert: weiter 109',
+        intern({ krankenversicherung: 'gesetzlich', rvBefreiungWunsch: 'ja' }),
+        smallInternship(),
+        '109 · 6100',
+        '109 · 6000',
+      ],
+    ],
+  'weniger als zehn Wochen: KV 3 auch für bisher nicht gesetzlich Versicherte (§ 44 Abs. 2, § 243 SGB V)':
+    [
+      ...['keine', 'anderweitig', 'privat'].map((krankenversicherung): Row => [
+        krankenversicherung,
+        person({ krankenversicherung }),
+        employer({ agMonatsentgelt: '2000.00', agBefristet: true, agBefristetBis: '2026-05-08' }),
+        '101 · 1111 (p)',
+        '101 · 3111 (p)',
+      ]),
+      [
+        'arbeitslos und nicht versichert, kurzfristig vorgesehen',
+        person({ status: 'arbeitslos', krankenversicherung: 'keine' }),
+        shortTerm({
+          agMonatsentgelt: '2000.00',
+          agKurzfristigBis: '2026-04-25',
+          agKurzfristigArbeitstage: '40',
+          agBefristetBis: '2026-04-25',
+        }),
+        '101 (p) · 1111 (p)',
+        '101 (p) · 3111 (p)',
+      ],
+      [
+        'genau zehn Wochen',
+        person({ krankenversicherung: 'keine' }),
+        employer({ agMonatsentgelt: '2000.00', agBefristet: true, agBefristetBis: '2026-05-09' }),
+        '101 · 1111 (p)',
+        '101 · 1111 (p)',
+      ],
+      [
+        'neben einer Hauptbeschäftigung',
+        person({
+          krankenversicherung: 'keine',
+          weitereBeschaeftigung: true,
+          weitereJobs: [
+            {
+              rowId: 'r1',
+              jobArbeitgeber: 'Betrieb',
+              jobArt: 'svpflichtig',
+              jobSeit: '2025-01-01',
+              jobEntgeltMonat: '1000.00',
+            },
+          ],
+        }),
+        employer({ agMonatsentgelt: '2000.00', agBefristet: true, agBefristetBis: '2026-05-08' }),
+        '101 · 1111 (p)',
+        '101 · 1111 (p)',
+      ],
+      [
+        'hauptberuflich selbständig: weiter 0',
+        person({ ...selfEmployed, krankenversicherung: 'keine' }),
+        employer({ agMonatsentgelt: '2000.00', agBefristet: true, agBefristetBis: '2026-05-08' }),
+        '101 · 1111 (p)',
+        '101 · 0110 (p)',
+      ],
+    ],
 };
 
 function pensioner(more: Answers = {}): Answers {
@@ -972,6 +1223,39 @@ function mainJob(jobEntgeltMonat: string): Answers {
         jobArt: 'minijob',
         jobSeit: '2025-02-01',
         jobEntgeltMonat: '300.00',
+      },
+    ],
+  };
+}
+function allowances(...rows: [string, string][]): Answers {
+  return {
+    agEntgeltArt: 'ausbildungsverguetung',
+    agAusbildungsverguetung: rows.map(([avBetrag, avGueltigAb], i) => ({
+      rowId: `r${String(i + 1)}`,
+      avJahr: String(i + 1),
+      avBetrag,
+      avGueltigAb,
+    })),
+  };
+}
+/** A privately insured student in a voluntary internship at the pay of a Minijob. */
+function intern(more: Answers): Answers {
+  return student({ artLautVereinbarung: 'praktikum', krankenversicherung: 'privat', ...more });
+}
+function smallInternship(more: Answers = {}): Answers {
+  return praktikum({ agMonatsentgelt: '500.00', agVorlesungszeitStunden: '15.00', ...more });
+}
+function runningMinijob(jobRvBefreit: string): Answers {
+  return {
+    weitereBeschaeftigung: true,
+    weitereJobs: [
+      {
+        rowId: 'r1',
+        jobArbeitgeber: 'Laden',
+        jobArt: 'minijob',
+        jobSeit: '2025-02-01',
+        jobEntgeltMonat: '200.00',
+        jobRvBefreit,
       },
     ],
   };
