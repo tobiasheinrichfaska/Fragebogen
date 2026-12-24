@@ -1256,8 +1256,7 @@ Key design decisions (details in `docs/plan.md`):
   starts in its own environment (MT-40 makes both its real files in one run, MT-95 starts from a signed
   Monatsmeldung start point). A start point signs with a typed name, so a drawn
   signature is tested in MT-21 only; prepared inputs carry no file of their own and the same time for
-  every part. Two start points share one questionnaire only while the test page stays open — after a
-  reload the second one builds a new questionnaire.
+  every part. Every opening of a start point builds a new questionnaire.
 - **SV proposals and the 256 examples** (2026-11-03, `docs/sv-vorgaben/`): all 248 mappable ones match
   (81 official, 75 insurer, 76 course/publisher, 16 AOK portal). A student in a job chosen as Minijob or
   "sv-pflichtig" that is not a Minijob gets the Werkstudentenregel only with the weekly hours of the
@@ -1379,8 +1378,8 @@ Key design decisions (details in `docs/plan.md`):
   (which applies in 2026 is unclear; the change log dates the new check to 01.01.2027); the state of
   birth offers only Anlage 8 Teil A (current states) — whether historical keys (Teil B) are allowed
   there is not stated; the tables carry no licence, the Impressum allows unchanged quotation with the
-  source (they are copied unchanged, with source). Field lengths of the reports (e.g. family name 30,
-  street 33, house number 9 characters) are not enforced.
+  source (they are copied unchanged, with source). The field lengths of the reports (e.g. family
+  name 30, street 33, house number 9 characters) are enforced except in the frozen Sofortmeldung 0.2.0.
 - **Answers of the frozen Sofortmeldung 0.1.0** for nationality, state of birth, foreign state and
   "Straße und Hausnummer" are free text and are not taken over into the drafts (new field ids for the
   list fields and the street without number — field ids never change meaning).
@@ -1582,8 +1581,9 @@ Key design decisions (details in `docs/plan.md`):
   (no § 26 BDSG; Art. 20 DSGVO limited to contract-based processing; web-server logs named); the
   sentence for the homepage privacy statement went to Tobias (not in the repo). Drafts are never
   bundled into the public app.
-- **Versicherungsnummer:** only shape and check digit; area number and the birth-date part are not
-  checked (a cross-check with the birth date will be a form rule).
+- **Versicherungsnummer:** only shape and check digit are hard errors; a mismatch of the birth-date
+  part, initial or serial number is only a check hint (`versicherungsnummerWeichtAb`, not in the
+  Sofortmeldung 0.2.0); the area number is not checked.
 - **Money:** at most 2 decimals, no negative amounts, at most 12 integer digits.
 - **Field type `file`** is not normalised yet (`type.unsupported`). No compute functions exist yet,
   so `computed` fields are rejected.
@@ -1612,8 +1612,8 @@ Key design decisions (details in `docs/plan.md`):
   part's visible fields from its own data. The way around is `fromRole`: the other role's answer is
   copied into the own part (only from a **sealed** part; an employer draft on the same device does not
   count), so it depends on the station order whether the person is asked. Whole **roles** can depend on another role's sealed
-  answers (`requiredIf: { kind: 'answer' }`, e.g. the spouse at a joint assessment). No date/age
-  comparisons in conditions.
+  answers (`requiredIf: { kind: 'answer' }`, e.g. the spouse at a joint assessment). Conditions
+  compare a date only with a fixed day (`onOrBefore`), never two dates or a computed age.
 - **A taken-over answer the other role later withdraws or changes** (audit 2026-11-14; since the
   same day the draft marks copies, `Part.preset`): in a **draft** a copy (`fromRole`) or proposal
   (`changeable`) nobody changed follows its source — a newer value replaces it, a value the source
