@@ -50,8 +50,8 @@ Mieterselbstauskunft.
   Netzverbindungen.
 - Einen Zwischenstand speichern Sie ausdrücklich als Datei. Nur die Online-Fassung (https) merkt
   sich ungesicherte Angaben im Browser dieses Geräts, damit eine versehentliche Unterbrechung nichts
-  kostet – bis die PDF oder ein Zwischenstand gespeichert ist, der Fragebogen verworfen wird, oder
-  höchstens 7 Tage. Kein Cookie: Nichts davon geht an den Server. Eine heruntergeladene Kopie
+  kostet – bis die PDF oder ein Zwischenstand gespeichert, ein Link kopiert oder der Fragebogen
+  geschlossen oder verworfen ist, höchstens 7 Tage. Kein Cookie: Nichts davon geht an den Server. Eine heruntergeladene Kopie
   (`file://`) speichert nichts.
 - Wird die Datei von einer Webseite geladen, liefert der Server nur die Datei aus. Alle Eingaben
   bleiben auf dem Gerät.

@@ -259,3 +259,11 @@ describe('a calendar as a question of its own', () => {
     ]);
   });
 });
+
+describe('what the start page says about the browser memory', () => {
+  it('names every way the kept questionnaire goes (resume.ts), not only the PDF and discarding', () => {
+    const text = /'([^']*merkt sich dieser Browser[^']*)'/.exec(source('StartScreen.tsx'))?.[1];
+    for (const word of ['7 Tage', 'PDF', 'Zwischenstand', 'Link', 'geschlossen', 'verworfen'])
+      expect(text).toContain(word);
+  });
+});
