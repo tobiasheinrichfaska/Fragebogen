@@ -377,9 +377,10 @@ describe('Dienstwagen — standard only', () => {
     expect(ids({ agErsteTaetigkeitsstaette: 'keine' })).not.toContain(
       'agErsteTaetigkeitsstaetteAnschrift',
     );
-    expect(ids({ agErsteTaetigkeitsstaette: 'keine', agFahrtenWohnung: true })).not.toEqual(
-      expect.arrayContaining(['agFahrtenWohnung', 'agPauschal15']),
-    );
+    // One check per question: neither may be asked, also not alone.
+    const withoutWorkplace = ids({ agErsteTaetigkeitsstaette: 'keine', agFahrtenWohnung: true });
+    expect(withoutWorkplace).not.toContain('agFahrtenWohnung');
+    expect(withoutWorkplace).not.toContain('agPauschal15');
   });
 
   // Tobias 2026-12-20: the person is never asked whether the drives are allowed or made; the address
