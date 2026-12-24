@@ -147,3 +147,15 @@ describe('Eigenbeleg review 2026-12-02', () => {
     );
   });
 });
+
+// Audit 2026-12-24: the limits of § 6 Abs. 2 EStG are tested without the VAT in the price, whether or
+// not it is deductible (R 9b Abs. 2 S. 1, 2 EStR); only a gift is tested gross.
+it('names the net price for the limit of geringwertige Wirtschaftsgüter', () => {
+  const hint = checkHints(
+    draftWith(AUSGABE, { artAusgabe: 'anschaffung', betrag: '900,00' }),
+    form.definition,
+  ).find((h) => h.id === 'anschaffung');
+  expect(hint?.message).toContain('ohne die im Preis enthaltene Umsatzsteuer');
+  expect(hint?.message).not.toContain('brutto');
+  expect(hint?.source).toContain('R 9b Abs. 2 Satz 1, 2 EStR');
+});

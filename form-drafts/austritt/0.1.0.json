@@ -1,7 +1,7 @@
 {
   "id": "austritt",
   "version": "0.1.0",
-  "revised": "2026-12-24T15:56",
+  "revised": "2026-12-24T20:02",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht.",
@@ -447,7 +447,7 @@
           "type": "choice",
           "label": "Art der Kündigung",
           "question": "Mit Kündigungsfrist oder fristlos?",
-          "help": "Fristlos kündigen kann man nur innerhalb von zwei Wochen, nachdem man die Gründe erfahren hat (§ 626 Abs. 2 BGB).",
+          "help": "Fristlos kündigen kann man nur innerhalb von zwei Wochen, nachdem man die Gründe erfahren hat (§ 626 Abs. 2 BGB). Eine Kündigung in der Probezeit einer Ausbildung ist ordentlich, auch wenn dort keine Frist gilt (§ 22 Abs. 1 BBiG).",
           "required": true,
           "showIf": {
             "field": "agBeendigungsart",
@@ -467,10 +467,10 @@
           "type": "boolean",
           "label": "Kündigung in der Probezeit",
           "question": "Ging die Kündigung während einer vereinbarten Probezeit zu?",
-          "help": "In einer Probezeit von höchstens sechs Monaten gilt eine Frist von zwei Wochen (§ 622 Abs. 3 BGB).",
+          "help": "In einer Probezeit von höchstens sechs Monaten gilt eine Frist von zwei Wochen (§ 622 Abs. 3 BGB), in der Probezeit einer Ausbildung gar keine (§ 22 Abs. 1 BBiG).",
           "required": true,
           "showIf": { "field": "agKuendigungArt", "equals": "ordentlich" },
-          "because": "Nur bei einer ordentlichen Kündigung kommt es auf die Frist an; in der Probezeit ist sie kürzer (§ 622 Abs. 3 BGB).",
+          "because": "Nur bei einer ordentlichen Kündigung kommt es auf die Frist an; in der Probezeit ist sie kürzer (§ 622 Abs. 3 BGB) oder entfällt bei einer Ausbildung (§ 22 Abs. 1 BBiG).",
           "purpose": "Maßgebende Kündigungsfrist in der Arbeitsbescheinigung (§ 312 SGB III)"
         },
         {
@@ -764,28 +764,12 @@
       "title": "Kündigungsfrist und Sonderregeln",
       "fields": [
         {
-          "id": "agKuendigungsfrist",
-          "role": "arbeitgeber",
-          "type": "number",
-          "label": "Kündigungsfrist des Arbeitgebers (Zahl)",
-          "question": "Welche Frist hätte für eine ordentliche Kündigung durch Sie gegolten? Bitte zuerst nur die Zahl.",
-          "help": "Gemeint ist immer die Frist für Ihre Kündigung als Arbeitgeber – auch wenn die Person gekündigt hat oder Sie einen Aufhebungsvertrag geschlossen haben –, und zwar am Tag der Kündigung oder des Vertrags. Sie ergibt sich aus dem Gesetz, einem Tarifvertrag oder dem Arbeitsvertrag; in einer vereinbarten Probezeit sind es zwei Wochen. War die ordentliche Kündigung ausgeschlossen, tragen Sie die Frist ein, die ohne den Ausschluss gegolten hätte; nach dem Ausschluss fragt der Fragebogen danach. Beispiel „2 Monate zum Monatsende“: Tragen Sie 2 ein. Die App berechnet die Frist nicht.",
-          "required": true,
-          "showIf": {
-            "field": "agBeendigungsart",
-            "in": ["kuendigungArbeitgeber", "kuendigungPerson", "aufhebungsvertrag"]
-          },
-          "because": "Beim Ende einer Befristung oder Ausbildung und beim Tod fragt die Arbeitsbescheinigung keine Kündigungsfrist.",
-          "purpose": "Arbeitsbescheinigung (§ 312 SGB III): maßgebende Kündigungsfrist; Ruhen des Arbeitslosengelds bei einer Abfindung (§ 158 Abs. 1 SGB III)",
-          "decimals": 0,
-          "min": 1
-        },
-        {
           "id": "agKuendigungsfristEinheit",
           "role": "arbeitgeber",
           "type": "choice",
           "label": "Einheit der Kündigungsfrist",
-          "question": "In welcher Einheit ist die Frist bemessen?",
+          "question": "Welche Frist hätte für eine ordentliche Kündigung durch Sie gegolten? Bitte zuerst nur die Einheit.",
+          "help": "Gemeint ist immer die Frist für Ihre Kündigung als Arbeitgeber – auch wenn die Person gekündigt hat oder Sie einen Aufhebungsvertrag geschlossen haben –, und zwar am Tag der Kündigung oder des Vertrags. Sie ergibt sich aus dem Gesetz, einem Tarifvertrag oder dem Arbeitsvertrag; in einer vereinbarten Probezeit sind es zwei Wochen, in der Probezeit einer Ausbildung gilt keine Frist (§ 22 Abs. 1 BBiG). War die ordentliche Kündigung ausgeschlossen, geben Sie die Frist an, die ohne den Ausschluss gegolten hätte; nach dem Ausschluss fragt der Fragebogen später. Beispiel „2 Monate zum Monatsende“: Wählen Sie hier „Monate“; die Zahl 2 und das Monatsende fragt der Fragebogen danach. Die App berechnet die Frist nicht.",
           "required": true,
           "showIf": {
             "field": "agBeendigungsart",
@@ -797,8 +781,25 @@
             { "id": "kalendertage", "label": "Tage (Kalendertage)" },
             { "id": "werktage", "label": "Werktage" },
             { "id": "wochen", "label": "Wochen" },
-            { "id": "monate", "label": "Monate" }
+            { "id": "monate", "label": "Monate" },
+            { "id": "keine", "label": "Keine Frist (Probezeit einer Ausbildung)" }
           ]
+        },
+        {
+          "id": "agKuendigungsfrist",
+          "role": "arbeitgeber",
+          "type": "number",
+          "label": "Kündigungsfrist des Arbeitgebers (Zahl)",
+          "question": "Wie lang wäre diese Frist gewesen? Bitte nur die Zahl, z. B. 2 für zwei Monate.",
+          "required": true,
+          "showIf": {
+            "field": "agKuendigungsfristEinheit",
+            "in": ["kalendertage", "werktage", "wochen", "monate"]
+          },
+          "because": "Nur wenn eine Kündigungsfrist gilt; in der Probezeit einer Ausbildung gibt es keine (§ 22 Abs. 1 BBiG).",
+          "purpose": "Arbeitsbescheinigung (§ 312 SGB III): maßgebende Kündigungsfrist; Ruhen des Arbeitslosengelds bei einer Abfindung (§ 158 Abs. 1 SGB III)",
+          "decimals": 0,
+          "min": 1
         },
         {
           "id": "agKuendigungsfristZum",
@@ -809,10 +810,10 @@
           "help": "Bei der gesetzlichen Grundfrist von vier Wochen sind der 15. und das Monatsende möglich (§ 622 Abs. 1 BGB); maßgeblich ist dann der frühere Termin, zu dem die Frist ab dem Zugang noch gewahrt wäre.",
           "required": true,
           "showIf": {
-            "field": "agBeendigungsart",
-            "in": ["kuendigungArbeitgeber", "kuendigungPerson", "aufhebungsvertrag"]
+            "field": "agKuendigungsfristEinheit",
+            "in": ["kalendertage", "werktage", "wochen", "monate"]
           },
-          "because": "Beim Ende einer Befristung oder Ausbildung und beim Tod fragt die Arbeitsbescheinigung keine Kündigungsfrist.",
+          "because": "Nur wenn eine Kündigungsfrist gilt; in der Probezeit einer Ausbildung gibt es keine (§ 22 Abs. 1 BBiG).",
           "purpose": "Arbeitsbescheinigung (§ 312 SGB III): Termin der Kündigungsfrist",
           "options": [
             { "id": "wochenende", "label": "zum Ende einer Woche" },
@@ -1533,14 +1534,14 @@
       "id": "hinweisFristen",
       "role": "arbeitgeber",
       "title": "Kündigungsfristen",
-      "text": "Ohne abweichende Regel beträgt die Frist vier Wochen zum 15. oder zum Ende eines Monats. Kündigen Sie als Arbeitgeber, verlängert sie sich nach zwei Jahren Betriebszugehörigkeit auf einen Monat und steigt bis auf sieben Monate nach zwanzig Jahren, jeweils zum Monatsende. In einer vereinbarten Probezeit von höchstens sechs Monaten gelten zwei Wochen. Ein Tarifvertrag kann andere Fristen vorsehen. Für die beschäftigte Person darf keine längere Frist gelten als für Sie (§ 622 BGB). Eine fristlose Kündigung ist nur innerhalb von zwei Wochen möglich, nachdem Sie die Gründe erfahren haben (§ 626 Abs. 2 BGB).\n\nDas ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.",
-      "asOf": "2026-11-03",
+      "text": "Ohne abweichende Regel beträgt die Frist vier Wochen zum 15. oder zum Ende eines Monats. Kündigen Sie als Arbeitgeber, verlängert sie sich nach zwei Jahren Betriebszugehörigkeit auf einen Monat und steigt bis auf sieben Monate nach zwanzig Jahren, jeweils zum Monatsende. In einer vereinbarten Probezeit von höchstens sechs Monaten gelten zwei Wochen; in der Probezeit einer Ausbildung kann jede Seite jederzeit ohne Frist kündigen (§ 22 Abs. 1 BBiG). Ein Tarifvertrag kann andere Fristen vorsehen. Für die beschäftigte Person darf keine längere Frist gelten als für Sie (§ 622 BGB). Eine fristlose Kündigung ist nur innerhalb von zwei Wochen möglich, nachdem Sie die Gründe erfahren haben (§ 626 Abs. 2 BGB).\n\nDas ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.",
+      "asOf": "2026-12-24",
       "acknowledgement": "read",
       "showIf": {
         "field": "agBeendigungsart",
         "in": ["kuendigungArbeitgeber", "kuendigungPerson", "aufhebungsvertrag"]
       },
-      "because": "Die Kündigungsfristen gelten bei einer Kündigung; beim Aufhebungsvertrag fragt der Fragebogen, ob die Frist eingehalten wurde."
+      "because": "Die Kündigungsfristen gelten bei einer Kündigung; beim Aufhebungsvertrag fragt der Fragebogen nach der Frist, die für eine Kündigung durch den Arbeitgeber gegolten hätte."
     },
     {
       "id": "hinweisBesondererSchutz",
@@ -1650,13 +1651,24 @@
     },
     {
       "id": "fristSehrKurz",
-      "when": { "field": "agKuendigungArt", "equals": "ordentlich" },
+      "when": {
+        "all": [
+          { "field": "agKuendigungArt", "equals": "ordentlich" },
+          { "not": { "field": "agKuendigungsfristEinheit", "equals": "keine" } }
+        ]
+      },
       "test": {
         "fn": "kuerzerAlsEineWoche",
         "args": ["agKuendigungZugang", "agEndeArbeitsverhaeltnis"]
       },
       "message": "Ordentliche Kündigung, aber weniger als eine Woche zwischen Zugang und Ende. Kündigungsfrist und Ende prüfen.",
       "source": "§ 622 BGB"
+    },
+    {
+      "id": "ausbildungProbezeitOhneFrist",
+      "when": { "field": "agKuendigungsfristEinheit", "equals": "keine" },
+      "message": "Keine Kündigungsfrist angegeben (Probezeit einer Ausbildung). Prüfen, ob es eine Ausbildung in der Probezeit war. Die Arbeitsbescheinigung verlangt eine Zahl für die Kündigungsfrist und nimmt 0 nicht an: Mit der Agentur für Arbeit klären, was einzutragen ist.",
+      "source": "§ 22 Abs. 1 BBiG; BEA-Datensatz, Datenbaustein DBKE (Fehler DBKE242)"
     },
     {
       "id": "freistellungNachEnde",
@@ -1810,7 +1822,7 @@
         "args": ["agEndeArbeitsverhaeltnis", "agBefristungUrspruenglichBis"]
       },
       "message": "Das Ende des Arbeitsverhältnisses liegt nach dem Ende der Befristung laut Vertrag. Bei einer unbefristeten Fortsetzung ist es keine Befristung mehr; Daten prüfen.",
-      "source": "§ 15 Abs. 5 TzBfG"
+      "source": "§ 15 Abs. 6 TzBfG"
     },
     {
       "id": "endeNachBefristungVerlaengert",
@@ -1823,7 +1835,7 @@
       },
       "test": { "fn": "spaeterAls", "args": ["agEndeArbeitsverhaeltnis", "agBefristetBis"] },
       "message": "Das Ende des Arbeitsverhältnisses liegt nach dem Ende der zuletzt verlängerten Befristung. Bei einer unbefristeten Fortsetzung ist es keine Befristung mehr; Daten prüfen.",
-      "source": "§ 15 Abs. 5 TzBfG"
+      "source": "§ 15 Abs. 6 TzBfG"
     },
     {
       "id": "altersteilzeitEnde",

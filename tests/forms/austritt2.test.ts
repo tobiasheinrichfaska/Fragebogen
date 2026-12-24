@@ -1,7 +1,8 @@
 // Austritt draft 0.1.0, audit findings of 2026-12-02: the date of a Kündigung only on paper, further
-// check hints, a reference and the bounds of the end date. Fictitious data.
+// check hints, a reference and the bounds of the end date; later audit findings follow. Fictitious
+// data.
 import { join } from 'node:path';
-import { missingRequired } from '../../src/logic/form';
+import { missingRequired, visibleFields } from '../../src/logic/form';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { checkHints } from '../../src/logic/hints';
 import type { Questionnaire } from '../../src/logic/model';
@@ -198,3 +199,67 @@ it('asks the form of the fixed term anew instead of taking the answer given at h
   expect(data(questionnaire).agBefristungSchriftlich).toBeUndefined();
   expect(missing(questionnaire)).toContain('agBefristungSchriftlich');
 });
+
+// Audit 2026-12-24: § 22 Abs. 1 BBiG — in the probation of a training either side may give notice at
+// any time without a period; the form demanded a period of at least 1.
+describe('a dismissal in the probation of a training has no notice period', () => {
+  const PERIOD = ['agKuendigungsfrist', 'agKuendigungsfristZum'];
+  const visible = (q: Questionnaire) =>
+    visibleFields(form.definition, ROLE, data(q)).map((f) => f.id);
+
+  it.each(['kuendigungArbeitgeber', 'kuendigungPerson', 'aufhebungsvertrag'])(
+    'takes „keine Frist“ and then asks no length and no end date: %s',
+    (agBeendigungsart) => {
+      const q = draftWith({ ...KUENDIGUNG, agBeendigungsart, agKuendigungsfristEinheit: 'keine' });
+      expect(visible(q)).toContain('agKuendigungsfristEinheit');
+      for (const id of PERIOD) {
+        expect(visible(q)).not.toContain(id);
+        expect(missing(q)).not.toContain(id);
+      }
+      expect(hintIds(q)).toContain('ausbildungProbezeitOhneFrist');
+    },
+  );
+
+  it('asks length and end date for every real unit, and still refuses a length of 0', () => {
+    const units = fieldOf('agKuendigungsfristEinheit')?.options?.map((o) => o.id) ?? [];
+    expect(units).toEqual(['kalendertage', 'werktage', 'wochen', 'monate', 'keine']);
+    for (const agKuendigungsfristEinheit of units.filter((id) => id !== 'keine')) {
+      const q = draftWith({ ...KUENDIGUNG, agKuendigungsfristEinheit });
+      expect(missing(q)).toEqual(expect.arrayContaining(PERIOD));
+      expect(setValue(q, form, ROLE, 'agKuendigungsfrist', '0')).toMatchObject({ ok: false });
+      expect(hintIds(q)).not.toContain('ausbildungProbezeitOhneFrist');
+    }
+  });
+
+  it('does not call an end within a week too short then', () => {
+    const short = {
+      ...KUENDIGUNG,
+      agKuendigungArt: 'ordentlich',
+      agKuendigungZugang: '30.12.2026',
+    };
+    expect(hintIds(draftWith(short))).toContain('fristSehrKurz');
+    expect(hintIds(draftWith({ ...short, agKuendigungsfristEinheit: 'keine' }))).not.toContain(
+      'fristSehrKurz',
+    );
+  });
+
+  it('says so wherever the two weeks of an agreed probation are named', () => {
+    const notice = form.definition.infoBlocks.find((b) => b.id === 'hinweisFristen')?.text;
+    for (const text of [
+      fieldOf('agKuendigungProbezeit')?.help,
+      fieldOf('agKuendigungsfristEinheit')?.help,
+      notice,
+    ]) {
+      expect(text).toContain('§ 22 Abs. 1 BBiG');
+    }
+  });
+});
+
+// Audit 2026-12-24: Abs. 5 is the right to terminate a contract for life or over five years.
+it.each(['endeNachBefristung', 'endeNachBefristungVerlaengert'])(
+  'cites the continuation after a fixed term correctly: %s',
+  (id) => {
+    const hint = form.definition.checkHints?.find((h) => h.id === id);
+    expect(hint?.source).toBe('§ 15 Abs. 6 TzBfG');
+  },
+);
