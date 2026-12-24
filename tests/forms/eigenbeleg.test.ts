@@ -315,6 +315,7 @@ describe('exclusions', () => {
       const q = draftWith(PARKEN, { artAusgabe: art }, END);
       expect(excluded(q)).toEqual([art]);
       expect(sealed(q)).toMatchObject({ ok: false, code: 'outOfScope' });
+      expect(transmissionBlockers(q, form).map((b) => b.code)).toContain('outOfScope');
     },
   );
 

@@ -73,24 +73,33 @@ describe('export mapping', () => {
     expect(checkExportMapping(mapping(), definition)).toEqual([]);
   });
 
-  it('refuses unknown keys, a missing or a second source and a bad slice', () => {
+  /** Messages of the example mapping with its first field replaced. */
+  const messagesWith = (field: Record<string, unknown>): string[] => {
     const raw = structuredClone(mappingsRaw) as unknown as Record<string, unknown>[];
     const record = (raw[0]?.records as Record<string, unknown>[])[0] as Record<string, unknown>;
-    (record.fields as Record<string, unknown>[])[0] = {
-      name: 'X',
-      values: [{ field: 'familienname', const: 'zwei' }],
-      extra: true,
-    };
+    (record.fields as Record<string, unknown>[])[0] = field;
     const parsed = parseExportMappings(raw);
-    expect(parsed.ok).toBe(false);
-    const messages = parsed.ok ? [] : parsed.issues.map((i) => i.message);
-    expect(messages).toEqual(
-      expect.arrayContaining([
-        'unknown property',
-        'needs exactly one of field, derivation, const, blank, input, first',
-      ]),
-    );
-    expect(parseExportMappings([{ ...raw[0], version: 2 }]).ok).toBe(false);
+    return parsed.ok ? [] : parsed.issues.map((i) => i.message);
+  };
+  const ONE_SOURCE = 'needs exactly one of field, derivation, const, blank, input, first';
+  const SLICE = 'expected [start, end) with start < end';
+
+  it('refuses unknown keys and another version', () => {
+    const values = [{ field: 'familienname' }];
+    expect(messagesWith({ name: 'X', values })).toEqual([]);
+    expect(messagesWith({ name: 'X', values, extra: true })).toEqual(['unknown property']);
+    expect(parseExportMappings([{ ...mappingsRaw[0], version: 2 }]).ok).toBe(false);
+  });
+
+  it.each<[string, Record<string, unknown>, string]>([
+    ['a second source', { field: 'familienname', const: 'zwei' }, ONE_SOURCE],
+    ['a missing source', { optional: true }, ONE_SOURCE],
+    ['a slice that ends before it starts', { field: 'familienname', slice: [4, 0] }, SLICE],
+    ['an empty slice', { field: 'familienname', slice: [4, 4] }, SLICE],
+    ['a slice without an end', { field: 'familienname', slice: [4] }, 'needs at least 2 item(s)'],
+    ['a slice of three numbers', { field: 'familienname', slice: [0, 4, 8] }, SLICE],
+  ])('refuses %s', (_name, value, message) => {
+    expect(messagesWith({ name: 'X', values: [value] })).toContain(message);
   });
 
   it('checks fields, proposals, list codes and the number of sub-fields against the form', () => {

@@ -296,7 +296,10 @@ describe('Kennzeichen Übergangsbereich', () => {
     });
   });
 
-  it('adds the other jobs and asks for a check (§ 20 Abs. 2 SGB IV)', () => {
+  it.each([
+    ['1.500 € + 300 €: within the range, to be checked', '300,00', '1', true],
+    ['1.500 € + 1.000 €: above the range', '1.000,00', '0', false],
+  ])('adds the other jobs (§ 20 Abs. 2 SGB IV), %s', (_name, otherPay, value, check) => {
     const result = proposals(monatlich('1.500,00'), {
       ...GKV,
       weitereBeschaeftigung: true,
@@ -306,14 +309,13 @@ describe('Kennzeichen Übergangsbereich', () => {
           jobArbeitgeber: 'Muster GmbH',
           jobArt: 'svpflichtig',
           jobSeit: '01.01.2025',
-          jobEntgeltMonat: '1.000,00',
+          jobEntgeltMonat: otherPay,
           jobStundenWoche: '10',
           jobRvBefreit: 'nein',
         },
       ],
     }).get('uebergangsbereich');
-    // 2.500 € together: above the Übergangsbereich.
-    expect(result).toMatchObject({ status: 'proposed', value: '0' });
+    expect(result).toMatchObject({ status: 'proposed', value, check });
   });
 });
 
