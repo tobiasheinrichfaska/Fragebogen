@@ -6,7 +6,7 @@
 | Angabe | Wert |
 | --- | --- |
 | Formular | dienstwagen, Version 1.2.0 |
-| Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
+| Status | Veröffentlicht und eingefroren |
 | Gültigkeit | gilt für „Angaben gelten ab“ ab 01.01.2026 |
 | Stand | zuletzt überarbeitet am 24.12.2026 um 06:32 |
 | Definition (SHA-256) | efd5b3c1864f7716afa82072cab5a266b1679367d0d3141b8d1c5bbcdbb5369b |

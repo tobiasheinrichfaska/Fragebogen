@@ -1,4 +1,4 @@
-// Dienstwagen 1.1.0, audit follow-up: order of the dates, plausible limits, the contradiction in
+// Dienstwagen 1.1.0 and 1.2.0, audit follow-up: order of the dates, plausible limits, the contradiction in
 // the special cases, and the person without an erste Tätigkeitsstätte. Fictitious data.
 import { join } from 'node:path';
 import { formCatalogue } from '../../src/logic/catalogue';
@@ -14,11 +14,11 @@ import {
   startPart,
   type Transition,
 } from '../../src/logic/questionnaire';
-import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
 const form = registeredFrom(readJson(join(FORMS_DIR, 'dienstwagen', '1.1.0.json')));
-const draft = registeredFrom(readJson(join(DRAFTS_DIR, 'dienstwagen', '1.2.0.json')));
+const v120 = registeredFrom(readJson(join(FORMS_DIR, 'dienstwagen', '1.2.0.json')));
 const fields = new Map(
   form.definition.sections.flatMap((section) => section.fields).map((f) => [f.id, f]),
 );
@@ -200,7 +200,7 @@ describe('Dienstwagen — the proposed rate', () => {
     ['59.001', '0,5 %', 'über der Grenze'],
   ])('electric, bought in 2018, first handed over in 2019, for %s', (preis, value, reason) => {
     const values = { ...electric('31.12.2018', preis), agErstUeberlassung: '01.01.2019' };
-    for (const of of [form, draft]) {
+    for (const of of [form, v120]) {
       const proposal = rate(values, of);
       expect(proposal).toMatchObject({ value, check: true });
       expect(proposal?.reason).toContain(reason);
@@ -218,26 +218,26 @@ describe('Dienstwagen — the proposed rate', () => {
     ];
 
     it.each(cars)('proposes no rate for a %s', (_name, car) => {
-      const none = rate({ ...car, ...banned, agFahrtenWohnung: false }, draft);
+      const none = rate({ ...car, ...banned, agFahrtenWohnung: false }, v120);
       expect(none).toMatchObject({ value: 'entfällt', check: true });
       expect(none?.reason).not.toContain('0,03 %');
-      const drives = rate({ ...car, ...banned, agFahrtenWohnung: true }, draft);
+      const drives = rate({ ...car, ...banned, agFahrtenWohnung: true }, v120);
       expect(drives).toMatchObject({ value: 'entfällt', check: true });
       expect(drives?.reason).toContain('0,03 %');
     });
 
     it.each(cars)('keeps the rate of 1.1.0 for a %s when private use is allowed', (_name, car) => {
       const values = { ...car, agPrivatnutzung: true };
-      expect(rate(values, draft)).toEqual({
+      expect(rate(values, v120)).toEqual({
         ...rate(values, form),
-        source: draft.definition.derivations?.[0]?.source,
+        source: v120.definition.derivations?.[0]?.source,
       });
     });
   });
 
   it('1.2.0 differs from 1.1.0 only by the two rules for the ban and their source', () => {
     const { derivations: before = [], ...old } = form.definition;
-    const { derivations: after = [], ...next } = draft.definition;
+    const { derivations: after = [], ...next } = v120.definition;
     expect({ ...next, version: old.version, revised: old.revised }).toEqual(old);
     expect(after[0]?.rules?.slice(2)).toEqual(before[0]?.rules);
     expect({ ...after[0], rules: [], source: '' }).toEqual({ ...before[0], rules: [], source: '' });
