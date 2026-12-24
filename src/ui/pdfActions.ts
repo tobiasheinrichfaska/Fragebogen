@@ -229,7 +229,8 @@ export function fromResumeText(text: string, registry: FormRegistry): OpenResult
 /**
  * Reassembles the QR payloads of a file with those of `earlier` photos; missing parts ask for another
  * file. Codes left over from another questionnaire do not count against this file: it is read alone,
- * and a file that needs no other one leaves them as they are (audit 2026-12-23).
+ * and a file that needs no other one leaves them as they are (audit 2026-12-23). `fileNotes` (e.g.
+ * the page limit) are said with every outcome.
  */
 export function fromQr(
   payloads: Uint8Array[],
@@ -237,16 +238,18 @@ export function fromQr(
   arrival: Arrival,
   notFound: string,
   earlier: readonly Uint8Array[] = [],
+  fileNotes: readonly string[] = [],
 ): OpenResult {
   const joined = [...earlier, ...payloads];
   const assembled = assembleQrPayloads(joined);
   if (!assembled.ok && assembled.issue === 'mixed' && earlier.length > 0) {
-    return { ...fromQr(payloads, registry, arrival, notFound), codesDone: false };
+    return { ...fromQr(payloads, registry, arrival, notFound, [], fileNotes), codesDone: false };
   }
   if (assembled.ok) {
     const opened = fromPackageText(assembled.text, registry, arrival, [
       'Gelesen aus den QR-Codes eines Ausdrucks. Das Original bleibt die elektronische Datei.',
       ...(assembled.ignored > 0 ? [QR_MESSAGES.foreignCodes] : []),
+      ...fileNotes,
     ]);
     return { ...opened, codesDone: true };
   }
@@ -257,7 +260,7 @@ export function fromQr(
       message: {
         tone: 'info',
         text: `QR-Codes: ${assembled.found ?? 0} von ${assembled.total ?? '?'} gelesen. Bitte ein weiteres Foto oder einen Scan mit den fehlenden Codes öffnen.`,
-        detail: assembled.detail,
+        detail: [...assembled.detail, ...fileNotes],
       },
     };
   }
@@ -267,7 +270,7 @@ export function fromQr(
     message: {
       tone: 'error',
       text: assembled.issue === 'noCodes' ? notFound : QR_MESSAGES[assembled.issue],
-      detail: assembled.detail,
+      detail: [...assembled.detail, ...fileNotes],
     },
   };
 }
@@ -439,13 +442,7 @@ export async function openPdfOrImage(
     }
     // No text data pages: a scan or a print-to-PDF. Look for the QR codes on the pages.
     const payloads = (await renderPdfPages(library, bytes, readQrCodes, password)).flat();
-    return fromQr(
-      payloads,
-      registry,
-      arrival,
-      [DATA_LINES_MESSAGES.notFound, ...limitNotes].join(' '),
-      collected,
-    );
+    return fromQr(payloads, registry, arrival, DATA_LINES_MESSAGES.notFound, collected, limitNotes);
   } catch (error) {
     return { kind: 'error', message: unreadableFile(error) };
   }

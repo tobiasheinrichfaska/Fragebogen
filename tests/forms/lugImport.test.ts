@@ -2,7 +2,7 @@
 // mapping — the real DATEV mapping stays out of the public repo. Fictitious data.
 import { join } from 'node:path';
 import mappingsRaw from '../fixtures/export/beispiel.json';
-import { encodeWindows1252 } from '../../src/io/windows1252';
+import { encodeWindows1252 } from '../../src/logic/windows1252';
 import {
   checkExportMapping,
   inputProblem,
@@ -839,6 +839,54 @@ describe('typed factor and length of the target field', () => {
     const value = { field: 'faktor', format: 'factor', maxLength: 5 };
     expect(decoded(value)).toEqual(value);
     expect(decoded({ field: 'faktor', maxLength: 0 })).toBeUndefined();
+  });
+});
+
+// Audit 2026-12-24: one letter outside Windows-1252 kept the whole file from being written, and the
+// message named only the letter.
+describe('a value the file cannot show', () => {
+  const occupation = (field: string, agTaetigkeit: string): ReturnType<typeof buildLugImport> =>
+    buildLugImport(
+      questionnaire(PERSON, { ...EMPLOYER, agTaetigkeit }),
+      definition,
+      {
+        ...mapping(),
+        records: [
+          {
+            mask: 'X',
+            fields: [
+              { name: 'F', values: [{ field }] },
+              { name: 'G', values: [{ field: 'wohnort' }] },
+            ],
+          },
+        ],
+      },
+      { mandantennummer: '123', mode: 'neu' },
+    );
+
+  it('is left out and named, the rest of the file is written', () => {
+    const result = occupation('agTaetigkeit', 'Köchin für Żurek');
+    const problem =
+      '„Köchin für Żurek“ enthält Zeichen, die die Importdatei nicht darstellen kann (Ż) – bitte von Hand eintragen';
+    expect(result.problems).toEqual([`X – F: ${problem}`]);
+    expect(result.sheet[0]).toEqual({ mask: 'X', field: 'F', value: '', problem });
+    expect(result.text).toContain('\r\n1000;Wien\r\n');
+    expect(encodeWindows1252(result.text ?? '').ok).toBe(true);
+  });
+
+  it('blocks a new employee by name of the field, completing one still works', () => {
+    const q = questionnaire({ ...PERSON, familienname: 'Wałęsa' });
+    const build = (mode: 'neu' | 'vorhanden') =>
+      buildLugImport(q, definition, mapping(), { mandantennummer: '123', mode });
+    expect(build('neu').text).toBeUndefined();
+    expect(build('neu').blocking).toEqual([
+      'Familienname: „Wałęsa“ enthält Zeichen, die die Importdatei nicht darstellen kann (ł, ę) – bitte von Hand eintragen. Dazu den Mitarbeiter im Lohnprogramm selbst anlegen und hier „vorhandenen Mitarbeiter ergänzen“ wählen.',
+    ]);
+    const completed = build('vorhanden');
+    expect(completed.blocking).toEqual([]);
+    expect(encodeWindows1252(completed.text ?? '').ok).toBe(true);
+    // The name to compare with the program is shown as the person wrote it.
+    expect(completed.confirm).toContain('Wałęsa, Erika');
   });
 });
 

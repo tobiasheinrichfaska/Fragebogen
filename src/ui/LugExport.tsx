@@ -4,7 +4,6 @@
 import { useMemo, useState } from 'react';
 import { downloadFile } from '../io/files';
 import { MODE_TEXT } from '../io/sheetPdf';
-import { encodeWindows1252 } from '../io/windows1252';
 import {
   checkExportMapping,
   EMPLOYEE_MODES,
@@ -20,6 +19,7 @@ import {
   type SheetRow,
 } from '../logic/lugImport';
 import type { FormDefinition, Questionnaire } from '../logic/model';
+import { encodeWindows1252 } from '../logic/windows1252';
 import { Banner, type BannerMessage } from './common';
 import { createSheetPdf } from './pdfActions';
 import { SearchSelect } from './SearchSelect';
@@ -74,6 +74,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
 
   const download = () => {
     if (result.text === undefined) return;
+    // Values with such characters are left out before (lugImport.ts); this is the last guard.
     const encoded = encodeWindows1252(result.text);
     if (!encoded.ok) {
       setBanner({

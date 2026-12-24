@@ -3,7 +3,7 @@
 // pass for the mapping (see CLAUDE.md). Fictitious data.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { encodeWindows1252 } from '../../src/io/windows1252';
+import { encodeWindows1252 } from '../../src/logic/windows1252';
 import {
   checkExportMapping,
   mappingFor,
@@ -11,7 +11,12 @@ import {
   type ExportMapping,
 } from '../../src/logic/exportMapping';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
-import { buildLugImport, neededInputs, type LugEntries } from '../../src/logic/lugImport';
+import {
+  buildLugImport,
+  neededInputs,
+  type LugEntries,
+  type LugImport,
+} from '../../src/logic/lugImport';
 import type { Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import {
@@ -205,35 +210,76 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     ]);
   });
 
-  // Audit 2026-12-24: a factor typed with a point and a contract number longer than the program's
-  // field went into the file as they were.
-  it('writes the factor with a comma and names a contract number that is too long', () => {
+  /** Runs the example through every published version of the Personalfragebogen. */
+  const everyVersion = (
+    person: Answers,
+    employer: Answers,
+    check: (result: LugImport, version: string) => void,
+  ) => {
     const versions = definitionFiles(FORMS_DIR)
       .filter((file) => file.file.endsWith('.json'))
       .map((file) => registeredFrom(readJson(file.path)))
       .filter((target) => target.definition.id === 'personalfragebogen');
     expect(versions.length).toBeGreaterThan(0);
     for (const target of versions) {
-      const { version } = target.definition;
       const own = mappings.find((m) => mappingFor(m, target.definition)) as ExportMapping;
       const base = createQuestionnaire(QUESTIONNAIRE_ID, target);
-      const person = { ...PERSON, steuerklasse: '4f', faktor: '0.912' };
-      const vwl = { agVwl: true, agVwlVertrag: 'Bausparvertrag Nr. 1234567890123' };
       const q = filled(
         target,
         'arbeitgeber',
-        { ...EMPLOYER, ...vwl },
-        filled(target, 'person', person, base),
+        { ...EMPLOYER, ...employer },
+        filled(target, 'person', { ...PERSON, ...person }, base),
       );
       const result = buildLugImport(q, target.definition, own, {
         mandantennummer: '10001',
         mode: 'neu',
         inputs: INPUTS,
       });
-      expect(result.text ?? '', version).toContain(';4;0,912;');
-      expect(result.text ?? '', version).not.toContain('Bausparvertrag');
-      expect(result.problems.join(' '), version).toContain('zu lang für das Lohnprogramm');
+      check(result, target.definition.version);
     }
+  };
+
+  // Audit 2026-12-24: a factor typed with a point and a contract number longer than the program's
+  // field went into the file as they were.
+  it('writes the factor with a comma and names a contract number that is too long', () => {
+    everyVersion(
+      { steuerklasse: '4f', faktor: '0.912' },
+      { agVwl: true, agVwlVertrag: 'Bausparvertrag Nr. 1234567890123' },
+      (result, version) => {
+        expect(result.text ?? '', version).toContain(';4;0,912;');
+        expect(result.text ?? '', version).not.toContain('Bausparvertrag');
+        expect(result.problems.join(' '), version).toContain('zu lang für das Lohnprogramm');
+      },
+    );
+  });
+
+  it('names an e-mail address that is too long instead of writing it', () => {
+    const domain = '@beispiel.example';
+    const fits = `${'a'.repeat(60 - domain.length)}${domain}`;
+    everyVersion({ email: fits }, {}, (result, version) => {
+      expect(result.text ?? '', version).toContain(fits);
+      expect(result.problems, version).toEqual([]);
+    });
+    everyVersion({ email: `a${fits}` }, {}, (result, version) => {
+      expect(result.text ?? '', version).not.toContain(domain);
+      expect(result.problems.join(' '), version).toContain('zu lang für das Lohnprogramm');
+    });
+  });
+
+  it('says that a person without children under 25 has children all the same', () => {
+    everyVersion({ kinder: true, kinderUnter25: '0' }, {}, (result, version) => {
+      expect(result.notes, version).toEqual([expect.stringContaining('Elterneigenschaft')]);
+    });
+    everyVersion({ kinder: true, kinderUnter25: '1' }, {}, (result, version) => {
+      expect(result.notes, version).toEqual([]);
+    });
+  });
+
+  it('writes the file for a place of birth it cannot show, and names it', () => {
+    everyVersion({ geburtsort: 'Łódź' }, {}, (result, version) => {
+      expect(encodeWindows1252(result.text ?? '').ok, version).toBe(true);
+      expect(result.problems, version).toEqual([expect.stringContaining('(Ł, ź)')]);
+    });
   });
 
   it('keeps the entry dates in a change of an employment (1.1.0, agAnlass = aenderung)', () => {

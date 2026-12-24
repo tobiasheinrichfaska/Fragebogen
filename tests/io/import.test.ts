@@ -3,6 +3,7 @@
 import { fromPackageText, fromQr, fromResumeText, openPdfOrImage } from '../../src/ui/pdfActions';
 import { buildPackage, packageText } from '../../src/logic/dataPackage';
 import { encodeDataLines } from '../../src/logic/dataPages';
+import type * as PdfReader from '../../src/io/pdfReader';
 import { registryOf } from '../../src/logic/formRegistry';
 import { qrPayloads } from '../../src/logic/qrParts';
 import { resumePackageText, resumeRecord } from '../../src/logic/resume';
@@ -21,6 +22,14 @@ import {
   employerOnly,
   sofortmeldung,
 } from '../support/sofortmeldungSession';
+
+// What a PDF holds, for `openPdfOrImage`: the reader itself is checked in pdf.test.ts.
+const pdf = vi.hoisted(() => ({ lines: [] as string[], codes: [] as Uint8Array[], pages: 1 }));
+vi.mock('../../src/io/pdfReader', async (original) => ({
+  ...(await original<typeof PdfReader>()),
+  readPdfText: () => Promise.resolve({ lines: pdf.lines, pages: pdf.pages }),
+  renderPdfPages: () => Promise.resolve([pdf.codes]),
+}));
 
 const ARRIVAL: Arrival = {
   local: '2026-10-30T12:00:00.000+01:00',
@@ -162,6 +171,32 @@ describe('import report', () => {
       kind: 'error',
       message: { text: 'nicht gefunden' },
     });
+  });
+});
+
+// Audit 2026-12-24: a long scan with only some of the QR codes on the pages read asked for another
+// photo without saying that the pages after the limit were never looked at.
+describe('a PDF with more pages than are read', () => {
+  const id = '3f2b8c1e-5d4a-4b6f-9a1c-2e7d8f9a0b1c';
+  const block = encodeDataLines(text(), id);
+  const page = [...block.header, ...block.lines];
+  const codes = qrPayloads(block.compressed, id, block.sha256);
+  const others = qrPayloads(block.compressed, id.replace('3f', '4f'), block.sha256);
+
+  it.each<[string, string, string[], Uint8Array[]]>([
+    ['the data pages', 'session', page, []],
+    ['some of the data lines', 'error', page.slice(0, -1), []],
+    ['all QR codes', 'session', [], codes],
+    ['some of the QR codes', 'partial', [], codes.slice(1)],
+    ['QR codes of two questionnaires', 'error', [], [...codes, ...others]],
+    ['nothing of this app', 'error', [], []],
+  ])('says so with %s', async (_, kind, lines, payloads) => {
+    Object.assign(pdf, { lines, codes: payloads, pages: 81 });
+    const bytes = new Uint8Array(1);
+    const file = new File([bytes], 'scan.pdf', { type: 'application/pdf' });
+    const result = await openPdfOrImage(file, bytes, published, ARRIVAL, []);
+    expect(result.kind).toBe(kind);
+    expect(result.message.detail).toContain('Gelesen wurden nur die ersten 80 von 81 Seiten.');
   });
 });
 

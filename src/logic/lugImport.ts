@@ -1,6 +1,6 @@
 // Master-data import file for DATEV Lohn und Gehalt (Kanzleiebene: Extras | Stammdatenimport) and the
 // Erfassungsblatt in the order of its masks, from a questionnaire and an export mapping (data). Pure:
-// the io layer encodes the text (Windows-1252) and downloads it. Nothing is guessed — a value that
+// the screen encodes the text (windows1252.ts) and downloads it. Nothing is guessed — a value that
 // cannot be written is left out and named; what only the Kanzlei knows it enters per questionnaire.
 import { evaluateCondition } from './conditions';
 import { isIsoDate } from './dates';
@@ -19,6 +19,7 @@ import { fieldsById } from './form';
 import { valuesOf } from './hints';
 import type { FormDefinition, Questionnaire } from './model';
 import { listCodesOf, listEntryOf, listOf, optionsOf } from './options';
+import { encodeWindows1252 } from './windows1252';
 
 export interface SheetRow {
   mask: string;
@@ -129,6 +130,17 @@ function format(text: string, value: ExportValue): Resolved {
 function escape(text: string): Resolved {
   if (/["\n\r]/.test(text)) return { problem: 'enthält Anführungszeichen oder Zeilenumbrüche' };
   return { text: /[;]|^\s|\s$/.test(text) ? `"${text}"` : text };
+}
+
+/** A value as it goes into the file: a character the file cannot show keeps this value out of it. */
+function writable(result: Resolved): Resolved {
+  if (!('text' in result)) return result;
+  const encoded = encodeWindows1252(result.text);
+  return encoded.ok
+    ? result
+    : {
+        problem: `„${result.text}“ enthält Zeichen, die die Importdatei nicht darstellen kann (${encoded.unsupported.join(', ')}) – bitte von Hand eintragen`,
+      };
 }
 
 /** Input ids a value uses, nested `first` sources included. */
@@ -337,7 +349,7 @@ export function buildLugImport(
     for (const field of record.fields) {
       const subs = subFields(field.name);
       const results = field.values.map((value): Resolved => {
-        const result = resolve(value);
+        const result = writable(resolve(value));
         return 'missing' in result && value.optional === true ? { empty: true } : result;
       });
       const label = field.label ?? baseName(field.name);
@@ -447,8 +459,14 @@ export function buildLugImport(
   const head =
     entries.mode === 'neu'
       ? (Object.keys(HEAD) as (keyof typeof HEAD)[]).map((key) => {
-          const result = resolve(mapping.employee[key]);
-          if (!('text' in result)) blocking.push(`Für die Neuanlage fehlt: ${HEAD[key]}.`);
+          const result = writable(resolve(mapping.employee[key]));
+          if ('problem' in result) {
+            blocking.push(
+              `${HEAD[key]}: ${result.problem}. Dazu den Mitarbeiter im Lohnprogramm selbst anlegen und hier „vorhandenen Mitarbeiter ergänzen“ wählen.`,
+            );
+          } else if (!('text' in result)) {
+            blocking.push(`Für die Neuanlage fehlt: ${HEAD[key]}.`);
+          }
           return 'text' in result ? result.text : '';
         })
       : [];
