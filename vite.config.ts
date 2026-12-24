@@ -183,8 +183,8 @@ export default defineConfig(({ mode }) => ({
     __KANZLEI_CONFIG__: JSON.stringify(kanzleiConfig.config),
     // The hosted builds link their manifest and register the service worker (at https only).
     __WEB_APP__: JSON.stringify(HOSTED_MODES.has(mode)),
-    // Only the Kanzlei build, the review preview and the test folder build (behind IPs or a tester
-    // login, Tobias 2026-11-01) carry the mapping — never the public app.
+    // Only the Kanzlei build, the review preview and the test build (behind the login of the
+    // test zone) carry the mapping — never the public app.
     __EXPORT_MAPPINGS__: JSON.stringify(
       mode === 'kanzlei' || mode === 'drafts' || mode === 'testbereich'
         ? exportMappings.mappings

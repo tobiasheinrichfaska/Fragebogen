@@ -1,5 +1,6 @@
 # A push to main publishes the live app, a push to test the test area - only after every check
 # below is green (jobs „package“ and „publish“ at the end, rules in deploy/publish.json).
+# „Run workflow“ by hand on main or test publishes just the same.
 # Every push to main or test and every pull request runs the checks the Kanzlei PC ran before an upload
 # (Tobias 2026-11-14: in the end the PC only uploads and configures the server). GitHub's runners
 # have Chromium, Firefox and WebKit; the cloud sessions only Chromium. Tests that need the local
@@ -97,8 +98,9 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # The next two run for pull requests only and hold up no publication (Tobias 2026-12-23): measuring
-  # takes about 14 minutes instead of 3, and a macOS runner may be long in coming.
+  # The next two run for pull requests and manual runs, not after a push, and hold up no publication
+  # (Tobias 2026-12-23): measuring takes about 14 minutes instead of 3, and a macOS runner may be
+  # long in coming.
 
   # The unit tests again, measured; red below the thresholds in vite.config.ts.
   coverage:
@@ -137,10 +139,11 @@ jobs:
           swift tests/support/pdfkit.swift
           "$RUNNER_TEMP/kennwort/geschuetzt.pdf" "$RUNNER_TEMP/kennwort/geschuetzt.json"
 
-  # Publishing, only for pushes to main and test. This job runs the app's code and third-party build
-  # code (npm ci, the build) and holds the read key of the private companion repository and the
-  # package key, never an upload password. The package key keeps the public artifact closed to
-  # outsiders only: code running in this job could read it too (CLAUDE.md, Known Limitations) ...
+  # Publishing, for pushes to main and test and for manual runs on them, never for a pull request.
+  # This job runs the app's code and third-party build code (npm ci, the build) and holds the read
+  # key of the private companion repository and the package key, never an upload password. The
+  # package key keeps the public artifact closed to outsiders only: code running in this job could
+  # read it too (CLAUDE.md, Known Limitations) ...
   package:
     name: Paket zum Veröffentlichen
     needs: [checks, e2e, pdfa]

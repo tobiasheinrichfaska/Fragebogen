@@ -1,8 +1,8 @@
 // The questionnaire as ONE PDF (Gemeinsame Grundsätze § 9a BVV: no attachment, no script): the
-// readable part (answers by section, employer fields shaded, footnotes for values changed in a
-// later version, one signature line per version), the notices, the legal notes, the Prüfblatt,
-// and the data pages — the package as text lines and as QR codes for the paper path. Target
-// PDF/A-2u. Every page carries "Fragebogen-ID · Daten · Formular · Seite x von y".
+// readable part (answers by section, those of every role but the form's first shaded, footnotes for
+// values changed in a later version, one signature line per version), the notices, the legal notes,
+// the Prüfblatt, and the data pages — the package as text lines and as QR codes for the paper path.
+// Target PDF/A-2u. Every page carries "Fragebogen-ID · Daten · Formular · Seite x von y".
 import {
   fill,
   PDFArray,
@@ -134,7 +134,7 @@ export class Layout {
     if (this.y - height < BOTTOM) this.newPage();
   }
 
-  /** Wrapped text; returns the height used. */
+  /** Wrapped text. */
   text(
     text: string,
     options: {

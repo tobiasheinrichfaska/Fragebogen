@@ -1,7 +1,8 @@
 // The published forms compiled into the app (forms/<id>/<version>.json + forms/published.json).
-// Drafts in form-drafts/ are bundled only in the review preview (`vite build --mode drafts`), where
-// they are marked as drafts; the release build never contains them. The registry check runs at
-// start, so a broken bundle shows an error instead of a half-working app.
+// Drafts in form-drafts/ are bundled only in the local review preview (`--mode drafts`) and in the
+// test build (`--mode testbereich`), where they are marked as drafts; the public build never
+// contains them. The registry check runs at start, so a broken bundle shows an error instead of a
+// half-working app.
 import published from '../../forms/published.json';
 import { parseFormDefinition } from '../logic/formDefinition';
 import {

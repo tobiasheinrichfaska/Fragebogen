@@ -1,5 +1,5 @@
 // Steps of the publishing jobs in .github/workflows/tests.yml. No dependencies.
-//   node deploy/publish/cli.ts target <live|test>            step outputs (build script, folder)
+//   node deploy/publish/cli.ts target <live|test>            step output (build script)
 //   node deploy/publish/cli.ts companion <from> <to>         copies the private config files
 //   node deploy/publish/cli.ts pack <live|test> <package>    checks the build and seals it (PAKET_SCHLUESSEL)
 //   node deploy/publish/cli.ts upload <live|test> <package>  uploads (BUNNY_ZONE, _HOST, password, key)
