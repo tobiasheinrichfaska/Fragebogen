@@ -42,7 +42,7 @@ describe('masterDataFragment', () => {
     expect(masterDataFragment(data)).toMatchObject({ ok: false, issue });
   });
 
-  it('refuses a value that is not text (definitions allow only text master data)', () => {
+  it('refuses a value that is not text (linkValue converts yes/no and multiple choices first)', () => {
     expect(() => masterDataFragment({ frage: true })).toThrow(RangeError);
   });
 });
