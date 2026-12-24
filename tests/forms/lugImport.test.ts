@@ -229,7 +229,7 @@ describe('export mapping', () => {
     ]);
   });
 
-  it('refuses inputs with two kinds, a default that does not fit, twice the same id, deep nesting', () => {
+  it('refuses inputs without a kind, a default that does not fit, twice the same id, deep nesting', () => {
     const raw = structuredClone(mappingsRaw) as unknown as Record<string, unknown>[];
     const first = raw[0] as Record<string, unknown>;
     first.inputs = [

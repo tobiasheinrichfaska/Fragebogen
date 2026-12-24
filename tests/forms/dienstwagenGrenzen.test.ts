@@ -71,11 +71,10 @@ describe('Dienstwagen — limits', () => {
     expect(tryValues('person', { entfernungKm: '999' }).ok).toBe(true);
   });
 
-  const hintIds = (values: Record<string, FieldValue>) => {
-    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'arbeitgeber'));
-    for (const [id, raw] of Object.entries(values))
-      q = ok(setValue(q, form, 'arbeitgeber', id, raw));
-    return checkHints(q, form.definition).map((hint) => hint.id);
+  const hintIds = (values: Record<string, FieldValue>, of = form) => {
+    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, of), of, 'arbeitgeber'));
+    for (const [id, raw] of Object.entries(values)) q = ok(setValue(q, of, 'arbeitgeber', id, raw));
+    return checkHints(q, of.definition).map((hint) => hint.id);
   };
 
   it('notes a list price of nothing or above 150.000 €', () => {
@@ -104,12 +103,35 @@ describe('Dienstwagen — limits', () => {
     expect(tryValues('arbeitgeber', { agTageVorOrt: 'tage3' }).ok).toBe(false);
   });
 
-  it('lets „keiner davon“ stand alone and notes every special case', () => {
+  it('lets „keiner davon“ stand alone', () => {
     expect(tryValues('arbeitgeber', { agSonderfaelle: ['keine', 'fahrtenbuch'] }).ok).toBe(false);
     expect(tryValues('arbeitgeber', { agSonderfaelle: ['keine'] }).ok).toBe(true);
-    expect(hintIds({ agSonderfaelle: ['fahrtenbuch', 'fahrer'] })).toEqual(
-      expect.arrayContaining(['sonderfallFahrtenbuch', 'sonderfallFahrer']),
-    );
+  });
+
+  // „wenigerTage“ has the hints pauschaleTage… (above) instead of one of its own.
+  it('notes every special case with its own hint', () => {
+    const expected: Record<string, string[]> = {
+      fahrtenbuch: ['sonderfallFahrtenbuch'],
+      einzelbewertung: ['sonderfallEinzelbewertung'],
+      wenigerTage: [],
+      zuzahlung: ['sonderfallZuzahlung'],
+      heimfahrten: ['sonderfallHeimfahrten'],
+      fahrer: ['sonderfallFahrer'],
+      mehrereNutzer: ['sonderfallMehrereNutzer'],
+      ladestrom: ['sonderfallLadestrom'],
+      gehaltsumwandlung: ['sonderfallGehaltsumwandlung'],
+      keine: [],
+    };
+    for (const of of [form, v120]) {
+      const options = of.definition.sections
+        .flatMap((section) => section.fields)
+        .find((f) => f.id === 'agSonderfaelle')?.options;
+      const noted = (options ?? []).map(({ id }) => [
+        id,
+        hintIds({ agSonderfaelle: [id] }, of).filter((hint) => hint.startsWith('sonderfall')),
+      ]);
+      expect(Object.fromEntries(noted)).toEqual(expected);
+    }
   });
 
   // Audit 2026-12-22 (finding 11): the message named „keiner davon“ whatever the option is called.

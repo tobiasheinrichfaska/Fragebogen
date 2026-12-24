@@ -323,7 +323,8 @@ describe('Dienstwagen — standard only', () => {
       visibleFields(form.definition, 'arbeitgeber', data).map((f) => f.id);
     expect(ids({ agAntrieb: 'plugin' })).toEqual(expect.arrayContaining(['agCo2', 'agReichweite']));
     expect(ids({ agAntrieb: 'verbrenner' })).not.toContain('agCo2');
-    // Review 2026-11-15 (DW-5): the purchase date decides only for electric and hybrid drives.
+    // Review 2026-11-15 (DW-5): the purchase date is asked only for drives
+    // without CO2 (electric, fuel cell).
     expect(ids({ agAntrieb: 'verbrenner' })).not.toContain('agAnschaffung');
     expect(ids({ agAntrieb: 'elektro' })).toContain('agAnschaffung');
     const commuting = { agErsteTaetigkeitsstaette: 'ja' };
