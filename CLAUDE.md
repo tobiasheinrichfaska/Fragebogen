@@ -1416,7 +1416,7 @@ Key design decisions (details in `docs/plan.md`):
   config before anything else, the password of a protected link included (2026-12-24); „Antwort für die Zukunft merken“ keeps a fingerprint in localStorage,
   not a cookie (earlier decision: a cookie would travel to the web server). Only https asks: a
   downloaded copy came through the hosted app, and file:// may keep nothing. It is a confirmation,
-  not an access control — anyone can tick it; the help pages (`docs/hilfe/`) do not ask.
+  not an access control — anyone can tick it; the help pages (`hilfe/`) do not ask.
 - **Answers with a condition (2026-11-13):** only the display filters (`availableOptions`); an answer
   chosen before its condition stopped holding stays stored and sealed, and a sealed value is not
   checked against the condition. The person's part decides only once sealed — an employer filling in
@@ -1486,7 +1486,7 @@ Key design decisions (details in `docs/plan.md`):
 - **Help pages "Wo finde ich …?"** (pilot 2026-10-31: Steuer-ID, Versicherungsnummer): positions on
   documents without an official layout (payslip, Meldebescheinigung, most notices) are not stated by any
   source and are shown as such; the Einkommensteuerbescheid position ("oben links") is stated by NRW
-  only. Hosted with the public app (`docs/hilfe/` → `hilfe/`); the frozen Sofortmeldung 0.1.0 has no
+  only. Hosted with the public app (built into `dist/hilfe/`, published as `hilfe/`); the frozen Sofortmeldung 0.1.0 has no
   `explainer` paths.
 - **Master-data link:** the fragment never reaches the server but stays in bookmarks and the browser
   history — fine for the employer's own data, never for the person's. What the link filled is
