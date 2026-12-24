@@ -2533,6 +2533,7 @@ export function checkHints(questionnaire: Questionnaire, definition: FormDefinit
       message,
       detail,
     })),
+    ...prefilledLaterHints(questionnaire, definition),
   ];
 }
 
@@ -2665,6 +2666,61 @@ function fromRoleHints(
             : `„${field.label}“ geändert: ${fromRole} hatte „${displayValue(source, decidedRaw)}“ vorbelegt, im Teil „${ownRole}“ steht jetzt „${displayValue(field, own)}“.`
           : `„${field.label}“ weicht ab: ${fromRole} gibt „${displayValue(source, decidedRaw)}“ an, im Teil „${ownRole}“ steht „${displayValue(field, own)}“. Davon hängen Fragen an „${ownRole}“ ab; bitte klären und gegebenenfalls neu unterschreiben lassen.`,
     });
+  }
+  return results;
+}
+
+/**
+ * Free text of a role that only prefills (`prefills`, e.g. „Einschränkungen der Kanzlei“) is written
+ * for the others to read before they sign. No field of theirs takes it over, so when it is added,
+ * changed or taken out after a signature, no other rule names it (audit of December 2026). Compared
+ * is the newest sealed text with the one in the version the signer received — none when the signer
+ * came first. Data in short fields (e.g. the Mandatsreferenz, which may follow later) is no such text.
+ */
+function prefilledLaterHints(
+  questionnaire: Questionnaire,
+  definition: FormDefinition,
+): HintResult[] {
+  const fields = [...fieldsById(definition).values()];
+  const taken = new Set(fields.map((field) => field.fromRole?.field));
+  const newestSealed = (role: RoleId) =>
+    (questionnaire.parts[role] ?? []).filter((part) => part.seal).at(-1);
+  const signed = definition.roles
+    .filter((role) => role.prefills !== true)
+    .flatMap((role) => newestSealed(role.id) ?? []);
+  const results: HintResult[] = [];
+  for (const role of definition.roles.filter((r) => r.prefills === true)) {
+    const newest = newestSealed(role.id);
+    if (!newest) continue;
+    for (const field of fields) {
+      if (field.role !== role.id || field.multiline !== true || taken.has(field.id)) continue;
+      const now = newest.data[field.id] ?? null;
+      // Per signer who had another text: the signer's role and that text.
+      const others = signed.flatMap((part) => {
+        const received = part.seal?.payload.receivedParts.find((r) => r.role === role.id);
+        const seen = questionnaire.parts[role.id]?.find(
+          (version) => version.seal && version.seal.contentHash === received?.contentHash,
+        );
+        // Signed over a version that is not at hand: the verification says so.
+        if (received && !seen) return [];
+        const text = seen?.data[field.id] ?? null;
+        return canonicalize(text) === canonicalize(now) ? [] : [{ role: part.role, text }];
+      });
+      if (others.length === 0) continue;
+      const shown = (text: FieldValue) =>
+        text === null ? 'nichts' : `„${displayValue(field, text)}“`;
+      results.push({
+        id: `prefilledLater:${field.id}`,
+        message:
+          `„${field.label}“ im Teil „${role.label}“ ` +
+          (now === null ? 'ist jetzt leer' : `lautet jetzt ${shown(now)}`) +
+          '. Wer schon unterschrieben hat, sah das nicht – bitte klären und gegebenenfalls neu unterschreiben lassen.',
+        detail: others.map(
+          (other) =>
+            `Beim Unterschreiben des Teils „${roleLabel(definition, other.role)}“ stand dort ${shown(other.text)}.`,
+        ),
+      });
+    }
   }
   return results;
 }

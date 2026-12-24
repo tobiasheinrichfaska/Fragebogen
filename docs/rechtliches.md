@@ -309,6 +309,15 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
   Kraftfahrzeug angeschafft, hergestellt oder geleast hat.“ – auch für den Viertel-Ansatz). Ob das
   auch für die Preisgrenzen von 2024 und 2025 gilt, ist _nicht geklärt_ — der Fragebogen fragt bei
   Fahrzeugen ohne CO2-Ausstoß deshalb auch die Anschaffung.
+- **Erste Überlassung „zur privaten Nutzung“** (BMF vom 05.11.2021 Rz. 22, Wortlaut gelesen
+  2026-12-24): Dazu zählen „z. B. … Privatfahrten, Fahrten zwischen Wohnung und erster
+  Tätigkeitsstätte, Fahrten nach § 9 Absatz 1 Satz 3 Nummer 4a Satz 3 EStG oder Familienheimfahrten“.
+  War eine davon vor 2019 erlaubt, bleibt es auch bei einem Wechsel der Person bei der alten Bewertung.
+  Bis zur Fassung 1.2.0 nannte die Frage nur die „Privatnutzung“; der Entwurf 1.3.0 nennt den
+  Arbeitsweg mit und fragt nur, wenn Privatfahrten oder Fahrten zur ersten Tätigkeitsstätte erlaubt sind.
+- **Weniger als fünf Tage an der ersten Tätigkeitsstätte:** Die Prognose mindert nur die 15 Fahrten der
+  Pauschalierung mit 15 % (drei Tage: 9 Fahrten; BMF vom 18.11.2021 Rz. 41, Wortlaut gelesen
+  2026-12-24). Der Entwurf 1.3.0 fragt die Tage deshalb nur, wenn so pauschaliert wird.
 - **Einzelbewertung der Fahrten Wohnung – erste Tätigkeitsstätte:** 0,002 % je Fahrt, höchstens
   180 Fahrten im Jahr, monatliche Angabe der Fahrtage mit Datum (BMF vom 03.03.2022).
 - **Ladestrom ab 2026:** keine Monatspauschalen mehr; Strompreispauschale 2026 34 Cent/kWh oder
