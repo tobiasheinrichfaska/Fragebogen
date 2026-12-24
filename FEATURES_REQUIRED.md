@@ -11,7 +11,8 @@ the named automated test (the audit re-runs them; audit 2026-11-14: the four box
 
 - [x] **Open the single HTML file by double-click (file://)** — app renders, no console errors (`tests/e2e/flow.spec.ts`, console guard in three engines)
 - [x] **No network traffic** — no request other than file:/data:/blob: during any flow; CSP blocks the rest (`tests/e2e/guards.ts` via `npm run test:e2e`, three engines)
-- [x] **Nothing persisted in the browser** — localStorage/IndexedDB empty after every flow (`tests/e2e/guards.ts`, `expectClean`)
+- [x] **A downloaded copy (file://) keeps nothing in the browser** — localStorage, sessionStorage and IndexedDB empty after every flow (`tests/e2e/guards.ts`, `expectClean`)
+- [ ] **The hosted app (https) keeps only two things in localStorage** — an interrupted questionnaire for at most 7 days, removed by a PDF, an interim file, discarding or deleting (tests: `tests/e2e/resume.spec.ts`), and the remembered access notice (tests: `tests/e2e/handtests/14_zugang.spec.ts`); never a cookie
 - [x] **"Alle Daten auf diesem Gerät löschen"** — clears state, revokes blob URLs, reloads clean (e2e: `tests/e2e/handtests/02_ausfuellen.spec.ts`, former MT-17)
 
 - [ ] **Clients-only notice** — with `accessNotice` configured, the hosted app shows nothing before the notice is ticked; „Antwort für die Zukunft merken“ keeps it in the browser (no cookie), „Alle Daten auf diesem Gerät löschen“ removes it; a downloaded copy does not ask (`tests/e2e/handtests/14_zugang.spec.ts`)
