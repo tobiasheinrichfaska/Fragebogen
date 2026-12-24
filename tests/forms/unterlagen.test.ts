@@ -5,7 +5,7 @@ import { parseFormDefinition } from '../../src/logic/formDefinition';
 import type { PartData } from '../../src/logic/form';
 import type { FieldDefinition } from '../../src/logic/model';
 import { availableOptions } from '../../src/logic/optionConditions';
-import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 
 const raw = readJson(join(FORMS_DIR, 'personalfragebogen', '1.1.0.json'));
 const { definition } = registeredFrom(raw);
@@ -85,15 +85,17 @@ describe('Personalfragebogen 1.1.0: the documents the employer has', () => {
 
 // Audit 2026-12-23: offered in a Minijob only, so the signed waiver of a pensioner in a normal job
 // could not be recorded and the hint „liegt noch nicht vor“ never went away.
-describe('Personalfragebogen draft 1.3.0: the waiver of the pension exemption', () => {
-  const draft = registeredFrom(
-    readJson(join(DRAFTS_DIR, 'personalfragebogen', '1.3.0.json')),
+describe('Personalfragebogen 1.3.0: the waiver of the pension exemption', () => {
+  const latest = registeredFrom(
+    readJson(join(FORMS_DIR, 'personalfragebogen', '1.3.0.json')),
   ).definition;
-  const documents = draft.sections
+  const documents = latest.sections
     .flatMap((s) => s.fields)
     .find((f) => f.id === 'agUnterlagen') as FieldDefinition;
   const waiver = (employer: PartData, person?: PartData) =>
-    availableOptions(draft, documents, employer, (role) => (role === 'person' ? person : undefined))
+    availableOptions(latest, documents, employer, (role) =>
+      role === 'person' ? person : undefined,
+    )
       .map((option) => option.id)
       .includes('rvVerzicht');
 

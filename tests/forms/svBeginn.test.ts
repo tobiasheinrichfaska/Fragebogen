@@ -1,15 +1,15 @@
-// Draft 1.3.0: a contract that starts before the first working day. The proposal for the start of the
-// employment follows the kind of pay. Fictitious data.
+// Personalfragebogen 1.3.0: a contract that starts before the first working day. The proposal for
+// the start of the employment follows the kind of pay. Fictitious data.
 import { join } from 'node:path';
 import { derive, proposalLine } from '../../src/logic/derivations';
 import { visibleFields } from '../../src/logic/form';
 import { checkHints } from '../../src/logic/hints';
 import type { FieldValue, Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
-import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
-const form = registeredFrom(readJson(join(DRAFTS_DIR, 'personalfragebogen', '1.3.0.json')));
+const form = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.3.0.json')));
 const field = (id: string) =>
   form.definition.sections.flatMap((s) => s.fields).find((f) => f.id === id);
 

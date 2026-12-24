@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ANLAGE_16 } from '../support/anlage16';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
-import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import {
   actual,
   assess,
@@ -1063,11 +1063,11 @@ describe('converted pay in two contracts with a 4 % limit each', () => {
 });
 
 // Audit 2026-12-23: the Geringverdienergrenze (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV: Arbeitsentgelt up to
-// 325 €) read the gross pay. The draft hands over the bAV; the published versions cannot, so there
-// the proposal asks for a check.
+// 325 €) read the gross pay. Since 1.3.0 the form hands over the bAV; the older versions
+// cannot, so there the proposal asks for a check.
 describe('bAV at the Geringverdienergrenze', () => {
-  const published = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')));
-  const draft = registeredFrom(readJson(join(DRAFTS_DIR, 'personalfragebogen', '1.3.0.json')));
+  const v120 = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')));
+  const v130 = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.3.0.json')));
   const internship = (form: RegisteredForm, pay: Answers, bavAnswers: Answers) =>
     assess(
       person('praktikum', { praktikumArt: 'pflicht' }),
@@ -1088,29 +1088,29 @@ describe('bAV at the Geringverdienergrenze', () => {
     ['converted pay to the cent', '425.00', bav('umwandlung', '100.00', '0.00'), '105', '121'],
     // 300 € + (400 € − 338 €) = 362 €.
     ['employer above the 4 %', '300.00', bav('arbeitgeber', '400.00', '400.00'), '121', '105'],
-  ])('%s: the published form asks, the draft computes', (_label, pay, bavAnswers, old, now) => {
-    const before = internship(published, monthly(pay), bavAnswers);
+  ])('%s: 1.2.0 asks, 1.3.0 computes', (_label, pay, bavAnswers, old, now) => {
+    const before = internship(v120, monthly(pay), bavAnswers);
     expect(before).toMatchObject({ value: old, check: true });
     expect(before?.detail.join(' ')).toContain(note);
-    const after = internship(draft, monthly(pay), bavAnswers);
+    const after = internship(v130, monthly(pay), bavAnswers);
     expect(after).toMatchObject({ value: now });
     expect(after?.detail.join(' ')).not.toContain(note);
   });
 
   it('also with an expected pay and a training pay', () => {
     const converted = bav('umwandlung', '100.00', '0.00');
-    expect(internship(published, hourly('395.00'), converted)).toMatchObject({ check: true });
-    expect(internship(draft, hourly('395.00'), converted)).toMatchObject({
+    expect(internship(v120, hourly('395.00'), converted)).toMatchObject({ check: true });
+    expect(internship(v130, hourly('395.00'), converted)).toMatchObject({
       value: '121',
       check: false,
     });
-    expect(training(published, '395.00', converted)).toMatchObject({ value: '102', check: true });
-    expect(training(draft, '395.00', converted)).toMatchObject({ value: '121', check: false });
+    expect(training(v120, '395.00', converted)).toMatchObject({ value: '102', check: true });
+    expect(training(v130, '395.00', converted)).toMatchObject({ value: '121', check: false });
   });
 
   it.each([
-    ['published', published],
-    ['draft', draft],
+    ['v120', v120],
+    ['v130', v130],
   ])('asks for no check where the bAV decides nothing: %s', (_label, form) => {
     const converted = bav('umwandlung', '100.00', '0.00');
     expect(internship(form, monthly('425.01'), converted)).toMatchObject({
@@ -1147,15 +1147,15 @@ describe('bAV at the Geringverdienergrenze', () => {
     ];
 
     it.each(['300.00', '325.00', '338.00'])('1.3.0 names the alternative at %s €', (pay) => {
-      for (const { pgr, bgr } of all(draft, pay)) {
+      for (const { pgr, bgr } of all(v130, pay)) {
         expect(pgr).toMatchObject({ value: '121', check: true });
         expect(pgr?.detail.join(' ')).toMatch(/102 .* 105 .* 0110/);
         expect(bgr).toMatchObject({ value: '1111', check: true });
       }
     });
 
-    it('asks for a check of 1111 in the published 1.2.0 as well', () => {
-      for (const { bgr } of all(published, '300.00')) {
+    it('asks for a check of 1111 in 1.2.0 as well', () => {
+      for (const { bgr } of all(v120, '300.00')) {
         expect(bgr).toMatchObject({ value: '1111', check: true });
       }
     });
@@ -1167,7 +1167,7 @@ describe('bAV at the Geringverdienergrenze', () => {
           agAusserbetrieblich: false,
           ...bav('umwandlung', '300.00', '0.00'),
         }),
-        draft,
+        v130,
       );
       expect(pgr).toMatchObject({ value: '121', check: false });
       expect(bgr).toMatchObject({ value: '1111', check: false });

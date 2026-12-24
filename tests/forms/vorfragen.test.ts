@@ -11,7 +11,7 @@ import { masterDataFragment, parseMasterDataFragment } from '../../src/logic/mas
 import type { FieldValue, Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, sealPart, setValue, startPart } from '../../src/logic/questionnaire';
 import { transmissionBlockers } from '../../src/logic/requirements';
-import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { note, ok, QUESTIONNAIRE_ID } from '../support/sample';
 
 const form = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.0.0.json')));
@@ -155,12 +155,12 @@ describe('Vorruhestandsgeld, Freiwilligendienst and Werkstudent', () => {
 
   // Audit 2026-12-23: the hidden question counted as „not keine“, so a contract had to be invented.
   // The published versions up to 1.2.0 are frozen with it.
-  it('asks for no contracts of a pension scheme for Vorruhestandsgeld (draft 1.3.0)', () => {
-    const draft = registeredFrom(
-      readJson(join(DRAFTS_DIR, 'personalfragebogen', '1.3.0.json')),
+  it('asks for no contracts of a pension scheme for Vorruhestandsgeld (1.3.0)', () => {
+    const latest = registeredFrom(
+      readJson(join(FORMS_DIR, 'personalfragebogen', '1.3.0.json')),
     ).definition;
     const contracts = (data: Record<string, FieldValue>) =>
-      missingRequired(draft, 'arbeitgeber', data).includes('agBavVertraege');
+      missingRequired(latest, 'arbeitgeber', data).includes('agBavVertraege');
     expect(contracts({ agEntgeltArt: 'keines', agBeschaeftigungsart: 'vorruhestand' })).toBe(false);
     for (const agBav of ['arbeitgeber', 'umwandlung', 'beides']) {
       expect(contracts({ agBeschaeftigungsart: 'svpflichtig', agBav })).toBe(true);
