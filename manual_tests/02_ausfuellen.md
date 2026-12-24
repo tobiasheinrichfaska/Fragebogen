@@ -34,7 +34,7 @@ Arbeitgeber hat alles ausgefüllt, aber noch nicht abgeschlossen.
 6. Wählen Sie einen anderen Tag, z. B. den 9. November.
    - **Danach:** Der gewählte Tag steht als „TT.MM.JJJJ“ im Feld, z. B. „09.11.2026“.
 7. [Geburtsdatum der Person öffnen](start:sofortmeldung-person-ab-geburtsdatum) tippen und
-   **„Öffnen“** wählen.
+   **„Laden“** wählen.
    - **Danach:** Die Frage „Wann sind Sie geboren?“ erscheint, das Feld ist leer.
 8. Tippen Sie auf den Kalender-Knopf.
    - **Danach:** _Nicht offensichtlich:_ Tage nach heute sind beim Geburtsdatum grau und nicht

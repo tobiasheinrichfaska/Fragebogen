@@ -74,7 +74,7 @@ Schritt 7 öffnet ein zweiter Startlink den Personalfragebogen derselben Person.
 6. In Lohn und Gehalt auf Kanzleiebene Extras | Stammdatenimport die Datei einspielen.
    - **Danach:** Der Mitarbeiter ist mit Name, Anschrift und persönlichen Angaben angelegt.
 7. [Kanzlei mit Personalfragebogen öffnen](start:kanzlei-personalfragebogen-vollstaendig) klicken
-   und **„Öffnen“** wählen.
+   und **„Laden“** wählen.
    - **Danach:** Die Kanzlei-Station zeigt den Personalfragebogen derselben Person.
 8. Bei „Mandantennummer“ die Nummer des Testmandanten eintragen.
 9. Bei „Mitarbeiternummer“ die Nummer aus Schritt 2 eintragen.

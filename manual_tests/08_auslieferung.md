@@ -97,9 +97,7 @@ mehr hoch (sein Zeitplan dafür ist aus). Der Workflow packt nichts ohne die pri
     - **Danach:** Die Startseite der App; unten der Link „Testbereich (für Tester)“.
 17. **„Testbereich (für Tester)“** klicken.
     - **Danach:** Der Browser fragt nach Benutzername und Passwort der Testzone. Eine Fehlerseite
-      (404) ist ein Fehler: bitte melden. _Nicht offensichtlich:_ Die Live-Datei vom 15.11.2026
-      führt noch auf `…/test/` und damit auf eine Fehlerseite; erst eine Live-Fassung mit der neuen
-      Adresse des Testbereichs führt in die Testzone.
+      (404) ist ein Fehler: bitte melden.
 
 ## MT-83: Testzone nur mit Anmeldung
 
