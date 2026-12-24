@@ -43,9 +43,8 @@ import { latestSealed } from '../logic/questionnaire';
 import { blockerLine, completenessGaps } from '../logic/requirements';
 import { decodeStrokes } from '../logic/strokes';
 import { formatLocalDateTime } from '../logic/time';
-import { FINDING_MESSAGES, LEVEL_LABELS, verifyQuestionnaire } from '../logic/verify';
+import { findingLines, LEVEL_LABELS, verifyQuestionnaire } from '../logic/verify';
 import { QR_GAP_MODULES, qrMatrix } from './qr';
-import { withDetail } from '../logic/issues';
 
 export interface PdfFonts {
   sans: Uint8Array;
@@ -628,10 +627,8 @@ export async function writeQuestionnairePdf(
       size: 8.5,
     });
   }
-  for (const finding of [...verdict.findings, ...verdict.parts.flatMap((p) => p.findings)]) {
-    layout.text(`Hinweis: ${withDetail(FINDING_MESSAGES[finding.code], finding.detail)}`, {
-      size: 8,
-    });
+  for (const line of findingLines(verdict)) {
+    layout.text(`Hinweis: ${line}`, { size: 8 });
   }
   for (const receipt of questionnaire.receipts) {
     layout.text(

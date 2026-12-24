@@ -7,7 +7,7 @@ import { placeholderIds } from './display';
 import { triggerRoleOf } from './form';
 import { hintTestProblem } from './hints';
 import { isIsoDate } from './dates';
-import { Decoder, type DecodeIssue } from './decode';
+import { Decoder, MAX_ISSUES, type DecodeIssue } from './decode';
 import { isPlainObject } from './jcs';
 import {
   ACKNOWLEDGEMENT_KINDS,
@@ -901,12 +901,6 @@ interface CheckContext {
 }
 
 type DefinitionRule = (context: CheckContext) => void;
-
-/**
- * No more problems than this are collected (audit 2026-12-24): the screen shows the first few, and a
- * crafted file can multiply them until the memory runs out.
- */
-const MAX_ISSUES = 100;
 
 /**
  * Reference checks on an already decoded definition; an empty list means the definition is sound, a

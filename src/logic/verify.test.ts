@@ -21,6 +21,7 @@ import {
   FINDING_SEVERITY,
   LEVEL_LABELS,
   allFindings,
+  findingLines,
   verifyQuestionnaire,
   type FindingCode,
   type Verdict,
@@ -464,6 +465,66 @@ describe('verifyQuestionnaire — versions and chain', () => {
     received.receivedAtUtc = '2026-10-31T07:00:00.000Z';
     forgeReseal(versionOf(q, 'arbeitgeber'));
     expect(codes(verify(q))).toEqual(['timeImplausible@arbeitgeber']);
+  });
+});
+
+// Audit 2026-12-24: a link of 1,900 characters held a receipt whose endless station name was repeated
+// for each of its thousands of parts; showing that took gigabytes.
+describe('findingLines', () => {
+  function flooded(q: Questionnaire, station: string, parts: number): Questionnaire {
+    const receipt = {
+      station,
+      receivedAtLocal: '2026-11-02T09:00:00.000+01:00',
+      receivedAtUtc: '2026-11-02T08:00:00.000Z',
+      timeZone: 'Europe/Berlin',
+      source: 'app' as const,
+      fileName: 'datei.pdf',
+      fileSha256: 'b'.repeat(64),
+      parts: Array.from({ length: parts }, () => ({
+        role: 'person',
+        contentHash: 'c'.repeat(64),
+      })),
+      appVersion: '0.1.0',
+    };
+    return { ...q, receipts: [receipt] };
+  }
+
+  it('stays short however long a station name and however many parts a receipt has', () => {
+    const lines = findingLines(verify(flooded(personSigned(), 'a'.repeat(10_000), 500)));
+    expect(lines).toHaveLength(21);
+    expect(lines.at(-1)).toBe('… und 480 weitere');
+    expect(lines.join('').length).toBeLessThan(5_000);
+  });
+
+  it('names an error first when not everything is shown', () => {
+    const q = structuredClone(personSigned());
+    versionOf(q, 'person').data.nachname = 'Anders';
+    const lines = findingLines(verify(flooded(q, 'Kanzlei', 500)));
+    expect(lines[0]).toContain(FINDING_MESSAGES.dataChanged);
+  });
+
+  it('names every finding of an ordinary file, in order', () => {
+    const verdict = verify(flooded(personSigned(), 'Kanzlei', 2));
+    expect(findingLines(verdict)).toEqual(
+      Array.from(
+        { length: 2 },
+        () => `${FINDING_MESSAGES.referencesUnknownPart} (Kanzlei (app): person cccccccccccc)`,
+      ),
+    );
+  });
+
+  it('shortens the station name of a confirmation too', () => {
+    const q = personSigned();
+    const receipt = flooded(q, '\u{1F600}'.repeat(500), 1).receipts[0];
+    if (!receipt) throw new Error('no receipt');
+    const { contentHash } = sealOf(versionOf(q, 'person'));
+    const verdict = verify({
+      ...q,
+      receipts: [{ ...receipt, parts: [{ role: 'person', contentHash }] }],
+    });
+    expect(verdict.parts[0]?.confirmations).toEqual([
+      { kind: 'receipt', station: `${'\u{1F600}'.repeat(80)}…`, source: 'app' },
+    ]);
   });
 });
 

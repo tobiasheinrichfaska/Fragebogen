@@ -75,6 +75,12 @@ describe('normalizeText', () => {
     expect(value(normalizeText('e\u200b\u0301'))).toBe('é');
   });
 
+  it('rejects a long run of combining marks, also one that invisible characters interrupt', () => {
+    const marks = `${'\u0301'.repeat(20)}\u200b${'\u0316'.repeat(20)}`;
+    expect(normalizeText(`a${marks}`)).toEqual({ ok: false, issue: 'text.illFormed' });
+    expect(normalizeText(`a${'\u0316'.repeat(5)}`).ok).toBe(true);
+  });
+
   it('rejects unpaired surrogates', () => {
     expect(normalizeText('ab\ud800')).toEqual({ ok: false, issue: 'text.illFormed' });
   });

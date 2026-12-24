@@ -111,6 +111,27 @@ describe('import report', () => {
     expect(result.message.detail?.join(' ')).toContain('Der Zusammenführungsvermerk passt nicht');
   });
 
+  // Audit 2026-12-24: such a link of 1,900 characters filled gigabytes when opened.
+  it('stays short when a receipt repeats an endless station name for masses of parts', () => {
+    const s = completeSofortmeldung();
+    const receipt = {
+      station: 'a'.repeat(10_000),
+      receivedAtLocal: ARRIVAL.local,
+      receivedAtUtc: ARRIVAL.utc,
+      timeZone: 'Europe/Berlin',
+      source: 'app' as const,
+      fileName: 'datei.pdf',
+      fileSha256: 'b'.repeat(64),
+      parts: Array.from({ length: 500 }, () => ({ role: 'person', contentHash: 'c'.repeat(64) })),
+      appVersion: '0.1.0',
+    };
+    const q = { ...s.questionnaire, receipts: [receipt] };
+    const result = fromPackageText(packageText(buildPackage(q, s.form)), published, ARRIVAL, []);
+    expect(result.kind).toBe('session');
+    expect(result.message.detail?.at(-1)).toMatch(/^… und \d+ weitere$/);
+    expect(result.message.detail?.join('').length).toBeLessThan(5_000);
+  });
+
   it('warns when only the file carries the form', () => {
     const result = fromPackageText(text(), registryOf([]), ARRIVAL, []);
     expect(result.kind === 'session' && result.message.tone).toBe('warning');

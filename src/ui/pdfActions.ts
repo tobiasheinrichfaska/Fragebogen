@@ -38,9 +38,8 @@ import {
   transferPackageText,
   type TransferLinkIssue,
 } from '../logic/transferLink';
-import { FINDING_MESSAGES, verifyQuestionnaire } from '../logic/verify';
+import { findingLines, verifyQuestionnaire } from '../logic/verify';
 import type { BannerMessage } from './common';
-import { withDetail } from '../logic/issues';
 
 function dataUrlBytes(url: string): Uint8Array {
   const binary = atob(url.slice(url.indexOf(',') + 1));
@@ -194,9 +193,7 @@ export function fromPackageText(
   const verdict = verifyQuestionnaire(decoded.questionnaire, {
     registry: registryOf([decoded.form]),
   });
-  const findings = [...verdict.findings, ...verdict.parts.flatMap((part) => part.findings)].map(
-    (f) => withDetail(FINDING_MESSAGES[f.code], f.detail),
-  );
+  const findings = findingLines(verdict);
   const tone =
     verdict.level === 'invalid'
       ? 'error'

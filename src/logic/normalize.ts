@@ -7,7 +7,7 @@ import { evaluateCondition } from './conditions';
 import { isIsoMonth, parseIsoDate } from './dates';
 import { deuevHints } from './deuevZeichen';
 import { accept, reject, type Checked, type IssueCode } from './issues';
-import { isPlainObject, isWellFormed } from './jcs';
+import { isPlainObject, isWellFormed, toNfc } from './jcs';
 import type {
   ChoiceOption,
   FieldDefinition,
@@ -36,19 +36,17 @@ const LINE_BREAKS = /\r\n|[\r\u0085\u2028\u2029]/g;
 const CONTROLS = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/g;
 
 /**
- * Text: rejects unpaired surrogates; removes invisible and control characters; converts every line
- * break to LF and tabs to spaces; NFC. A single-line text collapses all whitespace runs to one
- * space; a multi-line text does so per line and keeps the line breaks. Both are trimmed. Case is
- * never changed.
+ * Text: rejects unpaired surrogates and long runs of combining marks; removes invisible and control
+ * characters; converts every line break to LF and tabs to spaces; NFC. A single-line text collapses
+ * all whitespace runs to one space; a multi-line text does so per line and keeps the line breaks.
+ * Both are trimmed. Case is never changed.
  */
 export function normalizeText(raw: string, multiline = false): Checked<string> {
   if (!isWellFormed(raw)) return reject('text.illFormed');
-  const text = raw
-    .replace(INVISIBLE, '')
-    .replace(LINE_BREAKS, '\n')
-    .replace(CONTROLS, '')
-    .replace(/\t/g, ' ')
-    .normalize('NFC');
+  const text = toNfc(
+    raw.replace(INVISIBLE, '').replace(LINE_BREAKS, '\n').replace(CONTROLS, '').replace(/\t/g, ' '),
+  );
+  if (text === undefined) return reject('text.illFormed');
   if (!multiline) return accept(collapse(text));
   // Empty lines at both ends are cut by index: a regular expression would search a long run of line
   // breaks inside the text again from each of them.

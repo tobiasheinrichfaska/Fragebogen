@@ -3,6 +3,7 @@
 // Level 2 "bestätigt": an independent record — another role's seal or a station's receipt — names
 // the same contentHash. Hashes reveal changes; they do not prove who sealed, because anyone can
 // produce a fresh, self-consistent seal.
+import { withDetail } from './issues';
 import { canonicalize } from './jcs';
 import { activeInfoBlocks, noticeHash, roleOf, sealableData, typedNameIsPlausible } from './form';
 import type { FormRegistry } from './formRegistry';
@@ -484,6 +485,21 @@ function confirmByOtherSeals(sealedParts: ReadonlyMap<PartVerdict, Part>, tolera
   }
 }
 
+const MAX_STATION_LENGTH = 80;
+
+/**
+ * A station's name for findings and confirmations, which repeat it for every part: a crafted file
+ * may name one of any length (audit 2026-12-24).
+ */
+function shortStation(station: string): string {
+  if (station.length <= MAX_STATION_LENGTH) return station;
+  // Cut by characters, not inside a surrogate pair.
+  const start = Array.from(station.slice(0, 2 * MAX_STATION_LENGTH + 1));
+  return start.length <= MAX_STATION_LENGTH
+    ? station
+    : `${start.slice(0, MAX_STATION_LENGTH).join('')}…`;
+}
+
 /** Level 2 by receipts: a station (e.g. the Kanzlei or the DATEV filing) recorded the hash. */
 function confirmByReceipts(
   questionnaire: Questionnaire,
@@ -493,7 +509,8 @@ function confirmByReceipts(
   maxAge: number,
 ): void {
   for (const receipt of questionnaire.receipts) {
-    const station = `${receipt.station} (${receipt.source})`;
+    const name = shortStation(receipt.station);
+    const station = `${name} (${receipt.source})`;
     if (!sameInstant(receipt.receivedAtLocal, receipt.receivedAtUtc)) {
       global.push(finding('timeInconsistent', [`Eingangsvermerk ${station}`]));
     }
@@ -508,7 +525,7 @@ function confirmByReceipts(
       if (!hasErrors(target.findings)) {
         target.confirmations.push({
           kind: 'receipt',
-          station: receipt.station,
+          station: name,
           source: receipt.source,
         });
       }
@@ -532,4 +549,22 @@ function confirmByReceipts(
 
 export function allFindings(verdict: Verdict): Finding[] {
   return [...verdict.findings, ...verdict.parts.flatMap((part) => part.findings)];
+}
+
+const MAX_FINDINGS_NAMED = 20;
+
+/**
+ * The findings as people read them, on the screen and on the check sheet: the first ones only, a
+ * crafted file must not flood either (audit 2026-12-24). When some are left out, errors go first.
+ */
+export function findingLines(verdict: Verdict): string[] {
+  const all = allFindings(verdict);
+  const more = all.length - MAX_FINDINGS_NAMED;
+  const errors = all.filter((f) => f.severity === 'error');
+  const named =
+    more > 0
+      ? [...errors, ...all.filter((f) => f.severity !== 'error')].slice(0, MAX_FINDINGS_NAMED)
+      : all;
+  const lines = named.map((f) => withDetail(FINDING_MESSAGES[f.code], f.detail));
+  return more > 0 ? [...lines, `… und ${more} weitere`] : lines;
 }

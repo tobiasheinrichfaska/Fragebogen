@@ -2,7 +2,7 @@
 // invalid strings are reported with their path; nothing is coerced or defaulted. A successfully
 // decoded value is therefore canonically identical to its raw input — hashing either gives the
 // same digest.
-import { isPlainObject, isWellFormed } from './jcs';
+import { isPlainObject, isWellFormed, toNfc } from './jcs';
 
 export interface DecodeIssue {
   path: string;
@@ -10,15 +10,21 @@ export interface DecodeIssue {
 }
 
 /**
+ * No more issues than this are collected (audit 2026-12-24): the screen shows the first few, and a
+ * crafted file can multiply them until the memory runs out.
+ */
+export const MAX_ISSUES = 100;
+
+/**
  * Collects issues while decoding. Every helper returns `undefined` for a rejected value and reports
  * why; an absent (undefined) value counts as a missing required property. Optional properties are
- * therefore only passed in when present.
+ * therefore only passed in when present. A full list (`MAX_ISSUES`) may be cut off.
  */
 export class Decoder {
   readonly issues: DecodeIssue[] = [];
 
   report(path: string, message: string): undefined {
-    this.issues.push({ path, message });
+    if (this.issues.length < MAX_ISSUES) this.issues.push({ path, message });
     return undefined;
   }
 
@@ -42,7 +48,9 @@ export class Decoder {
     if (typeof value !== 'string') return this.report(path, 'expected a string');
     if (value === '') return this.report(path, 'must not be empty');
     if (!isWellFormed(value)) return this.report(path, 'contains an unpaired surrogate');
-    if (value.normalize('NFC') !== value) return this.report(path, 'must be NFC-normalised');
+    const composed = toNfc(value);
+    if (composed === undefined) return this.report(path, 'has too many combining marks');
+    if (composed !== value) return this.report(path, 'must be NFC-normalised');
     if (pattern && !pattern.test(value)) return this.report(path, `must match ${String(pattern)}`);
     return value;
   }

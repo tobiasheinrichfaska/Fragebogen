@@ -4,7 +4,7 @@
 import { Decoder, type DecodeIssue } from './decode';
 import { FORM_ID, ID, SEMVER } from './formDefinition';
 import { SHA256_HEX } from './hash';
-import { isPlainObject, isWellFormed } from './jcs';
+import { hasMarkFlood, isPlainObject, isWellFormed } from './jcs';
 import {
   ACKNOWLEDGEMENT_KINDS,
   INPUT_TYPES,
@@ -184,7 +184,8 @@ function decodeFieldValue(
 ): FieldValue | undefined {
   if (raw === null || typeof raw === 'boolean') return raw;
   if (typeof raw === 'string') {
-    return isWellFormed(raw) ? raw : d.report(path, 'contains an unpaired surrogate');
+    if (!isWellFormed(raw)) return d.report(path, 'contains an unpaired surrogate');
+    return hasMarkFlood(raw) ? d.report(path, 'has too many combining marks') : raw;
   }
   if (depth >= MAX_VALUE_DEPTH) return d.report(path, 'value nested too deeply');
   if (Array.isArray(raw)) {
