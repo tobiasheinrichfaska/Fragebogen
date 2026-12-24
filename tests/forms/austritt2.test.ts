@@ -148,8 +148,23 @@ describe('the end later than the end of the fixed term', () => {
     ).not.toContain('endeNachBefristungVerlaengert');
   });
 
+  // A fixed-term contract ended by a Kündigung still names the end of its term.
   it('says nothing for another kind of ending', () => {
-    expect(hintIds(draftWith(KUENDIGUNG))).not.toContain('endeNachBefristung');
+    const original = {
+      ...KUENDIGUNG,
+      agBefristet: true,
+      agBefristungUrspruenglichBis: '30.11.2026',
+      agBefristungVerlaengert: false,
+    };
+    expect(hintIds(draftWith(original))).not.toContain('endeNachBefristung');
+    const extended = {
+      ...KUENDIGUNG,
+      agBefristet: true,
+      agBefristungUrspruenglichBis: '30.06.2026',
+      agBefristungVerlaengert: true,
+      agBefristetBis: '30.11.2026',
+    };
+    expect(hintIds(draftWith(extended))).not.toContain('endeNachBefristungVerlaengert');
   });
 });
 

@@ -663,7 +663,7 @@ describe('the Werkstudentenprivileg after the working time', () => {
     expect(run('schicht', {}, [], ['80.00', '0'])).toBeUndefined();
   });
 
-  it('gives no proposal without hours, and none for shifts or partial retirement', () => {
+  it('gives no proposal without hours, for shifts without a cycle or for partial retirement', () => {
     expect(run('wechselnd', {})).toBeUndefined();
     expect(run('festeTage', {})).toBeUndefined();
     expect(run('schicht', { woche: '10.00' })).toBeUndefined();
