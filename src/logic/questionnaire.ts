@@ -109,7 +109,7 @@ export const TRANSITION_MESSAGES: Readonly<Record<TransitionCode, string>> = {
   invalidReceipt: 'Der Eingangsvermerk ist ungültig.',
   unknownPart: 'Der Eingangsvermerk verweist auf einen Teil, der nicht vorliegt.',
   mustBindPart:
-    'Die gesetzliche Vertretung bestätigt den abgeschlossenen Teil der Person. Dieser Teil fehlt oder ist nicht verknüpft.',
+    'Ihre Unterschrift bestätigt auch den abgeschlossenen Teil der genannten Rolle. Dieser Teil fehlt noch oder ist nicht verknüpft; bitte zuerst dort abschließen.',
   signerNameMissing: 'Der Name der unterschreibenden Person fehlt.',
   fieldNotAvailable:
     'Dieses Feld kann erst ausgefüllt werden, wenn seine Voraussetzung erfüllt ist.',

@@ -408,8 +408,8 @@ Key design decisions (details in `docs/plan.md`):
 - **Canon 1** (`normalize.ts`): text → remove soft hyphen/zero-width/BOM and controls, all line
   breaks → LF, tab → space, NFC, collapse whitespace (per line for `multiline`), trim; empty → `null`.
   Date `TT.MM.JJJJ`/ISO → `YYYY-MM-DD` (spaces around the dots dropped; a field without `minDate`
-  takes no year before 1800, audit 2026-11-14). Money German input (`1.234,56`; `1.234` = thousands) →
-  `"1234.56"`. IBAN/SV number compact upper-case, tax id and Betriebsnummer digits only. Multi-choice
+  takes no year before 1800, audit 2026-11-14). Money German input (`1.234,56`; `1.234` = thousands,
+  `0.500` refused) → `"1234.56"`. IBAN/SV number compact upper-case, tax id and Betriebsnummer digits only. Multi-choice
   sorted, unique. Number (hours, km …) German input → string with exactly `decimals` (0–2) places,
   minus only when `signed`; month `MM.JJJJ` → `YYYY-MM`. Tables: rows `{ rowId: "r1", … }`, each
   cell by its column type, all-empty rows dropped.

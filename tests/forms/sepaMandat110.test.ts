@@ -22,6 +22,7 @@ import {
   enterRole,
   fillMasterData,
   proposedBy,
+  reopen,
   roleToFillNext,
   seal,
   sessionFromFile,
@@ -378,6 +379,30 @@ describe('who signs (Tobias 2026-11-05)', () => {
     }
     const done = must(sealed(second, 'd4', 'Max Mustermann'));
     expect(completenessGaps(done.questionnaire, form)).toEqual([]);
+  });
+
+  // Audit 2026-12-24: the refusal spoke of the legal guardian and the person, whom the form lacks.
+  it('names the part to complete first when the holder took the signature back', () => {
+    const first = must(
+      holderSigned(kanzleiSealed(ACCOUNT), {
+        ...SIGNING,
+        weitereKontoinhaber: true,
+        weitererKontoinhaberName: 'Max Mustermann',
+        verfuegung: 'gemeinsam',
+      }),
+    );
+    const begun = must(enterRole(first, 'mitinhaber'));
+    let second = must(enterRole(must(reopen(begun, 'kontoinhaber')), 'mitinhaber'));
+    second = must(answer(second, 'mitinhaberName', 'Max Mustermann'));
+    for (const id of ['mandatstextMitinhaber', 'datenschutzMitinhaber']) {
+      second = acknowledge(second, id, true);
+    }
+    expect(sealed(second, 'd4', 'Max Mustermann')).toEqual({
+      ok: false,
+      message:
+        'Ihre Unterschrift bestätigt auch den abgeschlossenen Teil der genannten Rolle. Dieser Teil fehlt noch oder ist nicht verknüpft; bitte zuerst dort abschließen.',
+      detail: ['Kontoinhaberin oder Kontoinhaber'],
+    });
   });
 });
 

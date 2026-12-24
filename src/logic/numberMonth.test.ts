@@ -55,6 +55,10 @@ describe('normalizeNumber', () => {
     [hours, 'acht', 'number.format'],
     [hours, '1,234.5', 'number.format'],
     [hours, '1.23.4', 'number.format'],
+    // Audit 2026-12-24: a group of zeros is no thousands group; "0.500" was read as 500.
+    [km, '0.500', 'number.format'],
+    [hours, '0.125', 'number.format'],
+    [account, '-0.500,0', 'number.format'],
     [hours, '--1', 'number.format'],
     [km, '1'.repeat(NUMBER_MAX_INTEGER_DIGITS + 1), 'number.tooLarge'],
   ])('%#: %j → %s', (definition, raw, issue) => {

@@ -24,10 +24,14 @@ import type { FieldValue } from '../../src/logic/model';
 import { currentPart } from '../../src/logic/questionnaire';
 import {
   answer,
+  currentStep,
   enterRole,
   fillMasterData,
   filledFromLink,
+  goTo,
+  nextStep,
   startSession,
+  stepsFor,
   type Session,
   type SessionResult,
 } from '../../src/logic/session';
@@ -141,6 +145,30 @@ describe('filling the link into the Personalfragebogen', () => {
     s = must(answer(s, 'agTarif', 'Haustarif'));
     const filled = fillMasterData(s, POLICY);
     expect(filled.ok && value(filled.session, 'agTarif')).toBe('Haustarif');
+  });
+});
+
+describe('a corrected link opened with an interrupted questionnaire', () => {
+  // Audit 2026-12-24: the first question was shown again, and the first "Weiter" stayed on it.
+  it('goes on at the first open question when it takes away the one the draft stopped at', () => {
+    const begun = employerWithLink({ firma: 'Beispiel GmbH', landwirtschaft: 'ja' });
+    const stopped = goTo(begun, 'question:agFamilieLandwirtschaft');
+    expect(currentStep(stopped)?.key).toBe('question:agFamilieLandwirtschaft');
+    const filled = fillMasterData(stopped, { firma: 'Beispiel GmbH', landwirtschaft: 'nein' });
+    if (!filled.ok) throw new Error('no draft');
+    const { session } = filled;
+    expect(value(session, 'agLandwirtschaft')).toBe(false);
+    const open = stepsFor(session).find((s) => s.kind === 'question' && s.state === 'open');
+    expect(open?.key).not.toBe('question:agFirma');
+    expect(session.stepKey).toBe(open?.key);
+    expect(currentStep(nextStep(session))?.key).not.toBe(open?.key);
+  });
+
+  it('keeps the step when it is still there', () => {
+    const begun = employerWithLink({ firma: 'Beispiel GmbH', landwirtschaft: 'ja' });
+    const stopped = goTo(begun, 'question:agLandwirtschaft');
+    const filled = fillMasterData(stopped, { firma: 'Beispiel GmbH', landwirtschaft: 'nein' });
+    expect(filled.ok && filled.session.stepKey).toBe('question:agLandwirtschaft');
   });
 });
 

@@ -121,11 +121,12 @@ export const EARLIEST_DATE = '1800-01-01';
 export const MONEY_MAX_INTEGER_DIGITS = 12;
 
 // Accepted spellings, first match wins: group 1 = integer part, group 2 = cents. German input uses
-// dots for thousands and a comma for decimals; the stored form "1234.56" must map to itself.
+// dots for thousands and a comma for decimals; the stored form "1234.56" must map to itself. Zeros
+// alone are no thousands group: "0.500" is refused, not read as 500 (audit 2026-12-24).
 const MONEY_FORMS: readonly RegExp[] = [
   /^(\d+)$/,
   /^(\d+),(\d{1,2})$/,
-  /^(\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?$/,
+  /^((?!0+\.)\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?$/,
   /^(\d+)\.(\d{1,2})$/,
 ];
 
@@ -146,11 +147,12 @@ export const MAX_NUMBER_DECIMALS = 2;
 export const NUMBER_MAX_INTEGER_DIGITS = 9;
 
 // Like money, a dot followed by one or two digits is a decimal point (so the stored form maps to
-// itself), a dot followed by three digits groups thousands. Hence at most two decimal places.
+// itself), a dot followed by three digits groups thousands, except after zeros alone. Hence at most
+// two decimal places.
 const NUMBER_FORMS: readonly RegExp[] = [
   /^(\d+)$/,
   /^(\d+),(\d+)$/,
-  /^(\d{1,3}(?:\.\d{3})+)(?:,(\d+))?$/,
+  /^((?!0+\.)\d{1,3}(?:\.\d{3})+)(?:,(\d+))?$/,
   /^(\d+)\.(\d{1,2})$/,
 ];
 

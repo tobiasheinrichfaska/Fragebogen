@@ -156,6 +156,12 @@ export function transitionMessage(
       detail: [label(fieldId), roleLabel(form.definition, from)],
     };
   }
+  if (result.code === 'mustBindPart') {
+    return {
+      message: TRANSITION_MESSAGES.mustBindPart,
+      detail: result.detail.map((role) => roleLabel(form.definition, role)),
+    };
+  }
   const detail =
     result.code === 'missingRequired' || result.code === 'fieldNotAvailable'
       ? result.detail.map((item, i) =>
@@ -906,7 +912,8 @@ export function markSaved(session: Session): Session {
 /**
  * Fills remembered master data (bookmark link) into the active role's draft and keeps the record
  * in the session, so later answers fill the questions they open. Refused values come back as
- * German lines ("Feld: Grund").
+ * German lines ("Feld: Grund"). Where the fills take away the step the role stands at (a corrected
+ * link closes a follow-up), the interview goes on at the first open one (audit 2026-12-24).
  */
 export function fillMasterData(
   session: Session,
@@ -926,14 +933,17 @@ export function fillMasterData(
     return `${detail[0] ?? skip.fieldId}: ${message}`;
   });
   const changed = result.applied.length > 0 || result.cleared.length > 0;
+  const filled: Session = {
+    ...session,
+    questionnaire: result.questionnaire,
+    dirty: changed || session.dirty,
+    masterData: { record: stored, fills: { ...fills, [role]: result.fills } },
+  };
+  const stands = (at: Session) => stepsFor(at).some((step) => step.key === session.stepKey);
+  const stepGone = changed && stands(session) && !stands(filled);
   return {
     ok: true,
-    session: {
-      ...session,
-      questionnaire: result.questionnaire,
-      dirty: changed || session.dirty,
-      masterData: { record: stored, fills: { ...fills, [role]: result.fills } },
-    },
+    session: stepGone ? { ...filled, ...atResume(filled, role) } : filled,
     applied: result.applied,
     skipped,
   };
