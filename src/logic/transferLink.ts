@@ -122,8 +122,9 @@ export function compactText(questionnaire: Questionnaire): string {
 
 /**
  * Puts back the field hashes a compact text left out (a part whose seal payload has none, from its
- * nonce and data). Text that is not a questionnaire is returned unchanged for the later checks;
- * the result is untrusted like any link text — the seal check compares it with `contentHash`.
+ * nonce and data). JSON without parts is returned unchanged for the later checks; text that is not
+ * JSON or cannot be hashed or canonicalised gives `undefined`, which the callers report as damaged.
+ * The result is untrusted like any link text — the seal check compares it with `contentHash`.
  */
 export function expandText(text: string): string | undefined {
   let value: unknown;
