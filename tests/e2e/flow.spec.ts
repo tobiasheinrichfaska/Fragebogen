@@ -326,6 +326,44 @@ test('an unsealed part passes on as a Zwischenstand link and is continued elsewh
   expect(foreignThere).toEqual([]);
 });
 
+// Discarding a draft (2026-12-24) changes the questionnaire on the overview: until the new link was
+// encrypted, the old one still stood there as „Link zur Weitergabe“, the draft in it.
+test('a protected link goes with the discarded draft it carries', async ({ page }) => {
+  // The question before discarding is accepted by the guard.
+  const foreign = await serveHosted(page);
+  await page.goto(`${ORIGIN}/`);
+  await press(page, 'Personalfragebogen: Angaben für die Sofortmeldung');
+  await press(page, 'Ich bin: Arbeitgeber');
+  await answerUntilSummary(page);
+  await press(page, 'Weiter zum Abschluss');
+  await press(page, 'Ich bestätige die Angaben des Arbeitgebers.');
+  await press(page, 'Ohne Unterschrift abschließen');
+  await press(page, 'Abschließen');
+  await toOverview(page);
+  await press(page, 'Neue Fassung beginnen');
+  await press(page, 'Unterbrechen – zur Übersicht (Angaben bleiben erhalten)');
+  await requestLink(page.locator('main'), 'Mit Kennwort schützen');
+  const old = await page.getByLabel('Link zum Zwischenstand').inputValue();
+  expect(old).toContain('#weitergabe=4&');
+  const shown = await page.evaluate(async () => {
+    const discard = [...document.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Entwurf verwerfen',
+    );
+    discard?.click();
+    // React has drawn the overview without the draft; the encryption takes much longer.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return {
+      discarded: document.body.textContent?.includes('Der Entwurf wurde verworfen.'),
+      links: [...document.querySelectorAll('input')].map((input) => input.value),
+    };
+  });
+  expect(shown.discarded).toBe(true);
+  expect(shown.links).not.toContain(old);
+  await expect(page.getByLabel('Link zur Weitergabe')).toHaveValue(/#weitergabe=4&/);
+  expect(await page.getByLabel('Link zur Weitergabe').inputValue()).not.toBe(old);
+  expect(foreign).toEqual([]);
+});
+
 // Audit 2026-12-23, cycle 9: the protected Zwischenstand link said „Kennwort oben“ with no password
 // above it, and „ändern“ was out of reach while nothing was sealed.
 test('a protected Zwischenstand link stands under its password, which „ändern“ replaces', async ({

@@ -42,6 +42,8 @@ import {
   type ResumeRecord,
 } from '../logic/resume';
 import {
+  dropDraft,
+  dropDraftQuestion,
   enterRole,
   fillMasterData,
   leaveRole,
@@ -311,7 +313,9 @@ function Workspace({
 
   // Every new page begins at its top (Chrome evaluation 2026-11-13, B28: the summary opened in the
   // middle of its list, the signature page at its end).
-  const page = `${screen.kind}|${session?.role ?? ''}|${session?.stepKey ?? ''}`;
+  // „Entwurf verwerfen“ takes its own button away: the overview then begins anew as well.
+  const [draftsDropped, setDraftsDropped] = useState(0);
+  const page = `${screen.kind}|${session?.role ?? ''}|${session?.stepKey ?? ''}|${draftsDropped}`;
   const shownPage = useRef(page);
   const shownScreen = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -587,6 +591,14 @@ function Workspace({
     setBanner({ tone: 'success', text: 'Der Fragebogen wurde verworfen.' });
   };
 
+  // „Entwurf verwerfen“ in the overview: a version begun by mistake blocked the PDF for good.
+  const discardOneDraft = (role: string) => {
+    if (!session || !confirm(dropDraftQuestion(session, role))) return;
+    if (!apply(dropDraft(session, role), { kind: 'roles' })) return;
+    setDraftsDropped((count) => count + 1);
+    setBanner({ tone: 'success', text: 'Der Entwurf wurde verworfen.' });
+  };
+
   const leaveKanzlei = () => {
     if (
       losesInbox &&
@@ -762,6 +774,7 @@ function Workspace({
             onEnter={enter}
             onNewVersion={(r) => continueRole(startNewVersion(session, r))}
             onReopen={(r) => continueRole(reopen(session, r))}
+            onDiscardDraft={discardOneDraft}
             onSaveInterim={saveInterim}
             onTakeOver={(f) => void takeOverFile(f)}
             onPdf={(password) => void pdf(password)}
