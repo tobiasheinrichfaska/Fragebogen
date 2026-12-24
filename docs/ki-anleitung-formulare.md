@@ -266,7 +266,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Betrag, Betrag, Betrag, Ja/Nein, Auswahl, Datum, Auswahl, Datum: festes bzw. erwartetes Monatsentgelt,
   Entgelte weiterer Beschäftigungen, Einmalzahlungen mit Anspruch, Stichtag, dazu Art und Beginn der
   weiteren Beschäftigungen – der zuerst aufgenommene Minijob neben einer Hauptbeschäftigung zählt nicht;
-  die besondere Grenze nach § 6 Abs. 7 SGB V, wenn die Auswahl „ja“ ist);
+  die besondere Grenze nach § 6 Abs. 7 SGB V, wenn die Auswahl „ja“ ist; dahinter die drei Felder der
+  Entgeltumwandlung, siehe unten, und zuletzt, wenn gewünscht, die Auswahl, ob die Person am 31.12.2026
+  wegen Überschreitens der Grenze versicherungsfrei und privat versichert war: ab 2027 bei „ja“ die Grenze
+  nach § 6 Abs. 8 SGB V, ohne klare Antwort zwischen ihr und der allgemeinen „prüfen“);
   `weitererMinijobNebenJaegFreierHauptbeschaeftigung` und `weitererMinijobNebenJaegFreierHauptbeschaeftigungBisGrenze` (wie `geringfuegigEntlohnt`,
   dazu die Auswahl zum 31.12.2002 und, wenn gewünscht, die zum 31.12.2026 (§ 6 Abs. 8 SGB V): weiterer Minijob neben einer Hauptbeschäftigung über der Grenze, bzw.
   dazu die Minijobs zusammen in der Geringfügigkeitsgrenze); `weitererMinijobUeberJaeg` (dieselben
@@ -275,8 +278,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `weitererMinijobNebenHauptbeschaeftigung` (dieselben Felder: weiterer Minijob neben einer
   Hauptbeschäftigung, die selbst nicht über der Grenze liegt, ob er sie darüber hebt oder nicht – für einen
   Vorschlag, der an diesem Punkt nicht umschlagen darf); `ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung` (die Felder von
-  `ueberMassgeblicheJahresarbeitsentgeltgrenze`, dazu Art der Beschäftigung, Arbeitszeitmodell, Art des
-  Praktikums, befristet, Rahmenvereinbarung: wie dort, aber ein Minijob zählt nur, wo er zusammengerechnet
+  `ueberMassgeblicheJahresarbeitsentgeltgrenze` – alle 13, die Auswahl zum 31.12.2026 ist hier Pflicht –,
+  danach Art der Beschäftigung, Arbeitszeitmodell, Art des Praktikums, befristet, Rahmenvereinbarung, zusammen
+  18 Felder: wie dort, aber ein Minijob zählt nur, wo er zusammengerechnet
   wird – mit Einmalzahlungen in der Jahresbetrachtung, ein später aufgenommener Minijob erst ab seinem
   Beginn –, und eine im Voraus befristete kurzfristige Aushilfe gar nicht; für Hinweise an den Arbeitgeber
   dieser Beschäftigung); `imUebergangsbereich` (dieselben Felder wie `geringfuegigEntlohnt`: eigenes Entgelt mit
@@ -293,9 +297,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
 
   Die Entgelt-Tests (`hoechstensGeringfuegigkeitsgrenze`, `ueberGeringfuegigkeitsgrenze`,
   `geringfuegigEntlohnt`, `minijobNebenHauptbeschaeftigung`, `imUebergangsbereich`,
-  `ueberMassgeblicheJahresarbeitsentgeltgrenze`, die drei Aushilfe-Tests und die beiden Tests zum
-  weiteren Minijob) nehmen zusätzlich – bei `weitererMinijob…` vor der Auswahl zum 31.12.2002, sonst am
-  Ende – die Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge:
+  `ueberMassgeblicheJahresarbeitsentgeltgrenze`, `ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung`,
+  die Aushilfe-Tests und die Tests zum weiteren Minijob) nehmen zusätzlich – bei `weitererMinijob…` vor der
+  Auswahl zum 31.12.2002, bei den beiden Tests zur Jahresarbeitsentgeltgrenze vor der zum 31.12.2026, sonst
+  am Ende – die Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge:
   eine Entgeltumwandlung (Beitrag minus Zuschuss, höchstens 4 % der Beitragsbemessungsgrenze der
   Rentenversicherung) mindert das Entgelt.
 

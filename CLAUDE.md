@@ -1327,8 +1327,9 @@ Key design decisions (details in `docs/plan.md`):
   official machine-readable file (none found that may be reused); SVLFG (9 regional numbers) and BKK PFAFF
   (Rechtskreis West/Ost) carry no number in the list — the Kanzlei picks; announced mergers (01.01.2027,
   01.07.2027) are not entered as validity until they are certain. Check the list at every turn of the year.
-  The new search list, the − / + buttons and the safety question are covered by unit tests of their logic
-  only; manual tests MT-71, MT-72.
+  The search list, the safety question and the − / + buttons are covered end to end in
+  `tests/e2e/handtests/05_kanzlei.spec.ts` (former MT-71, MT-72); the first two need the local mapping
+  (`config/export.local.json`) and skip without it, so also in the CI.
 - **LuG import file not yet tried in Lohn und Gehalt** — built after the V16.1 description and DATEV's sample
   file; first import into a test client (manual tests MT-68–70). `tests/forms/exportLocal.test.ts` checks the
   local mappings only on a machine that has them; in the public repo it is skipped (not a pass for the

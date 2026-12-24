@@ -18,17 +18,17 @@ Ein Lauf ist kein Testnachweis: Er ersetzt weder die automatischen Tests noch di
 
 **Was geprüft wird:**
 
-| Teil | Ort         | Formular (Knopf auf der Startseite)                                        |
-| ---- | ----------- | -------------------------------------------------------------------------- |
-| 1    | öffentlich  | Personalfragebogen: Angaben für die Lohnabrechnung                         |
-| 1    | öffentlich  | Personalfragebogen: Angaben für die Sofortmeldung                          |
-| 1    | öffentlich  | SEPA-Basislastschriftmandat                                                |
-| 2    | öffentlich  | Zustimmung zur elektronischen Übermittlung der Steuererklärungen           |
-| 2    | öffentlich  | Personalfragebogen: Angaben für die Sofortmeldung (minderjährige Person)   |
-| 3    | öffentlich  | Dienstwagen: Überlassung                                                   |
-| 3    | Testbereich | Austritt: Angaben zum Ende der Beschäftigung                               |
-| 3    | Testbereich | Eigenbeleg: Ausgabe ohne Originalbeleg, Entnahme, Einlage oder Geldtransit |
-| 3    | Testbereich | Monatsmeldung: Lohn- und Gehaltsdaten                                      |
+| Teil | Ort         | Formular (Knopf auf der Startseite)                                                         |
+| ---- | ----------- | ------------------------------------------------------------------------------------------- |
+| 1    | öffentlich  | Personalfragebogen: Angaben für die Lohnabrechnung                                          |
+| 1    | öffentlich  | Personalfragebogen: Angaben für die Sofortmeldung                                           |
+| 1    | öffentlich  | SEPA-Basislastschriftmandat                                                                 |
+| 2    | öffentlich  | Zustimmung zur elektronischen Übermittlung der Steuererklärungen                            |
+| 2    | öffentlich  | Personalfragebogen: Angaben für die Sofortmeldung (minderjährige Person)                    |
+| 3    | öffentlich  | Dienstwagen: Überlassung                                                                    |
+| 3    | Testbereich | Austritt: Angaben zum Ende der Beschäftigung                                                |
+| 3    | Testbereich | Eigenbeleg: Ausgabe ohne Originalbeleg, Bewirtungsbeleg, Entnahme, Einlage oder Geldtransit |
+| 3    | Testbereich | Monatsmeldung: Lohn- und Gehaltsdaten                                                       |
 
 Die Startseite bietet je Formular die neueste Fassung an; welche das ist, notiert der Lauf. Die
 veröffentlichten Fassungen stehen in `forms/published.json`, die Entwürfe in `form-drafts/`.
