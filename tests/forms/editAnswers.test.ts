@@ -20,6 +20,7 @@ import {
   previousStep,
   sessionFromFile,
   skipToMissing,
+  stepsFor,
   type Session,
   type SessionResult,
 } from '../../src/logic/session';
@@ -291,13 +292,19 @@ describe('definition rules for fromRole and because', () => {
   });
 });
 
-// Audit 2026-11-14: catching up from the summary dropped the page of a table, so "Zur nächsten
-// fehlenden Angabe" landed on the table's first page again and again and never reached the further
-// page (draft Monatsmeldung: Urlaub und Krankheit per employee).
-describe('catching up reaches the further page of a table', () => {
+describe('the further page of a table', () => {
   const monat = registeredFrom(readJson(join(DRAFTS_DIR, 'lohnmeldung', '0.1.0.json')));
+  const PAGE = 'question:mitarbeitende:fehltage';
+  const row = (rowId: string, maName: string, more: Readonly<Record<string, unknown>> = {}) => ({
+    rowId,
+    maName,
+    maVerguetungsart: 'monatsentgelt',
+    maVerguetung: '2000',
+    ...more,
+  });
 
-  it('goes to the page, not to the first page of its table', () => {
+  /** The Monatsmeldung with these employees, at the summary. */
+  function monatsmeldung(mitarbeitende: readonly unknown[]): Session {
     let s = must(
       enterRole(
         sessionFromFile(
@@ -317,19 +324,67 @@ describe('catching up reaches the further page of a table', () => {
       agBetriebsnummer: '12345671',
       mandantennummer: '12345',
       ansprechpartner: 'Erika Muster',
-      mitarbeitende: [
-        { rowId: 'r1', maName: 'Max', maVerguetungsart: 'monatsentgelt', maVerguetung: '2000' },
-      ],
+      mitarbeitende,
     })) {
       s = must(answer(s, id, value));
     }
-    s = editFromSummary(goTo(s, 'summary'), 'ansprechpartner');
+    return goTo(s, 'summary');
+  }
+  const ABSENT = { maFehltage: ['2026-11-03:urlaub'] };
+
+  // Audit 2026-11-14: catching up from the summary dropped the page of a table, so "Zur nächsten
+  // fehlenden Angabe" landed on the table's first page again and again and never reached the further
+  // page (draft Monatsmeldung: Urlaub und Krankheit per employee).
+  it('is reached when catching up, not the first page again', () => {
+    let s = editFromSummary(monatsmeldung([row('r1', 'Max')]), 'ansprechpartner');
     const seen: string[] = [];
     for (let i = 0; i < 4; i++) {
       s = skipToMissing(s);
       seen.push(s.stepKey ?? '');
     }
-    expect(seen).toContain('question:mitarbeitende:fehltage');
+    expect(seen).toContain(PAGE);
     expect(new Set(seen).size).toBeGreaterThan(1);
+  });
+
+  // Audit 2026-12-24: "ändern" on a table led back to the summary from its first page. A new
+  // employee was never asked for absences once another one had some.
+  it('follows the first page after "ändern", also when a row already has values there', () => {
+    let s = editFromSummary(monatsmeldung([row('r1', 'Max', ABSENT)]), 'mitarbeitende');
+    s = must(answer(s, 'mitarbeitende', [row('r1', 'Max', ABSENT), row('r2', 'Eva')]));
+    expect(stepsFor(s).find((step) => step.key === PAGE)).toMatchObject({ state: 'answered' });
+    expect(nextChoice(s)).toMatchObject({ next: { key: PAGE }, backToSummary: false });
+    s = nextStep(s);
+    expect(s.stepKey).toBe(PAGE);
+    expect(nextChoice(s).backToSummary).toBe(true);
+    s = nextStep(s);
+    expect(s.stepKey).toBe('summary');
+    expect(s.editing).toBeUndefined();
+  });
+
+  it('is offered next to the missing answer that the other button then opens', () => {
+    let s = monatsmeldung([row('r1', 'Max', ABSENT)]);
+    const later = {
+      monatWerte: [
+        { rowId: 'r1', monatPerson: 'Max', monatLohnart: 'Überstunden', monatWert: '3' },
+      ],
+      fragVormonat: false,
+      besonderheiten: 'Keine',
+    };
+    for (const [id, value] of Object.entries(later)) s = must(answer(s, id, value));
+    for (const block of monat.definition.infoBlocks) s = acknowledge(s, block.id, true);
+    // Only questions before the table are still open: the day of the monthly report is the first.
+    s = editFromSummary(s, 'mitarbeitende');
+    expect(nextChoice(s)).toMatchObject({
+      next: { key: PAGE },
+      skip: { key: 'question:abgabetag' },
+    });
+    expect(skipToMissing(s).stepKey).toBe('question:abgabetag');
+  });
+
+  it('is not entered from another question of a summary edit', () => {
+    const s = previousStep(
+      editFromSummary(monatsmeldung([row('r1', 'Max', ABSENT)]), 'mitarbeitende'),
+    );
+    expect(nextStep(s).stepKey).toBe('summary');
   });
 });

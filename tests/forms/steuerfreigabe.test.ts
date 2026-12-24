@@ -392,6 +392,10 @@ describe('restrictions as free text', () => {
 });
 
 describe('who consents', () => {
+  it('is not asked while the part of the Kanzlei is still a draft (audit 2026-12-24)', () => {
+    expect(roleToFillNext(kanzleiDraft(EINZEL))).toBeUndefined();
+  });
+
   it('is one person at an Einzelveranlagung, asked only who signs', () => {
     const kanzlei = kanzleiSealed(EINZEL);
     expect(roleToFillNext(kanzlei)).toBe('mandant');

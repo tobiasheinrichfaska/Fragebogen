@@ -339,14 +339,17 @@ export function allPartsDone(session: Session): boolean {
 
 /**
  * The role a questionnaire passed on opens in at once (Tobias 2026-11-05): when every part so far
- * only prefills (`prefills`, e.g. the Kanzlei in the SEPA-Mandat) and exactly one unconditional
- * role has no part yet; otherwise undefined and the overview asks who fills in.
+ * only prefills (`prefills`, e.g. the Kanzlei in the SEPA-Mandat) and is completed, and exactly one
+ * unconditional role has no part yet; otherwise undefined and the overview asks who fills in — also
+ * for a Zwischenstand, whose open draft is continued there (audit 2026-12-24).
  */
 export function roleToFillNext(session: Session): RoleId | undefined {
   const { questionnaire, form } = session;
   const roles = form.definition.roles;
   const withPart = roles.filter((role) => currentPart(questionnaire, role.id));
-  if (withPart.length === 0 || withPart.some((role) => role.prefills !== true)) return undefined;
+  const passedOn = (role: RoleDefinition) =>
+    role.prefills === true && currentPart(questionnaire, role.id)?.status !== 'draft';
+  if (withPart.length === 0 || !withPart.every(passedOn)) return undefined;
   const open = roles.filter(
     (role) => role.prefills !== true && !role.requiredIf && !currentPart(questionnaire, role.id),
   );
@@ -642,17 +645,17 @@ export function nextChoice(
 ): NextChoice {
   const next = nextTarget(session, steps);
   const backToSummary = session.editing !== undefined && next?.kind === 'summary';
-  if (backToSummary) {
+  if (!backToSummary && (next?.kind !== 'question' || next.state !== 'answered')) {
+    return { ...(next ? { next } : {}), backToSummary };
+  }
+  if (session.editing !== undefined) {
     // Catching up from the summary: on to the next missing answer or notice, wherever it is.
     const missing = missingStepAround(steps, session.stepKey ?? '', unconfirmedNotices(session));
     return {
-      ...(next ? { next } : {}),
+      next,
       backToSummary,
-      ...(missing.kind === 'summary' ? {} : { skip: missing }),
+      ...(backToSummary && missing.kind === 'summary' ? {} : { skip: missing }),
     };
-  }
-  if (next?.kind !== 'question' || next.state !== 'answered') {
-    return { ...(next ? { next } : {}), backToSummary };
   }
   return { next, backToSummary, skip: nextMissingStep(steps, session.stepKey ?? '') };
 }

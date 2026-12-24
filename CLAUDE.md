@@ -1127,7 +1127,8 @@ Key design decisions (details in `docs/plan.md`):
 - **Pass on as a link (2026-11-05):** offered on the done screen and, since 2026-11-06, in the overview („Stand“).
   Since 2026-11-26 also unsealed, as „Zwischenstand als Link“ (`transferOffer` … `interim`): the
   link then carries open drafts with every answer given so far, like the interim file, and needs
-  no signature — whoever opens it continues the draft („Weitermachen“). Its 2,000 characters fit a
+  no signature — whoever opens it continues the draft in the overview („Weitermachen“; since
+  2026-12-24 also the draft of a Kanzlei that only prefills). Its 2,000 characters fit a
   Sofortmeldung part but rarely a Personalfragebogen; then the message points to „Zwischenstand
   speichern“. The interview has no link of its own: „Unterbrechen“ leads to the overview.
   The link carries every answer like the PDF (e.g. the client's name in the SEPA-Mandat) — the
@@ -1293,7 +1294,8 @@ Key design decisions (details in `docs/plan.md`):
 - **Decisions and the inbox live only in the open tab** — like everything else; the JSON output keeps
   the decisions in the merge record.
 - **Interview progress counts preselected answers** as answered ("2 von etwa 14" at the start).
-- **Changing an answer from the summary** asks only the follow-ups it opened that are still empty;
+- **Changing an answer from the summary** asks only the follow-ups it opened that are still empty
+  (and shows every further page of a changed table, since 2026-12-24);
   an answer that only becomes required elsewhere (`requiredIf`) shows up in the summary's list of
   missing answers instead.
 - **Church tax with flat-rate 20 %, 25 % or 5 %**: the declaration of non-membership (official

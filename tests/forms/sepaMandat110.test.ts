@@ -195,6 +195,17 @@ describe('the Kanzlei only prefills', () => {
     const old = must(enterRole(startSession(published, QUESTIONNAIRE_ID), 'kanzlei'));
     expect(roleToFillNext(old)).toBeUndefined();
   });
+
+  // Audit 2026-12-24: the link of an interrupted Kanzlei part opened in the holder's part, which
+  // then asked for everything the Kanzlei had already typed.
+  it('opens a Zwischenstand link of its unfinished part in the overview', () => {
+    const draft = answerAll(must(enterRole(startSession(form, QUESTIONNAIRE_ID), 'kanzlei')), {
+      mandantName: 'Erika Musterfrau',
+    });
+    const opened = throughLink(draft);
+    expect(currentPart(opened.questionnaire, 'kanzlei')?.status).toBe('draft');
+    expect(roleToFillNext(opened)).toBeUndefined();
+  });
 });
 
 describe('the account holder may change what the Kanzlei entered about the account', () => {
