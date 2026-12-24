@@ -9,7 +9,9 @@
 //    must not change anything (hourly wage with the same expected month);
 // 3. limits of 2026 to the cent;
 // 4. cases from the audits of December 2026, each with its reason above it: converted pay (bAV), a
-//    one-off payment in a job of less than twelve months, two short-term jobs subject to insurance;
+//    one-off payment in a job of less than twelve months, two short-term jobs subject to insurance,
+//    gaps that left a proposal without a check (Werkstudent, further Minijob that lifts the main job
+//    above the JAEG, voluntary internship without pay);
 // 5. docs/sv-vorgaben/: every case with its source, expectation and the app's proposal.
 // Fictitious persons. Not legal advice.
 import { readdirSync } from 'node:fs';
