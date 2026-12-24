@@ -94,7 +94,7 @@ function holdsCentre(box: Box, cell: Box): boolean {
  * tests/io/qrScan.test.ts). Photos with about four pixels per module still lost a code now and then
  * (MT-35 on the Kanzlei PC, 2026-11-14: 11 of 12): jsQR samples the modules at a phase that falls
  * on their edges; enlarged by half, all 39 such codes of a sweep from 2 to 4 pixels per point were
- * read (tests/io/qr.test.ts).
+ * read (src/io/qr.test.ts).
  */
 function decodeCell(image: RgbaImage, dark: Uint8Array, box: Box): Uint8Array | undefined {
   const cell = crop(image, box);

@@ -1,6 +1,6 @@
 # Kanzlei-Konfiguration
 
-Name, offizielle Adresse der App und Adresse der Erklärvideos gehören **nicht** ins öffentliche
+Name, offizielle Adresse der App und Adresse der Hilfeseiten gehören **nicht** ins öffentliche
 Repo. Beim Build liest `vite.config.ts` die Datei `config/kanzlei.local.json`, falls es sie gibt,
 sonst die neutrale `config/kanzlei.example.json` (leer). `kanzlei.local.json` ist per `.gitignore`
 ausgeschlossen.
@@ -9,17 +9,21 @@ ausgeschlossen.
 {
   "kanzleiName": "Musterkanzlei",
   "appAddress": "https://fragebogen.example.org/",
-  "explainerBase": "https://www.example.org/erklaervideos",
+  "explainerBase": "hilfe",
   "testAddress": "test/"
 }
 ```
 
 - Alle Angaben sind freiwillig.
-- Adressen müssen mit `https://` beginnen und dürfen weder Zugangsdaten noch `?` oder `#` enthalten.
-  Eine ungültige Datei bricht den Build ab.
+- `appAddress`, `imprintAddress` und `privacyAddress` müssen mit `https://` beginnen. `explainerBase` und
+  `testAddress` dürfen auch ein einfacher relativer Pfad sein (Buchstaben, Ziffern, `-`, `_`, `/`), zum
+  Beispiel `hilfe` oder `test/`. Adressen dürfen weder Zugangsdaten noch `?` oder `#` enthalten. Eine
+  ungültige Datei bricht den Build ab.
 - `appAddress` wird in jede PDF gedruckt und verlinkt.
-- `explainerBase` und der im Formular eingefrorene Pfad ergeben den Link zum Erklärvideo, zum
-  Beispiel `…/erklaervideos/sofortmeldung/versicherungsnummer`.
+- `explainerBase` ist die Basis der Hilfeseiten: Mit dem im Formular eingefrorenen Pfad ergibt sie den
+  Link „Wo finde ich das?“, zum Beispiel `hilfe/versicherungsnummer`. Ein relativer Pfad gilt ab dem
+  Ordner der App (in einem Testordner `test/` also `test/hilfe/`); der Link erscheint dann nur, wenn die
+  App über https läuft.
 - `colors` (freiwillig) übernimmt die Farben der Kanzlei-Homepage: `accent` (Knöpfe, Links, gewählte
   Antwort; Pflicht, sobald `colors` da ist), `chosenBg` (Hintergrund einer gewählten Antwort),
   `infoBg` (Hinweiskästen), `accentDark` (Hauptfarbe im dunklen Modus), je als `#rrggbb`. Der Build

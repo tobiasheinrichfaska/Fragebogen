@@ -62,7 +62,7 @@ describe('the icons', () => {
     [512, 'any'],
     [512, 'maskable'],
     [180, 'apple'],
-  ] as const)('%i × %i (%s) has its size', (size, kind) => {
+  ] as const)('%i px (%s) has its size', (size, kind) => {
     expect(imageSize(iconPng(size, ACCENT, kind))).toEqual({ width: size, height: size });
   });
 
