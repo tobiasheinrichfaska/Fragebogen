@@ -198,7 +198,7 @@ describe('revising: "Weiter" or straight to the next missing answer', () => {
   // Second test report (MT-15): confirmations come back with the interim state.
   it('keeps confirmed notices through saving and loading the interim state', () => {
     const notice = form.definition.infoBlocks.find((block) => block.role === 'person');
-    if (!notice) throw new Error('the draft has no notice for the person');
+    if (!notice) throw new Error('the form has no notice for the person');
     const confirmed = acknowledge(person(BASE), notice.id, true);
     expect(confirmed.dirty).toBe(true);
     const reloaded = sessionFromFile(
@@ -218,7 +218,7 @@ describe('revising: "Weiter" or straight to the next missing answer', () => {
 
   it('leads from the summary to a notice that still needs a confirmation, and back', () => {
     const notice = form.definition.infoBlocks.find((block) => block.role === 'person');
-    if (!notice) throw new Error('the draft has no notice for the person');
+    if (!notice) throw new Error('the form has no notice for the person');
     const atNotice = noticeFromSummary(person(BASE), notice.id);
     expect(atNotice.stepKey).toBe(`notice:${notice.id}`);
     expect(nextChoice(atNotice)).toMatchObject({ backToSummary: true });
@@ -249,7 +249,7 @@ describe('definition rules for fromRole and because', () => {
   };
   const steuerart = (fields: Map<string, FieldDefinition>) => {
     const field = fields.get('steuerart');
-    if (!field) throw new Error('draft changed');
+    if (!field) throw new Error('form changed');
     return field;
   };
 

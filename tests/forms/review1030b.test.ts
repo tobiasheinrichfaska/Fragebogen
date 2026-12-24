@@ -69,7 +69,7 @@ describe('payment way and BIC', () => {
   it('refuses "startsWith" on a field that is not text-like and an IBAN prefix in small letters', () => {
     const d = structuredClone(definition);
     const bic = d.sections.flatMap((s) => s.fields).find((f) => f.id === 'bic');
-    if (!bic) throw new Error('draft changed');
+    if (!bic) throw new Error('form changed');
     bic.showIf = { not: { field: 'iban', startsWith: 'de' } };
     expect(checkFormDefinition(d).map((i) => i.message)).toEqual([
       'IBANs are stored in capitals without spaces',

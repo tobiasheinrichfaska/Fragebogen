@@ -254,7 +254,7 @@ describe('Personengruppe proposed from the answers', () => {
   it('checks the rules of a derivation like hints', () => {
     const d = structuredClone(form.definition);
     const rules = d.derivations?.[0]?.rules;
-    if (!rules) throw new Error('draft changed');
+    if (!rules) throw new Error('form changed');
     rules.unshift({ value: 'x', reason: 'x', when: { field: 'gibtEsNicht', equals: true } });
     d.derivations?.push({ ...(d.derivations[0] ?? { id: '', label: '', rules: [] }) });
     expect(checkFormDefinition(d).map((issue) => `${issue.path} ${issue.message}`)).toEqual(

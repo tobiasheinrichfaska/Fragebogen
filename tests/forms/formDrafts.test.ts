@@ -66,7 +66,7 @@ describe('form-drafts/', () => {
         .filter((ids) => ids.includes('anschriftAusland'))
         .map((ids) => [id, ids[0]]),
     );
-    // No draft has such a section at the moment, so the newest published versions are read too.
+    // Drafts and the newest published versions are both read; a form may have no such section.
     expect(first.length).toBeGreaterThan(0);
     expect(first).toEqual(first.map(([id]) => [id, 'anschriftAusland']));
   });
