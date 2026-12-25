@@ -68,17 +68,39 @@ function withDecisions(inbox: Inbox, decisions: readonly MergeDecision[]): Inbox
   return { ...inbox, decisions, compared };
 }
 
+/** A version choice with the id of a questionnaire of the group whose file holds that version. */
+function atItsQuestionnaire(
+  inbox: Inbox,
+  decision: MergeDecision,
+  group: readonly string[],
+): MergeDecision {
+  if (decision.kind !== 'chooseVersion') return decision;
+  const { role, contentHash } = decision;
+  const holders = inbox.files
+    .map((file) => file.questionnaire)
+    .filter((q) => (q.parts[role] ?? []).some((part) => part.seal?.contentHash === contentHash))
+    .map((q) => q.questionnaireId)
+    .filter((id) => group.includes(id));
+  const [first = decision.questionnaireId] = holders;
+  return holders.includes(decision.questionnaireId)
+    ? decision
+    : { ...decision, questionnaireId: first };
+}
+
 /**
  * Records a human decision; a new version choice replaces an earlier one for the same role — in
  * every questionnaire of `group` (the ids the choice is made for, e.g. a joined group's
  * `sourceIds`), so choices made before questionnaires were joined do not compete with it. The files
- * of the group are recorded with it: the choice settles only their versions.
+ * of the group are recorded with it: the choice settles only their versions. It is kept under the
+ * questionnaire that holds the version, so it stays there when a joining is taken back (audit
+ * 2026-12-25).
  */
 export function decide(
   inbox: Inbox,
-  decision: MergeDecision,
-  group: readonly string[] = decision.kind === 'chooseVersion' ? [decision.questionnaireId] : [],
+  made: MergeDecision,
+  group: readonly string[] = made.kind === 'chooseVersion' ? [made.questionnaireId] : [],
 ): Inbox {
+  const decision = atItsQuestionnaire(inbox, made, group);
   const others = inbox.decisions.filter(
     (d) =>
       !sameDecision(d, decision) &&

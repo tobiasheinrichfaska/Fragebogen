@@ -1213,7 +1213,7 @@ test('MT-109: a bookmark with a form begins a new questionnaire at once; without
   await expect(
     note(
       first.app,
-      `Neuer Fragebogen „${sofort}“ aus Ihrem Lesezeichen. Die Angaben aus dem Link stehen schon im Teil „Arbeitgeber“.`,
+      `Neuer Fragebogen „${sofort}“ aus Ihrem Lesezeichen. Die Angaben aus dem Link werden eingetragen, sobald der Teil „Arbeitgeber“ geöffnet wird.`,
     ),
   ).toBeVisible();
   await expect(roleRow(first.app, 'Arbeitgeber')).toContainText('noch offen');

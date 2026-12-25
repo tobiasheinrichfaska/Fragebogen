@@ -75,6 +75,14 @@ interface FileReport {
   message: BannerMessage;
 }
 
+/** What writing a group's PDF or JSON led to, and the state of the group it was written from. */
+interface Written {
+  questionnaireId: string;
+  state: string;
+  kind: 'pdf' | 'json';
+  message: BannerMessage;
+}
+
 const PRINT_OUT_COMPLETE: BannerMessage = {
   tone: 'info',
   text: 'Dieser Ausdruck ist schon vollständig eingelesen; diese Datei wird nicht mehr gebraucht.',
@@ -120,9 +128,10 @@ export function KanzleiScreen({
   // The print-outs put together from photos, with the file that completed each.
   const printOuts = useRef(new Map<string, string>());
   const [viewing, setViewing] = useState<string | undefined>();
-  // What writing a group's file led to, shown in its card at the pressed button (audit 2026-12-24).
+  // What writing a group's files led to, shown in its card at the pressed button (audit 2026-12-24).
   // Only for the state of the group it was written from: a refusal is over once the missing part came.
-  const [written, setWritten] = useState<{ state: string; message: BannerMessage } | undefined>();
+  // One per card and kind of file: on a touch device a PDF is only in its message (audit 2026-12-25).
+  const [written, setWritten] = useState<readonly Written[]>([]);
   // What was typed for the hand-over, per mapping and group.
   const [entries, setEntries] = useState<Readonly<Record<string, TypedPerGroup<HandOverEntries>>>>(
     {},
@@ -210,8 +219,15 @@ export function KanzleiScreen({
   const [writing, setWriting] = useState<string | undefined>();
   const write = async (group: MergeGroup, kind: 'pdf' | 'json') => {
     if (writing !== undefined) return;
+    const { questionnaireId } = group;
+    const state = groupState(group, inbox);
     const setBanner = (message: BannerMessage) =>
-      setWritten({ state: groupState(group, inbox), message });
+      setWritten((now) => [
+        ...now.filter(
+          (w) => w.questionnaireId !== questionnaireId || (w.state === state && w.kind !== kind),
+        ),
+        { questionnaireId, state, kind, message },
+      ]);
     const result = withKanzleiReceipts(group, inbox, APP_VERSION);
     const form = result && forms.byHash(result.questionnaire.form.definitionHash);
     if (!result || !form) {
@@ -389,6 +405,7 @@ export function KanzleiScreen({
         const definition = forms.byHash(groupFiles[0]?.form.definitionHash ?? '')?.definition;
         const title = definition?.title ?? 'Fragebogen';
         const decisions = decisionsOfGroup(group, inbox);
+        const state = groupState(group, inbox);
         const { questionnaire } = group;
         const ready = questionnaire !== undefined;
         return (
@@ -487,9 +504,15 @@ export function KanzleiScreen({
                 </ul>
               </div>
             )}
-            {written?.state === groupState(group, inbox) && (
-              <Banner message={written.message} onClose={() => setWritten(undefined)} />
-            )}
+            {written
+              .filter((w) => w.state === state)
+              .map((w) => (
+                <Banner
+                  key={w.kind}
+                  message={w.message}
+                  onClose={() => setWritten((now) => now.filter((other) => other !== w))}
+                />
+              ))}
             {ready && (
               <div className="nav">
                 <button

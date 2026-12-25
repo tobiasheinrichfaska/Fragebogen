@@ -111,6 +111,11 @@ export interface Session {
   arrivals: Readonly<Record<Sha256Hex, Arrival>>;
   /** Changes since the last saved file. */
   dirty: boolean;
+  /**
+   * Opened by a link and in no file since: the link leaves the address bar with the first change, so
+   * a state gone back to is held nowhere else (audit 2026-12-25).
+   */
+  onlyInLink?: boolean;
   /** Origin of the drafts begun or reopened on this device, per role (never saved). */
   drafts?: Readonly<Record<RoleId, DraftOrigin>>;
   /** The master-data link of this visit and what it filled per role (never saved). */
@@ -522,7 +527,10 @@ export function dropDraft(session: Session, role: RoleId): SessionResult {
       known && versionsOf(known.questionnaire, role).length === versionsOf(q, role).length
         ? known
         : undefined;
-    const saved = before?.dirty === false && canonicalize(before.questionnaire) === canonicalize(q);
+    const saved =
+      before?.dirty === false &&
+      base.onlyInLink !== true &&
+      canonicalize(before.questionnaire) === canonicalize(q);
     return {
       dirty: !saved,
       acknowledged: withEntry(base.acknowledged, role, before?.acknowledged),
@@ -916,7 +924,7 @@ export function seal(session: Session, request: SealRequest): SessionResult {
 }
 
 export function markSaved(session: Session): Session {
-  return { ...session, dirty: false };
+  return { ...session, dirty: false, ...(session.onlyInLink ? { onlyInLink: false } : {}) };
 }
 
 /**

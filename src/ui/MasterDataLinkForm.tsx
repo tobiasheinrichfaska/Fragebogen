@@ -143,11 +143,11 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
       : undefined;
   const exclusions = shown ? masterDataExclusions(opened ? [opened] : forms, record) : [];
   // Neither every form nor every link carries master data.
-  const roles = opened ? masterDataRolesText(opened.definition) : '';
+  const roles = opened ? masterDataRolesText(opened.definition, record) : '';
   const filled =
-    roles === '' || Object.keys(record).length === 0
+    roles === ''
       ? ''
-      : `; die Angaben aus dem Link stehen dort schon im Teil ${roles}`;
+      : `; die Angaben aus dem Link werden eingetragen, sobald dort der Teil ${roles} geöffnet wird`;
   const base = masterDataLinkBase(location.href, APP_CONFIG.appAddress);
 
   const readPasted = () => {

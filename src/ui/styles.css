@@ -483,6 +483,11 @@ textarea {
   font-weight: 600;
 }
 
+/* Else as wide as its longest entry, wider than a phone (audit 2026-12-25). */
+.master-entry select {
+  max-width: 100%;
+}
+
 .master-link-form summary {
   cursor: pointer;
   font-weight: 600;

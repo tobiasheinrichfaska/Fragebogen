@@ -241,6 +241,37 @@ test('"Fortsetzen" asks before it leaves a Kanzlei inbox with files read in', as
   expect(asked).toHaveLength(1);
 });
 
+// Audit 2026-12-25: the link leaves the address bar once a part is begun; discarding that part took
+// the browser's copy too, and a reload showed an empty start page.
+test('a questionnaire opened by a link is kept after a part begun there was discarded', async ({
+  page,
+}) => {
+  await serve(page);
+  await startEmployer(page);
+  await page.getByRole('button', { name: /^Unterbrechen/ }).click();
+  await page.getByRole('button', { name: 'Link erstellen' }).click();
+  await protect(page, 'Ohne Kennwort');
+  const link = await page.getByLabel('Link zum Zwischenstand').inputValue();
+  await page.getByRole('button', { name: 'Fragebogen verwerfen' }).click();
+  await expect.poll(() => stored(page)).toBeNull();
+
+  await page.goto('about:blank');
+  await page.goto(link);
+  await page.getByRole('button', { name: 'Ich bin: Beschäftigte Person' }).click();
+  await expect.poll(() => stored(page)).not.toBeNull();
+  await page.getByRole('button', { name: /^Unterbrechen/ }).click();
+  await page
+    .locator('.roles li')
+    .filter({ hasText: 'Beschäftigte Person' })
+    .getByRole('button', { name: 'Entwurf verwerfen' })
+    .click();
+  await expect(page.locator('main')).toContainText('Der Entwurf wurde verworfen.');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: OFFER })).toBeVisible();
+  await page.getByRole('button', { name: 'Fortsetzen' }).click();
+  await expect(page.locator('main')).toContainText('begonnen, nicht abgeschlossen');
+});
+
 test('discarding removes it from the browser; nothing is offered again', async ({ page }) => {
   await serve(page);
   await startEmployer(page);

@@ -50,20 +50,23 @@ export interface MasterDataKey {
 /**
  * Labels of the roles that carry master data, in role order — whom a link prefills: the employer
  * in the Sofortmeldung, the Kanzlei in the SEPA-Mandat (2026-11-05: the texts said "Arbeitgeber").
+ * With a `record` only the roles it has data for.
  */
-export function masterDataRoleLabels(definition: FormDefinition): string[] {
+export function masterDataRoleLabels(definition: FormDefinition, record?: MasterData): string[] {
   const owners = new Set(
     definition.sections
       .flatMap((section) => section.fields)
-      .filter((field) => masterDataKeysOf(field).length > 0)
+      .filter((field) =>
+        masterDataKeysOf(field).some(({ key }) => !record || Object.hasOwn(record, key)),
+      )
       .map((field) => field.role),
   );
   return definition.roles.filter((role) => owners.has(role.id)).map((role) => role.label);
 }
 
-/** Those roles quoted for a sentence ("… stehen schon im Teil „Arbeitgeber“"): „A“ und „B“. */
-export function masterDataRolesText(definition: FormDefinition): string {
-  const labels = masterDataRoleLabels(definition).map((label) => `„${label}“`);
+/** Those roles quoted for a sentence ("… sobald der Teil „Arbeitgeber“ …"): „A“ und „B“. */
+export function masterDataRolesText(definition: FormDefinition, record?: MasterData): string {
+  const labels = masterDataRoleLabels(definition, record).map((label) => `„${label}“`);
   return labels.length <= 1
     ? (labels[0] ?? '')
     : `${labels.slice(0, -1).join(', ')} und ${labels[labels.length - 1] ?? ''}`;

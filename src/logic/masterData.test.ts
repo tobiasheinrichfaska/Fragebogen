@@ -51,6 +51,13 @@ describe('masterDataRoleLabels', () => {
     expect(masterDataRolesText(definition)).toBe('„Arbeitgeber“');
   });
 
+  // Audit 2026-12-25: the start said a link with only another form's data had something for this one.
+  it('names only the roles a given link has data for', () => {
+    expect(masterDataRolesText(definition, { firma: 'Beispiel Bau GmbH' })).toBe('„Arbeitgeber“');
+    expect(masterDataRolesText(definition, { andererSchluessel: 'x' })).toBe('');
+    expect(masterDataRolesText(definition, {})).toBe('');
+  });
+
   it('joins two roles and names none for a form without master data', () => {
     // Every field a key: the person and the employer carry master data, the guardian has no fields.
     const both: FormDefinition = {

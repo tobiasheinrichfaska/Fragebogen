@@ -102,6 +102,36 @@ test('a file read slowly says so and never replaces what was begun meanwhile', a
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-25: the message about the closed questionnaire stood in the next one.
+test('a takeover read slowly says nothing once its questionnaire was closed', async ({
+  page,
+}, testInfo) => {
+  await slowReading(page);
+  const { found, app } = await openApp(page);
+  await personAtFamilyName(app);
+  await app.getByRole('button', { name: PAUSE_LINK }).click();
+  const source = testInfo.outputPath('andere.json');
+  await download(page, app, 'Zwischenstand speichern', source);
+  await press(app, 'Fragebogen schließen');
+
+  const status = app.locator('.take-over').getByRole('status');
+  for (const next of ['SEPA', undefined]) {
+    await press(app, SOFORT);
+    await app.locator('input[type=file]').setInputFiles(source);
+    await expect(status).toContainText('Wird gelesen …');
+    await press(app, 'Fragebogen schließen');
+    if (next) {
+      await press(app, next);
+      // It shows the reading of the other questionnaire's file until that ends.
+      await expect(status).toHaveText('');
+    } else await page.waitForTimeout(4500);
+    await page.waitForTimeout(200);
+    await expect(app.getByText('während die Datei gelesen wurde')).toHaveCount(0);
+    if (next) await press(app, 'Fragebogen schließen');
+  }
+  await expectQuiet(page, found);
+});
+
 test('a file read slowly never replaces the Kanzlei inbox opened meanwhile', async ({
   page,
 }, testInfo) => {
@@ -593,6 +623,49 @@ test('Kanzlei: a refused PDF says why at its button', async ({ page }, testInfo)
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-25: on a touch device a file exists only in its message until it is handed over.
+test('Kanzlei: the message of a written PDF stays when another file is written', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const media = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) =>
+      query === '(pointer: coarse)'
+        ? ({ ...media(query), matches: true, media: query } as MediaQueryList)
+        : media(query);
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: () => Promise.resolve(),
+    });
+  });
+  const { found, app } = await openTestApp(page, 'kanzlei-ohne-gemeinsame-id');
+  const cards = app.locator('.card').filter({ hasText: 'PDF für die Personalakte' });
+  await expect(cards).toHaveCount(2);
+  const made = (n: number) => cards.nth(n).locator('.banner').filter({ hasText: 'PDF „' });
+  for (const n of [0, 1]) {
+    await cards.nth(n).getByRole('button', { name: 'PDF für die Personalakte' }).click();
+    await expect(made(n)).toHaveCount(1);
+  }
+  await expect(made(0).getByRole('button', { name: 'Speichern' })).toBeVisible();
+  await press(cards.nth(1), 'Daten speichern (JSON)');
+  const saved = cards.nth(1).locator('.banner').filter({ hasText: 'Daten der Zusammenführung' });
+  await expect(saved).toBeVisible();
+  await expect(made(1).getByRole('button', { name: 'Speichern' })).toBeVisible();
+
+  // Written again, it replaces its own message; closed, only that one goes.
+  await cards.nth(1).getByRole('button', { name: 'PDF für die Personalakte' }).click();
+  await expect(
+    cards.nth(1).getByRole('button', { name: 'PDF für die Personalakte' }),
+  ).toBeEnabled();
+  await expect(made(1)).toHaveCount(1);
+  await saved.getByRole('button', { name: 'Meldung schließen' }).click();
+  await expect(saved).toHaveCount(0);
+  await expect(made(1)).toHaveCount(1);
+  await expect(made(0)).toHaveCount(1);
+  await expectQuiet(page, found);
+});
+
 test('Kanzlei: the message about the PDF speaks of filing it, not of passing it on', async ({
   page,
   context,
@@ -904,6 +977,25 @@ test.describe('on a phone', () => {
   });
 });
 
+test.describe('on a narrow phone', () => {
+  test.use({ viewport: { width: 360, height: 664 }, hasTouch: true });
+
+  // Audit 2026-12-25: the list took the width of its longest entry, and the page moved sideways.
+  test('the Stammdaten-Link form is no wider than the screen', async ({ page }) => {
+    const { found, app } = await openApp(page);
+    await press(app, 'Stammdaten-Link');
+    await expect(app.getByLabel('Was soll der Link öffnen?')).toBeVisible();
+    const width = () => page.evaluate(() => document.documentElement.scrollWidth);
+    expect(await width()).toBeLessThanOrEqual(360);
+    await press(app, 'Zur Startseite');
+    await press(app, 'Eingänge zusammenführen');
+    await app.locator('summary', { hasText: 'Stammdaten-Link' }).click();
+    await expect(app.getByLabel('Was soll der Link öffnen?')).toBeVisible();
+    expect(await width()).toBeLessThanOrEqual(360);
+    await expectQuiet(page, found);
+  });
+});
+
 test.describe('on a phone, a refused answer', () => {
   test.use({ viewport: { width: 390, height: 664 }, hasTouch: true });
 
@@ -998,6 +1090,48 @@ test('no link for a questionnaire whose form version only its file describes', a
     'Als Link geht dieser Fragebogen nicht: Diese App enthält seine Formularfassung nicht',
   );
   await expect(live.getByRole('button', { name: 'Link erstellen' })).toHaveCount(0);
+  await quiet();
+});
+
+test('a link without data for its form says nothing about them', async ({ page }) => {
+  const { found, app } = await openApp(
+    page,
+    '#stammdaten=1&formular=sofortmeldung&mandantennummer=10023',
+  );
+  const banner = app.locator('.banner-info').filter({ hasText: 'aus Ihrem Lesezeichen' });
+  await expect(banner.locator('p').first()).toHaveText(
+    /^Neuer Fragebogen „[^“]+“ aus Ihrem Lesezeichen\.$/,
+  );
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: the clipboard answered after the role was entered, and the questionnaire of the
+// overview was put back: a page without any card.
+test('a clipboard that answers late leaves the part entered meanwhile', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: () =>
+          new Promise<void>((resolve) => {
+            setTimeout(() => {
+              resolve();
+              document.documentElement.dataset.copied = 'yes';
+            }, 1000);
+          }),
+      },
+    });
+  });
+  const { app, quiet } = await openHosted(page, APP);
+  await press(app, SOFORT);
+  await requestLink(app);
+  await app.getByRole('button', { name: 'Kopieren' }).click();
+  await app.getByRole('button', { name: 'Ich bin: Beschäftigte Person' }).click();
+  const first = await heading(app);
+  await expect(page.locator('html[data-copied]')).toHaveCount(1);
+  await page.waitForTimeout(200);
+  await expect(app.locator('.card')).toHaveCount(1);
+  expect(await heading(app)).toBe(first);
   await quiet();
 });
 
@@ -1508,6 +1642,43 @@ test('a double click on „entfernen“ takes one row and leaves the next one as
   await app.getByRole('button', { name: / 1 entfernen$/ }).dblclick({ delay: 80 });
   await expect(app.locator('.table-row')).toHaveCount(1);
   expect(await pay.allInnerTexts()).toEqual(before);
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: the first press chose the entry and closed the list, the second click hit the
+// button below it.
+test('a double click on an entry of the search list never removes the row below the list', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page);
+  await press(app, 'Monatsmeldung');
+  await press(app, 'Ich bin: Arbeitgeber');
+  const wageTypes = Array.from({ length: 9 }, (_, i) => `${3000 + i * 100} Lohnart ${i + 1}`);
+  await answerUntil(
+    app,
+    formFields('lohnmeldung', true),
+    { lohnarten: wageTypes.join('\n') },
+    'monatWerte',
+  );
+  await app.getByRole('button', { name: /hinzufügen$/ }).click();
+  const row = app.locator('.table-row').first();
+  await row.locator('input').first().fill('Musterfrau, Erika');
+  await row.getByRole('button', { name: / 1 entfernen$/ }).scrollIntoViewIfNeeded();
+  await row.getByRole('combobox').nth(1).click();
+  const remove = await row.getByRole('button', { name: / 1 entfernen$/ }).boundingBox();
+  if (!remove) throw new Error('no button to remove the row');
+  const x = remove.x + remove.width / 2;
+  const y = remove.y + remove.height / 2;
+  const entry = await page.evaluate(
+    ([left, top]) => document.elementFromPoint(left, top)?.closest('li')?.textContent ?? '',
+    [x, y] as const,
+  );
+  expect(wageTypes).toContain(entry);
+  await page.waitForTimeout(LONG_ENOUGH);
+  await page.mouse.dblclick(x, y, { delay: 80 });
+  await expect(row.getByRole('combobox').nth(1)).toHaveValue(entry);
+  await expect(row.locator('input').first()).toHaveValue('Musterfrau, Erika');
+  await expect(app.locator('.table-row')).toHaveCount(1);
   await expectQuiet(page, found);
 });
 

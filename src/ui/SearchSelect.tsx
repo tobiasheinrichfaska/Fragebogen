@@ -3,6 +3,7 @@
 // per engine and barely works on iOS). Filtering is pure (filterOptions in the logic layer).
 import { useEffect, useId, useState } from 'react';
 import { filterOptions } from '../logic/options';
+import { contentMoved } from './strayClicks';
 
 export interface SearchOption {
   value: string;
@@ -55,6 +56,9 @@ export function SearchSelect({
   }, [listId, active]);
   const pick = (option: SearchOption | undefined) => {
     if (!option) return;
+    // The press closes the list: the second click of a double click would hit what lies below it,
+    // such as „Zeile 1 entfernen“ (audit 2026-12-25).
+    contentMoved();
     onPick(option);
     // The list now shows the picked entry: the old place in the longer one marked none, and Enter did
     // nothing (audit 2026-12-24).

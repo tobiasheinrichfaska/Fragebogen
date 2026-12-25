@@ -137,6 +137,19 @@ describe('a new version begun by mistake', () => {
     expect(drop(opened(draft.questionnaire), 'person').dirty).toBe(true);
   });
 
+  // Audit 2026-12-25: the link leaves the address bar once a part is begun; the browser's copy went
+  // with the draft, and a reload showed an empty start page.
+  it('keeps a questionnaire that only a link brought, until a file holds it', () => {
+    const byLink: Session = { ...opened(employerOnly().questionnaire), onlyInLink: true };
+    const begun = must(enterRole(byLink, 'person'));
+    const back = drop(begun, 'person');
+    expect(back.questionnaire).toEqual(byLink.questionnaire);
+    expect(resumeAction({ allowed: true, offerOpen: false, session: back })).toBe('save');
+    // The next part begun and discarded as well.
+    expect(drop(must(enterRole(back, 'person')), 'person').dirty).toBe(true);
+    expect(drop(must(enterRole(markSaved(byLink), 'person')), 'person').dirty).toBe(false);
+  });
+
   it('goes back to the notices as they were confirmed before', () => {
     const here = must(startNewVersion(completeSofortmeldung(), 'person'));
     const withdrawn = acknowledge(here, 'datenschutz', false);

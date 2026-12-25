@@ -94,13 +94,14 @@ function otherPersonVersion(vorname = 'Jürgen Paul'): Questionnaire {
 }
 
 /** The person alone, in a questionnaire of their own (another id than the employer's). */
-function personOnly(): Questionnaire {
-  let s = must(
-    enterRole(startSession(sofortmeldung, '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d'), 'person'),
-  );
+function personOnly(
+  questionnaireId = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
+  vorname = 'Jürgen',
+): Questionnaire {
+  let s = must(enterRole(startSession(sofortmeldung, questionnaireId), 'person'));
   for (const [id, raw] of Object.entries({
     familienname: 'Müller-Lüdenscheidt',
-    vorname: 'Jürgen',
+    vorname,
     geburtsdatum: '17.05.1990',
     geburtsort: 'Musterstadt',
     geburtsland: 'Deutschland',
@@ -391,6 +392,53 @@ describe('Kanzlei inbox', () => {
     expect(after.proposals).toEqual([]);
     expect(after.groups[0]?.gaps.map((gap) => gap.code)).toEqual(['partsNotLinked']);
   });
+});
+
+// Audit 2026-12-25: the choice was kept under the smallest joined id, so after the joining was taken
+// back it stood at the questionnaire without that part, and the other one asked again.
+describe('a version chosen while questionnaires are joined', () => {
+  const EMPLOYER_ID = employerOnly().questionnaire.questionnaireId;
+
+  it.each(['00000000-0000-4000-8000-000000000001', 'ffffffff-ffff-4fff-8fff-ffffffffffff'])(
+    'stays with the questionnaire that holds it once the joining is taken back (%s)',
+    (personId) => {
+      const inbox = inboxOf(
+        file(employerOnly().questionnaire, 'arbeitgeber.pdf', 1),
+        file(personOnly(personId), 'p1.pdf', 2),
+        file(personOnly(personId, 'Jürgen Paul'), 'p2.pdf', 3),
+      );
+      const link = { kind: 'link' as const, questionnaireIds: [EMPLOYER_ID, personId].sort() };
+      const joined = decide(inbox, link);
+      const [group] = mergeInbox(joined, published).groups;
+      const contentHash = group?.conflicts[0]?.candidates[1]?.contentHash ?? '';
+      const chosen = decide(
+        joined,
+        {
+          kind: 'chooseVersion',
+          questionnaireId: group?.questionnaireId ?? '',
+          role: 'person',
+          contentHash,
+        },
+        group?.sourceIds,
+      );
+      const [settled] = mergeInbox(chosen, published).groups;
+      expect(settled?.conflicts).toEqual([]);
+      expect(settled && decisionsOfGroup(settled, chosen)).toHaveLength(2);
+
+      const apart = withdraw(chosen, link);
+      const { groups } = mergeInbox(apart, published);
+      const employer = groups.find((g) => g.questionnaireId === EMPLOYER_ID);
+      const person = groups.find((g) => g.questionnaireId === personId);
+      if (!employer || !person) throw new Error('two groups expected');
+      expect(decisionsOfGroup(employer, apart)).toEqual([]);
+      expect(employer.questionnaire?.mergeRecord).toBeUndefined();
+      expect(person.conflicts).toEqual([]);
+      expect(person.questionnaire?.parts.person?.[0]?.seal?.contentHash).toBe(contentHash);
+
+      // Joined again, the choice still holds.
+      expect(mergeInbox(decide(apart, link), published).groups[0]?.conflicts).toEqual([]);
+    },
+  );
 });
 
 // Moved out of KanzleiScreen into the logic layer (audit 2026-12-23, cycle 3 finding 7).

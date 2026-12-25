@@ -242,12 +242,12 @@ function startBanner(
     };
   }
   if (remembered.form === undefined) return undefined;
-  // Neither every form nor every link carries master data.
-  const roles = linked ? masterDataRolesText(linked.definition) : '';
+  // Neither every form nor every link carries master data; a part takes them once it is entered.
+  const roles = linked ? masterDataRolesText(linked.definition, remembered.data ?? {}) : '';
   const filled =
-    roles === '' || Object.keys(remembered.data ?? {}).length === 0
+    roles === ''
       ? ''
-      : ` Die Angaben aus dem Link stehen schon im Teil ${roles}.`;
+      : ` Die Angaben aus dem Link werden eingetragen, sobald der Teil ${roles} geöffnet wird.`;
   return linked
     ? {
         tone: 'info',
@@ -284,13 +284,14 @@ function Workspace({
     [registry, start, unlocked],
   );
   const received = useMemo(() => {
-    const session = transferred?.kind === 'session' ? transferred.session : undefined;
+    const session =
+      transferred?.kind === 'session' ? { ...transferred.session, onlyInLink: true } : undefined;
     // Only prefilled so far (the Kanzlei in the SEPA-Mandat): straight into the role left to fill.
     const role = session && roleToFillNext(session);
     const entered = session && role !== undefined ? enterRole(session, role) : undefined;
     // Nothing to keep or to warn about before the person does something (audit 2026-12-25).
     return entered?.ok
-      ? { session: markSaved(entered.session), entered: true }
+      ? { session: { ...entered.session, dirty: false }, entered: true }
       : session && { session };
   }, [transferred]);
   const remembered = useMemo(() => parseMasterDataFragment(location.hash), []);
@@ -531,8 +532,9 @@ function Workspace({
   };
 
   /**
-   * A written file reached the person ("Teilen", "Speichern"): the questionnaire it shows counts as
-   * saved — not one that was changed or opened since.
+   * A written file reached the person ("Teilen", "Speichern"), or the clipboard took the link, which
+   * may answer late (audit 2026-12-25): the questionnaire it shows counts as saved — not one that
+   * was changed or opened since.
    */
   const delivered = (written: Session) => () =>
     setSession((now) =>
@@ -601,7 +603,9 @@ function Workspace({
     // Only what was answered or begun meanwhile stands against it: saving an interim file or copying
     // the link leaves the questionnaire as it was (audit 2026-12-24).
     const now = currentSession.current;
-    if (now?.questionnaire !== session.questionnaire || now.role !== session.role) {
+    // Closed meanwhile: whatever is open now has nothing to do with that file (audit 2026-12-25).
+    if (now?.questionnaire.questionnaireId !== session.questionnaire.questionnaireId) return;
+    if (now.questionnaire !== session.questionnaire || now.role !== session.role) {
       return report({
         tone: 'warning',
         text: 'Der Fragebogen wurde geändert, während die Datei gelesen wurde. Bitte die Datei noch einmal übernehmen.',
@@ -900,7 +904,7 @@ function Workspace({
             onClose={close}
             onDiscard={discard}
             transfer={transferOf(session)}
-            onLinkCopied={() => setSession(markSaved(session))}
+            onLinkCopied={delivered(session)}
           />
         )}
         {session && screen.kind === 'interview' && (
@@ -944,7 +948,7 @@ function Workspace({
             madePdf={madePdf}
             onProtectionChosen={onProtectionChosen}
             transfer={transferOf(session)}
-            onLinkCopied={() => setSession(markSaved(session))}
+            onLinkCopied={delivered(session)}
           />
         )}
       </div>
