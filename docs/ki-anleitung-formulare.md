@@ -230,8 +230,8 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
 - `matchKeys[]`: `{ "label": "Name", "fields": { "person": "familienname", "arbeitgeber": "agFamilienname" } }`.
 - `checkHints[]`: `{ "id", "when"?, "test"?, "message", "source"?, "showWhileFilling"? }` – Hinweis
   für die Stelle, die den Fragebogen bekommt, darf Felder verschiedener Rollen verbinden, blockiert nie.
-  `showWhileFilling: true` zeigt ihn zusätzlich der ausfüllenden Person – gleich nach einer Antwort,
-  die er liest, und oben in ihrer Zusammenfassung („Bitte prüfen“, mit „ändern“). Nur für Hinweise,
+  `showWhileFilling: true` zeigt ihn zusätzlich der ausfüllenden Person – nach der letzten Antwort,
+  die er liest (nie, solange eine davon erst noch gefragt wird), und oben in ihrer Zusammenfassung („Bitte prüfen“, mit „ändern“). Nur für Hinweise,
   die ausschließlich Antworten **einer** Rolle lesen und auf die diese Person selbst reagieren kann
   (z. B. Versicherungsnummer passt nicht zum Geburtsnamen); nie für Notizen der Kanzlei. `test` ist eine benannte Prüfung,
   geschrieben als `"test": { "fn": "spaeterAls", "args": ["austrittsdatum", "eintrittsdatum"] }` – `fn`

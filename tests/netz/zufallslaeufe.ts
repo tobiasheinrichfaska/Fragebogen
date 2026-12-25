@@ -94,8 +94,19 @@ const EVERYDAY: Action[][] = [1, 2, 3, 4].map((r) => [
   { kind: 'finish', r },
 ]);
 
+/**
+ * A part answered from its first question to its summary with „Weiter“ only: the one way on which every
+ * hint shown while filling in must wait for the last question it reads.
+ */
+const STRAIGHT: Action[][] = Array.from({ length: 24 }, (_, i) =>
+  Array.from({ length: 14 }, (__, k): Action => ({ kind: 'walk', r: 1 + i * 100 + k })),
+);
+const warnsWhileFilling = ({ definition }: RegisteredForm) =>
+  definition.checkHints?.some((hint) => hint.showWhileFilling === true) === true;
+
 /** What the walks of a current form must have done at least; so none passes by doing nothing. */
-function floorsOf({ definition }: RegisteredForm): Partial<Record<Event, number>> {
+function floorsOf(form: RegisteredForm): Partial<Record<Event, number>> {
+  const { definition } = form;
   const linked = JSON.stringify(definition.sections).includes('"masterData');
   return {
     sealed: 30,
@@ -106,6 +117,7 @@ function floorsOf({ definition }: RegisteredForm): Partial<Record<Event, number>
     'taken over': 1,
     resumed: 4,
     ...(linked ? { 'filled by the link': 1 } : {}),
+    ...(isLarge(form) ? { 'hint while filling': 3 } : {}),
   };
 }
 
@@ -235,6 +247,9 @@ export function randomWalks(takes: (form: RegisteredForm) => boolean): void {
               (f, i) => [-1 - i, f.steps] as const,
             ),
             ...(isCurrent(form) ? EVERYDAY.map((steps, i) => [-100 - i, steps] as const) : []),
+            ...(isCurrent(form) && warnsWhileFilling(form)
+              ? STRAIGHT.map((steps, i) => [-200 - i, steps] as const)
+              : []),
             ...seeds.map((seed) => [seed, actionsFor(seed, form)] as const),
           ];
           for (const [seed, actions] of walks) {

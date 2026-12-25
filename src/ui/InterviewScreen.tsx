@@ -36,6 +36,7 @@ import {
   nextStep,
   noticeFromSummary,
   outOfScopeOf,
+  passingWarnings,
   previousStep,
   proposedBy,
   quickAnswer,
@@ -389,6 +390,9 @@ function QuestionStep({
       const committed = commit(text.trim() === '' ? null : text);
       if (!committed) return;
       current = committed;
+    } else if (!textLike) {
+      const warnings = passingWarnings(session, field.id);
+      if (warnings.length > 0) onBanner(warningBanner(session, forms, warnings));
     }
     onSession(move(current));
   };
