@@ -4,7 +4,8 @@
 // values move by id — only when the type matches, only into fields without an answer (empty or
 // preselected), never for fields marked `carryOver: false` nor for a day proposed as today. They go
 // through setValue in form order, so a follow-up is filled only when its condition holds, and every
-// value that cannot be taken over is reported with its reason.
+// value that cannot be taken over is reported with its reason. What other roles' sealed parts decide
+// (fromRole) is copied in first, so it opens its follow-ups here as in the interview.
 import { evaluateCondition } from './conditions';
 import { addMonths, isIsoMonth } from './dates';
 import {
@@ -27,6 +28,8 @@ import type {
 } from './model';
 import { ROW_ID_KEY } from './normalize';
 import {
+  adoptFromOtherRoles,
+  adoptionNotes,
   currentPart,
   endPreset,
   latestSealed,
@@ -54,6 +57,8 @@ export interface PrefillReport {
    * still open (its condition rests on a part not sealed yet).
    */
   leftOut?: { fields: FieldId[]; reason: 'notNeeded' | 'undecided' };
+  /** Values here that another role's sealed part replaced or withdrew, as German text. */
+  decided?: string[];
   /** Set when the role was not touched at all, e.g. because its part is already sealed. */
   untouched?: string;
 }
@@ -143,6 +148,8 @@ export function prefillFrom(
       }
       q = started.questionnaire;
     }
+    const adoption = adoptFromOtherRoles(q, targetForm, role.id);
+    q = adoption.questionnaire;
     for (const field of fieldsOfRole(targetForm.definition, role.id)) {
       const origin = sourceFields.get(field.id);
       const value = from.data[field.id];
@@ -173,6 +180,8 @@ export function prefillFrom(
       }
       if (present !== null && canonicalize(present) === canonicalize(value)) {
         q = endPreset(q, role.id, field.id);
+        // Copied in just now, the field did not hold it before: this answer is taken over.
+        if (adoption.adopted.includes(field.id)) report.applied.push(field.id);
         continue;
       }
       const taken =
@@ -229,8 +238,23 @@ export function prefillFrom(
       }
       continue;
     }
-    // Nothing to take over: no empty draft is left behind for this role.
-    if (!existing && report.applied.length === 0 && report.notices.length === 0) q = before;
+    // Nothing to take over: no empty draft is left behind for this role, and a draft begun before
+    // stays as it is — entering it copies in the other roles' decisions and names them.
+    if (
+      existing
+        ? q === adoption.questionnaire
+        : report.applied.length === 0 && report.notices.length === 0
+    ) {
+      q = before;
+      continue;
+    }
+    const decided = adoptionNotes(
+      adoption,
+      targetForm.definition,
+      role.id,
+      currentPart(q, role.id)?.data,
+    );
+    if (decided.length > 0) report.decided = decided;
   }
   return { questionnaire: q, reports };
 }
@@ -273,6 +297,7 @@ export function describePrefill(
     for (const skip of report.skipped) {
       lines.push(`${role} – „${label(skip.fieldId)}“ nicht übernommen: ${skip.reason}`);
     }
+    lines.push(...(report.decided ?? []).map((note) => `${role}: ${note}`));
   }
   return { applied: reports.reduce((sum, r) => sum + r.applied.length, 0), lines };
 }

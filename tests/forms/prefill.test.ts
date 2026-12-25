@@ -504,3 +504,89 @@ describe('prefillFrom — month fields move on by one month', () => {
     ]);
   });
 });
+
+// Audit 2026-12-25: the draft a takeover began did not hold yet what the employer's sealed part
+// decides. The old "Weiß ich nicht" was refused, and with it the answers the employer's "Ja" opens.
+describe('prefillFrom — what another role has already decided', () => {
+  const form = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.3.0.json')));
+  const TARGET_ID = '8d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a';
+  const personData = (q: Questionnaire) => currentPart(q, 'person')?.data ?? {};
+
+  const personFile = (values: Record<string, unknown>) => {
+    let q = ok(startPart(createQuestionnaire(OTHER_ID, form), form, 'person'));
+    for (const [id, raw] of Object.entries(values)) q = ok(setValue(q, form, 'person', id, raw));
+    return { questionnaire: q, form, altered: false };
+  };
+  const oldFile = () =>
+    personFile({
+      sozialkasseBetrieb: 'unbekannt',
+      sozialkasseNummer: '123456',
+      brancheSeit: '03.2019',
+    });
+
+  /** The employer's part as sealed; only its data are read here, so the seal is a stand-in. */
+  const employerDecided = (data: Record<string, string>, own?: Questionnaire) => {
+    const [part] = employerOnly().questionnaire.parts.arbeitgeber ?? [];
+    if (!part) throw new Error('fixture changed');
+    const target = own ?? createQuestionnaire(TARGET_ID, form);
+    return {
+      ...startSession(form, TARGET_ID),
+      questionnaire: { ...target, parts: { ...target.parts, arbeitgeber: [{ ...part, data }] } },
+    };
+  };
+  const taken = (target: ReturnType<typeof startSession>, source = oldFile()) => {
+    const result = takeOver(target, source);
+    if (!result.ok) throw new Error(result.message);
+    return result;
+  };
+
+  it('opens its follow-ups for the answers of the other file', () => {
+    const { session, applied, lines } = taken(employerDecided({ agSozialkasse: 'ja' }));
+    expect(applied).toBe(2);
+    expect(personData(session.questionnaire)).toMatchObject({
+      sozialkasseBetrieb: 'ja',
+      sozialkasseNummer: '123456',
+      brancheSeit: '2019-03',
+    });
+    expect(lines.filter((line) => line.includes('nicht übernommen'))).toEqual([
+      expect.stringContaining('hat eine andere Rolle'),
+    ]);
+  });
+
+  it('still starts no draft when nothing is taken over', () => {
+    const target = employerDecided({ agSozialkasse: 'ja' });
+    const { session, applied } = taken(target, personFile({ sozialkasseBetrieb: 'unbekannt' }));
+    expect(applied).toBe(0);
+    expect(session.questionnaire).toBe(target.questionnaire);
+  });
+
+  it('counts an answer equal to a decision as taken over, as an answer', () => {
+    const { session, applied } = taken(
+      employerDecided({ agSozialkasse: 'ja' }),
+      personFile({ sozialkasseBetrieb: 'ja' }),
+    );
+    expect(applied).toBe(1);
+    const part = currentPart(session.questionnaire, 'person');
+    expect(part?.data.sozialkasseBetrieb).toBe('ja');
+    expect(presetOf(part, 'sozialkasseBetrieb')).toBeUndefined();
+  });
+
+  it('names an own answer of a begun draft that the decision replaces', () => {
+    let own = ok(startPart(createQuestionnaire(TARGET_ID, form), form, 'person'));
+    own = ok(setValue(own, form, 'person', 'sozialkasseBetrieb', 'nein'));
+    const target = employerDecided({ agSozialkasse: 'ja' }, own);
+    const { session, applied, lines } = taken(target);
+    expect(applied).toBe(2);
+    expect(personData(session.questionnaire).sozialkasseBetrieb).toBe('ja');
+    expect(lines).toContainEqual(expect.stringMatching(/anderen Station übernommen: .* „Ja/));
+
+    // Nothing taken over: the draft stays as it is, entering it copies and names the decision.
+    const untouched = taken(target, personFile({ sozialkasseBetrieb: 'unbekannt' }));
+    expect(untouched.session.questionnaire).toBe(target.questionnaire);
+    expect(untouched.session.dirty).toBe(false);
+    expect(untouched.lines.join(' ')).not.toContain('anderen Station übernommen');
+    expect(enterRole(untouched.session, 'person')).toMatchObject({
+      warnings: [expect.stringContaining('anderen Station übernommen')],
+    });
+  });
+});

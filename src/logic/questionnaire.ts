@@ -5,6 +5,7 @@ import { describeCondition } from './conditions';
 import { dateOrderProblems, type DateOrderProblem } from './dateOrder';
 import { canonicalize } from './jcs';
 import { Decoder } from './decode';
+import { displayValue } from './display';
 import {
   activeInfoBlocks,
   fieldStates,
@@ -16,6 +17,7 @@ import {
   noticeHash,
   ownerOfField,
   proposedAsToday,
+  roleLabel,
   roleOf,
   sealableData,
   takenOverValue,
@@ -30,6 +32,7 @@ import { SHA256_HEX } from './hash';
 import type { IssueCode } from './issues';
 import { mergeHashOf } from './mergeRecord';
 import type {
+  FieldDefinition,
   FieldId,
   FieldValue,
   FormDefinition,
@@ -479,6 +482,40 @@ export function adoptFromOtherRoles(
     replaced,
     withdrawn,
   };
+}
+
+/**
+ * What an adoption changed in the role's draft, as the person reads it. `data`: the draft as it
+ * stands now — a field changed again since is left out.
+ */
+export function adoptionNotes(
+  adoption: ReturnType<typeof adoptFromOtherRoles>,
+  definition: FormDefinition,
+  role: RoleId,
+  data: Part['data'] | undefined = currentPart(adoption.questionnaire, role)?.data,
+): string[] {
+  const fields = fieldsById(definition);
+  const adopted = currentPart(adoption.questionnaire, role)?.data ?? {};
+  const note = (id: FieldId, text: (field: FieldDefinition) => string): string[] => {
+    const field = fields.get(id);
+    return field && sameValue(data?.[id] ?? null, adopted[id] ?? null) ? [text(field)] : [];
+  };
+  return [
+    ...adoption.replaced.flatMap((id) =>
+      note(
+        id,
+        (field) =>
+          `Aus dem abgeschlossenen Teil der anderen Station übernommen: „${field.label}“ ist jetzt „${displayValue(field, adopted[id] ?? null)}“.`,
+      ),
+    ),
+    ...adoption.withdrawn.flatMap((id) =>
+      note(id, (field) => {
+        const from = field.fromRole?.role;
+        const label = from === undefined ? '' : roleLabel(definition, from);
+        return `Der Teil „${label}“ gibt „${field.label}“ nicht mehr vor; die übernommene Angabe ist entfernt.`;
+      }),
+    ),
+  ];
 }
 
 /**

@@ -47,6 +47,7 @@ import { describePrefill, prefillFrom } from './prefill';
 import {
   TRANSITION_MESSAGES,
   adoptFromOtherRoles,
+  adoptionNotes,
   createQuestionnaire,
   currentPart,
   deferQuestion,
@@ -392,28 +393,9 @@ function withAdopted(result: SessionResult, role: RoleId): SessionResult {
   const { session } = result;
   const adoption = adoptFromOtherRoles(session.questionnaire, session.form, role);
   if (adoption.adopted.length === 0 && adoption.withdrawn.length === 0) return result;
-  const { definition } = session.form;
-  const fields = fieldsById(definition);
-  const after = currentPart(adoption.questionnaire, role)?.data ?? {};
-  const notes = [
-    ...adoption.replaced.map((id) => {
-      const field = fields.get(id);
-      return field
-        ? `Aus dem abgeschlossenen Teil der anderen Station übernommen: „${field.label}“ ist jetzt „${displayValue(field, after[id] ?? null)}“.`
-        : id;
-    }),
-    ...adoption.withdrawn.map((id) => {
-      const field = fields.get(id);
-      const from = field?.fromRole?.role;
-      const label = from === undefined ? '' : roleLabel(definition, from);
-      return field
-        ? `Der Teil „${label}“ gibt „${field.label}“ nicht mehr vor; die übernommene Angabe ist entfernt.`
-        : id;
-    }),
-  ];
   return ok({ ...session, questionnaire: adoption.questionnaire, dirty: true }, [
     ...result.warnings,
-    ...notes,
+    ...adoptionNotes(adoption, session.form.definition, role),
   ]);
 }
 
