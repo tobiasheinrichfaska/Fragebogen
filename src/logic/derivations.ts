@@ -12,6 +12,7 @@ import {
   rolesOf,
   ruleHolds,
   shorterThanAYear,
+  taxedBav,
   valuesOf,
   withBav,
   WITHOUT_BAV_NOTE,
@@ -96,6 +97,7 @@ export function derive(
   const owners = ownersOf(definition);
   const filled = withBav(definition, values);
   const term = shorterThanAYear(definition, values);
+  const taxed = taxedBav(definition, values);
   const evaluate = (derivation: Derivation): DerivationResult => {
     if (excluded.length > 0) {
       return result(derivation, 'excluded', 'Sonderfall – bitte selbst beurteilen.', {
@@ -140,6 +142,9 @@ export function derive(
     // The same for a term of less than a year, which no pay test gets (audit 2026-12-24).
     const complete = first(filled)?.value;
     const inTerm = term && first((types, args) => term.read(types, filled(types, args)))?.value;
+    // A bAV that is pay in a further job for the wage tax (audit 2026-12-25).
+    const withTaxed =
+      taxed && first((types, args) => taxed.read(types, filled(types, args)))?.value;
     const jobsKept = (kept: JobsKept, dates: readonly string[]) =>
       dates.length === 0
         ? undefined
@@ -155,6 +160,9 @@ export function derive(
       ...(term === undefined || inTerm === undefined || inTerm === complete
         ? []
         : [term.note(shownValue(inTerm))]),
+      ...(taxed === undefined || withTaxed === undefined || withTaxed === complete
+        ? []
+        : [taxed.note(shownValue(withTaxed))]),
       ...(withLater === undefined || withLater === value
         ? []
         : [LATER_JOBS_NOTE(later, shownValue(withLater))]),

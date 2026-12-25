@@ -379,12 +379,30 @@ const privat2002: Reading = (types, args) => {
 const PRIVAT_2002_NOTE =
   'Ob die Person am 31.12.2002 wegen Überschreitens der Jahresarbeitsentgeltgrenze privat versichert war, ist offen. Traf das zu, gilt die besondere, niedrigere Grenze (§ 6 Abs. 7 SGB V), und der Vorschlag ist ein anderer – bitte klären.';
 
+/**
+ * The hours above 20 a week read as lying at the weekend, in the evening or at night, where this job
+ * alone keeps within 20 and only another one exceeds them: then the form does not ask when they lie
+ * (audit 2026-12-25). A job without an end or above 26 weeks stays without the privilege either way.
+ */
+const randzeitenOffen: Reading = (types, args) => {
+  if (types !== werkstudentenprivileg.args && types !== werkstudentenprivilegMitZeiten.args) {
+    return args;
+  }
+  const own = numberOrUndefined(args[1]);
+  return own !== undefined && own <= WERKSTUDENT_STUNDEN && args[2] === null
+    ? args.map((value, i) => (i === 2 ? true : value))
+    : args;
+};
+const RANDZEITEN_NOTE =
+  'Über 20 Wochenstunden kommt die Person erst mit einer anderen Beschäftigung; wann diese Stunden liegen, wird nicht gefragt. Liegen sie am Wochenende, abends oder nachts, kann das Werkstudentenprivileg gelten (106 · KV, AV und PV 0; Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a) – bitte mit der Person und der Krankenkasse klären.';
+
 /** The other ways to read open answers; a proposal that differs in one needs a check. */
 export const OTHER_READINGS: readonly { read: Reading; note: string }[] = [
   { read: employerFinanced, note: UNSTATED_SUBSIDY_NOTE },
   { read: ownLimit, note: OWN_LIMIT_NOTE },
   { read: twoLimits, note: TWO_LIMITS_NOTE },
   { read: privat2002, note: PRIVAT_2002_NOTE },
+  { read: randzeitenOffen, note: RANDZEITEN_NOTE },
 ];
 
 /**
@@ -411,6 +429,68 @@ export function withBav(definition: FormDefinition, values: Values): Reading {
             .slice(known)
             .map((id) => (id === undefined ? null : values.argumentOf(id))),
         ];
+  };
+}
+
+/** The field or table column that offers this answer; the forms name the ids, not the logic. */
+const offering = (definition: FormDefinition, option: string) =>
+  definition.sections
+    .flatMap((section) => section.fields.flatMap((field) => [field, ...(field.columns ?? [])]))
+    .find((field) => field.options?.some(({ id }) => id === option))?.id;
+/** Ways of a bAV with 4 % of their own, whatever the tax (§ 14 Abs. 1 S. 2 SGB IV). */
+const EIGENE_GRENZE: ReadonlySet<FieldValue> = new Set<FieldValue>([
+  'unterstuetzungskasse',
+  'direktzusage',
+]);
+
+/**
+ * The pay tests of a further job for the wage tax (class VI): contributions to a Direktversicherung,
+ * a Pensionskasse or a Pensionsfonds are no Arbeitsentgelt only while free of tax under § 3 Nr. 63
+ * EStG, which asks for the first one (§ 1 Abs. 1 S. 1 Nr. 9 SvEV; audit 2026-12-25). Read as pay, the
+ * converted part is no longer deducted and the employer's is added. Undefined for the first one, and
+ * where the form does not ask (flat-rate tax) without a main job beside it.
+ */
+export function taxedBav(
+  definition: FormDefinition,
+  values: Values,
+): { read: Reading; note: (value: string) => string } | undefined {
+  const answerOf = (option: string): FieldValue => {
+    const id = offering(definition, option);
+    return id === undefined ? null : values.argumentOf(id);
+  };
+  const employment = answerOf('weiteres');
+  const kinds = column(values.argumentOf(jobColumns(definition)?.art ?? ''));
+  const beside = kinds.some(
+    (art) => typeof art === 'string' && (HAUPTBESCHAEFTIGUNG.has(art) || art === 'beamter'),
+  );
+  if (employment !== 'weiteres' && (employment !== null || !beside)) return undefined;
+  const taxed = column(answerOf('direktversicherung')).map((way) => !EIGENE_GRENZE.has(way));
+  if (!taxed.includes(true)) return undefined;
+  return {
+    read: (types, args) => {
+      const at = umwandlungAt(types, args, ['arbeitgeber', 'umwandlung', 'beides']);
+      const [contributions, subsidies] = [args[at + 1], args[at + 2]];
+      if (at < 0 || !Array.isArray(contributions)) return args;
+      const employers = contributions.reduce<number>((sum, amount, i) => {
+        const part = args[at] === 'arbeitgeber' ? amount : (column(subsidies)[i] ?? null);
+        return taxed[i] ? sum + (cents(part) ?? 0) : sum;
+      }, 0);
+      const more = (pay: FieldValue) => {
+        const value = cents(pay);
+        return value === undefined ? pay : ((value + employers) / 100).toFixed(2);
+      };
+      const untaxed = (amounts: readonly FieldValue[]) =>
+        amounts.map((amount, i) => (taxed[i] ? '0.00' : amount)) as FieldValue;
+      // The fixed and the expected pay stand first, in the short-term tests right before the one-off.
+      const pay = readsShortTerm(types) ? KURZFRISTIG_ONE_OFF - 2 : 0;
+      return args.map((value, i) => {
+        if (i === at + 1 || i === at + 2) return Array.isArray(value) ? untaxed(value) : value;
+        if (i !== pay && i !== pay + 1) return value;
+        return Array.isArray(value) ? (value.map(more) as FieldValue) : more(value);
+      });
+    },
+    note: (value) =>
+      `Die Beiträge zur Direktversicherung, Pensionskasse oder zum Pensionsfonds sind hier bis 4 % der Beitragsbemessungsgrenze kein Arbeitsentgelt. Das gilt nur, soweit sie nach § 3 Nr. 63 EStG steuerfrei sind (§ 1 Abs. 1 S. 1 Nr. 9 SvEV), also im ersten Dienstverhältnis. In einem weiteren (Steuerklasse VI) sind sie Arbeitsentgelt, und es ergibt sich „${value}“ – bitte prüfen.`,
   };
 }
 
@@ -824,10 +904,18 @@ function otherJobs(arts: FieldValue, pays: FieldValue, starts: FieldValue): Othe
   return { rows, haupt: rows.some((row) => HAUPTBESCHAEFTIGUNG.has(row.art)) };
 }
 
+/** The kinds of a job at rest (`ruht` in `jobColumns`) read like parental leave elsewhere. */
+const UNBEZAHLTER_URLAUB = 'unbezahlterUrlaub';
+const RUHT: ReadonlySet<FieldValue> = new Set<FieldValue>(['elternzeitHier', UNBEZAHLTER_URLAUB]);
+/** The argument „in parental leave“: Ja, or in its place the kind of a job at rest (`argumentOf`). */
+const inLeave = (leave: FieldValue | undefined) => leave === true || RUHT.has(leave ?? null);
+
 /**
  * The kinds of the other jobs with the main one at rest left out: in parental leave there is no main
  * employment a Minijob could stand beside (GfR 2026 B 2.2.2.4). The person may still work there, so
- * pay in that row asks for a check; with two main jobs it is open which one rests: both stay.
+ * pay in that row asks for a check; with two main jobs it is open which one rests: both stay. In
+ * unpaid leave the main job still counts for up to a month (§ 7 Abs. 3 S. 1 SGB IV); the form does not
+ * ask how long it lasts, so that always asks for a check (audit 2026-12-25).
  */
 function withoutResting(
   arts: FieldValue | undefined,
@@ -839,21 +927,32 @@ function withoutResting(
     typeof art === 'string' && HAUPTBESCHAEFTIGUNG.has(art) ? [i] : [],
   );
   const [at] = mains;
-  if (leave !== true || at === undefined) {
+  if (!inLeave(leave) || at === undefined) {
     return { arts: arts ?? null, notes: [], uncertain: false };
   }
+  const unpaidLeave = leave === UNBEZAHLTER_URLAUB;
   if (mains.length > 1) {
     return {
       arts: arts ?? null,
       notes: [
-        'In Elternzeit mit mehreren Hauptbeschäftigungen: Welche ruht, ist offen – bitte prüfen.',
+        `In ${unpaidLeave ? 'unbezahltem Urlaub' : 'Elternzeit'} mit mehreren Hauptbeschäftigungen: Welche ruht, ist offen – bitte prüfen.`,
+      ],
+      uncertain: true,
+    };
+  }
+  const resting = kinds.map((art, i) => (i === at ? RUHEND : art)) as FieldValue;
+  if (unpaidLeave) {
+    return {
+      arts: resting,
+      notes: [
+        'Die Hauptbeschäftigung ruht im unbezahlten Urlaub und zählt hier nicht mit. Das gilt erst, wenn er länger als einen Monat dauert: Bis dahin besteht sie fort (§ 7 Abs. 3 S. 1 SGB IV) und wird mitgezählt – bitte die Dauer klären und prüfen.',
       ],
       uncertain: true,
     };
   }
   const paid = cents(column(pays)[at] ?? null) !== 0;
   return {
-    arts: kinds.map((art, i) => (i === at ? RUHEND : art)) as FieldValue,
+    arts: resting,
     notes: [
       `Die Hauptbeschäftigung ruht in der Elternzeit und zählt nicht mit (Geringfügigkeits-Richtlinien B 2.2.2.4)${paid ? '; arbeitet die Person dort in Teilzeit weiter, zählt sie – bitte prüfen' : ''}.`,
     ],
@@ -881,7 +980,9 @@ const WEITERER_MINIJOB_ARGS: readonly FieldType[] = [...MINIJOB_ARGS, 'choice', 
 /** With „in parental leave“ as the last, optional argument (since the Personalfragebogen 1.4.0). */
 const MINIJOB_LEAVE_ARGS: readonly FieldType[] = [...MINIJOB_ARGS, 'boolean'];
 const leaveText = (leave: string | undefined) =>
-  leave === undefined ? '' : ` (bei „${leave}“ zählt die ruhende Hauptbeschäftigung nicht)`;
+  leave === undefined
+    ? ''
+    : ` (bei „${leave}“ oder einer anderen Ruhenszeit zählt die ruhende Hauptbeschäftigung nicht)`;
 
 /**
  * Whether another Minijob was taken up before this job (GfR 2026 B 2.2.2.2: only the first one next
@@ -890,6 +991,12 @@ const leaveText = (leave: string | undefined) =>
  */
 const beganEarlier = (minijobs: OtherJobs['rows'], start: string, takenUp?: IsoDate) =>
   minijobs.some((row) => row.seit !== undefined && row.seit < (takenUp ?? start));
+
+/** Another Minijob taken up on the same day: which one came first, the answers do not tell. */
+const beganSameDay = (minijobs: OtherJobs['rows'], start: string, takenUp?: IsoDate) =>
+  minijobs.some((row) => row.seit !== undefined && row.seit === (takenUp ?? start));
+const SAME_DAY_NOTE =
+  'Ein anderer Minijob beginnt am selben Tag: Nur einer von beiden bleibt neben der Hauptbeschäftigung frei, der andere wird mit ihr zusammengerechnet (101 statt 109, § 8 Abs. 2 SGB IV) – bitte mit der Person und der Minijob-Zentrale klären, welcher zuerst aufgenommen wurde.';
 
 /** The form does not ask whether the job was a Minijob before the change. */
 const CHANGED_MINIJOB_NOTE = (takenUp: IsoDate, start: string) =>
@@ -954,16 +1061,19 @@ const geringfuegigEntlohnt: HintTest = {
       const unknown = minijobs.some((row) => row.seit === undefined);
       const earlier = beganEarlier(minijobs, start, takenUp);
       const changed = !earlier && beganEarlier(minijobs, start);
+      const sameDay = !earlier && beganSameDay(minijobs, start, takenUp);
       return {
         holds: !earlier,
-        uncertain: open || unknown || rest.uncertain || changed,
+        uncertain: open || unknown || rest.uncertain || changed || sameDay,
         detail: [
           ...own.detail,
           ...rest.notes,
           ...(changed && takenUp !== undefined ? [CHANGED_MINIJOB_NOTE(takenUp, start)] : []),
           earlier
             ? 'Neben der Hauptbeschäftigung begann ein anderer Minijob früher; nur der zuerst aufgenommene bleibt frei, dieser wird mit der Hauptbeschäftigung zusammengerechnet (§ 8 Abs. 2 SGB IV).'
-            : 'Neben der Hauptbeschäftigung ist dies der zuerst aufgenommene Minijob; er bleibt frei.',
+            : sameDay
+              ? SAME_DAY_NOTE
+              : 'Neben der Hauptbeschäftigung ist dies der zuerst aufgenommene Minijob; er bleibt frei.',
         ],
       };
     }
@@ -1374,7 +1484,7 @@ function uebergangsbereichTest(onlyWithOthers: boolean): HintTest {
  * of pension, its start and the day the person left working life. Since the Personalfragebogen 1.4.0,
  * optional: the first entry with this employer, new or changed employment, parental leave and the
  * exemption from the RV in the other current jobs, the kind of a pension from abroad, the start of a
- * Pension wegen Alters and the person's main status.
+ * Pension wegen Alters, the person's main status and the kind of a job at rest.
  */
 const KURZFRISTIG_ARGS: readonly FieldType[] = [
   'date',
@@ -1407,14 +1517,15 @@ const KURZFRISTIG_ARGS: readonly FieldType[] = [
   'choice',
   'date',
   'choice',
+  'choice',
 ];
-const KURZFRISTIG_OPTIONAL = 7;
+const KURZFRISTIG_OPTIONAL = 8;
 /** The same with one more date behind them (`mitDatum`). */
 const KURZFRISTIG_DATUM_ARGS: readonly FieldType[] = [...KURZFRISTIG_ARGS, 'date'];
 /** Whether a test names the job and the others like the short-term tests, at the same places. */
 const readsShortTerm = (args: readonly FieldType[] | undefined) =>
   args === KURZFRISTIG_ARGS || args === KURZFRISTIG_DATUM_ARGS;
-/** Where these seven begin among `KURZFRISTIG_ARGS`. */
+/** Where these eight begin among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_LATER = KURZFRISTIG_ARGS.length - KURZFRISTIG_OPTIONAL;
 /** Where the one-off amounts stand among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_ONE_OFF = 12;
@@ -1564,10 +1675,10 @@ const NEBEN_HAUPTTAETIGKEIT_NOTE =
 /**
  * Whether a main occupation runs beside the short-term job on its first day: then it is of minor
  * economic importance, and earlier jobs of the year do not make it berufsmäßig (B 2.3.3.1, example
- * 39). A main job at rest in parental leave is none (B 2.3.3.4).
+ * 39). A main job at rest in parental leave or unpaid leave is none (B 2.3.3.4).
  */
 function nebenHaupttaetigkeit(values: readonly FieldValue[], start: IsoDate): boolean {
-  if (values[KURZFRISTIG_LATER + 2] === true) return false;
+  if (inLeave(values[KURZFRISTIG_LATER + 2])) return false;
   const since = column(values[KURZFRISTIG_JOB_ART + 2]);
   return (
     HAUPTTAETIGKEIT.includes(values[KURZFRISTIG_LATER + 6] ?? null) ||
@@ -1710,6 +1821,9 @@ const WERKSTUDENT_STUNDEN = 20;
 const WERKSTUDENT_TAGE = 26 * 7;
 const UEBER_26_WOCHEN_NOTE =
   '; in den letzten 12 Monaten schon mehr als 20 Wochenstunden – mehr als 26 Wochen im Jahr beenden es (Tz. A 1.2.4 d), bitte prüfen';
+/** The exception for the hours above 20 is written for one job; the sum of several is not named. */
+const MEHRERE_UEBER_20_NOTE =
+  'Die 20 Stunden sind erst mit einer anderen Beschäftigung überschritten oder werden durch sie noch weiter überschritten; die Ausnahme für das Wochenende, abends und nachts beschreibt das Rundschreiben für eine Beschäftigung (Tz. A 1.2.4 a). Ob die Person noch überwiegend studiert, bitte mit der Krankenkasse klären.';
 const hours = (value: number) => String(value).replace('.', ',');
 
 /**
@@ -1720,7 +1834,8 @@ const hours = (value: number) => String(value).replace('.', ',');
  * weekend) and fixed to at most 26 weeks (examples 1, 2, 4). Holds, uncertain: missing hours of this
  * job, or of another one while the sum stays within 20; a missing end; more than 20 hours elsewhere
  * in the last 12 months next to a job above 20 hours or only in the semester breaks (the 26-week
- * rule, Tz. A 1.2.4 b, d). Arguments: semester breaks only, hours, the hours beyond 20 at weekends,
+ * rule, Tz. A 1.2.4 b, d); hours above 20 with another job. Where this job alone keeps within 20, nobody
+ * is asked when the hours lie: `randzeitenOffen`. Arguments: semester breaks only, hours, the hours beyond 20 at weekends,
  * evenings or nights, fixed term, start, fixed until, more than 20 hours in the last 12 months, hours
  * of the other jobs (column).
  */
@@ -1774,7 +1889,9 @@ const werkstudentenprivileg: HintTest = {
       return {
         holds: false,
         detail: [
-          `${sum} in der Vorlesungszeit, die Stunden über 20 nicht am Wochenende, abends oder nachts: kein Werkstudentenprivileg (Tz. A 1.2.4 a, Beispiele 2 und 4).`,
+          own > WERKSTUDENT_STUNDEN
+            ? `${sum} in der Vorlesungszeit, die Stunden über 20 nicht am Wochenende, abends oder nachts: kein Werkstudentenprivileg (Tz. A 1.2.4 a, Beispiele 2 und 4).`
+            : `${sum} in der Vorlesungszeit: kein Werkstudentenprivileg (Tz. A 1.2.4 a, Beispiele 2 und 4).`,
         ],
       };
     }
@@ -1796,9 +1913,10 @@ const werkstudentenprivileg: HintTest = {
     const open = befristet !== true || start === undefined || end === undefined;
     return {
       holds: true,
-      ...(open || ueber20 === true ? { uncertain: true } : {}),
+      ...(open || ueber20 === true || others > 0 ? { uncertain: true } : {}),
       detail: [
         `${sum}, die Stunden über 20 am Wochenende, abends oder nachts, höchstens 26 Wochen befristet: Werkstudentenprivileg (Tz. A 1.2.4 a)${ueber20 === true ? UEBER_26_WOCHEN_NOTE : ''}.`,
+        ...(others > 0 ? [MEHRERE_UEBER_20_NOTE] : []),
       ],
     };
   },
@@ -2856,8 +2974,39 @@ const spaeterAls: HintTest = {
     typeof earlier === 'string' &&
     isIsoDate(later) &&
     isIsoDate(earlier)
-      ? { holds: later > earlier, detail: [] }
+      ? {
+          holds: later > earlier,
+          detail:
+            later > earlier
+              ? [`${formatGermanDate(later)} liegt nach dem ${formatGermanDate(earlier)}.`]
+              : [],
+        }
       : undefined,
+};
+
+/**
+ * On or after the middle of a period: in a Blockmodell of the Altersteilzeit the Freistellungsphase
+ * usually begins there (audit 2026-12-25). Counted in whole months from the first day.
+ */
+const abMitteDesZeitraums: HintTest = {
+  args: ['date', 'date', 'date'],
+  describe: ([on = '', from = '', until = '']) =>
+    `„${on}“ in der zweiten Hälfte der Zeit von „${from}“ bis „${until}“ liegt`,
+  run: ([on, from, until]) => {
+    const [day, start, end] = [on, from, until].map(isoOrUndefined);
+    if (day === undefined || start === undefined || end === undefined || end < start) {
+      return undefined;
+    }
+    let months = 0;
+    while (endOfMonths(start, months + 1) <= end) months += 1;
+    const middle =
+      months < 2 ? start : addDays(endOfMonths(start, Math.floor(months / 2)), months % 2 ? 16 : 1);
+    const holds = day >= middle && day <= end;
+    return {
+      holds,
+      detail: holds ? [`Die Hälfte ist am ${formatGermanDate(middle)} erreicht.`] : [],
+    };
+  },
 };
 
 // From 2027 the BBG of the Pflegeversicherung (§ 55 Abs. 2 SGB XI) lies below the one of the
@@ -3111,7 +3260,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
       if (typeof from !== 'string' || typeof until !== 'string') return undefined;
       if (!isIsoDate(from) || !isIsoDate(until)) return undefined;
       const days = dayNumber(until) - dayNumber(from) + 1;
-      const haupt = leave !== true && otherJobs(arts ?? null, null, null).haupt;
+      const haupt = !inLeave(leave) && otherJobs(arts ?? null, null, null).haupt;
       return { holds: days < 70 && !haupt, detail: [`Dauer: ${days} Tage.`] };
     },
   },
@@ -3206,6 +3355,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   },
   spaeterAls,
   nichtSpaeterAls: negated(spaeterAls),
+  abMitteDesZeitraums,
   ueberBeitragsbemessungsgrenze,
   ueberBeitragsbemessungsgrenzeOhneKurzfristige,
   regelaltersgrenzeErreicht: ragTest(
@@ -3291,7 +3441,10 @@ const currentPart = (questionnaire: Questionnaire, role: RoleId) =>
 
 export interface Values {
   valueOf: (id: FieldId) => FieldValue;
-  /** `shortTerm`: for a short-term test, which counts helper jobs of the year itself (B 2.3.2). */
+  /**
+   * `shortTerm`: for a short-term test, which counts helper jobs of the year itself (B 2.3.2). For
+   * „in parental leave“ without a „Ja“ the kind of a job at rest, if there is one (`inLeave`).
+   */
   argumentOf: (id: FieldId, shortTerm?: boolean) => FieldValue;
   /** The other jobs that do not run on the first day of this one: their last or first days. */
   notAtStart: () => { ended: IsoDate[]; later: IsoDate[] };
@@ -3308,7 +3461,8 @@ export interface JobsKept {
 /**
  * This job's first day and the columns kind, start and end of the other jobs, as the form's
  * short-term rules name them (like the end in `shorterThanAYear`): no other test gets the end. The
- * first entry and new or changed employment only from the Personalfragebogen 1.4.0 on.
+ * first entry, new or changed employment, parental leave and a job at rest only from the
+ * Personalfragebogen 1.4.0 on.
  */
 function jobColumns(definition: FormDefinition) {
   const args = (definition.derivations ?? [])
@@ -3316,10 +3470,11 @@ function jobColumns(definition: FormDefinition) {
     .find(({ test }) => test !== undefined && readsShortTerm(HINT_TESTS[test.fn]?.args))
     ?.test?.args;
   const [start, art, seit, bis] = [0, KURZFRISTIG_JOB_ART, 16, 17].map((at) => args?.[at]);
-  const [ersteintritt, anlass] = args?.slice(KURZFRISTIG_LATER) ?? [];
+  const [ersteintritt, anlass, leave] = args?.slice(KURZFRISTIG_LATER) ?? [];
+  const ruht = args?.[KURZFRISTIG_LATER + 7];
   return start === undefined || art === undefined || seit === undefined || bis === undefined
     ? undefined
-    : { start, art, seit, bis, ersteintritt, anlass };
+    : { start, art, seit, bis, ersteintritt, anlass, leave, ruht };
 }
 
 /**
@@ -3380,7 +3535,11 @@ export function valuesOf(
   const valueOf = (id: FieldId): FieldValue => (noneLeft && id === gate ? false : answerOf(id));
   const argumentOf = (id: FieldId, shortTerm = false): FieldValue => {
     const table = tables.get(id);
-    if (!table) return valueOf(id);
+    if (!table) {
+      const value = valueOf(id);
+      const rest = id === jobs?.leave && value !== true ? valueOf(jobs.ruht ?? '') : null;
+      return RUHT.has(rest) ? rest : value;
+    }
     const rows = valueOf(table.id);
     if (!Array.isArray(rows)) return null;
     return rows

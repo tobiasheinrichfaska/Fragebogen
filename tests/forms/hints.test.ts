@@ -244,6 +244,7 @@ describe('check hints — definition rules', () => {
   it('knows the tests the forms use', () => {
     expect(Object.keys(HINT_TESTS).sort()).toEqual([
       'ab55Jahren',
+      'abMitteDesZeitraums',
       'andereBeschaeftigungAusbildung',
       'andereBeschaeftigungAusland',
       'andereBeschaeftigungBeamtenverhaeltnis',
@@ -401,10 +402,14 @@ describe('the Minijob test with other jobs', () => {
     expect(
       run(['svpflichtig', 'minijob'], ['3000.00', '100.00'], ['2020-01-01', '2027-01-01'])?.holds,
     ).toBe(true);
-    // Started the same day: not earlier, this one counts as the first.
+    // Started the same day: this one counts as the first, but which one was is to be asked.
     expect(
-      run(['svpflichtig', 'minijob'], ['3000.00', '100.00'], ['2020-01-01', '2026-11-02'])?.holds,
-    ).toBe(true);
+      run(['svpflichtig', 'minijob'], ['3000.00', '100.00'], ['2020-01-01', '2026-11-02']),
+    ).toMatchObject({
+      holds: true,
+      uncertain: true,
+      detail: [expect.any(String), expect.stringMatching(/beginnt am selben Tag/)],
+    });
     expect(
       run(['svpflichtig', 'minijob'], ['3000.00', '100.00'], ['2020-01-01', null])?.uncertain,
     ).toBe(true);

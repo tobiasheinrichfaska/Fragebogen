@@ -725,6 +725,18 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   - Unvollständige Geburtsdaten von Ausländern und Staatenlosen: fehlende Angaben mit Nullen melden (DEÜV-Rundschreiben
     vom 17.06.2026, Tz. 3.1); ein unbekannter Geburtsort heißt „unbekannt“ (DSME, DBGB140). Ein „+“ ist in genau einem der
     Felder Familienname und Vorname zulässig (DBNA021, DBNA037, DBNA039).
+  - Über 20 Wochenstunden erst mit einer anderen Beschäftigung: Die Ausnahme für Wochenende, abends und nachts ist für eine
+    Beschäftigung beschrieben (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a) → Vorschlag bleibt, prüfen.
+  - Zwei Minijobs, die neben einer Hauptbeschäftigung am selben Tag beginnen: Welcher der zuerst aufgenommene ist
+    (B 2.2.2.2), sagen die Angaben nicht → 109, prüfen.
+  - Altersteilzeit im Blockmodell: Wer nach der Freistellungsphase aus dem Erwerbsleben ausscheidet, zahlt in ihr den
+    ermäßigten Beitrag (KV 3; nach dem AOK-Fachportal und dem vdek, die sich auf das BSG, 25.08.2004 – B 12 KR 22/02 R,
+    berufen; das Urteil ist _nicht_ gelesen) → ab der Hälfte der Laufzeit prüfen.
+  - Direktversicherung, Pensionskasse und Pensionsfonds: beitragsfrei nur, soweit nach § 3 Nr. 63 EStG steuerfrei (§ 1
+    Abs. 1 S. 1 Nr. 9 SvEV), also nur im ersten Dienstverhältnis. In einem weiteren (Steuerklasse VI) sind die Beiträge
+    Arbeitsentgelt → prüfen, wenn das den Vorschlag ändert. Unterstützungskasse und Direktzusage: § 14 Abs. 1 S. 2 SGB IV.
+  - Unbezahlter Urlaub: Die Hauptbeschäftigung besteht einen Monat lang fort (§ 7 Abs. 3 S. 1 SGB IV), danach zählt sie nicht
+    mehr mit; die Dauer wird nicht gefragt → sie zählt nicht, immer prüfen.
 
 ## Quellen
 

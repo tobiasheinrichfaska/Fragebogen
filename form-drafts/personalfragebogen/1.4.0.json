@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T03:45",
+  "revised": "2026-12-25T04:01",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -1762,7 +1762,7 @@
           "type": "repeatGroup",
           "label": "Andere Beschäftigungen",
           "question": "Welche anderen Beschäftigungen haben Sie zurzeit?",
-          "help": "Für jede Beschäftigung eine Zeile, auch Minijobs, ein Freiwilligendienst (mit dem Taschengeld) und Beschäftigungen im Ausland. Beträge und Stunden genügen ungefähr. Ist eine gekündigt oder endet sie aus einem anderen Grund, tragen Sie ihren letzten Tag bei „befristet bis“ ein: Was endet, bevor diese Beschäftigung beginnt, wird nicht mit ihr zusammengerechnet.",
+          "help": "Für jede Beschäftigung eine Zeile, auch Minijobs, ein Freiwilligendienst (mit dem Taschengeld) und Beschäftigungen im Ausland. Beträge und Stunden genügen ungefähr. Ist eine gekündigt oder endet sie aus einem anderen Grund, tragen Sie ihren letzten Tag bei „befristet bis“ ein: Was endet, bevor diese Beschäftigung beginnt, wird nicht mit ihr zusammengerechnet. Eine Beschäftigung, die ruht (etwa in der Elternzeit oder im unbezahlten Urlaub), tragen Sie auch ein, mit 0 € und 0 Stunden, wenn Sie dort zurzeit nichts verdienen.",
           "required": true,
           "purpose": "Zusammenrechnung mehrerer Beschäftigungen (§ 8 Abs. 2 SGB IV), Gesamtentgelt im Übergangsbereich und Beitragsbemessungsgrenze (§ 22 Abs. 2 SGB IV), einheitliche Befreiung von der Rentenversicherung",
           "showIf": {
@@ -7546,7 +7546,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Nicht vorgeschriebenes Praktikum bis drei Monate bei einer Person, die berufsmäßig beschäftigt sein kann (arbeitslos gemeldet, Elternzeit oder unbezahlter Urlaub, nach der Schule, Urlaubssemester): über der Geringfügigkeitsgrenze nicht kurzfristig, sondern versicherungspflichtig.",
@@ -8244,7 +8245,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Für die 20-Stunden-Grenze der Werkstudentenregel zählen auch die Wochenstunden einer selbständigen Tätigkeit. Danach fragt der Fragebogen Studierende nicht: bitte klären, ob die Person daneben selbständig tätig ist und mit wie vielen Stunden. Liegen alle Tätigkeiten zusammen in der Vorlesungszeit über 20 Stunden, gilt die Regel in der Regel nicht.",
@@ -8355,7 +8357,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Für die 20-Stunden-Grenze der Werkstudentenregel zählen auch die Wochenstunden einer selbständigen Tätigkeit. Danach fragt der Fragebogen Studierende nicht: bitte klären, ob die Person daneben selbständig tätig ist und mit wie vielen Stunden. Liegen alle Tätigkeiten zusammen in der Vorlesungszeit über 20 Stunden, gilt die Regel in der Regel nicht.",
@@ -8831,7 +8834,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Die Person möchte sich im Minijob von der Rentenversicherungspflicht befreien lassen; der unterschriebene Befreiungsantrag auf Papier liegt noch nicht vor.",
@@ -9052,7 +9056,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Als kurzfristige Aushilfe vorgesehen, aber nach den Angaben keine; nach Kindern wurde die Person nicht gefragt. Wird die Beschäftigung in der Pflegeversicherung beitragspflichtig, die Elterneigenschaft und die Zahl der Kinder unter 25 erfragen und Kinder, die beim Bundeszentralamt für Steuern nicht abrufbar sind, nachweisen lassen; sonst fällt ab 23 Jahren der Zuschlag für Kinderlose an.",
@@ -9249,7 +9254,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Als kurzfristige Aushilfe vorgesehen, aber nach den Angaben keine; die Person ist nicht gesetzlich krankenversichert und wurde nicht nach einer Krankenkasse gefragt. Ist die Beschäftigung auch kein Minijob, gehen die Beiträge an eine gesetzliche Krankenkasse: die gewählte oder letzte Krankenkasse erfragen.",
@@ -9355,7 +9361,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Als kurzfristige Aushilfe vorgesehen, aber die Person kann berufsmäßig beschäftigt sein und die Beschäftigung dann versicherungspflichtig; die Person ist nicht gesetzlich krankenversichert und wurde nicht nach einer Krankenkasse gefragt. Ist die Beschäftigung auch kein Minijob, gehen die Beiträge an eine gesetzliche Krankenkasse: die gewählte oder letzte Krankenkasse erfragen.",
@@ -9729,7 +9736,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Mehrere Beschäftigungen zusammen über der Beitragsbemessungsgrenze: Die Beiträge werden im Verhältnis der Entgelte verteilt; die Krankenkasse ermittelt nach den Entgeltmeldungen das Gesamtentgelt und übermittelt es den Arbeitgebern. Ist die Person in der Kranken- und Pflegeversicherung frei (zum Beispiel privat versichert), gilt das nur über der Grenze der Renten- und Arbeitslosenversicherung. Kurzfristige Beschäftigungen und der zuerst aufgenommene Minijob neben einer Hauptbeschäftigung sind nicht mitgezählt.",
@@ -9818,7 +9826,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Mehrere Beschäftigungen zusammen voraussichtlich über der Beitragsbemessungsgrenze: Die Beiträge werden im Verhältnis der Entgelte verteilt; die Krankenkasse ermittelt nach den Entgeltmeldungen das Gesamtentgelt und übermittelt es den Arbeitgebern. Ist die Person in der Kranken- und Pflegeversicherung frei (zum Beispiel privat versichert), gilt das nur über der Grenze der Renten- und Arbeitslosenversicherung. Kurzfristige Beschäftigungen und der zuerst aufgenommene Minijob neben einer Hauptbeschäftigung sind nicht mitgezählt.",
@@ -10605,7 +10614,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Pauschal 20 %, aber nach den Angaben kommt ein Minijob in Betracht. Ist die Beschäftigung einer und nicht kurzfristig, zahlt der Arbeitgeber den Rentenbeitrag für Minijobs (15 %), auch wenn die Person befreit ist: 20 % scheiden dann aus. Ausgenommen sind nur nicht vorgeschriebene Praktika ordentlich Studierender, die in der Rentenversicherung befreit oder frei sind. In Frage kommen pauschal 2 % oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
@@ -10740,7 +10750,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Pauschal 2 %, aber für ordentlich Studierende, die in der Rentenversicherung befreit oder frei sind, zahlt der Arbeitgeber in einem nicht vorgeschriebenen Praktikum als Minijob keinen Rentenbeitrag: 2 % scheiden dann aus. In Frage kommen pauschal 20 % oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
@@ -11141,7 +11152,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
@@ -11227,7 +11239,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
@@ -11391,7 +11404,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
@@ -11485,7 +11499,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
@@ -11581,7 +11596,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
@@ -11675,7 +11691,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
@@ -11827,7 +11844,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Als kurzfristige Aushilfe vorgesehen, aber keine: auf weniger als eine Woche befristet und versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
@@ -11909,7 +11927,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Als kurzfristige Aushilfe vorgesehen, aber berufsmäßig und über der Geringfügigkeitsgrenze: auf weniger als eine Woche befristet und versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
@@ -12036,7 +12055,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Werkstudent(in) oder nicht vorgeschriebenes Praktikum, auf weniger als eine Woche befristet, aber weder kurzfristig noch ein Minijob: versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
@@ -12126,7 +12146,8 @@
           "jobRvBefreit",
           "auslandsrenteArt",
           "pensionSeit",
-          "status"
+          "status",
+          "ruhendeBeschaeftigung"
         ]
       },
       "message": "Werkstudent(in) oder nicht vorgeschriebenes Praktikum, auf weniger als eine Woche befristet, berufsmäßig und über der Geringfügigkeitsgrenze: versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
@@ -12859,7 +12880,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Person hat eine andere Art der Beschäftigung angegeben und wurde deshalb nicht nach früheren Beschäftigungen im Kalenderjahr gefragt: Mit ihnen können die Zeitgrenzen überschritten oder die Beschäftigung berufsmäßig sein (§ 8 Abs. 1 Nr. 2 SGB IV) – bitte erfragen.",
@@ -12951,7 +12973,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Person hat eine andere Art der Beschäftigung angegeben und wurde deshalb nicht nach früheren Beschäftigungen im Kalenderjahr gefragt: Mit ihnen können die Zeitgrenzen überschritten oder die Beschäftigung berufsmäßig sein (§ 8 Abs. 1 Nr. 2 SGB IV) – bitte erfragen.",
@@ -13040,7 +13063,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -13125,7 +13149,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -13183,7 +13208,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -13253,6 +13279,7 @@
               "auslandsrenteArt",
               "pensionSeit",
               "status",
+              "ruhendeBeschaeftigung",
               "geburtsdatum"
             ]
           },
@@ -13337,7 +13364,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "check": true
@@ -13383,7 +13411,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "check": true
@@ -14004,7 +14033,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "check": true
@@ -14065,7 +14095,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "check": true
@@ -14525,7 +14556,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -14613,7 +14645,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -14676,7 +14709,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -14769,7 +14803,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -14857,7 +14892,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -14920,7 +14956,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -15818,7 +15855,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet, im Urlaubssemester und mit einem Entgelt über der Geringfügigkeitsgrenze: Nach der TK Fachinformation (April 2026) ist die Beschäftigung dann berufsmäßig und versicherungspflichtig; die Geringfügigkeits-Richtlinien nennen den Fall nicht. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
@@ -15896,7 +15934,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, im Urlaubssemester und mit einem Entgelt über der Geringfügigkeitsgrenze: Nach der TK Fachinformation (April 2026) ist die Beschäftigung dann berufsmäßig und versicherungspflichtig; die Geringfügigkeits-Richtlinien nennen den Fall nicht. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
@@ -17262,7 +17301,7 @@
         },
         {
           "value": "101",
-          "reason": "Werkstudent(in), aber mehr als 20 Wochenstunden in der Vorlesungszeit (nicht überwiegend am Wochenende, abends oder nachts, oder unbefristet bzw. länger als 26 Wochen): kein Werkstudentenprivileg, versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4).",
+          "reason": "Werkstudent(in), aber mehr als 20 Wochenstunden in der Vorlesungszeit, andere Beschäftigungen mitgezählt. Die Ausnahme für Stunden am Wochenende, abends oder nachts bis zu 26 Wochen ist nicht angegeben oder greift nicht: kein Werkstudentenprivileg, versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4).",
           "when": {
             "all": [
               {
@@ -17632,6 +17671,30 @@
             "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
           },
           "reason": "Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird, und für diese Beschäftigung zugunsten des Versorgungswerks befreit: nicht rentenversicherungspflichtig, daher nicht 120 (DEÜV Anlage 2 und 16: 120 nur mit Rentenversicherung 1). Ab dem Folgemonat 119."
+        },
+        {
+          "when": {
+            "field": "rentenart",
+            "in": ["altersvoll", "versorgungswerkAlter"]
+          },
+          "test": {
+            "fn": "spaeterAls",
+            "args": ["renteSeit", "agBeschaeftigungsbeginn"]
+          },
+          "check": true,
+          "reason": "Die Rente beginnt laut Angabe erst nach dieser Beschäftigung, der Vorschlag rechnet schon mit ihr: Bis zum Rentenbeginn ist in der Regel 101 zu melden."
+        },
+        {
+          "when": {
+            "field": "pensionArt",
+            "equals": "alter"
+          },
+          "test": {
+            "fn": "spaeterAls",
+            "args": ["pensionSeit", "agBeschaeftigungsbeginn"]
+          },
+          "check": true,
+          "reason": "Die Pension beginnt laut Angabe erst nach dieser Beschäftigung, der Vorschlag rechnet schon mit ihr: Bis zum Pensionsbeginn ist in der Regel 101 zu melden."
         },
         {
           "value": "120",
@@ -20408,7 +20471,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, aber berufsmäßig und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig. Zwischen Schule und Arbeit: Die Geringfügigkeits-Richtlinien nennen nur betriebliche Ausbildung, duales Studium und Dienst (B 2.3.3.2); nach der TK Fachinformation (April 2026) ist auch eine Beschäftigung vor einer geplanten festen Arbeit berufsmäßig, und „gelegentlich“ ist sie nur ohne absehbare weitere Beschäftigung. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
@@ -20494,7 +20558,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, aber berufsmäßig (arbeitslos oder arbeitsuchend gemeldet, in Elternzeit oder unbezahltem Urlaub, zwischen Schule und betrieblicher Ausbildung, dualem Studium oder Dienst) und mit einem Entgelt über der Geringfügigkeitsgrenze: nicht kurzfristig, versicherungspflichtig (Geringfügigkeits-Richtlinien B 2.3.3.2 bis 2.3.3.5).",
@@ -20554,7 +20619,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Als kurzfristige Aushilfe vorgesehen, aber berufsmäßig und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig. Zwischen Schule und Arbeit: Die Geringfügigkeits-Richtlinien nennen nur betriebliche Ausbildung, duales Studium und Dienst (B 2.3.3.2); nach der TK Fachinformation (April 2026) ist auch eine Beschäftigung vor einer geplanten festen Arbeit berufsmäßig, und „gelegentlich“ ist sie nur ohne absehbare weitere Beschäftigung. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
@@ -20614,7 +20680,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Als kurzfristige Aushilfe vorgesehen, im Urlaubssemester und mit einem Entgelt über der Geringfügigkeitsgrenze: Nach der TK Fachinformation (April 2026) ist die Beschäftigung dann berufsmäßig und versicherungspflichtig; die Geringfügigkeits-Richtlinien nennen den Fall nicht. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
@@ -20700,7 +20767,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -20782,7 +20850,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -21047,7 +21116,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
@@ -21139,7 +21209,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
@@ -21228,7 +21299,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -21313,7 +21385,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -21371,7 +21444,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -21426,7 +21500,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -21471,7 +21546,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -21818,7 +21894,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -21906,7 +21983,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -21969,7 +22047,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -22062,7 +22141,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -22150,7 +22230,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -22213,7 +22294,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -23082,7 +23164,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "check": true
@@ -23223,8 +23306,16 @@
               },
               {
                 "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    }
+                  ]
                 }
               },
               {
@@ -23360,8 +23451,16 @@
               },
               {
                 "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    }
+                  ]
                 }
               },
               {
@@ -23449,8 +23548,16 @@
               },
               {
                 "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    }
+                  ]
                 }
               }
             ]
@@ -24195,8 +24302,16 @@
               },
               {
                 "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    }
+                  ]
                 }
               }
             ]
@@ -24274,8 +24389,16 @@
               },
               {
                 "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    }
+                  ]
                 }
               }
             ]
@@ -24345,8 +24468,16 @@
               },
               {
                 "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    }
+                  ]
                 }
               },
               {
@@ -24446,8 +24577,16 @@
               },
               {
                 "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    }
+                  ]
                 }
               }
             ]
@@ -25232,6 +25371,66 @@
           "check": true
         },
         {
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "field": "rentenart",
+                "in": ["altersvoll", "versorgungswerkAlter", "emVoll"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "spaeterAls",
+            "args": ["renteSeit", "agBeschaeftigungsbeginn"]
+          },
+          "check": true,
+          "reason": "Die Rente beginnt laut Angabe erst nach dieser Beschäftigung, der Vorschlag rechnet schon mit ihr: Bis zum Rentenbeginn gilt der allgemeine Beitrag (1)."
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "field": "pensionArt",
+                "equals": "alter"
+              }
+            ]
+          },
+          "test": {
+            "fn": "spaeterAls",
+            "args": ["pensionSeit", "agBeschaeftigungsbeginn"]
+          },
+          "check": true,
+          "reason": "Die Pension beginnt laut Angabe erst nach dieser Beschäftigung, der Vorschlag rechnet schon mit ihr: Bis zum Pensionsbeginn gilt der allgemeine Beitrag (1)."
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "field": "rentenart",
+                "equals": "emVoll"
+              }
+            ]
+          },
+          "test": {
+            "fn": "spaeterAls",
+            "args": ["agBeschaeftigungsbeginn", "emBefristetBis"]
+          },
+          "check": true,
+          "reason": "Die Rente wegen voller Erwerbsminderung ist bis vor den Beginn dieser Beschäftigung befristet, der Vorschlag rechnet noch mit ihr: Wird sie nicht verlängert, gilt der allgemeine Beitrag (1)."
+        },
+        {
           "value": "3",
           "reason": "Altersvollrente oder Versorgung wegen Alters: ermäßigter Beitrag (Personengruppen 119/120 kennen in der KV nur 0, 3, 9 – DEÜV Anlage 16).",
           "when": {
@@ -25698,6 +25897,34 @@
           "check": true
         },
         {
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "svpflichtig"
+              },
+              {
+                "field": "agArbeitszeitmodell",
+                "equals": "altersteilzeit"
+              },
+              {
+                "field": "agAtzModell",
+                "equals": "block"
+              }
+            ]
+          },
+          "test": {
+            "fn": "abMitteDesZeitraums",
+            "args": ["agBeschaeftigungsbeginn", "agAtzVon", "agAtzBis"]
+          },
+          "check": true,
+          "reason": "Altersteilzeit im Blockmodell: In der zweiten Hälfte beginnt in der Regel die Freistellungsphase. Scheidet die Person nach ihr aus dem Erwerbsleben aus, gilt in der Freistellungsphase der ermäßigte Beitrag (3; Ab- und Anmeldung mit den Abgabegründen 32 und 12), weil kein Krankengeld mehr in Betracht kommt; arbeitet sie danach weiter, bleibt es bei 1."
+        },
+        {
           "value": "1",
           "reason": "Gesetzlich versichert: allgemeiner Beitrag. Beträgt die Altersteilrente mehr als zwei Drittel der Vollrente, entfällt am 01.01.2027 der Anspruch auf Krankengeld: Läuft die Beschäftigung dann noch, zu diesem Tag auf 3 ummelden (§ 50 Abs. 1 S. 1 Nr. 1 in der Fassung ab 01.01.2027, § 243 SGB V).",
           "when": {
@@ -25931,7 +26158,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
@@ -26023,7 +26251,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
@@ -26112,7 +26341,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -26197,7 +26427,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -26255,7 +26486,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -26405,7 +26637,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -26493,7 +26726,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -26556,7 +26790,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -26649,7 +26884,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -26737,7 +26973,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -26800,7 +27037,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -27280,7 +27518,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Minijob. Die Person ist in einem anderen laufenden Minijob von der Rentenversicherungspflicht befreit: Die Befreiung gilt einheitlich, auch für später aufgenommene Minijobs (§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.4) – Pauschalbeitrag des Arbeitgebers."
@@ -27404,6 +27643,7 @@
               "auslandsrenteArt",
               "pensionSeit",
               "status",
+              "ruhendeBeschaeftigung",
               "agRvBefreiungEingang"
             ]
           },
@@ -27790,7 +28030,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Minijob. Die Person gibt an, in einem anderen Minijob schon befreit zu sein, nennt aber keinen laufenden: Die Befreiung endet mit dem letzten befreiten Minijob (Geringfügigkeits-Richtlinien B 2.2.4.1, 2.2.4.4), ohne neuen Antrag also rentenversicherungspflichtig. Bestand der frühere Minijob bei diesem Arbeitgeber und liegt sein Ende weniger als zwei Monate zurück, gilt sie weiter, dann 5.",
@@ -28003,7 +28244,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "check": true
@@ -28314,7 +28556,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "check": true
@@ -28412,7 +28655,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -28961,6 +29205,7 @@
               "auslandsrenteArt",
               "pensionSeit",
               "status",
+              "ruhendeBeschaeftigung",
               "agRvVerzichtEingang"
             ]
           },
@@ -29167,7 +29412,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "check": true
@@ -29221,7 +29467,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "check": true
@@ -29267,7 +29514,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -29592,6 +29840,30 @@
             ]
           },
           "check": true
+        },
+        {
+          "when": {
+            "field": "rentenart",
+            "in": ["altersvoll", "versorgungswerkAlter"]
+          },
+          "test": {
+            "fn": "spaeterAls",
+            "args": ["renteSeit", "agBeschaeftigungsbeginn"]
+          },
+          "check": true,
+          "reason": "Die Rente beginnt laut Angabe erst nach dieser Beschäftigung, der Vorschlag rechnet schon mit ihr: Bis zum Rentenbeginn gilt der volle Beitrag (1)."
+        },
+        {
+          "when": {
+            "field": "pensionArt",
+            "equals": "alter"
+          },
+          "test": {
+            "fn": "spaeterAls",
+            "args": ["pensionSeit", "agBeschaeftigungsbeginn"]
+          },
+          "check": true,
+          "reason": "Die Pension beginnt laut Angabe erst nach dieser Beschäftigung, der Vorschlag rechnet schon mit ihr: Bis zum Pensionsbeginn gilt der volle Beitrag (1)."
         },
         {
           "value": "3",
@@ -29929,7 +30201,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
@@ -30021,7 +30294,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
@@ -30110,7 +30384,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -30195,7 +30470,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -30253,7 +30529,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -30300,7 +30577,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -30482,7 +30760,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -30570,7 +30849,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -30633,7 +30913,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -30726,7 +31007,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -30814,7 +31096,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -30877,7 +31160,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -31592,12 +31876,20 @@
           "reason": "Werkstudent: arbeitslosenversicherungsfrei (§ 27 Abs. 4 S. 1 Nr. 2 SGB III)."
         },
         {
-          "reason": "Die Hauptbeschäftigung ruht in der Elternzeit und zählt nicht mit. Arbeitet die Person dort in Teilzeit weiter, bleibt dieser Minijob daneben in der Arbeitslosenversicherung frei, dann 0 (§ 27 Abs. 2 SGB III) – bitte klären.",
+          "reason": "Die Hauptbeschäftigung ruht und zählt nicht mit. Arbeitet die Person dort in der Elternzeit in Teilzeit weiter oder dauert ein unbezahlter Urlaub höchstens einen Monat, bleibt dieser Minijob daneben in der Arbeitslosenversicherung frei, dann 0 (§ 27 Abs. 2 SGB III) – bitte klären.",
           "when": {
             "all": [
               {
-                "field": "elternzeitAnderswo",
-                "equals": true
+                "any": [
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  }
+                ]
               },
               {
                 "field": "weitereBeschaeftigung",
@@ -31812,6 +32104,30 @@
             "fn": "regelaltersgrenzeNachMonatsende",
             "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
           }
+        },
+        {
+          "when": {
+            "field": "rentenart",
+            "equals": "emVoll"
+          },
+          "test": {
+            "fn": "spaeterAls",
+            "args": ["renteSeit", "agBeschaeftigungsbeginn"]
+          },
+          "check": true,
+          "reason": "Die Rente beginnt laut Angabe erst nach dieser Beschäftigung, der Vorschlag rechnet schon mit ihr: Bis zum Rentenbeginn gilt der volle Beitrag (1)."
+        },
+        {
+          "when": {
+            "field": "rentenart",
+            "equals": "emVoll"
+          },
+          "test": {
+            "fn": "spaeterAls",
+            "args": ["agBeschaeftigungsbeginn", "emBefristetBis"]
+          },
+          "check": true,
+          "reason": "Die Rente wegen voller Erwerbsminderung ist bis vor den Beginn dieser Beschäftigung befristet, der Vorschlag rechnet noch mit ihr: Wird sie nicht verlängert, gilt der volle Beitrag (1)."
         },
         {
           "value": "0",
@@ -32562,7 +32878,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
@@ -32654,7 +32971,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
@@ -32743,7 +33061,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -32828,7 +33147,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -32886,7 +33206,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -32933,7 +33254,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -33187,7 +33509,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -33275,7 +33598,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -33338,7 +33662,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -33431,7 +33756,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -33519,7 +33845,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -33582,7 +33909,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -34018,8 +34346,16 @@
               },
               {
                 "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    }
+                  ]
                 }
               }
             ]
@@ -34326,8 +34662,16 @@
               },
               {
                 "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    }
+                  ]
                 }
               }
             ]
@@ -34405,8 +34749,16 @@
               },
               {
                 "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    }
+                  ]
                 }
               }
             ]
@@ -34476,8 +34828,16 @@
               },
               {
                 "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    }
+                  ]
                 }
               }
             ]
@@ -35297,7 +35657,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -35420,7 +35781,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -35508,7 +35870,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -35571,7 +35934,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -35664,7 +36028,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -35752,7 +36117,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -35815,7 +36181,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -36064,7 +36431,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },
@@ -36122,7 +36490,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -36169,7 +36538,8 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
-              "status"
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           }
         },

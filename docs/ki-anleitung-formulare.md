@@ -240,7 +240,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `regelaltersgrenzeNachMonatsende` (Geburtsdatum, Stichtag; die letzten drei: der Stichtag liegt bis zum
   Ende des Monats, in dem die Grenze erreicht wird, genau in ihm oder danach – die Versicherungsfreiheit
   beginnt erst mit dem Folgemonat); `spaeterAls` (Datum, Datum: das
-  erste liegt nach dem zweiten) und das Gegenteil `nichtSpaeterAls`; `inSpaeteremMonat` (Datum, Datum: das erste liegt in einem späteren
+  erste liegt nach dem zweiten, nennt beide) und das Gegenteil `nichtSpaeterAls`; `abMitteDesZeitraums` (Datum,
+  Datum, Datum: das erste liegt in der zweiten Hälfte der Zeit vom zweiten bis zum dritten, nennt ihren Beginn – für
+  die Freistellungsphase im Blockmodell der Altersteilzeit); `inSpaeteremMonat` (Datum, Datum: das erste liegt in einem späteren
   Kalendermonat; nennt den Monatsersten, ab dem es wirkt – für die Rentenversicherung);
   `verzichtNachBeginn` (Datum, Datum: Eingang der Verzichtserklärung, Beginn – sie ging an einem späteren
   Tag ein; der Verzicht auf die Rentenversicherungsfreiheit gilt nur für die Zukunft, nennt den Eingang);
@@ -260,7 +262,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `werkstudentenprivilegNachArbeitszeitMoeglich` (dieselben Felder: ebenso, und auch ohne bekannte Stunden, solange die weiteren Beschäftigungen
   nicht allein über 20 liegen);
   `werkstudentenprivilegOhneGeringfuegige` und `werkstudentenprivilegNachArbeitszeitOhneGeringfuegige` (die Felder des
-  jeweiligen Tests, dann Art der Beschäftigung, Praktikum bis und die 32 Felder der Aushilfe-Tests: ebenso, aber nicht bei einem Minijob oder
+  jeweiligen Tests, dann Art der Beschäftigung, Praktikum bis und die 33 Felder der Aushilfe-Tests: ebenso, aber nicht bei einem Minijob oder
   einer sicher kurzfristigen Beschäftigung – für Hinweise, die nur dann zählen);
   `mehrAls26WochenUeber20Stunden` (die Spalten von, bis und Wochenstunden früherer Zeiten, dann Beginn,
   befristet bis, Vollzeit oder Teilzeit und Wochenstunden der Vorlesungszeit dieser Beschäftigung: ist sie
@@ -284,27 +286,28 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   landwirtschaftlicher Betrieb; Rentenart und Rentenbeginn; nicht mehr berufstätig seit: Zeitgrenze,
   Regelmäßigkeit und Berufsmäßigkeit einer kurzfristigen Beschäftigung – frühere Beschäftigungen vor
   dem Ausscheiden aus dem Berufsleben zählen nicht –, sonst Minijob; ohne Entgelt verlangt der Vorschlag eine Prüfung,
-  ob überhaupt etwas zu melden ist; dahinter, wenn gewünscht, sieben weitere:
+  ob überhaupt etwas zu melden ist; dahinter, wenn gewünscht, acht weitere:
   Ersteintritt bei diesem Arbeitgeber und Anlass – fehlt die frühere Zeit bei den früheren Beschäftigungen, verlangt der
   Vorschlag eine Prüfung –, Elternzeit, Spalte „im anderen Minijob von der Rentenversicherung befreit“,
   Art der Rente aus dem Ausland und Beginn der Pension wegen Alters – beide für das Ausscheiden –, Status der
   Person: Neben einer Hauptbeschäftigung, Selbständigkeit oder einem Dienst macht eine frühere Beschäftigung nicht
-  berufsmäßig, B 2.3.3.1. Nennt das Formular hier Ersteintritt und Anlass und ist dieser eine Änderung, gilt für
+  berufsmäßig, B 2.3.3.1. –, Auswahl der ruhenden Beschäftigung: Ihre Antworten `elternzeitHier` und `unbezahlterUrlaub` wirken in allen
+  Tests wie die Elternzeit, beim unbezahlten Urlaub immer mit „prüfen“, § 7 Abs. 3 SGB IV. Nennt das Formular hier Ersteintritt und Anlass und ist dieser eine Änderung, gilt für
   die Reihenfolge der Minijobs, `kuerzerAlsZehnWochen` und `kuerzerAlsEineWoche` der Ersteintritt statt des Tags der Änderung);
   `geringfuegigNebenKurzfristigenUndBefreitemMinijob` und `geringfuegigNebenKurzfristigenOhneAnderenMinijob` (alle
-  32 Felder: ebenso, und ein anderer laufender Minijob ist befreit bzw. es gibt keinen);
+  33 Felder: ebenso, und ein anderer laufender Minijob ist befreit bzw. es gibt keinen);
   `geringfuegigNebenKurzfristigenVerzichtNachBeginn` und `geringfuegigNebenKurzfristigenBefreiungVerspaetet`
-  (alle 32 Felder und ein Datum: ebenso ein Minijob, und die Verzichtserklärung ging nach dem Beginn ein bzw. der
+  (alle 33 Felder und ein Datum: ebenso ein Minijob, und die Verzichtserklärung ging nach dem Beginn ein bzw. der
   Befreiungsantrag erst in einem späteren Kalendermonat); `geringfuegigNebenKurzfristigenBisRegelaltersgrenze`
-  (alle 32 Felder und das Geburtsdatum: ebenso ein Minijob, und der Monat der Regelaltersgrenze ist am Beginn noch
+  (alle 33 Felder und das Geburtsdatum: ebenso ein Minijob, und der Monat der Regelaltersgrenze ist am Beginn noch
   nicht abgelaufen); `nichtKurzfristigGegeben` und
   `nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze` (dieselben 25 Felder: das Gegenteil der beiden
   Aushilfe-Tests mit denselben Fakten, damit ein Vorschlag 101 den Grund nennt); `unstaendigStattKurzfristig` und
   `unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze` (dieselben 25 Felder: auf weniger als eine Woche befristet und
   dabei weder kurzfristig noch ein Minijob, die zweite für berufsmäßig Beschäftigte);
-  `kurzfristigGegebenOderGeringfuegig` (alle 32 Felder: kurzfristig oder stattdessen ein Minijob);
+  `kurzfristigGegebenOderGeringfuegig` (alle 33 Felder: kurzfristig oder stattdessen ein Minijob);
   `kurzfristigGegebenBisGeringfuegigkeitsgrenzeOderGeringfuegig` (ebenso für berufsmäßig Beschäftigte); `minijobStattKurzfristig`
-  (Auswahl, Datum, Datum: Art der Beschäftigung, Ende des Praktikums und Befristung, dahinter alle 32 Felder: ein Minijob
+  (Auswahl, Datum, Datum: Art der Beschäftigung, Ende des Praktikums und Befristung, dahinter alle 33 Felder: ein Minijob
   und nicht kurzfristig; außer bei einer Aushilfe zählen die beiden Daten, kurzfristig sind dann höchstens drei Monate;
   ohne Entgelt nie); `hoechstensDreiMonate`
   und `nichtHoechstensDreiMonate` (Datum, Datum, Datum: Beginn, befristet bis, Praktikum bis – eines der beiden Enden
