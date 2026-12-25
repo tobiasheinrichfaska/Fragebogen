@@ -249,8 +249,15 @@ describe('mergeSources — one questionnaire', () => {
       const open = only(merge(sources));
       const names = open.conflicts[0]?.comparison.find((c) => c.fieldId === 'nachname')?.values;
       expect([...(names ?? [])].sort()).toEqual(['Am Handy', 'Am PC', 'Musterfrau']);
-      const settled = only(merge(sources, [chosen(open, 'Am Handy')]));
-      expect(versions(merged(settled))?.at(-1)).toEqual([3, 'Am Handy']);
+      for (const [version, name] of [
+        [3, 'Am Handy'],
+        [2, 'Am PC'],
+        [1, 'Musterfrau'],
+      ] as const) {
+        const settled = only(merge(sources, [chosen(open, name)]));
+        expect(settled.conflicts).toEqual([]);
+        expect(versions(merged(settled))?.at(-1)).toEqual([version, name]);
+      }
       // The earlier choice of a version that forks later on asks among its successors only.
       const typoHash = latestSealed(typo(), 'person')?.seal?.contentHash;
       const again = only(merge(sources, [choose(typoHash)]));
