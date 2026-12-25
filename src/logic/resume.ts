@@ -1,6 +1,7 @@
 // An interrupted questionnaire kept in the browser (Tobias 2026-11-04, replaces "the browser stores
 // nothing"): the browser holds exactly what is not saved anywhere else — unsaved changes are kept,
-// a PDF, an interim file, discarding or closing removes them — for at most 7 days, and only in the
+// a PDF, an interim file, discarding or closing removes them, and so does the first opening of the
+// app after 7 days (browsers rarely delete it themselves, Tobias 2026-12-25) —, and only in the
 // hosted app (https). Never in a downloaded copy opened from file://: there every local HTML file
 // shares one storage. Never a cookie: it would travel to the web server with every request.
 // Written at once on every change (a delayed save lost the last answer when the page closed, found
@@ -20,6 +21,7 @@ import { sameInstant } from './time';
 
 export const RESUME_FORMAT = 'fragebogen-merker' as const;
 export const RESUME_VERSION = 2;
+/** Older records are deleted the next time the app is opened. */
 export const RESUME_MAX_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 

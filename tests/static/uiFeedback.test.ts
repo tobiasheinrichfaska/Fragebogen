@@ -293,4 +293,14 @@ describe('what the start page says about the browser memory', () => {
     for (const word of ['7 Tage', 'PDF', 'Zwischenstand', 'Link', 'geschlossen', 'verworfen'])
       expect(text).toContain(word);
   });
+
+  // Tobias 2026-12-25: „höchstens 7 Tage“ was untrue for whoever never opens the app again.
+  it('promises the deletion only for the next opening after 7 days', () => {
+    for (const file of ['StartScreen.tsx', 'ResumeOffer.tsx'])
+      expect(source(file).toLowerCase()).toContain(
+        'nach 7 tagen wird er beim nächsten öffnen dieser seite gelöscht',
+      );
+    for (const file of ['StartScreen.tsx', 'ResumeOffer.tsx', 'App.tsx'])
+      expect(source(file)).not.toContain('höchstens 7 Tage');
+  });
 });

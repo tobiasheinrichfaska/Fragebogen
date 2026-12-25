@@ -50,6 +50,20 @@ describe('B1: privacy notices tell of the browser memory of the hosted app', () 
       expect(text).toContain('höchstens 7 Tage');
     },
   );
+
+  // Tobias 2026-12-25: the app deletes it when it is opened again, not after 7 days by itself. The
+  // published versions keep „höchstens 7 Tage“ until their next one.
+  it.each(DRAFTS.map((d) => [`${d.id} ${d.version}`, d] as const))(
+    'the draft %s promises the deletion only for the next opening after 7 days',
+    (_name, definition) => {
+      for (const { text } of definition.infoBlocks) {
+        expect(text).not.toContain('höchstens 7 Tage');
+        if (text.includes('merkt sich die Online-Fassung')) {
+          expect(text).toContain('sonst wird er nach 7 Tagen beim nächsten Öffnen gelöscht.');
+        }
+      }
+    },
+  );
 });
 
 describe('SEPA-Mandat 1.2.0', () => {

@@ -105,7 +105,7 @@ const tracker = new InputTracker();
 const RESUME_NOTES: Partial<Record<ResumeRead['kind'], BannerMessage>> = {
   expired: {
     tone: 'info',
-    text: 'Ein angefangener Fragebogen war länger als 7 Tage in diesem Browser gemerkt und wurde gelöscht.',
+    text: 'Ein angefangener Fragebogen war länger als 7 Tage in diesem Browser gemerkt und wurde jetzt beim Öffnen gelöscht.',
   },
   outdated: {
     tone: 'info',

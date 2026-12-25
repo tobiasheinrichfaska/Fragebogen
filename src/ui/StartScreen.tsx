@@ -123,7 +123,7 @@ export function StartScreen({
       <Card title="Ihre Daten bleiben auf diesem Gerät">
         <p>
           {resumeAllowed(location.protocol)
-            ? 'Diese Seite sendet keine Daten ins Internet. Einen angefangenen Fragebogen merkt sich dieser Browser höchstens 7 Tage – nur solange er noch nicht als PDF, Zwischenstand oder Link gesichert, geschlossen oder verworfen ist. Ergebnis ist eine Datei, die Sie selbst weitergeben.'
+            ? 'Diese Seite sendet keine Daten ins Internet. Einen angefangenen Fragebogen merkt sich dieser Browser, solange er noch nicht als PDF, Zwischenstand oder Link gesichert, geschlossen oder verworfen ist; nach 7 Tagen wird er beim nächsten Öffnen dieser Seite gelöscht. Ergebnis ist eine Datei, die Sie selbst weitergeben.'
             : 'Diese Seite sendet keine Daten ins Internet und speichert nichts im Browser. Ergebnis ist eine Datei, die Sie selbst weitergeben.'}
         </p>
         <button type="button" className="danger" onClick={onClearAll}>
