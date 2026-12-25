@@ -5,8 +5,14 @@ import { visibleFields } from '../../src/logic/form';
 import { checkFormDefinition } from '../../src/logic/formDefinition';
 import { derive, describeRule } from '../../src/logic/derivations';
 import { contradictions } from '../../src/logic/consistency';
-import { activeExclusions, checkHints, describeHint, HINT_TESTS } from '../../src/logic/hints';
-import type { FormDefinition, Questionnaire } from '../../src/logic/model';
+import {
+  activeExclusions,
+  checkHints,
+  describeHint,
+  HINT_TESTS,
+  OTHER_READINGS,
+} from '../../src/logic/hints';
+import type { FieldValue, FormDefinition, Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import { regelaltersgrenze } from '../../src/logic/regelaltersgrenze';
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
@@ -291,6 +297,7 @@ describe('check hints — definition rules', () => {
       'listeneintragNichtGueltig',
       'mehrAls26WochenUeber20Stunden',
       'mindestens15Wochenstunden',
+      'minijobNebenAnderemMinijob',
       'minijobNebenHauptbeschaeftigung',
       'minijobNebenRuhenderHauptbeschaeftigung',
       'minijobStattKurzfristig',
@@ -959,17 +966,25 @@ describe('Minijobs next to a main job above the JAEG', () => {
 // 2026-11-02, Geringfügigkeits-Richtlinien 2026 example 14 (GFR-14): Entgeltumwandlung up to 4 % of
 // the BBG RV (2026: 338,00 € a month) is no Arbeitsentgelt.
 describe('Entgeltumwandlung in the pay tests', () => {
-  const within = (pay: string, kind: string | null, beitrag: string[], zuschuss: string[]) =>
-    HINT_TESTS.hoechstensGeringfuegigkeitsgrenze?.run([
-      pay,
-      null,
-      null,
-      null,
-      '2026-06-01',
-      kind as never,
-      beitrag as never,
-      zuschuss as never,
-    ]);
+  const test = HINT_TESTS.hoechstensGeringfuegigkeitsgrenze;
+  type Contracts = [pay: string, kind: string | null, beitrag: string[], zuschuss: string[]];
+  const argsOf = (...[pay, kind, beitrag, zuschuss]: Contracts): FieldValue[] => [
+    pay,
+    null,
+    null,
+    null,
+    '2026-06-01',
+    kind,
+    beitrag,
+    zuschuss,
+  ];
+  const within = (...contracts: Contracts) => test?.run(argsOf(...contracts));
+  /** Whether an open answer about the bAV decides: then the proposal asks for a check. */
+  const open = (...contracts: Contracts) =>
+    OTHER_READINGS.some(
+      ({ read }) =>
+        test?.run(read(test.args, argsOf(...contracts)))?.holds !== within(...contracts)?.holds,
+    );
 
   it('lowers the pay by the converted amount (example 14: 720 € − 120 €)', () => {
     const result = within('720.00', 'umwandlung', ['120.00'], ['0.00']);
@@ -983,14 +998,18 @@ describe('Entgeltumwandlung in the pay tests', () => {
   });
 
   // Audit 2026-12-23: a contract the employer pays, its subsidy left blank, was taken off without a
-  // word, and a job of 615 € became a certain Minijob.
-  it('is uncertain with "beides" when a contract names no employer subsidy', () => {
-    const blank = within('700.00', 'beides', ['100.00', '100.00'], ['15.00', null as never]);
-    expect(blank).toMatchObject({ holds: true, uncertain: true });
+  // word, and a job of 615 € became a certain Minijob. Since 2026-12-25 only where it decides.
+  it('is open with "beides" when a contract without an employer subsidy decides', () => {
+    const missing = ['15.00', null as never];
+    const blank = within('700.00', 'beides', ['100.00', '100.00'], missing);
+    expect(blank?.holds).toBe(true);
+    expect(open('700.00', 'beides', ['100.00', '100.00'], missing)).toBe(true);
+    expect(open('600.00', 'beides', ['100.00', '100.00'], missing)).toBe(false);
     expect(blank?.detail.join(' ')).toContain('ohne Angabe zum Zuschuss des Arbeitgebers');
     const stated = within('700.00', 'beides', ['100.00', '100.00'], ['15.00', '0.00']);
     expect(stated?.holds).toBe(true);
     expect(stated?.uncertain).toBeUndefined();
+    expect(open('700.00', 'beides', ['100.00', '100.00'], ['15.00', '0.00'])).toBe(false);
     expect(stated?.detail.join(' ')).not.toContain('ohne Angabe');
     // Only converted pay: a blank subsidy means none.
     expect(within('700.00', 'umwandlung', ['100.00'], [null as never])?.uncertain).toBeUndefined();
@@ -1002,19 +1021,23 @@ describe('Entgeltumwandlung in the pay tests', () => {
     expect(within('600.00', null, [], [])?.holds).toBe(true);
   });
 
-  it('caps the free part at 4 % of the BBG RV and marks several contracts above it as uncertain', () => {
+  it('caps the free part at 4 % of the BBG RV; several contracts above it are open where they decide', () => {
     const capped = within('940.00', 'umwandlung', ['400.00'], ['0.00']);
     // 940 € − 338 € = 602 €: within; the 62 € above the cap stay Arbeitsentgelt. One contract with
     // known amounts has one limit, so nothing is open (audit of December 2026).
     expect(capped?.holds).toBe(true);
     expect(capped?.uncertain).toBeUndefined();
     expect(within('942.00', 'umwandlung', ['400.00'], ['0.00'])?.holds).toBe(false);
-    // Two contracts may each have a limit of their own.
-    expect(within('940.00', 'umwandlung', ['200.00', '200.00'], ['0.00', '0.00'])).toMatchObject({
-      holds: true,
-      uncertain: true,
-    });
-    expect(within('940.00', 'beides', ['400.00'], [null as never])?.uncertain).toBe(true);
+    // Two contracts may each have a limit of their own: 942 € − 400 € would be within, too.
+    const two: [string[], string[]] = [
+      ['200.00', '200.00'],
+      ['0.00', '0.00'],
+    ];
+    expect(within('942.00', 'umwandlung', ...two)?.holds).toBe(false);
+    expect(open('942.00', 'umwandlung', ...two)).toBe(true);
+    expect(within('940.00', 'umwandlung', ...two)?.holds).toBe(true);
+    expect(open('940.00', 'umwandlung', ...two)).toBe(false);
+    expect(open('940.00', 'beides', ['400.00'], [null as never])).toBe(true);
   });
 
   it('is uncertain when a contribution is missing', () => {

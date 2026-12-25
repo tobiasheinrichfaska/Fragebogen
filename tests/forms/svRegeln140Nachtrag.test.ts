@@ -479,14 +479,20 @@ describe('one bAV contract above 4 %', () => {
     });
     expect(all(p, a)).toBe('101 · 1111 · 1');
   });
-  it('stays open without its amount or with an unstated subsidy', () => {
-    const a = minijob({
-      agBeschaeftigungsart: 'svpflichtig',
-      agMonatsentgelt: '1500.00',
-      agBav: 'beides',
-      agBavVertraege: [{ rowId: 'r1', bavWeg: 'direktversicherung', bavBeitrag: '400.00' }],
-    });
-    expect(all(person(), a)).toMatch(/ · 1 \(p\)$/);
+  it('stays open without its amount, or with an unstated subsidy that decides', () => {
+    const job = (agMonatsentgelt: string, contract: Answers) =>
+      minijob({
+        agBeschaeftigungsart: 'svpflichtig',
+        agMonatsentgelt,
+        agBav: 'beides',
+        agBavVertraege: [{ rowId: 'r1', bavWeg: 'direktversicherung', ...contract }],
+      });
+    const unstated = { bavBeitrag: '400.00' };
+    expect(all(person(), job('1500.00', { bavZuschuss: '20.00' }))).toMatch(/ · 1 \(p\)$/);
+    // 2.250 € − 338 € is within 2.000 €, without a conversion 2.250 € is not.
+    expect(all(person(), job('2250.00', unstated))).toMatch(/ · 1 \(p\)$/);
+    // 1.500 € is within the range either way: nothing is open (audit 2026-12-25).
+    expect(all(person(), job('1500.00', unstated))).toMatch(/ · 1$/);
   });
 });
 

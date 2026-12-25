@@ -281,7 +281,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   (die Felder des jeweiligen Tests, dann Praktikum bis und die 33 Felder der Aushilfe-Tests: ebenso, aber nicht bei einer sicher
   kurzfristigen Werkstudententätigkeit oder einem solchen Praktikum); `monatserster` (Datum: es ist der Erste eines Monats);
   `kurzfristigBefristetBisDreiMonate` (wie die
-  Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen, befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
+  Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen, bei einer Änderung ab dem Ersteintritt gerechnet, befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
   (dieselben Felder: ebenso, für berufsmäßig Beschäftigte nur mit einem Entgelt bis zur Minijob-Grenze); `kurzfristigBisAufBefristung` (die Felder von `kurzfristigGegeben`: „befristet“ ist mit Nein beantwortet, nach Ende, Arbeitstagen und früheren Beschäftigungen wäre sie aber kurzfristig); `kurzfristigGegeben`, `kurzfristigGegebenBisGeringfuegigkeitsgrenze` und
   `geringfuegigNebenKurzfristigen` (25 Felder: Beginn, Ende, Arbeitstage, Rahmenvereinbarung,
   befristet; die Spalten Art, von, bis, Arbeitstage, Entgelt der früheren Beschäftigungen; festes und
@@ -314,9 +314,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `kurzfristigGegebenBisGeringfuegigkeitsgrenzeOderGeringfuegig` (ebenso für berufsmäßig Beschäftigte); `minijobStattKurzfristig`
   (Auswahl, Datum, Datum: Art der Beschäftigung, Ende des Praktikums und Befristung, dahinter alle 33 Felder: ein Minijob
   und nicht kurzfristig; außer bei einer Aushilfe zählen die beiden Daten, kurzfristig sind dann höchstens drei Monate;
-  ohne Entgelt nie); `hoechstensDreiMonate`
+  ohne Entgelt nie); `minijobNebenAnderemMinijob` (dieselben Felder: ebenso oder als Minijob vorgesehen, und unter den
+  weiteren Beschäftigungen ist ein anderer Minijob); `hoechstensDreiMonate`
   (Datum, Datum, Datum: Beginn, befristet bis, Praktikum bis – eines der beiden Enden liegt höchstens drei Monate
-  nach dem Beginn; dahinter, wenn gewünscht, Ja/Nein „landwirtschaftlicher Betrieb“: dann 15 Wochen);
+  nach dem Beginn, bei einer Änderung nach dem Ersteintritt; dahinter, wenn gewünscht, Ja/Nein „landwirtschaftlicher Betrieb“: dann 15 Wochen);
   `nichtHoechstensVierWochen` (dieselben drei Daten: keines der beiden Enden liegt höchstens vier Wochen nach dem Beginn); `kuerzerAlsEineWocheOhneMinijob` (Datum, dahinter die Felder von
   `geringfuegigEntlohnt`: bis zu diesem Tag weniger als eine Woche und kein Minijob); `kuerzerAlsEineWoche` (Datum, Datum: vom ersten bis zum zweiten
   weniger als sieben Tage); `hoechstensGeringfuegigkeitsgrenze` und `ueberGeringfuegigkeitsgrenze` (Betrag, Betrag, Betrag,

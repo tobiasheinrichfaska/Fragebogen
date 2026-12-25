@@ -397,6 +397,48 @@ const randzeitenOffen: Reading = (types, args) => {
 const RANDZEITEN_NOTE =
   'Über 20 Wochenstunden kommt die Person erst mit einer anderen Beschäftigung; wann diese Stunden liegen, wird nicht gefragt. Liegen sie am Wochenende, abends oder nachts, kann das Werkstudentenprivileg gelten (106 · KV, AV und PV 0; Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a) – bitte mit der Person und der Krankenkasse klären.';
 
+/**
+ * Several other Minijobs begun on the same earliest day: only the one taken up first is left out of the
+ * sum next to a main job (GfR 2026 B 2.2.2.2), and the answers do not tell which. The tests take the
+ * first row; read with the one whose pay differs most, the rest of that day beginning a day later (audit
+ * 2026-12-25).
+ */
+const andererMinijobZuerst: Reading = (types, args) => {
+  const isJaeg = massgeblicheJaeg.args
+    .slice(0, JAEG_SEIT + 1)
+    .every((type, i) => types[i] === type);
+  const table = types.findIndex(
+    (type, i) =>
+      type === 'choice' &&
+      types[i + 1] === 'money' &&
+      types[i + 2] === 'date' &&
+      column(args[i]).includes('minijob'),
+  );
+  const [art, pay, seit] = isJaeg
+    ? [JAEG_ART, JAEG_OTHERS, JAEG_SEIT]
+    : [table, table + 1, table + 2];
+  if (art < 0) return args;
+  const since = column(args[seit]);
+  const minijobs = column(args[art]).flatMap((kind, row) => {
+    const day = isoOrUndefined(since[row]);
+    return kind === 'minijob' && day !== undefined ? [{ row, day }] : [];
+  });
+  const earliest = minijobs.map(({ day }) => day).sort()[0];
+  const sameDay = minijobs.filter(({ day }) => day === earliest).map(({ row }) => row);
+  const [first] = sameDay;
+  if (first === undefined || earliest === undefined) return args;
+  const amount = (row: number) => cents(column(args[pay])[row] ?? null) ?? 0;
+  const difference = (row: number) => Math.abs(amount(row) - amount(first));
+  const other = sameDay.reduce((best, row) => (difference(row) > difference(best) ? row : best));
+  if (other === first) return args;
+  const later = since.map((day, row) =>
+    sameDay.includes(row) && row !== other ? addDays(earliest, 1) : day,
+  ) as FieldValue;
+  return args.map((value, i) => (i === seit ? later : value));
+};
+const SAME_DAY_OTHERS_NOTE =
+  'Mehrere andere Minijobs beginnen am selben Tag: Neben der Hauptbeschäftigung zählt nur der zuerst aufgenommene nicht mit (Geringfügigkeits-Richtlinien B 2.2.2.2), und welcher das ist, geht aus den Angaben nicht hervor; je nachdem ergibt sich ein anderes Ergebnis – bitte mit der Person klären.';
+
 /** The other ways to read open answers; a proposal that differs in one needs a check. */
 export const OTHER_READINGS: readonly { read: Reading; note: string }[] = [
   { read: employerFinanced, note: UNSTATED_SUBSIDY_NOTE },
@@ -404,6 +446,7 @@ export const OTHER_READINGS: readonly { read: Reading; note: string }[] = [
   { read: twoLimits, note: TWO_LIMITS_NOTE },
   { read: privat2002, note: PRIVAT_2002_NOTE },
   { read: randzeitenOffen, note: RANDZEITEN_NOTE },
+  { read: andererMinijobZuerst, note: SAME_DAY_OTHERS_NOTE },
 ];
 
 /**
@@ -582,9 +625,10 @@ export function shorterThanAYear(
  * Übergangsbereich and the JAEG. The 4 % are one limit for all contributions together: what the
  * employer pays uses its share, so everything above it stays pay, and what the employer alone pays
  * above it is added to the pay (`cents` below 0; audit 2026-12-23). An Unterstützungskasse or
- * Direktzusage has a limit of its own: `ownLimit`. Several contracts above the 4 % together or a
- * missing amount: uncertain. With "beides" a contract without a stated subsidy may be the employer's
- * own: it counts as converted, uncertain.
+ * Direktzusage has a limit of its own: `ownLimit`, `twoLimits`. With "beides" a contract without a
+ * stated subsidy may be the employer's own: it counts as converted, `employerFinanced` reads it the
+ * other way. Those readings ask for a check only where they change the proposal (audit 2026-12-25);
+ * here only a missing amount is uncertain.
  */
 function umwandlung(
   kind: FieldValue | undefined,
@@ -622,9 +666,8 @@ function umwandlung(
   const limit = `4 % der Beitragsbemessungsgrenze der Rentenversicherung (${euro(cap)}`;
   return {
     cents: deducted,
-    // Only the employer's contributions: `ownLimit` tells where the excess decides. One contract
-    // above the 4 % has one limit: known, once its amounts are (audit of December 2026).
-    uncertain: !employerOnly && (uncertain || unstated || (total > cap && amounts.length > 1)),
+    // Only the employer's contributions: `ownLimit` tells where the excess decides.
+    uncertain: !employerOnly && uncertain,
     notes: [
       ...(deducted > 0
         ? [
@@ -1697,25 +1740,29 @@ const FORTSETZUNG_NOTE =
  * always —, but neither its days nor whether it was short-term. Covered once an earlier job of the
  * person holds that day. A Minijob or insured job with this employer less than two months before
  * speaks for its continuation instead (B 2.4): asked where the person names one, which may have been
- * elsewhere, and in January and February, because the form asks only for the year of the start.
+ * elsewhere, and for a new employment in January and February, because the form asks only for the year
+ * of the start. `seitErsteintritt`: a changed job measured from its first entry, whose time before the
+ * change is no other job.
  */
 function fruehereZeitHier(
   job: ShortTermJob,
   ersteintritt: FieldValue | undefined,
   anlass: FieldValue | undefined,
+  seitErsteintritt: boolean,
 ): string | undefined {
   const first = isoOrUndefined(ersteintritt);
   if (first === undefined || first >= job.beginn) return undefined;
   const year = job.beginn.slice(0, 4);
   const newYear = `${year}-01-01`;
-  if (anlass !== 'aenderung') {
+  if (!seitErsteintritt) {
+    const change = anlass === 'aenderung';
     const justBefore = job.frueher.some(
       (row) =>
         (row.art === 'minijob' || row.art === 'mehr') &&
         (row.von === undefined || row.von < job.beginn) &&
         (row.bis === undefined || endOfMonths(addDays(row.bis, 1), 2) >= job.beginn),
     );
-    const lastYear = first < newYear;
+    const lastYear = !change && first < newYear;
     if (justBefore || (lastYear && endOfMonths(newYear, 2) >= job.beginn)) {
       return `Die Person war laut Ersteintritt (${formatGermanDate(first)}) schon bei diesem Arbeitgeber beschäftigt. ${FORTSETZUNG_NOTE}`;
     }
@@ -1727,7 +1774,7 @@ function fruehereZeitHier(
   );
   return entered
     ? undefined
-    : `Laut Ersteintritt war die Person schon ab ${formatGermanDate(first)} bei diesem Arbeitgeber beschäftigt; diese Zeit steht nicht bei den früheren Beschäftigungen. War sie kurzfristig, zählt sie für die Zeitgrenze mit, ebenso bei einer Verlängerung die Zeit seit dem Beginn (Geringfügigkeits-Richtlinien B 2.3.2, B 3.2).${anlass === 'aenderung' ? '' : ` ${FORTSETZUNG_NOTE}`}`;
+    : `Laut Ersteintritt war die Person schon ab ${formatGermanDate(first)} bei diesem Arbeitgeber beschäftigt; diese Zeit steht nicht bei den früheren Beschäftigungen. War sie kurzfristig, zählt sie für die Zeitgrenze mit, ebenso bei einer Verlängerung die Zeit seit dem Beginn (Geringfügigkeits-Richtlinien B 2.3.2, B 3.2).${seitErsteintritt ? '' : ` ${FORTSETZUNG_NOTE}`}`;
 }
 
 /** Main occupations by status: self-employed, civil servant, a voluntary or military service. */
@@ -1767,7 +1814,8 @@ const nichtImVorausBefristet = (job: ShortTermJob) =>
  * by status — only within the pay limit. Open facts: holds, uncertain (the employer's choice stands,
  * with a check); so does a job without any pay (audit 2026-12-25). `werkstudent`: a Werkstudent
  * job with a fixed term of at most three months, in an agricultural business 15 weeks (B 2.3.4), is
- * also short-term and then reported as 110 (Rundschreiben Studenten und Praktikanten Tz. C 1); the
+ * also short-term and then reported as 110 (Rundschreiben Studenten und Praktikanten Tz. C 1); one that
+ * only changes has run since its first entry (B 2.4, B 3.2; audit 2026-12-25); the
  * working days are not asked there, so only that time counts. `werkstudentBisGrenze`: the same for a
  * person berufsmäßig by status.
  */
@@ -1780,7 +1828,7 @@ function kurzfristigkeit(
     args: KURZFRISTIG_ARGS,
     optional: KURZFRISTIG_OPTIONAL,
     describe: ([beginn = '', bis = '', tage = '', rahmen = '', , vbArt = '', ...rest]) =>
-      `die Aushilfe von „${beginn}“ bis „${bis}“ (mit „${tage}“, „${rahmen}“, den früheren Beschäftigungen laut „${vbArt}“ und den laufenden Aushilfen laut „${rest[8] ?? ''}“${rest[19] === undefined ? '' : `; eine nicht genannte Zeit bei diesem Arbeitgeber seit „${rest[19]}“ ist zu prüfen, ebenso, ob eine Beschäftigung dort nur fortgesetzt wird`}) die Zeitgrenze von drei Monaten oder 70 Arbeitstagen einhält, nicht regelmäßig ist und ${bisGrenze ? 'mit den gleichzeitigen oder im selben Monat liegenden Aushilfen höchstens die Geringfügigkeitsgrenze erreicht' : 'nicht nach den früheren Beschäftigungen berufsmäßig mit einem Entgelt über der Geringfügigkeitsgrenze ist'}${dreiMonate ? '; sie dauert höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen' : ''}`,
+      `die Aushilfe von „${beginn}“ bis „${bis}“ (mit „${tage}“, „${rahmen}“, den früheren Beschäftigungen laut „${vbArt}“ und den laufenden Aushilfen laut „${rest[8] ?? ''}“${rest[19] === undefined ? '' : `; eine nicht genannte Zeit bei diesem Arbeitgeber seit „${rest[19]}“ ist zu prüfen, ebenso, ob eine Beschäftigung dort nur fortgesetzt wird`}) die Zeitgrenze von drei Monaten oder 70 Arbeitstagen einhält, nicht regelmäßig ist und ${bisGrenze ? 'mit den gleichzeitigen oder im selben Monat liegenden Aushilfen höchstens die Geringfügigkeitsgrenze erreicht' : 'nicht nach den früheren Beschäftigungen berufsmäßig mit einem Entgelt über der Geringfügigkeitsgrenze ist'}${dreiMonate ? '; sie dauert höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen' : ''}${dreiMonate && rest[19] !== undefined ? `, bei einer Änderung gerechnet ab „${rest[19]}“` : ''}`,
     run: (values) => {
       const facts = shortTermFacts(values);
       if (facts === undefined) return undefined;
@@ -1792,7 +1840,12 @@ function kurzfristigkeit(
         };
       }
       const { job, limit, own, parallel } = facts;
-      const last = letzterTagDerZeitgrenze(job.beginn, job.landwirtschaft === true);
+      const [ersteintritt, anlass] = values.slice(KURZFRISTIG_LATER);
+      const first = isoOrUndefined(ersteintritt);
+      const seitErsteintritt = dreiMonate && anlass === 'aenderung';
+      const from =
+        seitErsteintritt && first !== undefined && first < job.beginn ? first : job.beginn;
+      const last = letzterTagDerZeitgrenze(from, job.landwirtschaft === true);
       if (dreiMonate && (job.bis === undefined || job.bis > last)) {
         return { holds: false, detail: [] };
       }
@@ -1801,7 +1854,7 @@ function kurzfristigkeit(
       const total = own === undefined ? undefined : own + parallel + entgeltImSelbenMonat(job);
       const payOver = total !== undefined && total > limit;
       const detail = [...time.detail];
-      if (dreiMonate && job.bis !== undefined && job.bis > endOfMonths(job.beginn, 3)) {
+      if (dreiMonate && job.bis !== undefined && job.bis > endOfMonths(from, 3)) {
         detail.push(
           'Im landwirtschaftlichen Betrieb gelten 15 Wochen statt drei Monaten (Geringfügigkeits-Richtlinien B 2.3.4).',
         );
@@ -1824,7 +1877,7 @@ function kurzfristigkeit(
       }
       let notShortTerm = time.status === 'ueberschritten' || regular || open;
       let uncertain = time.status === 'offen';
-      const hier = fruehereZeitHier(job, values[KURZFRISTIG_LATER], values[KURZFRISTIG_LATER + 1]);
+      const hier = fruehereZeitHier(job, ersteintritt, anlass, seitErsteintritt);
       if (hier !== undefined && !notShortTerm) {
         uncertain = true;
         detail.push(hier);
@@ -2341,7 +2394,8 @@ const minijobNachArt = (art: FieldValue, job: readonly FieldValue[], takenUp?: I
     : geringfuegigEntlohntLaut(job, takenUp);
 
 /**
- * Limited in advance to three months from the start, by the fixed term or the end of an internship;
+ * Limited in advance to three months from the start — of a changed job from its first entry —, by the
+ * fixed term or the end of an internship;
  * optionally to 15 weeks in an agricultural business (GfR B 2.3.4).
  */
 const hoechstensDreiMonate: HintTest = {
@@ -2349,8 +2403,8 @@ const hoechstensDreiMonate: HintTest = {
   optional: 1,
   describe: ([from = '', until = '', internship = '', farm]) =>
     `„${until}“ oder „${internship}“ höchstens drei Monate${farm === undefined ? '' : ` (bei „${farm}“ 15 Wochen)`} nach „${from}“ liegt`,
-  run: ([from, until, internship, farm]) => {
-    const start = isoOrUndefined(from);
+  run: ([from, until, internship, farm], takenUp) => {
+    const start = takenUp ?? isoOrUndefined(from);
     if (start === undefined) return undefined;
     const ends = [until, internship];
     const last = letzterTagDerZeitgrenze(start, farm === true);
@@ -2491,6 +2545,25 @@ const minijobStattKurzfristig: HintTest = {
     return unpaid || (shortTerm?.holds && !shortTerm.uncertain)
       ? { holds: false, detail: [] }
       : minijobNachArt(art, values, takenUp);
+  },
+};
+
+/**
+ * A Minijob next to another one, so that an exemption from the RV has to be the same in both (§ 6 Abs. 1b
+ * SGB VI; audit 2026-12-25). A job chosen as Minijob is read by its pay alone: it stays one with a short
+ * fixed term. Arguments as `minijobStattKurzfristig`.
+ */
+const minijobNebenAnderemMinijob: HintTest = {
+  args: minijobStattKurzfristig.args,
+  optional: KURZFRISTIG_OPTIONAL,
+  describe: (labels) =>
+    `${minijobStattKurzfristig.describe(labels)} – oder als Minijob vorgesehen – und laut „${labels[3 + KURZFRISTIG_JOB_ART] ?? ''}“ ein anderer Minijob besteht`,
+  run: (values, takenUp) => {
+    const [art, , , ...job] = values;
+    if (!andererMinijob(job[KURZFRISTIG_JOB_ART])) return { holds: false, detail: [] };
+    return art === 'minijob'
+      ? geringfuegigEntlohntLaut(job, takenUp)
+      : minijobStattKurzfristig.run(values, takenUp);
   },
 };
 
@@ -2723,9 +2796,14 @@ const weitererMinijobNebenHauptbeschaeftigung: HintTest = {
   },
 };
 
-/** How many arguments of `massgeblicheJaeg` stand before parental leave, and where the kinds do. */
+/**
+ * How many arguments of `massgeblicheJaeg` stand before parental leave, and where the kinds, the pay and
+ * the start of the other jobs do.
+ */
 const JAEG_OWN = 13;
 const JAEG_ART = 7;
+const JAEG_OTHERS = 2;
+const JAEG_SEIT = 8;
 /** Where „privately insured on 31.12.2002“ stands among them. */
 const JAEG_2002 = 5;
 
@@ -2797,7 +2875,7 @@ const jaegDieserBeschaeftigung: HintTest = {
     const end = art === 'werkstudent' ? until : internshipEnd;
     if (
       werkstudentOderPraktikum(art, praktikumArt) &&
-      hoechstensDreiMonate.run([on ?? null, end ?? null, null, farm])?.holds
+      hoechstensDreiMonate.run([on ?? null, end ?? null, null, farm], takenUp)?.holds
     ) {
       return { holds: false, detail: [] };
     }
@@ -3328,6 +3406,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   },
   geringfuegigNebenKurzfristigen,
   minijobStattKurzfristig,
+  minijobNebenAnderemMinijob,
   kurzfristigGegebenOderGeringfuegig: kurzfristigOderGeringfuegig('gegeben'),
   kurzfristigGegebenBisGeringfuegigkeitsgrenzeOderGeringfuegig:
     kurzfristigOderGeringfuegig('bisGrenze'),
@@ -3754,13 +3833,15 @@ function holding(
     if (!ready(hint)) continue;
     if (hint.when && !evaluateCondition(hint.when, values.valueOf)) continue;
     let detail: string[] = [];
+    const test = hint.test && HINT_TESTS[hint.test.fn];
     if (hint.test) {
-      const outcome = HINT_TESTS[hint.test.fn]?.run(
-        testArguments(hint.test, values),
-        values.takenUp(),
-      );
-      if (!outcome?.holds) continue;
-      detail = outcome.detail;
+      const args = testArguments(hint.test, values);
+      const outcome = test?.run(args, values.takenUp());
+      // Not by the order of the rows: with the other Minijob of the same day as the first one as well.
+      const otherFirst = test && !outcome?.holds ? andererMinijobZuerst(test.args, args) : args;
+      const either = otherFirst === args ? outcome : test?.run(otherFirst, values.takenUp());
+      if (!either?.holds) continue;
+      detail = either === outcome ? either.detail : [...either.detail, SAME_DAY_OTHERS_NOTE];
     }
     results.push({
       id: hint.id,

@@ -559,7 +559,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Beschäftigungen, die der Fragebogen dann nicht erhebt.
 - **Fortsetzung beim selben Arbeitgeber:** Schließt eine Aushilfe an einen Minijob oder eine versicherungspflichtige
   Beschäftigung dort an, wird die Fortsetzung vermutet, außer bei völlig anderer Tätigkeit oder zwei Monaten
-  dazwischen (B 2.4) → 110, prüfen, mit 109 und 101 als Folge.
+  dazwischen (B 2.4) → 110, prüfen, mit 109 und 101 als Folge, auch bei einer Änderung. Eine Werkstudententätigkeit oder ein
+  Praktikum, das sich nur ändert, hat mit dem Ersteintritt begonnen: Die drei Monate zählen ab da, nicht ab der Änderung.
 - **Unständige Beschäftigung** (auf weniger als eine Woche befristet, Personengruppen 117 und 118, DEÜV Anlage 2):
   Auch eine als kurzfristige Aushilfe vorgesehene Beschäftigung ist es, wenn sie weder kurzfristig noch ein
   Minijob ist (Fall BA-01) → Sonderfall, gesperrt. Dasselbe gilt für Werkstudenten und nicht vorgeschriebene
@@ -754,7 +755,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   - Über 20 Wochenstunden erst mit einer anderen Beschäftigung: Die Ausnahme für Wochenende, abends und nachts ist für eine
     Beschäftigung beschrieben (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a) → Vorschlag bleibt, prüfen.
   - Zwei Minijobs, die neben einer Hauptbeschäftigung am selben Tag beginnen: Welcher der zuerst aufgenommene ist
-    (B 2.2.2.2), sagen die Angaben nicht → 109, prüfen.
+    (B 2.2.2.2), sagen die Angaben nicht → 109, prüfen. Dasselbe gilt für zwei andere Minijobs mit demselben Beginn, wenn es
+    für diese Beschäftigung einen Unterschied macht, welcher nicht mitzählt.
   - Altersteilzeit im Blockmodell: Wer nach der Freistellungsphase aus dem Erwerbsleben ausscheidet, zahlt in ihr den
     ermäßigten Beitrag (KV 3; nach dem AOK-Fachportal und dem vdek, die sich auf das BSG, 25.08.2004 – B 12 KR 22/02 R,
     berufen; das Urteil ist _nicht_ gelesen) → ab der Hälfte der Laufzeit prüfen.

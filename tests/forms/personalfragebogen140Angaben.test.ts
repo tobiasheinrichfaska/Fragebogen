@@ -401,7 +401,19 @@ describe('a Werkstudent job or an internship at the pay of a Minijob', () => {
   });
 
   it('reminds of the other Minijobs only where the job can be one', () => {
-    const more = { ...working, weitereBeschaeftigung: true };
+    const more = {
+      ...working,
+      weitereBeschaeftigung: true,
+      weitereJobs: [
+        {
+          rowId: 'r1',
+          jobArbeitgeber: 'Betrieb 1',
+          jobArt: 'minijob',
+          jobSeit: '2025-01-01',
+          jobEntgeltMonat: '100.00',
+        },
+      ],
+    };
     const reminded = (job: Answers) => hints(more, job).includes('minijobBefreiungEinheitlich');
     expect(reminded(werkstudent({ agMonatsentgelt: '500.00' }))).toBe(true);
     expect(reminded(werkstudent())).toBe(false);

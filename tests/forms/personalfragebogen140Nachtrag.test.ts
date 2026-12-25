@@ -236,6 +236,14 @@ describe('agreed hours that give a claim above the Minijob limit (Geringfügigke
       artLautVereinbarung: 'werkstudent',
       rvBefreiungWunsch: 'ja',
       weitereBeschaeftigung: true,
+      // Next to a main job this Minijob is the first one, whatever the other pays.
+      weitereJobs: ['svpflichtig', 'minijob'].map((jobArt, i) => ({
+        rowId: `r${String(i + 1)}`,
+        jobArbeitgeber: `Betrieb ${String(i + 1)}`,
+        jobArt,
+        jobSeit: '2027-04-01',
+        jobEntgeltMonat: '300.00',
+      })),
     };
     const reminded = (on: string, pay: string) =>
       hints(
