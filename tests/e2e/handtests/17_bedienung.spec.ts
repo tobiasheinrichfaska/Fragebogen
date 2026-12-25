@@ -1933,6 +1933,42 @@ test.describe('on the narrowest phone', () => {
   });
 });
 
+// Audit 2026-12-25: the note „vorbelegt …“ / „festgelegt …“ took the line, the answer beside it stood
+// one letter wide and ran down the page; just above the phone width it had no room at all.
+for (const [start, note] of [
+  ['sofortmeldung-person-ab-geburtsdatum', 'vorbelegt von: Arbeitgeber'],
+  ['sepa-kanzlei-konto-vorbelegt', 'festgelegt von: Kanzlei'],
+] as const) {
+  test(`the summary leaves an answer its room beside its note: ${start}`, async ({ page }) => {
+    const { found, app } = await openTestApp(page, start);
+    const link = app.getByRole('button', { name: SUMMARY_LINK });
+    // The SEPA-Mandat asks who fills in first.
+    const holder = app.getByRole('button', { name: 'Ich bin: Kontoinhaberin oder Kontoinhaber' });
+    await expect(link.or(holder)).toBeVisible();
+    if (await holder.isVisible()) await holder.click();
+    await link.click();
+    await expect(app.locator('.summary-row').filter({ hasText: note }).first()).toBeVisible();
+    for (const width of [320, 360, 390, 481, 550, 700]) {
+      await page.setViewportSize({ width, height: 700 });
+      const { shares, overflow } = await app
+        .locator('.summary-section')
+        .evaluateAll((sections) => ({
+          // How much of its row each answer has.
+          shares: sections.flatMap((section) =>
+            [...section.querySelectorAll('.summary-row')].map(
+              (row) => (row.querySelector('dd')?.clientWidth ?? 0) / row.clientWidth,
+            ),
+          ),
+          overflow: sections.some((section) => section.scrollWidth > section.clientWidth),
+        }));
+      expect(shares.length).toBeGreaterThan(3);
+      const enough = Math.min(...shares) >= 0.3;
+      expect({ width, enough, overflow }).toEqual({ width, enough: true, overflow: false });
+    }
+    await expectQuiet(page, found);
+  });
+}
+
 // Audit 2026-12-25: hidden by an emptied number, the question came back with the first digit typed.
 test('hand-over: the safety question goes with a changed entry and does not come back', async ({
   page,

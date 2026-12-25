@@ -682,6 +682,66 @@ test('photos of a print-out stay collected when another file comes in between', 
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-25: the last photo was read while something else was begun; the message asked for that
+// file only, but the codes of all photos before were gone.
+test('the last photo of a print-out, refused because something was begun, completes it later', async ({
+  page,
+}, testInfo) => {
+  test.slow();
+  await page.addInitScript(() => {
+    const decode = window.createImageBitmap.bind(window) as (file: Blob) => Promise<ImageBitmap>;
+    window.createImageBitmap = (async (file: Blob) => {
+      if (file instanceof File && file.name.startsWith('langsam')) {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
+      return decode(file);
+    }) as typeof window.createImageBitmap;
+  });
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const { path } = await createPdf(page, app, testInfo);
+  keepOnFailure(testInfo, path);
+  const { pages, maker } = await qrPageImages(path, PHOTO);
+  const photos = photosOf(maker, pages).map((image, i) =>
+    keepOnFailure(testInfo, savePng(image, testInfo.outputPath(`foto-${i + 1}.png`))),
+  );
+  const last = photos.pop();
+  if (last === undefined || photos.length === 0) throw new Error('no photos');
+  const slow = testInfo.outputPath('langsam.png');
+  copyFileSync(last, slow);
+  const newOne = 'Personalfragebogen: Angaben für die Sofortmeldung';
+  const readSoFar = async () => {
+    let read = 0;
+    for (const photo of photos) {
+      await openFile(page, app, photo);
+      await expect.poll(async () => (await qrProgress(app)).found).toBeGreaterThan(read);
+      read = (await qrProgress(app)).found;
+    }
+  };
+
+  // On the start page.
+  await press(stand(app), 'Fragebogen schließen');
+  await readSoFar();
+  await openFile(page, app, slow);
+  await press(app, newOne);
+  const warning = (text: string) => app.locator('.banner-warning').filter({ hasText: text });
+  await expect(warning('„langsam.png“ wurde gelesen, aber nicht geöffnet')).toBeVisible();
+  await press(stand(app), 'Fragebogen schließen');
+  await openFile(page, app, last);
+  await expect(app.locator('.banner').filter({ hasText: VERIFIED })).toContainText(FROM_PAPER);
+
+  // Taken over into another questionnaire: a part entered meanwhile stands against it.
+  await press(stand(app), 'Fragebogen schließen');
+  await readSoFar();
+  await press(app, newOne);
+  await app.locator('input[type=file]').setInputFiles(slow);
+  await app.getByRole('button', { name: 'Ich bin: Arbeitgeber' }).click();
+  await expect(warning('Bitte die Datei noch einmal übernehmen.')).toBeVisible();
+  await app.getByRole('button', { name: /^Unterbrechen/ }).click();
+  await app.locator('input[type=file]').setInputFiles(last);
+  await expect(app.locator('.banner').filter({ hasText: /^Angaben aus „/ })).toBeVisible();
+  await expectQuiet(page, found);
+});
+
 // Audit 2026-12-24: the codes read so far went without a question.
 test('leaving the Kanzlei station with photos of a print-out only partly read asks first', async ({
   page,

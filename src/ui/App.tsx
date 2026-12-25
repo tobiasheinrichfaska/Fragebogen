@@ -569,35 +569,41 @@ function Workspace({
     });
   };
 
-  /** Reads a PDF, interim file or photo; photos of a print-out are collected until complete. */
-  const readOpened = (file: File): Promise<OpenResult | undefined> =>
+  /**
+   * Reads a PDF, interim file or photo; photos of a print-out are collected until complete. `use`
+   * says whether it took the questionnaire: if not, the codes of its print-out stay, so opening the
+   * last photo again completes it (audit 2026-12-25).
+   */
+  const readOpened = (
+    file: File,
+    use: (opened: Extract<OpenResult, { kind: 'session' }>) => boolean,
+  ): Promise<void> =>
     readInTurn(async () => {
       const { result: opened } = await openAnyFile(file, registry, collected.current, askPassword);
+      if (opened.kind !== 'session') report(opened.message);
+      else if (!use(opened)) return;
       collected.current = opened.collected ?? collected.current;
-      if (opened.kind !== 'session') {
-        report(opened.message);
-        return undefined;
-      }
-      return opened;
     });
 
   // How many files opened on the start page are still being read.
   const [reading, setReading] = useState(0);
   const open = async (file: File) => {
     setReading((count) => count + 1);
-    const opened = await readOpened(file).finally(() => setReading((count) => count - 1));
-    if (opened?.kind !== 'session') return;
-    // Whatever was begun while the file was read is never replaced by it.
-    if (currentScreen.current.kind !== 'start') {
-      return report({
-        tone: 'warning',
-        text: `„${file.name}“ wurde gelesen, aber nicht geöffnet, weil Sie inzwischen etwas anderes begonnen haben. Bitte die Datei später auf der Startseite noch einmal öffnen.`,
-      });
-    }
-    setSession(opened.session);
-    setBroughtIn(opened.session.questionnaire.questionnaireId);
-    setScreen({ kind: 'roles' });
-    setBanner(opened.message);
+    await readOpened(file, (opened) => {
+      // Whatever was begun while the file was read is never replaced by it.
+      if (currentScreen.current.kind !== 'start') {
+        report({
+          tone: 'warning',
+          text: `„${file.name}“ wurde gelesen, aber nicht geöffnet, weil Sie inzwischen etwas anderes begonnen haben. Bitte die Datei später auf der Startseite noch einmal öffnen.`,
+        });
+        return false;
+      }
+      setSession(opened.session);
+      setBroughtIn(opened.session.questionnaire.questionnaireId);
+      setScreen({ kind: 'roles' });
+      setBanner(opened.message);
+      return true;
+    }).finally(() => setReading((count) => count - 1));
   };
 
   // Likewise of the files read for a takeover, said at its own button (audit 2026-12-24).
@@ -605,34 +611,40 @@ function Workspace({
   const takeOverFile = async (file: File) => {
     if (!session) return;
     setTakingOver((count) => count + 1);
-    const opened = await readOpened(file).finally(() => setTakingOver((count) => count - 1));
-    if (opened?.kind !== 'session') return;
-    // Only what was answered or begun meanwhile stands against it: saving an interim file or copying
-    // the link leaves the questionnaire as it was (audit 2026-12-24).
-    const now = currentSession.current;
-    // Closed meanwhile: whatever is open now has nothing to do with that file (audit 2026-12-25).
-    if (now?.questionnaire.questionnaireId !== session.questionnaire.questionnaireId) return;
-    if (now.questionnaire !== session.questionnaire || now.role !== session.role) {
-      return report({
-        tone: 'warning',
-        text: 'Der Fragebogen wurde geändert, während die Datei gelesen wurde. Bitte die Datei noch einmal übernehmen.',
+    await readOpened(file, (opened) => {
+      // Only what was answered or begun meanwhile stands against it: saving an interim file or
+      // copying the link leaves the questionnaire as it was (audit 2026-12-24).
+      const now = currentSession.current;
+      // Closed meanwhile: whatever is open now has nothing to do with that file (audit 2026-12-25).
+      if (now?.questionnaire.questionnaireId !== session.questionnaire.questionnaireId)
+        return false;
+      if (now.questionnaire !== session.questionnaire || now.role !== session.role) {
+        report({
+          tone: 'warning',
+          text: 'Der Fragebogen wurde geändert, während die Datei gelesen wurde. Bitte die Datei noch einmal übernehmen.',
+        });
+        return false;
+      }
+      const result = takeOver(now, {
+        questionnaire: opened.session.questionnaire,
+        form: opened.session.form,
+        altered: opened.altered,
       });
-    }
-    const result = takeOver(now, {
-      questionnaire: opened.session.questionnaire,
-      form: opened.session.form,
-      altered: opened.altered,
-    });
-    if (!result.ok) return report({ tone: 'error', text: result.message });
-    setSession(result.session);
-    report({
-      tone: result.applied === 0 ? 'warning' : 'info',
-      text:
-        result.applied === 0
-          ? `Aus „${opened.session.form.definition.title}“ ließ sich nichts übernehmen.`
-          : `Angaben aus „${opened.session.form.definition.title}“ übernommen. Bitte im Interview alles prüfen – unterschrieben ist damit noch nichts.`,
-      detail: result.lines,
-    });
+      if (!result.ok) {
+        report({ tone: 'error', text: result.message });
+        return false;
+      }
+      setSession(result.session);
+      report({
+        tone: result.applied === 0 ? 'warning' : 'info',
+        text:
+          result.applied === 0
+            ? `Aus „${opened.session.form.definition.title}“ ließ sich nichts übernehmen.`
+            : `Angaben aus „${opened.session.form.definition.title}“ übernommen. Bitte im Interview alles prüfen – unterschrieben ist damit noch nichts.`,
+        detail: result.lines,
+      });
+      return true;
+    }).finally(() => setTakingOver((count) => count - 1));
   };
 
   // While the PDF is written the page stands still for seconds: the button says so and is locked

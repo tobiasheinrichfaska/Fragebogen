@@ -442,7 +442,8 @@ textarea {
 
 .summary-row {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  /* The note where an answer comes from wraps: it never takes the answer's room. */
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) fit-content(30%);
   gap: 0.5rem;
   padding: 0.4rem 0;
   border-bottom: 1px solid var(--border);
@@ -450,6 +451,7 @@ textarea {
 
 .summary-row dt {
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .summary-row dd {
@@ -586,9 +588,9 @@ textarea {
   margin-top: 0.5rem;
 }
 
-@media (max-width: 30rem) {
+@media (max-width: 40rem) {
   .summary-row {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) fit-content(45%);
   }
   .summary-row dt {
     grid-column: 1 / -1;
