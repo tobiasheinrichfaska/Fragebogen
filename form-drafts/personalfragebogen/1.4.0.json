@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T02:39",
+  "revised": "2026-12-25T03:03",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -786,12 +786,12 @@
           "label": "Schulart",
           "question": "Welche Schule besuchen Sie?",
           "required": true,
-          "purpose": "Versicherungsfreiheit in der Arbeitslosenversicherung nur für Schüler allgemeinbildender Schulen (§ 27 Abs. 4 Nr. 1 SGB III)",
+          "purpose": "Versicherungsfreiheit in der Arbeitslosenversicherung für Schüler allgemeinbildender Schulen (§ 27 Abs. 4 Satz 1 Nr. 1 SGB III); Werkstudentenregel für Fachschulen und Berufsfachschulen (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Satz 1 Nr. 2 SGB III)",
           "showIf": {
             "field": "status",
             "equals": "schueler"
           },
-          "because": "Nur Schülerinnen und Schüler allgemeinbildender Schulen sind in der Arbeitslosenversicherung frei (§ 27 Abs. 4 Nr. 1 SGB III); die Schulart zählt deshalb nur bei ihnen.",
+          "because": "Schülerinnen und Schüler allgemeinbildender Schulen sind in der Arbeitslosenversicherung frei (§ 27 Abs. 4 Satz 1 Nr. 1 SGB III); für Fachschulen und Berufsfachschulen kann die Werkstudentenregel gelten. Die Schulart zählt deshalb nur bei ihnen.",
           "options": [
             {
               "id": "allgemein",
@@ -1413,6 +1413,7 @@
           "type": "choice",
           "label": "Leistung bei Arbeitslosigkeit",
           "question": "Welche Leistung erhalten Sie?",
+          "help": "Erhalten Sie beides, wählen Sie „Arbeitslosengeld“: Davon hängt die Arbeitslosenversicherung ab.",
           "required": true,
           "purpose": "Versicherungsfreiheit in der Arbeitslosenversicherung unter 15 Wochenstunden; Nebeneinkommensbescheinigung des Arbeitgebers",
           "showIf": {
@@ -2591,7 +2592,7 @@
           "type": "choice",
           "label": "Befreiung von der Rentenversicherungspflicht im Minijob",
           "question": "Möchten Sie sich im Minijob von der Rentenversicherungspflicht befreien lassen?",
-          "help": "Auch eine Werkstudententätigkeit oder ein Praktikum kann ein Minijob sein: bei höchstens 603 € im Monat, bei einem Beginn im Jahr 2027 höchstens 633 €. Verdienen Sie mehr, wählen Sie „Nein“. Im Minijob zahlen Sie einen kleinen Eigenanteil zur Rentenversicherung (derzeit 3,6 % des Verdiensts). Den Befreiungsantrag stellen Sie auf Papier mit eigenhändiger Unterschrift; Ihr Arbeitgeber gibt Ihnen das Formular. Die Befreiung gilt für alle Ihre Minijobs. Seit Juli 2026 können Sie eine Befreiung einmal für die Zukunft wieder aufheben, ebenfalls auf Papier.",
+          "help": "Auch eine Werkstudententätigkeit oder ein Praktikum kann ein Minijob sein: bei höchstens 603 € im Monat, bei einem Beginn im Jahr 2027 höchstens 633 €. Verdienen Sie mehr, wählen Sie „Nein“. Im Minijob zahlen Sie einen kleinen Eigenanteil zur Rentenversicherung (derzeit 3,6 % des Verdiensts; verdienen Sie im Monat weniger als 175 €, in der Regel mehr, weil der Beitrag dann aus 175 € berechnet wird). Den Befreiungsantrag stellen Sie auf Papier mit eigenhändiger Unterschrift; Ihr Arbeitgeber gibt Ihnen das Formular. Die Befreiung gilt für alle Ihre Minijobs. Seit Juli 2026 können Sie eine Befreiung einmal für die Zukunft wieder aufheben, ebenfalls auf Papier.",
           "required": true,
           "purpose": "Befreiung von der Rentenversicherungspflicht (§ 6 Abs. 1b SGB VI); Eingangstag beim Arbeitgeber (§ 8 Abs. 2 Nr. 4a BVV)",
           "showIf": {
@@ -2789,7 +2790,7 @@
           "type": "choice",
           "label": "Steuerklasse (vorläufig)",
           "question": "Welche Steuerklasse haben Sie zurzeit?",
-          "help": "Ihr Arbeitgeber ruft Ihre Lohnsteuermerkmale beim Bundeszentralamt für Steuern ab. Klappt das zur ersten Abrechnung noch nicht, rechnet er höchstens drei Monate mit Ihren Angaben hier; danach gelten die abgerufenen Merkmale. Wohnen Sie nur im Ausland, gilt in der Regel Steuerklasse I; eine andere setzt voraus, dass das Finanzamt sie auf Antrag festgelegt hat.",
+          "help": "Ihr Arbeitgeber ruft Ihre Lohnsteuermerkmale beim Bundeszentralamt für Steuern ab. Klappt das zur ersten Abrechnung noch nicht, rechnet er höchstens drei Monate mit Ihren Angaben hier; danach gelten die abgerufenen Merkmale. Haben Sie noch keine, zum Beispiel bei Ihrer ersten Beschäftigung in Deutschland, wählen Sie ledig I, verheiratet oder verpartnert in der Regel IV. Wohnen Sie nur im Ausland, gilt in der Regel Steuerklasse I; eine andere setzt voraus, dass das Finanzamt sie auf Antrag festgelegt hat.",
           "required": true,
           "showIf": {
             "field": "dienstverhaeltnis",
@@ -2846,7 +2847,7 @@
           "type": "text",
           "label": "Kinderfreibeträge (vorläufig)",
           "question": "Wie viele Kinderfreibeträge sind für Sie eingetragen?",
-          "help": "Eine Zahl in halben Schritten, zum Beispiel 0, 1 oder 1,5 – so wie auf einer Lohnabrechnung Ihres bisherigen Arbeitgebers, oft als „Kfb“. Sie wirken auf Solidaritätszuschlag und Kirchensteuer.",
+          "help": "Eine Zahl in halben Schritten, zum Beispiel 0, 1 oder 1,5 – so wie auf einer Lohnabrechnung Ihres bisherigen Arbeitgebers, oft als „Kfb“. Sie wirken auf Solidaritätszuschlag und Kirchensteuer. Ist für Sie noch nichts eingetragen, zum Beispiel bei Ihrer ersten Beschäftigung in Deutschland, geben Sie 0 an.",
           "required": true,
           "showIf": {
             "field": "steuerklasse",
@@ -5148,7 +5149,8 @@
             "equals": "ja"
           },
           "because": "Die Schriftform muss vor dem ersten Arbeitstag erfüllt sein, bei einer Verlängerung vor dem Ende der bisherigen Befristung; das Datum zeigt, ob das so war (§ 14 Abs. 4 TzBfG).",
-          "purpose": "Wirksamkeit der Befristung (§ 14 Abs. 4 TzBfG)"
+          "purpose": "Wirksamkeit der Befristung (§ 14 Abs. 4 TzBfG)",
+          "maxDate": "today"
         },
         {
           "id": "agBefristungAussicht",
@@ -5686,6 +5688,7 @@
           },
           "because": "Bei wechselnden Tagen, Gleitzeit oder Vertrauensarbeitszeit gibt es keine festen Tagesstunden; dann zählen die Wochenstunden.",
           "decimals": 2,
+          "min": 0.25,
           "max": 168,
           "warnAbove": 48,
           "unit": "Std."
@@ -5704,6 +5707,7 @@
           },
           "because": "Ohne feste Wochentage braucht der Urlaubsanspruch die durchschnittlichen Arbeitstage pro Woche.",
           "decimals": 1,
+          "min": 0.1,
           "max": 7,
           "unit": "Tage"
         },
@@ -5738,6 +5742,7 @@
           },
           "because": "Bei Schichtarbeit wiederholt sich die Arbeitszeit erst über mehrere Wochen; Urlaub und Entgeltfortzahlung werden über den ganzen Zyklus berechnet.",
           "decimals": 0,
+          "min": 1,
           "max": 366,
           "unit": "Tage"
         },
@@ -5755,6 +5760,7 @@
           },
           "because": "Bei Schichtarbeit wiederholt sich die Arbeitszeit erst über mehrere Wochen; Urlaub und Entgeltfortzahlung werden über den ganzen Zyklus berechnet.",
           "decimals": 2,
+          "min": 0.25,
           "unit": "Std."
         },
         {
@@ -5771,6 +5777,7 @@
           },
           "because": "Bei festen Monatsstunden ist die Monatssumme die vereinbarte Arbeitszeit.",
           "decimals": 2,
+          "min": 0.25,
           "max": 744,
           "unit": "Std."
         },
@@ -5788,6 +5795,7 @@
           },
           "because": "Bei Jahresarbeitszeit gilt die Vereinbarung für das ganze Jahr; Urlaub und Entgelt werden daraus berechnet.",
           "decimals": 2,
+          "min": 0.25,
           "max": 8784,
           "unit": "Std."
         },
@@ -5805,6 +5813,7 @@
           },
           "because": "Bei Jahresarbeitszeit gilt die Vereinbarung für das ganze Jahr; Urlaub und Entgelt werden daraus berechnet.",
           "decimals": 0,
+          "min": 1,
           "max": 366,
           "unit": "Tage"
         },
@@ -5823,6 +5832,7 @@
           },
           "because": "Bei Arbeit auf Abruf regelt § 12 TzBfG Wochenstunden, Abrufspanne und Mindesteinsatz; die erwarteten Stunden zeigen, ob die Minijob-Grenze hält.",
           "decimals": 2,
+          "min": 0.25,
           "max": 168,
           "warnAbove": 48,
           "unit": "Std."
@@ -6002,6 +6012,7 @@
           },
           "because": "Nur bei Altersteilzeit gelten eine eigene Personengruppe und der steuerfreie Aufstockungsbetrag (§ 3 Nr. 28 EStG); dafür werden Modell, Zeitraum und die frühere Arbeitszeit gebraucht.",
           "decimals": 2,
+          "min": 0.25,
           "max": 168,
           "warnAbove": 48,
           "unit": "Std."
@@ -6823,7 +6834,8 @@
             "field": "agUnterlagen",
             "contains": "rvBefreiung"
           },
-          "because": "Erst wenn der Befreiungsantrag auf Papier vorliegt, gibt es ein Eingangsdatum; mit ihm beginnt die Befreiung (§ 6 Abs. 4 SGB VI, § 8 Abs. 2 Nr. 4a BVV)."
+          "because": "Erst wenn der Befreiungsantrag auf Papier vorliegt, gibt es ein Eingangsdatum; mit ihm beginnt die Befreiung (§ 6 Abs. 4 SGB VI, § 8 Abs. 2 Nr. 4a BVV).",
+          "maxDate": "today"
         },
         {
           "id": "agRvVerzichtEingang",
@@ -6838,7 +6850,8 @@
             "field": "agUnterlagen",
             "contains": "rvVerzicht"
           },
-          "because": "Erst wenn die Verzichtserklärung auf Papier vorliegt, gibt es ein Eingangsdatum; der Verzicht wirkt für die Zukunft (§ 5 Abs. 4 Satz 2 SGB VI)."
+          "because": "Erst wenn die Verzichtserklärung auf Papier vorliegt, gibt es ein Eingangsdatum; der Verzicht wirkt für die Zukunft (§ 5 Abs. 4 Satz 2 SGB VI).",
+          "maxDate": "today"
         }
       ]
     }
@@ -7291,6 +7304,23 @@
       "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 113, 114"
     },
     {
+      "id": "haushaltsscheckMoeglich",
+      "when": {
+        "all": [
+          {
+            "field": "agPrivathaushalt",
+            "equals": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "pruefen"
+          }
+        ]
+      },
+      "message": "Beschäftigung in einem Privathaushalt, die Art ist noch offen: Ist sie ein Minijob oder kurzfristig, wird sie im Haushaltsscheckverfahren über die Minijob-Zentrale gemeldet (Personengruppen 209, 210). Dafür macht der Fragebogen keinen Vorschlag – bitte selbst beurteilen.",
+      "source": "§ 28a Abs. 7 SGB IV"
+    },
+    {
       "id": "praktikumBerufsmaessig",
       "when": {
         "all": [
@@ -7674,6 +7704,24 @@
       },
       "message": "Altersteilzeit setzt eine versicherungspflichtige Beschäftigung voraus; mit einem Minijob oder einer kurzfristigen Aushilfe schließt sie sich aus. Bitte die Art der Beschäftigung oder das Arbeitszeitmodell klären.",
       "source": "§ 2 Abs. 1 Nr. 2 AltTZG"
+    },
+    {
+      "id": "altersteilzeitSpaeter",
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agAtzVon", "agBeschaeftigungsbeginn"]
+      },
+      "message": "Die Altersteilzeit beginnt laut Angabe erst nach dem Beginn der Beschäftigung (bei einer Änderung: nach dem Tag der Änderung). Bis dahin gilt nicht Personengruppe 103, sondern in der Regel 101. Bitte die Daten klären.",
+      "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppe 103"
+    },
+    {
+      "id": "altersteilzeitBeendet",
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agBeschaeftigungsbeginn", "agAtzBis"]
+      },
+      "message": "Die Altersteilzeit ist laut Angabe am Beginn der Beschäftigung (bei einer Änderung: am Tag der Änderung) schon beendet. Dann gilt nicht mehr Personengruppe 103, sondern in der Regel 101. Bitte die Daten klären.",
+      "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppe 103"
     },
     {
       "id": "minijobBefreiungEinheitlich",
@@ -19587,6 +19635,79 @@
           "check": true
         },
         {
+          "when": {
+            "all": [
+              {
+                "field": "status",
+                "equals": "schueler"
+              },
+              {
+                "field": "schulart",
+                "equals": "beruflich"
+              },
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "in": ["minijob", "kurzfristig"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "agArbeitszeitform",
+                      "equals": "vollzeit"
+                    },
+                    {
+                      "field": "agWochenstunden",
+                      "greaterThan": "20"
+                    },
+                    {
+                      "field": "agAbrufWochenstunden",
+                      "greaterThan": "20"
+                    },
+                    {
+                      "field": "agVorlesungszeitStunden",
+                      "greaterThan": "20"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "value": "101",
+          "check": true,
+          "reason": "Schülerin oder Schüler einer beruflichen Schule in einer Beschäftigung, die weder kurzfristig noch ein Minijob ist (das Entgelt übersteigt, allein oder mit den anderen Beschäftigungen zusammen, die Geringfügigkeitsgrenze oder fehlt). An einer Fachschule oder Berufsfachschule mit Unterricht in Vollzeit gilt bei höchstens 20 Wochenstunden, mit den anderen Beschäftigungen zusammen, die Werkstudentenregel: 106 · 0100 (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 S. 1 Nr. 2 SGB III; Rundschreiben Studenten und Praktikanten vom 23.11.2016, Tz. A 1.2.1, 1.2.3). An einer Berufsschule neben einer Ausbildung oder bei mehr Stunden bleibt es bei 101 – Schule und Stunden erfragen."
+        },
+        {
           "value": "101",
           "when": {
             "all": [
@@ -24692,6 +24813,74 @@
                         "not": {
                           "field": "status",
                           "equals": "student"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "schueler"
+                      },
+                      {
+                        "field": "schulart",
+                        "equals": "beruflich"
+                      },
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "in": ["minijob", "kurzfristig"]
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "svpflichtig"
+                              },
+                              {
+                                "not": {
+                                  "field": "agArbeitszeitmodell",
+                                  "equals": "altersteilzeit"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agArbeitszeitform",
+                              "equals": "vollzeit"
+                            },
+                            {
+                              "field": "agWochenstunden",
+                              "greaterThan": "20"
+                            },
+                            {
+                              "field": "agAbrufWochenstunden",
+                              "greaterThan": "20"
+                            },
+                            {
+                              "field": "agVorlesungszeitStunden",
+                              "greaterThan": "20"
+                            }
+                          ]
                         }
                       }
                     ]
@@ -30875,6 +31064,74 @@
                     }
                   }
                 ]
+              },
+              {
+                "all": [
+                  {
+                    "field": "status",
+                    "equals": "schueler"
+                  },
+                  {
+                    "field": "schulart",
+                    "equals": "beruflich"
+                  },
+                  {
+                    "any": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "in": ["minijob", "kurzfristig"]
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "svpflichtig"
+                          },
+                          {
+                            "not": {
+                              "field": "agArbeitszeitmodell",
+                              "equals": "altersteilzeit"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "praktikum"
+                          },
+                          {
+                            "field": "agPraktikumArt",
+                            "in": ["orientierung", "begleitend", "freiwillig"]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "any": [
+                        {
+                          "field": "agArbeitszeitform",
+                          "equals": "vollzeit"
+                        },
+                        {
+                          "field": "agWochenstunden",
+                          "greaterThan": "20"
+                        },
+                        {
+                          "field": "agAbrufWochenstunden",
+                          "greaterThan": "20"
+                        },
+                        {
+                          "field": "agVorlesungszeitStunden",
+                          "greaterThan": "20"
+                        }
+                      ]
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -33513,6 +33770,74 @@
                         "not": {
                           "field": "status",
                           "equals": "student"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "schueler"
+                      },
+                      {
+                        "field": "schulart",
+                        "equals": "beruflich"
+                      },
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "in": ["minijob", "kurzfristig"]
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "svpflichtig"
+                              },
+                              {
+                                "not": {
+                                  "field": "agArbeitszeitmodell",
+                                  "equals": "altersteilzeit"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "agArbeitszeitform",
+                              "equals": "vollzeit"
+                            },
+                            {
+                              "field": "agWochenstunden",
+                              "greaterThan": "20"
+                            },
+                            {
+                              "field": "agAbrufWochenstunden",
+                              "greaterThan": "20"
+                            },
+                            {
+                              "field": "agVorlesungszeitStunden",
+                              "greaterThan": "20"
+                            }
+                          ]
                         }
                       }
                     ]

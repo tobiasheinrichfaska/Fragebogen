@@ -6,6 +6,7 @@ import { proposalLine } from '../../src/logic/derivations';
 import { checkHints } from '../../src/logic/hints';
 import { assess, shownValue, type Answers } from '../support/svCase';
 import {
+  allowance,
   employer,
   exclusions,
   form,
@@ -18,6 +19,7 @@ import {
   selfEmployed,
   shortTerm,
   student,
+  training,
   vorruhestand,
   werkstudent,
   withBoth,
@@ -578,5 +580,75 @@ describe('a flat-rate tax for a Werkstudent job or an internship that is a Minij
     const angestellt = person({ ...praktikant, rvBefreiungWunsch: 'ja' });
     expect(told(angestellt, praktikum({ ...zwei, ...bis }))).toEqual([]);
     expect(told(angestellt, praktikum({ ...zwanzig, ...bis }))).toEqual(minijob20);
+  });
+});
+
+describe('a pupil of a berufliche Schule and the Werkstudentenregel', () => {
+  const pupil = (more: Answers = {}) =>
+    person({ status: 'schueler', schulart: 'beruflich', geburtsdatum: '2006-05-17', ...more });
+  const insured = (more: Answers = {}) => employer({ ...pay('1200.00'), ...more });
+
+  it.each<[string, Answers]>([
+    ['10 hours', insured({ agWochenstunden: '10' })],
+    ['20 hours', insured({ agWochenstunden: '20' })],
+    ['fixed days', insured({ agArbeitszeitmodell: 'festeTage' })],
+    ['a Minijob above the limit', minijob(pay('1200.00'))],
+    ['a voluntary internship', praktikum(pay('1200.00'))],
+  ])('asks for a check, naming 106 · 0100: %s', (_case, a) => {
+    expect(proposals(pupil(), a)).toBe('101 (p) · 1111 (p)');
+    expect(assess(pupil(), a, form).pgr?.reason).toMatch(/Fachschule.*106 · 0100/);
+  });
+
+  it.each<[string, Answers, Answers, string]>([
+    ['30 hours', pupil(), insured({ agWochenstunden: '30' }), '101 · 1111'],
+    ['full time', pupil(), insured({ agArbeitszeitform: 'vollzeit' }), '101 · 1111'],
+    ['a Minijob', pupil(), minijob(), '109 · 6100'],
+    ['a training', pupil(), training(allowance('1200.00')), '102 · 1111'],
+    ['an Abendschule', pupil({ schulart: 'abendschule' }), insured(), '101 · 1111'],
+  ])('and not where the rule cannot apply: %s', (_case, p, a, expected) => {
+    expect(proposals(p, a)).toBe(expected);
+  });
+});
+
+describe('a private household and an open kind of employment', () => {
+  const household = (more: Answers = {}) =>
+    employer({ agPrivathaushalt: true, agBeschaeftigungsart: 'pruefen', ...more });
+
+  it('names the Haushaltsscheck, excludes nothing', () => {
+    expect(hints(person(), household(pay('300.00')))).toContain('haushaltsscheckMoeglich');
+    expect(exclusions(person(), household(pay('300.00')))).toEqual([]);
+  });
+
+  it('and says nothing outside a household or where the exclusion does', () => {
+    const outside = household({ ...pay('300.00'), agPrivathaushalt: false });
+    expect(hints(person(), outside)).not.toContain('haushaltsscheckMoeglich');
+    const chosen = household({ ...pay('300.00'), agBeschaeftigungsart: 'minijob' });
+    expect(hints(person(), chosen)).not.toContain('haushaltsscheckMoeglich');
+    expect(exclusions(person(), chosen)).toEqual(['haushaltsscheck']);
+  });
+});
+
+describe('an Altersteilzeit that does not run on the first day', () => {
+  const told = (agAtzVon: string, agAtzBis: string) =>
+    hints(
+      person({ geburtsdatum: '1965-05-17' }),
+      employer({
+        agAnlass: 'aenderung',
+        agErsteintritt: '2010-01-01',
+        agArbeitszeitmodell: 'altersteilzeit',
+        agAtzModell: 'teilzeit',
+        agAtzVorherStunden: '40',
+        agAtzVon,
+        agAtzBis,
+      }),
+    ).filter((id) => id.startsWith('altersteilzeit'));
+
+  it.each([
+    ['later', '2028-01-01', '2030-12-31', ['altersteilzeitSpaeter']],
+    ['over', '2020-01-01', '2025-12-31', ['altersteilzeitBeendet']],
+    ['from the first day', '2026-03-01', '2030-12-31', []],
+    ['until the first day', '2020-01-01', '2026-03-01', []],
+  ])('is named: %s', (_case, from, until, expected) => {
+    expect(told(from, until)).toEqual(expected);
   });
 });

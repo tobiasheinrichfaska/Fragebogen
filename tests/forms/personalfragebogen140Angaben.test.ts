@@ -883,6 +883,41 @@ describe('an impossible end or number', () => {
     expect(answer(job, id, wrong)).not.toBe('taken');
     expect(answer(job, id, right)).toBe('taken');
   });
+
+  // Audit 2026-12-25: zero hours counted as at most 20 (Werkstudentenregel) or under 15 a week.
+  const model = (agArbeitszeitmodell: string) => employer({ agArbeitszeitmodell });
+  it.each<[string, Answers, string]>([
+    ['agWochenstunden', model('wechselnd'), '1'],
+    ['agArbeitstageProWoche', model('wechselnd'), '0,2'],
+    ['agArbeitstageZyklus', shifts, '1'],
+    ['agStundenZyklus', shifts, '8'],
+    ['agMonatsstunden', model('monatsstunden'), '4'],
+    ['agJahresstunden', model('jahresarbeitszeit'), '100'],
+    ['agArbeitstageJahr', model('jahresarbeitszeit'), '1'],
+    ['agAbrufWochenstunden', model('abruf'), '3'],
+    ['agAtzVorherStunden', model('altersteilzeit'), '35'],
+  ])('no zero as the working time: %s', (id, job, right) => {
+    expect(answer(job, id, '0', before)).toBe('taken');
+    expect(answer(job, id, '0')).not.toBe('taken');
+    expect(answer(job, id, right)).toBe('taken');
+  });
+
+  it.each<[string, Answers]>([
+    ['agRvBefreiungEingang', employer({ agUnterlagen: ['rvBefreiung'] })],
+    ['agRvVerzichtEingang', employer({ agUnterlagen: ['rvVerzicht'] })],
+    [
+      'agBefristungSchriftlichAm',
+      employer({
+        agBefristet: true,
+        agBefristetBis: '2026-12-31',
+        agBefristungSchriftlich: 'ja',
+      }),
+    ],
+  ])('no day in the future for a paper that is there: %s', (id, job) => {
+    expect(answer(job, id, '20.02.2062')).not.toBe('taken');
+    expect(answer(job, id, '20.02.2026')).toBe('taken');
+    expect(answer(job, id, '20.02.26')).toBe('taken');
+  });
 });
 
 // Audit 2026-12-25.
@@ -940,6 +975,23 @@ describe('impossible and missing answers', () => {
 
 // Audit 2026-12-25: texts that named the wrong case or left one out.
 describe('help, reasons and notices say what the law says', () => {
+  it('tells who receives two benefits which one to choose (§ 27 Abs. 5 SGB III)', () => {
+    expect(fieldOf('leistungArbeitslos').help).toContain('Erhalten Sie beides');
+  });
+
+  it('tells a person without tax data yet what to choose', () => {
+    expect(fieldOf('steuerklasse').help).toMatch(/noch keine.*I.*IV/);
+    expect(fieldOf('kinderfreibetraege').help).toMatch(/noch nichts eingetragen.* 0 /);
+  });
+
+  it('names the minimum contribution in a small Minijob (§ 163 Abs. 8 SGB VI)', () => {
+    expect(fieldOf('rvBefreiungWunsch').help).toContain('175 €');
+  });
+
+  it('names the schools the Werkstudentenregel covers too', () => {
+    expect(fieldOf('schulart').because).toContain('Fachschulen und Berufsfachschulen');
+  });
+
   it('an exemption from the KV follows a raised limit, not a high pay (§ 8 Abs. 1 Nr. 1 SGB V)', () => {
     const help = fieldOf('kvBefreiung').help ?? '';
     expect(help).not.toContain('weil Ihr Verdienst die Grenze überschritten hatte');

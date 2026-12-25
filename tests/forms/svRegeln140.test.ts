@@ -1586,7 +1586,8 @@ describe('Kolleg und Abendschule', () => {
     ['allgemein', '101 · 1101'],
     ['kolleg', '101 · 1101 (p)'],
     ['abendschule', '101 · 1111'],
-    ['beruflich', '101 · 1111'],
+    // A Fachschule may be a case of the Werkstudentenregel (svRegeln140Randfaelle.test.ts).
+    ['beruflich', '101 (p) · 1111 (p)'],
   ])('%s: %s', (schulart, expected) => {
     const pupil = person({ geburtsdatum: '2004-05-05', status: 'schueler', schulart });
     expect(proposals(pupil, employer({ agMonatsentgelt: '800.00' }))).toBe(expected);

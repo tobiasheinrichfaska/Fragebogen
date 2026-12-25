@@ -2545,22 +2545,28 @@ const andereBeschaeftigungFreiwilligendienst = andereBeschaeftigung(
 );
 
 const SV_SHAPE = /^\d{8}[A-Z]\d{3}$/;
-/** The first letter of each part of a name, umlauts and accents resolved ("Özdemir" → O). */
-const initials = (name: string) =>
-  name
+/**
+ * The first letter of each part of a name, umlauts and accents resolved ("Özdemir" → O); an
+ * apostrophe parts a Vorsatzwort from the name ("d'Angelo" → D, A). None if a part begins with a
+ * letter that is no Latin one: another letter stands for it in the number.
+ */
+const initials = (name: string) => {
+  const letters = name
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toUpperCase()
-    .split(/[\s-]+/)
+    .split(/[\s'\u2018\u2019\u02BC`\u00B4-]+/)
     .map((part) => part.charAt(0))
-    .filter((letter) => /^[A-Z]$/.test(letter));
+    .filter((letter) => /^\p{L}$/u.test(letter));
+  return letters.every((letter) => /^[A-Z]$/.test(letter)) ? letters : [];
+};
 
 /**
  * The Versicherungsnummer against birth date, Geburtsname and gender (Gemeinsames Rundschreiben
  * Meldeverfahren 17.06.2026 Tz. 3.1.1.2–3.1.1.4). The number is given once and kept, so only a
  * hint. Allowed without a hint: day or month 00 (no birth date in the passport), the day raised by
  * 32 or 64 (serial numbers used up), the initial of a later part of the name (a Vorsatzwort such as
- * „von“ comes first), a name whose first letter is not a Latin one.
+ * „von“ or „d'“ comes first), a name with a first letter that is not a Latin one.
  */
 const versicherungsnummerWeichtAb: HintTest = {
   args: ['svNumber', 'date', 'text', 'text', 'choice'],

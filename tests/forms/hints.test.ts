@@ -1224,6 +1224,25 @@ describe('the Versicherungsnummer against the person (Tobias 2026-11-03: only a 
     expect(run('65170590M520', '1990-05-17', 'Øster', 'Schulz', 'weiblich')?.holds).toBe(false);
   });
 
+  it.each([
+    ["d'Angelo", '65170590A014'],
+    ['d\u2019Angelo', '65170590A014'],
+    ["dell'Orto", '65170590O010'],
+    ["O'Brien", '65170590O010'],
+    ["O'Brien", '65170590B010'],
+    // One first letter is not a Latin one: the letter of the number may stand for it.
+    ['Østergaard Jensen', '65170590O010'],
+    ['Łukasz-Nowak', '65170590L017'],
+  ])('is quiet about the initial of %s in %s', (birthName, number) => {
+    expect(run(number, '1990-05-17', birthName, 'Muster', 'maennlich')?.detail).toEqual([]);
+  });
+
+  it('still names another letter than those of a name with an apostrophe', () => {
+    expect(run('65170590M014', '1990-05-17', "d'Angelo", 'Muster', 'maennlich')?.detail).toEqual([
+      'Buchstabe in der Versicherungsnummer: M; Anfangsbuchstabe des Geburtsnamens: D.',
+    ]);
+  });
+
   it('compares the serial with the gender (Tz. 3.1.1.4)', () => {
     expect(run('65170590M520', '1990-05-17', null, 'Muster', 'maennlich')?.detail).toEqual([
       'Seriennummer 52: 50 bis 99 (Frauen, divers, unbestimmt).',

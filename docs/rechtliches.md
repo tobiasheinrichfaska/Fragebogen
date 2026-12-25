@@ -698,6 +698,11 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
     Praktikanten vom 23.11.2016, Tz. 3.3.1, 3.3.2; § 5 Abs. 3 SGB VI). 105 oder 121 gelten vor der Einschreibung,
     nach dem Ende des Studiums und für ein Vorpraktikum, das höchstens zwei Wochen in das Studium hineinreicht
     (Tz. 3.4.1) → Vorschlag bleibt, prüfen.
+  - Werkstudentenregel für Schüler: Sie gilt auch an Schulen, die der fachlichen Ausbildung dienen, also Fachschulen und
+    Berufsfachschulen (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 S. 1 Nr. 2 SGB III; Rundschreiben Tz. A 1.2.1, 1.2.3). Der
+    Fragebogen fragt nur nach „berufliche Schule“ → bis 20 Wochenstunden 101 · 1111, prüfen, mit 106 · 0100 in der Begründung.
+  - Eigenanteil im Minijob: Der Rentenbeitrag wird mindestens aus 175 € im Monat berechnet (§ 163 Abs. 8 SGB VI), außer
+    neben einer rentenversicherungspflichtigen Beschäftigung (C 3.2.1); der Hilfetext nennt das.
   - Zeiten mit über 20 Wochenstunden (Tz. A 1.2.4 d): mit Tagen und Stunden angegeben zählt die App sie; zusammen bis
     182 Kalendertage bleibt nichts zu prüfen.
   - Nur ein Minijob neben einer Hauptbeschäftigung bleibt frei (B 2.2.2.2) → 109 · 6100 ohne „prüfen“. Eine
