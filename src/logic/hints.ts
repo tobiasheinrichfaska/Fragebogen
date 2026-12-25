@@ -3135,6 +3135,23 @@ const nichtNurEineLaufende = (kind: string, german: string): HintTest => ({
   },
 });
 
+/** Such a test that also holds where the pay of the other job is above the Minijob limit of the start year. */
+const bisGeringfuegigkeitsgrenze = (test: HintTest): HintTest => ({
+  args: [...test.args, 'money'],
+  describe: (labels) =>
+    `${test.describe(labels)} und höchstens zur Geringfügigkeitsgrenze bezahlt wird („${labels[3] ?? ''}“)`,
+  run: (args) => {
+    const year = isoOrUndefined(args[2] ?? null)?.slice(0, 4) ?? '';
+    const limit = cents(RECHENGROESSEN[year]?.geringfuegigkeitsgrenzeMonat ?? null);
+    const above = column(args[3]).some((pay) => {
+      const amount = cents(pay);
+      return amount !== undefined && limit !== undefined && amount > limit;
+    });
+    const outcome = test.run(args);
+    return above ? { holds: true, detail: [] } : outcome;
+  },
+});
+
 const SV_SHAPE = /^\d{8}[A-Z]\d{3}$/;
 /**
  * The first letter of each part of a name, umlauts and accents resolved ("Özdemir" → O); an
@@ -3495,7 +3512,9 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
     'svpflichtig',
     'eine einzige sozialversicherungspflichtige',
   ),
-  andereAlsEinMinijob: nichtNurEineLaufende('minijob', 'eine einzige als Minijob'),
+  andereAlsEinMinijob: bisGeringfuegigkeitsgrenze(
+    nichtNurEineLaufende('minijob', 'eine einzige als Minijob'),
+  ),
   versicherungsnummerWeichtAb,
   bicPasstNichtZurIban,
   plzAuslandFormat,

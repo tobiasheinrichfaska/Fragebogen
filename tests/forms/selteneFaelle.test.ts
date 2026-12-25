@@ -204,6 +204,16 @@ describe('rare cases', () => {
     ['zwei feste Stellen', person(withJobs(job())), employer()],
     ['eine feste Stelle neben zwei Minijobs', person(withJobs(second, second)), employer()],
     [
+      'eine feste Stelle neben einem „Minijob“ für 604 €',
+      person(withJobs(ownMinijob({ jobEntgeltMonat: '604.00' }))),
+      employer(),
+    ],
+    [
+      'eine feste Stelle neben einer kurzfristigen Aushilfe',
+      person(withJobs(ownMinijob({ jobArt: 'kurzfristig' }))),
+      employer(),
+    ],
+    [
       'eine feste Stelle neben einem Minijob, der erst später beginnt',
       person(withJobs(ownMinijob({ jobSeit: '2026-05-01' }))),
       employer(),

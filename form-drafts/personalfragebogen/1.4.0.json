@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T10:54",
+  "revised": "2026-12-25T10:57",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -43208,7 +43208,7 @@
       },
       {
         "id": "weitereNebenFesterStelle",
-        "label": "neben einer festen Stelle eine weitere Beschäftigung, die kein Minijob ist oder erst später beginnt, oder mehrere",
+        "label": "neben einer festen Stelle mehrere weitere Beschäftigungen oder eine, die kein Minijob ist, über der Geringfügigkeitsgrenze liegt oder erst später beginnt",
         "when": {
           "all": [
             {
@@ -43223,7 +43223,7 @@
         },
         "test": {
           "fn": "andereAlsEinMinijob",
-          "args": ["jobArt", "jobSeit", "agBeschaeftigungsbeginn"]
+          "args": ["jobArt", "jobSeit", "agBeschaeftigungsbeginn", "jobEntgeltMonat"]
         }
       },
       {
