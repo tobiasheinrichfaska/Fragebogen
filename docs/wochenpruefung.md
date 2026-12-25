@@ -31,24 +31,15 @@ auf diese Dateien.
 
 ## Einträge
 
-### R1 · Rechengrößen 2027 verkündet?
-
-- **Prüfen:** Hat der Bundesrat der Sozialversicherungsrechengrößen-Verordnung 2027 zugestimmt, und
-  ist sie im BGBl. verkündet? (Regierungsentwurf 07.10.2026, BR-Drs. 576/26)
-- **Dann:**
-  - Die Werte mit `src/logic/data/rechengroessen.ts` (`'2027'`) vergleichen und Abweichungen
-    korrigieren. Die Tests in `tests/forms/personalfragebogen2027.test.ts` rechnen auf den Cent.
-  - Den Kommentar „government draft“ dort und die Known Limitation in `CLAUDE.md` auf „verkündet“
-    setzen, mit BGBl.-Fundstelle.
-  - Tobias melden, dass der Entwurf 1.1.0 damit veröffentlicht werden kann (nur auf sein OK).
-- **Ende:** verkündet und abgeglichen.
-
 ### R2 · Beitragsbemessungsgrenze Pflege 2027
 
-- **Prüfen:** Ist das Pflegeneuordnungsgesetz (BT-Drs. 21/8869) verabschiedet und verkündet?
-- **Dann:** `bbgPvMonat` 2027 auf den Wert des Gesetzes setzen (im Entwurf gleich der BBG KV). Die
-  Tests anpassen, die die BBG PV unter der BBG KV prüfen.
-- **Ende:** verkündet oder gescheitert. Spätestens am 31.12.2026 den Stand melden.
+- **Prüfen:** Ist das Pflegeneuordnungsgesetz im BGBl. verkündet (BR-Drs. 727/26, Bundesrat 18.12.2026)?
+  Am 25.12.2026 stand es dort noch nicht. Es hebt die Grenze ab 01.01.2027 auf die der
+  Krankenversicherung an (6.375 € im Monat, § 55 Abs. 2 SGB XI).
+- **Dann:** `bbgPvMonat` für 2027 in `src/logic/data/rechengroessen.ts` mit dem verkündeten Text
+  vergleichen und die Fundstelle dort und in `CLAUDE.md` (Known Limitations) nachtragen. Tritt das Gesetz
+  nicht zum 01.01.2027 in Kraft, gilt 6.075 €: zurücksetzen, Tests anpassen, Tobias melden.
+- **Ende:** verkündet und abgeglichen. Spätestens am 31.12.2026 den Stand melden.
 
 ### R3 · Kassenfusionen zum 01.01.2027
 
