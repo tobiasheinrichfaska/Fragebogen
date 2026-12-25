@@ -35,6 +35,7 @@ import {
   startNewVersion,
   startSession,
   stepsFor,
+  takeOver,
   type Session,
   type SessionResult,
 } from '../../src/logic/session';
@@ -108,6 +109,39 @@ function consented(base: Session, role: string, name: string, values: Values = {
   const s = confirmAll(answerAll(must(enterRole(base, role)), values));
   return must(sealed(s, role === 'ehegatte' ? 'c3' : 'b2', name));
 }
+
+// Tobias 2026-12-25: a couple's file must not open the spouse's part before the client's part says
+// that it is needed; at an Einzelveranlagung it blocked the PDF.
+describe('answers taken over from another file', () => {
+  const clientSigned = (values: Values) =>
+    consented(kanzleiSealed(values), 'mandant', 'Erika Musterfrau', {
+      unterzeichnerName: 'Erika Musterfrau',
+    });
+  const taken = (base: Session) => {
+    const target = {
+      ...base,
+      questionnaire: {
+        ...base.questionnaire,
+        questionnaireId: '7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
+      },
+    };
+    const couple = consented(clientSigned(ZUSAMMEN), 'ehegatte', 'Max Mustermann').questionnaire;
+    const result = takeOver(target, { questionnaire: couple, form, altered: false });
+    if (!result.ok) throw new Error(result.message);
+    return result;
+  };
+  const spouseOf = (s: Session) => currentPart(s.questionnaire, 'ehegatte');
+
+  it('open the part of the spouse only once it is needed', () => {
+    const { session, lines } = taken(kanzleiSealed(EINZEL));
+    expect(currentPart(session.questionnaire, 'mandant')?.status).toBe('draft');
+    expect(spouseOf(session)).toBeUndefined();
+    expect(session.acknowledged.ehegatte).toBeUndefined();
+    expect(lines.at(-1)).toContain('Ehegatte / Lebenspartner: nicht übernommen (');
+    expect(spouseOf(taken(clientSigned(EINZEL)).session)).toBeUndefined();
+    expect(spouseOf(taken(clientSigned(ZUSAMMEN)).session)?.status).toBe('draft');
+  });
+});
 
 describe('the form after the Kanzlei template', () => {
   it('is a valid definition without tax or client number', () => {

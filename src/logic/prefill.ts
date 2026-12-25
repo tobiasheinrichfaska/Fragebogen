@@ -36,6 +36,7 @@ import {
   TRANSITION_MESSAGES,
   withAcknowledged,
 } from './questionnaire';
+import { roleRequirement } from './requirements';
 import { canonicalize, isPlainObject } from './jcs';
 
 export interface PrefillReport {
@@ -48,6 +49,11 @@ export interface PrefillReport {
   skipped: { fieldId: FieldId; reason: string }[];
   /** Notices confirmed in the other file with the same text — confirmed here, too. */
   notices: string[];
+  /**
+   * Answers left out because the role gets no draft: this questionnaire does not need it, or that is
+   * still open (its condition rests on a part not sealed yet).
+   */
+  leftOut?: { fields: FieldId[]; reason: 'notNeeded' | 'undecided' };
   /** Set when the role was not touched at all, e.g. because its part is already sealed. */
   untouched?: string;
 }
@@ -99,7 +105,9 @@ function gateOf(field: FieldDefinition, form: RegisteredForm): FieldId | undefin
 /**
  * Fills the roles of `target` from the latest version (sealed, else draft) of the same roles in
  * `source`. A role without a part gets a new draft; a role whose part is already sealed is left
- * alone.
+ * alone. A conditional role gets one only when it is needed (Tobias 2026-12-25): a draft of a part
+ * nobody has to fill in blocks the PDF. As long as that is undecided, its answers are left out, too, and
+ * the report asks to take the file over again once the part is needed.
  */
 export function prefillFrom(
   target: Questionnaire,
@@ -206,6 +214,21 @@ export function prefillFrom(
       const draft = currentPart(q, role.id);
       q = withAcknowledged(q, role.id, [...(draft?.acknowledged ?? []), ...report.notices]);
     }
+    const requirement = roleRequirement(targetForm.definition, before, role);
+    if (!existing && !requirement.required) {
+      q = before;
+      const fields = [...report.applied, ...report.skipped.map((skip) => skip.fieldId)];
+      report.applied = [];
+      report.skipped = [];
+      report.notices = [];
+      if (fields.length > 0) {
+        report.leftOut = {
+          fields,
+          reason: requirement.reason === 'pending' ? 'undecided' : 'notNeeded',
+        };
+      }
+      continue;
+    }
     // Nothing to take over: no empty draft is left behind for this role.
     if (!existing && report.applied.length === 0 && report.notices.length === 0) q = before;
   }
@@ -224,6 +247,15 @@ export function describePrefill(
     const role = roleLabel(definition, report.role);
     if (report.untouched !== undefined) {
       lines.push(`${role}: ${report.untouched}`);
+      continue;
+    }
+    if (report.leftOut !== undefined) {
+      const names = report.leftOut.fields.map(label).join(', ');
+      lines.push(
+        report.leftOut.reason === 'notNeeded'
+          ? `${role}: nicht übernommen (${names}), weil dieser Teil hier nicht nötig ist.`
+          : `${role}: nicht übernommen (${names}), weil noch nicht feststeht, ob dieser Teil nötig ist. Wird er nötig, übernehmen Sie die Datei bitte noch einmal.`,
+      );
       continue;
     }
     const counts = [

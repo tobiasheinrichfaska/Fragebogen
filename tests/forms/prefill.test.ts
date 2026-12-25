@@ -23,15 +23,21 @@ import {
   takeOver,
   type SessionResult,
 } from '../../src/logic/session';
+import { transmissionBlockers } from '../../src/logic/requirements';
+import type { Questionnaire } from '../../src/logic/model';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { definitionHash } from '../../src/logic/formRegistry';
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import {
+  guardianForm,
+  minorSigned,
+  minorWithGuardian,
   NONCE_EMPLOYER,
   NONCE_PERSON,
   note,
   ok,
   personSealInput,
+  personSigned,
   PERSON_VALUES,
   tableForm,
 } from '../support/sample';
@@ -394,6 +400,51 @@ describe('prefillFrom — a day proposed as today', () => {
       text: '01.12.2026',
       suggested: true,
     });
+  });
+});
+
+// Tobias 2026-12-25: a takeover opened a draft for the guardian of an adult and for a spouse nobody
+// asks; it blocked the PDF until "Entwurf verwerfen".
+describe('prefillFrom — a role that is not always needed', () => {
+  const form = guardianForm();
+  const into = (target: Questionnaire) => {
+    const { questionnaire, reports } = prefillFrom(target, form, minorWithGuardian(), form);
+    return { questionnaire, lines: describePrefill(reports, form.definition).lines, reports };
+  };
+
+  it('gets no draft when it is not needed; the report names what was left out', () => {
+    const target = personSigned(form);
+    const { questionnaire, lines, reports } = into(target);
+    expect(questionnaire).toBe(target);
+    expect(transmissionBlockers(questionnaire, form)).toEqual([]);
+    expect(reports.find((r) => r.role === 'vertretung')).toMatchObject({
+      applied: [],
+      leftOut: { fields: ['vertretungName'], reason: 'notNeeded' },
+    });
+    expect(lines.at(-1)).toMatch(
+      /^Gesetzliche.*: nicht übernommen \(.+\), weil dieser Teil hier nicht nötig ist\.$/,
+    );
+  });
+
+  it('gets none while that is open, and the report asks to take the file over again', () => {
+    const { questionnaire, lines } = into(createQuestionnaire(OTHER_ID, form));
+    expect(currentPart(questionnaire, 'person')?.status).toBe('draft');
+    expect(currentPart(questionnaire, 'vertretung')).toBeUndefined();
+    expect(lines.at(-1)).toMatch(
+      /weil noch nicht feststeht, ob dieser Teil nötig ist\. Wird er nötig, übernehmen Sie die Datei bitte noch einmal\.$/,
+    );
+  });
+
+  it('is filled once it is needed, and where its draft was begun before', () => {
+    const needed = into(minorSigned());
+    expect(currentPart(needed.questionnaire, 'vertretung')).toMatchObject({
+      status: 'draft',
+      data: { vertretungName: 'Max Musterfrau' },
+    });
+    const begun = into(ok(startPart(createQuestionnaire(OTHER_ID, form), form, 'vertretung')));
+    expect(currentPart(begun.questionnaire, 'vertretung')?.data.vertretungName).toBe(
+      'Max Musterfrau',
+    );
   });
 });
 
