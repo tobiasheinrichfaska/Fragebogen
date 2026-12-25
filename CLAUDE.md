@@ -571,7 +571,7 @@ Key design decisions (details in `docs/plan.md`):
   it enters per questionnaire (`inputs`: wage types for salary and VL, Betriebsnummer and KK-Nr. of the
   health insurer — for Minijobs the person's own insurer in its own field —, the code of
   "another" church), shown with the person's answers; an input or blank in a single field is the record's
-  key. More than three child allowances: exact count (`kinderfreibetraegeZahl`, text format
+  key. More than three child allowances: exact count (`kinderfreibetraege`, text format
   `halbeSchritte`) via `first`. Personengruppe 120 is written with a note (missing from enumeration 8011 of
   the V16.1 field description, listed in the quick-entry description 2025-10), together with the Rentner
   register (Rentnerschlüssel 2024, waiver). **Employee mode is a required choice:** "neu anlegen"
@@ -653,8 +653,9 @@ Key design decisions (details in `docs/plan.md`):
   table columns (they filter the amounts of the same table).
 - **SV assessment checked against the law** (2026-10-30, local SGB V/VI/III, SVBezGrV 2026, DEÜV
   circular 2026): added the KV exemption (§ 8 SGB V), the lower JAEG for those privately insured on
-  31.12.2002 (§ 6 Abs. 7, 69.750 € in 2026; `ueberBesondereJahresarbeitsentgeltgrenze`), one-off
-  payments in the regular yearly pay, Beihilfe for pensioners, "never insured / refund" after the
+  31.12.2002 (§ 6 Abs. 7, 69.750 € in 2026; chosen inside
+  `ueberMassgeblicheJahresarbeitsentgeltgrenze`), one-off payments in the regular yearly pay,
+  Beihilfe for pensioners, "never insured / refund" after the
   Regelaltersgrenze (§ 5 Abs. 4 S. 1 Nr. 3 SGB VI; not Personengruppe 119), the old-age pension of a
   Versorgungswerk (119), the seasonal-worker flag and the employer tax number for Minijobs. Excluded
   by pre-questions: AG board members, clergy and religious orders, civil-service style protection,
