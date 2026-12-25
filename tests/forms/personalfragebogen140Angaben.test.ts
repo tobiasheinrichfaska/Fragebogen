@@ -1,7 +1,7 @@
 // Personalfragebogen 1.4.0: who is asked about children and the chosen Krankenkasse, the kind of
 // flat-rate wage tax, the Grad der Behinderung, and texts (audit of December 2026, findings F2.5 to
-// F2.11 and later ones). Each case is held against the published 1.3.0; the reasons stand in
-// docs/rechtliches.md § 12. Fictitious persons.
+// F2.11 and later ones). Only the cases that use `before` are held against the published 1.3.0, the
+// others check the draft alone; the reasons stand in docs/rechtliches.md § 12. Fictitious persons.
 import { fieldsById, missingRequired, visibleFields } from '../../src/logic/form';
 import { checkHints, fillingHints } from '../../src/logic/hints';
 import { normalizeFieldValue } from '../../src/logic/normalize';
@@ -864,10 +864,10 @@ describe('Ausbildungsvergütung in a job that is no training', () => {
   });
 
   it('names no amount without any pay either', () => {
-    expect(uebergang(employer({ agEntgeltArt: 'keines' }))).toMatchObject({
-      value: '?',
-      check: true,
-    });
+    const unpaid = uebergang(employer({ agEntgeltArt: 'keines' }));
+    expect(unpaid).toMatchObject({ value: '?', check: true });
+    expect(unpaid?.reason).toContain('Das Monatsentgelt ist nicht bekannt');
+    expect(unpaid?.reason).not.toContain('2.000 €');
   });
 });
 

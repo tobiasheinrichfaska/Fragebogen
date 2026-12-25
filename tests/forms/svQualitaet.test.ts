@@ -69,7 +69,7 @@ describe('impact analysis', () => {
     expect(impact.get('agBeschaeftigungsart')?.direct.map((use) => use.derivation)).toEqual(
       expect.arrayContaining(['personengruppe', 'bgrKv', 'bgrRv', 'bgrAv', 'bgrPv']),
     );
-    // The status decides whether the pension type is asked, which decides KV, RV, PGR.
+    // Whether the person draws a Rente decides whether its kind is asked, which decides KV, RV, PGR.
     expect(impact.get('bezugRente')?.gates).toContain('rentenart');
     expect(impact.get('geburtsdatum')?.direct.map((use) => use.derivation)).toEqual(
       expect.arrayContaining(['personengruppe', 'bgrRv', 'bgrAv']),
@@ -85,8 +85,9 @@ describe('impact analysis', () => {
   });
 });
 
-// Findings of the quality check of 2026-11-01, open for Tobias' decision. Each line is a variant
-// that breaks a rule below; fixing the definition must remove it from here.
+// Findings of this quality check not decided yet: one line per variant that breaks a rule below;
+// fixing the definition must remove it from here. Empty: those of 2026-11-01 are all decided (see
+// the decisions below).
 const KNOWN_FINDINGS: readonly string[] = [];
 
 /** Rules whose breach is a finding to discuss rather than a plain bug. */
