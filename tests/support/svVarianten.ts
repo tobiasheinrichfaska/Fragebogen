@@ -490,7 +490,9 @@ function run(form: RegisteredForm, job: Job, person: string, rvBefreiung?: strin
     weitereBeschaeftigung: false,
     ...PERSONS[person]?.answers,
     artLautVereinbarung: job.art,
-    ...(job.art === 'praktikum' ? { praktikumArt: 'pflicht' } : {}),
+    ...(job.art === 'praktikum'
+      ? { praktikumArt: job.employer.agPraktikumArt === 'freiwillig' ? 'freiwillig' : 'pflicht' }
+      : {}),
     ...(rvBefreiung === undefined ? {} : { rvBefreiungWunsch: rvBefreiung }),
   };
   let q = createQuestionnaire(QUESTIONNAIRE_ID, form);

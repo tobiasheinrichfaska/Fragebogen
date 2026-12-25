@@ -1,6 +1,6 @@
 // Personalfragebogen 1.4.0: a training elsewhere that is at rest, studies that end before the job
-// begins, Grundsicherungsgeld of a person waiting for a place at a university, a fixed term tied to a
-// purpose, and a job of a few days that may be berufsmäßig (audit 2026-12-25).
+// begins, Grundsicherungsgeld of a person waiting for a place at a university, and a fixed term tied
+// to a purpose (audit 2026-12-25).
 // "(p)" = "bitte prüfen". Fictitious persons. Not legal advice.
 import { fieldsById, fieldStates } from '../../src/logic/form';
 import { assess, shownValue, type Answers } from '../support/svCase';

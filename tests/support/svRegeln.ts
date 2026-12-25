@@ -1,5 +1,5 @@
-// Persons, jobs and helpers of the tests that hold the Personalfragebogen 1.4.0 against the published
-// 1.3.0 (svRegeln140.test.ts, svRegeln140Zeiten.test.ts). Fictitious persons.
+// Persons, jobs and helpers shared by the tests of the Personalfragebogen 1.4.0, some of which hold it
+// against the published 1.3.0. Fictitious persons.
 import { activeExclusions, checkHints } from '../../src/logic/hints';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import { formVersion } from './formFiles';

@@ -43,7 +43,7 @@ const hilfe = werkstudent({ agMonatsentgelt: '400.00', agVorlesungszeitStunden: 
 /** The values alone: some rules ask for a check next to any other job. */
 const values = (p: Answers, a: Answers, of = form) => proposal(p, a, of).replaceAll(' (p)', '');
 
-/** Person without the other job, that job, employer, the proposal at the start (01.03.2026). */
+/** Name, person without the other job, that job, employer (start 01.03.2026). */
 const ENDED: [string, Answers, Answers, Answers][] = [
   [
     'privat Versicherte unter der JAEG',

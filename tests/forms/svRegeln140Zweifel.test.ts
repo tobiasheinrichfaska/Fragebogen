@@ -114,8 +114,8 @@ describe('„über der Jahresarbeitsentgeltgrenze“ that the pay does not confi
       expect(proposals(p, job(payer))).toBe(expected);
       expect(text(p, job(payer))).toMatch(/9 als Firmenzahler oder 0 als Selbstzahler/);
     }
-    expect(proposals(p, { ...job('firmenzahler'), agUeberJaeg: false })).not.toContain(
-      '· 3101 (p)',
+    expect(proposals(p, { ...job('firmenzahler'), agUeberJaeg: false })).toBe(
+      expected.replace(' (p)', ''),
     );
   });
 });

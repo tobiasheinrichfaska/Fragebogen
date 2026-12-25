@@ -52,7 +52,7 @@ describe('a pension of the landwirtschaftliche Alterskasse (Alterssicherung der 
 
   it('does not free from the AV like a Rente wegen voller Erwerbsminderung (§ 28 Abs. 1 Nr. 3 SGB III)', () => {
     expect(proposals(rentner({ ...jung, rentenart: 'emVoll' }), employer())).toBe('101 · 3101');
-    expect(proposals(rentner(jung), minijob())).toMatch(/^109 · 6100/);
+    expect(proposals(rentner(jung), employer())).toBe('101 · 1111');
   });
 });
 
