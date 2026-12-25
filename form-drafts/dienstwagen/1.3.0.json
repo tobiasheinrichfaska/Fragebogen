@@ -1,7 +1,7 @@
 {
   "id": "dienstwagen",
   "version": "1.3.0",
-  "revised": "2026-12-25T08:23",
+  "revised": "2026-12-25T09:58",
   "title": "Dienstwagen: Überlassung",
   "signaturePolicy": "electronic",
   "recipient": {
@@ -400,7 +400,7 @@
           "type": "multiChoice",
           "label": "Sonderfälle",
           "question": "Trifft einer dieser Sonderfälle zu?",
-          "help": "Diese Fälle deckt der Fragebogen nicht ab; die lohnabrechnende Stelle klärt sie gesondert mit Ihnen.",
+          "help": "Diese Fälle deckt der Fragebogen nicht ab; die lohnabrechnende Stelle klärt sie gesondert mit Ihnen. Für die Fahrten zur ersten Tätigkeitsstätte gibt es zwei Methoden: 0,03 % des Listenpreises je Entfernungskilometer und Monat, gleich wie oft gefahren wird, oder die Einzelbewertung mit 0,002 % je Kilometer und Fahrtag. Die Einzelbewertung ist bei weniger als 15 Fahrtagen im Monat günstiger; dafür erklärt die Person jeden Monat schriftlich, an welchen Tagen sie gefahren ist.",
           "required": true,
           "purpose": "Abweichungen von der Standardbewertung, die die lohnabrechnende Stelle gesondert klärt",
           "options": [
@@ -481,12 +481,18 @@
                 "contains": "wenigerTage"
               },
               {
+                "not": {
+                  "field": "agSonderfaelle",
+                  "contains": "einzelbewertung"
+                }
+              },
+              {
                 "field": "agPauschal15",
                 "equals": true
               }
             ]
           },
-          "because": "Sie haben die Pauschalierung mit 15 % und weniger als 5 Arbeitstage pro Woche an der ersten Tätigkeitsstätte angegeben; davon hängt die Zahl der pauschal besteuerbaren Fahrten ab (BMF-Schreiben vom 18.11.2021 Rz. 41). Ohne diese Pauschalierung werden die Tage nicht gebraucht."
+          "because": "Sie haben die Pauschalierung mit 15 % und weniger als 5 Arbeitstage pro Woche an der ersten Tätigkeitsstätte angegeben; davon hängt die Zahl der pauschal besteuerbaren Fahrten ab (BMF-Schreiben vom 18.11.2021 Rz. 41). Ohne diese Pauschalierung werden die Tage nicht gebraucht, bei der Einzelbewertung zählen die erklärten Fahrtage."
         }
       ]
     },
@@ -829,7 +835,8 @@
         "field": "agSonderfaelle",
         "contains": "einzelbewertung"
       },
-      "message": "Sonderfall „Einzelbewertung der Fahrten (0,002 % je Fahrt)“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären."
+      "message": "Sonderfall „Einzelbewertung der Fahrten (0,002 % je Fahrt)“: Der Fragebogen deckt ihn nicht ab, bitte gesondert klären. Statt 0,03 % im Monat gelten 0,002 % des Listenpreises je Entfernungskilometer und Fahrtag, höchstens 180 Fahrten im Jahr, einheitlich für das Kalenderjahr und alle Dienstwagen der Person. Sie erklärt jeden Monat schriftlich je Fahrzeug die Tage mit Datum; die Erklärungen gehören zum Lohnkonto. Eine Pauschalierung mit 15 % umfasst dann nur die erklärten Tage.",
+      "source": "BMF-Schreiben vom 03.03.2022 (IV C 5 – S 2334/21/10004 :001) Rz. 12, 13"
     },
     {
       "id": "pauschaleTage1",
@@ -876,6 +883,12 @@
             "contains": "wenigerTage"
           },
           {
+            "not": {
+              "field": "agSonderfaelle",
+              "contains": "einzelbewertung"
+            }
+          },
+          {
             "field": "agPauschal15",
             "equals": false
           }
@@ -883,6 +896,30 @@
       },
       "message": "Weniger als 5 Arbeitstage je Woche an der ersten Tätigkeitsstätte, aber keine Pauschalierung mit 15 %: Die 0,03 % je Entfernungskilometer bleiben unverändert; die Zahl der Tage wurde deshalb nicht gefragt.",
       "source": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+    },
+    {
+      "id": "einzelbewertungMoeglich",
+      "when": {
+        "all": [
+          {
+            "field": "agSonderfaelle",
+            "contains": "wenigerTage"
+          },
+          {
+            "not": {
+              "field": "agSonderfaelle",
+              "contains": "einzelbewertung"
+            }
+          },
+          {
+            "field": "agFahrtenWohnung",
+            "equals": true
+          }
+        ]
+      },
+      "message": "Weniger als 5 Arbeitstage je Woche an der ersten Tätigkeitsstätte: Es bleibt bei 0,03 % im Monat, auch in Monaten ohne Fahrt. Bei weniger als 15 Fahrtagen im Monat ist die Einzelbewertung (0,002 % je Fahrtag) günstiger. Der Arbeitgeber muss sie auf Verlangen der Person anwenden, wenn Arbeitsvertrag oder Dienstwagenregelung nichts anderes bestimmen; die Person erklärt dafür jeden Monat schriftlich ihre Fahrtage mit Datum. Sonst kann sie die Einzelbewertung in ihrer Steuererklärung nachholen.",
+      "source": "BMF-Schreiben vom 03.03.2022 (IV C 5 – S 2334/21/10004 :001) Rz. 12, 13",
+      "showWhileFilling": true
     },
     {
       "id": "sonderfallZuzahlung",
@@ -944,8 +981,14 @@
           "check": true,
           "when": {
             "all": [
-              { "field": "agPrivatnutzung", "equals": false },
-              { "field": "agFahrtenWohnung", "equals": true }
+              {
+                "field": "agPrivatnutzung",
+                "equals": false
+              },
+              {
+                "field": "agFahrtenWohnung",
+                "equals": true
+              }
             ]
           },
           "reason": "Privatnutzung nicht erlaubt: kein Vorteil dafür, wenn das Verbot beim Lohnkonto belegt ist. Für die Fahrten zur ersten Tätigkeitsstätte bleiben 0,03 % des Listenpreises je Entfernungskilometer; ob er dafür nur zur Hälfte oder zu einem Viertel zählt, hängt vom Antrieb, vom Listenpreis und vom Tag der ersten Überlassung ab."
@@ -953,7 +996,10 @@
         {
           "value": "entfällt",
           "check": true,
-          "when": { "field": "agPrivatnutzung", "equals": false },
+          "when": {
+            "field": "agPrivatnutzung",
+            "equals": false
+          },
           "reason": "Privatnutzung nicht erlaubt: kein Vorteil dafür, wenn das Verbot beim Lohnkonto belegt ist."
         },
         {

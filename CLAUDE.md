@@ -1059,6 +1059,9 @@ Key design decisions (details in `docs/plan.md`):
   on site are asked, and the 15 % note given, without the pauschal or an erste Tätigkeitsstätte too.
   The privacy notice names neither the right to data portability nor where the employer's contact
   details are.
+- **Dienstwagen, 0,002 % per day driven (Tobias 2026-12-25: „nur erklären“):** the draft 1.3.0 names both methods for the
+  drives to work, the employer's duty to use the second one on request and the monthly statement; it asks neither for the
+  method nor for the days driven. Its source, BMF 03.03.2022 Rz. 12, 13, was read by the owner's research, not here.
 - **Privacy notices without Art. 20 DSGVO (audit 2026-12-24):** SEPA-Mandat 1.2.0, Zustimmung 1.1.0
   and Sofortmeldung 1.1.0 (and their older versions) name Art. 6 Abs. 1 Buchst. b DSGVO as a ground but
   not the right to data portability (Art. 13 Abs. 2 Buchst. b DSGVO). All are frozen; their drafts of
@@ -1954,8 +1957,8 @@ Tobias writes German; answer short and plain. **Continued in a new chat on 2026-
 _His answers of 2026-12-25_ (complete in `Fragebogen-privat/recherche/audit-2026-12/offen/entscheidungen-tobias.md`):
 stop rule for F1: the SV proposals are finished when no common case is wrong; a rare case only gets „prüfen“
 or a hint, no new rule or question. The research on RV 3 / AV 2 beside an old-age pension and on § 6 Abs. 4 SGB V came the
-same day and is built into the draft 1.4.0 (`docs/rechtliches.md` § 12). Open: 0,03 % / 0,002 % and with it the days on
-site in the Dienstwagen draft.
+same day and is built into the draft 1.4.0 (`docs/rechtliches.md` § 12). 0,03 % / 0,002 %: the Dienstwagen draft only
+explains both. Rare cases carry „Seltene Fallkonstellation – prüfen“; he confirmed the list of common cases.
 
 _The task (Tobias, 2026-12-24):_ audits before the takeover into the live app in three areas — Sicherheit,
 Fachebene, Klarheit der Kommentierung und des Codes. His order: findings go to a refuter, then the fix,
@@ -1970,12 +1973,12 @@ Neither is merged; test zone and live app are unchanged. Continue on that branch
 
 _State of the small audits (stage 1):_
 
-| Area                                               | Last result                                                        |
-| -------------------------------------------------- | ------------------------------------------------------------------ |
-| S1, S2; F3, F4, F5; K1–K11                         | last audit of each area without a confirmed defect                 |
-| F1 (SV proposals of the draft 1.4.0)               | 7 of the 9 open findings fixed, 2 refuted; not audited again since |
-| F2 (rest of the Personalfragebogen, Sofortmeldung) | round 11 fixed (7 findings), not audited again since               |
-| F6 (user interface)                                | round 9 fixed; round 10 broken off with 1 finding not yet checked  |
+| Area                                               | Last result                                                               |
+| -------------------------------------------------- | ------------------------------------------------------------------------- |
+| S1, S2; F3, F4, F5; K1–K11                         | last audit of each area without a confirmed defect (F3, F4 on 2026-12-25) |
+| F1 (SV proposals of the draft 1.4.0)               | research result and mark for rare cases built 2026-12-25; audit running   |
+| F2 (rest of the Personalfragebogen, Sofortmeldung) | round 11 fixed (7 findings), new draft Sofortmeldung 1.2.0; audit running |
+| F6 (user interface)                                | round of 2026-12-25 fixed (3 low findings), not audited again since       |
 
 - Rounds 2 and 3 together fixed 131 and 237 confirmed defects, stage 1 before them 285. F1 did not
   converge (ever rarer combinations), hence the stop rule above.
@@ -2000,7 +2003,8 @@ _Next steps:_
    together (app builds older than this branch refuse the mapping's new key `spelling`), and the publication
    of the test zone checked.
 5. `test` → `main` (live app) only on his explicit instruction. The signature pad on a real phone waits for
-   him. The weekly „Wochenprüfung“ of 2026-12-20 ended with an error (seen in the task list, not looked into).
+   him. [Pull request 58](https://github.com/tobiasheinrichfaska/Fragebogen/pull/58) (weekly checklist, 2027 values) is his
+   to merge, with or after 57. The weekly „Wochenprüfung“ of 2026-12-20 ended with an error (seen in the task list, not looked into).
 
 **Hand-over of the cloud session of 2026-11-26 (older).**
 

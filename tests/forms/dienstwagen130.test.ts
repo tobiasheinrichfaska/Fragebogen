@@ -52,6 +52,8 @@ const COMMUTING = { agPrivatnutzung: false, ...WORKPLACE, agFahrtenWohnung: true
 const PRIVATE = { agPrivatnutzung: true, ...WORKPLACE, agFahrtenWohnung: false };
 const BANNED = { agPrivatnutzung: false, ...WORKPLACE, agFahrtenWohnung: false };
 const FIELD_WORK = { agPrivatnutzung: false, agErsteTaetigkeitsstaette: 'keine' };
+const FEWER = { agSonderfaelle: ['wenigerTage'] };
+const drives = (agPauschal15: boolean) => ({ ...COMMUTING, agPauschal15, ...FEWER });
 
 describe('F3.0: the first hand-over for private drives or the drives to work', () => {
   it.each(['elektro', 'plugin', 'brennstoff'])('names the drives to work for %s', (agAntrieb) => {
@@ -107,9 +109,9 @@ describe('F3.0: the first hand-over for private drives or the drives to work', (
   it('proposes no rate without private use, whether the day is asked or not', () => {
     const car = { agAntrieb: 'elektro', agListenpreis: '50.000', agSonderausstattung: '0' };
     expect(rate({ ...car, ...BANNED })?.value).toBe('entfällt');
-    const drives = rate({ ...car, ...COMMUTING, [FIRST]: '01.04.2018' });
-    expect(drives?.value).toBe('entfällt');
-    expect(drives?.reason).toContain('Tag der ersten Überlassung');
+    const commuting = rate({ ...car, ...COMMUTING, [FIRST]: '01.04.2018' });
+    expect(commuting?.value).toBe('entfällt');
+    expect(commuting?.reason).toContain('Tag der ersten Überlassung');
   });
 
   // The meaning became wider, so an answer to the narrow question of an older file is asked anew.
@@ -154,9 +156,6 @@ describe('F3.0: the first hand-over for private drives or the drives to work', (
 });
 
 describe('F3.1: the days on site only for the 15 % pauschal', () => {
-  const FEWER = { agSonderfaelle: ['wenigerTage'] };
-  const drives = (agPauschal15: boolean) => ({ ...COMMUTING, agPauschal15, ...FEWER });
-
   it.each<[string, Values, boolean]>([
     ['with the pauschal', drives(true), true],
     ['pauschal declined', drives(false), false],
@@ -168,14 +167,17 @@ describe('F3.1: the days on site only for the 15 % pauschal', () => {
   });
 
   it('keeps the note on the 15 drives with the pauschal', () => {
-    expect(hints({ ...drives(true), agTageVorOrt: 'tage2' })).toEqual(['pauschaleTage2']);
+    expect(hints({ ...drives(true), agTageVorOrt: 'tage2' })).toEqual([
+      'pauschaleTage2',
+      'einzelbewertungMoeglich',
+    ]);
   });
 
   it('drops the note when the pauschal is declined afterwards, and says why nothing was asked', () => {
     const q = employer({ ...drives(true), agTageVorOrt: 'tage2' });
     const declined = ok(setValue(q, form, 'arbeitgeber', 'agPauschal15', false));
     const [hint, ...more] = checkHints(declined, form.definition);
-    expect(more).toEqual([]);
+    expect(more.map(({ id }) => id)).toEqual(['einzelbewertungMoeglich']);
     expect(hint?.id).toBe('wenigerTageOhnePauschale');
     expect(hint?.message).toContain('0,03 % je Entfernungskilometer bleiben unverändert');
   });
@@ -188,6 +190,37 @@ describe('F3.1: the days on site only for the 15 % pauschal', () => {
   it('names the erste Tätigkeitsstätte in the special case', () => {
     const option = field('agSonderfaelle').options?.find((o) => o.id === 'wenigerTage');
     expect(option?.label).toContain('an der ersten Tätigkeitsstätte');
+  });
+});
+
+// Tobias 2026-12-25: the form explains both methods for the drives to work, it does not ask for one.
+describe('0,03 % a month or 0,002 % per day driven', () => {
+  const single = (pauschal: boolean) => ({
+    ...COMMUTING,
+    agPauschal15: pauschal,
+    agSonderfaelle: ['wenigerTage', 'einzelbewertung'],
+  });
+
+  it('tells the employer about the second method with fewer than five days on site', () => {
+    const hint = checkHints(employer(drives(false)), form.definition).find(
+      ({ id }) => id === 'einzelbewertungMoeglich',
+    );
+    expect(hint?.message).toContain('auf Verlangen der Person');
+    expect(hint?.message).toContain('Fahrtage mit Datum');
+    expect(hints(drives(false), before)).not.toContain('einzelbewertungMoeglich');
+  });
+
+  it.each([true, false])('says no word on 0,03 %% once it is chosen (15 %% pauschal: %s)', (p) => {
+    expect(hints(single(p))).toEqual(['sonderfallEinzelbewertung']);
+    expect(missing(single(p))).not.toContain('agTageVorOrt');
+    expect(missing(single(true), before)).toContain('agTageVorOrt');
+  });
+
+  it('names what the method needs', () => {
+    const [hint] = checkHints(employer(single(false)), form.definition);
+    expect(hint?.message).toContain('höchstens 180 Fahrten im Jahr');
+    expect(hint?.message).toContain('nur die erklärten Tage');
+    expect(field('agSonderfaelle').help).toContain('weniger als 15 Fahrtagen im Monat');
   });
 });
 
@@ -237,8 +270,13 @@ describe('Dienstwagen 1.3.0', () => {
       infoBlocks: definition.infoBlocks.filter((block) => block.id !== 'datenschutz'),
     });
     expect(rest(form.definition)).toEqual(rest(before.definition));
-    expect(
-      form.definition.checkHints?.filter((hint) => hint.id !== 'wenigerTageOhnePauschale'),
-    ).toEqual(before.definition.checkHints);
+    const touched = [
+      'wenigerTageOhnePauschale',
+      'einzelbewertungMoeglich',
+      'sonderfallEinzelbewertung',
+    ];
+    const others = (definition: FormDefinition) =>
+      definition.checkHints?.filter((hint) => !touched.includes(hint.id));
+    expect(others(form.definition)).toEqual(others(before.definition));
   });
 });
