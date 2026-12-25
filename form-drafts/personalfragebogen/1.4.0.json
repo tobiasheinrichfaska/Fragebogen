@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T08:06",
+  "revised": "2026-12-25T08:11",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -670,7 +670,7 @@
           "type": "boolean",
           "label": "Rente",
           "question": "Beziehen Sie eine Rente, wenn diese Beschäftigung beginnt?",
-          "help": "Gemeint sind Altersrente, Erwerbsminderungsrente, Hinterbliebenenrente (auch Waisenrente), eine Rente aus dem Ausland oder eines berufsständischen Versorgungswerks. Nicht gemeint sind eine deutsche Betriebsrente, eine private Renten- oder Berufsunfähigkeitsversicherung und eine Unfallrente der Berufsgenossenschaft: Haben Sie nur eine davon, antworten Sie mit „Nein“. Es zählt der Beginn dieser Beschäftigung, nicht der heutige Tag: Endet Ihre Rente vorher oder beginnt sie erst später, wählen Sie „Nein“.",
+          "help": "Gemeint sind Altersrente, Erwerbsminderungsrente, Hinterbliebenenrente (auch Waisenrente), eine Rente der landwirtschaftlichen Alterskasse, aus dem Ausland oder eines berufsständischen Versorgungswerks. Nicht gemeint sind eine deutsche Betriebsrente, eine private Renten- oder Berufsunfähigkeitsversicherung und eine Unfallrente der Berufsgenossenschaft: Haben Sie nur eine davon, antworten Sie mit „Nein“. Es zählt der Beginn dieser Beschäftigung, nicht der heutige Tag: Endet Ihre Rente vorher oder beginnt sie erst später, wählen Sie „Nein“.",
           "required": true,
           "initial": false,
           "purpose": "Versicherungsfreiheit und Personengruppe bei Rentenbezug (§ 5 Abs. 4 SGB VI, § 6 Abs. 1 SGB VI, § 27 SGB III); Hinzuverdienst bei Erwerbsminderungsrente"
@@ -1122,7 +1122,7 @@
           "type": "choice",
           "label": "Art der Rente",
           "question": "Welche Rente beziehen Sie?",
-          "help": "Beziehen Sie mehrere, wählen Sie Ihre eigene Rente aus der deutschen Rentenversicherung (Alters- oder Erwerbsminderungsrente), sonst eine andere eigene Rente. Die Hinterbliebenenrente wählen Sie nur, wenn Sie keine eigene Rente beziehen.",
+          "help": "Beziehen Sie mehrere, wählen Sie Ihre eigene Rente aus der deutschen Rentenversicherung (Alters- oder Erwerbsminderungsrente), sonst eine andere eigene Rente. Die Hinterbliebenenrente wählen Sie nur, wenn Sie keine eigene Rente beziehen. Zahlt die landwirtschaftliche Alterskasse Ihre eigene Rente, wählen Sie deren Zeile, auch wenn sie Alters- oder Erwerbsminderungsrente heißt.",
           "required": true,
           "purpose": "Versicherungsfreiheit und Arbeitgeberanteile in Renten- und Arbeitslosenversicherung; Hinzuverdienst bei Erwerbsminderung",
           "showIf": {
@@ -1154,6 +1154,10 @@
             {
               "id": "ausland",
               "label": "Rente aus dem Ausland"
+            },
+            {
+              "id": "alterskasse",
+              "label": "Rente der landwirtschaftlichen Alterskasse (Alterssicherung der Landwirte)"
             },
             {
               "id": "versorgungswerkAlter",
@@ -4185,13 +4189,13 @@
           "role": "arbeitgeber",
           "type": "boolean",
           "label": "Mitarbeitende(r) Familienangehörige(r) in der Landwirtschaft",
-          "question": "Ist die Person mit der landwirtschaftlichen Unternehmerin oder dem Unternehmer (oder deren Ehegatten) bis zum 3. Grad verwandt, bis zum 2. Grad verschwägert oder ihr Pflegekind?",
+          "question": "Ist die Person mit der landwirtschaftlichen Unternehmerin oder dem Unternehmer verheiratet (oder in eingetragener Lebenspartnerschaft), mit einem von beiden Ehegatten bis zum 3. Grad verwandt, bis zum 2. Grad verschwägert oder ihr Pflegekind?",
           "required": true,
           "showIf": {
             "field": "agLandwirtschaft",
             "equals": true
           },
-          "because": "Nur in einem landwirtschaftlichen Betrieb gibt es mitarbeitende Familienangehörige mit eigener Personengruppe (112).",
+          "because": "Mitarbeitende Familienangehörige in der Landwirtschaft haben eine eigene Personengruppe (112). Für die Forstwirtschaft, die Teichwirtschaft und Betriebe mit überwiegend anderen Bereichen, die oben „Nein“ antworten, nennt ein Prüfhinweis sie bei Ehegatten und Abkömmlingen des Arbeitgebers.",
           "purpose": "Vorfrage: mitarbeitende Familienangehörige in der Landwirtschaft deckt der Fragebogen nicht ab (Personengruppe 112)"
         },
         {
@@ -7508,6 +7512,63 @@
       },
       "message": "Auf weniger als eine Woche befristet: Übersteigt das Entgelt die Geringfügigkeitsgrenze und wird die Beschäftigung berufsmäßig ausgeübt, ist sie weder ein Minijob noch kurzfristig, sondern unständig (Personengruppen 117, 118 statt 101). Dafür macht der Fragebogen keinen Vorschlag – bitte selbst beurteilen.",
       "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118; Geringfügigkeits-Richtlinien 2026 B 2.3"
+    },
+    {
+      "id": "familieLandwirtschaftMoeglich",
+      "when": {
+        "all": [
+          {
+            "field": "agFamilieLandwirtschaft",
+            "equals": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "in": ["minijob", "kurzfristig", "pruefen"]
+          }
+        ]
+      },
+      "message": "Die Person ist mit der landwirtschaftlichen Unternehmerin oder dem Unternehmer verheiratet, verwandt oder verschwägert oder ihr Pflegekind. Ist die Beschäftigung weder ein Minijob noch kurzfristig, kommt statt 101 die Personengruppe 112 (mitarbeitende Familienangehörige in der Landwirtschaft) in Frage. Dafür macht der Fragebogen keinen Vorschlag – bitte selbst beurteilen.",
+      "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppe 112"
+    },
+    {
+      "id": "familieForstwirtschaftMoeglich",
+      "when": {
+        "all": [
+          {
+            "field": "agBeziehung",
+            "in": ["ehegatte", "abkoemmling"]
+          },
+          {
+            "not": {
+              "field": "agLandwirtschaft",
+              "equals": true
+            }
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "in": ["svpflichtig", "werkstudent", "pruefen"]
+          }
+        ]
+      },
+      "test": {
+        "fn": "nichtGeringfuegigEntlohnt",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "elternzeitAnderswo"
+        ]
+      },
+      "message": "Ehegatte, Lebenspartner oder Abkömmling des Arbeitgebers: Nur wenn dieser auch Land- oder Forstwirtschaft, Gartenbau, Teichwirtschaft oder Fischzucht betreibt und die Person dort mitarbeitet, kommt statt der vorgeschlagenen die Personengruppe 112 (mitarbeitende Familienangehörige in der Landwirtschaft) in Frage. Nach dem Betrieb wurde nur für die Landwirtschaft im engeren Sinn gefragt – bitte selbst beurteilen.",
+      "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppe 112; § 2 Abs. 1 Nr. 1, 3 KVLG 1989"
     },
     {
       "id": "nebenerwerbslandwirtMoeglich",
@@ -11969,8 +12030,24 @@
     {
       "id": "familieLandwirtschaft",
       "when": {
-        "field": "agFamilieLandwirtschaft",
-        "equals": true
+        "all": [
+          {
+            "field": "agFamilieLandwirtschaft",
+            "equals": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "in": [
+              "svpflichtig",
+              "ausbildung",
+              "dualesStudium",
+              "praktikum",
+              "werkstudent",
+              "freiwilligendienst",
+              "vorruhestand"
+            ]
+          }
+        ]
       },
       "message": "Mitarbeitende(r) Familienangehörige(r) in der Landwirtschaft (Personengruppe 112)."
     },
@@ -29710,6 +29787,34 @@
               {
                 "field": "auslandsrenteArt",
                 "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "versorgungswerk",
+                  "equals": "befreit"
+                }
+              },
+              {
+                "not": {
+                  "field": "rvNieVersichert",
+                  "in": ["nieVersichert", "erstattung"]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNachMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
+          "reason": "Rente der landwirtschaftlichen Alterskasse nach dem Monat, in dem die Regelaltersgrenze erreicht wurde: Ob auch sie rentenversicherungsfrei macht wie eine Vollrente wegen Alters der gesetzlichen Rentenversicherung (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI), ist nicht geklärt – dann 3, im Minijob 5, im nicht vorgeschriebenen Praktikum von Studierenden als Minijob 0. Die Person kann darauf verzichten und wurde danach nicht gefragt. Bescheid ansehen und bei der Einzugsstelle klären.",
+          "when": {
+            "all": [
+              {
+                "field": "rentenart",
+                "equals": "alterskasse"
               },
               {
                 "not": {

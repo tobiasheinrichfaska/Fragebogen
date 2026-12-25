@@ -513,6 +513,10 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
 - **Andere Rente eines Versorgungswerks:** Entspricht sie ihrer Art nach einer Rente wegen voller
   Erwerbsminderung (etwa wegen Berufsunfähigkeit), besteht kein Krankengeld (§ 44 Abs. 2 S. 1 Nr. 4 SGB V)
   → KV 3, prüfen; bei einer anderen Rente, etwa für Hinterbliebene, 1.
+- **Rente der landwirtschaftlichen Alterskasse** (ALG): keine Rente der gesetzlichen Rentenversicherung. § 50 Abs. 1 S. 1
+  Nr. 1 SGB V, § 28 Abs. 1 Nr. 3 SGB III und die Personengruppe 119 (DEÜV Anlage 2) nennen nur diese → KV 1, AV nach dem
+  Alter, 101. Ob sie nach der Regelaltersgrenze von der Rentenversicherung befreit (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI), ist
+  nicht geklärt → RV 1, prüfen.
 - **Entgelterhöhung über die Jahresarbeitsentgeltgrenze:** Die Versicherungspflicht endet erst mit
   Ablauf des Kalenderjahres, wenn auch die Grenze des nächsten Jahres überschritten wird (§ 6 Abs. 4
   SGB V) → bei einer Änderung zunächst KV 1 (ohne Anspruch auf Krankengeld 3), prüfen.
@@ -640,6 +644,11 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
 - **Richter und Soldaten:** Richter, Soldaten auf Zeit und Berufssoldaten mit Anspruch auf Beihilfe oder
   Heilfürsorge stehen Beamten gleich, auch in einer anderen Beschäftigung (§ 6 Abs. 1 Nr. 2, Abs. 3 SGB V);
   sie wählen denselben Status.
+- **Mitarbeitende Familienangehörige in der Landwirtschaft:** 112 sind Verwandte bis zum dritten, Verschwägerte bis zum
+  zweiten Grad, Pflegekinder und der abhängig beschäftigte Ehegatte oder Lebenspartner des Unternehmers (DEÜV Anlage 2).
+  Ein Minijob bleibt 109, eine kurzfristige Aushilfe 110; dort nennt nur ein Prüfhinweis die 112. Landwirtschaftlicher
+  Unternehmer ist auch, wer Forstwirtschaft, Gartenbau, Teichwirtschaft oder Fischzucht betreibt (§ 2 Abs. 1 Nr. 1
+  KVLG 1989) – weiter als der landwirtschaftliche Betrieb der Geringfügigkeits-Richtlinien B 2.3.4.
 - **Nebenerwerbslandwirte:** 113 setzt neben dem eigenen landwirtschaftlichen Unternehmen eine nicht saisonale
   Dauerbeschäftigung außerhalb der Landwirtschaft voraus, 114 eine befristete von voraussichtlich höchstens 26
   Wochen (DEÜV Anlage 2). Der typische Fall ist hauptsächlich Arbeitnehmer; deshalb werden seit 1.4.0 alle nach
