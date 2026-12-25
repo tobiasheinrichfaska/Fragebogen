@@ -490,6 +490,7 @@ function roleOrder(definition: FormDefinition | undefined, roles: readonly RoleI
   ];
 }
 
+/** With a `versionConflict` the candidates are the newest versions of the competing lines. */
 type Resolution =
   { chain: Entry[]; dropped: Entry[] } | { conflict: MergeConflictCode; candidates: Entry[] };
 
@@ -513,12 +514,32 @@ function resolveChain(
   if (missing.length > 0) return { conflict: 'chainIncomplete', candidates: missing };
   const successors = (hash: Sha256Hex | undefined) =>
     all.filter((entry) => predecessorOf(entry) === hash);
+  // Where each line has got to: an older version would be compared with values its signer has
+  // corrected since (audit 2026-12-25). A line that forks again is there with every end.
+  const newestOf = (competing: readonly Entry[]): Resolution => {
+    const followed = new Map<Sha256Hex, Entry[]>();
+    for (const entry of all) {
+      const predecessor = predecessorOf(entry);
+      if (predecessor === undefined) continue;
+      const next = followed.get(predecessor);
+      if (next) next.push(entry);
+      else followed.set(predecessor, [entry]);
+    }
+    const candidates: Entry[] = [];
+    const lines = [...competing].reverse();
+    for (let entry = lines.pop(); entry; entry = lines.pop()) {
+      const next = followed.get(hashOf(entry));
+      if (!next) candidates.push(entry);
+      else for (const later of [...next].reverse()) lines.push(later);
+    }
+    return { conflict: 'versionConflict', candidates };
+  };
 
   let chain: Entry[];
   if (chosen === undefined) {
     const roots = successors(undefined);
     const [root] = roots;
-    if (!root || roots.length > 1) return { conflict: 'versionConflict', candidates: roots };
+    if (!root || roots.length > 1) return newestOf(roots);
     chain = [root];
   } else {
     const pick = entries.get(chosen);
@@ -532,7 +553,7 @@ function resolveChain(
   }
   for (let last = chain.at(-1); last;) {
     const next = successors(hashOf(last));
-    if (next.length > 1) return { conflict: 'versionConflict', candidates: next };
+    if (next.length > 1) return newestOf(next);
     last = next[0];
     if (last) chain.push(last);
   }

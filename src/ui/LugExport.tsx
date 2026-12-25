@@ -66,7 +66,6 @@ export function LugExport({
   const setInput = (id: string, value: string) =>
     onEntries({ ...entries, inputs: { ...entered, [id]: value } });
   const [showSheet, setShowSheet] = useState(false);
-  const [asking, setAsking] = useState(false);
   // Locked while the sheet is written, so a double click does not write two (audit 2026-12-24).
   const [writing, setWriting] = useState(false);
   // Only for the questionnaire and the entries it was written from: „Teilen“ would hand out a sheet
@@ -74,8 +73,12 @@ export function LugExport({
   // object of an unchanged questionnaire (audit 2026-12-25).
   const [written, setWritten] = useState<{ from: string; message: BannerMessage } | undefined>();
   const from = useMemo(() => JSON.stringify([questionnaire, entries]), [questionnaire, entries]);
-  // The safety question takes the focus when it opens and gives it back when it goes (audit
-  // 2026-12-24).
+  // What the safety question was asked for: a change ends it for good, else it came back by itself
+  // while a number was typed anew (audit 2026-12-25).
+  const [askedFor, setAskedFor] = useState<string | undefined>();
+  if (askedFor !== undefined && askedFor !== from) setAskedFor(undefined);
+  const asking = askedFor === from;
+  // The question takes the focus when it opens and gives it back when it goes (audit 2026-12-24).
   const fileButton = useRef<HTMLButtonElement>(null);
   const question = useRef<HTMLDivElement>(null);
   const questionId = useId();
@@ -87,7 +90,7 @@ export function LugExport({
   }, [asking]);
   const endQuestion = () => {
     fileButton.current?.focus();
-    setAsking(false);
+    setAskedFor(undefined);
   };
   const unfit = useMemo(() => checkExportMapping(mapping, definition), [mapping, definition]);
   const inputs = useMemo(
@@ -133,7 +136,8 @@ export function LugExport({
       });
       return;
     }
-    setBanner(undefined);
+    // The message of an earlier refusal goes; that of a sheet may hold its only copy (2026-12-25).
+    if (banner?.tone === 'error') setBanner(undefined);
     endQuestion();
     downloadFile(
       importFileName(mapping.target, mandant.trim(), result.employee.number),
@@ -287,7 +291,7 @@ export function LugExport({
           type="button"
           className="primary"
           disabled={result.text === undefined}
-          onClick={() => setAsking(true)}
+          onClick={() => setAskedFor(from)}
         >
           Importdatei herunterladen
         </button>

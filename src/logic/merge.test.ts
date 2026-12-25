@@ -183,6 +183,81 @@ describe('mergeSources — one questionnaire', () => {
     ]);
   });
 
+  // Audit 2026-12-25: the conflict compared the first version of each line. A version its signer had
+  // corrected since was offered with the old values, and the corrected one was named nowhere.
+  describe('between lines of several versions', () => {
+    /** The next version of the person's part, with the name corrected. */
+    const corrected = (q: Questionnaire, nachname: string, nonce: string): Questionnaire => {
+      const draft = ok(startPart(q, form, 'person'));
+      return ok(
+        sealPart(
+          ok(setValue(draft, form, 'person', 'nachname', nachname)),
+          form,
+          'person',
+          personSealInput({ nonce: nonce.repeat(32) }),
+        ),
+      );
+    };
+    const typo = () => competingPerson('Tippfehler');
+    const versions = (q: Questionnaire) =>
+      q.parts.person?.map((p) => [p.seal?.payload.version, p.data.nachname]);
+    const choose = (contentHash = ''): MergeDecision => ({
+      kind: 'chooseVersion',
+      questionnaireId: QUESTIONNAIRE_ID,
+      role: 'person',
+      contentHash,
+    });
+    const chosen = (group: MergeGroup, name: string): MergeDecision => {
+      const [conflict] = group.conflicts;
+      const at = conflict?.comparison.find((c) => c.fieldId === 'nachname')?.values.indexOf(name);
+      return choose(conflict?.candidates[at ?? -1]?.contentHash);
+    };
+
+    it('compares and offers the newest version of each line', () => {
+      const sources = [
+        { questionnaire: personSigned(), fileSha256: sha('1') },
+        { questionnaire: corrected(typo(), 'Berichtigt', '7'), fileSha256: sha('2') },
+      ];
+      const open = only(merge(sources));
+      const [conflict] = open.conflicts;
+      expect(conflict?.code).toBe('versionConflict');
+      expect(conflict?.candidates.map((c) => [c.version, c.sources])).toEqual([
+        [1, [sha('1')]],
+        [2, [sha('2')]],
+      ]);
+      expect(conflict?.comparison).toEqual([
+        { fieldId: 'nachname', values: ['Musterfrau', 'Berichtigt'] },
+      ]);
+
+      const settled = only(merge(sources, [chosen(open, 'Berichtigt')]));
+      expect(settled.conflicts).toEqual([]);
+      expect(versions(merged(settled))).toEqual([
+        [1, 'Tippfehler'],
+        [2, 'Berichtigt'],
+      ]);
+      const other = only(merge(sources, [chosen(open, 'Musterfrau')]));
+      expect(versions(merged(other))).toEqual([[1, 'Musterfrau']]);
+    });
+
+    it('offers every end of a line that forks further down, each choice settling it at once', () => {
+      const phone = corrected(corrected(typo(), 'Zwischenstand', '7'), 'Am Handy', '8');
+      const sources = [
+        { questionnaire: personSigned(), fileSha256: sha('1') },
+        { questionnaire: phone, fileSha256: sha('2') },
+        { questionnaire: corrected(typo(), 'Am PC', '6'), fileSha256: sha('3') },
+      ];
+      const open = only(merge(sources));
+      const names = open.conflicts[0]?.comparison.find((c) => c.fieldId === 'nachname')?.values;
+      expect([...(names ?? [])].sort()).toEqual(['Am Handy', 'Am PC', 'Musterfrau']);
+      const settled = only(merge(sources, [chosen(open, 'Am Handy')]));
+      expect(versions(merged(settled))?.at(-1)).toEqual([3, 'Am Handy']);
+      // The earlier choice of a version that forks later on asks among its successors only.
+      const typoHash = latestSealed(typo(), 'person')?.seal?.contentHash;
+      const again = only(merge(sources, [choose(typoHash)]));
+      expect(again.conflicts[0]?.candidates.map((c) => c.version).sort()).toEqual([2, 3]);
+    });
+  });
+
   it('resolves the conflict by a recorded decision and drops the other version', () => {
     const chosen = latestSealed(competingPerson(), 'person')?.seal?.contentHash ?? '';
     const decision: MergeDecision = {

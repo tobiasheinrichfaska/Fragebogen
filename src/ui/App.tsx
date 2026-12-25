@@ -67,7 +67,7 @@ import { LINK_TYPED_LOST } from './pendingCommit';
 import { RolesScreen } from './RolesScreen';
 import { SignatureScreen } from './SignatureScreen';
 import { StartScreen } from './StartScreen';
-import { useStrayClicks } from './strayClicks';
+import { contentMoved, useStrayClicks } from './strayClicks';
 import {
   createPdf,
   fromResumeText,
@@ -351,8 +351,14 @@ function Workspace({
   const [banner, setBanner] = useState<BannerMessage | undefined>(
     () => transferred?.message ?? startBanner(start, remembered, linked),
   );
-  /** A message that answers a click: brought into sight, the button may be far below it. */
-  const report = (message: BannerMessage) => setBanner({ ...message, reveal: true });
+  /**
+   * A message that answers a click: brought into sight, the button may be far below it. It moves the
+   * cards, so the second click of a double click would press another button (audit 2026-12-25).
+   */
+  const report = (message: BannerMessage) => {
+    contentMoved();
+    setBanner({ ...message, reveal: true });
+  };
 
   // The answers of a link stay out of the address bar once read: a reload does not read them again.
   // A master-data link that was read goes too (audit 2026-11-18): the same link opened again in
@@ -383,8 +389,9 @@ function Workspace({
   const page = `${screen.kind}|${session?.role ?? ''}|${session?.stepKey ?? ''}|${draftsDropped}`;
   const shownPage = useRef(page);
   const shownScreen = useRef<HTMLDivElement>(null);
-  // The workspace behind the access notice is a new page for a double click too.
-  const strayClicks = useStrayClicks(`${accessOpen}|${page}`);
+  // For a double click the workspace behind the access notice is a new page too, and so is an
+  // overview that moves up once the offer above it is gone (audit 2026-12-25).
+  const strayClicks = useStrayClicks(`${accessOpen}|${offer !== undefined}|${page}`);
   useEffect(() => {
     if (shownPage.current === page) return;
     shownPage.current = page;

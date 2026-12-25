@@ -1852,3 +1852,143 @@ test('search list: Enter passes an empty box, the arrow keys begin at the first 
   await expect(list).toHaveValue('von');
   await expectQuiet(page, found);
 });
+
+// Audit 2026-12-25: the offer goes and the overview below moves up under the second click, which
+// began a part nobody had chosen.
+test('a double click on „Fortsetzen“ above the overview begins no part', async ({ page }) => {
+  const { app, quiet } = await openHosted(page, APP);
+  const offer = app.getByRole('heading', { name: 'Angefangener Fragebogen gefunden' });
+  await personAtFamilyName(app);
+  // Where in the button the second click meets what moved up depends on the fonts.
+  for (const [x, y] of [
+    [0.2, 0.85],
+    [0.5, 0.8],
+    [0.8, 0.85],
+  ] as const) {
+    await page.goto('about:blank');
+    await page.goto('https://fragebogen.test/#stammdaten=1&formular=sofortmeldung');
+    await expect(offer).toBeVisible();
+    const area = await app.getByRole('button', { name: 'Fortsetzen' }).boundingBox();
+    if (!area) throw new Error('no button');
+    await page.mouse.dblclick(area.x + area.width * x, area.y + area.height * y, { delay: 30 });
+    await expect(offer).toHaveCount(0);
+    await page.waitForTimeout(LONG_ENOUGH);
+    expect(await heading(app)).toBe('Wer füllt jetzt aus?');
+  }
+  await quiet();
+});
+
+// Audit 2026-12-25: the message above the cards moved „Angaben aus einer anderen Datei übernehmen …“
+// under the second tap, which opened the file dialog; where nothing moved it saved once more.
+test.describe('on a phone, a double tap on „Zwischenstand speichern“', () => {
+  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true });
+
+  for (const start of [
+    'sofortmeldung-arbeitgeber-zusammenfassung',
+    'sofortmeldung-arbeitgeber-abgeschlossen',
+  ]) {
+    test(`saves once and opens no file dialog: ${start}`, async ({ page }) => {
+      const { found, app } = await openTestApp(page, start);
+      let downloads = 0;
+      let choosers = 0;
+      page.on('download', () => (downloads += 1));
+      page.on('filechooser', () => (choosers += 1));
+      const save = app.getByRole('button', { name: 'Zwischenstand speichern' });
+      for (const [round, y] of [0.2, 0.5, 0.85].entries()) {
+        await save.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(LONG_ENOUGH);
+        const area = await save.boundingBox();
+        if (!area) throw new Error('no button');
+        const at = [area.x + area.width / 2, area.y + area.height * y] as const;
+        await page.touchscreen.tap(...at);
+        await page.touchscreen.tap(...at);
+        await expect(app.locator('.banner-success')).toContainText('Zwischenstand gespeichert');
+        await page.waitForTimeout(LONG_ENOUGH);
+        expect({ downloads, choosers }).toEqual({ downloads: round + 1, choosers: 0 });
+      }
+      await expectQuiet(page, found);
+    });
+  }
+});
+
+test.describe('on the narrowest phone', () => {
+  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true });
+
+  // Audit 2026-12-25: „Diplom/Magister/Master/Staatsexamen“ made every answer wider than the screen.
+  test('no answer is wider than its card', async ({ page }) => {
+    const { found, app } = await openTestApp(page, 'personalfragebogen-person-ab-geburtsdatum');
+    await app.getByRole('button', { name: SUMMARY_LINK }).click();
+    await app
+      .locator('.summary-row')
+      .filter({ hasText: 'beruflicher Abschluss' })
+      .getByRole('button', { name: 'ändern' })
+      .click();
+    const longest = app.getByRole('radio', { name: 'Diplom/Magister/Master/Staatsexamen' });
+    await expect(longest).toBeVisible();
+    const card = await app.locator('.card').first().boundingBox();
+    const answer = await longest.boundingBox();
+    if (!card || !answer) throw new Error('no answer');
+    expect(answer.x + answer.width).toBeLessThanOrEqual(card.x + card.width);
+    await expectQuiet(page, found);
+  });
+});
+
+// Audit 2026-12-25: hidden by an emptied number, the question came back with the first digit typed.
+test('hand-over: the safety question goes with a changed entry and does not come back', async ({
+  page,
+}) => {
+  test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+  const { found, app } = await openTestApp(page, 'kanzlei-personalfragebogen-vollstaendig');
+  const exp = app.locator('.export');
+  const client = exp.locator('.export-numbers input').first();
+  const question = exp.getByRole('alertdialog', { name: 'Sicherheitsfrage' });
+  const file = exp.getByRole('button', { name: 'Importdatei herunterladen' });
+  await client.fill('2');
+  await exp.locator('.export-numbers input').last().fill('43');
+  await exp.getByRole('radio', { name: 'neu anlegen' }).check();
+  await file.click();
+  await expect(question).toBeVisible();
+  await client.fill('');
+  await expect(question).toHaveCount(0);
+  // Also with the very number it was asked for.
+  await client.fill('2');
+  await expect(file).toBeEnabled();
+  await expect(question).toHaveCount(0);
+  await expect(client).toBeFocused();
+  await file.click();
+  await expect(question.getByRole('button', { name: 'Abbrechen' })).toBeFocused();
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: on a tablet the sheet is only in its message until it is shared or stored.
+test('hand-over: the import file leaves the sheet not handed out yet', async ({ page }) => {
+  test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+  await page.addInitScript(() => {
+    const media = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) =>
+      query === '(pointer: coarse)'
+        ? ({ ...media(query), matches: true, media: query } as MediaQueryList)
+        : media(query);
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: () => Promise.resolve(),
+    });
+  });
+  const { found, app } = await openTestApp(page, 'kanzlei-personalfragebogen-vollstaendig');
+  const exp = app.locator('.export');
+  await exp.locator('.export-numbers input').first().fill('10001');
+  await exp.locator('.export-numbers input').last().fill('43');
+  await exp.getByRole('radio', { name: 'neu anlegen' }).check();
+  await exp.getByRole('button', { name: 'Erfassungsblatt als PDF' }).click();
+  const message = exp.locator('.banner').filter({ hasText: 'Erfassungsblatt „' });
+  await expect(message.getByRole('button', { name: 'Speichern' })).toBeVisible();
+  await exp.getByRole('button', { name: 'Importdatei herunterladen' }).click();
+  await Promise.all([
+    page.waitForEvent('download'),
+    exp.getByRole('button', { name: 'Ja, geprüft – Datei herunterladen' }).click(),
+  ]);
+  await expect(exp.getByRole('alertdialog')).toHaveCount(0);
+  await expect(message.getByRole('button', { name: 'Speichern' })).toBeVisible();
+  await expectQuiet(page, found);
+});

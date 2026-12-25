@@ -59,8 +59,16 @@ export function handOut(name: string, content: Uint8Array | string, mime: string
   return { name, content, mime, delivery };
 }
 
-/** The device's share sheet; a refused or failed share falls back to the download. */
+/** Whether the share sheet is open; there is one for the whole page. */
+let sharing = false;
+
+/**
+ * The device's share sheet; a refused or failed share falls back to the download. While the sheet is
+ * open the browser refuses a second one: „Teilen“ tapped twice is no failure (audit 2026-12-25).
+ */
 export async function shareFile(out: OutFile): Promise<'shared' | 'cancelled' | 'downloaded'> {
+  if (sharing) return 'cancelled';
+  sharing = true;
   try {
     await navigator.share({ files: [asFile(out)], title: out.name });
     return 'shared';
@@ -69,6 +77,8 @@ export async function shareFile(out: OutFile): Promise<'shared' | 'cancelled' | 
     if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';
     downloadFile(out.name, out.content, out.mime);
     return 'downloaded';
+  } finally {
+    sharing = false;
   }
 }
 
