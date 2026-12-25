@@ -1903,8 +1903,13 @@ as `__APP_VERSION__`. Workflow: bump `package.json` → `chore: bump version to 
 
 **START HERE — hand-over of the cloud session of 2026-12-25 (Tobias: „bereite … die Übergabe an einen
 neuen Chat … vor und halte dann die Arbeiten an“). Everything below this block is older history.**
-Tobias writes German; answer short and plain. Nothing runs any more: no agent, no scheduled check-in of
-that session. **Do not continue the audits until he says so in the new chat.**
+Tobias writes German; answer short and plain. **Continued in a new chat on 2026-12-25** on his word.
+
+_His answers of 2026-12-25_ (complete in `Fragebogen-privat/recherche/audit-2026-12/offen/entscheidungen-tobias.md`):
+stop rule for F1: the SV proposals are finished when no common case is wrong; a rare case only gets „prüfen“
+or a hint, no new rule or question. Open: the research on RV 3 / AV 2 beside an old-age pension, on § 6 Abs. 4
+SGB V and on 0,03 % / 0,002 % (Claude in Chrome, he brings the answer), and with it the days on site in the
+Dienstwagen draft.
 
 _The task (Tobias, 2026-12-24):_ audits before the takeover into the live app in three areas — Sicherheit,
 Fachebene, Klarheit der Kommentierung und des Codes. His order: findings go to a refuter, then the fix,
@@ -1919,26 +1924,25 @@ Neither is merged; test zone and live app are unchanged. Continue on that branch
 
 _State of the small audits (stage 1):_
 
-| Area                                               | Last result                                                       |
-| -------------------------------------------------- | ----------------------------------------------------------------- |
-| S1, S2; F3, F4, F5; K1–K11                         | last audit of each area without a confirmed defect                |
-| F1 (SV proposals of the draft 1.4.0)               | open: 9 findings of round 9 not yet checked by a refuter          |
-| F2 (rest of the Personalfragebogen, Sofortmeldung) | round 10 fixed (5 findings), not audited again since              |
-| F6 (user interface)                                | round 9 fixed; round 10 broken off with 1 finding not yet checked |
+| Area                                               | Last result                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------ |
+| S1, S2; F3, F4, F5; K1–K11                         | last audit of each area without a confirmed defect                 |
+| F1 (SV proposals of the draft 1.4.0)               | 7 of the 9 open findings fixed, 2 refuted; not audited again since |
+| F2 (rest of the Personalfragebogen, Sofortmeldung) | round 11 fixed (7 findings), not audited again since               |
+| F6 (user interface)                                | round 9 fixed; round 10 broken off with 1 finding not yet checked  |
 
 - Rounds 2 and 3 together fixed 131 and 237 confirmed defects, stage 1 before them 285. F1 did not
-  converge: each round still finds a few ever rarer combinations, some without „prüfen“. If that goes on,
-  ask Tobias for a stop rule instead of looping without end.
+  converge (ever rarer combinations), hence the stop rule above.
 - Shared code changed after most areas had passed, so their results do not count as one of the two final
   audits.
 - Drafts that came out of it: Personalfragebogen 1.4.0 and Dienstwagen 1.3.0 (`form-drafts/`). Published
   only on his instruction.
 
 _Material:_ `Fragebogen-privat/recherche/audit-2026-12/` (README there): files per area, what is settled,
-the 10 unchecked findings (`offen/runde3-ungeprueft.md`), **the decisions for Tobias**
-(`offen/entscheidungen-tobias.md`, not laid before him yet), and the workflow script for the next round.
+what is not yet checked (`offen/runde3-ungeprueft.md`), the decisions with his answers
+(`offen/entscheidungen-tobias.md`), and the workflow script for the next round.
 
-_Next steps, once he says go:_
+_Next steps:_
 
 1. Both repositories in the session; copy the private files into the checkout (see „Every cloud session
    checks for the private files first“).
