@@ -94,8 +94,12 @@ function warningBanner(
 }
 
 /** How the summary names a value nobody has changed yet: whose preselection it is. */
-function presetLabel(session: Session, fieldId: FieldId): string | undefined {
-  const proposer = proposedBy(session, fieldId);
+function presetLabel(
+  session: Session,
+  fieldId: FieldId,
+  fields: ReturnType<typeof fieldsById>,
+): string | undefined {
+  const proposer = proposedBy(session, fieldId, fields);
   if (proposer !== undefined) return `vorbelegt von: ${proposer}`;
   if (filledFromLink(session, fieldId)) return 'vorbelegt aus Ihrem Stammdaten-Link';
   return preselected(session, fieldId) ? 'vorbelegt' : undefined;
@@ -725,28 +729,31 @@ function SummaryStep({
           <div key={section.id} className="summary-section">
             <h3>{section.title}</h3>
             <dl>
-              {own.map((field) => (
-                <div key={field.id} className="summary-row">
-                  <dt>{field.label}</dt>
-                  <dd>{displayValue(field, part.data[field.id])}</dd>
-                  <dd>
-                    {fixed.has(field.id) ? (
-                      <span className="muted">festgelegt von: {fixed.get(field.id)}</span>
-                    ) : (
-                      <button
-                        type="button"
-                        className="link"
-                        onClick={() => onSession(editFromSummary(session, field.id))}
-                      >
-                        ändern
-                      </button>
-                    )}
-                    {!fixed.has(field.id) && presetLabel(session, field.id) !== undefined && (
-                      <span className="muted"> ({presetLabel(session, field.id)})</span>
-                    )}
-                  </dd>
-                </div>
-              ))}
+              {own.map((field) => {
+                const preset = fixed.has(field.id)
+                  ? undefined
+                  : presetLabel(session, field.id, fields);
+                return (
+                  <div key={field.id} className="summary-row">
+                    <dt>{field.label}</dt>
+                    <dd>{displayValue(field, part.data[field.id])}</dd>
+                    <dd>
+                      {fixed.has(field.id) ? (
+                        <span className="muted">festgelegt von: {fixed.get(field.id)}</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={() => onSession(editFromSummary(session, field.id))}
+                        >
+                          ändern
+                        </button>
+                      )}
+                      {preset !== undefined && <span className="muted"> ({preset})</span>}
+                    </dd>
+                  </div>
+                );
+              })}
             </dl>
           </div>
         );

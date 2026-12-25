@@ -344,10 +344,31 @@ describe('a photo that claims a huge picture', () => {
 // Audit 2026-12-24: a crafted chain of conditions overflowed the stack of the form check; only the
 // PDF branch caught it, so opening such a .json file showed no message at all.
 describe('a .json file whose reading fails unexpectedly', () => {
+  type Raw = { definition: { sections: { fields: Record<string, unknown>[] }[] } };
+  const opened = async (raw: string, registry = published) =>
+    (await openAnyFile(new File([raw], 'zwischenstand.json'), registry, [])).result;
+
   it('is reported as unreadable', async () => {
-    const raw = JSON.parse(text()) as {
-      definition: { sections: { fields: Record<string, unknown>[] }[] };
+    // No file is known that gets this far since a form has a limit of fields; it must not be a blank
+    // page all the same.
+    const failing = {
+      ...published,
+      byHash: () => {
+        throw new RangeError('Maximum call stack size exceeded');
+      },
     };
+    expect(await opened(text(), failing)).toEqual({
+      kind: 'error',
+      message: {
+        tone: 'error',
+        text: 'Die Datei lässt sich nicht lesen.',
+        detail: ['RangeError: Maximum call stack size exceeded'],
+      },
+    });
+  });
+
+  it('is refused by its size where thousands of fields depend on each other', async () => {
+    const raw = JSON.parse(text()) as Raw;
     const count = 14000;
     raw.definition.sections[0]?.fields.push(
       ...Array.from({ length: count }, (_, i) => ({
@@ -360,14 +381,11 @@ describe('a .json file whose reading fails unexpectedly', () => {
         ...(i + 1 < count ? { showIf: { field: `k${i + 1}`, equals: true } } : {}),
       })),
     );
-    const file = new File([JSON.stringify(raw)], 'zwischenstand.json');
-    const { result } = await openAnyFile(file, published, []);
-    expect(result).toEqual({
+    expect(await opened(JSON.stringify(raw))).toMatchObject({
       kind: 'error',
       message: {
-        tone: 'error',
-        text: 'Die Datei lässt sich nicht lesen.',
-        detail: ['RangeError: Maximum call stack size exceeded'],
+        text: 'Die Daten der Datei passen nicht zum Format dieser App.',
+        detail: ['$.definition.sections: 14023 fields, at most 1000'],
       },
     });
   });

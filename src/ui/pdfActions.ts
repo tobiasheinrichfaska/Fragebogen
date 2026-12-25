@@ -184,6 +184,15 @@ export function fromPackageText(
     };
   }
   const decoded = decodePackage(raw, registry);
+  if (!decoded.ok && decoded.tooMuch !== undefined) {
+    return {
+      kind: 'error',
+      message: {
+        tone: 'error',
+        text: `Die Daten sind umfangreicher, als diese App sie zeigen kann, und werden nicht geöffnet. ${decoded.tooMuch}`,
+      },
+    };
+  }
   if (!decoded.ok) {
     return {
       kind: 'error',

@@ -1,7 +1,6 @@
 // One input per field type. Text-like fields keep the typed text locally and hand it over on
 // "Weiter" (normalising every keystroke would fight the person); choices answer immediately.
 import type { ChangeEvent } from 'react';
-import { answerSuggestions } from '../logic/answerSuggestions';
 import type { PartData } from '../logic/form';
 import type {
   ChoiceOption,
@@ -24,9 +23,9 @@ import {
 } from '../logic/options';
 import { CalendarInput } from './CalendarInput';
 import { DateEntry } from './DateEntry';
-import { errorLink, INPUT_MODE, isTextLike } from './fieldKinds';
+import { errorLink, INPUT_MODE, isTextLike, suggestionOptions } from './fieldKinds';
 import { RadioButtons } from './RadioButtons';
-import { SearchSelect } from './SearchSelect';
+import { SearchSelect, type SearchOption } from './SearchSelect';
 
 // Dates and months show their mask instead (logic/typing.ts); it stays the placeholder for screen readers.
 const PLACEHOLDER: Partial<Record<FieldType, string>> = {
@@ -68,6 +67,8 @@ interface Props {
   onSubmit: () => void;
   /** The form and the role's answers so far: a calendar's month, suggestions from answers. */
   context?: { definition: FormDefinition; data: PartData };
+  /** The suggestions from earlier answers (`suggestionOptions`), where many inputs share one list. */
+  offered?: readonly SearchOption[];
   /** The answers offered now (optionConditions.ts); all options of the field without it. */
   options?: readonly ChoiceOption[];
   /** Id of the error message shown for the field, while there is one. */
@@ -88,6 +89,7 @@ export function FieldInput({
   onChoose,
   onSubmit,
   context,
+  offered,
   options,
   errorId,
   selectOnArrow = false,
@@ -112,11 +114,10 @@ export function FieldInput({
     !REFERENCE_LISTS[field.suggestionsFrom]
   ) {
     // Offered from earlier answers (e.g. the employees, the Lohnarten); any other text is fine.
-    const offered = context ? answerSuggestions(context.definition, field, context.data) : [];
     return (
       <SearchSelect
         id={id}
-        options={offered.map((label) => ({ value: label, label }))}
+        options={offered ?? (context ? suggestionOptions(field, context) : [])}
         text={text}
         onText={onText}
         onPick={(option) => onText(option.label)}

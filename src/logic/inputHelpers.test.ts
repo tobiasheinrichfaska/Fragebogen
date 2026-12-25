@@ -154,6 +154,12 @@ describe('placeholders in question texts', () => {
     );
   });
 
+  it('shortens an answer of any length: a crafted form may name it many times', () => {
+    const long = fillPlaceholders(text, fieldOf, () => 'x'.repeat(100_000));
+    expect(long.length).toBeLessThan(1_100);
+    expect(long).toContain('…');
+  });
+
   // Chrome evaluation 2026-11-13 (part 3 B1): „Erika“ „Musterfrau“.
   it('quotes two answers side by side once, as one name', () => {
     const first: FieldDefinition = { ...plain, id: 'vorname', label: 'Vorname' };

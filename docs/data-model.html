@@ -719,6 +719,10 @@ erforderlichen Rollen vorhanden und alle <code>partLinks</code> verknüpft.</p>
 Formulardefinition in einem JCS-Dokument. Es steht auf den Datenseiten, in den QR-Codes und im Zwischenstand. <code>decodePackage</code> prüft streng; die
 Definition muss den Hash haben, den das Siegel nennt. Kennt die App den Hash, gilt <code>origin: "published"</code>, sonst <code>"embedded"</code>
 (unverändert, aber nicht von dieser App veröffentlicht – wird so angezeigt).</p>
+<p><strong>Zu viel in einer Datei</strong> (25.12.2026): <code>packageExcess</code> (<code>packageLimits.ts</code>) nennt eine Tabelle mit mehr Zeilen als
+<code>maxRows</code> – in jeder Fassung – oder Antworten von zusammen mehr als 2.000.000 Zeichen (<code>MAX_SHOWN_TEXT</code>; eine Antwort zählt in jeder Frage, die sie
+übernimmt); <code>decodePackage</code> gibt es als <code>tooMuch</code> zurück, die App lehnt die Datei mit dieser Meldung ab. Die Definition selbst hat eigene Grenzen
+(<code>DEFINITION_LIMITS</code> in <code>formDefinition.ts</code>: Felder, Spalten, Antworten, Regeln, Bezeichnungen, Platzhalter, Text einer Tabelle).</p>
 <table>
   <tr><th>Träger</th><th>Format</th><th>Lesen</th></tr>
   <tr><td>Datenseiten (Text)</td><td>Kopf <code>FRAGEBOGEN-DATEN 1 ID … ZEILEN n BYTES len</code> und <code>SHA256 …</code>; dann deflate + base64url in Zeilen zu 96 Zeichen mit Nummer und 4-stelliger Prüfsumme</td><td>Beliebige Reihenfolge, zusätzlicher Leerraum egal; beschädigte und fehlende Zeilen werden mit Nummer genannt (<code>DATA_LINES_MESSAGES</code>)</td></tr>

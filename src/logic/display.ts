@@ -180,7 +180,7 @@ export function fillPlaceholders(
         const field = fieldOf(id);
         const value = valueOf(id);
         if (!field || value === undefined || value === null) return '';
-        return `${match.startsWith(' ') ? ' ' : ''}„${displayValue(field, value)}“`;
+        return `${match.startsWith(' ') ? ' ' : ''}„${quotedValue(field, value)}“`;
       })
       // Two answers side by side read as one: „Erika Musterfrau“, not „Erika“ „Musterfrau“
       // (Chrome evaluation 2026-11-13, part 3 B1).
@@ -190,7 +190,8 @@ export function fillPlaceholders(
 
 /**
  * A field's `suggestedText` with every placeholder replaced by that answer as it would be typed;
- * undefined while one of them is unanswered, so nothing half is proposed.
+ * undefined while one of them is unanswered, so nothing half is proposed — nor anything longer than
+ * a question names (`MAX_QUOTED_LENGTH`): a cut one would become a wrong answer.
  */
 export function suggestedText(
   template: string,
@@ -202,7 +203,9 @@ export function suggestedText(
     const field = fieldOf(id);
     const value = valueOf(id);
     if (!field || value === undefined || value === null) complete = false;
-    return `${match.startsWith(' ') ? ' ' : ''}${field ? editValue(field, value) : ''}`;
+    const typed = field ? editValue(field, value) : '';
+    if (typed.length > MAX_QUOTED_LENGTH) complete = false;
+    return complete ? `${match.startsWith(' ') ? ' ' : ''}${typed}` : '';
   });
   return complete && text.trim() !== '' ? text : undefined;
 }
@@ -213,11 +216,11 @@ export function displayValue(field: FieldDefinition, value: FieldValue | undefin
   return FORMATTERS[field.type](value, field);
 }
 
-/** How much of an answer a message repeats; the longest text a published form lets a role take over. */
+/** How much of an answer a message or a question repeats; the longest text a published form lets a role take over. */
 const MAX_QUOTED_LENGTH = 1000;
 
 /**
- * An answer as a message quotes it: many messages may repeat the same one, so a crafted answer of
+ * An answer as a message or a question quotes it: many may repeat the same one, so a crafted answer of
  * any length is cut (audit 2026-12-25).
  */
 export function quotedValue(field: FieldDefinition, value: FieldValue | undefined): string {

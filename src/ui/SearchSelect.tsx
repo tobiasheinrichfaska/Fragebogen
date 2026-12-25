@@ -12,6 +12,8 @@ export interface SearchOption {
   keywords?: string;
 }
 
+const NONE = { shown: [], more: 0 } satisfies ReturnType<typeof filterOptions>;
+
 interface Props {
   id?: string;
   options: readonly SearchOption[];
@@ -50,7 +52,8 @@ export function SearchSelect({
   // an empty box, so Enter passes a question nobody answered (audit 2026-12-25).
   const [moved, setMoved] = useState<number | undefined>();
   const active = moved ?? (text.trim() === '' ? -1 : 0);
-  const { shown, more } = filterOptions(options, text);
+  // A closed list shows nothing; a table has one per cell (audit 2026-12-25).
+  const { shown, more } = open ? filterOptions(options, text) : NONE;
   // The marked entry stays in sight: Enter takes it (audit 2026-12-24).
   useEffect(() => {
     document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: 'nearest' });
