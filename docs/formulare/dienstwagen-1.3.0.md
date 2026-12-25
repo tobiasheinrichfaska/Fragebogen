@@ -8,8 +8,8 @@
 | Formular | dienstwagen, Version 1.3.0 |
 | Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
 | Gültigkeit | gilt für „Angaben gelten ab“ ab 01.01.2026 |
-| Stand | zuletzt überarbeitet am 25.12.2026 um 11:32 |
-| Definition (SHA-256) | df0c24997aa4806da4bb648665d349dff4f535a46b689c83bd937270de20bd2f |
+| Stand | zuletzt überarbeitet am 25.12.2026 um 12:54 |
+| Definition (SHA-256) | 84a5de4d4368a014115bf4ed29ed1c7ca2f6578fb22c059e8bca15ac4581b189 |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für diese Angaben schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Nur einen Verzicht auf die Nutzung erklärt die Person auf Papier, weil die Finanzverwaltung ihn „schriftlich“ verlangt (BMF-Schreiben vom 03.03.2022 Rz. 20). |
 | Empfänger | Lohnabrechnende Stelle |
@@ -169,14 +169,15 @@ Nur Hinweise: Sie blockieren nichts und werden nicht unterschrieben. Sie erschei
 
 Grundlage: § 6 Abs. 1 Nr. 4 Satz 2 EStG; BMF-Schreiben vom 05.11.2021 und vom 03.03.2022 Rz. 11, 19, 20
 
-1. entfällt: wenn „Privatnutzung erlaubt“ mit „Nein“ beantwortet ist und „Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt“ mit „Ja“ beantwortet ist – Privatnutzung nicht erlaubt: kein Vorteil dafür, wenn das Verbot beim Lohnkonto belegt ist. Für die Fahrten zur ersten Tätigkeitsstätte bleiben 0,03 % des Listenpreises je Entfernungskilometer; ob er dafür nur zur Hälfte oder zu einem Viertel zählt, hängt vom Antrieb, vom Listenpreis und vom Tag der ersten Überlassung ab. (prüfen)
+1. entfällt: wenn „Privatnutzung erlaubt“ mit „Nein“ beantwortet ist und „Fahrten zwischen Wohnung und erster Tätigkeitsstätte erlaubt“ mit „Ja“ beantwortet ist – Privatnutzung nicht erlaubt: kein Vorteil dafür, wenn das Verbot beim Lohnkonto belegt ist. Für die Fahrten zur ersten Tätigkeitsstätte bleiben 0,03 % des Listenpreises je Entfernungskilometer (mit einem Fahrtenbuch gelten sie nicht); ob er dafür nur zur Hälfte oder zu einem Viertel zählt, hängt vom Antrieb, vom Listenpreis und vom Tag der ersten Überlassung ab. (prüfen)
 2. entfällt: wenn „Privatnutzung erlaubt“ mit „Nein“ beantwortet ist – Privatnutzung nicht erlaubt: kein Vorteil dafür, wenn das Verbot beim Lohnkonto belegt ist. (prüfen)
-3. 1 %: wenn bei „Antrieb“ „Verbrennungsmotor“ oder „Hybrid ohne Stecker“ gewählt ist – Kein ermäßigter Ansatz für diesen Antrieb.
-4. prüfen: wenn bei „Antrieb“ „reines Elektrofahrzeug“ oder „Plug-in-Hybrid (extern aufladbar)“ oder „Brennstoffzelle (Wasserstoff)“ gewählt ist und „Erstmals einer beschäftigten Person für Privatfahrten oder den Arbeitsweg überlassen am“ am oder vor dem 31.12.2018 liegt – Erste Überlassung vor 2019 (auch nur für den Arbeitsweg): Minderung um das Batteriesystem, nicht abgedeckt. (prüfen)
-5. 0,25 %: wenn bei „Antrieb“ „reines Elektrofahrzeug“ oder „Brennstoffzelle (Wasserstoff)“ gewählt ist und „Inländischer Listenpreis bei Erstzulassung“ mit „Werkseitige Sonderausstattung“ die Preisgrenze am „Kauf- oder Leasingbeginn beim Arbeitgeber“ nicht übersteigt – Kein CO2-Ausstoß und Bruttolistenpreis innerhalb der Grenze. (prüfen)
-6. 0,5 %: wenn bei „Antrieb“ „reines Elektrofahrzeug“ oder „Brennstoffzelle (Wasserstoff)“ gewählt ist – Kein CO2-Ausstoß, Bruttolistenpreis über der Grenze. (prüfen)
-7. 0,5 %: wenn bei „Antrieb“ „Plug-in-Hybrid (extern aufladbar)“ gewählt ist und „CO2-Emission“ oder „Elektrische Reichweite“ die Bedingung des Jahres von „Erstmals einer beschäftigten Person für Privatfahrten oder den Arbeitsweg überlassen am“ erfüllt – Plug-in-Hybrid erfüllt CO2- oder Reichweitenbedingung. (prüfen)
-8. 1 %: wenn bei „Antrieb“ „Plug-in-Hybrid (extern aufladbar)“ gewählt ist – Plug-in-Hybrid erfüllt weder CO2- noch Reichweitenbedingung. (prüfen)
+3. entfällt: wenn bei „Sonderfälle“ „Fahrtenbuch statt 1-%-Regelung“ angekreuzt ist – Fahrtenbuch statt 1-%-Regelung: Es zählen die tatsächlichen Kosten der privaten Fahrten und der Fahrten zur ersten Tätigkeitsstätte, kein Anteil vom Listenpreis (§ 8 Abs. 2 Satz 4 EStG). (prüfen)
+4. 1 %: wenn bei „Antrieb“ „Verbrennungsmotor“ oder „Hybrid ohne Stecker“ gewählt ist – Kein ermäßigter Ansatz für diesen Antrieb.
+5. prüfen: wenn bei „Antrieb“ „reines Elektrofahrzeug“ oder „Plug-in-Hybrid (extern aufladbar)“ oder „Brennstoffzelle (Wasserstoff)“ gewählt ist und „Erstmals einer beschäftigten Person für Privatfahrten oder den Arbeitsweg überlassen am“ am oder vor dem 31.12.2018 liegt – Erste Überlassung vor 2019 (auch nur für den Arbeitsweg): Minderung um das Batteriesystem, nicht abgedeckt. (prüfen)
+6. 0,25 %: wenn bei „Antrieb“ „reines Elektrofahrzeug“ oder „Brennstoffzelle (Wasserstoff)“ gewählt ist und „Inländischer Listenpreis bei Erstzulassung“ mit „Werkseitige Sonderausstattung“ die Preisgrenze am „Kauf- oder Leasingbeginn beim Arbeitgeber“ nicht übersteigt – Kein CO2-Ausstoß und Bruttolistenpreis innerhalb der Grenze. (prüfen)
+7. 0,5 %: wenn bei „Antrieb“ „reines Elektrofahrzeug“ oder „Brennstoffzelle (Wasserstoff)“ gewählt ist – Kein CO2-Ausstoß, Bruttolistenpreis über der Grenze. (prüfen)
+8. 0,5 %: wenn bei „Antrieb“ „Plug-in-Hybrid (extern aufladbar)“ gewählt ist und „CO2-Emission“ oder „Elektrische Reichweite“ die Bedingung des Jahres von „Erstmals einer beschäftigten Person für Privatfahrten oder den Arbeitsweg überlassen am“ erfüllt – Plug-in-Hybrid erfüllt CO2- oder Reichweitenbedingung. (prüfen)
+9. 1 %: wenn bei „Antrieb“ „Plug-in-Hybrid (extern aufladbar)“ gewählt ist – Plug-in-Hybrid erfüllt weder CO2- noch Reichweitenbedingung. (prüfen)
 
 ## Sonderfälle, die Abschließen und Weitergeben sperren
 

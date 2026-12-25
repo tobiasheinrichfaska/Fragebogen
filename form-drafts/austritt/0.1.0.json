@@ -1,7 +1,7 @@
 {
   "id": "austritt",
   "version": "0.1.0",
-  "revised": "2026-12-24T22:09",
+  "revised": "2026-12-25T12:54",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht.",
@@ -1973,6 +1973,11 @@
           "when": { "field": "agBeendigungsart", "equals": "befristung" },
           "check": true,
           "reason": "Ende einer Befristung: Es wird über die Angaben zur Befristung bescheinigt."
+        },
+        {
+          "value": "entfällt",
+          "when": { "field": "agBeendigungsart", "equals": "tod" },
+          "reason": "Nach dem Tod gibt es keine Arbeitsbescheinigung."
         }
       ]
     },
@@ -2036,6 +2041,11 @@
           "value": "nein",
           "when": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
           "reason": "Weder Abfindung noch Urlaubsabgeltung, Arbeitsentgelt über das Ende hinaus oder Vorruhestandsleistung."
+        },
+        {
+          "value": "entfällt",
+          "when": { "field": "agBeendigungsart", "equals": "tod" },
+          "reason": "Nach dem Tod gibt es keine Arbeitsbescheinigung."
         }
       ]
     },
@@ -2054,6 +2064,19 @@
           "when": { "field": "agKuendigungForm", "equals": "anders" },
           "check": true,
           "reason": "Ohne Schriftform ist die Kündigung unwirksam (§ 623 BGB); vor der Bescheinigung klären."
+        },
+        {
+          "value": "entfällt",
+          "when": {
+            "field": "agBeendigungsart",
+            "in": ["aufhebungsvertrag", "befristung", "ausbildungsende", "gesetzTarif"]
+          },
+          "reason": "Das Arbeitsverhältnis endet nicht durch eine Kündigung."
+        },
+        {
+          "value": "entfällt",
+          "when": { "field": "agBeendigungsart", "equals": "tod" },
+          "reason": "Nach dem Tod gibt es keine Arbeitsbescheinigung."
         }
       ]
     },
@@ -2091,6 +2114,19 @@
             ]
           },
           "reason": "Kündigung wegen des Verhaltens oder ohne Kündigungsschutzgesetz: keine Sozialauswahl."
+        },
+        {
+          "value": "entfällt",
+          "when": {
+            "field": "agBeendigungsart",
+            "in": ["kuendigungPerson", "befristung", "ausbildungsende", "gesetzTarif"]
+          },
+          "reason": "Die Arbeitsbescheinigung fragt danach nur bei einer Kündigung durch den Arbeitgeber und bei einem Aufhebungsvertrag."
+        },
+        {
+          "value": "entfällt",
+          "when": { "field": "agBeendigungsart", "equals": "tod" },
+          "reason": "Nach dem Tod gibt es keine Arbeitsbescheinigung."
         }
       ]
     }

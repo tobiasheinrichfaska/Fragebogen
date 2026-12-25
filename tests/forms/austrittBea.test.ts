@@ -167,6 +167,51 @@ describe('Kündigung, Sozialauswahl and Abmahnung', () => {
   });
 });
 
+// Audit 2026-12-25: where the Arbeitsbescheinigung asks nothing, the Kanzlei was told to determine it.
+describe('the proposals for the Arbeitsbescheinigung say where there is nothing to determine', () => {
+  const FIELDS = [
+    'beendigungDurch',
+    'leistungBeiBeendigung',
+    'kuendigungSchriftlich',
+    'sozialauswahl',
+  ];
+  const values = (agBeendigungsart: string, more: Record<string, unknown> = {}) => {
+    const q = draftWith({ agBeendigungsart, agSonderfall: 'keiner', ...more });
+    return FIELDS.map((id) => proposal(q, id));
+  };
+  // Without the open days of holiday the payments stay „ungewiss“.
+  it.each<[string, (string | undefined)[], Record<string, unknown>?]>([
+    ['kuendigungArbeitgeber', ['1', 'ungewiss', undefined, undefined]],
+    [
+      'kuendigungArbeitgeber',
+      ['1', 'ungewiss', 'ja', 'nein'],
+      {
+        agKuendigungForm: 'papier',
+        agKuendigungsgrund: 'betriebsbedingt',
+        agSozialauswahl: 'nein',
+      },
+    ],
+    ['kuendigungPerson', ['2', 'ungewiss', undefined, 'entfällt']],
+    ['kuendigungPerson', ['2', 'ungewiss', 'ja', 'entfällt'], { agKuendigungForm: 'papier' }],
+    ['aufhebungsvertrag', ['4', 'ungewiss', 'entfällt', undefined]],
+    ['aufhebungsvertrag', ['4', 'ungewiss', 'entfällt', 'ja'], { agSozialauswahl: 'ja' }],
+    ['befristung', ['entfällt', 'ungewiss', 'entfällt', 'entfällt']],
+    ['ausbildungsende', ['6', 'ungewiss', 'entfällt', 'entfällt']],
+    ['gesetzTarif', ['6', 'ungewiss', 'entfällt', 'entfällt']],
+    ['tod', ['entfällt', 'entfällt', 'entfällt', 'entfällt']],
+  ])('%s: %j', (art, expected, more) => {
+    expect(values(art, more)).toEqual(expected);
+  });
+
+  it('names the reason after a death', () => {
+    const q = draftWith({ agBeendigungsart: 'tod', agSonderfall: 'keiner' });
+    for (const found of derive(q, form.definition).filter((d) => FIELDS.includes(d.id))) {
+      expect(found.reason).toBe('Nach dem Tod gibt es keine Arbeitsbescheinigung.');
+      expect(found.check).toBe(false);
+    }
+  });
+});
+
 describe('payments because of the end', () => {
   const BASE = { agBeendigungsart: 'aufhebungsvertrag', agSonderfall: 'keiner' };
 

@@ -8,8 +8,8 @@
 | Formular | austritt, Version 0.1.0 |
 | Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
 | Gültigkeit | gilt für „Ende des Arbeitsverhältnisses“ ab 01.01.2026 |
-| Stand | zuletzt überarbeitet am 24.12.2026 um 22:09 |
-| Definition (SHA-256) | f64b11299ed9e0c0ad33a0a3a8f56450292afad19fa1ff3f976af56c2280862b |
+| Stand | zuletzt überarbeitet am 25.12.2026 um 12:54 |
+| Definition (SHA-256) | 72c88f2450f5fae32384d867a3831acc4a0aac71040df566c6b7f2d7f0a9d27d |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht. |
 | Empfänger | Lohnabrechnende Stelle |
@@ -437,6 +437,7 @@ Grundlage: Bundesagentur für Arbeit, Schlüsselverzeichnis zur elektronischen A
 5. 4: wenn bei „Art des Endes“ „Aufhebungsvertrag (Ende im Einvernehmen)“ gewählt ist – Aufhebungsvertrag; der Arbeitgeber hätte nicht oder nicht zum selben Zeitpunkt gekündigt.
 6. 6: wenn bei „Art des Endes“ „Ende der Ausbildung ohne Weiterbeschäftigung“ oder „Ende kraft Gesetzes oder Tarifvertrags, z. B. durch eine tarifliche Altersgrenze“ gewählt ist – Ende kraft Gesetzes oder Tarifvertrags, z. B. mit dem Ende der Ausbildung.
 7. entfällt: wenn bei „Art des Endes“ „Ende einer Befristung (das Datum ist erreicht oder der Zweck erfüllt)“ gewählt ist – Ende einer Befristung: Es wird über die Angaben zur Befristung bescheinigt. (prüfen)
+8. entfällt: wenn bei „Art des Endes“ „Tod der beschäftigten Person“ gewählt ist – Nach dem Tod gibt es keine Arbeitsbescheinigung.
 
 ## Vorschlag Arbeitsbescheinigung: Leistungen wegen der Beendigung (erste passende Regel gilt; die App entscheidet nicht)
 
@@ -451,6 +452,7 @@ Grundlage: §§ 157, 158 SGB III; BA-Verfahrensbeschreibung zur Arbeitsbescheini
 7. ungewiss: wenn bei „Vorruhestandsleistung“ „Steht noch nicht fest“ gewählt ist – Eine Vorruhestandsleistung steht noch nicht fest.
 8. ungewiss: wenn nicht zutrifft, dass bei „Art des Endes“ „Tod der beschäftigten Person“ gewählt ist und „Offene Urlaubstage am Ende“ leer ist – Die offenen Urlaubstage fehlen noch; vor der Bescheinigung nachfragen. (prüfen)
 9. nein: wenn nicht zutrifft, dass bei „Art des Endes“ „Tod der beschäftigten Person“ gewählt ist – Weder Abfindung noch Urlaubsabgeltung, Arbeitsentgelt über das Ende hinaus oder Vorruhestandsleistung.
+10. entfällt: wenn bei „Art des Endes“ „Tod der beschäftigten Person“ gewählt ist – Nach dem Tod gibt es keine Arbeitsbescheinigung.
 
 ## Vorschlag Arbeitsbescheinigung: Kündigung schriftlich (erste passende Regel gilt; die App entscheidet nicht)
 
@@ -458,6 +460,8 @@ Grundlage: § 623 BGB
 
 1. ja: wenn bei „Form der Kündigung“ „Auf Papier, eigenhändig unterschrieben, im Original übergeben oder geschickt“ gewählt ist – Die Kündigung wurde auf Papier mit eigenhändiger Unterschrift erklärt.
 2. nein: wenn bei „Form der Kündigung“ „Anders, z. B. per E-Mail, Fax, Messenger, als Scan, elektronisch signiert oder mündlich“ gewählt ist – Ohne Schriftform ist die Kündigung unwirksam (§ 623 BGB); vor der Bescheinigung klären. (prüfen)
+3. entfällt: wenn bei „Art des Endes“ „Aufhebungsvertrag (Ende im Einvernehmen)“ oder „Ende einer Befristung (das Datum ist erreicht oder der Zweck erfüllt)“ oder „Ende der Ausbildung ohne Weiterbeschäftigung“ oder „Ende kraft Gesetzes oder Tarifvertrags, z. B. durch eine tarifliche Altersgrenze“ gewählt ist – Das Arbeitsverhältnis endet nicht durch eine Kündigung.
+4. entfällt: wenn bei „Art des Endes“ „Tod der beschäftigten Person“ gewählt ist – Nach dem Tod gibt es keine Arbeitsbescheinigung.
 
 ## Vorschlag Arbeitsbescheinigung: Sozialauswahl vorgenommen (erste passende Regel gilt; die App entscheidet nicht)
 
@@ -467,6 +471,8 @@ Grundlage: BEA-Datensatz, Datenbaustein DBKE (Feld SAW); Vordruck Nr. 54 und 55
 2. nein: wenn bei „Sozialauswahl“ „Nein“ gewählt ist – Eine Sozialauswahl wurde nicht getroffen.
 3. entfällt: wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ gewählt ist und bei „Grund der Kündigung“ „Aus Gründen in der Person, z. B. wegen langer Krankheit“ gewählt ist – Personenbedingte Kündigung: Die Sozialauswahl entfällt.
 4. nein: wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ gewählt ist und bei „Grund der Kündigung“ „Wegen des Verhaltens der Person, z. B. eines Verstoßes gegen ihre Pflichten“ oder „Ohne solchen Grund – das Kündigungsschutzgesetz gilt nicht (Kleinbetrieb oder weniger als sechs Monate beschäftigt)“ gewählt ist – Kündigung wegen des Verhaltens oder ohne Kündigungsschutzgesetz: keine Sozialauswahl.
+5. entfällt: wenn bei „Art des Endes“ „Kündigung durch die beschäftigte Person“ oder „Ende einer Befristung (das Datum ist erreicht oder der Zweck erfüllt)“ oder „Ende der Ausbildung ohne Weiterbeschäftigung“ oder „Ende kraft Gesetzes oder Tarifvertrags, z. B. durch eine tarifliche Altersgrenze“ gewählt ist – Die Arbeitsbescheinigung fragt danach nur bei einer Kündigung durch den Arbeitgeber und bei einem Aufhebungsvertrag.
+6. entfällt: wenn bei „Art des Endes“ „Tod der beschäftigten Person“ gewählt ist – Nach dem Tod gibt es keine Arbeitsbescheinigung.
 
 ## Sonderfälle, die Abschließen und Weitergeben sperren
 

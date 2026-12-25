@@ -244,6 +244,26 @@ describe('0,03 % a month or 0,002 % per day driven', () => {
     },
   );
 
+  // Audit 2026-12-25: the check sheet of the PDF shows the proposal, but not the hint beside it.
+  it.each(['verbrenner', 'hybrid', 'elektro', 'plugin', 'brennstoff'])(
+    'proposes no share of the list price with a logbook: %s',
+    (agAntrieb) => {
+      const car = { agAntrieb, agListenpreis: '50.000', agSonderausstattung: '0', ...PRIVATE };
+      const logbook = rate({ ...car, agSonderfaelle: ['fahrtenbuch'] });
+      expect(logbook).toMatchObject({ value: 'entfällt', check: true });
+      expect(logbook?.reason).toContain('§ 8 Abs. 2 Satz 4 EStG');
+      expect(rate({ ...car, agSonderfaelle: ['keine'] })?.value).not.toBe('entfällt');
+    },
+  );
+
+  it('keeps the rule for forbidden private use with a logbook, without its 0,03 %', () => {
+    const car = { agAntrieb: 'verbrenner', agSonderfaelle: ['fahrtenbuch'] };
+    expect(rate({ ...car, ...BANNED })?.reason).toContain('Privatnutzung nicht erlaubt');
+    const commuting = rate({ ...car, ...COMMUTING });
+    expect(commuting?.reason).toContain('Privatnutzung nicht erlaubt');
+    expect(commuting?.reason).toContain('(mit einem Fahrtenbuch gelten sie nicht)');
+  });
+
   it('names what the method needs', () => {
     const [hint] = checkHints(employer(single(false)), form.definition);
     expect(hint?.message).toContain('höchstens 180 Fahrten im Jahr');
