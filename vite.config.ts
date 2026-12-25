@@ -223,6 +223,7 @@ export default defineConfig(({ mode }) => ({
     // `npm run test:coverage` (the CI; it needs more memory). The UI is left out: it is
     // run mainly by the end-to-end tests, in the built file, where nothing is measured; a few unit
     // tests (tests/static/, tests/io/) render single components or call its helpers.
+    // Measured, a test takes several times as long: the script allows 30 instead of 5 seconds.
     coverage: {
       provider: 'v8',
       include: ['src/logic/**/*.ts', 'src/io/**/*.ts', 'src/build/**/*.ts', 'deploy/**/*.ts'],

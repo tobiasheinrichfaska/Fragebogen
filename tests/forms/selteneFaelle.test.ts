@@ -411,7 +411,7 @@ describe('where the mark stands', () => {
     expect(once(marked)).toBe(1);
     expect(marked.indexOf(RARE_CASE)).toBeLessThan(marked.indexOf('Vorschlag Personengruppe'));
     expect(once(await text(COMMON))).toBe(0);
-  }, 60_000);
+  }, 300_000);
 
   it('in the hand-over with the proposals to check, never in the import file', () => {
     const parsed = parseExportMappings(structuredClone(mappingsRaw));
