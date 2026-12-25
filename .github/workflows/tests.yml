@@ -131,17 +131,17 @@ jobs:
   # The next two run for pull requests and manual runs, not after a push, and hold up no publication
   # (Tobias 2026-12-23): measuring takes longer than testing, and a macOS runner may be long in coming.
 
-  # The unit tests again, all of them, measured on four runners at the same time (Tobias 2026-12-25);
-  # „coverage“ puts the four results together and is red below the bounds in vite.config.ts.
+  # The unit tests again, all of them, measured on five runners at the same time (Tobias 2026-12-25);
+  # „coverage“ puts the five results together and is red below the bounds in vite.config.ts.
   coverageteile:
-    name: Testabdeckung Teil ${{ matrix.teil }} von 4
+    name: Testabdeckung Teil ${{ matrix.teil }} von 5
     if: github.event_name != 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        teil: [1, 2, 3, 4]
+        teil: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -150,7 +150,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: >-
-          npm run test:coverage -- --shard=${{ matrix.teil }}/4 --reporter=default --reporter=blob
+          npm run test:coverage -- --shard=${{ matrix.teil }}/5 --reporter=default --reporter=blob
           --outputFile.blob=messung/teil-${{ matrix.teil }}.json
       - uses: actions/upload-artifact@v4
         with:
@@ -180,7 +180,7 @@ jobs:
           pattern: messung-*
           path: messung
           merge-multiple: true
-      - run: test "$(ls messung | wc -l)" = 4
+      - run: test "$(ls messung | wc -l)" = 5
       - run: npm run test:coverage -- --merge-reports=messung
 
   # MT-132: PDFKit, the framework behind Apple's Preview, asks for the password of a protected PDF,
