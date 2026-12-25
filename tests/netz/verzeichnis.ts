@@ -51,8 +51,15 @@ const NOT_TRACKED = [
   /^(zugang|public|private|aufgaben)\/.*$|^testbereiche\.yml$|^scripts\/zweigregel\.mjs$|^Buergerverein-Verwaltung\/.*$/,
 ];
 
-/** Named files and folders that are not there. */
-export function missing(rows: readonly Row[], tracked: readonly string[]): string[] {
+/** Whether a name in backticks is a path of this repository that has to exist. */
+export const isRepositoryPath = (name: string) =>
+  looksLikePath(name) && !NOT_TRACKED.some((allowed) => allowed.test(name));
+
+/**
+ * Whether a file or folder of that name exists: the path from the root of the repository, `anywhere`
+ * also the end of a path.
+ */
+export function finder(tracked: readonly string[]): (name: string, anywhere: boolean) => boolean {
   const folders = new Set(
     tracked.flatMap((path) => {
       const parts = path.split('/');
@@ -60,17 +67,22 @@ export function missing(rows: readonly Row[], tracked: readonly string[]): strin
     }),
   );
   const all = [...tracked, ...folders];
+  return (name, anywhere) => {
+    const exact = pattern(name);
+    const wanted = anywhere ? new RegExp(`(^|/)${exact.source.slice(1)}`) : exact;
+    return all.some((path) => wanted.test(path) || wanted.test(path.replace(/\/$/, '')));
+  };
+}
+
+/** Named files and folders that are not there. */
+export function missing(rows: readonly Row[], tracked: readonly string[]): string[] {
+  const exists = finder(tracked);
   return rows.flatMap(({ subjects, named }) =>
-    named.filter(looksLikePath).flatMap((name) => {
-      if (NOT_TRACKED.some((allowed) => allowed.test(name))) return [];
+    named
+      .filter(isRepositoryPath)
       // A description may name a neighbour without its folder.
-      const exact = pattern(name);
-      const tail = new RegExp(`(^|/)${exact.source.slice(1)}`);
-      const found = subjects.includes(name)
-        ? all.some((path) => exact.test(path) || exact.test(path.replace(/\/$/, '')))
-        : all.some((path) => tail.test(path) || tail.test(path.replace(/\/$/, '')));
-      return found ? [] : [`${subjects[0] ?? '?'}: ${name}`];
-    }),
+      .filter((name) => !exists(name, !subjects.includes(name)))
+      .map((name) => `${subjects[0] ?? '?'}: ${name}`),
   );
 }
 

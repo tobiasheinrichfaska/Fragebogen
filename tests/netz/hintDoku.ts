@@ -3,6 +3,9 @@
 //   - a list of type words at the start of a parenthesis ("(Betrag, Betrag, Datum; wahlweise …)"),
 //   - a number of arguments ("alle 33 Felder", "zusammen 18 Felder", "acht weitere"),
 //   - a reference to another test ("die Argumente von `x`", "wie `x`", "dieselben Argumente").
+//
+// Prose cannot be read well enough to notice every added argument. So the guide for forms also
+// carries the full list, written from the code (`signatureTable`); that one is compared as a whole.
 import type { FieldType } from '../../src/logic/model';
 
 export interface Signature {
@@ -241,4 +244,23 @@ export function payProblems(section: string, tests: Tests): string[] {
     .map((m) => m[1] ?? '')
     .filter((name) => !contains(tests[name]?.args ?? [], ['choice', 'money', 'money']))
     .map((name) => `${name}: takes no bAV kind, contribution and subsidy`);
+}
+
+const START = '<!-- HINT_TESTS: npm run catalogue -->';
+const END = '<!-- /HINT_TESTS -->';
+
+/** The document with its list of arguments written anew from the code. */
+export function withSignatures(doc: string, tests: Tests): string {
+  const [from, to] = [doc.indexOf(START), doc.indexOf(END)];
+  if (from < 0 || to < from) throw new Error('The list of arguments has lost its marks.');
+  const list = (types: readonly FieldType[]) => types.map((type) => `\`${type}\``).join(', ');
+  const lines = Object.entries(tests).map(([name, test]) => {
+    const optional = test.args.slice(mandatory(test));
+    return `- **\`${name}\`** ${String(test.args.length)}: ${list(test.args.slice(0, mandatory(test)))}${
+      optional.length === 0
+        ? ''
+        : ` – wahlweise dahinter bis zu ${String(optional.length)}: ${list(optional)}`
+    }`;
+  });
+  return `${doc.slice(0, from + START.length)}\n\n${lines.join('\n')}\n\n${doc.slice(to)}`;
 }

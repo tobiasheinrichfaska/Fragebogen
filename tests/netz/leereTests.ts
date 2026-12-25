@@ -31,11 +31,12 @@ function testCall(call: ts.CallExpression): { kind: string; each?: ts.CallExpres
   if (chain.some((part) => /^(skip|todo|step|use|beforeEach|afterEach|setTimeout)$/.test(part))) {
     return undefined;
   }
-  return { kind: target.text, ...(each && chain.at(-1) === 'each' ? { each } : {}) };
+  const kind = chain.includes('describe') ? 'describe' : target.text;
+  return { kind, ...(each && chain.at(-1) === 'each' ? { each } : {}) };
 }
 
 /** The line vitest gives a test: where the title is handed over, behind the table of `.each`. */
-const lineOf = (file: ts.SourceFile, node: ts.CallExpression, each?: ts.CallExpression) =>
+const lineOf = (file: ts.SourceFile, node: ts.Node, each?: ts.CallExpression) =>
   file.getLineAndCharacterOfPosition(each ? each.getEnd() : node.getStart()).line + 1;
 
 const calledName = (call: ts.CallExpression) => {
@@ -45,7 +46,6 @@ const calledName = (call: ts.CallExpression) => {
   }
   return ts.isIdentifier(target) ? target.text : '';
 };
-const ASSERTS = /^(expect|assert)/;
 
 /**
  * The names of the functions, anywhere in the sources, that assert — directly or through others.
@@ -80,32 +80,110 @@ export function assertingHelpers(sources: readonly Source[], sure = false): Set<
   return asserting;
 }
 
-/** Whether a node asserts whenever it runs through: not only in one branch or per list entry. */
+/** The root of a chain is `expect(…)`, `expect.soft(…)` or `expect.poll(…)`. */
+function onExpect(node: ts.Expression): boolean {
+  if (ts.isPropertyAccessExpression(node)) return onExpect(node.expression);
+  if (!ts.isCallExpression(node)) return false;
+  return isExpectCall(node) || onExpect(node.expression);
+}
+
+function isExpectCall(node: ts.CallExpression): boolean {
+  const target = node.expression;
+  if (ts.isIdentifier(target)) return target.text === 'expect';
+  return (
+    ts.isPropertyAccessExpression(target) &&
+    ts.isIdentifier(target.expression) &&
+    target.expression.text === 'expect' &&
+    /^(soft|poll)$/.test(target.name.text)
+  );
+}
+
+/** A call that checks something: a matcher behind `expect(…)`, `expect.fail()`, `assertX(…)`. */
+function isAssertion(node: ts.CallExpression): boolean {
+  const target = node.expression;
+  if (ts.isPropertyAccessExpression(target)) {
+    if (onExpect(target.expression)) return true;
+    const root = target.expression;
+    return (
+      ts.isIdentifier(root) &&
+      ((root.text === 'expect' && /^(fail|unreachable)$/.test(target.name.text)) ||
+        /^assert/.test(root.text))
+    );
+  }
+  return ts.isIdentifier(target) && /^(assert|expect[A-Z])/.test(target.text);
+}
+
+/** `expect(x);` checks nothing, but counts as an assertion when it runs. */
+export function bareExpects(source: Source): { path: string; line: number; title: string }[] {
+  const file = parse(source);
+  const found: { path: string; line: number; title: string }[] = [];
+  walk(file, (node) => {
+    if (!ts.isCallExpression(node) || !isExpectCall(node)) return;
+    if (ts.isPropertyAccessExpression(node.parent)) return;
+    found.push({ path: source.path, line: lineOf(file, node), title: node.getText().slice(0, 80) });
+  });
+  return found;
+}
+
+/** Whether a node asserts; `sure`: whatever way it runs, not only in one branch or per list entry. */
 function asserts(node: ts.Node, helpers: ReadonlySet<string>, sure: boolean): boolean {
+  const inside = (part: ts.Node | undefined) => part !== undefined && asserts(part, helpers, sure);
+  if (sure) {
+    // `a?.(…)` may call nothing.
+    if (ts.isCallExpression(node) && ts.isOptionalChain(node)) return false;
+  }
   if (ts.isCallExpression(node)) {
+    if (isAssertion(node)) return true;
     const name = calledName(node);
-    if (ASSERTS.test(name) || helpers.has(name)) return true;
+    if (name !== 'expect' && helpers.has(name)) return true;
   }
   if (sure) {
-    // A callback may never be called.
+    // A callback may never be called; a step of Playwright always is.
     if (
       (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) &&
-      ts.isCallExpression(node.parent)
+      ts.isCallExpression(node.parent) &&
+      !/^test\.step$/.test(node.parent.expression.getText())
     ) {
-      return false;
+      return overFilledList(node.parent) && inside(node.body);
     }
-    // One branch of two, or a loop over a list that may be empty, does not count.
+    // One branch of two, or a loop that may not run, does not count.
     if (ts.isIfStatement(node)) {
-      return (
-        asserts(node.expression, helpers, sure) ||
-        (node.elseStatement !== undefined &&
-          asserts(node.thenStatement, helpers, sure) &&
-          asserts(node.elseStatement, helpers, sure))
-      );
+      return inside(node.expression) || (inside(node.thenStatement) && inside(node.elseStatement));
     }
-    if (ts.isForOfStatement(node) && !filledList(node.expression)) return false;
+    if (ts.isConditionalExpression(node)) {
+      return inside(node.condition) || (inside(node.whenTrue) && inside(node.whenFalse));
+    }
+    if (ts.isBinaryExpression(node) && /^(&&|\|\||\?\?)$/.test(node.operatorToken.getText())) {
+      return inside(node.left);
+    }
+    if (ts.isForOfStatement(node)) return filledList(node.expression) && inside(node.statement);
+    if (ts.isForStatement(node)) return countsUp(node) && inside(node.statement);
+    if (ts.isForInStatement(node) || ts.isCatchClause(node)) return false;
+    if (ts.isWhileStatement(node)) return inside(node.expression);
+    if (ts.isSwitchStatement(node)) return inside(node.expression);
   }
   return ts.forEachChild(node, (child) => asserts(child, helpers, sure) || undefined) === true;
+}
+
+/** `[…].map(…)`, `[…].forEach(…)` over a list with entries. */
+const overFilledList = (call: ts.CallExpression) =>
+  ts.isPropertyAccessExpression(call.expression) &&
+  /^(map|flatMap|forEach)$/.test(call.expression.name.text) &&
+  filledList(call.expression.expression);
+
+/** `for (let i = 0; i < 3; …)`: a loop whose first round is certain. */
+function countsUp(node: ts.ForStatement): boolean {
+  const start =
+    node.initializer && ts.isVariableDeclarationList(node.initializer)
+      ? node.initializer.declarations[0]?.initializer
+      : undefined;
+  const end = node.condition;
+  if (!start || !end || !ts.isBinaryExpression(end)) return false;
+  if (!ts.isNumericLiteral(start) || !ts.isNumericLiteral(end.right)) return false;
+  const [from, to] = [Number(start.text), Number(end.right.text)];
+  return end.operatorToken.getText() === '<'
+    ? from < to
+    : end.operatorToken.getText() === '<=' && from <= to;
 }
 
 /** A list written out with entries, or a constant of the same file written out so. */
@@ -142,24 +220,24 @@ export interface Finding {
   path: string;
   line: number;
   title: string;
-  /** `open`: whether it asserts only shows when it runs (`npx vitest … --expect.requireAssertions`). */
+  /** `open`: whether it asserts shows only when it runs (unit tests: `expect.requireAssertions`). */
   why: 'empty table' | 'no assertion' | 'open';
-  /** A table computed by the test: the rule may not apply to every row, to one it must. */
-  computed?: boolean;
 }
 
-/** A `return` of the test itself in front of the end: what follows it may not run. */
-function leavesEarly(body: ts.Node): boolean {
+/** A `return` of the test itself before anything was asserted: what follows it may not run. */
+function leavesEarly(body: ts.Node, helpers: ReadonlySet<string>): boolean {
   if (!ts.isBlock(body)) return false;
-  return body.statements.slice(0, -1).some((statement) => {
+  for (const statement of body.statements.slice(0, -1)) {
     let found = false;
     const look = (node: ts.Node) => {
       if (ts.isReturnStatement(node)) found = true;
       else if (!ts.isFunctionLike(node)) ts.forEachChild(node, look);
     };
     look(statement);
-    return found;
-  });
+    if (found) return true;
+    if (asserts(statement, helpers, true)) return false;
+  }
+  return false;
 }
 
 export function emptyTests(
@@ -194,26 +272,35 @@ export function emptyTests(
       return;
     }
     if (!asserts(body, helpers, false)) found.push({ ...at, why: 'no assertion' });
-    else if (leavesEarly(body.body) || !asserts(body.body, sureHelpers, true)) {
-      const computed = table !== undefined && !filledList(table);
-      found.push({ ...at, why: 'open', ...(computed ? { computed } : {}) });
+    else if (leavesEarly(body.body, sureHelpers) || !asserts(body.body, sureHelpers, true)) {
+      found.push({ ...at, why: 'open' });
     }
   });
   return found;
 }
 
-/** The lines of the table-driven tests: a computed table that is empty leaves no test there. */
-export function tableTests(source: Source): { line: number; title: string }[] {
+/** Tests written in a loop over a computed list: an empty one leaves no test and no word. */
+export function computedLoops(source: Source): { path: string; line: number; title: string }[] {
   const file = parse(source);
-  const found: { line: number; title: string }[] = [];
+  const found: { path: string; line: number; title: string }[] = [];
   walk(file, (node) => {
-    if (!ts.isCallExpression(node)) return;
-    const call = testCall(node);
-    if (!call?.each || call.kind === 'describe') return;
-    found.push({
-      line: lineOf(file, node, call.each),
-      title: node.arguments[0]?.getText() ?? '',
-    });
+    if (!ts.isCallExpression(node) || !testCall(node)) return;
+    for (let up: ts.Node = node.parent; !ts.isSourceFile(up); up = up.parent) {
+      const list = ts.isForOfStatement(up)
+        ? up.expression
+        : ts.isCallExpression(up) &&
+            ts.isPropertyAccessExpression(up.expression) &&
+            /^(forEach|map|flatMap)$/.test(up.expression.name.text)
+          ? up.expression.expression
+          : undefined;
+      if (list !== undefined && !filledList(list)) {
+        found.push({
+          path: source.path,
+          line: lineOf(file, up),
+          title: list.getText().slice(0, 80),
+        });
+      }
+    }
   });
   return found;
 }

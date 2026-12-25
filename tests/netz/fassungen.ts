@@ -62,50 +62,79 @@ export function listedDrafts(row: string): string[] {
   return out.concat(waiting.map((id) => `${id} (no version)`));
 }
 
+/** A form with a version next to it: "Sofortmeldung 1.1.0", "Personalfragebogen draft **1.4.0**". */
+const NAMED = new RegExp(
+  `(${NAMES})(?:es|s)?(?:-Entwurf)?( draft| Entwurf)?,? \\(?\\*{0,2}(\\d+\\.\\d+\\.\\d+)\\*{0,2}\\)?`,
+  'g',
+);
+const PUBLISHED = 'published|in production|production|veröffentlicht|produktiv|in Produktion';
+const NEWEST = 'newest|neueste[nrs]?|latest';
+const before = (words: string) =>
+  new RegExp(
+    `(?:^|[^\\p{L}])(?:${words})(?: (?:as|als|version|Fassung|is|ist|der|of|the))* $`,
+    'iu',
+  );
+const behind = (words: string) =>
+  new RegExp(
+    `^(?: (?:is|ist)(?: (?:now|the|jetzt|die))*| \\((?:[^)]*[ ,(])?| ?[–-] )? ?(?:${words})(?![\\p{L}])`,
+    'iu',
+  );
+const SAYS = {
+  draft: [before('drafts?|Entwurf|Entwürfe'), behind('(?:a |ein )?(?:draft|Entwurf)')],
+  published: [before(PUBLISHED), behind(PUBLISHED)],
+  newest: [before(`(?:${NEWEST})(?: (?:published|veröffentlichte))?`), behind(NEWEST)],
+} as const;
+
 /**
- * The claims of one paragraph or table row about single versions: "<form> draft <v>",
- * "<form> <v> … in production|published", "<v>: newest". History ("drafted", "was") is prose the
- * pattern does not reach.
+ * The claims of one paragraph or table row about single versions: that one is a draft, published or
+ * the newest. `read`: how many were understood; `wrong`: those that do not hold. History
+ * ("drafted 2026-11-05", "was published") is prose the patterns do not reach.
  */
-export function claims(text: string, published: Versions, drafts: Versions): string[] {
-  const out: string[] = [];
+export function claims(
+  text: string,
+  published: Versions,
+  drafts: Versions,
+): { read: number; wrong: string[] } {
+  const wrong: string[] = [];
+  let read = 0;
+  const check = (claim: string, holds: boolean, why: string) => {
+    read++;
+    if (!holds) wrong.push(`„${claim}“: ${why}`);
+  };
   const has = (versions: Versions, form: string, version: string) =>
     versions.get(form)?.includes(version) === true;
   const newest = (form: string) => published.get(form)?.at(-1);
-  const say = (claim: string, why: string) => out.push(`„${claim}“: ${why}`);
 
-  for (const m of text.matchAll(
-    new RegExp(`(${NAMES})(?:es)? (draft|Entwurf) (\\d+\\.\\d+\\.\\d+)`, 'g'),
-  )) {
-    const [claim, name = '', , version = ''] = m;
-    if (!has(drafts, formOf(name), version)) say(claim, 'no such draft in form-drafts/');
+  for (const m of text.matchAll(NAMED)) {
+    const [claim, name = '', infix, version = ''] = m;
+    const form = formOf(name);
+    const front = text.slice(0, m.index);
+    const back = text.slice(m.index + claim.length);
+    const says = (what: keyof typeof SAYS) => SAYS[what][0].test(front) || SAYS[what][1].test(back);
+    const shown = `${front.slice(-20)}${claim}${back.slice(0, 25)}`;
+    if (infix !== undefined || says('draft')) {
+      check(shown, has(drafts, form, version), 'no such draft in form-drafts/');
+    }
+    if (says('published')) check(shown, has(published, form, version), 'not in forms/');
+    if (says('newest')) {
+      check(shown, newest(form) === version, `the newest published is ${newest(form) ?? 'none'}`);
+    }
   }
-  for (const m of text.matchAll(
-    new RegExp(
-      `(${NAMES})(?: draft)? (\\d+\\.\\d+\\.\\d+)\\*{0,2} \\((?:production|published|in production)`,
-      'g',
-    ),
-  )) {
-    const [claim, name = '', version = ''] = m;
-    if (!has(published, formOf(name), version)) say(claim, 'not in forms/');
-  }
-  for (const m of text.matchAll(
-    new RegExp(`(?:published|in production)(?: as)? (?:(${NAMES}) )?(\\d+\\.\\d+\\.\\d+)`, 'g'),
-  )) {
-    const [claim, name, version = ''] = m;
-    const forms = name === undefined ? [...published.keys()] : [formOf(name)];
-    if (!forms.some((form) => has(published, form, version))) say(claim, 'not in forms/');
+  // Without the form next to it: "published 1.3.0" must exist for some form.
+  for (const m of text.matchAll(/(?:published|in production)(?: as)? \*{0,2}(\d+\.\d+\.\d+)/g)) {
+    const version = m[1] ?? '';
+    const some = [...published.keys()].some((form) => has(published, form, version));
+    check(m[0], some, 'not in forms/');
   }
   // "newest": the version named next to it must be the last one of the form the text is about.
   for (const m of text.matchAll(
     /(\d+\.\d+\.\d+)(?:(?!\d+\.\d+\.\d+)[^.;|()])*?\bnewest\b(?! version of every)/g,
   )) {
     const [claim, version = ''] = m;
-    const before = text.slice(0, m.index);
-    const named = [...before.matchAll(new RegExp(NAMES, 'g'))].at(-1)?.[0];
+    const named = [...text.slice(0, m.index).matchAll(new RegExp(NAMES, 'g'))].at(-1)?.[0];
     if (named === undefined) continue;
     const last = newest(formOf(named));
-    if (last !== version) say(`${named} … ${claim}`, `the newest published is ${last ?? 'none'}`);
+    check(`${named} … ${claim}`, last === version, `the newest published is ${last ?? 'none'}`);
   }
-  return out;
+  return { read, wrong };
 }

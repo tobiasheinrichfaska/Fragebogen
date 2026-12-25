@@ -204,12 +204,15 @@ describe('the app on the official cases', () => {
     '%s: the app proposes keys DEÜV Anlage 16 allows',
     (_id, c) => {
       const { pgr, bgr } = actual(resultOf(c));
-      if (pgr === '–' || bgr.includes('?')) return;
-      const allowed = ANLAGE_16[pgr];
-      expect(allowed, `Personengruppe ${pgr}`).toBeDefined();
-      [...bgr].forEach((digit, i) => {
-        expect(allowed?.[i], `${DIGITS[i] ?? ''} ${digit} bei ${pgr}`).toContain(digit);
-      });
+      // Without a proposed Personengruppe there is nothing to compare; an open digit is left out.
+      const allowed = pgr === '–' ? [] : ANLAGE_16[pgr];
+      expect(allowed, `Personengruppe ${pgr} not in the table`).toBeDefined();
+      const wrong = [...bgr].flatMap((digit, i) =>
+        allowed?.length === 0 || digit === '?' || allowed?.[i]?.includes(digit)
+          ? []
+          : [`${DIGITS[i] ?? ''} ${digit} bei ${pgr}`],
+      );
+      expect(wrong).toEqual([]);
     },
   );
 

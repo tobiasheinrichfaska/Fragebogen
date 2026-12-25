@@ -415,6 +415,123 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   beendeten weg. Die App findet die Spalten und den Beginn über die Aushilfe-Tests in den Regeln (nur
   diese zählen eine Aushilfe des Jahres weiter); ohne einen solchen Test zählt jede Zeile.
 
+## Argumente der Prüfungen
+
+Die Beschreibung der Prüfungen steht oben. Diese Liste nennt zu jeder die Zahl der Argumente und ihre
+Feldtypen in der festen Reihenfolge; sie wird aus der App erzeugt und gilt, wenn oben etwas anderes steht.
+
+<!-- HINT_TESTS: npm run catalogue -->
+
+- **`viertelAnsatz`** 3: `money`, `money`, `date`
+- **`pluginHalberAnsatz`** 3: `number`, `number`, `date`
+- **`anderesKalenderjahr`** 2: `date`, `date`
+- **`andereBeschaeftigungAusland`** 1: `choice`
+- **`andereBeschaeftigungAusbildung`** 1: `choice`
+- **`andereBeschaeftigungBeamtenverhaeltnis`** 1: `choice`
+- **`andereBeschaeftigungFreiwilligendienst`** 1: `choice`
+- **`keineAndereBeschaeftigungFreiwilligendienst`** 1: `choice`
+- **`andereAlsEineHauptbeschaeftigung`** 3: `choice`, `date`, `date`
+- **`andereAlsEinMinijob`** 4: `choice`, `date`, `date`, `money`
+- **`versicherungsnummerWeichtAb`** 5: `svNumber`, `date`, `text`, `text`, `choice`
+- **`bicPasstNichtZurIban`** 2: `iban`, `text`
+- **`plzAuslandFormat`** 2: `choice`, `text`
+- **`werkstudentenprivileg`** 8: `boolean`, `number`, `boolean`, `boolean`, `date`, `date`, `boolean`, `number`
+- **`werkstudentenprivilegMitZeiten`** 11: `boolean`, `number`, `boolean`, `boolean`, `date`, `date`, `boolean`, `number`, `date`, `date`, `number`
+- **`werkstudentenprivilegNachArbeitszeit`** 19: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `boolean`, `date`, `date`, `boolean`, `number` – wahlweise dahinter bis zu 2: `number`, `number`
+- **`werkstudentenprivilegNachArbeitszeitMoeglich`** 19: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `boolean`, `date`, `date`, `boolean`, `number` – wahlweise dahinter bis zu 2: `number`, `number`
+- **`werkstudentenprivilegOhneGeringfuegige`** 43: `boolean`, `number`, `boolean`, `boolean`, `date`, `date`, `boolean`, `number`, `choice`, `date`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`werkstudentenprivilegNachArbeitszeitOhneGeringfuegige`** 54: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `boolean`, `date`, `date`, `boolean`, `number`, `number`, `number`, `choice`, `date`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`mehrAls26WochenUeber20Stunden`** 7: `date`, `date`, `number`, `date`, `date`, `choice`, `number`
+- **`wenigerAls15Wochenstunden`** 15: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
+- **`mindestens15Wochenstunden`** 15: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
+- **`rechtsanspruchUeberGeringfuegigkeitsgrenze`** 23: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
+- **`rechtsanspruchUeberUebergangsbereich`** 23: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
+- **`rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige`** 57: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`, `date`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`rechtsanspruchUeberUebergangsbereichOhneKurzfristige`** 57: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`, `date`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`monatserster`** 1: `date`
+- **`geringfuegigEntlohnt`** 12: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 1: `boolean`
+- **`nurZusammenKeinMinijob`** 12: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 1: `boolean`
+- **`nichtGeringfuegigEntlohnt`** 12: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 1: `boolean`
+- **`geringfuegigEntlohntNurNebenMinijobs`** 12: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 1: `boolean`
+- **`geringfuegigEntlohntNebenBefreitemMinijob`** 13: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`, `boolean`, `choice`
+- **`geringfuegigEntlohntOhneAnderenMinijob`** 13: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`, `boolean`, `choice`
+- **`geringfuegigEntlohntBefreiungRechtzeitig`** 13: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`, `boolean`, `date`
+- **`geringfuegigEntlohntBefreiungVerspaetet`** 13: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`, `boolean`, `date`
+- **`geringfuegigNebenKurzfristigenBefreiungVerspaetet`** 34: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date`, `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`, `date`
+- **`geringfuegigEntlohntNachRegelaltersgrenze`** 13: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`, `boolean`, `date`
+- **`geringfuegigEntlohntBisRegelaltersgrenze`** 13: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`, `boolean`, `date`
+- **`geringfuegigNebenKurzfristigenBisRegelaltersgrenze`** 34: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date`, `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`, `date`
+- **`verzichtNachBeginn`** 2: `date`, `date`
+- **`verzichtNachBeginnUndRegelaltersgrenze`** 3: `date`, `date`, `date`
+- **`geringfuegigEntlohntVerzichtNachBeginn`** 13: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`, `boolean`, `date`
+- **`geringfuegigNebenKurzfristigenVerzichtNachBeginn`** 34: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date`, `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`, `date`
+- **`geringfuegigNebenKurzfristigen`** 33: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`minijobStattKurzfristig`** 36: `choice`, `date`, `date`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`minijobNebenAnderemMinijob`** 36: `choice`, `date`, `date`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`kurzfristigGegebenOderGeringfuegig`** 33: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`kurzfristigGegebenBisGeringfuegigkeitsgrenzeOderGeringfuegig`** 33: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`geringfuegigNebenKurzfristigenUndBefreitemMinijob`** 33: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date`, `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`geringfuegigNebenKurzfristigenOhneAnderenMinijob`** 33: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date`, `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`weitererMinijobNebenJaegFreierHauptbeschaeftigung`** 13: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`, `choice` – wahlweise dahinter bis zu 1: `choice`
+- **`weitererMinijobUeberJaeg`** 13: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`, `choice` – wahlweise dahinter bis zu 1: `choice`
+- **`weitererMinijobNebenHauptbeschaeftigung`** 13: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`, `choice`, `choice`
+- **`weitererMinijobNebenJaegFreierHauptbeschaeftigungBisGrenze`** 13: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`, `choice` – wahlweise dahinter bis zu 1: `choice`
+- **`kurzfristigBefristetBisDreiMonate`** 33: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`** 33: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`kurzfristigGegeben`** 33: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`kurzfristigGegebenBisGeringfuegigkeitsgrenze`** 33: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`kurzfristigBisAufBefristung`** 33: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`kurzfristigNachArbeitstagen`** 38: `multiChoice`, `number`, `number`, `number`, `number`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`nichtKurzfristigGegeben`** 33: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze`** 33: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`unstaendigStattKurzfristig`** 34: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date`, `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice` – wahlweise dahinter bis zu 1: `date`
+- **`unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze`** 34: `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date`, `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice` – wahlweise dahinter bis zu 1: `date`
+- **`minijobNebenHauptbeschaeftigung`** 12: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 1: `boolean`
+- **`minijobNebenRuhenderHauptbeschaeftigung`** 11: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`
+- **`hoechstensGeringfuegigkeitsgrenze`** 8: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
+- **`ueberGeringfuegigkeitsgrenze`** 8: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
+- **`imUebergangsbereich`** 12: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 1: `boolean`
+- **`imUebergangsbereichMitAnderenBeschaeftigungen`** 12: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 1: `boolean`
+- **`nichtImUebergangsbereich`** 12: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 1: `boolean`
+- **`ueberMassgeblicheJahresarbeitsentgeltgrenze`** 16: `money`, `money`, `money`, `money`, `boolean`, `choice`, `date`, `choice`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 4: `choice`, `boolean`, `money`, `date`
+- **`nichtUeberMassgeblicheJahresarbeitsentgeltgrenze`** 16: `money`, `money`, `money`, `money`, `boolean`, `choice`, `date`, `choice`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 4: `choice`, `boolean`, `money`, `date`
+- **`einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze`** 16: `money`, `money`, `money`, `money`, `boolean`, `choice`, `date`, `choice`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 4: `choice`, `boolean`, `money`, `date`
+- **`andereBeschaeftigungUeberMassgeblicherJahresarbeitsentgeltgrenze`** 16: `money`, `money`, `money`, `money`, `boolean`, `choice`, `date`, `choice`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 4: `choice`, `boolean`, `money`, `date`
+- **`nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze`** 16: `money`, `money`, `money`, `money`, `boolean`, `choice`, `date`, `choice`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 4: `choice`, `boolean`, `money`, `date`
+- **`ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze`** 16: `money`, `money`, `money`, `money`, `boolean`, `choice`, `date`, `choice`, `date`, `choice`, `money`, `money`, `choice`, `boolean` – wahlweise dahinter bis zu 2: `money`, `date`
+- **`ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung`** 24: `money`, `money`, `money`, `money`, `boolean`, `choice`, `date`, `choice`, `date`, `choice`, `money`, `money`, `choice`, `choice`, `choice`, `choice`, `boolean`, `boolean` – wahlweise dahinter bis zu 6: `boolean`, `date`, `date`, `boolean`, `money`, `date`
+- **`listeneintragNichtGueltig`** 2: `text`, `date`
+- **`ab55Jahren`** 2: `date`, `date`
+- **`kuerzerAlsZehnWochen`** 4: `date`, `date`, `choice`, `boolean`
+- **`hoechstensGeringverdienergrenze`** 6: `money` – wahlweise dahinter bis zu 5: `date`, `choice`, `money`, `money`, `date`
+- **`keinArbeitsentgelt`** 6: `money`, `money` – wahlweise dahinter bis zu 4: `date`, `choice`, `money`, `money`
+- **`keineAusbildungsverguetung`** 6: `money`, `date`, `date` – wahlweise dahinter bis zu 3: `choice`, `money`, `money`
+- **`arbeitsentgeltVorhanden`** 6: `money`, `money` – wahlweise dahinter bis zu 4: `date`, `choice`, `money`, `money`
+- **`hoechstensDreiMonate`** 4: `date`, `date`, `date` – wahlweise dahinter bis zu 1: `boolean`
+- **`nichtHoechstensVierWochen`** 3: `date`, `date`, `date`
+- **`kuerzerAlsEineWocheOhneMinijob`** 13: `date`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 1: `boolean`
+- **`kuerzerAlsEineWoche`** 4: `date`, `date` – wahlweise dahinter bis zu 2: `date`, `date`
+- **`kuerzerAlsEineWocheOhneHauptberuf`** 9: `date`, `choice`, `date`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 2: `date`, `date`
+- **`ohneLaufendenHauptberuf`** 5: `date`, `choice`, `date`, `boolean`, `choice`
+- **`ueberGeringfuegigkeitsgrenzeOhneHauptberuf`** 13: `date`, `choice`, `date`, `boolean`, `choice`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
+- **`kurzfristigBefristetBisDreiMonateOhneHauptberuf`** 38: `date`, `choice`, `date`, `boolean`, `choice`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`inSpaeteremMonat`** 2: `date`, `date`
+- **`belegSpaeterErstellt`** 2: `date`, `date`
+- **`spaeterAls`** 2: `date`, `date`
+- **`nichtSpaeterAls`** 2: `date`, `date`
+- **`nachDemMonat`** 2: `date`, `month`
+- **`abMitteDesZeitraums`** 3: `date`, `date`, `date`
+- **`ueberBeitragsbemessungsgrenze`** 5: `money`, `money`, `date` – wahlweise dahinter bis zu 2: `choice`, `boolean`
+- **`ueberBeitragsbemessungsgrenzeOhneKurzfristige`** 42: `money`, `money`, `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `date`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
+- **`regelaltersgrenzeErreicht`** 2: `date`, `date`
+- **`regelaltersgrenzeNichtErreicht`** 2: `date`, `date`
+- **`regelaltersgrenzeBisMonatsende`** 2: `date`, `date`
+- **`regelaltersgrenzeImMonat`** 2: `date`, `date`
+- **`regelaltersgrenzeNachMonatsende`** 2: `date`, `date`
+- **`regelaltersgrenzeInnerhalbEinesJahres`** 2: `date`, `date`
+
+<!-- /HINT_TESTS -->
+
 ## Regeln, die die App zusätzlich prüft
 
 - Kennungen eindeutig (Felder formularweit, Spalten eingeschlossen); Optionen nur bei Auswahlfeldern.

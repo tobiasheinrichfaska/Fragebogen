@@ -668,12 +668,12 @@ test('the hosted build carries no mapping to a payroll program (the public app n
   // Kanzlei build, the review preview and the test build (behind the login of the test zone) bundle
   // it. The markers come from the local file itself, so this public test names none of them; without
   // the file there is nothing that could leak.
-  const html = readFileSync(APP, 'utf8');
   const local = fileURLToPath(new URL('../../config/export.local.json', import.meta.url));
-  const markers = existsSync(local)
-    ? (JSON.parse(readFileSync(local, 'utf8')) as { records: { mask: string }[] }[]).flatMap(
-        (mapping) => mapping.records.map((record) => record.mask),
-      )
-    : [];
+  test.skip(!existsSync(local), 'needs config/export.local.json');
+  const html = readFileSync(APP, 'utf8');
+  const markers = (
+    JSON.parse(readFileSync(local, 'utf8')) as { records: { mask: string }[] }[]
+  ).flatMap((mapping) => mapping.records.map((record) => record.mask));
+  expect(markers.length).toBeGreaterThan(0);
   for (const marker of new Set(markers)) expect(html.includes(marker), marker).toBe(false);
 });
