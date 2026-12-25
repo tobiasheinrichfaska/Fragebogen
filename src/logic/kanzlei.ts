@@ -160,6 +160,38 @@ export function decisionsOfGroup(group: MergeGroup, inbox: Inbox): MergeDecision
   );
 }
 
+/** What the Kanzlei typed per group of questionnaires (`MergeGroup.sourceIds`). */
+export type TypedPerGroup<T> = Readonly<Record<string, T>>;
+
+type Joined = Pick<MergeGroup, 'sourceIds'>;
+
+const ID_SEPARATOR = '|';
+const groupKey = ({ sourceIds }: Joined) => sourceIds.join(ID_SEPARATOR);
+
+/** What was typed for a group; it leaves alone what was typed for its questionnaires before. */
+export function withTyped<T>(
+  typed: TypedPerGroup<T> | undefined,
+  group: Joined,
+  value: T,
+): TypedPerGroup<T> {
+  return { ...typed, [groupKey(group)]: value };
+}
+
+/**
+ * What was typed for exactly this group. Questionnaires just joined go on with what was typed for the
+ * most of them; taken apart again, each has what was typed for it alone (audit 2026-12-25).
+ */
+export function typedForGroup<T>(
+  typed: TypedPerGroup<T> | undefined,
+  group: Joined,
+): T | undefined {
+  const within = Object.entries(typed ?? {})
+    .map(([key, value]) => ({ ids: key.split(ID_SEPARATOR), value }))
+    .filter(({ ids }) => ids.every((id) => group.sourceIds.includes(id)))
+    .sort((a, b) => b.ids.length - a.ids.length);
+  return within[0]?.value;
+}
+
 /** A decision as the Kanzlei reads it under „Ihre Entscheidungen“; `definition`: the group's form. */
 export function describeDecision(
   decision: MergeDecision,

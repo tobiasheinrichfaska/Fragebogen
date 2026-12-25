@@ -78,8 +78,9 @@ import {
 } from './pdfActions';
 import { linkMayLeaveAddressBar } from '../logic/linkArrival';
 import { ResumeOffer } from './ResumeOffer';
-import { masterDataRolesText } from '../logic/masterData';
+import { holdsOtherMasterData, masterDataRolesText } from '../logic/masterData';
 import { parseTransferFragment, transferOffer } from '../logic/transferLink';
+import type { MadePdf } from './useProtection';
 import { UnlockLinkScreen } from './UnlockLinkScreen';
 import { usePasswordDialog } from './usePasswordDialog';
 import { describeRevised } from '../logic/validity';
@@ -340,8 +341,8 @@ function Workspace({
   const [readInTurn] = useState(inTurn);
   // Whether the Kanzlei station holds files read in, kept nowhere else.
   const [inboxFilled, setInboxFilled] = useState(false);
-  // The questionnaire „Fortsetzen“ opened „so, wie er war“: the link that was opened meanwhile, perhaps
-  // of another firm, does not fill it (audit 2026-12-25).
+  // The questionnaire „Fortsetzen“ opened: the link that was opened meanwhile may be another firm's, so
+  // it fills this one only where nothing there contradicts it (audit 2026-12-25).
   const [continued, setContinued] = useState<string | undefined>();
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   // The access notice of the local configuration, asked once per visit unless remembered.
@@ -357,14 +358,13 @@ function Workspace({
   // this tab then moves the fragment, and main.tsx starts anew; so does a link the app could not
   // follow (an error, a form it lacks) — its message was shown once. Not before the access notice
   // is confirmed and the offer of an interrupted questionnaire is answered (`linkMayLeaveAddressBar`),
-  // nor before something is done in a part the link opened straight away: until then a reload must
-  // still find the link.
+  // nor before something is done with a questionnaire passed on: until then a reload must still find
+  // the link.
   const linkMayLeave = linkMayLeaveAddressBar({
     hash: location.hash,
     accessOpen: accessOpen && APP_CONFIG.accessNotice !== undefined,
     offerOpen: offer !== undefined,
-    untouched:
-      received?.entered === true && session?.questionnaire === received.session.questionnaire,
+    untouched: received !== undefined && session?.questionnaire === received.session.questionnaire,
   });
   useEffect(() => {
     if (linkMayLeave) history.replaceState(null, '', location.pathname + location.search);
@@ -471,11 +471,24 @@ function Workspace({
   /** Fills the link's master data into the role just entered; later answers fill the rest. */
   const withLink = (next: Session): { session: Session; info?: BannerMessage } => {
     if (!remembered.ok || !remembered.data) return { session: next };
-    if (next.questionnaire.questionnaireId === continued) return { session: next };
     const filled = fillMasterData(next, remembered.data);
     if (!filled.ok) return { session: next };
+    // Asked only until the link has filled it: an answer changed since is no other firm's.
+    const foreign =
+      next.questionnaire.questionnaireId === continued &&
+      next.masterData === undefined &&
+      holdsOtherMasterData(next.questionnaire, next.form, remembered.data);
     if (filled.applied.length === 0 && filled.skipped.length === 0) {
-      return { session: filled.session };
+      return { session: foreign ? next : filled.session };
+    }
+    if (foreign) {
+      return {
+        session: next,
+        info: {
+          tone: 'info',
+          text: 'Die Stammdaten aus Ihrem Lesezeichen wurden nicht übernommen, weil in diesem Fragebogen schon andere stehen. Bitte füllen Sie offene Angaben selbst aus.',
+        },
+      };
     }
     return {
       session: filled.session,
@@ -611,9 +624,11 @@ function Workspace({
   };
 
   // While the PDF is written the page stands still for seconds: the button says so and is locked
-  // (Chrome evaluation 2026-11-13, part 3 B26). The session it was made for marks it as made (B11).
+  // (Chrome evaluation 2026-11-13, part 3 B26). The questionnaire it was made of marks it as made (B11).
   const [pdfBusy, setPdfBusy] = useState(false);
-  const [pdfMadeFor, setPdfMadeFor] = useState<Questionnaire | undefined>();
+  const [pdfMade, setPdfMade] = useState<
+    { questionnaire: Questionnaire; file: BannerMessage['file'] } & MadePdf
+  >();
   const pdf = async (password?: string) => {
     if (!session || pdfBusy) return;
     setPdfBusy(true);
@@ -622,14 +637,23 @@ function Workspace({
     try {
       const result = await createPdf(session, { password });
       report({ ...result.message, onDelivered: delivered(session) });
+      const { tone, file } = result.message;
+      if (tone === 'success') setPdfMade({ questionnaire: session.questionnaire, password, file });
       // Something done while the page stood still wins; the PDF shows the state it was made for.
       if (currentSession.current !== session) return;
       setSession(result.session);
-      if (result.message.tone === 'success') setPdfMadeFor(session.questionnaire);
     } finally {
       setPdfBusy(false);
     }
   };
+  const madePdf = pdfMade?.questionnaire === session?.questionnaire ? pdfMade : undefined;
+  // The message of a PDF that opens another way than chosen now goes: its „Teilen“ would hand it out.
+  const onProtectionChosen = (password: string | undefined) =>
+    setBanner((now) =>
+      now?.file !== undefined && now.file === pdfMade?.file && pdfMade.password !== password
+        ? undefined
+        : now,
+    );
 
   // Always asked (second test report, Tobias 2026-11-01: "hier kam keine Warnmeldung").
   const clearAll = () => {
@@ -856,6 +880,8 @@ function Workspace({
             takingOver={takingOver > 0}
             onPdf={(password) => void pdf(password)}
             pdfBusy={pdfBusy}
+            madePdf={madePdf}
+            onProtectionChosen={onProtectionChosen}
             onClose={close}
             onDiscard={discard}
             transfer={transferOf(session)}
@@ -900,7 +926,8 @@ function Workspace({
             onSaveInterim={saveInterim}
             onPdf={(password) => void pdf(password)}
             pdfBusy={pdfBusy}
-            pdfMade={pdfMadeFor === session.questionnaire}
+            madePdf={madePdf}
+            onProtectionChosen={onProtectionChosen}
             transfer={transferOf(session)}
             onLinkCopied={() => setSession(markSaved(session))}
           />

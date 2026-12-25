@@ -1194,6 +1194,21 @@ test('the entries of the hand-over stay when two questionnaires are joined', asy
   await app.getByRole('button', { name: 'Zusammenführen' }).click();
   await expect(numbers).toHaveCount(1);
   await expect(numbers.locator('input').last()).toHaveValue('77');
+
+  // Joined by mistake: the other one is as empty as before (audit 2026-12-25).
+  const existing = app.getByRole('radio', { name: 'vorhandenen Mitarbeiter ergänzen' });
+  await existing.check();
+  await app.getByRole('button', { name: 'zurücknehmen' }).click();
+  await expect(numbers).toHaveCount(2);
+  await expect(numbers.nth(later).locator('input').last()).toHaveValue('77');
+  await expect(
+    numbers
+      .nth(1 - later)
+      .locator('input')
+      .last(),
+  ).toHaveValue('');
+  await expect(existing.nth(0)).not.toBeChecked();
+  await expect(existing.nth(1)).not.toBeChecked();
   await expectQuiet(page, found);
 });
 
@@ -1545,5 +1560,95 @@ test('a double click on „PDF erstellen“ never answers „Mit Kennwort schüt
   }
   expect(met).toBeGreaterThan(0);
   expect(downloads).toBe(0);
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: „ändern“ after the PDF said „Mit Kennwort geschützt (PDF und Link)“ next to „Die
+// PDF ist erstellt. Geben Sie sie weiter“, though that file had no password or an earlier one.
+test('a password chosen after the PDF asks for a new PDF', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
+  await press(app, 'Weiter zum Abschluss');
+  await app.locator('label.confirm input').check();
+  await app.getByText('Namen tippen').click();
+  await app.locator('label.typed-name input').fill('Erika Musterfrau');
+  await press(app, 'Unterschreiben und abschließen');
+
+  const pdfButton = app.locator('.nav').getByRole('button', { name: 'PDF erstellen' });
+  const made = app.getByText('Die PDF ist erstellt. Geben Sie sie weiter;');
+  const message = app.locator('.banner-success').filter({ hasText: 'PDF „' });
+  const lacks = app.getByText('Die schon erstellte PDF hat dieses Kennwort nicht.');
+  const written = page.waitForEvent('download');
+  await pdfButton.click();
+  await protect(page, 'Ohne Kennwort');
+  await written;
+  await expect(made).toBeVisible();
+  await expect(message).toBeVisible();
+
+  const change = app.locator('.protection-status').getByRole('button', { name: 'ändern' });
+  await change.click();
+  await protect(page, 'Mit Kennwort schützen');
+  await expect(lacks).toBeVisible();
+  await expect(made).toHaveCount(0);
+  await expect(message).toHaveCount(0);
+  await expect(app.locator('.nav button.primary')).toHaveText('PDF erstellen');
+
+  const again = page.waitForEvent('download');
+  await pdfButton.click();
+  await again;
+  await expect(made).toBeVisible();
+  await expect(message).toContainText('mit Kennwort geschützt');
+  await expect(lacks).toHaveCount(0);
+
+  // The overview: another password for the same PDF, then none.
+  await toOverview(app);
+  await expect(message).toBeVisible();
+  await requestLink(app, 'Mit Kennwort schützen');
+  await expect(lacks).toBeVisible();
+  await expect(message).toHaveCount(0);
+  await change.click();
+  await protect(page, 'Ohne Kennwort');
+  await expect(
+    app.getByText('Die schon erstellte PDF öffnet sich weiter nur mit ihrem bisherigen Kennwort.'),
+  ).toBeVisible();
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: the first entry was marked in an empty box too, so Enter answered with „a“.
+test('search list: Enter passes an empty box, the arrow keys begin at the first entry', async ({
+  page,
+}) => {
+  const { found, app } = await openApp(page);
+  await personAtFamilyName(app);
+  await answerUntil(
+    app,
+    formFields('sofortmeldung', false),
+    { namensbestandteile: 'Ja' },
+    'vorsatzwort',
+  );
+  const question = 'Wie lautet das Vorsatzwort Ihres Namens?';
+  await expect.poll(() => heading(app)).toBe(question);
+  const list = app.getByRole('combobox');
+  const marked = app.locator('.search-list li.active');
+  const first = app.locator('.search-list li').first();
+  await list.focus();
+  await expect(first).toBeVisible();
+  await expect(marked).toHaveCount(0);
+  await list.press('Enter');
+  await expect.poll(() => heading(app)).toBe('Wie lautet der Namenszusatz?');
+  await press(app, 'Zurück');
+  await expect.poll(() => heading(app)).toBe(question);
+  await expect(list).toHaveValue('');
+
+  await list.focus();
+  await list.press('ArrowDown');
+  await expect(marked).toHaveText((await first.textContent()) ?? '');
+  await list.pressSequentially('von');
+  await expect(marked).toHaveText('von');
+  await list.press('Escape');
+  await expect(first).toHaveCount(0);
+  await list.press('ArrowDown');
+  await expect(marked).toHaveText('von');
+  await list.press('Enter');
+  await expect(list).toHaveValue('von');
   await expectQuiet(page, found);
 });

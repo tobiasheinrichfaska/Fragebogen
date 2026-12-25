@@ -24,10 +24,13 @@ import {
   inboxRegistry,
   mergeInbox,
   removeFromInbox,
+  typedForGroup,
   withdraw,
   withKanzleiReceipts,
+  withTyped,
   type Inbox,
   type InboxFile,
+  type TypedPerGroup,
 } from '../logic/kanzlei';
 import {
   MERGE_CONFLICT_MESSAGES,
@@ -72,13 +75,16 @@ interface FileReport {
   message: BannerMessage;
 }
 
+const PRINT_OUT_COMPLETE: BannerMessage = {
+  tone: 'info',
+  text: 'Dieser Ausdruck ist schon vollständig eingelesen; diese Datei wird nicht mehr gebraucht.',
+};
+
 const PART_STATUS = {
   signed: 'unterschrieben',
   sealed: 'abgeschlossen',
   draft: 'Entwurf',
 } as const;
-
-const entriesKey = (questionnaireId: string, mapping: string) => `${questionnaireId}|${mapping}`;
 
 /** What a group consists of: its files and the decisions that concern it. */
 function groupState(group: MergeGroup, inbox: Inbox): string {
@@ -111,12 +117,16 @@ export function KanzleiScreen({
   // Folded while every file was read; what needs a look is never hidden (audit 2026-12-24).
   const [reportsOpen, setReportsOpen] = useState(false);
   const [collected, setCollected] = useState<Uint8Array[]>([]);
+  // The print-outs put together from photos, with the file that completed each.
+  const printOuts = useRef(new Map<string, string>());
   const [viewing, setViewing] = useState<string | undefined>();
   // What writing a group's file led to, shown in its card at the pressed button (audit 2026-12-24).
   // Only for the state of the group it was written from: a refusal is over once the missing part came.
   const [written, setWritten] = useState<{ state: string; message: BannerMessage } | undefined>();
-  // What was typed for the hand-over, per questionnaire and mapping.
-  const [entries, setEntries] = useState<Readonly<Record<string, HandOverEntries>>>({});
+  // What was typed for the hand-over, per mapping and group.
+  const [entries, setEntries] = useState<Readonly<Record<string, TypedPerGroup<HandOverEntries>>>>(
+    {},
+  );
   const [busy, setBusy] = useState(false);
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   const keepFocus = useCardFocus();
@@ -124,12 +134,6 @@ export function KanzleiScreen({
   const merged = useMemo(() => mergeInbox(inbox, registry), [inbox, registry]);
   const forms = useMemo(() => inboxRegistry(registry, inbox), [inbox, registry]);
   const fileName = (sha: string) => inbox.files.find((f) => f.fileSha256 === sha)?.name ?? sha;
-
-  // Questionnaires just joined go on with what was typed for any of them.
-  const entriesOf = (group: MergeGroup, mapping: string) =>
-    [group.questionnaireId, ...group.sourceIds]
-      .map((id) => entries[entriesKey(id, mapping)])
-      .find((typed) => typed !== undefined);
 
   // Leaving also loses the QR codes of photos read so far and a file still being read.
   const filled = (inbox !== initialInbox && inbox.files.length > 0) || collected.length > 0 || busy;
@@ -153,6 +157,15 @@ export function KanzleiScreen({
           continue;
         }
         const { result, fileSha256, received } = opened;
+        // A spare photo of a print-out whose questionnaire is in the inbox adds nothing.
+        const completedBy = printOuts.current.get(result.printOut ?? '');
+        if (
+          result.kind === 'partial' &&
+          next.files.some((entry) => entry.fileSha256 === completedBy)
+        ) {
+          added.push({ name: file.name, message: PRINT_OUT_COMPLETE });
+          continue;
+        }
         // A file between two photos of one print-out leaves their codes (audit 2026-12-23).
         codes = result.collected ?? codes;
         if (result.kind !== 'session' || fileSha256 === undefined) {
@@ -170,6 +183,7 @@ export function KanzleiScreen({
         };
         const fresh = addToInbox(next, entry);
         next = fresh.inbox;
+        if (result.printOut !== undefined) printOuts.current.set(result.printOut, fileSha256);
         if (!fresh.duplicate) taken.push(entry);
         added.push({
           name: file.name,
@@ -519,11 +533,11 @@ export function KanzleiScreen({
                     questionnaire={questionnaire}
                     definition={definition}
                     mapping={mapping}
-                    entries={entriesOf(group, mapping.title)}
+                    entries={typedForGroup(entries[mapping.title], group)}
                     onEntries={(typed) =>
                       setEntries({
                         ...entries,
-                        [entriesKey(group.questionnaireId, mapping.title)]: typed,
+                        [mapping.title]: withTyped(entries[mapping.title], group, typed),
                       })
                     }
                   />
@@ -565,9 +579,10 @@ function ConflictView({
           <thead>
             <tr>
               <th>Angabe</th>
-              {conflict.candidates.map((candidate, i) => (
+              {/* The version's own number, as the note after the choice names it. */}
+              {conflict.candidates.map((candidate) => (
                 <th key={candidate.contentHash}>
-                  Fassung {i + 1}: {PART_STATUS[candidate.status]} am{' '}
+                  Fassung {candidate.version}: {PART_STATUS[candidate.status]} am{' '}
                   {formatLocalDateTime(candidate.signedAtLocal)}
                   <span className="muted"> aus {candidate.sources.map(fileName).join(', ')}</span>
                 </th>

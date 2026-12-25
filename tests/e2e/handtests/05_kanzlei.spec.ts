@@ -399,6 +399,8 @@ test('MT-42: two versions that do not build on each other wait for the Kanzlei t
   const heads = conflict.locator('table.compare thead th');
   await expect(heads.nth(1)).toContainText('aus Sofortmeldung_Fassung_1.pdf');
   await expect(heads.nth(2)).toContainText('aus Sofortmeldung_Fassung_2.pdf');
+  // Both were signed as version 1, as the note after the choice names them (audit 2026-12-25).
+  for (const n of [1, 2]) await expect(heads.nth(n)).toHaveText(/^Fassung 1: unterschrieben am /);
   // Prepared at once, both versions carry the same time.
   const when = async (n: number) =>
     ((await heads.nth(n).textContent()) ?? '').replace(/^.* am (.*) aus .*$/, '$1');

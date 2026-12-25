@@ -12,7 +12,7 @@ import { DATA_LINES_MESSAGES, encodeDataLines, MAX_PACKAGE_BYTES } from '../../s
 import type * as PdfReader from '../../src/io/pdfReader';
 import { registryOf } from '../../src/logic/formRegistry';
 import { addToInbox, EMPTY_INBOX, mergeInbox, withKanzleiReceipts } from '../../src/logic/kanzlei';
-import { qrPayloads } from '../../src/logic/qrParts';
+import { printOutOf, qrPayloads } from '../../src/logic/qrParts';
 import { latestSealed } from '../../src/logic/questionnaire';
 import { resumeArrivals, resumePackageText, resumeRecord } from '../../src/logic/resume';
 import {
@@ -199,6 +199,14 @@ describe('import report', () => {
     const left = other.slice(0, 1);
     const read = (payloads: Uint8Array[], earlier: Uint8Array[]) =>
       fromQr(payloads, published, ARRIVAL, 'nicht gefunden', earlier);
+
+    // The Kanzlei station knows by it a spare photo of a print-out it has read (audit 2026-12-25).
+    it('names the print-out a file belongs to, complete or not', () => {
+      const [id] = scan.map(printOutOf);
+      expect(id).toBeDefined();
+      expect(read(scan.slice(0, 1), left)).toMatchObject({ kind: 'partial', printOut: id });
+      expect(read(scan, left)).toMatchObject({ kind: 'session', printOut: id });
+    });
 
     it('opens a complete scan and keeps the left-over code', () => {
       expect(read(scan, left)).toMatchObject({ kind: 'session', collected: left });

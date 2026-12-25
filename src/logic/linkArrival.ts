@@ -23,9 +23,9 @@ export function linkNeedsStart(hash: string): boolean {
  * questionnaire is open (iOS Safari reloads without asking) „Fortsetzen“ replaces the link's new
  * questionnaire — the link stays, so a reload shows both again. A link the app could not follow
  * (an error, a form it lacks) leaves as well, so the same link opened again in that tab moves the
- * fragment and starts anew; its message is shown once. A link that opened straight in a part stays
- * while nothing was done there (`untouched`): only then does the browser keep the questionnaire, so
- * until then a reload needs the link (audit 2026-12-25).
+ * fragment and starts anew; its message is shown once. A link that passed a questionnaire on stays
+ * while nothing was done with it (`untouched`), in the overview as in a part: the browser keeps the
+ * questionnaire only from then on, so until then a reload needs the link (audit 2026-12-25).
  */
 export function linkMayLeaveAddressBar(state: {
   hash: string;

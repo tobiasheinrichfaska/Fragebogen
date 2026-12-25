@@ -485,8 +485,8 @@ test('"Fortsetzen" on the overview asks anew about the password', async ({ page 
   await protect(page, 'Ohne Kennwort');
 });
 
-// Audit 2026-12-25: „So, wie er war“, promises the offer, but the link of another firm opened
-// meanwhile filled what the questionnaire had left empty.
+// Audit 2026-12-25: the link of another firm opened meanwhile filled what the questionnaire continued
+// had left empty.
 test('a link of another firm opened meanwhile does not fill the questionnaire continued', async ({
   page,
 }) => {
@@ -504,6 +504,9 @@ test('a link of another firm opened meanwhile does not fill the questionnaire co
   );
   await page.getByRole('button', { name: 'Fortsetzen' }).click();
   await page.getByRole('button', { name: 'Weitermachen' }).click();
+  await expect(page.locator('.banner')).toContainText([
+    'Die Stammdaten aus Ihrem Lesezeichen wurden nicht übernommen, weil in diesem Fragebogen schon andere stehen.',
+  ]);
   await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
   await expect(page.locator('main')).toContainText('Erste Bau GmbH');
   await expect(page.locator('main')).not.toContainText('Zweite Bau GmbH');
@@ -516,4 +519,22 @@ test('a link of another firm opened meanwhile does not fill the questionnaire co
     .click();
   await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
   await expect(page.locator('.question input').first()).toHaveValue('Zweite Bau GmbH');
+});
+
+// Audit 2026-12-25: the employer's own bookmark no longer filled the questionnaire continued, without
+// a word — also a part nobody had begun.
+test('the own bookmark opened again fills the questionnaire continued', async ({ page }) => {
+  await serve(page);
+  const link = '#stammdaten=1&formular=sofortmeldung&betriebsnummer=12345671&firma=Erste+Bau+GmbH';
+  await page.goto(`${ORIGIN}/${link}`);
+  await page.getByRole('button', { name: /^Ich bin: Beschäftigte Person/ }).click();
+  await expect.poll(() => stored(page)).not.toBeNull();
+
+  await page.goto(`${ORIGIN}/index.html${link}`);
+  await page.getByRole('button', { name: 'Fortsetzen' }).click();
+  await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
+  await expect(page.locator('.question input').first()).toHaveValue('Erste Bau GmbH');
+  await expect(page.locator('main')).toContainText(
+    'Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.',
+  );
 });

@@ -1,13 +1,14 @@
 import { QUESTIONNAIRE_ID, fill, linkedForm, ok } from '../../tests/support/sample';
 import {
   applyMasterData,
+  holdsOtherMasterData,
   masterDataOf,
   masterDataRoleLabels,
   masterDataRolesText,
 } from './masterData';
 import { masterDataFragment } from './masterDataLink';
 import type { FieldDefinition, FormDefinition, Questionnaire } from './model';
-import { createQuestionnaire, currentPart, startPart } from './questionnaire';
+import { createQuestionnaire, currentPart, markPreset, startPart } from './questionnaire';
 
 const form = linkedForm();
 const { definition } = form;
@@ -144,5 +145,35 @@ describe('applyMasterData', () => {
       ok: false,
       code: 'noDraft',
     });
+  });
+});
+
+// Audit 2026-12-25: a link fills a questionnaire continued in the browser unless it may be another
+// firm's.
+describe('holdsOtherMasterData', () => {
+  const record = { firma: ' Beispiel  GmbH ' };
+
+  it('says no while nothing contradicts the record, also with the same value typed otherwise', () => {
+    const begun = createQuestionnaire(QUESTIONNAIRE_ID, form);
+    expect(holdsOtherMasterData(begun, form, record)).toBe(false);
+    expect(holdsOtherMasterData(employerDraft(), form, record)).toBe(false);
+    const same = employerDraft({ agFirma: 'Beispiel GmbH' });
+    expect(holdsOtherMasterData(same, form, record)).toBe(false);
+  });
+
+  it('says yes for another answer and for the value of another link', () => {
+    const typed = employerDraft({ agFirma: 'Andere GmbH' });
+    expect(holdsOtherMasterData(typed, form, record)).toBe(true);
+    const filled = applyMasterData(employerDraft(), form, 'arbeitgeber', { firma: 'Andere GmbH' });
+    if (!filled.ok) throw new Error(filled.code);
+    expect(holdsOtherMasterData(filled.questionnaire, form, record)).toBe(true);
+  });
+
+  it('leaves aside what the record lacks or the field refuses, and the preselection of the form', () => {
+    const q = employerDraft({ agFirma: 'Andere GmbH' });
+    expect(holdsOtherMasterData(q, form, { kostenstelle: '4711' })).toBe(false);
+    expect(holdsOtherMasterData(q, form, { firma: 42 as never })).toBe(false);
+    const preset = markPreset(q, 'arbeitgeber', 'agFirma', 'initial');
+    expect(holdsOtherMasterData(preset, form, record)).toBe(false);
   });
 });

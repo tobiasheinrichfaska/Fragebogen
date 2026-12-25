@@ -662,8 +662,18 @@ test('photos of a print-out stay collected when another file comes in between', 
   await app
     .locator('input[type=file]')
     .first()
-    .setInputFiles([topRow, path, ...rest]);
-  await expect(app.locator('ul.inbox > li')).toHaveCount(2);
+    .setInputFiles([topRow, path, ...rest, topRow]);
+  const inbox = app.locator('ul.inbox > li');
+  await expect(inbox).toHaveCount(2);
+  // One photo too many adds nothing (audit 2026-12-25: it asked for the codes read before).
+  const reports = app.locator('.file-reports .banner');
+  const missing = reports.filter({ hasText: /QR-Codes: \d+ von/ });
+  await expect(reports.last()).toContainText('Dieser Ausdruck ist schon vollständig eingelesen');
+  await expect(missing).toHaveCount(rest.length);
+  // Once its questionnaire is taken out of the inbox, the print-out is read anew.
+  await inbox.filter({ hasText: 'foto-' }).getByRole('button', { name: 'entfernen' }).click();
+  await app.locator('input[type=file]').first().setInputFiles(topRow);
+  await expect(missing).toHaveCount(rest.length + 1);
 
   // A print-out read completely is done: the next one starts without its codes.
   await press(app, 'Zur Startseite');

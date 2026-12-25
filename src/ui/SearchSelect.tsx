@@ -18,7 +18,7 @@ interface Props {
   text: string;
   onText: (text: string) => void;
   onPick: (option: SearchOption) => void;
-  /** Enter while the list is closed. */
+  /** Enter while the list is closed or no entry is marked. */
   onSubmit?: () => void;
   /** How an entry reads in the list, e.g. "ib – Israelitische …". */
   show?: (option: SearchOption) => string;
@@ -44,7 +44,10 @@ export function SearchSelect({
   const own = useId();
   const listId = `${id ?? own}-list`;
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  // The entry the arrow keys marked since the last typing; before, the first match is marked — none in
+  // an empty box, so Enter passes a question nobody answered (audit 2026-12-25).
+  const [moved, setMoved] = useState<number | undefined>();
+  const active = moved ?? (text.trim() === '' ? -1 : 0);
   const { shown, more } = filterOptions(options, text);
   // The marked entry stays in sight: Enter takes it (audit 2026-12-24).
   useEffect(() => {
@@ -55,7 +58,7 @@ export function SearchSelect({
     onPick(option);
     // The list now shows the picked entry: the old place in the longer one marked none, and Enter did
     // nothing (audit 2026-12-24).
-    setActive(0);
+    setMoved(undefined);
     setOpen(false);
   };
   return (
@@ -75,27 +78,34 @@ export function SearchSelect({
         spellCheck={false}
         placeholder={placeholder}
         // Not over the message of a refused entry, which leads the focus here (TableStep.tsx).
-        onFocus={() => setOpen(invalid['aria-invalid'] !== true)}
+        onFocus={() => {
+          setMoved(undefined);
+          setOpen(invalid['aria-invalid'] !== true);
+        }}
         onBlur={() => setOpen(false)}
         onChange={(event) => {
           onText(event.target.value);
-          setActive(0);
+          setMoved(undefined);
           setOpen(true);
         }}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown') {
             event.preventDefault();
+            // On a closed list it only opens it, at the first entry.
+            setMoved(open ? Math.min(active + 1, shown.length - 1) : 0);
             setOpen(true);
-            setActive(Math.min(active + 1, shown.length - 1));
           } else if (event.key === 'ArrowUp') {
             event.preventDefault();
-            setActive(Math.max(active - 1, 0));
+            if (open) setMoved(Math.max(active - 1, 0));
           } else if (event.key === 'Escape') {
             setOpen(false);
           } else if (event.key === 'Enter') {
             event.preventDefault();
-            if (open && shown.length > 0) pick(shown[active]);
-            else onSubmit?.();
+            const marked = open ? shown[active] : undefined;
+            if (marked) return pick(marked);
+            // Not over the message of a refused entry.
+            setOpen(false);
+            onSubmit?.();
           }
         }}
       />

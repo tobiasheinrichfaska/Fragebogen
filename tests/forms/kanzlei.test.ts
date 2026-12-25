@@ -10,10 +10,13 @@ import {
   KANZLEI_STATION,
   mergeInbox,
   removeFromInbox,
+  typedForGroup,
   withdraw,
   withKanzleiReceipts,
+  withTyped,
   type Inbox,
   type InboxFile,
+  type TypedPerGroup,
 } from '../../src/logic/kanzlei';
 import { registryOf } from '../../src/logic/formRegistry';
 import type { Questionnaire } from '../../src/logic/model';
@@ -443,5 +446,31 @@ describe('the decisions of a group', () => {
         inbox,
       ),
     ).toBe('Zusammengeführt: Fragebogen 12345678 und abcdefgh.');
+  });
+});
+
+// Audit 2026-12-25: what was typed for joined questionnaires stayed with the one of the smaller id.
+describe('what was typed per group', () => {
+  const [a, b, c, ab, abc] = [['a'], ['b'], ['c'], ['a', 'b'], ['a', 'b', 'c']].map(
+    (sourceIds) => ({ sourceIds }),
+  ) as [Ids, Ids, Ids, Ids, Ids];
+  interface Ids {
+    sourceIds: string[];
+  }
+
+  it('goes on when questionnaires are joined, and each has its own again when taken apart', () => {
+    let typed: TypedPerGroup<string> = withTyped(undefined, b, 'nur b');
+    expect(typedForGroup(typed, a)).toBeUndefined();
+    expect(typedForGroup(typed, ab)).toBe('nur b');
+    typed = withTyped(typed, ab, 'beide');
+    expect([a, b, ab, c].map((group) => typedForGroup(typed, group))).toEqual([
+      undefined,
+      'nur b',
+      'beide',
+      undefined,
+    ]);
+    // A third one joined: what was typed for the most of them.
+    expect(typedForGroup(typed, abc)).toBe('beide');
+    expect(typedForGroup(undefined, abc)).toBeUndefined();
   });
 });

@@ -9,7 +9,7 @@ import { allPartsDone, type Session } from '../logic/session';
 import { formatLocalDateTime } from '../logic/time';
 import type { TransferOffer } from '../logic/transferLink';
 import { Card } from './common';
-import { useProtection } from './useProtection';
+import { useProtection, type MadePdf } from './useProtection';
 import { TransferLinkSection } from './TransferLinkSection';
 
 interface Props {
@@ -20,8 +20,9 @@ interface Props {
   onPdf: (password: string | undefined) => void;
   /** The PDF is being written (the page stands still for seconds). */
   pdfBusy: boolean;
-  /** The PDF of exactly this state has been made. */
-  pdfMade: boolean;
+  /** The PDF of exactly this state, once it has been made. */
+  madePdf: MadePdf | undefined;
+  onProtectionChosen: (password: string | undefined) => void;
   transfer: TransferOffer;
   onLinkCopied: () => void;
 }
@@ -33,13 +34,16 @@ export function DoneScreen({
   onSaveInterim,
   onPdf,
   pdfBusy,
-  pdfMade,
+  madePdf,
+  onProtectionChosen,
   transfer,
   onLinkCopied,
 }: Props) {
   const part = latestSealed(session.questionnaire, role);
   const note = part?.seal?.payload.systemNote;
-  const protection = useProtection();
+  const protection = useProtection(madePdf, onProtectionChosen);
+  // One that opens another way than chosen since has to be made again.
+  const pdfMade = madePdf !== undefined && !protection.outdated;
   const done = allPartsDone(session);
   // The PDF waits for the open parts, as in the overview (audit 2026-12-24).
   const blockers = transmissionBlockers(session.questionnaire, session.form);

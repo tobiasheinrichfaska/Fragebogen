@@ -154,9 +154,10 @@ export async function createSheetPdf(
 /**
  * `collected`: the QR codes of photos to keep for the next one — those of a print-out put together,
  * or whose codes do not fit together, are gone. A file without it leaves them as they are (audit
- * 2026-12-23).
+ * 2026-12-23). `printOut`: the one the codes of the file belong to (`printOutOf`), once they fit
+ * together or while some are missing.
  */
-export type OpenResult = { collected?: Uint8Array[] } & (
+export type OpenResult = { collected?: Uint8Array[]; printOut?: string } & (
   | { kind: 'session'; session: Session; altered: boolean; message: BannerMessage }
   | { kind: 'partial'; collected: Uint8Array[]; message: BannerMessage }
   | { kind: 'error'; message: BannerMessage }
@@ -276,12 +277,13 @@ export function fromQr(
       ...(assembled.ignored > 0 ? [QR_MESSAGES.foreignCodes] : []),
       ...fileNotes,
     ]);
-    return { ...opened, collected: others };
+    return { ...opened, collected: others, printOut };
   }
   if (assembled.issue === 'missing') {
     return {
       kind: 'partial',
       collected: [...earlier, ...payloads],
+      printOut,
       message: {
         tone: 'info',
         text: `QR-Codes: ${assembled.found ?? 0} von ${assembled.total ?? '?'} gelesen. Bitte ein weiteres Foto oder einen Scan mit den fehlenden Codes öffnen.`,

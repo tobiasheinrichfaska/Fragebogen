@@ -21,6 +21,7 @@ import type {
   Questionnaire,
   RoleId,
 } from './model';
+import { normalizeFieldValue } from './normalize';
 import {
   currentPart,
   markPreset,
@@ -146,6 +147,31 @@ export function masterDataOf(definition: FormDefinition, role: RoleId, data: Par
       return typeof text === 'string' && text !== '' ? [[key.key, text]] : [];
     }),
   );
+}
+
+/**
+ * Whether the questionnaire already holds master data that differ from the record's, in any part: then
+ * the record may be another firm's. The form's own preselections say nothing about the firm, nor does
+ * a value of the record the field refuses.
+ */
+export function holdsOtherMasterData(
+  questionnaire: Questionnaire,
+  { definition }: RegisteredForm,
+  record: MasterData,
+): boolean {
+  return definition.roles.some(({ id: role }) => {
+    const part = currentPart(questionnaire, role);
+    if (!part) return false;
+    const valueOf = visibleValues(definition, role, part.data);
+    return fieldsOfRole(definition, role).some((field) => {
+      const present = valueOf(field.id);
+      const key = masterDataKeyFor(field, valueOf)?.key;
+      if (key === undefined || present === null || !Object.hasOwn(record, key)) return false;
+      if (presetOf(part, field.id) === 'initial') return false;
+      const given = normalizeFieldValue(field, storedValue(field, record[key]));
+      return given.ok && !same(present, given.value);
+    });
+  });
 }
 
 /**

@@ -279,10 +279,15 @@ test('the employer part passes on as a link and opens on another device (Tobias 
   );
   await expect(device.locator('main')).toContainText('Aus einem Link zur Weitergabe geöffnet.');
   await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
-  // The answers do not stay in the address bar.
-  expect(device.url()).toBe(`${ORIGIN}/`);
+  // Nothing done yet: nothing is kept in the browser, and a reload still finds the link (audit
+  // 2026-12-25: it led to the plain start page).
+  expect(await device.evaluate(() => localStorage.getItem('fragebogen-angefangen'))).toBeNull();
+  await device.reload();
+  await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
   await press(device, 'Ich bin: Beschäftigte Person');
   await expect(device.locator('.card h2').first()).not.toHaveText('Wer füllt jetzt aus?');
+  // The answers do not stay in the address bar.
+  await expect.poll(() => device.url()).toBe(`${ORIGIN}/`);
 
   // A cut-off link (opened afresh, as from a mail).
   await device.goto('about:blank');
@@ -457,7 +462,10 @@ test('a link passed on with a password opens only with it (Tobias 2026-11-06)', 
     'Aus einem geschützten Link zur Weitergabe geöffnet.',
   );
   await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
-  expect(device.url()).toBe(`${ORIGIN}/`);
+  // The link leaves the address with the first thing done, as without a password.
+  expect(device.url()).toBe(link);
+  await press(device, 'Ich bin: Beschäftigte Person');
+  await expect.poll(() => device.url()).toBe(`${ORIGIN}/`);
 
   // Set aside without the password: the app starts empty and forgets the link.
   await device.goto('about:blank');

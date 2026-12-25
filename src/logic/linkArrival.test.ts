@@ -66,7 +66,7 @@ describe('linkMayLeaveAddressBar', () => {
 
   // Audit 2026-12-25: what such a link opened is kept in the browser only once something was done,
   // so until then a reload has to find the link.
-  it('keeps a link that opened straight in a part until something is done there', () => {
+  it('keeps a link that passed a questionnaire on until something is done with it', () => {
     expect(
       linkMayLeaveAddressBar({
         hash: '#weitergabe=1&pruef=a&daten=b',

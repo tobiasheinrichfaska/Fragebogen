@@ -11,7 +11,7 @@ import {
 import { roleStates, takeOverOffered, type RoleState, type Session } from '../logic/session';
 import type { TransferOffer } from '../logic/transferLink';
 import { Banner, Card, FormScope, READING_TEXT } from './common';
-import { useProtection } from './useProtection';
+import { useProtection, type MadePdf } from './useProtection';
 import { TransferLinkSection } from './TransferLinkSection';
 
 interface Props {
@@ -26,6 +26,9 @@ interface Props {
   takingOver: boolean;
   onPdf: (password: string | undefined) => void;
   pdfBusy: boolean;
+  /** The PDF of exactly this state, once it has been made. */
+  madePdf: MadePdf | undefined;
+  onProtectionChosen: (password: string | undefined) => void;
   onClose: () => void;
   onDiscard: () => void;
   transfer: TransferOffer;
@@ -69,13 +72,15 @@ export function RolesScreen(props: Props) {
     takingOver,
     onPdf,
     pdfBusy,
+    madePdf,
+    onProtectionChosen,
     onClose,
     onDiscard,
     transfer,
     onLinkCopied,
   } = props;
   const input = useRef<HTMLInputElement>(null);
-  const protection = useProtection();
+  const protection = useProtection(madePdf, onProtectionChosen);
   const states = roleStates(session);
   const blockers = transmissionBlockers(session.questionnaire, session.form);
   const gaps = completenessGaps(session.questionnaire, session.form).filter(
