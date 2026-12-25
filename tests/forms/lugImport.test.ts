@@ -523,6 +523,11 @@ describe('import file', () => {
   it('leaves out a history field without its value, silently (the month alone is no value)', () => {
     expect(result.text).not.toContain('Beispiel|Historie');
     expect(result.problems.join(' ')).not.toContain('Nummer');
+    // Audit 2026-12-25: the sheet showed the month as if it had been written into the file.
+    expect(result.sheet.filter((row) => row.mask === 'Beispiel|Historie')).toEqual([
+      { mask: 'Beispiel|Historie', field: 'Nummer › Gueltig_ab', value: '' },
+      { mask: 'Beispiel|Historie', field: 'Nummer › Nummer', value: '' },
+    ]);
     const withNumber = buildLugImport(
       questionnaire({ ...PERSON, versicherungsnummer: '65 170839 J 003' }),
       definition,
@@ -531,6 +536,11 @@ describe('import file', () => {
     );
     expect(withNumber.text).toContain('Beispiel|Historie;Nummer(Gueltig_ab;Nummer)');
     expect(withNumber.text).toContain(';11/2026;65170839J003');
+    expect(withNumber.sheet).toContainEqual({
+      mask: 'Beispiel|Historie',
+      field: 'Nummer › Gueltig_ab',
+      value: '11/2026',
+    });
   });
 
   it('writes no file without client and employee number', () => {

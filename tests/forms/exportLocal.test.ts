@@ -18,18 +18,20 @@ import {
   type LugEntries,
   type LugImport,
 } from '../../src/logic/lugImport';
-import type { Questionnaire } from '../../src/logic/model';
+import type { FieldValue, Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import {
   definitionFiles,
   DRAFTS_DIR,
   FIXTURE_FORMS_DIR,
   FORMS_DIR,
+  formVersion,
   newestPublished,
   readJson,
   registeredFrom,
 } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
+import { praktikum, student, werkstudent, withBoth } from '../support/svRegeln';
 
 const FILE = join(__dirname, '..', '..', 'config', 'export.local.json');
 const form = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.0.0.json')));
@@ -574,6 +576,60 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     });
   }, 60_000);
 
+  // Audit 2026-12-25: draft 1.4.0 asks for the wage tax of a Werkstudent job and of an internship
+  // nobody prescribes too; the mapping read it only for a Minijob, an Aushilfe or an open kind.
+  it('names the flat tax and its shifting in a Werkstudent job and a voluntary internship', () => {
+    const target = formVersion('personalfragebogen', '1.4.0');
+    const mapping = mappings.find((m) => mappingFor(m, target.definition)) as ExportMapping;
+    const employer = {
+      agPersonalnummer: '42',
+      agBeschaeftigungsbeginn: '2026-11-02',
+      agMonatsentgelt: '600.00',
+      agTaetigkeit: 'Verkauf',
+      agKldb: '62102',
+      agUrlaubstage: '30',
+    };
+    const short = { agBefristet: true, agBefristetBis: '2027-01-15' };
+    const kinds = {
+      werkstudent: { job: werkstudent(employer), group: '109' },
+      werkstudentKurz: { job: werkstudent({ ...employer, ...short }), group: '110' },
+      praktikum: { job: praktikum({ ...employer, agPraktikumBis: '2027-06-30' }), group: '109' },
+    };
+    const taxProblems = (job: Record<string, FieldValue>, group: string) => {
+      const person = { familienname: 'Musterfrau', vorname: 'Erika', vorbeschJahr: false };
+      const q = withBoth(student(person), job, target);
+      const result = buildLugImport(q, target.definition, mapping, {
+        mandantennummer: '10001',
+        mode: 'neu',
+        inputs: INPUTS,
+      });
+      expect(result.text).toBeDefined();
+      expect(result.sheet.map((row) => row.value)).toContain(group);
+      return result.problems.filter((problem) => /pauschal|lohnsteuer/i.test(problem));
+    };
+    for (const [kind, { job, group }] of Object.entries(kinds)) {
+      for (const rate of ['2', '20', '25', '5']) {
+        for (const [agPauschalsteuerAbgewaelzt, shown] of [
+          [true, 'Ja'],
+          [false, 'Nein'],
+        ] as const) {
+          const flat = { ...job, agBesteuerung: `pauschal${rate}`, agPauschalsteuerAbgewaelzt };
+          expect(taxProblems(flat, group), `${kind} ${rate} ${shown}`).toEqual([
+            expect.stringContaining(`Art der Lohnsteuer: für „pauschal ${rate} %`),
+            expect.stringContaining(`Abwälzung der Pauschalsteuer: für „${shown}“`),
+          ]);
+        }
+      }
+      expect(taxProblems({ ...job, agBesteuerung: 'pruefen' }, group), kind).toEqual([
+        expect.stringContaining('Art der Lohnsteuer: für „Bitte die lohnabrechnende'),
+      ]);
+      // Taxed by the Lohnsteuermerkmale: only a Minijob needs the 2 % marker, entered by hand.
+      expect(taxProblems({ ...job, agBesteuerung: 'elstam' }, group), kind).toEqual(
+        group === '109' ? [expect.stringContaining('(109) nötig, nach den Angaben nicht')] : [],
+      );
+    }
+  });
+
   // Audit 2026-12-24: only the employer's share was handed over; the deduction from the net pay
   // vanished without a word.
   it('names the savings rate of the capital-forming benefits, with its amount on the sheet', () => {
@@ -644,6 +700,96 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     run({}, (result, version) => {
       expect(result.problems, version).toEqual([]);
     });
+  });
+
+  // Audit 2026-12-25: these answers vanished without a word, like department and cost centre before.
+  it('names Beschäftigungsbetrieb and Gefahrtarifstelle, known by numbers of the program', () => {
+    const units = { agBetriebsstaette: 'Werk Zwei', agGefahrtarif: 'GTS-4711' };
+    everyVersion(
+      {},
+      units,
+      (result, version) => {
+        expect(result.problems, version).toEqual([
+          expect.stringMatching(/Beschäftigungsbetriebs“ selbst erfassen/),
+          expect.stringMatching(/Gefahrtarifstelle“ selbst erfassen/),
+        ]);
+        const values = result.sheet.map((row) => row.value);
+        for (const value of Object.values(units)) {
+          expect(values, version).toContain(value);
+          expect(result.text, version).toBeDefined();
+          expect(result.text, version).not.toContain(value);
+        }
+      },
+      {},
+      true,
+    );
+  });
+
+  it('names the Aktivrente with the answer of the person, but not in a Minijob or an Aushilfe', () => {
+    const named = (person: Answers, employer: Answers) => {
+      const found: { version: string; problems: string[]; values: string[] }[] = [];
+      everyVersion(
+        { geburtsdatum: '10.03.1955', ...person },
+        employer,
+        (result, version) => {
+          expect(result.text, version).toBeDefined();
+          const own = (text: string) => text.includes('Aktivrente');
+          found.push({
+            version,
+            problems: result.problems.filter(own),
+            values: result.sheet.filter((row) => own(row.field)).map((row) => row.value),
+          });
+        },
+        {},
+        true,
+      );
+      return found;
+    };
+    for (const [aktivrenteMonat, shown] of [
+      ['nein', 'Nein'],
+      ['ja', 'Ja'],
+      ['unbekannt', 'Weiß ich nicht.'],
+    ] as const) {
+      for (const { version, problems, values } of named({ aktivrenteMonat }, {})) {
+        expect(problems, version).toEqual([
+          expect.stringMatching(/„Berücksichtigung der Aktivrente“ selbst erfassen/),
+        ]);
+        expect(values, version).toEqual(['', shown]);
+      }
+    }
+    const minijob = { agBeschaeftigungsart: 'minijob', agMonatsentgelt: '500,00' };
+    for (const { version, problems, values } of named({ aktivrenteMonat: 'nein' }, minijob)) {
+      expect(problems, version).toEqual([]);
+      expect(values, version).toEqual([]);
+    }
+    // Called a Minijob, but above its limit: the proposal decides, so the answer is not lost.
+    const above = { ...minijob, agMonatsentgelt: '650,00' };
+    for (const { version, problems } of named({ aktivrenteMonat: 'nein' }, above)) {
+      expect(problems, version).toEqual([
+        expect.stringMatching(/nach dem Vorschlag „Personengruppe“ \(\d+\) nötig/),
+      ]);
+    }
+    // Before the Regelaltersgrenze nobody is asked.
+    for (const { version, problems } of named({ geburtsdatum: '17.05.1990' }, {})) {
+      expect(problems, version).toEqual([]);
+    }
+  });
+
+  // Audit 2026-12-25: the sheet showed the valid-from month of a field the file left out.
+  it('shows no value on the sheet that is neither in the file nor named as left out', () => {
+    everyVersion(
+      {},
+      {},
+      (result, version) => {
+        expect(result.problems, version).toEqual([]);
+        const [, data = ''] = (result.text ?? '').split('\r\n[Mitarbeiter]\r\n4;');
+        const written = data.split('\r\n').flatMap((line) => line.split(';').slice(1));
+        const shown = result.sheet.map((row) => row.value).filter((value) => value !== '');
+        expect(shown.length, version).toBe(written.filter((value) => value !== '').length);
+      },
+      {},
+      true,
+    );
   });
 
   it('keeps the entry dates in a change of an employment (1.1.0, agAnlass = aenderung)', () => {

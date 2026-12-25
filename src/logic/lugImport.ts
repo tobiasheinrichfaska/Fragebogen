@@ -416,6 +416,10 @@ export function buildLugImport(
       });
       const label = field.label ?? baseName(field.name);
       const fieldNotes: string[] = [];
+      // Companion values (e.g. a valid-from month) do not count when everything else is empty: the
+      // field stays out of the file, so the sheet shows them as empty too.
+      const core = results.filter((_, i) => field.values[i]?.companion !== true);
+      const nothingToWrite = core.every((r) => 'empty' in r);
       results.forEach((result, i) => {
         const sub = subs.length > 1 ? `${label} › ${subs[i] ?? ''}` : label;
         const value = field.values[i];
@@ -426,7 +430,7 @@ export function buildLugImport(
           sheet.push({ mask: record.mask, field: sub, value: '', problem: 'oben eintragen' });
         } else if (value?.blank && value.optional !== true) {
           sheet.push({ mask: record.mask, field: sub, value: '', problem: 'selbst erfassen' });
-        } else if ('text' in result) {
+        } else if ('text' in result && !nothingToWrite) {
           const marks = [
             ...(result.note === undefined ? [] : [result.note]),
             ...(result.check === undefined ? [] : [CHECK_NOTE]),
@@ -458,8 +462,6 @@ export function buildLugImport(
         continue;
       }
       // A field is written only complete; a combination with a gap stays out (the sheet shows why).
-      // Companion values (e.g. a valid-from month) do not count when everything else is empty.
-      const core = results.filter((_, i) => field.values[i]?.companion !== true);
       if (results.some((r) => 'problem' in r)) {
         // The problem names one sub-field; its neighbours (e.g. the tax class) stay out with it.
         if (core.some((r) => 'text' in r)) {
@@ -467,7 +469,7 @@ export function buildLugImport(
         }
         continue;
       }
-      if (core.every((r) => 'empty' in r)) continue;
+      if (nothingToWrite) continue;
       if (results.some((r, i) => 'empty' in r && field.values[i]?.optional !== true)) {
         problems.push(`${record.mask} – ${label}: unvollständig, nicht übertragen`);
         continue;
