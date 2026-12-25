@@ -2258,7 +2258,6 @@ test.describe('on the narrowest phone', () => {
     await expectQuiet(page, found);
   });
 
-  // Audit 2026-12-25: the box showed 7 of the 14 characters, and the password is read out.
   // Audit 2026-12-25: the app's own file names are one long word.
   test('„Formular ansehen“: a file name among the Eingangsvermerke stays in the card', async ({
     page,
@@ -2281,6 +2280,7 @@ test.describe('on the narrowest phone', () => {
     await expectQuiet(page, found);
   });
 
+  // Audit 2026-12-25: the box showed 7 of the 14 characters, and the password is read out.
   test('the proposed password is shown in full', async ({ page }) => {
     const { app, quiet } = await openHosted(page, APP);
     await press(app, SOFORT);
