@@ -719,6 +719,12 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   - Zuschuss zur privaten Krankenversicherung (§ 257 Abs. 2 S. 1 SGB V): nur wer allein wegen des Verdienstes über der
     Jahresarbeitsentgeltgrenze oder nach § 6 Abs. 3a SGB V versicherungsfrei oder befreit ist; nicht mit Beihilfe,
     hauptberuflich selbständig oder als Werkstudent → Prüfhinweis `pkvZuschussFraglich`.
+  - Minijob-Grenze und Rechtsanspruch: Es zählt mindestens das Arbeitsentgelt, auf das ein Rechtsanspruch besteht, auch
+    wenn weniger gezahlt wird (Geringfügigkeits-Richtlinien 2026 B 2.2.1). Die Grenze entspricht dem Mindestlohn für 10
+    Wochenstunden (§ 8 Abs. 1a SGB IV) → Prüfhinweis `minijobAnspruchUeberGrenze`; Ausnahmen in § 22 MiLoG.
+  - Unvollständige Geburtsdaten von Ausländern und Staatenlosen: fehlende Angaben mit Nullen melden (DEÜV-Rundschreiben
+    vom 17.06.2026, Tz. 3.1); ein unbekannter Geburtsort heißt „unbekannt“ (DSME, DBGB140). Ein „+“ ist in genau einem der
+    Felder Familienname und Vorname zulässig (DBNA021, DBNA037, DBNA039).
 
 ## Quellen
 

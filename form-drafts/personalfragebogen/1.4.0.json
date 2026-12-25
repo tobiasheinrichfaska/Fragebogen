@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T03:21",
+  "revised": "2026-12-25T03:45",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -83,7 +83,7 @@
           "deuevRule": "vorname",
           "label": "Vornamen",
           "question": "Wie lauten Ihre Vornamen?",
-          "help": "Alle Vornamen, wie in Ihrem Ausweis.",
+          "help": "Alle Vornamen, wie in Ihrem Ausweis. Steht in Ihrem Ausweis nur ein einziger Name, tragen Sie ihn beim Familiennamen ein und hier nur das Zeichen „+“; die Meldungen zur Sozialversicherung lassen es in einem der beiden Felder zu.",
           "required": true,
           "purpose": "Meldungen zur Sozialversicherung (§ 28a SGB IV); Stammdaten für die Lohnabrechnung",
           "fromRole": {
@@ -207,7 +207,7 @@
           "maxDate": "today",
           "label": "Geburtsdatum",
           "question": "Wann sind Sie geboren?",
-          "help": "Zum Beispiel 17.05.1990.",
+          "help": "Zum Beispiel 17.05.1990. Fehlt in Ihren Papieren der Tag oder der Tag und der Monat, tragen Sie dafür den Ersten ein, zum Beispiel 01.01.1990, und sagen Sie es Ihrem Arbeitgeber.",
           "required": true,
           "purpose": "Abruf der Lohnsteuerabzugsmerkmale (§ 39e Abs. 4 EStG); Meldungen zur Sozialversicherung; Prüfung, ob die gesetzliche Vertretung mitunterschreiben muss"
         },
@@ -246,7 +246,7 @@
           "deuevRule": "geburtsort",
           "label": "Geburtsort (Stadt oder Gemeinde)",
           "question": "In welcher Stadt oder Gemeinde sind Sie geboren?",
-          "help": "Nur der Ort, so wie er in Ihrem Ausweis steht – zum Beispiel „Karlsruhe“.",
+          "help": "Nur der Ort, so wie er in Ihrem Ausweis steht – zum Beispiel „Karlsruhe“. Ist er nicht bekannt, schreiben Sie „unbekannt“.",
           "required": true,
           "purpose": "Vergabe einer Versicherungsnummer, wenn sie fehlt; Stammdaten für die Lohnabrechnung"
         },
@@ -364,7 +364,7 @@
           "question": "In welcher Straße wohnen Sie?",
           "required": true,
           "purpose": "Stammdaten für die Lohnabrechnung; Vergabe einer Versicherungsnummer, wenn sie fehlt",
-          "help": "Nur der Straßenname; die Hausnummer kommt als Nächstes."
+          "help": "Nur der Straßenname; die Hausnummer kommt als Nächstes. Hat Ihre Anschrift keinen Straßennamen, tragen Sie hier den Namen des Orts oder Ortsteils ein."
         },
         {
           "id": "hausnummer",
@@ -669,8 +669,8 @@
           "role": "person",
           "type": "boolean",
           "label": "Rente",
-          "question": "Beziehen Sie eine Rente?",
-          "help": "Gemeint sind Altersrente, Erwerbsminderungsrente, Hinterbliebenenrente (auch Waisenrente), eine Rente aus dem Ausland oder eines berufsständischen Versorgungswerks. Nicht gemeint sind eine deutsche Betriebsrente, eine private Renten- oder Berufsunfähigkeitsversicherung und eine Unfallrente der Berufsgenossenschaft: Haben Sie nur eine davon, antworten Sie mit „Nein“.",
+          "question": "Beziehen Sie eine Rente, wenn diese Beschäftigung beginnt?",
+          "help": "Gemeint sind Altersrente, Erwerbsminderungsrente, Hinterbliebenenrente (auch Waisenrente), eine Rente aus dem Ausland oder eines berufsständischen Versorgungswerks. Nicht gemeint sind eine deutsche Betriebsrente, eine private Renten- oder Berufsunfähigkeitsversicherung und eine Unfallrente der Berufsgenossenschaft: Haben Sie nur eine davon, antworten Sie mit „Nein“. Es zählt der Beginn dieser Beschäftigung, nicht der heutige Tag: Endet Ihre Rente vorher oder beginnt sie erst später, wählen Sie „Nein“.",
           "required": true,
           "initial": false,
           "purpose": "Versicherungsfreiheit und Personengruppe bei Rentenbezug (§ 5 Abs. 4 SGB VI, § 6 Abs. 1 SGB VI, § 27 SGB III); Hinzuverdienst bei Erwerbsminderungsrente"
@@ -680,7 +680,8 @@
           "role": "person",
           "type": "boolean",
           "label": "Pension",
-          "question": "Beziehen Sie eine Pension (Ruhegehalt aus einem früheren Dienstverhältnis, zum Beispiel als Beamter, Richterin oder Berufssoldat)?",
+          "question": "Beziehen Sie, wenn diese Beschäftigung beginnt, eine Pension (Ruhegehalt aus einem früheren Dienstverhältnis, zum Beispiel als Beamter, Richterin oder Berufssoldat)?",
+          "help": "Es zählt der Beginn dieser Beschäftigung, nicht der heutige Tag: Endet Ihre Pension vorher oder beginnt sie erst später, wählen Sie „Nein“.",
           "required": true,
           "showIf": {
             "field": "status",
@@ -3582,6 +3583,35 @@
           "masterData": "firma"
         },
         {
+          "id": "agNummernVorhanden",
+          "role": "arbeitgeber",
+          "type": "choice",
+          "label": "Betriebsnummer und Steuernummer schon vorhanden",
+          "question": "Haben Sie schon eine Betriebsnummer und eine Steuernummer?",
+          "help": "Wer zum ersten Mal jemanden beschäftigt, hat sie oft noch nicht: Die Betriebsnummer vergibt die Bundesagentur für Arbeit auf Antrag, den auch Ihre Lohnabrechnung stellen kann, die Steuernummer das Finanzamt. Reichen Sie eine fehlende Nummer nach, sobald Sie sie haben. Kennen Sie eine nur nicht auswendig, bleiben Sie bei „Ja“.",
+          "required": true,
+          "initial": "beide",
+          "purpose": "Meldungen zur Sozialversicherung (§ 18i, § 28a SGB IV) und Lohnsteuer-Anmeldung, solange eine Nummer noch fehlt",
+          "options": [
+            {
+              "id": "beide",
+              "label": "Ja"
+            },
+            {
+              "id": "keineBetriebsnummer",
+              "label": "Die Betriebsnummer fehlt noch"
+            },
+            {
+              "id": "keineSteuernummer",
+              "label": "Die Steuernummer fehlt noch"
+            },
+            {
+              "id": "keine",
+              "label": "Beide fehlen noch"
+            }
+          ]
+        },
+        {
           "id": "agBetriebsnummer",
           "role": "arbeitgeber",
           "type": "betriebsnummer",
@@ -3590,7 +3620,12 @@
           "help": "8 Ziffern, vergeben von der Bundesagentur für Arbeit. Sie steht auf den Meldungen zur Sozialversicherung; Ihre Lohnabrechnung kennt sie.",
           "required": true,
           "purpose": "Meldungen zur Sozialversicherung (§ 28a SGB IV)",
-          "masterData": "betriebsnummer"
+          "masterData": "betriebsnummer",
+          "showIf": {
+            "field": "agNummernVorhanden",
+            "in": ["beide", "keineSteuernummer"]
+          },
+          "because": "Wer noch keine Betriebsnummer hat, kann sie nicht angeben; sie wird nachgereicht."
         },
         {
           "id": "agSteuernummer",
@@ -3653,7 +3688,11 @@
               }
             ]
           },
-          "because": "Für Minijobs verlangen die Entgeltmeldungen die Steuernummer des Arbeitgebers (DEÜV-Rundschreiben 2026 Tz. 1.3.7), auch wenn sie als Werkstudententätigkeit oder nicht vorgeschriebenes Praktikum vereinbart sind."
+          "because": "Für Minijobs verlangen die Entgeltmeldungen die Steuernummer des Arbeitgebers (DEÜV-Rundschreiben 2026 Tz. 1.3.7), auch wenn sie als Werkstudententätigkeit oder nicht vorgeschriebenes Praktikum vereinbart sind. Wer noch keine Steuernummer hat, wird nicht danach gefragt; er reicht sie nach.",
+          "showIf": {
+            "field": "agNummernVorhanden",
+            "in": ["beide", "keineBetriebsnummer"]
+          }
         },
         {
           "id": "agFamilienname",
@@ -3679,6 +3718,7 @@
           "maxLength": 30,
           "label": "Vornamen der beschäftigten Person",
           "question": "Wie lauten die Vornamen der beschäftigten Person?",
+          "help": "Alle Vornamen, wie im Ausweis. Steht dort nur ein einziger Name, gehört er zum Familiennamen und hierher nur das Zeichen „+“.",
           "required": true,
           "purpose": "Zuordnung zu den Angaben der beschäftigten Person",
           "fromRole": {
@@ -4565,7 +4605,7 @@
           "type": "choice",
           "label": "Vorgesehene Art der Beschäftigung",
           "question": "Wie ist die Beschäftigung vorgesehen?",
-          "help": "Maßgeblich ist meist der Verdienst: Bis 603 € im Monat – im Jahr 7.236 € einschließlich zugesagter Einmalzahlungen –, bei einem Beginn im Jahr 2027 bis 633 € im Monat (7.596 € im Jahr) ist es ein Minijob, darüber eine versicherungspflichtige Beschäftigung (bis 2.000 € im Monat im Übergangsbereich). Unabhängig vom Verdienst ist eine Beschäftigung kurzfristig, die im Voraus auf höchstens drei Monate oder 70 Arbeitstage im Kalenderjahr begrenzt ist und nicht berufsmäßig ausgeübt wird. Die lohnabrechnende Stelle prüft das anhand aller Angaben; die Person macht dazu eine eigene Angabe.",
+          "help": "Maßgeblich ist meist der Verdienst: Bis 603 € im Monat – im Jahr 7.236 € einschließlich zugesagter Einmalzahlungen –, bei einem Beginn im Jahr 2027 bis 633 € im Monat (7.596 € im Jahr) ist es ein Minijob, darüber eine versicherungspflichtige Beschäftigung (bis 2.000 € im Monat im Übergangsbereich). Unabhängig vom Verdienst ist eine Beschäftigung kurzfristig, die im Voraus auf höchstens drei Monate oder 70 Arbeitstage im Kalenderjahr (in der Landwirtschaft 15 Wochen oder 90 Arbeitstage) begrenzt ist und nicht berufsmäßig ausgeübt wird. Die lohnabrechnende Stelle prüft das anhand aller Angaben; die Person macht dazu eine eigene Angabe.",
           "required": true,
           "purpose": "Personengruppe und Beitragsgruppen in den Meldungen; Prüfung der Versicherungsfreiheit (§ 8 SGB IV)",
           "options": [
@@ -6705,8 +6745,110 @@
               "id": "rvBefreiung",
               "label": "Befreiungsantrag Rentenversicherung im Minijob (Papieroriginal)",
               "showIf": {
-                "field": "rvBefreiungWunsch",
-                "in": ["ja", "schonBefreit"]
+                "any": [
+                  {
+                    "field": "rvBefreiungWunsch",
+                    "in": ["ja", "schonBefreit"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "not": {
+                          "field": "rvBefreiungWunsch",
+                          "answered": true
+                        }
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "all": [
+                                {
+                                  "any": [
+                                    {
+                                      "field": "geburtsdatum",
+                                      "onOrBefore": "1959-11-02"
+                                    },
+                                    {
+                                      "field": "ragErreicht",
+                                      "equals": "ja"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "field": "rentenart",
+                                  "equals": "altersvoll"
+                                }
+                              ]
+                            },
+                            {
+                              "field": "pensionArt",
+                              "equals": "alter"
+                            },
+                            {
+                              "field": "rentenart",
+                              "equals": "versorgungswerkAlter"
+                            },
+                            {
+                              "field": "rvNieVersichert",
+                              "in": ["nieVersichert", "erstattung"]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "minijob"
+                          },
+                          {
+                            "all": [
+                              {
+                                "any": [
+                                  {
+                                    "field": "agBeschaeftigungsart",
+                                    "in": ["svpflichtig", "kurzfristig", "werkstudent", "pruefen"]
+                                  },
+                                  {
+                                    "all": [
+                                      {
+                                        "field": "agBeschaeftigungsart",
+                                        "equals": "praktikum"
+                                      },
+                                      {
+                                        "field": "agPraktikumArt",
+                                        "in": ["orientierung", "begleitend", "freiwillig"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "field": "agEntgeltArt",
+                                "in": ["monatsentgelt", "stundenlohn", "leistungslohn", "pauschale"]
+                              },
+                              {
+                                "not": {
+                                  "any": [
+                                    {
+                                      "field": "agMonatsentgelt",
+                                      "greaterThan": "633"
+                                    },
+                                    {
+                                      "field": "agErwartetMonat",
+                                      "greaterThan": "633"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             },
             {
@@ -6861,7 +7003,7 @@
       "id": "datenschutz",
       "role": "person",
       "title": "Datenschutzhinweis",
-      "text": "Ihr Arbeitgeber verarbeitet diese Angaben, um Ihr Arbeitsverhältnis durchzuführen und abzurechnen: für die Lohnabrechnung, für den Abruf Ihrer elektronischen Lohnsteuerabzugsmerkmale beim Bundeszentralamt für Steuern (§ 39e EStG) und für die Meldungen zur Sozialversicherung (§ 28a SGB IV). Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. b und c DSGVO.\n\nDie meisten Angaben müssen Sie machen (§ 28o Abs. 1 SGB IV, § 39e Abs. 4 EStG); fehlen sie, kann Ihr Arbeitgeber Sie nicht richtig anmelden und abrechnen. Ihre Bankverbindung braucht er, um Ihnen das Entgelt zu überweisen. Telefonnummer und E-Mail-Adresse sind freiwillig; er nutzt sie nur für Rückfragen. Eine Schwerbehinderung oder Gleichstellung trägt Ihr Arbeitgeber nur ein, wenn Sie sie ihm freiwillig mitgeteilt und nachgewiesen haben; er verarbeitet sie, um Ihre Rechte als schwerbehinderter Mensch zu wahren und seine Pflichten nach dem SGB IX zu erfüllen (Art. 9 Abs. 2 Buchst. b DSGVO). Angaben zu Kindern verarbeitet er nur für den Beitrag zur Pflegeversicherung und, soweit es um Kinderfreibeträge geht, für den Lohnsteuerabzug (Solidaritätszuschlag und Kirchensteuer). Ob Sie einer Kirche oder Religionsgemeinschaft angehören, die Kirchensteuer erhebt, ist eine besonders geschützte Angabe (Art. 9 DSGVO); er verarbeitet sie nur für den Abzug der Kirchensteuer. Ihre Angabe hier gilt vorläufig, bis er Ihre Lohnsteuerabzugsmerkmale abgerufen hat (§ 39c Abs. 1 EStG). Eine Rente wegen Erwerbsminderung geben Sie nur an, damit er Ihre Beschäftigung in der Sozialversicherung richtig beurteilen und melden kann (Art. 9 Abs. 2 Buchst. b DSGVO).\n\nAngaben zu Tätigkeit, Arbeitszeit, Urlaub und Vergütung trägt Ihr Arbeitgeber im selben Fragebogen ein.\n\nVerantwortlich ist Ihr Arbeitgeber. Seine Kontaktdaten und gegebenenfalls die seines Datenschutzbeauftragten stehen in der Datenschutzinformation für Beschäftigte, die Sie von Ihrem Arbeitgeber erhalten. Empfänger sind die vom Arbeitgeber beauftragte lohnabrechnende Stelle, die Finanzverwaltung, die zuständige Krankenkasse als Einzugsstelle und die übrigen Träger der Sozialversicherung, gegebenenfalls Ihr berufsständisches Versorgungswerk und die Sozialkasse Ihrer Branche sowie die Banken, über die Ihr Entgelt überwiesen wird.\n\nDie Angaben werden aufbewahrt, solange gesetzliche Fristen es verlangen: Entgeltunterlagen bis zum Ablauf des Kalenderjahres nach der letzten Betriebsprüfung (§ 28f Abs. 1 SGB IV), das Lohnkonto bis zum Ablauf des sechsten Kalenderjahres nach der letzten Lohnzahlung (§ 41 Abs. 1 Satz 9 EStG).\n\nSie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung nach Art. 15 bis 18 DSGVO, soweit die Verarbeitung auf dem Arbeitsvertrag beruht, das Recht, die von Ihnen bereitgestellten Angaben in einem gängigen, maschinenlesbaren Format zu erhalten (Art. 20 DSGVO), und das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.\n\nDiese App versendet Ihre Angaben nicht; sie verlassen das Gerät nur als Datei oder als Link, die Sie selbst weitergeben. Damit eine versehentliche Unterbrechung nichts kostet, merkt sich die Online-Fassung einen angefangenen Fragebogen im Browser dieses Geräts – bis Sie eine PDF oder einen Zwischenstand speichern oder den Fragebogen schließen oder verwerfen, höchstens 7 Tage. Beim Aufruf der Seite verarbeitet der Webserver wie bei jeder Website technische Zugriffsdaten (siehe Datenschutzerklärung der Website).",
+      "text": "Ihr Arbeitgeber verarbeitet diese Angaben, um Ihr Arbeitsverhältnis durchzuführen und abzurechnen: für die Lohnabrechnung, für den Abruf Ihrer elektronischen Lohnsteuerabzugsmerkmale beim Bundeszentralamt für Steuern (§ 39e EStG) und für die Meldungen zur Sozialversicherung (§ 28a SGB IV). Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. b und c DSGVO.\n\nDie meisten Angaben müssen Sie machen (§ 28o Abs. 1 SGB IV, § 39e Abs. 4 EStG); fehlen sie, kann Ihr Arbeitgeber Sie nicht richtig anmelden und abrechnen. Ihre Bankverbindung braucht er, um Ihnen das Entgelt zu überweisen. Telefonnummer und E-Mail-Adresse sind freiwillig; er nutzt sie nur für Rückfragen. Eine Schwerbehinderung oder Gleichstellung trägt Ihr Arbeitgeber nur ein, wenn Sie sie ihm freiwillig mitgeteilt und nachgewiesen haben; er verarbeitet sie, um Ihre Rechte als schwerbehinderter Mensch zu wahren und seine Pflichten nach dem SGB IX zu erfüllen (Art. 9 Abs. 2 Buchst. b DSGVO). Angaben zu Kindern verarbeitet er nur für den Beitrag zur Pflegeversicherung und, soweit es um Kinderfreibeträge geht, für den Lohnsteuerabzug (Solidaritätszuschlag und Kirchensteuer). Ob Sie einer Kirche oder Religionsgemeinschaft angehören, die Kirchensteuer erhebt, ist eine besonders geschützte Angabe (Art. 9 DSGVO); er verarbeitet sie nur für den Abzug der Kirchensteuer. Ihre Angabe hier gilt vorläufig, bis er Ihre Lohnsteuerabzugsmerkmale abgerufen hat (§ 39c Abs. 1 EStG). Eine Rente wegen Erwerbsminderung oder Berufsunfähigkeit, auch aus dem Ausland, und eine Pension wegen Dienstunfähigkeit geben Sie nur an, damit er Ihre Beschäftigung in der Sozialversicherung richtig beurteilen und melden kann (Art. 9 Abs. 2 Buchst. b DSGVO).\n\nAngaben zu Tätigkeit, Arbeitszeit, Urlaub und Vergütung trägt Ihr Arbeitgeber im selben Fragebogen ein.\n\nVerantwortlich ist Ihr Arbeitgeber. Seine Kontaktdaten und gegebenenfalls die seines Datenschutzbeauftragten stehen in der Datenschutzinformation für Beschäftigte, die Sie von Ihrem Arbeitgeber erhalten. Empfänger sind die vom Arbeitgeber beauftragte lohnabrechnende Stelle, die Finanzverwaltung, die zuständige Krankenkasse als Einzugsstelle und die übrigen Träger der Sozialversicherung, gegebenenfalls Ihr berufsständisches Versorgungswerk und die Sozialkasse Ihrer Branche sowie die Banken, über die Ihr Entgelt überwiesen wird.\n\nDie Angaben werden aufbewahrt, solange gesetzliche Fristen es verlangen: Entgeltunterlagen bis zum Ablauf des Kalenderjahres nach der letzten Betriebsprüfung (§ 28f Abs. 1 SGB IV), das Lohnkonto bis zum Ablauf des sechsten Kalenderjahres nach der letzten Lohnzahlung (§ 41 Abs. 1 Satz 9 EStG).\n\nSie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung nach Art. 15 bis 18 DSGVO, soweit die Verarbeitung auf dem Arbeitsvertrag beruht, das Recht, die von Ihnen bereitgestellten Angaben in einem gängigen, maschinenlesbaren Format zu erhalten (Art. 20 DSGVO), und das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.\n\nDiese App versendet Ihre Angaben nicht; sie verlassen das Gerät nur als Datei oder als Link, die Sie selbst weitergeben. Damit eine versehentliche Unterbrechung nichts kostet, merkt sich die Online-Fassung einen angefangenen Fragebogen im Browser dieses Geräts – bis Sie eine PDF oder einen Zwischenstand speichern oder den Fragebogen schließen oder verwerfen, höchstens 7 Tage. Beim Aufruf der Seite verarbeitet der Webserver wie bei jeder Website technische Zugriffsdaten (siehe Datenschutzerklärung der Website).",
       "asOf": "2026-12-25",
       "acknowledgement": "read"
     }
@@ -7148,7 +7290,7 @@
           "bavZuschuss"
         ]
       },
-      "message": "Als Minijob vorgesehen, aber der Verdienst übersteigt die Geringfügigkeitsgrenze im Jahr: kein Minijob, sondern versicherungspflichtig (bis 2.000 € im Monat im Übergangsbereich) – es sei denn, die Beschäftigung ist im Voraus auf höchstens drei Monate oder 70 Arbeitstage im Kalenderjahr begrenzt und nicht berufsmäßig: Dann ist sie unabhängig vom Verdienst kurzfristig.",
+      "message": "Als Minijob vorgesehen, aber der Verdienst übersteigt die Geringfügigkeitsgrenze im Jahr: kein Minijob, sondern versicherungspflichtig (bis 2.000 € im Monat im Übergangsbereich) – es sei denn, die Beschäftigung ist im Voraus auf höchstens drei Monate oder 70 Arbeitstage im Kalenderjahr (in der Landwirtschaft 15 Wochen oder 90 Arbeitstage) begrenzt und nicht berufsmäßig: Dann ist sie unabhängig vom Verdienst kurzfristig.",
       "source": "§ 8 Abs. 1, § 20 Abs. 2 SGB IV"
     },
     {
@@ -7687,6 +7829,95 @@
       },
       "message": "Minijob mit Arbeit auf Abruf und mehr als 10 Wochenstunden: Schon mit dem gesetzlichen Mindestlohn liegt der Verdienst in der Regel über der Minijob-Grenze. Ohne vereinbarte Wochenstunden gelten 20 Stunden; für einen Minijob ist eine kleinere Zahl zu vereinbaren.",
       "source": "§ 12 Abs. 1 TzBfG; § 8 Abs. 1a SGB IV"
+    },
+    {
+      "id": "minijobAnspruchUeberGrenze",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["minijob", "svpflichtig", "werkstudent"]
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "praktikum"
+                  },
+                  {
+                    "field": "agPraktikumArt",
+                    "in": ["orientierung", "begleitend", "freiwillig"]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "field": "agEntgeltArt",
+            "in": ["monatsentgelt", "stundenlohn", "leistungslohn", "pauschale"]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "field": "agMonatsentgelt",
+                  "greaterThan": "633"
+                },
+                {
+                  "field": "agErwartetMonat",
+                  "greaterThan": "633"
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "field": "agBeschaeftigungsart",
+                  "equals": "minijob"
+                },
+                {
+                  "field": "agArbeitszeitmodell",
+                  "equals": "abruf"
+                },
+                {
+                  "field": "agAbrufWochenstunden",
+                  "greaterThan": "10"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "rechtsanspruchUeberGeringfuegigkeitsgrenze",
+        "args": [
+          "agArbeitszeitmodell",
+          "agWochenstunden",
+          "agStdMo",
+          "agStdDi",
+          "agStdMi",
+          "agStdDo",
+          "agStdFr",
+          "agStdSa",
+          "agStdSo",
+          "agAbrufWochenstunden",
+          "agMonatsstunden",
+          "agJahresstunden",
+          "agStundenZyklus",
+          "agZyklusWochen",
+          "agStundenlohn",
+          "agBeschaeftigungsbeginn",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss"
+        ]
+      },
+      "message": "Der angegebene Verdienst liegt im Rahmen eines Minijobs, die Wochenstunden ergeben aber in der Regel einen höheren Anspruch. Für die Minijob-Grenze zählt mindestens das Entgelt, auf das die Person einen Rechtsanspruch hat, auch wenn weniger gezahlt wird; liegt es über der Grenze, ist die Beschäftigung kein Minijob. Der gesetzliche Mindestlohn reicht im Minijob nur für etwa 10 Wochenstunden. Ausgenommen sind zum Beispiel Jugendliche ohne Berufsabschluss, freiwillige Praktika zur Orientierung oder neben Ausbildung und Studium bis zu drei Monaten und vorher Langzeitarbeitslose in den ersten sechs Monaten. Bitte Stunden und Verdienst klären.",
+      "source": "Geringfügigkeits-Richtlinien 2026 B 2.2.1; § 1, § 22 MiLoG"
     },
     {
       "id": "altersteilzeitMinijob",
@@ -8339,6 +8570,45 @@
       "source": "§ 43, § 96a SGB VI"
     },
     {
+      "id": "renteVorBeginnBeendet",
+      "when": {
+        "field": "rentenart",
+        "in": ["emVoll", "emTeil"]
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agBeschaeftigungsbeginn", "emBefristetBis"]
+      },
+      "message": "Die Rente wegen Erwerbsminderung ist bis vor den Beginn dieser Beschäftigung befristet. Die Vorschläge zur Sozialversicherung rechnen aber mit einer laufenden Rente (bei voller Erwerbsminderung ermäßigter Beitrag zur Krankenversicherung, kein Beitrag zur Arbeitslosenversicherung). Wird sie nicht verlängert, bitte die Angabe zur Rente in „Nein“ ändern lassen und die Vorschläge danach ansehen.",
+      "source": "§ 102 Abs. 2 SGB VI; § 243 SGB V; § 28 Abs. 1 Nr. 2 SGB III"
+    },
+    {
+      "id": "renteNachBeginn",
+      "when": {
+        "field": "bezugRente",
+        "equals": true
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["renteSeit", "agBeschaeftigungsbeginn"]
+      },
+      "message": "Die Rente beginnt laut Angabe erst nach dem Beginn der Beschäftigung (bei einer Änderung: nach dem Tag der Änderung). Die Vorschläge zur Sozialversicherung rechnen aber schon mit ihr. Bitte die Angabe zur Rente in „Nein“ ändern lassen und die Vorschläge danach ansehen; ab dem Rentenbeginn die Schlüssel neu prüfen und, wenn sie sich ändern, ummelden.",
+      "source": "§ 5 Abs. 4 SGB VI, § 28 Abs. 1 SGB III"
+    },
+    {
+      "id": "pensionNachBeginn",
+      "when": {
+        "field": "bezugPension",
+        "equals": true
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["pensionSeit", "agBeschaeftigungsbeginn"]
+      },
+      "message": "Die Pension beginnt laut Angabe erst nach dem Beginn der Beschäftigung (bei einer Änderung: nach dem Tag der Änderung). Die Vorschläge zur Sozialversicherung rechnen aber schon mit ihr. Bitte die Angabe zur Pension in „Nein“ ändern lassen und die Vorschläge danach ansehen; ab dem Pensionsbeginn die Schlüssel neu prüfen und, wenn sie sich ändern, ummelden.",
+      "source": "§ 5 Abs. 4 SGB VI, § 6 Abs. 1 Nr. 6 SGB V"
+    },
+    {
       "id": "hinterbliebeneEigeneRente",
       "when": {
         "all": [
@@ -8583,6 +8853,25 @@
       },
       "message": "Ein Befreiungsantrag liegt vor, die Person gibt im Fragebogen aber an, den Eigenanteil zu zahlen.",
       "source": "§ 6 Abs. 1b SGB VI"
+    },
+    {
+      "id": "befreiungsantragNichtGefragt",
+      "when": {
+        "all": [
+          {
+            "field": "agUnterlagen",
+            "contains": "rvBefreiung"
+          },
+          {
+            "not": {
+              "field": "rvBefreiungWunsch",
+              "answered": true
+            }
+          }
+        ]
+      },
+      "message": "Ein Befreiungsantrag liegt vor, die Person wurde im Fragebogen aber nicht danach gefragt, zum Beispiel weil sie die Beschäftigung nicht als Minijob bezeichnet hat oder schon rentenversicherungsfrei ist. Nur im Minijob hat der Antrag eine Wirkung; dort zählt der unterschriebene Antrag ab dem Beginn des Monats, in dem er eingegangen ist.",
+      "source": "§ 6 Abs. 1b, Abs. 4 SGB VI"
     },
     {
       "id": "verzichtFehlt",
@@ -9833,6 +10122,19 @@
       "showWhileFilling": true
     },
     {
+      "id": "geburtsdatumUnvollstaendig",
+      "when": {
+        "field": "deutscheStaatsangehoerigkeit",
+        "equals": false
+      },
+      "test": {
+        "fn": "monatserster",
+        "args": ["geburtsdatum"]
+      },
+      "message": "Ohne deutsche Staatsangehörigkeit und am Ersten eines Monats geboren: Fehlt im Pass der Tag oder der Tag und der Monat der Geburt, trägt die Person dafür den Ersten ein. Bitte mit den Papieren vergleichen; in den Meldungen zur Sozialversicherung stehen für die fehlenden Angaben Nullen.",
+      "source": "DEÜV-Rundschreiben 2026 Tz. 3.1"
+    },
+    {
       "id": "bicPasstNichtZurIban",
       "test": {
         "fn": "bicPasstNichtZurIban",
@@ -9868,6 +10170,24 @@
       },
       "message": "Die Person hat noch keine Steuer-Identifikationsnummer: nachreichen lassen, auch für die Meldungen. Beim Lohnsteuerabzug nach den Lohnsteuermerkmalen gelten bis dahin höchstens drei Kalendermonate lang vorläufige Merkmale, danach rückwirkend Steuerklasse VI. Wird keine Nummer zugeteilt, stellt das Finanzamt auf Antrag eine Bescheinigung für den Lohnsteuerabzug aus.",
       "source": "§ 39c Abs. 1, § 39e Abs. 8 EStG"
+    },
+    {
+      "id": "betriebsnummerFehlt",
+      "when": {
+        "field": "agNummernVorhanden",
+        "in": ["keineBetriebsnummer", "keine"]
+      },
+      "message": "Der Arbeitgeber hat noch keine Betriebsnummer: vor der ersten Meldung bei der Bundesagentur für Arbeit beantragen lassen; den Antrag kann auch die lohnabrechnende Stelle für ihn stellen.",
+      "source": "§ 18i SGB IV"
+    },
+    {
+      "id": "steuernummerFehlt",
+      "when": {
+        "field": "agNummernVorhanden",
+        "in": ["keineSteuernummer", "keine"]
+      },
+      "message": "Der Arbeitgeber hat noch keine Steuernummer: nachreichen lassen, für die Lohnsteuer-Anmeldung und, bei einem Minijob, für die Entgeltmeldungen.",
+      "source": "§ 41a EStG; DEÜV-Rundschreiben 2026 Tz. 1.3.7"
     },
     {
       "id": "steuerdatenNichtGefragt",
@@ -9930,13 +10250,13 @@
           }
         ]
       },
-      "message": "Die Pauschalsteuer passt nicht zur Art der Beschäftigung: 2 % und 20 % setzen einen Minijob voraus; 25 % gelten nur für eine gelegentliche Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen, nicht für einen laufenden Minijob. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "message": "Die Pauschalsteuer passt nicht zur Art der Beschäftigung: 2 % und 20 % setzen einen Minijob voraus; 25 % gelten nur für eine gelegentliche Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen, nicht für einen laufenden Minijob. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "source": "§ 40a Abs. 1, 2, 2a EStG",
       "showWhileFilling": true
     },
     {
       "id": "pauschalsteuerLaufend",
-      "message": "Werkstudententätigkeit oder Praktikum mit pauschal 25 %, aber nicht auf höchstens drei Monate begrenzt: Diese Pauschalsteuer gibt es nur für eine gelegentliche, nicht regelmäßig wiederkehrende Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "message": "Werkstudententätigkeit oder Praktikum mit pauschal 25 %, aber nicht auf höchstens drei Monate begrenzt: Diese Pauschalsteuer gibt es nur für eine gelegentliche, nicht regelmäßig wiederkehrende Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "when": {
         "all": [
           {
@@ -9974,7 +10294,7 @@
     },
     {
       "id": "pauschalsteuerUeberGrenze",
-      "message": "Minijob, Werkstudententätigkeit oder Praktikum, aber mit einem Verdienst über der Geringfügigkeitsgrenze im Jahr: kein Minijob, pauschal 2 % und 20 % scheiden aus. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "message": "Minijob, Werkstudententätigkeit oder Praktikum, aber mit einem Verdienst über der Geringfügigkeitsgrenze im Jahr: kein Minijob, pauschal 2 % und 20 % scheiden aus. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "when": {
         "all": [
           {
@@ -10073,7 +10393,7 @@
           "elternzeitAnderswo"
         ]
       },
-      "message": "Pauschal 2 %, aber mit den anderen Beschäftigungen zusammengerechnet kein Minijob: Der Arbeitgeber zahlt dann nicht den Rentenbeitrag für Minijobs (15 %), und 2 % scheiden aus. In Frage kommen pauschal 20 %, außer in einer kurzfristigen Beschäftigung, oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "message": "Pauschal 2 %, aber mit den anderen Beschäftigungen zusammengerechnet kein Minijob: Der Arbeitgeber zahlt dann nicht den Rentenbeitrag für Minijobs (15 %), und 2 % scheiden aus. In Frage kommen pauschal 20 %, außer in einer kurzfristigen Beschäftigung, oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "source": "§ 40a Abs. 2, 2a EStG; § 8 Abs. 2 SGB IV"
     },
     {
@@ -10131,7 +10451,7 @@
           "elternzeitAnderswo"
         ]
       },
-      "message": "Pauschal 20 %, aber nach den Angaben ein Minijob, für den der Arbeitgeber den Rentenbeitrag für Minijobs (15 %) zahlt, auch wenn die Person befreit ist: 20 % scheiden dann aus. In Frage kommen pauschal 2 % oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "message": "Pauschal 20 %, aber nach den Angaben ein Minijob, für den der Arbeitgeber den Rentenbeitrag für Minijobs (15 %) zahlt, auch wenn die Person befreit ist: 20 % scheiden dann aus. In Frage kommen pauschal 2 % oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "source": "§ 40a Abs. 2, 2a EStG; Geringfügigkeits-Richtlinien 2026 I 2.1, I 2.2"
     },
     {
@@ -10288,7 +10608,7 @@
           "status"
         ]
       },
-      "message": "Pauschal 20 %, aber nach den Angaben kommt ein Minijob in Betracht. Ist die Beschäftigung einer und nicht kurzfristig, zahlt der Arbeitgeber den Rentenbeitrag für Minijobs (15 %), auch wenn die Person befreit ist: 20 % scheiden dann aus. Ausgenommen sind nur nicht vorgeschriebene Praktika ordentlich Studierender, die in der Rentenversicherung befreit oder frei sind. In Frage kommen pauschal 2 % oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "message": "Pauschal 20 %, aber nach den Angaben kommt ein Minijob in Betracht. Ist die Beschäftigung einer und nicht kurzfristig, zahlt der Arbeitgeber den Rentenbeitrag für Minijobs (15 %), auch wenn die Person befreit ist: 20 % scheiden dann aus. Ausgenommen sind nur nicht vorgeschriebene Praktika ordentlich Studierender, die in der Rentenversicherung befreit oder frei sind. In Frage kommen pauschal 2 % oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "source": "§ 40a Abs. 2, 2a EStG; Geringfügigkeits-Richtlinien 2026 I 2.1, I 2.2"
     },
     {
@@ -10423,12 +10743,12 @@
           "status"
         ]
       },
-      "message": "Pauschal 2 %, aber für ordentlich Studierende, die in der Rentenversicherung befreit oder frei sind, zahlt der Arbeitgeber in einem nicht vorgeschriebenen Praktikum als Minijob keinen Rentenbeitrag: 2 % scheiden dann aus. In Frage kommen pauschal 20 % oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "message": "Pauschal 2 %, aber für ordentlich Studierende, die in der Rentenversicherung befreit oder frei sind, zahlt der Arbeitgeber in einem nicht vorgeschriebenen Praktikum als Minijob keinen Rentenbeitrag: 2 % scheiden dann aus. In Frage kommen pauschal 20 % oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "source": "§ 40a Abs. 2, 2a EStG; § 172 Abs. 3 Satz 2 SGB VI; Geringfügigkeits-Richtlinien 2026 I 2.1, I 2.2, C 3.3.2"
     },
     {
       "id": "pauschalsteuerKurzfristig",
-      "message": "Werkstudententätigkeit oder Praktikum, auf höchstens drei Monate begrenzt: in der Regel eine kurzfristige Beschäftigung (Personengruppe 110). Pauschal 2 % und 20 % setzen einen Minijob voraus; für eine kurzfristige Beschäftigung kommen nur 25 % (höchstens 18 zusammenhängende Arbeitstage) oder die Lohnsteuermerkmale in Frage. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "message": "Werkstudententätigkeit oder Praktikum, auf höchstens drei Monate begrenzt: in der Regel eine kurzfristige Beschäftigung (Personengruppe 110). Pauschal 2 % und 20 % setzen einen Minijob voraus; für eine kurzfristige Beschäftigung kommen nur 25 % (höchstens 18 zusammenhängende Arbeitstage) oder die Lohnsteuermerkmale in Frage. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "when": {
         "all": [
           {
@@ -10482,7 +10802,7 @@
           }
         ]
       },
-      "message": "Pauschal 25 % sind nur für höchstens 18 zusammenhängende Arbeitstage zulässig; angegeben sind mehr Arbeitstage. In Frage kommen sie dann nur noch für einzelne, nicht regelmäßig wiederkehrende Einsätze von jeweils höchstens 18 Arbeitstagen. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "message": "Pauschal 25 % sind nur für höchstens 18 zusammenhängende Arbeitstage zulässig; angegeben sind mehr Arbeitstage. In Frage kommen sie dann nur noch für einzelne, nicht regelmäßig wiederkehrende Einsätze von jeweils höchstens 18 Arbeitstagen. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "source": "§ 40a Abs. 1 S. 2 EStG",
       "showWhileFilling": true
     },
@@ -10500,7 +10820,7 @@
           }
         ]
       },
-      "message": "Pauschal 25 % und 5 % sind nur bis zu durchschnittlich 19 € Arbeitslohn je Stunde zulässig; der angegebene Stundenlohn liegt darüber. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "message": "Pauschal 25 % und 5 % sind nur bis zu durchschnittlich 19 € Arbeitslohn je Stunde zulässig; der angegebene Stundenlohn liegt darüber. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "source": "§ 40a Abs. 4 Nr. 1 EStG",
       "showWhileFilling": true
     },
@@ -10518,7 +10838,7 @@
           }
         ]
       },
-      "message": "Pauschal 5 % gibt es nur für Aushilfen in einem Betrieb der Land- und Forstwirtschaft; angegeben ist kein landwirtschaftlicher Betrieb. Für einen forstwirtschaftlichen Betrieb kann der Satz passen. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "message": "Pauschal 5 % gibt es nur für Aushilfen in einem Betrieb der Land- und Forstwirtschaft; angegeben ist kein landwirtschaftlicher Betrieb. Für einen forstwirtschaftlichen Betrieb kann der Satz passen. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "source": "§ 40a Abs. 3 EStG",
       "showWhileFilling": true
     },
@@ -28854,6 +29174,60 @@
         },
         {
           "value": "1",
+          "reason": "Minijob. Ein Befreiungsantrag liegt dem Arbeitgeber vor, die Person wurde aber nicht danach gefragt oder will laut Fragebogen den Eigenanteil zahlen. Maßgeblich ist der unterschriebene Antrag: Er befreit ab Beginn des Monats, in dem er eingegangen ist, frühestens ab Beginn der Beschäftigung; dann 5 melden (im nicht vorgeschriebenen Praktikum während des Studiums 0) (§ 6 Abs. 1b, Abs. 4 S. 2 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "field": "agUnterlagen",
+                "contains": "rvBefreiung"
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigNebenKurzfristigen",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
           "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, rentenversicherungspflichtig; eine Befreiung wünscht die Person nicht, oder sie wurde nicht gefragt; sie ist nur auf Antrag möglich (§ 6 Abs. 1b SGB VI).",
           "when": {
             "field": "agBeschaeftigungsart",
@@ -28967,6 +29341,74 @@
             ]
           },
           "reason": "Minijob ohne Befreiung. Ob die Person bis zur Regelaltersgrenze versichert war, ist offen: War sie es nie, ist sie rentenversicherungsfrei und es gilt der Pauschalbeitrag (5) ohne Eigenanteil (§ 5 Abs. 4 S. 1 Nr. 3, § 172 Abs. 3 SGB VI).",
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Minijob. Ein Befreiungsantrag liegt dem Arbeitgeber vor, die Person wurde aber nicht danach gefragt oder will laut Fragebogen den Eigenanteil zahlen. Maßgeblich ist der unterschriebene Antrag: Er befreit ab Beginn des Monats, in dem er eingegangen ist, frühestens ab Beginn der Beschäftigung; dann 5 melden (im nicht vorgeschriebenen Praktikum während des Studiums 0) (§ 6 Abs. 1b, Abs. 4 S. 2 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "field": "agUnterlagen",
+                "contains": "rvBefreiung"
+              },
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohnt",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo"
+            ]
+          },
           "check": true
         },
         {

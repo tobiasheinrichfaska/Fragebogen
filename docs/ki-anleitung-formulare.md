@@ -270,6 +270,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   dieselben elf Stundenfelder wie bei `werkstudentenprivilegNachArbeitszeit`, dann die Spalte Stunden der
   weiteren Beschäftigungen, Stunden und Wochen eines Schichtzyklus: zusammen unter 15 Wochenstunden, die
   Grenze neben Arbeitslosengeld; ohne Stunden kein Ergebnis);
+  `rechtsanspruchUeberGeringfuegigkeitsgrenze` (Auswahl Arbeitszeitmodell und dieselben elf Stundenfelder,
+  Stunden und Wochen eines Schichtzyklus, Stundenlohn, Beginn, Art der bAV, Beitrag, Zuschuss: die
+  Wochenstunden ergeben mit dem Stundenlohn oder dem Mindestlohn mehr als die Minijob-Grenze; ohne
+  Stunden kein Ergebnis); `monatserster` (Datum: es ist der Erste eines Monats);
   `kurzfristigBefristetBisDreiMonate` (wie die
   Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
   (dieselben Felder: ebenso, für berufsmäßig Beschäftigte nur mit einem Entgelt bis zur Minijob-Grenze); `kurzfristigBisAufBefristung` (die Felder von `kurzfristigGegeben`: „befristet“ ist mit Nein beantwortet, nach Ende, Arbeitstagen und früheren Beschäftigungen wäre sie aber kurzfristig); `kurzfristigGegeben`, `kurzfristigGegebenBisGeringfuegigkeitsgrenze` und
