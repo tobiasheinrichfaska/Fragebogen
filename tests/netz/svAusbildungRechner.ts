@@ -29,9 +29,9 @@ export interface FruehereZeit {
 }
 
 export interface Fall {
-  person: 'student' | 'schueler' | 'schulende' | 'arbeitnehmer' | 'haushalt';
+  person: 'student' | 'schueler' | 'schulende' | 'studienbewerber' | 'arbeitnehmer' | 'haushalt';
   schulart?: 'allgemein' | 'beruflich';
-  plan?: 'studium' | 'schule' | 'ausbildung' | 'freiwilligendienst';
+  plan?: 'studium' | 'schule' | 'ausbildung' | 'freiwilligendienst' | 'arbeit' | 'offen';
   privat?: boolean;
   art:
     | 'aushilfe'
@@ -52,15 +52,27 @@ export interface Fall {
   randzeiten?: boolean;
   /** Working days of an Aushilfe, as the employer states them. */
   arbeitstage?: number;
+  /** The kind the person names, where it differs from the employer's. */
+  artLautPerson?: 'aushilfe' | 'werkstudent' | 'minijob' | 'festeStelle';
+  /** Hours a week in the lecture period, where the employer states others than the agreed ones. */
+  vorlesungszeitStunden?: number;
   /** Cents a month. */
   entgelt: number;
+  /** Paid by the hour; `entgelt` is then the pay the employer expects. */
+  stundenlohn?: boolean;
   /** A one-off payment a year with entitlement, cents. */
   einmalzahlung?: number;
   frueher?: readonly FruehereZeit[];
   /** Periods of the last twelve months with more than 20 hours a week. */
   ueber20?: readonly { von: Tag; bis: Tag }[];
-  /** One other job that runs all the time. */
-  neben?: { art: 'svpflichtig' | 'minijob'; entgelt: number; wochenstunden: number };
+  /** One other job that runs all the time, a short-term one from its start to its end. */
+  neben?: {
+    art: 'svpflichtig' | 'minijob' | 'kurzfristig';
+    entgelt: number;
+    wochenstunden: number;
+    von?: Tag;
+    bis?: Tag;
+  };
   /** The request for the exemption from the RV arrived in the month of the start, or only in the next one. */
   rvBefreit?: 'rechtzeitig' | 'spaeter';
   landwirtschaft?: boolean;
@@ -83,13 +95,18 @@ export interface Urteil {
   /**
    * Keys the app may give instead with a „prüfen“ that names the right one: a job that is short-term, or not,
    * by its working days alone, which the app estimates and never lets decide where the job lasts over three
-   * months or the working time is an average (CLAUDE.md, Known Limitations, GfR B 2.3.1).
+   * months or the working time is an average (CLAUDE.md, Known Limitations, GfR B 2.3.1), by a split at the
+   * turn of the year, or by earlier jobs the person is not asked about.
    */
   mitPruefen?: readonly Schluessel[];
   /** One of the common cases the owner named; everything else carries the mark. */
   gewoehnlich: Dreiwertig;
-  /** Under a week and insured: unständig (DEÜV Anlage 2, 117 and 118), refused by the form. */
-  unstaendig: boolean;
+  /**
+   * Under a week and insured: unständig (DEÜV Anlage 2, 117 and 118), refused by the form; `moeglich`: refused
+   * with a message, but no defect — a prescribed internship of nobody who studies (CLAUDE.md), a job the
+   * employer calls insured (the message names the Aushilfe), a job perhaps insured, a Werkstudent job.
+   */
+  unstaendig: boolean | 'moeglich';
 }
 
 /** Yes, no, or not to be told from the answers. */
@@ -240,37 +257,24 @@ const nicht = { ja: 'nein', nein: 'ja', offen: 'offen' } as const;
 const und = (a: Dreiwertig, b: Dreiwertig): Dreiwertig =>
   a === 'nein' || b === 'nein' ? 'nein' : a === 'ja' && b === 'ja' ? 'ja' : 'offen';
 
-/** The stated days of an Aushilfe do not fit the agreed working time. */
-function widerspruch({ arbeitstage: genannt, zeit, von, bis }: Fall): boolean {
-  if (genannt === undefined || bis === undefined) return false;
-  const vereinbart = arbeitstage(zeit, von, bis);
-  return genannt < vereinbart.min || genannt > vereinbart.max;
-}
-
-/**
- * The days the employer states for an Aushilfe, unless the agreed working time gives more or fewer: then the
- * two answers contradict each other — often holidays and paid leave were left out, which count (GfR B 2.3) —
- * and either may be right.
- */
-function eigeneArbeitstage(fall: Fall, bis: Tag): Spanne {
-  const vereinbart = arbeitstage(fall.zeit, fall.von, bis);
-  const genannt = fall.arbeitstage;
-  if (genannt === undefined) return vereinbart;
-  if (widerspruch(fall)) {
-    return { min: Math.min(genannt, vereinbart.min), max: Math.max(genannt, vereinbart.max) };
-  }
-  return genau(genannt);
-}
+/** The working days of the job: those the employer states for an Aushilfe, else those of the working time. */
+const eigeneArbeitstage = ({ arbeitstage: genannt, zeit, von }: Fall, bis: Tag): Spanne =>
+  genannt === undefined ? arbeitstage(zeit, von, bis) : genau(genannt);
 /** The same for the part of the job in the year it begins in. */
-function eigeneArbeitstageImJahr(fall: Fall, bis: Tag, teil: { von: Tag; bis: Tag }): Spanne {
-  const { von, zeit } = fall;
-  if (teil.bis === bis) return eigeneArbeitstage(fall, bis);
-  const vereinbart = arbeitstage(zeit, teil.von, teil.bis);
-  if (fall.arbeitstage === undefined) return vereinbart;
-  const genannt = anteil(fall.arbeitstage, von, bis, teil);
-  if (!widerspruch(fall)) return genannt;
-  return { min: Math.min(genannt.min, vereinbart.min), max: Math.max(genannt.max, vereinbart.max) };
-}
+const eigeneArbeitstageImJahr = (fall: Fall, bis: Tag, teil: { von: Tag; bis: Tag }): Spanne =>
+  fall.arbeitstage === undefined
+    ? arbeitstage(fall.zeit, teil.von, teil.bis)
+    : anteil(fall.arbeitstage, fall.von, bis, teil);
+
+/** The working days of an earlier job in the year; a continuous one is entered without them: at least one a week. */
+const fruehereArbeitstage = (
+  { tage, art, von, bis }: FruehereZeit,
+  imStartjahr: { von: Tag; bis: Tag },
+): Spanne => {
+  if (tage !== undefined) return anteil(tage, von, bis, imStartjahr);
+  const max = dauer(imStartjahr.von, imStartjahr.bis);
+  return { min: art === 'kurzfristig' ? 0 : Math.floor(max / 7), max };
+};
 
 /**
  * Within the time limits: the job on its own (three months or 70 days, also across the turn of the year) and
@@ -286,7 +290,13 @@ export function zeitgrenzeEingehalten(fall: Fall): Dreiwertig {
   const allein = oder(bis <= ende ? 'ja' : 'nein', hoechstens(eigene, grenze.arbeitstage));
 
   const teil = imJahr(von, bis, von);
-  const fruehere = (fall.frueher ?? [])
+  // Another Aushilfe that runs beside this one counts too; its working days are not asked.
+  const { neben } = fall;
+  const daneben: FruehereZeit[] =
+    neben?.art === 'kurzfristig' && neben.von !== undefined && neben.bis !== undefined
+      ? [{ art: 'kurzfristig', von: neben.von, bis: neben.bis, entgelt: neben.entgelt }]
+      : [];
+  const fruehere = [...(fall.frueher ?? []), ...daneben]
     .filter(({ art }) => art === 'kurzfristig')
     .map((zeit) => ({ ...zeit, teil: imJahr(zeit.von, zeit.bis, von) }))
     .flatMap(({ teil: imStartjahr, ...zeit }) => (imStartjahr ? [{ ...zeit, imStartjahr }] : []));
@@ -296,13 +306,7 @@ export function zeitgrenzeEingehalten(fall: Fall): Dreiwertig {
     kalendertage(teil.von, teil.bis),
   );
   const tage = fruehere.reduce(
-    (summe, { tage: genannt, imStartjahr, ...zeit }) =>
-      plus(
-        summe,
-        genannt === undefined
-          ? { min: 1, max: dauer(imStartjahr.von, imStartjahr.bis) }
-          : anteil(genannt, zeit.von, zeit.bis, imStartjahr),
-      ),
+    (summe, { imStartjahr, ...zeit }) => plus(summe, fruehereArbeitstage(zeit, imStartjahr)),
     eigeneArbeitstageImJahr(fall, bis, teil),
   );
   return und(
@@ -320,11 +324,18 @@ export function berufsmaessig(fall: Fall): Dreiwertig {
   const { von, bis, landwirtschaft, person, plan, neben } = fall;
   if (neben?.art === 'svpflichtig') return 'nein';
   const grenze = geringfuegigkeitsgrenze(von);
-  const darunter = hoechstens(regelmaessigesEntgelt(fall), grenze);
+  // With the pay of a short-term job at the same time (B 2.3.3, example 4d).
+  const gleichzeitig = neben?.art === 'kurzfristig' ? neben.entgelt : 0;
+  const darunter = hoechstens(plus(regelmaessigesEntgelt(fall), genau(gleichzeitig)), grenze);
   if (darunter === 'ja' || bis === undefined) return 'nein';
   const ueber: Dreiwertig = darunter === 'nein' ? 'ja' : 'offen';
-  if (person === 'schulende' && (plan === 'ausbildung' || plan === 'freiwilligendienst'))
-    return ueber;
+  if (person === 'schulende' || person === 'studienbewerber') {
+    if (plan === 'ausbildung' || plan === 'freiwilligendienst') return ueber;
+    // Before steady work: the view of one insurer only (TK, CLAUDE.md), open for an Aushilfe; a job the employer
+    // calls something else is insured either way. Without a plan nobody knows.
+    if (plan === 'arbeit' && fall.art !== 'aushilfe') return ueber;
+    if (plan === 'arbeit' || plan === 'offen') return und('offen', ueber);
+  }
 
   const teil = imJahr(von, bis, von);
   const zeiten = (fall.frueher ?? []).flatMap((zeit) => {
@@ -343,18 +354,8 @@ export function berufsmaessig(fall: Fall): Dreiwertig {
       (summe, zeit) => summe + kalendertage(zeit.imStartjahr.von, zeit.imStartjahr.bis),
       kalendertage(teil.von, teil.bis),
     );
-    // A continuous job is entered without its working days: at least one a week, at most six.
     const tage = zeiten.reduce(
-      (summe, { tage: genannt, imStartjahr, ...zeit }) =>
-        plus(
-          summe,
-          genannt === undefined
-            ? {
-                min: Math.floor(dauer(imStartjahr.von, imStartjahr.bis) / 7),
-                max: Math.ceil((dauer(imStartjahr.von, imStartjahr.bis) * 6) / 7),
-              }
-            : anteil(genannt, zeit.von, zeit.bis, imStartjahr),
-        ),
+      (summe, { imStartjahr, ...zeit }) => plus(summe, fruehereArbeitstage(zeit, imStartjahr)),
       eigeneArbeitstageImJahr(fall, bis, teil),
     );
     if (kalender > grenzen.kalendertage) {
@@ -377,8 +378,9 @@ export function berufsmaessig(fall: Fall): Dreiwertig {
  * year that ends with this job.
  */
 export function werkstudentenprivileg(fall: Fall): Dreiwertig {
-  const { von, bis, wochenstunden, nurSemesterferien = false, randzeiten = false } = fall;
-  const stunden = wochenstunden + (fall.neben?.wochenstunden ?? 0);
+  const { von, bis, nurSemesterferien = false, randzeiten = false } = fall;
+  const stunden =
+    (fall.vorlesungszeitStunden ?? fall.wochenstunden) + (fall.neben?.wochenstunden ?? 0);
   if (stunden <= 20) return 'ja';
   if (!nurSemesterferien && !(randzeiten && bis !== undefined)) return 'nein';
   if (bis === undefined) return (fall.ueber20 ?? []).length > 0 ? 'offen' : 'ja';
@@ -473,7 +475,11 @@ function berufsausbildung(fall: Fall): Schluessel {
   };
 }
 
-/** The common cases the owner named (CLAUDE.md and the labels of `commonCases`, 2026-12-25), as the labels say it. */
+/**
+ * The common cases the owner named and confirmed (2026-12-25), as the labels of `commonCases` say it: this tells
+ * whether label and condition agree. Whether a frequent case is missing from the list is his decision, no
+ * law says it; so the keys of the rare cases are judged as well.
+ */
 export function gewoehnlich(fall: Fall): Dreiwertig {
   const { art, person, neben, von, bis } = fall;
   const wenn = (bedingung: boolean): Dreiwertig => (bedingung ? 'ja' : 'nein');
@@ -497,7 +503,8 @@ export function gewoehnlich(fall: Fall): Dreiwertig {
           person === 'student' &&
           neben === undefined &&
           (fall.ueber20 ?? []).length === 0 &&
-          (fall.nurSemesterferien === true || fall.wochenstunden <= 20),
+          (fall.nurSemesterferien === true ||
+            (fall.vorlesungszeitStunden ?? fall.wochenstunden) <= 20),
       );
     case 'pflichtpraktikum':
       return wenn(person === 'student' && neben === undefined);
@@ -533,21 +540,80 @@ export function gewoehnlich(fall: Fall): Dreiwertig {
   }
 }
 
+/**
+ * The judgement of a case. The days stated for an Aushilfe decide, as in GfR example 3b; where the agreed
+ * working time gives others — often paid leave was left out, which counts (B 2.3) — and with them another
+ * key, the two answers contradict each other. A few days (example 3b: 70 stated, 75 weekdays) may be
+ * free days without pay; more than a working week has to be asked about.
+ */
 export function urteil(fall: Fall): Urteil {
+  // Who names no Minijob is not asked about the exemption from the RV: 1 until that is settled (CLAUDE.md).
+  const ungefragt = fall.artLautPerson === 'aushilfe' || fall.artLautPerson === 'festeStelle';
+  const { mitPruefen = [], ...urteilt } = urteilNachAngaben(fall);
+  const nachAngabe: Urteil = {
+    ...(fall.artLautPerson === undefined
+      ? {}
+      : { pruefenErlaubt: 'Person und Arbeitgeber nennen verschiedene Arten' }),
+    ...urteilt,
+    mitPruefen:
+      ungefragt && fall.rvBefreit === 'rechtzeitig'
+        ? [...mitPruefen, ...urteilNachAngaben({ ...fall, rvBefreit: 'spaeter' }).richtig]
+        : mitPruefen,
+  };
+  const { arbeitstage: genannt, bis, ...ohneTage } = fall;
+  if (genannt === undefined || bis === undefined) return nachAngabe;
+  const vereinbart = arbeitstage(fall.zeit, fall.von, bis);
+  if (vereinbart.min === genannt && vereinbart.max === genannt) return nachAngabe;
+  const wert = ({ pgr, bgr, uebergang: marke }: Schluessel) => `${pgr}${bgr}${marke}`;
+  const bekannt = nachAngabe.richtig.map(wert);
+  const nachArbeitszeit = urteilNachAngaben({ ...ohneTage, bis }).richtig;
+  const andere = nachArbeitszeit.filter((eines) => !bekannt.includes(wert(eines)));
+  if (andere.length === 0) return nachAngabe;
+  const abstand = Math.max(vereinbart.min - genannt, genannt - vereinbart.max);
+  return {
+    ...nachAngabe,
+    richtig: [...nachAngabe.richtig, ...andere],
+    ...(abstand > 5 && andere.length === nachArbeitszeit.length
+      ? { offen: 'genannte Arbeitstage passen nicht zur Arbeitszeit' }
+      : nachAngabe.offen === undefined
+        ? { richtig: nachAngabe.richtig, pruefenErlaubt: 'wenige Arbeitstage auseinander' }
+        : {}),
+  };
+}
+
+/** Short-term or not with the likeliest number of days: whether only the estimate leaves it open. */
+function mitGeschaetztenTagen(fall: Fall): Dreiwertig {
+  if (fall.bis === undefined || fall.zeit.modell === 'abruf') return 'offen';
+  const { min, max } = arbeitstage(fall.zeit, fall.von, fall.bis);
+  const geschaetzt = { ...fall, arbeitstage: Math.round((min + max) / 2) };
+  return und(zeitgrenzeEingehalten(geschaetzt), nicht[berufsmaessig(geschaetzt)]);
+}
+
+function urteilNachAngaben(fall: Fall): Urteil {
   const { art, von, bis } = fall;
   const fest = (richtig: Schluessel): Urteil => ({
     richtig: [richtig],
     gewoehnlich: gewoehnlich(fall),
     unstaendig: false,
   });
-  if (art === 'pflichtpraktikum' || art === 'schulpraktikum') {
-    // Free whatever the pay, the hours and the length (RS A 3.3, C 3); the few days of a school internship
-    // are part of the school and no job at all.
-    return fest({ pgr: '190', bgr: '0000', uebergang: '0' });
+  // Free whatever the pay, the hours and the length (RS A 3.3, C 3).
+  const zwischenpraktikum: Schluessel = { pgr: '190', bgr: '0000', uebergang: '0' };
+  if (art === 'pflichtpraktikum') return fest(zwischenpraktikum);
+  if (art === 'schulpraktikum') {
+    // Of a general school part of the school, as a rule no job and nothing to report (RS A 4.1). At a
+    // Fachschule or Berufsfachschule a Zwischenpraktikum; which one the berufliche Schule is, nobody asks.
+    return {
+      ...fest(zwischenpraktikum),
+      richtig: [zwischenpraktikum, berufsausbildung(fall)],
+      offen: 'Schülerpraktikum: meist keine Beschäftigung, sonst je nach Schule',
+    };
   }
   if (art === 'ausbildung' || art === 'vorpraktikum') {
     return {
       ...fest(berufsausbildung(fall)),
+      ...(art === 'vorpraktikum' && bis !== undefined && dauer(von, bis) < 7
+        ? { unstaendig: 'moeglich' as const }
+        : {}),
       ...(fall.person === 'schueler'
         ? { pruefenErlaubt: 'Status „Schüler“ in einer Ausbildung: wohl der alte Status' }
         : {}),
@@ -560,17 +626,28 @@ export function urteil(fall: Fall): Urteil {
   const minijobs = andere.filter(({ pgr }) => pgr === '109' || pgr === '190');
   const waehlbar = art === 'aushilfe' ? [] : minijobs;
   const ueberDreiMonate = art !== 'aushilfe' && bis !== undefined && bis > letzterTag(von, 3);
-  // The working days of the answers are an estimate for the app: „prüfen“ is in order.
+  // The working days of the answers are an estimate for the app, or their split at the turn of the year is
+  // not known, or nobody asked about earlier jobs of the year: „prüfen“ is in order.
+  const frueher = (fall.frueher ?? []).length > 0;
+  const jahreswechsel = [{ von, bis: bis ?? von }, ...(fall.frueher ?? [])].some(
+    (zeit) => zeit.von.slice(0, 4) !== zeit.bis.slice(0, 4),
+  );
   const geschaetzt =
     ueberDreiMonate ||
-    (art !== 'aushilfe' && fall.zeit.modell !== 'festeTage' && (fall.frueher ?? []).length > 0);
-  const allgemein = {
+    art === 'festeStelle' ||
+    (frueher && jahreswechsel) ||
+    (art !== 'aushilfe' && fall.zeit.modell !== 'festeTage' && frueher);
+  const unterEinerWoche = bis !== undefined && dauer(von, bis) < 7;
+  const allgemein: Pick<Urteil, 'gewoehnlich' | 'unstaendig'> = {
     gewoehnlich: gewoehnlich(fall),
     unstaendig:
-      kurzfristig === 'nein' &&
-      !andere.some(({ pgr }) => pgr !== '101') &&
-      bis !== undefined &&
-      dauer(von, bis) < 7,
+      unterEinerWoche && kurzfristig === 'nein' && !andere.some(({ pgr }) => pgr !== '101')
+        ? true
+        : unterEinerWoche &&
+            (art === 'festeStelle' || kurzfristig !== 'ja') &&
+            andere.some(({ pgr }) => pgr === '101' || pgr === '106')
+          ? 'moeglich'
+          : false,
   };
   if (kurzfristig === 'nein') {
     return {
@@ -597,16 +674,16 @@ export function urteil(fall: Fall): Urteil {
       ...allgemein,
     };
   }
-  const nurGeschaetzt = geschaetzt && zeitgrenzeEingehalten(fall) === 'offen';
+  const nurGeschaetzt =
+    geschaetzt &&
+    (zeitgrenzeEingehalten(fall) === 'offen' || mitGeschaetztenTagen(fall) !== 'offen');
   return {
     richtig: [KURZFRISTIG, ...andere],
     // A Minijob is right either way; days that are only estimated lie about the limit (CLAUDE.md, as above).
     ...(nurGeschaetzt || waehlbar.length === andere.length
       ? { pruefenErlaubt: 'Arbeitstage oder Berufsmäßigkeit offen' }
       : {
-          offen: widerspruch(fall)
-            ? 'genannte Arbeitstage passen nicht zur Arbeitszeit'
-            : 'kurzfristig oder nicht',
+          offen: 'kurzfristig oder nicht',
         }),
     ...allgemein,
   };

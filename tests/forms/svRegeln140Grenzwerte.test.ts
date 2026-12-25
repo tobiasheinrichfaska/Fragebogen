@@ -87,7 +87,7 @@ describe('three months after an earlier Aushilfe: also 70 working days (GfR B 2.
   });
 
   it.each(['2.0', '3.0'])('asks for a check with %s days a week', (proWoche) => {
-    expect(all(studentin(), werkstudent(job(proWoche)))).toBe('106 (p) · 0100 (p) · 1');
+    expect(all(studentin(), werkstudent(job(proWoche)))).toBe('106 (p) · 0100 (p) · 1 (p)');
     expect(text(studentin(), werkstudent(job(proWoche)))).toMatch(
       /Rund (26|39) Arbeitstage bis zum 31\.05\.2026.*nicht berufsmäßig/s,
     );
@@ -332,13 +332,24 @@ describe('a school internship from Monday to Friday', () => {
     });
 
   it.each([
-    ['pflichtVorNach', '105 (p)', 'unstaendig'],
-    ['pflichtStudium', '190 (p)', 'unstaendigPflichtpraktikum'],
-  ])('is not excluded as unständig: %s', (art, pgr, excluded) => {
+    ['pflichtVorNach', '105 (p)'],
+    ['pflichtStudium', '190 (p)'],
+  ])('is not excluded as unständig: %s', (art, pgr) => {
     expect(exclusions(schuelerin('allgemein'), woche(art))).toEqual([]);
     expect(proposals(schuelerin('allgemein'), woche(art))).toContain(pgr);
     expect(text(schuelerin('allgemein'), woche(art))).toContain('Schülerpraktikum');
-    expect(exclusions(schuelerin('beruflich'), woche(art))).toEqual([excluded]);
+    // At a berufliche Schule it is as a rule a Zwischenpraktikum, 190 (net of 2026-12-25): asked, not refused.
+    expect(exclusions(schuelerin('beruflich'), woche(art))).toEqual([]);
+    expect(proposals(schuelerin('beruflich'), woche(art))).toContain(pgr);
+    expect(text(schuelerin('beruflich'), woche(art))).toContain('190 · 0000');
+  });
+
+  it('nor one of an enrolled student, but still one after a Kolleg or the school', () => {
+    const vorNach = woche('pflichtVorNach');
+    const eingeschrieben = student({ artLautVereinbarung: 'praktikum', praktikumArt: 'pflicht' });
+    expect(exclusions(eingeschrieben, vorNach)).toEqual([]);
+    expect(text(eingeschrieben, vorNach)).toContain('190 · 0000');
+    expect(exclusions(schuelerin('kolleg'), vorNach)).toEqual(['unstaendig']);
   });
 });
 

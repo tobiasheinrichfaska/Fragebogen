@@ -6,7 +6,7 @@
 // calculator; it is settled there, never listed here as accepted.
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { formVersion } from '../support/formFiles';
-import { beantwortet, fragebogen, vorschlag, type AppErgebnis } from './svAusbildungApp';
+import { beantwortet, fragebogen, hinweise, vorschlag, type AppErgebnis } from './svAusbildungApp';
 import { faelle, GRUPPEN, type Gruppe } from './svAusbildungFaelle';
 import {
   kalendertage,
@@ -41,46 +41,82 @@ interface Abweichung {
 const alsText = ({ pgr, bgr, uebergang }: Schluessel | AppErgebnis) =>
   `${pgr} · ${bgr} · ÜB ${uebergang}`;
 
+/**
+ * Which part of the app's keys differs from a right key without saying so itself: a „prüfen“ of its own whose
+ * reason names the right Personengruppe where that is another one, or a check hint that names it.
+ */
+function verschwiegen(
+  app: AppErgebnis,
+  wert: Schluessel,
+  hinweise: () => readonly string[],
+): string | undefined {
+  const { pgr, ziffern, uebergang } = app.zweifel;
+  if (wert.pgr !== app.pgr) {
+    if (pgr === undefined) return 'Personengruppe ohne Meldung';
+    const nennt = new RegExp(`\\b${wert.pgr}\\b`);
+    if (!nennt.test(pgr) && !hinweise().some((text) => nennt.test(text))) {
+      return 'Meldung nennt die andere Personengruppe nicht';
+    }
+  }
+  // „Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich“ names the whole key at once.
+  if (
+    pgr?.includes(`Beitragsgruppen ${wert.bgr}, kein Übergangsbereich`) &&
+    wert.uebergang === '0'
+  ) {
+    return undefined;
+  }
+  const ziffer = [...wert.bgr].findIndex((z, i) => z !== app.bgr[i] && ziffern[i] === undefined);
+  if (ziffer >= 0) return `Beitragsgruppe ${['KV', 'RV', 'AV', 'PV'][ziffer] ?? ''} ohne Meldung`;
+  return wert.uebergang !== app.uebergang && uebergang === undefined
+    ? 'Übergangsbereich ohne Meldung'
+    : undefined;
+}
+
 /** What the rule is hurt by; undefined where the case ends right or with its message. */
-function verstoss(app: AppErgebnis, soll: Urteil): string | undefined {
-  if (soll.unstaendig) {
-    return app.gesperrt.some((id) => id.startsWith('unstaendig'))
-      ? undefined
-      : 'unständig, aber nicht gesperrt';
+function verstoss(
+  fall: Fall,
+  app: AppErgebnis,
+  soll: Urteil,
+  hinweise: () => readonly { id: string; text: string }[],
+): string | undefined {
+  const texte = () => hinweise().map(({ text }) => text);
+  if (fall.artLautPerson !== undefined && !hinweise().some(({ id }) => id === 'artWeichtAb')) {
+    return 'verschiedene Arten der Beschäftigung ohne Hinweis';
+  }
+  const gesperrt = app.gesperrt.some((id) => id.startsWith('unstaendig'));
+  if (soll.unstaendig === true || (soll.unstaendig === 'moeglich' && gesperrt)) {
+    return gesperrt ? undefined : 'unständig, aber nicht gesperrt';
   }
   if (app.gesperrt.length > 0) return `gesperrt: ${app.gesperrt.join(', ')}`;
-  if (app.selten) {
-    return soll.gewoehnlich === 'ja' ? 'gewöhnlicher Fall mit Seltenheits-Marke' : undefined;
-  }
-  if (soll.gewoehnlich === 'nein') return 'seltener Fall ohne Marke';
+  if (app.selten && soll.gewoehnlich === 'ja') return 'gewöhnlicher Fall mit Seltenheits-Marke';
+  if (!app.selten && soll.gewoehnlich === 'nein') return 'seltener Fall ohne Marke';
 
   const { pgr, ziffern, uebergang } = app.zweifel;
   const geprueft = pgr !== undefined || uebergang !== undefined || ziffern.some(Boolean);
   const gleich = (wert: Schluessel) => alsText(wert) === alsText(app);
-  if (soll.richtig.some(gleich)) {
-    if (soll.offen !== undefined && !geprueft) return `offen (${soll.offen}), aber kein „prüfen“`;
-    return geprueft && soll.offen === undefined && soll.pruefenErlaubt === undefined
-      ? 'gering: „prüfen“, obwohl die Angaben den Schlüssel klären'
-      : undefined;
-  }
-  // A wrong key: each part that differs from a right one has to say so itself.
-  const benannt = soll.richtig.some(
-    (wert) =>
-      (wert.pgr === app.pgr ? true : pgr !== undefined) &&
-      [...wert.bgr].every(
-        (ziffer, i) => ziffer === app.bgr[i] || ziffern[i] !== undefined || wert.pgr !== app.pgr,
-      ) &&
-      (wert.bgr === app.bgr || ziffern.some(Boolean)) &&
-      (wert.uebergang === app.uebergang || uebergang !== undefined || wert.pgr !== app.pgr),
-  );
-  if (!benannt) return 'falscher Schlüssel ohne Meldung';
-  if (soll.mitPruefen?.some(gleich)) {
-    return soll.richtig.some((wert) => pgr?.includes(wert.pgr)) ||
-      pgr?.includes('nicht kurzfristig')
+  const andere = soll.richtig.filter((wert) => !gleich(wert));
+  // The mark is the message of a rare case (the owner, 2026-12-25), also where its answers leave the key open.
+  // Still, a wrong key there must not stand without a „prüfen“ of its own.
+  if (app.selten) {
+    return geprueft || andere.length < soll.richtig.length
       ? undefined
-      : '„prüfen“, das den richtigen Schlüssel nicht nennt';
+      : 'selten: falscher Schlüssel nur mit der Marke';
   }
-  return soll.offen === undefined
+  if (andere.length < soll.richtig.length) {
+    if (soll.offen === undefined) {
+      return geprueft && soll.pruefenErlaubt === undefined
+        ? 'gering: „prüfen“, obwohl die Angaben den Schlüssel klären'
+        : undefined;
+    }
+    // One of the other keys has to be named, in every part it changes.
+    const gruende = andere.map((wert) => verschwiegen(app, wert, texte));
+    return gruende.includes(undefined)
+      ? undefined
+      : `offen (${soll.offen}): ${gruende[0] ?? 'ohne Meldung'}`;
+  }
+  const gruende = andere.map((wert) => verschwiegen(app, wert, texte));
+  if (!gruende.includes(undefined)) return `falscher Schlüssel: ${gruende[0] ?? ''}`;
+  return soll.offen === undefined && !soll.mitPruefen?.some(gleich)
     ? 'gering: falscher Schlüssel mit „prüfen“, obwohl die Angaben ihn klären'
     : undefined;
 }
@@ -232,6 +268,152 @@ afterAll(() => {
   vi.useRealTimers();
 });
 
+// The defects this net found, and the cases that must stay as they are.
+describe('the working days of short-term jobs, case by case', () => {
+  const MO_FR = { modell: 'festeTage', wochentage: [0, 1, 2, 3, 4] } as const;
+  const tage = (...wochentage: number[]) => ({ modell: 'festeTage', wochentage }) as const;
+  const abiturient = {
+    person: 'schulende',
+    plan: 'studium',
+    art: 'aushilfe',
+    zeit: MO_FR,
+    wochenstunden: 40,
+    entgelt: 140_000,
+  } as const;
+  const studentin = {
+    person: 'student',
+    art: 'werkstudent',
+    von: '2026-07-01',
+    bis: '2026-09-30',
+    zeit: tage(0, 1),
+    wochenstunden: 16,
+    entgelt: 100_000,
+  } as const;
+  const januar = { art: 'kurzfristig', von: '2026-01-02', bis: '2026-01-31', entgelt: 90_000 };
+  const februar = { art: 'mehr', von: '2026-02-02', bis: '2026-02-27', entgelt: 90_000 } as const;
+  const andere = /vereinbarten Arbeitszeit sind es andere Arbeitstage als angegeben.*„(\d+)“/;
+
+  it.each<[string, Fall, string, RegExp | undefined]>([
+    [
+      'GfR Beispiel 3b: 70 von 75 Wochentagen',
+      { ...abiturient, von: '2026-06-01', bis: '2026-09-13', arbeitstage: 70 },
+      '110 · 0000 · ÜB 0',
+      /„101“/,
+    ],
+    [
+      'viel zu wenige Tage genannt',
+      { ...abiturient, von: '2026-06-01', bis: '2026-11-30', arbeitstage: 60 },
+      '110 · 0000 · ÜB 0',
+      andere,
+    ],
+    [
+      'zu viele Tage genannt',
+      { ...abiturient, von: '2026-06-01', bis: '2026-10-31', zeit: tage(0, 1), arbeitstage: 90 },
+      '101 · 1111 · ÜB 1',
+      /„110“/,
+    ],
+    [
+      'andere Tage, die nichts ändern',
+      { ...abiturient, von: '2026-06-01', bis: '2026-07-31', arbeitstage: 30 },
+      '110 · 0000 · ÜB 0',
+      undefined,
+    ],
+    [
+      'Werkstudentin nach einer Aushilfe, 26 + 20 Tage',
+      { ...studentin, frueher: [{ ...januar, art: 'kurzfristig', tage: 20 }] },
+      '110 · 0000 · ÜB 0',
+      undefined,
+    ],
+    [
+      'dieselbe an fünf Tagen, 66 + 20 Tage',
+      {
+        ...studentin,
+        zeit: MO_FR,
+        wochenstunden: 20,
+        frueher: [{ ...januar, art: 'kurzfristig', tage: 20 }],
+      },
+      '106 · 0100 · ÜB 1',
+      undefined,
+    ],
+    [
+      'nach einer Dauerbeschäftigung ohne Arbeitstage, höchstens 26 + 26',
+      { ...studentin, frueher: [februar] },
+      '110 · 0000 · ÜB 0',
+      undefined,
+    ],
+    [
+      'dieselbe an vier Tagen: es kommt auf die fehlenden Tage an',
+      { ...studentin, zeit: tage(0, 1, 2, 3), wochenstunden: 20, frueher: [februar] },
+      '106 · 0100 · ÜB 1',
+      /„110“/,
+    ],
+    [
+      'länger als drei Monate, mit fehlenden früheren Tagen',
+      { ...studentin, bis: '2026-11-30', frueher: [februar] },
+      '106 · 0100 · ÜB 1',
+      /Personengruppe 110, Beitragsgruppen 0000/,
+    ],
+    [
+      'neben einer Aushilfe, die am selben Tag begann, zusammen über 90 Kalendertage',
+      {
+        ...studentin,
+        zeit: tage(0, 1, 2, 3),
+        neben: {
+          art: 'kurzfristig',
+          von: '2026-07-01',
+          bis: '2026-08-15',
+          entgelt: 40_000,
+          wochenstunden: 8,
+        },
+      },
+      '110 · 0000 · ÜB 0',
+      /Arbeitstage der laufenden sind nicht bekannt/,
+    ],
+    [
+      'Schülerin mit einer Aushilfe nach einer Dauerbeschäftigung ohne Arbeitstage',
+      {
+        person: 'schueler',
+        art: 'aushilfe',
+        von: '2026-07-01',
+        bis: '2026-09-30',
+        zeit: tage(0, 1),
+        wochenstunden: 16,
+        arbeitstage: 26,
+        entgelt: 100_000,
+        frueher: [februar],
+      },
+      '110 · 0000 · ÜB 0',
+      undefined,
+    ],
+  ])('%s', (_, fall, schluessel, meldung) => {
+    const app = vorschlag(fragebogen(fall, form), form.definition);
+    expect(alsText(app)).toBe(schluessel);
+    if (meldung) expect(app.zweifel.pgr).toMatch(meldung);
+    else expect(app.zweifel.pgr).toBeUndefined();
+  });
+
+  it('a week of an internship at a berufliche Schule is asked about, not refused', () => {
+    const app = vorschlag(
+      fragebogen(
+        {
+          person: 'schueler',
+          schulart: 'beruflich',
+          art: 'schulpraktikum',
+          von: '2026-06-01',
+          bis: '2026-06-05',
+          zeit: MO_FR,
+          wochenstunden: 35,
+          entgelt: 0,
+        },
+        form,
+      ),
+      form.definition,
+    );
+    expect(app.gesperrt).toEqual([]);
+    expect(app.zweifel.pgr).toContain('190');
+  });
+});
+
 describe('the answers of the cases', () => {
   it.each(GRUPPEN)('are asked and taken by the app, %s', (gruppe) => {
     for (const fall of faelle(gruppe, 12, SAAT)) {
@@ -250,9 +432,10 @@ describe('every case ends with the right key or with a message that names the do
     (gruppe) => {
       const abweichungen: Abweichung[] = [];
       for (const fall of faelle(gruppe, ANZAHL[gruppe] * (WEIT ? 4 : 1), SAAT)) {
-        const app = vorschlag(fragebogen(fall, form), form.definition);
+        const q = fragebogen(fall, form);
+        const app = vorschlag(q, form.definition);
         const soll = urteil(fall);
-        const was = verstoss(app, soll);
+        const was = verstoss(fall, app, soll, () => hinweise(q, form.definition));
         if (was === undefined) continue;
         const richtig = soll.richtig.map(alsText).join(' oder ');
         abweichungen.push({

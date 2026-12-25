@@ -106,17 +106,29 @@ function fruehereZeiten(z: Zufall, von: string, eigene: { bis?: string; tage: nu
     const ab = plusTage(frei, z.ganz(0, 12));
     const bis = plusTage(ab, z.aus([z.ganz(4, 40), z.ganz(20, 89)]));
     if (bis >= von) break;
+    const art = z.aus([
+      ...(['kurzfristig', 'kurzfristig', 'kurzfristig', 'kurzfristig', 'kurzfristig'] as const),
+      ...(['minijob', 'mehr', 'mehr', 'ausland', 'arbeitsuchend'] as const),
+    ]);
+    // The working days are voluntary, and a continuous job is entered without them.
+    const ohneTage = z.wahr(
+      { kurzfristig: 0.1, minijob: 0.5, mehr: 0.4, ausland: 1, arbeitsuchend: 1 }[art],
+    );
     zeiten.push({
-      art: z.aus(['kurzfristig', 'kurzfristig', 'kurzfristig', 'kurzfristig', 'minijob', 'mehr']),
+      art,
       von: ab,
       bis,
-      tage: Math.max(1, Math.min(70, Math.round((dauer(ab, bis) * z.ganz(1, 6)) / 7))),
+      ...(ohneTage
+        ? {}
+        : { tage: Math.max(1, Math.min(70, Math.round((dauer(ab, bis) * z.ganz(1, 6)) / 7))) }),
       entgelt: z.aus([50_000, 90_000, 150_000]),
     });
     frei = plusTage(bis, 1);
   }
   const letzte = zeiten.at(-1);
-  if (letzte?.art !== 'kurzfristig' || letzte.von < jahresanfang) return zeiten;
+  if (letzte?.art !== 'kurzfristig' || letzte.von < jahresanfang || letzte.tage === undefined) {
+    return zeiten;
+  }
   // Half of them right at the working-day limit or at the 90 calendar days, together with this job.
   const andere = zeiten.slice(0, -1).filter(({ art }) => art === 'kurzfristig');
   if (z.wahr(0.4)) {
@@ -151,15 +163,54 @@ const stundenJeWoche = (z: Zufall, zeit: Arbeitszeit) => {
 };
 
 function mitFrueheren(z: Zufall, fall: Fall): Fall {
-  if (z.wahr(0.4)) return fall;
+  // Who names another kind of job than the employer may not be asked about the year.
+  if (z.wahr(0.4) || fall.artLautPerson !== undefined) return fall;
   const tage = fall.arbeitstage ?? (fall.bis ? etwa(fall.zeit, fall.von, fall.bis) : 100);
   const frueher = fruehereZeiten(z, fall.von, { ...(fall.bis ? { bis: fall.bis } : {}), tage });
   return frueher.length === 0 ? fall : { ...fall, frueher };
 }
 
-/** Mostly what the working time gives; some employers leave out holidays and paid leave. */
+/** Mostly what the working time gives; some employers leave out holidays and paid leave, some count too many. */
 const genannteArbeitstage = (z: Zufall, kalender: number, tage: number) =>
-  Math.min(kalender, Math.max(1, z.wahr(0.15) ? Math.round(tage * 0.85) : tage));
+  Math.min(
+    kalender,
+    Math.max(1, Math.round(tage * z.aus([1, 1, 1, 1, 1, 1, 1, 0.95, 0.85, 0.75, 1.15, 1.4]))),
+  );
+
+/** Another job beside this one, as students have it: insured, or a second Aushilfe for some weeks. */
+const zweiterJob = (z: Zufall, von: string): Pick<Fall, 'neben'> =>
+  z.wahr(0.5)
+    ? {
+        neben: {
+          art: 'svpflichtig',
+          entgelt: z.aus([90_000, 120_000]),
+          wochenstunden: z.aus([10, 12]),
+        },
+      }
+    : {
+        neben: {
+          art: 'kurzfristig',
+          entgelt: z.aus([40_000, 90_000]),
+          wochenstunden: z.aus([8, 12]),
+          von: plusTage(von, -z.ganz(0, 20)),
+          bis: plusTage(von, z.ganz(10, 50)),
+        },
+      };
+
+/** The person names another kind of job than the employer. */
+const andereArt = (
+  z: Zufall,
+  arten: readonly NonNullable<Fall['artLautPerson']>[],
+): Pick<Fall, 'artLautPerson'> => (z.wahr(0.06) ? { artLautPerson: z.aus(arten) } : {});
+
+const PLAENE = [
+  'studium',
+  'schule',
+  'ausbildung',
+  'freiwilligendienst',
+  'arbeit',
+  'offen',
+] as const;
 
 const einmal = (z: Zufall) =>
   z.wahr(0.12) ? { einmalzahlung: z.aus([10_000, 30_000, 60_000]) } : {};
@@ -185,6 +236,8 @@ const ZIEHEN = {
       'schueler',
       'arbeitnehmer',
       'schulende',
+      'schulende',
+      'studienbewerber',
       'haushalt',
     ] as const);
     return mitFrueheren(z, {
@@ -192,12 +245,16 @@ const ZIEHEN = {
       ...(person === 'schueler'
         ? { schulart: z.aus(['allgemein', 'allgemein', 'beruflich']) }
         : {}),
-      ...(person === 'schulende'
-        ? { plan: z.aus(['studium', 'schule', 'ausbildung', 'freiwilligendienst']) }
-        : {}),
+      ...(person === 'schulende' || person === 'studienbewerber' ? { plan: z.aus(PLAENE) } : {}),
       ...(person === 'arbeitnehmer'
         ? { neben: { art: 'svpflichtig', entgelt: 250_000, wochenstunden: 38 } }
-        : {}),
+        : person === 'student' && z.wahr(0.1)
+          ? zweiterJob(z, von)
+          : {}),
+      ...andereArt(
+        z,
+        person === 'student' ? ['werkstudent', 'minijob'] : ['minijob', 'festeStelle'],
+      ),
       art: 'aushilfe',
       von,
       bis,
@@ -215,17 +272,25 @@ const ZIEHEN = {
     const von = beginn(z);
     const zeit = arbeitszeit(z);
     const wochenstunden = z.wahr(0.4) ? z.aus([19, 20, 20.5, 21, 25]) : stundenJeWoche(z, zeit);
+    // More hours in the breaks than in the lecture period, or the other way round.
+    const inDerVorlesungszeit = z.wahr(0.15) ? z.aus([12, 18, 24]) : wochenstunden;
     const { bis, ...rest } = {
       bis: z.wahr(0.35) ? undefined : ende(z, von, zeit),
       ...einmal(z),
-      ...(wochenstunden > 20 ? { randzeiten: z.wahr(0.6) } : {}),
+      ...(inDerVorlesungszeit === wochenstunden
+        ? {}
+        : { vorlesungszeitStunden: inDerVorlesungszeit }),
+      ...(inDerVorlesungszeit > 20 ? { randzeiten: z.wahr(0.6) } : {}),
       ...(z.wahr(0.1) ? { privat: true } : {}),
       ...(z.wahr(0.2)
         ? { rvBefreit: z.aus(['rechtzeitig', 'rechtzeitig', 'spaeter'] as const) }
         : {}),
       ...(z.wahr(0.1)
         ? { neben: { art: 'minijob', entgelt: 30_000, wochenstunden: z.aus([5, 7]) } as const }
-        : {}),
+        : z.wahr(0.12)
+          ? zweiterJob(z, von)
+          : {}),
+      ...andereArt(z, ['aushilfe', 'festeStelle', 'minijob']),
     };
     return mitFrueheren(z, {
       person: 'student',
@@ -328,7 +393,7 @@ const ZIEHEN = {
       ...einmal(z),
     };
   },
-  /** Pupils, students and school-leavers in a Minijob or a job called insured, longer than three months. */
+  /** Pupils, students and school-leavers in a Minijob or a job called insured, some for weeks only. */
   minijobUndFesteStelle(z: Zufall): Fall {
     const von = beginn(z);
     const zeit = arbeitszeit(z);
@@ -336,13 +401,13 @@ const ZIEHEN = {
     const art = z.aus(['minijob', 'festeStelle'] as const);
     const lang = ende(z, von, zeit);
     const grenze = geringfuegigkeitsgrenze(von);
-    const befristet = z.wahr(0.5) && lang > letzterTag(von, 3);
     return {
       person,
-      ...(person === 'schulende' ? { plan: z.aus(['studium', 'ausbildung']) } : {}),
+      ...(person === 'schulende' ? { plan: z.aus(PLAENE) } : {}),
       art,
       von,
-      ...(befristet ? { bis: lang } : {}),
+      ...(z.wahr(0.5) ? { bis: lang } : {}),
+      ...andereArt(z, ['aushilfe', 'werkstudent']),
       zeit,
       wochenstunden: stundenJeWoche(z, zeit),
       entgelt:
@@ -360,5 +425,9 @@ export const GRUPPEN = Object.keys(ZIEHEN) as Gruppe[];
 
 export function faelle(gruppe: Gruppe, anzahl: number, saat: number): Fall[] {
   const z = zufall(saat * 1000 + GRUPPEN.indexOf(gruppe));
-  return Array.from({ length: anzahl }, () => hoechstensZehnStunden(ZIEHEN[gruppe](z)));
+  return Array.from({ length: anzahl }, () => {
+    const fall = hoechstensZehnStunden(ZIEHEN[gruppe](z));
+    const mitStundenlohn = z.wahr(0.4) && gruppe !== 'ausbildung' && fall.entgelt > 0;
+    return mitStundenlohn ? { ...fall, stundenlohn: true } : fall;
+  });
 }

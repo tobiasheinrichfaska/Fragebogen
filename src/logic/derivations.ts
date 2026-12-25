@@ -9,6 +9,7 @@ import {
   describeHint,
   IN_HINTS,
   OTHER_READINGS,
+  otherWorkingDays,
   ownersOf,
   rolesOf,
   ruleHolds,
@@ -103,6 +104,7 @@ export function derive(
   const term = shorterThanAYear(definition, values);
   const taxed = taxedBav(definition, values);
   const vwl = vwlAsPay(values);
+  const workingDays = otherWorkingDays(definition, values);
   const morePay = [term, taxed, vwl].flatMap((reading) => reading ?? []);
   const evaluate = (derivation: Derivation): DerivationResult => {
     if (excluded.length > 0) {
@@ -162,6 +164,14 @@ export function derive(
       const some = morePay.filter((one) => allOf(morePay.filter((r) => r !== one)) !== together);
       return some.length > 0 ? some : morePay;
     };
+    // The stated working days against the agreed working time, and unknown ones (audit 2026-12-25). A rule may
+    // name the doubt already.
+    const otherDays = doubts.some((doubt) => doubt.rule.test?.fn === 'kurzfristigNachArbeitstagen')
+      ? []
+      : workingDays.flatMap(({ read, note }) => {
+          const other = first((types, args) => read(types, filled(types, args)))?.value;
+          return other === undefined || other === complete ? [] : [{ other, note }];
+        });
     const jobsKept = (kept: JobsKept, dates: readonly string[]) =>
       dates.length === 0
         ? undefined
@@ -183,6 +193,9 @@ export function derive(
       ...(vwl === undefined || withVwl === undefined || withVwl === complete
         ? []
         : [vwl.note(shownValue(withVwl))]),
+      ...otherDays
+        .filter(({ other }, i) => otherDays.findIndex((one) => one.other === other) === i)
+        .map(({ other, note }) => note(shownValue(other))),
       ...(together === undefined || [complete, inTerm, withTaxed, withVwl].includes(together)
         ? []
         : [TOGETHER_NOTE(needed(), shownValue(together))]),

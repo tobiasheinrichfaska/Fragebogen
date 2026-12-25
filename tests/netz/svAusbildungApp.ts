@@ -15,6 +15,7 @@ const GEBOREN = {
   student: '2003-05-17',
   schueler: '2008-03-01',
   schulende: '2007-03-01',
+  studienbewerber: '2006-03-01',
   arbeitnehmer: '1990-05-17',
   haushalt: '1985-05-17',
 } as const;
@@ -32,12 +33,15 @@ const VEREINBART = {
 
 export function angabenDerPerson(fall: Fall): Answers {
   const { person, art, frueher = [], ueber20 = [], neben } = fall;
+  const genannt = fall.artLautPerson ?? VEREINBART[art];
+  const nichtVorgeschrieben = genannt === 'praktikum' && !PFLICHT.includes(art);
   return {
     geburtsdatum: GEBOREN[person],
     status: person,
     ...(person === 'schueler' ? { schulart: fall.schulart ?? 'allgemein' } : {}),
-    ...(person === 'schulende'
-      ? { schulendeDatum: '2025-12-19', planNachSchule: fall.plan ?? 'studium' }
+    ...(person === 'schulende' ? { schulendeDatum: '2025-12-19' } : {}),
+    ...(person === 'schulende' || person === 'studienbewerber'
+      ? { planNachSchule: fall.plan ?? 'studium' }
       : {}),
     ...(person === 'student'
       ? {
@@ -61,14 +65,12 @@ export function angabenDerPerson(fall: Fall): Answers {
     bezugRente: false,
     bezugPension: false,
     selbstLandwirtschaft: false,
-    ...(person === 'schulende' || person === 'arbeitnehmer' || person === 'haushalt'
-      ? { grundsicherung: false }
-      : {}),
+    ...(person === 'student' || person === 'schueler' ? {} : { grundsicherung: false }),
     ...(person === 'arbeitnehmer' ? { elternzeitAnderswo: false } : {}),
-    artLautVereinbarung: VEREINBART[art],
+    artLautVereinbarung: genannt,
     ...(art === 'praktikum' ? { praktikumArt: 'freiwillig' } : {}),
     ...(PFLICHT.includes(art) ? { praktikumArt: 'pflicht' } : {}),
-    ...(person === 'arbeitnehmer' && (art === 'aushilfe' || art === 'praktikum')
+    ...(person === 'arbeitnehmer' && (genannt === 'aushilfe' || nichtVorgeschrieben)
       ? { ruhendeBeschaeftigung: 'nein' }
       : {}),
     weitereBeschaeftigung: neben !== undefined,
@@ -80,14 +82,15 @@ export function angabenDerPerson(fall: Fall): Answers {
               rowId: 'r1',
               jobArbeitgeber: 'Andere GmbH',
               jobArt: neben.art,
-              jobSeit: '2025-01-01',
+              jobSeit: neben.von ?? '2025-01-01',
+              ...(neben.bis === undefined ? {} : { jobBefristetBis: neben.bis }),
               jobEntgeltMonat: euro(neben.entgelt),
               jobStundenWoche: zahl(neben.wochenstunden),
               ...(neben.art === 'minijob' ? { jobRvBefreit: 'nein' } : {}),
             },
           ],
         }),
-    ...(['aushilfe', 'werkstudent', 'praktikum'].includes(art)
+    ...(genannt === 'aushilfe' || genannt === 'werkstudent' || nichtVorgeschrieben
       ? {
           vorbeschJahr: frueher.length > 0,
           ...(frueher.length > 0
@@ -106,7 +109,7 @@ export function angabenDerPerson(fall: Fall): Answers {
         }
       : {}),
     krankenversicherung: fall.privat ? 'privat' : 'gesetzlich',
-    ...(fall.privat && art !== 'aushilfe' && art !== 'minijob'
+    ...(fall.privat && genannt !== 'aushilfe' && genannt !== 'minijob'
       ? {
           pkvBestand2002: 'nein',
           pkvBestand2026: 'nein',
@@ -115,7 +118,7 @@ export function angabenDerPerson(fall: Fall): Answers {
         }
       : {}),
     versorgungswerk: 'nein',
-    ...(['werkstudent', 'praktikum', 'minijob'].includes(art)
+    ...(genannt === 'werkstudent' || genannt === 'minijob' || nichtVorgeschrieben
       ? { rvBefreiungWunsch: fall.rvBefreit ? 'ja' : 'nein' }
       : {}),
   };
@@ -180,6 +183,7 @@ function arbeitszeitAngaben({ zeit, wochenstunden }: Fall): Answers {
 export function angabenDesArbeitgebers(fall: Fall): Answers {
   const { art, von, bis, wochenstunden, entgelt } = fall;
   const befristet = bis !== undefined;
+  const vorlesungszeit = fall.vorlesungszeitStunden ?? wochenstunden;
   const inDerVorlesungszeit =
     art === 'praktikum' || (art === 'werkstudent' && fall.nurSemesterferien !== true);
   return {
@@ -196,7 +200,13 @@ export function angabenDesArbeitgebers(fall: Fall): Answers {
           agEntgeltArt: 'ausbildungsverguetung',
           agAusbildungsverguetung: [{ rowId: 'r1', avJahr: '1', avBetrag: euro(entgelt) }],
         }
-      : { agEntgeltArt: 'monatsentgelt', agMonatsentgelt: euro(entgelt) }),
+      : fall.stundenlohn
+        ? {
+            agEntgeltArt: 'stundenlohn',
+            agStundenlohn: euro(Math.max(1_500, Math.round((entgelt * 3) / (wochenstunden * 13)))),
+            agErwartetMonat: euro(entgelt),
+          }
+        : { agEntgeltArt: 'monatsentgelt', agMonatsentgelt: euro(entgelt) }),
     ...(fall.einmalzahlung === undefined
       ? {}
       : {
@@ -241,8 +251,8 @@ export function angabenDesArbeitgebers(fall: Fall): Answers {
       ? { agPraktikumArt: 'pflichtVorNach' }
       : {}),
     ...(VEREINBART[art] === 'praktikum' ? { agPraktikumBis: bis } : {}),
-    ...(inDerVorlesungszeit ? { agVorlesungszeitStunden: zahl(wochenstunden) } : {}),
-    ...(inDerVorlesungszeit && wochenstunden > 20
+    ...(inDerVorlesungszeit ? { agVorlesungszeitStunden: zahl(vorlesungszeit) } : {}),
+    ...(inDerVorlesungszeit && vorlesungszeit > 20
       ? { agRandzeiten: fall.randzeiten === true }
       : {}),
     ...(art === 'ausbildung' ? { agAusserbetrieblich: false, agAusbildungEnde: bis } : {}),
@@ -292,7 +302,7 @@ function begonnen(form: RegisteredForm): Questionnaire {
 
 /**
  * The answers put straight into the two drafts, as they are stored: a hundred times faster than answering
- * question by question. `angenommen` proves on a sample that the app takes and asks every one of them.
+ * question by question. `beantwortet` proves on a sample that the app takes and asks every one of them.
  */
 export function fragebogen(fall: Fall, form: RegisteredForm): Questionnaire {
   const q = begonnen(form);
@@ -378,5 +388,9 @@ export function vorschlag(q: Questionnaire, definition: FormDefinition): AppErge
   };
 }
 
+/** The check hints as the Kanzlei reads them: they may name a doubt as well. */
 export const hinweise = (q: Questionnaire, definition: FormDefinition) =>
-  checkHints(q, definition).map(({ id }) => id);
+  checkHints(q, definition).map(({ id, message, detail }) => ({
+    id,
+    text: [message, ...detail].join(' '),
+  }));
