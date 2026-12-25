@@ -1,0 +1,583 @@
+{
+  "titel": "Minijob neben anderen Beschäftigungen, Mitrechnen an der Beitragsbemessungsgrenze",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin mit einem Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "300.00"
+          }
+        ]
+      }
+    },
+    "Arbeitnehmerin mit einer Hauptbeschäftigung": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "3000.00"
+          }
+        ]
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-MNB-01",
+      "titel": "Ein Minijob neben einer Hauptbeschäftigung mit 2.000 €",
+      "sachverhalt": "Der erste Minijob neben einer Hauptbeschäftigung bleibt ein Minijob. Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MNB-02",
+      "titel": "„Feste Stelle“ mit 500 € neben einer Hauptbeschäftigung mit 2.000 €",
+      "sachverhalt": "Das Entgelt ist das eines Minijobs, der Arbeitgeber nennt aber eine feste Stelle. Deshalb „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MNB-03",
+      "titel": "Ein Minijob neben einer Hauptbeschäftigung mit 3.000 €",
+      "sachverhalt": "Der erste Minijob neben einer Hauptbeschäftigung bleibt ein Minijob. Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einer Hauptbeschäftigung"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MNB-04",
+      "titel": "„Feste Stelle“ mit 500 € neben einer Hauptbeschäftigung mit 3.000 €",
+      "sachverhalt": "Das Entgelt ist das eines Minijobs, der Arbeitgeber nennt aber eine feste Stelle. Deshalb „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einer Hauptbeschäftigung"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MNB-05",
+      "titel": "Zweiter Minijob neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nur der zuerst aufgenommene Minijob bleibt frei. Der zweite wird mit der Hauptbeschäftigung zusammengerechnet, ist aber in der Arbeitslosenversicherung frei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MNB-06",
+      "titel": "Ausbildung bei einem anderen Betrieb und ein anderer Minijob",
+      "sachverhalt": "Die Ausbildung oder der Dienst steht nur beim Status, nicht bei den weiteren Beschäftigungen. Daneben ist nur der zuerst aufgenommene Minijob frei; welcher das ist, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "ausbildungAnderswo",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["nur der zuerst aufgenommene Minijob frei"]
+        }
+      }
+    },
+    {
+      "id": "PF-MNB-07",
+      "titel": "Freiwilligendienst oder Wehrdienst und ein anderer Minijob",
+      "sachverhalt": "Die Ausbildung oder der Dienst steht nur beim Status, nicht bei den weiteren Beschäftigungen. Daneben ist nur der zuerst aufgenommene Minijob frei; welcher das ist, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "dienst",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["nur der zuerst aufgenommene Minijob frei"]
+        }
+      }
+    },
+    {
+      "id": "PF-MNB-08",
+      "titel": "Feste Stelle mit 5.400 € neben einem Minijob: kein Hinweis zur Beitragsbemessungsgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026, B 2.2.2"
+      },
+      "sachverhalt": "Der erste Minijob wird nicht mitgerechnet; 5.400 € liegen unter der Grenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "5400.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt"]
+      }
+    },
+    {
+      "id": "PF-MNB-09",
+      "titel": "Minijob neben einer Hauptbeschäftigung mit 5.400 €: kein Hinweis zur Beitragsbemessungsgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026, B 2.2.2"
+      },
+      "sachverhalt": "Auch aus Sicht des Minijobs wird nicht zusammengerechnet.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5400.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt"]
+      }
+    },
+    {
+      "id": "PF-MNB-10",
+      "titel": "Zwei feste Stellen mit 5.400 € und 1.000 €: über der Beitragsbemessungsgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Beide zählen; zusammen liegen sie über der Grenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "5400.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgMonatsentgelt": true
+        }
+      }
+    },
+    {
+      "id": "PF-MNB-11",
+      "titel": "Feste Stelle mit 5.400 € neben zwei Minijobs",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026, B 2.2.2"
+      },
+      "sachverhalt": "Nur der zweite Minijob wird mitgerechnet: 5.400 € und 500 € sind 5.900 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "500.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-06-01",
+                "jobEntgeltMonat": "500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "5400.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgMonatsentgelt": {
+            "nennt": ["5.900,00"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MNB-12",
+      "titel": "Beamtin mit Beihilfe, Hauptbeschäftigung über der Jahresarbeitsentgeltgrenze, zweiter Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 2 SGB V"
+      },
+      "sachverhalt": "Die Beihilfe macht den zusammengerechneten Minijob in Kranken- und Pflegeversicherung frei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "beamter",
+            "beamtBeihilfe": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MNB-13",
+      "titel": "Beamtin ohne Beihilfe, zweiter Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 2 SGB V"
+      },
+      "sachverhalt": "Ohne Beihilfe entfällt der Grund für die Freiheit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "beamter",
+            "beamtBeihilfe": false,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

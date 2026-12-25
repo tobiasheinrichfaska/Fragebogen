@@ -1,0 +1,473 @@
+{
+  "titel": "Krankenversicherung: Befreiung, fehlende Versicherung, Jahresarbeitsentgeltgrenze",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 8 Abs. 1 Nr. 5 SGB V"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "privat versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "pkvBestand2002": "unbekannt",
+        "gkvLetzte5Jahre": "teilweise",
+        "kvBefreiung": "nein"
+      }
+    },
+    "privat versichert mit Befreiung": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "gkvLetzte5Jahre": "ja",
+        "kvBefreiung": "ja",
+        "kvBefreiungGrund": "studium"
+      }
+    },
+    "Teilzeitstelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Vorpraktikum mit 6.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "6500.00",
+        "agUeberJaeg": true,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtVorNach",
+        "agPraktikumBis": "2026-12-31",
+        "agFirmenzahler": "firmenzahler"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-KBF-01",
+      "titel": "Privat versichert, 6.000 €, Stand am 31.12.2002 unbekannt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 7 SGB V"
+      },
+      "sachverhalt": "War die Person Ende 2002 privat versichert, gilt die niedrigere Grenze und sie ist frei. Die Begründung nennt das; KV 1 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "privat versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "6000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["§ 6 Abs. 7 SGB V"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KBF-02",
+      "titel": "Privat versichert, 5.000 €, Stand am 31.12.2002 unbekannt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 7 SGB V"
+      },
+      "sachverhalt": "Auch die niedrigere Grenze wäre nicht erreicht: Die Antwort zu 2002 spielt keine Rolle und wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "privat versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "5000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["§ 6 Abs. 7 SGB V"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBF-03",
+      "titel": "Privat versichert, 6.000 €, am 31.12.2002 nicht privat versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 7 SGB V"
+      },
+      "sachverhalt": "Die niedrigere Grenze gilt nicht und wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "privat versichert",
+          "antworten": {
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "6000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["§ 6 Abs. 7 SGB V"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBF-04",
+      "titel": "Privat versichert, Befreiung unbekannt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 SGB V"
+      },
+      "sachverhalt": "Die Person weiß nicht, ob sie befreit ist. Die Begründung verlangt den Bescheid und behauptet nicht, es gebe keinen Grund für die Versicherungsfreiheit.",
+      "antworten": {
+        "person": {
+          "wie": "privat versichert",
+          "antworten": {
+            "pkvBestand2002": "nein",
+            "kvBefreiung": "unbekannt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "5000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["Bescheid"]
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["kein Grund für Versicherungsfreiheit erkennbar"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBF-05",
+      "titel": "60 Jahre alt, bisher nicht versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 3a SGB V"
+      },
+      "sachverhalt": "Ab 55 kann Versicherungsfreiheit bestehen, wenn in den letzten fünf Jahren keine gesetzliche Versicherung bestand: KV 1 mit „prüfen“ und dem Hinweis darauf.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1966-01-01",
+            "krankenversicherung": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["§ 6 Abs. 3a SGB V"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KBF-06",
+      "titel": "35 Jahre alt, bisher nicht versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 3a SGB V"
+      },
+      "sachverhalt": "Vor dem 55. Geburtstag spielt § 6 Abs. 3a SGB V keine Rolle.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1990-01-01",
+            "krankenversicherung": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["§ 6 Abs. 3a SGB V"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBF-07",
+      "titel": "Privat versichert, als Studentin befreit gewesen",
+      "sachverhalt": "Die Befreiung wegen eines Studiums gilt nicht für eine Beschäftigung: KV 1 mit „prüfen“; der Hinweis zum Bescheid sagt es ebenfalls.",
+      "antworten": {
+        "person": {
+          "wie": "privat versichert mit Befreiung"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "3500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["§ 8 Abs. 1 Nr. 5 SGB V"]
+          }
+        },
+        "hinweise": {
+          "kvBefreiungsbescheid": {
+            "nennt": ["Studium"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KBF-08",
+      "titel": "Privat versichert, wegen einer Rente befreit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 1 SGB V"
+      },
+      "sachverhalt": "Der Vorschlag rechnet mit der Befreiung: KV 0 und PV 0 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "privat versichert mit Befreiung",
+          "antworten": {
+            "kvBefreiungGrund": "rente"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "3500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KBF-09",
+      "titel": "Privat versichert, wegen Teilzeit befreit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 1 SGB V"
+      },
+      "sachverhalt": "Der Vorschlag rechnet mit der Befreiung: KV 0 und PV 0 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "privat versichert mit Befreiung",
+          "antworten": {
+            "kvBefreiungGrund": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "3500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KBF-10",
+      "titel": "7.000 €, laut Arbeitgeber „nicht freiwillig versichert“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, § 9 SGB V"
+      },
+      "sachverhalt": "Über der Jahresarbeitsentgeltgrenze ist eine gesetzlich Versicherte freiwillig versichert. Der Vorschlag bleibt 9 und fragt nach der Angabe; er behauptet nicht, sie fehle.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "7000.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "nichtFreiwillig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": true,
+            "nennt": ["nicht freiwillig"]
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["fehlt beim Arbeitgeber"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBF-11",
+      "titel": "Vorgeschriebenes Vorpraktikum mit 6.500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "DEÜV Anlage 16"
+      },
+      "sachverhalt": "Die Personengruppe 105 kennt keine KV 9. Der Vorschlag sagt das und bittet um Prüfung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vorpraktikum mit 6.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": true,
+            "nennt": ["Anlage 16"]
+          }
+        }
+      }
+    }
+  ]
+}

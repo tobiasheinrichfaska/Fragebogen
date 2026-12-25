@@ -1,0 +1,781 @@
+{
+  "titel": "Landwirtschaftliche Alterskasse und Angehörige des Landwirts",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "DEÜV Anlage 2, Personengruppe 112"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Rentner der landwirtschaftlichen Alterskasse nach der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "bezugPension": false,
+        "rentenart": "alterskasse",
+        "renteSeit": "2024-04-01",
+        "rvNieVersichert": "nein"
+      }
+    },
+    "Rentner der landwirtschaftlichen Alterskasse, 45 Jahre alt": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1980-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "bezugPension": false,
+        "rentenart": "alterskasse",
+        "renteSeit": "2024-04-01"
+      }
+    },
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Student": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "feste Stelle auf dem Hof eines Angehörigen, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agLandwirtschaft": true,
+        "agFamilieLandwirtschaft": true
+      }
+    },
+    "Minijob mit 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Erntehilfe auf dem Hof eines Angehörigen, 01.07. bis 31.08.2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-08-31",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-08-31",
+        "agLandwirtschaft": true,
+        "agFamilieLandwirtschaft": true
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-LW-01",
+      "titel": "Rente der Alterskasse nach der Regelaltersgrenze, Stelle mit 2.500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 Satz 1 Nr. 1 SGB V; § 5 Abs. 4 SGB VI; DEÜV Anlage 2 (119)"
+      },
+      "sachverhalt": "Die Rente der landwirtschaftlichen Alterskasse ist keine der gesetzlichen Rentenversicherung: allgemeiner Beitrag zur Krankenversicherung (1), nicht 119. Ob sie von der Rentenversicherung freistellt, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner der landwirtschaftlichen Alterskasse nach der Regelaltersgrenze"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1121",
+            "pruefen": true,
+            "nennt": ["Alterskasse", "dann 3, im Minijob 5"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-LW-02",
+      "titel": "Rente der Alterskasse nach der Regelaltersgrenze, Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 Satz 1 Nr. 1 SGB V; § 5 Abs. 4 SGB VI; DEÜV Anlage 2 (119)"
+      },
+      "sachverhalt": "Auch im Minijob ist die Freiheit von der Rentenversicherung zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner der landwirtschaftlichen Alterskasse nach der Regelaltersgrenze",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-LW-03",
+      "titel": "Rente der Alterskasse, nie gesetzlich rentenversichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 Satz 1 Nr. 1 SGB V; § 5 Abs. 4 SGB VI; DEÜV Anlage 2 (119)"
+      },
+      "sachverhalt": "Wer bis zur Regelaltersgrenze nie versichert war, ist rentenversicherungsfrei (3); auf die Alterskasse kommt es nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner der landwirtschaftlichen Alterskasse nach der Regelaltersgrenze",
+          "antworten": {
+            "rvNieVersichert": "nieVersichert"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-LW-04",
+      "titel": "Rente der Alterskasse, für ein Versorgungswerk befreit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 Satz 1 Nr. 1 SGB V; § 5 Abs. 4 SGB VI; DEÜV Anlage 2 (119)"
+      },
+      "sachverhalt": "Die Befreiung klärt die Rentenversicherung (0); auf die Alterskasse kommt es nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner der landwirtschaftlichen Alterskasse nach der Regelaltersgrenze",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1021",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-LW-05",
+      "titel": "Rente der Alterskasse mit 45 Jahren",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 Satz 1 Nr. 1 SGB V; § 5 Abs. 4 SGB VI; DEÜV Anlage 2 (119)"
+      },
+      "sachverhalt": "Vor der Regelaltersgrenze ist die Person ganz normal versicherungspflichtig, auch zur Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner der landwirtschaftlichen Alterskasse, 45 Jahre alt"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-LW-06",
+      "titel": "Zum Vergleich: volle Erwerbsminderungsrente mit 45 Jahren",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28 Abs. 1 Nr. 3 SGB III; § 50 Abs. 1 SGB V"
+      },
+      "sachverhalt": "Die gesetzliche Rente wegen voller Erwerbsminderung stellt von der Arbeitslosenversicherung frei und führt zum ermäßigten Beitrag zur Krankenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner der landwirtschaftlichen Alterskasse, 45 Jahre alt",
+          "antworten": {
+            "rentenart": "emVoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-LW-07",
+      "titel": "Minijob eines Studenten auf dem Hof eines Angehörigen",
+      "sachverhalt": "Für mitarbeitende Familienangehörige eines Landwirts gibt es eine eigene Personengruppe (112). In einem Minijob oder einer Aushilfe schließt der Fragebogen nichts aus, ein Hinweis nennt 112.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf dem Hof eines Angehörigen, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "familieLandwirtschaftMoeglich": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-LW-08",
+      "titel": "Minijob eines Studenten auf einem fremden Hof",
+      "sachverhalt": "Ohne Verwandtschaft kommt 112 nicht in Frage: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €",
+          "antworten": {
+            "agLandwirtschaft": true,
+            "agFamilieLandwirtschaft": false
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieLandwirtschaftMoeglich"]
+      }
+    },
+    {
+      "id": "PF-LW-09",
+      "titel": "Erntehilfe eines Studenten auf dem Hof eines Angehörigen",
+      "sachverhalt": "Für mitarbeitende Familienangehörige eines Landwirts gibt es eine eigene Personengruppe (112). In einem Minijob oder einer Aushilfe schließt der Fragebogen nichts aus, ein Hinweis nennt 112.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Erntehilfe auf dem Hof eines Angehörigen, 01.07. bis 31.08.2026"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "familieLandwirtschaftMoeglich": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-LW-10",
+      "titel": "Erntehilfe eines Studenten auf einem fremden Hof",
+      "sachverhalt": "Ohne Verwandtschaft kommt 112 nicht in Frage: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Erntehilfe auf dem Hof eines Angehörigen, 01.07. bis 31.08.2026",
+          "antworten": {
+            "agFamilieLandwirtschaft": false
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieLandwirtschaftMoeglich"]
+      }
+    },
+    {
+      "id": "PF-LW-11",
+      "titel": "Hof eines Angehörigen, Art der Beschäftigung offen",
+      "sachverhalt": "Solange die Art offen ist, weist nur ein Hinweis auf 112 hin.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf dem Hof eines Angehörigen, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "pruefen"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "familieLandwirtschaftMoeglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-LW-12",
+      "titel": "Feste Stelle auf dem Hof eines Angehörigen",
+      "sachverhalt": "Mitarbeitende Familienangehörige in der Landwirtschaft (112) sind ein Sonderfall, den der Fragebogen ausschließt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf dem Hof eines Angehörigen, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieLandwirtschaftMoeglich"],
+        "ausschluesse": {
+          "familieLandwirtschaft": true
+        }
+      }
+    },
+    {
+      "id": "PF-LW-13",
+      "titel": "Ausbildung auf dem Hof eines Angehörigen",
+      "sachverhalt": "Mitarbeitende Familienangehörige in der Landwirtschaft (112) sind ein Sonderfall, den der Fragebogen ausschließt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf dem Hof eines Angehörigen, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "ausbildung",
+            "agArbeitszeitform": "vollzeit",
+            "agAusserbetrieblich": false
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieLandwirtschaftMoeglich"],
+        "ausschluesse": {
+          "familieLandwirtschaft": true
+        }
+      }
+    },
+    {
+      "id": "PF-LW-14",
+      "titel": "Praktikum auf dem Hof eines Angehörigen",
+      "sachverhalt": "Mitarbeitende Familienangehörige in der Landwirtschaft (112) sind ein Sonderfall, den der Fragebogen ausschließt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf dem Hof eines Angehörigen, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "praktikum",
+            "agVorlesungszeitStunden": "18.00",
+            "agPraktikumArt": "freiwillig",
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieLandwirtschaftMoeglich"],
+        "ausschluesse": {
+          "familieLandwirtschaft": true
+        }
+      }
+    },
+    {
+      "id": "PF-LW-15",
+      "titel": "Werkstudentenjob auf dem Hof eines Angehörigen",
+      "sachverhalt": "Mitarbeitende Familienangehörige in der Landwirtschaft (112) sind ein Sonderfall, den der Fragebogen ausschließt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf dem Hof eines Angehörigen, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "werkstudent",
+            "agNurSemesterferien": false,
+            "agVorlesungszeitStunden": "18.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieLandwirtschaftMoeglich"],
+        "ausschluesse": {
+          "familieLandwirtschaft": true
+        }
+      }
+    },
+    {
+      "id": "PF-LW-16",
+      "titel": "Hof eines Angehörigen, sonst noch nichts beantwortet",
+      "sachverhalt": "Ohne die Art der Beschäftigung steht nicht fest, ob der Sonderfall vorliegt: kein Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agLandwirtschaft": true,
+            "agFamilieLandwirtschaft": true
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-LW-17",
+      "titel": "Ehegatte des Arbeitgebers, Betrieb „nicht landwirtschaftlich“, 2.500 €",
+      "sachverhalt": "Forst- und Mischbetriebe antworten auf die Frage nach der Landwirtschaft mit „Nein“. Ein Hinweis nennt deshalb 112; der Vorschlag bleibt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €",
+          "antworten": {
+            "agLandwirtschaft": false,
+            "agBeziehung": "ehegatte"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "familieForstwirtschaftMoeglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-LW-18",
+      "titel": "Ehegatte des Arbeitgebers, Betrieb „nicht landwirtschaftlich“, 500 €",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze bleibt es beim Minijob: kein Hinweis auf 112.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agLandwirtschaft": false,
+            "agBeziehung": "ehegatte"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieForstwirtschaftMoeglich"]
+      }
+    },
+    {
+      "id": "PF-LW-19",
+      "titel": "Ehegatte des Arbeitgebers, Betrieb „nicht landwirtschaftlich“, Minijob",
+      "sachverhalt": "In einem Minijob kein Hinweis auf 112.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €",
+          "antworten": {
+            "agLandwirtschaft": false,
+            "agBeziehung": "ehegatte"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieForstwirtschaftMoeglich"]
+      }
+    },
+    {
+      "id": "PF-LW-20",
+      "titel": "Kind des Arbeitgebers, Betrieb „nicht landwirtschaftlich“, 2.500 €",
+      "sachverhalt": "Forst- und Mischbetriebe antworten auf die Frage nach der Landwirtschaft mit „Nein“. Ein Hinweis nennt deshalb 112; der Vorschlag bleibt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €",
+          "antworten": {
+            "agLandwirtschaft": false,
+            "agBeziehung": "abkoemmling"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "familieForstwirtschaftMoeglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-LW-21",
+      "titel": "Kind des Arbeitgebers, Betrieb „nicht landwirtschaftlich“, 500 €",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze bleibt es beim Minijob: kein Hinweis auf 112.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agLandwirtschaft": false,
+            "agBeziehung": "abkoemmling"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieForstwirtschaftMoeglich"]
+      }
+    },
+    {
+      "id": "PF-LW-22",
+      "titel": "Kind des Arbeitgebers, Betrieb „nicht landwirtschaftlich“, Minijob",
+      "sachverhalt": "In einem Minijob kein Hinweis auf 112.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €",
+          "antworten": {
+            "agLandwirtschaft": false,
+            "agBeziehung": "abkoemmling"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieForstwirtschaftMoeglich"]
+      }
+    },
+    {
+      "id": "PF-LW-23",
+      "titel": "Kind des Arbeitgebers auf dem Hof",
+      "sachverhalt": "Der Betrieb ist als landwirtschaftlich angegeben; der Hinweis für Forst- und Mischbetriebe entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf dem Hof eines Angehörigen, 2.500 €",
+          "antworten": {
+            "agBeziehung": "abkoemmling"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieForstwirtschaftMoeglich"]
+      }
+    },
+    {
+      "id": "PF-LW-24",
+      "titel": "Keine Beziehung zum Arbeitgeber",
+      "sachverhalt": "Ohne Verwandtschaft kein Hinweis auf 112.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieForstwirtschaftMoeglich"]
+      }
+    },
+    {
+      "id": "PF-LW-25",
+      "titel": "Gesellschafter-Geschäftsführer",
+      "sachverhalt": "Ein Geschäftsführer ist kein Familienangehöriger eines Landwirts: kein Hinweis auf 112.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeziehung": "ggf"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["familieForstwirtschaftMoeglich"]
+      }
+    }
+  ]
+}

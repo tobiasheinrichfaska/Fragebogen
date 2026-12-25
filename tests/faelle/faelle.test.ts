@@ -5,6 +5,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseExportMappings, type ExportMapping } from '../../src/logic/exportMapping';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
+import { ANLAGE_16 } from '../support/anlage16';
 import { decodeCases, type Fall } from '../support/caseFormat';
 import { asksHandOver, CASE_DAY, runCase } from '../support/caseRun';
 import {
@@ -83,6 +84,21 @@ describe('the collection', () => {
     const ids = [...SETS.flatMap(({ faelle }) => faelle), ...PUBLISHED].map(({ id }) => id);
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
     expect(ids.length).toBeGreaterThan(MAPPABLE.length);
+  });
+
+  // A wanted key no report may carry is a mistake in the case; „prüfen“ marks the known conflicts.
+  it('wants no Beitragsgruppen that DEÜV Anlage 16 forbids, unless to be checked', () => {
+    const wrong = SETS.flatMap(({ faelle }) => faelle).flatMap(({ id, erwartet }) => {
+      const { personengruppe, beitragsgruppen } = erwartet.vorschlaege ?? {};
+      const allowed = ANLAGE_16[personengruppe?.wert ?? ''];
+      const digits = beitragsgruppen?.wert ?? '';
+      if (!allowed || personengruppe?.pruefen === true || beitragsgruppen?.pruefen === true) {
+        return [];
+      }
+      const fits = [...digits].every((digit, i) => digit === '?' || allowed[i]?.includes(digit));
+      return fits ? [] : [`${id}: ${personengruppe?.wert ?? ''} · ${digits}`];
+    });
+    expect(wrong).toEqual([]);
   });
 });
 

@@ -1,0 +1,2308 @@
+{
+  "titel": "Zwei Monate Aushilfe, Praktikum oder Werkstudentenjob: Nur eine laufende Hauptbeschäftigung spricht gegen Berufsmäßigkeit",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.1, B 2.3.3.5 und Beispiel 39"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin als Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "ruhendeBeschaeftigung": "nein"
+      }
+    },
+    "Arbeitnehmerin im freiwilligen Praktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "ruhendeBeschaeftigung": "nein",
+        "praktikumArt": "freiwillig"
+      }
+    },
+    "Arbeitnehmerin, nennt den Job Werkstudentenjob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "werkstudent",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false
+      }
+    },
+    "Aushilfe, 01.07. bis 31.08.2026, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-08-31",
+        "agKurzfristigArbeitstage": "43",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-08-31"
+      }
+    },
+    "Praktikum, 01.07. bis 31.08.2026, 1.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "orientierung",
+        "agPraktikumBis": "2026-08-31"
+      }
+    },
+    "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agBefristetBis": "2026-08-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BH-02",
+      "titel": "Aushilfe: nur ein Minijob anderswo",
+      "sachverhalt": "Ein Minijob ist keine Hauptbeschäftigung. Wie ohne andere Stelle ist zu prüfen, ob die Person berufsmäßig arbeitet.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["keine andere Beschäftigung", "Hauptbeschäftigung"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "kurzfristigOhneHauptberuf": true,
+          "saisonarbeitNichtGefragtBerufsmaessig": true
+        },
+        "keineHinweise": ["praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BH-03",
+      "titel": "Aushilfe für 500 €: nur ein Minijob anderswo",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze kommt es auf die Berufsmäßigkeit nicht an: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-04",
+      "titel": "Aushilfe: Hauptbeschäftigung beginnt erst später",
+      "sachverhalt": "Die Hauptbeschäftigung beginnt erst im Oktober und läuft am ersten Tag noch nicht. Ob die Person berufsmäßig arbeitet, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-10-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["keine andere Beschäftigung", "Hauptbeschäftigung"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "kurzfristigOhneHauptberuf": true
+        },
+        "keineHinweise": ["praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BH-05",
+      "titel": "Aushilfe für 500 €: Hauptbeschäftigung beginnt erst später",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze kommt es auf die Berufsmäßigkeit nicht an: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-10-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-06",
+      "titel": "Aushilfe: Hauptbeschäftigung läuft",
+      "sachverhalt": "Neben einer laufenden Hauptbeschäftigung ist der Job nicht berufsmäßig: nichts zu prüfen, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": [
+          "kurzfristigOhneHauptberuf",
+          "praktikumBerufsmaessig",
+          "saisonarbeitNichtGefragtBerufsmaessig"
+        ]
+      }
+    },
+    {
+      "id": "PF-BH-07",
+      "titel": "Aushilfe: Beamtenverhältnis läuft",
+      "sachverhalt": "Auch ein Beamtenverhältnis ist eine Hauptbeschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "beamter",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-08",
+      "titel": "Aushilfe: Hauptbeschäftigung und Minijob laufen",
+      "sachverhalt": "Der Minijob daneben ändert nichts: Die Hauptbeschäftigung spricht gegen Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-09",
+      "titel": "Aushilfe: hauptberuflich selbständig",
+      "sachverhalt": "Die Selbständigkeit ist der Hauptberuf, der Job daneben nicht berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "selbstaendig",
+            "selbstHauptberuf": true
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-10",
+      "titel": "Aushilfe: Hausfrau mit einem Minijob",
+      "sachverhalt": "Eine Hausfrau gehört nicht zu den Berufstätigen, auch nicht mit einem Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "haushalt",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-11",
+      "titel": "Aushilfe: Hauptbeschäftigung läuft, daneben Grundsicherungsgeld",
+      "sachverhalt": "Eine laufende Hauptbeschäftigung spricht gegen Berufsmäßigkeit, diese Angabe dafür. Beides zugleich passt kaum zusammen: 110 mit „prüfen“, die Begründung nennt beides.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "grundsicherung": true,
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ],
+            "leistungArbeitslos": "grundsicherungsgeld"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Hauptbeschäftigung", "B 2.3.3.1", "B 2.3.3.5"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-12",
+      "titel": "Aushilfe: Hauptbeschäftigung läuft, Status arbeitslos",
+      "sachverhalt": "Eine laufende Hauptbeschäftigung spricht gegen Berufsmäßigkeit, diese Angabe dafür. Beides zugleich passt kaum zusammen: 110 mit „prüfen“, die Begründung nennt beides.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "arbeitslos",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ],
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Hauptbeschäftigung", "B 2.3.3.1", "B 2.3.3.5"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "keineHinweise": ["kurzfristigArbeitslos", "praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BH-13",
+      "titel": "Aushilfe: hauptberuflich selbständig mit Hauptbeschäftigung und Grundsicherungsgeld",
+      "sachverhalt": "Eine laufende Hauptbeschäftigung spricht gegen Berufsmäßigkeit, diese Angabe dafür. Beides zugleich passt kaum zusammen: 110 mit „prüfen“, die Begründung nennt beides.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "selbstaendig",
+            "grundsicherung": true,
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ],
+            "selbstHauptberuf": true
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Hauptbeschäftigung", "B 2.3.3.1", "B 2.3.3.5"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-14",
+      "titel": "Aushilfe: arbeitslos, keine andere Beschäftigung",
+      "sachverhalt": "Wer arbeitslos ist, arbeitet berufsmäßig: versicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "kurzfristigArbeitslos": true
+        },
+        "keineHinweise": ["praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BH-15",
+      "titel": "Aushilfe: arbeitslos mit einem Minijob",
+      "sachverhalt": "Der Minijob ist keine Hauptbeschäftigung; es bleibt bei der Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "arbeitslos",
+            "weitereBeschaeftigung": true,
+            "leistungArbeitslos": "keine",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-16",
+      "titel": "Aushilfe: arbeitslos, Hauptbeschäftigung beginnt erst später",
+      "sachverhalt": "Am ersten Tag läuft die Hauptbeschäftigung noch nicht; es bleibt bei der Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "arbeitslos",
+            "weitereBeschaeftigung": true,
+            "leistungArbeitslos": "keine",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-10-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-17",
+      "titel": "Aushilfe: Grundsicherungsgeld, keine andere Beschäftigung",
+      "sachverhalt": "Wer Grundsicherungsgeld bezieht, arbeitet berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "grundsicherung": true,
+            "leistungArbeitslos": "grundsicherungsgeld"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-18",
+      "titel": "Aushilfe: Hauptbeschäftigung ruht in der Elternzeit",
+      "sachverhalt": "Die Hauptbeschäftigung ruht und spricht nicht gegen Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          },
+          "ohne": ["ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-19",
+      "titel": "Aushilfe: Hauptbeschäftigung ruht in unbezahltem Urlaub",
+      "sachverhalt": "Die Hauptbeschäftigung ruht und spricht nicht gegen Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "ruhendeBeschaeftigung": "unbezahlterUrlaub",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-21",
+      "titel": "Praktikum: nur ein Minijob anderswo",
+      "sachverhalt": "Ein Minijob ist keine Hauptbeschäftigung. Wie ohne andere Stelle ist zu prüfen, ob die Person berufsmäßig arbeitet.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["keine andere Beschäftigung", "Hauptbeschäftigung"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "praktikumBerufsmaessig": true
+        },
+        "keineHinweise": ["kurzfristigOhneHauptberuf"]
+      }
+    },
+    {
+      "id": "PF-BH-22",
+      "titel": "Praktikum für 500 €: nur ein Minijob anderswo",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze kommt es auf die Berufsmäßigkeit nicht an: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-23",
+      "titel": "Praktikum: Hauptbeschäftigung beginnt erst später",
+      "sachverhalt": "Die Hauptbeschäftigung beginnt erst im Oktober und läuft am ersten Tag noch nicht. Ob die Person berufsmäßig arbeitet, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-10-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["keine andere Beschäftigung", "Hauptbeschäftigung"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "praktikumBerufsmaessig": true
+        },
+        "keineHinweise": ["kurzfristigOhneHauptberuf"]
+      }
+    },
+    {
+      "id": "PF-BH-24",
+      "titel": "Praktikum für 500 €: Hauptbeschäftigung beginnt erst später",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze kommt es auf die Berufsmäßigkeit nicht an: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-10-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-25",
+      "titel": "Praktikum: Hauptbeschäftigung läuft",
+      "sachverhalt": "Neben einer laufenden Hauptbeschäftigung ist der Job nicht berufsmäßig: nichts zu prüfen, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["kurzfristigOhneHauptberuf", "praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BH-26",
+      "titel": "Praktikum: Beamtenverhältnis läuft",
+      "sachverhalt": "Auch ein Beamtenverhältnis ist eine Hauptbeschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "beamter",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-27",
+      "titel": "Praktikum: Hauptbeschäftigung und Minijob laufen",
+      "sachverhalt": "Der Minijob daneben ändert nichts: Die Hauptbeschäftigung spricht gegen Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-28",
+      "titel": "Praktikum: hauptberuflich selbständig",
+      "sachverhalt": "Die Selbständigkeit ist der Hauptberuf, der Job daneben nicht berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "status": "selbstaendig",
+            "selbstHauptberuf": true
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-29",
+      "titel": "Praktikum: Hausfrau mit einem Minijob",
+      "sachverhalt": "Eine Hausfrau gehört nicht zu den Berufstätigen, auch nicht mit einem Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "status": "haushalt",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-30",
+      "titel": "Praktikum: Hauptbeschäftigung läuft, daneben Grundsicherungsgeld",
+      "sachverhalt": "Eine laufende Hauptbeschäftigung spricht gegen Berufsmäßigkeit, diese Angabe dafür. Beides zugleich passt kaum zusammen: 110 mit „prüfen“, die Begründung nennt beides.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "grundsicherung": true,
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ],
+            "leistungArbeitslos": "grundsicherungsgeld"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Hauptbeschäftigung", "B 2.3.3.1", "B 2.3.3.5"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-31",
+      "titel": "Praktikum: Hauptbeschäftigung läuft, Status arbeitslos",
+      "sachverhalt": "Eine laufende Hauptbeschäftigung spricht gegen Berufsmäßigkeit, diese Angabe dafür. Beides zugleich passt kaum zusammen: 110 mit „prüfen“, die Begründung nennt beides.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "status": "arbeitslos",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ],
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Hauptbeschäftigung", "B 2.3.3.1", "B 2.3.3.5"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "keineHinweise": ["kurzfristigArbeitslos", "praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BH-32",
+      "titel": "Praktikum: hauptberuflich selbständig mit Hauptbeschäftigung und Grundsicherungsgeld",
+      "sachverhalt": "Eine laufende Hauptbeschäftigung spricht gegen Berufsmäßigkeit, diese Angabe dafür. Beides zugleich passt kaum zusammen: 110 mit „prüfen“, die Begründung nennt beides.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "status": "selbstaendig",
+            "grundsicherung": true,
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ],
+            "selbstHauptberuf": true
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Hauptbeschäftigung", "B 2.3.3.1", "B 2.3.3.5"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-33",
+      "titel": "Praktikum: arbeitslos, keine andere Beschäftigung",
+      "sachverhalt": "Wer arbeitslos ist, arbeitet berufsmäßig: versicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "praktikumBerufsmaessig": true
+        },
+        "keineHinweise": ["kurzfristigArbeitslos"]
+      }
+    },
+    {
+      "id": "PF-BH-34",
+      "titel": "Praktikum: arbeitslos mit einem Minijob",
+      "sachverhalt": "Der Minijob ist keine Hauptbeschäftigung; es bleibt bei der Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "status": "arbeitslos",
+            "weitereBeschaeftigung": true,
+            "leistungArbeitslos": "keine",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-35",
+      "titel": "Praktikum: arbeitslos, Hauptbeschäftigung beginnt erst später",
+      "sachverhalt": "Am ersten Tag läuft die Hauptbeschäftigung noch nicht; es bleibt bei der Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "status": "arbeitslos",
+            "weitereBeschaeftigung": true,
+            "leistungArbeitslos": "keine",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-10-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo", "ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-36",
+      "titel": "Praktikum: Grundsicherungsgeld, keine andere Beschäftigung",
+      "sachverhalt": "Wer Grundsicherungsgeld bezieht, arbeitet berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "grundsicherung": true,
+            "leistungArbeitslos": "grundsicherungsgeld"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-37",
+      "titel": "Praktikum: Hauptbeschäftigung ruht in der Elternzeit",
+      "sachverhalt": "Die Hauptbeschäftigung ruht und spricht nicht gegen Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          },
+          "ohne": ["ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-38",
+      "titel": "Praktikum: Hauptbeschäftigung ruht in unbezahltem Urlaub",
+      "sachverhalt": "Die Hauptbeschäftigung ruht und spricht nicht gegen Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "ruhendeBeschaeftigung": "unbezahlterUrlaub",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum, 01.07. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-40",
+      "titel": "Werkstudentenjob: nur ein Minijob anderswo",
+      "sachverhalt": "Ein Minijob ist keine Hauptbeschäftigung. Wie ohne andere Stelle ist zu prüfen, ob die Person berufsmäßig arbeitet.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["keine andere Beschäftigung", "Hauptbeschäftigung"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "keineHinweise": ["kurzfristigOhneHauptberuf", "praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BH-41",
+      "titel": "Werkstudentenjob für 500 €: nur ein Minijob anderswo",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze kommt es auf die Berufsmäßigkeit nicht an: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-42",
+      "titel": "Werkstudentenjob: Hauptbeschäftigung beginnt erst später",
+      "sachverhalt": "Die Hauptbeschäftigung beginnt erst im Oktober und läuft am ersten Tag noch nicht. Ob die Person berufsmäßig arbeitet, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-10-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["keine andere Beschäftigung", "Hauptbeschäftigung"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "keineHinweise": ["kurzfristigOhneHauptberuf", "praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BH-43",
+      "titel": "Werkstudentenjob für 500 €: Hauptbeschäftigung beginnt erst später",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze kommt es auf die Berufsmäßigkeit nicht an: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-10-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-44",
+      "titel": "Werkstudentenjob: Hauptbeschäftigung läuft",
+      "sachverhalt": "Neben einer laufenden Hauptbeschäftigung ist der Job nicht berufsmäßig: nichts zu prüfen, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["kurzfristigOhneHauptberuf", "praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BH-45",
+      "titel": "Werkstudentenjob: Beamtenverhältnis läuft",
+      "sachverhalt": "Auch ein Beamtenverhältnis ist eine Hauptbeschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "beamter",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-46",
+      "titel": "Werkstudentenjob: Hauptbeschäftigung und Minijob laufen",
+      "sachverhalt": "Der Minijob daneben ändert nichts: Die Hauptbeschäftigung spricht gegen Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-47",
+      "titel": "Werkstudentenjob: hauptberuflich selbständig",
+      "sachverhalt": "Die Selbständigkeit ist der Hauptberuf, der Job daneben nicht berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "status": "selbstaendig",
+            "selbstHauptberuf": true
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-48",
+      "titel": "Werkstudentenjob: Hausfrau mit einem Minijob",
+      "sachverhalt": "Eine Hausfrau gehört nicht zu den Berufstätigen, auch nicht mit einem Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "status": "haushalt",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-49",
+      "titel": "Werkstudentenjob: Hauptbeschäftigung läuft, daneben Grundsicherungsgeld",
+      "sachverhalt": "Eine laufende Hauptbeschäftigung spricht gegen Berufsmäßigkeit, diese Angabe dafür. Beides zugleich passt kaum zusammen: 110 mit „prüfen“, die Begründung nennt beides.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "grundsicherung": true,
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ],
+            "leistungArbeitslos": "grundsicherungsgeld"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Hauptbeschäftigung", "B 2.3.3.1", "B 2.3.3.5"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-50",
+      "titel": "Werkstudentenjob: Hauptbeschäftigung läuft, Status arbeitslos",
+      "sachverhalt": "Eine laufende Hauptbeschäftigung spricht gegen Berufsmäßigkeit, diese Angabe dafür. Beides zugleich passt kaum zusammen: 110 mit „prüfen“, die Begründung nennt beides.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "status": "arbeitslos",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ],
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Hauptbeschäftigung", "B 2.3.3.1", "B 2.3.3.5"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "keineHinweise": ["kurzfristigArbeitslos", "praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BH-51",
+      "titel": "Werkstudentenjob: hauptberuflich selbständig mit Hauptbeschäftigung und Grundsicherungsgeld",
+      "sachverhalt": "Eine laufende Hauptbeschäftigung spricht gegen Berufsmäßigkeit, diese Angabe dafür. Beides zugleich passt kaum zusammen: 110 mit „prüfen“, die Begründung nennt beides.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "status": "selbstaendig",
+            "grundsicherung": true,
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ],
+            "selbstHauptberuf": true
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Hauptbeschäftigung", "B 2.3.3.1", "B 2.3.3.5"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-52",
+      "titel": "Werkstudentenjob: arbeitslos, keine andere Beschäftigung",
+      "sachverhalt": "Wer arbeitslos ist, arbeitet berufsmäßig: versicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        },
+        "keineHinweise": ["kurzfristigArbeitslos", "praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BH-53",
+      "titel": "Werkstudentenjob: arbeitslos mit einem Minijob",
+      "sachverhalt": "Der Minijob ist keine Hauptbeschäftigung; es bleibt bei der Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "status": "arbeitslos",
+            "weitereBeschaeftigung": true,
+            "leistungArbeitslos": "keine",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-54",
+      "titel": "Werkstudentenjob: arbeitslos, Hauptbeschäftigung beginnt erst später",
+      "sachverhalt": "Am ersten Tag läuft die Hauptbeschäftigung noch nicht; es bleibt bei der Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "status": "arbeitslos",
+            "weitereBeschaeftigung": true,
+            "leistungArbeitslos": "keine",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-10-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-55",
+      "titel": "Werkstudentenjob: Grundsicherungsgeld, keine andere Beschäftigung",
+      "sachverhalt": "Wer Grundsicherungsgeld bezieht, arbeitet berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "grundsicherung": true,
+            "leistungArbeitslos": "grundsicherungsgeld"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BH-56",
+      "titel": "Werkstudentenjob: Hauptbeschäftigung ruht in der Elternzeit",
+      "sachverhalt": "Die Hauptbeschäftigung ruht und spricht nicht gegen Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, nennt den Job Werkstudentenjob",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.07. bis 31.08.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

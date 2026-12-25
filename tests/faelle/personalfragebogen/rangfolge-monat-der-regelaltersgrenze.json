@@ -1,0 +1,1962 @@
+{
+  "titel": "Ausbildung, Vorpraktikum und Freiwilligendienst im Monat der Regelaltersgrenze und danach",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Rentnerin, Regelaltersgrenze am 14.05.2026": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1960-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "ragErreicht": "ja",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Vor- oder Nachpraktikum, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtVorNach",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Ausbildung mit Vergütung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "ausbildungsverguetung",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false,
+        "agAusbildungsverguetung": [
+          {
+            "rowId": "r1",
+            "avJahr": "1",
+            "avBetrag": "1100.00"
+          }
+        ]
+      }
+    },
+    "Freiwilligendienst": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "freiwilligendienst",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RM-01",
+      "titel": "Freiwilligendienst, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 20.05.2026, 500 € im Monat, 18 Wochenstunden. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-02",
+      "titel": "Freiwilligendienst, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 20.05.2026, 500 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-03",
+      "titel": "Freiwilligendienst, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 20.05.2026, 500 € im Monat, 18 Wochenstunden. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-04",
+      "titel": "Freiwilligendienst, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 20.05.2026, 500 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-05",
+      "titel": "Freiwilligendienst, Beginn im Monat danach: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.06.2026, 500 € im Monat, 18 Wochenstunden. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-06",
+      "titel": "Freiwilligendienst, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.06.2026, 500 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-07",
+      "titel": "Freiwilligendienst, Beginn im Monat danach: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.06.2026, 500 € im Monat, 18 Wochenstunden. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-08",
+      "titel": "Freiwilligendienst, Beginn im Monat danach: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.06.2026, 500 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-09",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 20.05.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-10",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 20.05.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-11",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 20.05.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-12",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 20.05.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-13",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat danach: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.06.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-14",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.06.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-15",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat danach: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.06.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-16",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat danach: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.06.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-17",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 20.05.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "12?"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-18",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 20.05.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agMonatsentgelt": "300.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "12?"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-19",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 20.05.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "12?"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-20",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 20.05.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agMonatsentgelt": "300.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "12?"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-21",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat danach: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.06.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-22",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.06.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agMonatsentgelt": "300.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-23",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat danach: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.06.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-24",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat danach: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.06.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agMonatsentgelt": "300.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-25",
+      "titel": "Ausbildung, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 20.05.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-26",
+      "titel": "Ausbildung, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 20.05.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-27",
+      "titel": "Ausbildung, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 20.05.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-28",
+      "titel": "Ausbildung, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 20.05.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-29",
+      "titel": "Ausbildung, Beginn im Monat danach: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.06.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-30",
+      "titel": "Ausbildung, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.06.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-31",
+      "titel": "Ausbildung, Beginn im Monat danach: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 01.06.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-32",
+      "titel": "Ausbildung, Beginn im Monat danach: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 01.06.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-33",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 20.05.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "12?"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-34",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 20.05.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "12?"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-35",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 20.05.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "12?"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-36",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 20.05.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "12?"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-37",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat danach: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.06.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-38",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.06.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-39",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat danach: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 01.06.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-40",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat danach: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 01.06.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-41",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 20.05.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-42",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 20.05.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusserbetrieblich": true,
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-43",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 20.05.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-44",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 20.05.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusserbetrieblich": true,
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-45",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat danach: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 01.06.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-46",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 01.06.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusserbetrieblich": true,
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-47",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat danach: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 01.06.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-48",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat danach: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 01.06.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusserbetrieblich": true,
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-49",
+      "titel": "Duales Studium, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Duales Studium ab 20.05.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-50",
+      "titel": "Duales Studium, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Duales Studium ab 20.05.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-51",
+      "titel": "Duales Studium, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Duales Studium ab 20.05.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-52",
+      "titel": "Duales Studium, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Duales Studium ab 20.05.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-53",
+      "titel": "Duales Studium, Beginn im Monat danach: kein Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Duales Studium ab 01.06.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-54",
+      "titel": "Duales Studium, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Duales Studium ab 01.06.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-55",
+      "titel": "Duales Studium, Beginn im Monat danach: mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Duales Studium ab 01.06.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-56",
+      "titel": "Duales Studium, Beginn im Monat danach: Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.01.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Duales Studium ab 01.06.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Die Regelaltersgrenze ist am 14.05.2026 erreicht. Bis zum Monatsende bleibt RV 1 und die Personengruppe ist nicht 119; ab dem nächsten Ersten gilt 119, mit eingegangenem Verzicht 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          }
+        }
+      }
+    }
+  ]
+}

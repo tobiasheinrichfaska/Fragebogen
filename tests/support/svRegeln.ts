@@ -1,10 +1,9 @@
-// Persons, jobs and helpers shared by the tests of the Personalfragebogen 1.4.0, some of which hold it
-// against the published 1.3.0. Fictitious persons.
-import { activeExclusions, checkHints } from '../../src/logic/hints';
+// Persons, jobs and helpers shared by the tests of the Personalfragebogen 1.4.0 that are no example
+// cases (those: tests/faelle/personalfragebogen/). Fictitious persons.
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import { formVersion } from './formFiles';
 import { ok, QUESTIONNAIRE_ID } from './sample';
-import { assess, shownValue, type Answers } from './svCase';
+import type { Answers } from './svCase';
 
 export const form = formVersion('personalfragebogen', '1.4.0');
 export const before = formVersion('personalfragebogen', '1.3.0');
@@ -75,20 +74,7 @@ export const full = { bezugRente: true, rentenart: 'altersvoll', status: 'ruhest
 export const selfEmployed = { status: 'selbstaendig', selbstHauptberuf: true };
 export const minijob = (more: Answers = {}) =>
   employer({ agBeschaeftigungsart: 'minijob', agMonatsentgelt: '500.00', ...more });
-export const vorruhestand = (more: Answers = {}): Answers => ({
-  agAnlass: 'neueinstellung',
-  agBeschaeftigungsbeginn: '2026-03-01',
-  agEntgeltArt: 'keines',
-  agUeberJaeg: false,
-  agBeschaeftigungsart: 'vorruhestand',
-  agVorruhestandBetrag: '3000.00',
-  ...more,
-});
 
-export const proposals = (p: Answers, a: Answers, of = form) => {
-  const r = assess(p, a, of);
-  return `${shownValue(r.pgr)} · ${shownValue(r.bgr)}`;
-};
 /** The questionnaire with the answers of both roles; an answer whose question is not asked is left out. */
 export const withBoth = (p: Answers, a: Answers, of: typeof form) => {
   let q = createQuestionnaire(QUESTIONNAIRE_ID, of);
@@ -108,21 +94,3 @@ export const withBoth = (p: Answers, a: Answers, of: typeof form) => {
   }
   return q;
 };
-export const hints = (p: Answers, a: Answers, of = form) =>
-  checkHints(withBoth(p, a, of), of.definition).map((h) => h.id);
-/** The special cases the questionnaire refuses. */
-export const exclusions = (p: Answers, a: Answers, of = form) =>
-  activeExclusions(withBoth(p, a, of), of.definition).map((h) => h.id);
-
-export function shortTerm(more: Answers = {}): Answers {
-  return employer({
-    agBeschaeftigungsart: 'kurzfristig',
-    agMonatsentgelt: '1200.00',
-    agKurzfristigBis: '2026-07-31',
-    agKurzfristigArbeitstage: '90',
-    agRahmenvereinbarung: false,
-    agBefristet: true,
-    agBefristetBis: '2026-07-31',
-    ...more,
-  });
-}

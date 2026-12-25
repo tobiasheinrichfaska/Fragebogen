@@ -1,0 +1,386 @@
+{
+  "titel": "Letzte Stelle des Tätigkeitsschlüssels: Vollzeit oder Teilzeit, unbefristet oder befristet",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "DEÜV Anlage 5"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin mit Abitur, ohne Berufsabschluss": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "schulabschluss": "abitur",
+        "berufsabschluss": "ohne"
+      }
+    },
+    "Ausbildung in Vollzeit bis 31.07.2029": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false,
+        "agAusbildungEnde": "2029-07-31",
+        "agArbeitnehmerueberlassung": false,
+        "agKldb": "73282"
+      }
+    },
+    "duales Studium bis 30.09.2029": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "dualesStudium",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusbildungEnde": "2029-09-30",
+        "agArbeitnehmerueberlassung": false,
+        "agKldb": "73282"
+      }
+    },
+    "Altersteilzeit im Blockmodell, vorher 40 Stunden": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "altersteilzeit",
+        "agBav": "keine",
+        "agAtzModell": "block",
+        "agAtzVorherStunden": "40.00",
+        "agArbeitnehmerueberlassung": false,
+        "agKldb": "73282"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-TS-01",
+      "titel": "Ausbildung in Vollzeit",
+      "sachverhalt": "Eine Ausbildung endet mit dem Ausbildungsvertrag: befristet in Vollzeit (3).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Abitur, ohne Berufsabschluss"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung in Vollzeit bis 31.07.2029"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "73282???3",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Ausbildung galt als unbefristet, weil nur die Angabe „befristet“ gelesen wurde.",
+          "erwartet": {
+            "vorschlaege": {
+              "taetigkeitsschluessel": {
+                "wert": "73282???1",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-TS-02",
+      "titel": "Ausbildung in Teilzeit",
+      "sachverhalt": "Befristet in Teilzeit (4).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Abitur, ohne Berufsabschluss"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung in Vollzeit bis 31.07.2029",
+          "antworten": {
+            "agArbeitszeitform": "teilzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "73282???4",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TS-03",
+      "titel": "Vorpraktikum in Vollzeit mit Enddatum",
+      "sachverhalt": "Das Praktikum hat ein Ende: befristet in Vollzeit (3).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Abitur, ohne Berufsabschluss"
+        },
+        "arbeitgeber": {
+          "wie": "duales Studium bis 30.09.2029",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "pflichtVorNach",
+            "agPraktikumBis": "2026-12-31"
+          },
+          "ohne": ["agAusbildungEnde"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "73282???3",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Das Praktikum galt als unbefristet, weil nur die Angabe „befristet“ gelesen wurde.",
+          "erwartet": {
+            "vorschlaege": {
+              "taetigkeitsschluessel": {
+                "wert": "73282???1",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-TS-04",
+      "titel": "Duales Studium, als unbefristet angegeben",
+      "sachverhalt": "Der Arbeitgeber sagt „nicht befristet“, das Studium hat aber ein Ende. Beides kann stimmen, wenn der Vertrag danach weiterläuft: 1 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Abitur, ohne Berufsabschluss"
+        },
+        "arbeitgeber": {
+          "wie": "duales Studium bis 30.09.2029"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "73282???1",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Widerspruch zwischen „nicht befristet“ und dem Ende des Studiums blieb ohne „prüfen“.",
+          "erwartet": {
+            "vorschlaege": {
+              "taetigkeitsschluessel": {
+                "wert": "73282???1",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-TS-05",
+      "titel": "Duales Studium, befristet bis zum Ende",
+      "sachverhalt": "Befristet in Vollzeit (3).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Abitur, ohne Berufsabschluss"
+        },
+        "arbeitgeber": {
+          "wie": "duales Studium bis 30.09.2029",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2029-09-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "73282???3",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TS-06",
+      "titel": "Altersteilzeit im Blockmodell, vorher 40 Stunden",
+      "sachverhalt": "Im Blockmodell wird erst voll gearbeitet und dann gar nicht. Wer vorher in Vollzeit war, behält 1; „prüfen“, weil die volle Arbeitszeit im Betrieb nicht gefragt ist.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Abitur, ohne Berufsabschluss"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Blockmodell, vorher 40 Stunden"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "73282???1",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Angabe „Teilzeit“ entschied, obwohl im Blockmodell erst voll gearbeitet wird.",
+          "erwartet": {
+            "vorschlaege": {
+              "taetigkeitsschluessel": {
+                "wert": "73282???2",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-TS-07",
+      "titel": "Altersteilzeit im Blockmodell, vorher 38 Stunden",
+      "sachverhalt": "Auch 38 Stunden gelten als Vollzeit: 1 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Abitur, ohne Berufsabschluss"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Blockmodell, vorher 40 Stunden",
+          "antworten": {
+            "agAtzVorherStunden": "38.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "73282???1",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TS-08",
+      "titel": "Altersteilzeit im Blockmodell, vorher 20 Stunden",
+      "sachverhalt": "Wer vorher in Teilzeit war, bleibt es auch im Blockmodell: 2 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Abitur, ohne Berufsabschluss"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Blockmodell, vorher 40 Stunden",
+          "antworten": {
+            "agAtzVorherStunden": "20.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "73282???2",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TS-09",
+      "titel": "Altersteilzeit im Teilzeitmodell, vorher 40 Stunden",
+      "sachverhalt": "Im Teilzeitmodell sinkt die Arbeitszeit durchgehend: Teilzeit (2), auch wenn „Vollzeit“ angekreuzt ist.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Abitur, ohne Berufsabschluss"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Blockmodell, vorher 40 Stunden",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agAtzModell": "teilzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "73282???2",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Angabe „Vollzeit“ entschied, obwohl die Arbeitszeit durchgehend sinkt.",
+          "erwartet": {
+            "vorschlaege": {
+              "taetigkeitsschluessel": {
+                "wert": "73282???1",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

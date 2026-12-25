@@ -1,0 +1,636 @@
+{
+  "titel": "Wer nach Kindern gefragt wird: nur, wo Beiträge zur Pflegeversicherung anfallen können",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "§ 55 Abs. 3, 3a SGB XI"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-KIN-01",
+      "titel": "Feste Stelle, gesetzlich versichert",
+      "sachverhalt": "Der gewöhnliche Fall: Beiträge fallen an, also wird gefragt.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-02",
+      "titel": "Feste Stelle, zurzeit nicht versichert",
+      "sachverhalt": "Mit der Stelle beginnt die Versicherungspflicht, auch in der Pflegeversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "krankenversicherung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kinder"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Frage nach Kindern fehlte.",
+          "erwartet": {
+            "nichtGefragt": ["kinder"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KIN-03",
+      "titel": "Feste Stelle, bisher im Ausland versichert",
+      "sachverhalt": "Mit der Stelle beginnt die deutsche Versicherungspflicht; die Zahl der Kinder zählt für den Beitrag.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "krankenversicherung": "anderweitig"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kinder"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Frage nach Kindern fehlte.",
+          "erwartet": {
+            "nichtGefragt": ["kinder"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KIN-04",
+      "titel": "Beamter mit Beihilfe und Heilfürsorge",
+      "sachverhalt": "In der Nebenbeschäftigung versicherungsfrei: keine Frage.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "krankenversicherung": "anderweitig",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-05",
+      "titel": "Feste Stelle, privat versichert",
+      "sachverhalt": "Bei privat Versicherten bleibt es ohne Frage; wird die Stelle versicherungspflichtig, sagt es der Vorschlag.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-06",
+      "titel": "Einziger Minijob",
+      "sachverhalt": "Im Minijob fallen keine Beiträge zur Pflegeversicherung an.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kinder"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Gefragt wurde auch, wo keine Beiträge zur Pflegeversicherung anfallen.",
+          "erwartet": {
+            "gefragt": ["kinder"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KIN-07",
+      "titel": "Minijob neben einer anderen Beschäftigung",
+      "sachverhalt": "Zusammengerechnet kann der Minijob versicherungspflichtig werden.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "weitereBeschaeftigung": true
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-08",
+      "titel": "Aushilfe einer Hausfrau",
+      "sachverhalt": "Die Aushilfe ist nicht berufsmäßig und beitragsfrei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "haushalt",
+            "artLautVereinbarung": "aushilfe"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kinder"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Gefragt wurde auch, wo keine Beiträge zur Pflegeversicherung anfallen.",
+          "erwartet": {
+            "gefragt": ["kinder"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KIN-09",
+      "titel": "Aushilfe einer Arbeitnehmerin ohne andere Beschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 55 Abs. 3, 3a SGB XI"
+      },
+      "sachverhalt": "Ohne Hauptbeschäftigung kann die Aushilfe berufsmäßig und damit beitragspflichtig sein.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-10",
+      "titel": "Aushilfe neben einer Stelle",
+      "sachverhalt": "Neben der Hauptbeschäftigung ist die Aushilfe nicht berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "weitereBeschaeftigung": true
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kinder"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Gefragt wurde auch, wo keine Beiträge zur Pflegeversicherung anfallen.",
+          "erwartet": {
+            "gefragt": ["kinder"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KIN-11",
+      "titel": "Aushilfe, arbeitslos gemeldet",
+      "sachverhalt": "Arbeitslos Gemeldete sind berufsmäßig beschäftigt: Beiträge können anfallen.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "arbeitslos",
+            "artLautVereinbarung": "aushilfe",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-12",
+      "titel": "Aushilfe in der Elternzeit",
+      "sachverhalt": "In der Elternzeit gilt die Aushilfe als berufsmäßig.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "artLautVereinbarung": "aushilfe"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-13",
+      "titel": "Aushilfe zwischen Schule und Ausbildung",
+      "sachverhalt": "Wer danach eine Ausbildung beginnt, ist berufsmäßig beschäftigt.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "schulende",
+            "artLautVereinbarung": "aushilfe",
+            "planNachSchule": "ausbildung"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-14",
+      "titel": "Aushilfe zwischen Schule und Studium",
+      "sachverhalt": "Wer danach studiert, ist nicht berufsmäßig beschäftigt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "schulende",
+            "artLautVereinbarung": "aushilfe",
+            "planNachSchule": "studium"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kinder"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Gefragt wurde auch, wo keine Beiträge zur Pflegeversicherung anfallen.",
+          "erwartet": {
+            "gefragt": ["kinder"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KIN-15",
+      "titel": "Art der Beschäftigung noch unbekannt",
+      "sachverhalt": "Solange die Art offen ist, wird vorsorglich gefragt.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "unbekannt"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-16",
+      "titel": "Die Person nennt einen Minijob, der Arbeitgeber eine feste Stelle",
+      "sachverhalt": "Die Person wurde nicht nach Kindern gefragt, die Stelle ist aber beitragspflichtig: Die Kanzlei muss nachfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kinderNichtGefragt": true
+        },
+        "nichtGefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-17",
+      "titel": "„Minijob“ mit 900 €",
+      "sachverhalt": "Über der Geringfügigkeitsgrenze fallen Beiträge an; nach Kindern wurde nicht gefragt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "900.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kinderNichtGefragtMinijob": true
+        },
+        "nichtGefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-18",
+      "titel": "Zu lange Aushilfe einer Hausfrau",
+      "sachverhalt": "Fünf Monate und 90 Arbeitstage sind nicht kurzfristig: Beiträge fallen an, nach Kindern wurde nicht gefragt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "haushalt",
+            "artLautVereinbarung": "aushilfe"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBefristet": true,
+            "agKurzfristigBis": "2026-07-31",
+            "agKurzfristigArbeitstage": "90",
+            "agRahmenvereinbarung": false,
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kinderNichtGefragtAushilfe": true
+        },
+        "nichtGefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-19",
+      "titel": "Zu lange Aushilfe, Frage nach Kindern noch offen",
+      "sachverhalt": "Eine Arbeitnehmerin ohne andere Beschäftigung wird gefragt, hat aber noch nicht geantwortet: Der Hinweis erinnert die Kanzlei daran.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBefristet": true,
+            "agKurzfristigBis": "2026-07-31",
+            "agKurzfristigArbeitstage": "90",
+            "agRahmenvereinbarung": false,
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kinderNichtGefragtAushilfe": true
+        },
+        "fehlend": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-KIN-20",
+      "titel": "Minijob mit 500 €",
+      "sachverhalt": "Ein echter Minijob: nichts nachzufragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "kinderNichtGefragt",
+          "kinderNichtGefragtMinijob",
+          "kinderNichtGefragtAushilfe"
+        ]
+      }
+    },
+    {
+      "id": "PF-KIN-21",
+      "titel": "Aushilfe im März, 18 Arbeitstage",
+      "sachverhalt": "Eine echte kurzfristige Aushilfe: nichts nachzufragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBefristet": true,
+            "agKurzfristigBis": "2026-03-31",
+            "agKurzfristigArbeitstage": "18",
+            "agRahmenvereinbarung": false,
+            "agBefristetBis": "2026-03-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "kinderNichtGefragt",
+          "kinderNichtGefragtMinijob",
+          "kinderNichtGefragtAushilfe"
+        ]
+      }
+    },
+    {
+      "id": "PF-KIN-22",
+      "titel": "Feste Stelle, Frage nach Kindern mit „Nein“ beantwortet",
+      "sachverhalt": "Die Antwort liegt vor: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "kinder": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "kinderNichtGefragt",
+          "kinderNichtGefragtMinijob",
+          "kinderNichtGefragtAushilfe"
+        ]
+      }
+    },
+    {
+      "id": "PF-KIN-23",
+      "titel": "Privat versichert und mit der Stelle versicherungspflichtig",
+      "sachverhalt": "Privat Versicherte werden nicht nach Kindern gefragt. Führt die Stelle in die gesetzliche Versicherung, sagt der Vorschlag, was zu erfragen ist.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "nennt": ["Elterneigenschaft und Zahl der Kinder unter 25"]
+          }
+        },
+        "nichtGefragt": ["kinder"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Dass nach Kindern zu fragen ist, stand nirgends.",
+          "erwartet": {
+            "vorschlaege": {
+              "beitragsgruppen": {
+                "nenntNicht": ["Elterneigenschaft und Zahl der Kinder unter 25"]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

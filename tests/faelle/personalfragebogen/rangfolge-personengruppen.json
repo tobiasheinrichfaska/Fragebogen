@@ -1,0 +1,2658 @@
+{
+  "titel": "Ausbildung, Vorpraktikum und Freiwilligendienst neben Rente oder Pension: welche Personengruppe vorgeht",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Rentnerin mit Altersvollrente": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1957-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Rentnerin, 1955 geboren": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1955-01-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Rentnerin vor der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1963-01-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll"
+      }
+    },
+    "Pensionärin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1962-06-06",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "beamtBeihilfe": true,
+        "rvVerzicht": "nein"
+      }
+    },
+    "Rentnerin mit Altersrente des Versorgungswerks": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1955-01-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "befreit",
+        "rentenart": "versorgungswerkAlter",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Vor- oder Nachpraktikum, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtVorNach",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Ausbildung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false
+      }
+    },
+    "Ausbildung mit Vergütung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "ausbildungsverguetung",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false,
+        "agAusbildungsverguetung": [
+          {
+            "rowId": "r1",
+            "avJahr": "1",
+            "avBetrag": "1100.00"
+          }
+        ]
+      }
+    },
+    "Freiwilligendienst": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "freiwilligendienst",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RF-01",
+      "titel": "Freiwilligendienst: Pension mit Beihilfe",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1990, gesetzlich krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Neben einer Altersvollrente nach der Regelaltersgrenze oder einer Pension wegen Alters gilt 119 (prüfen), weil 123 mit RV 3 nicht zulässig ist.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "krankenversicherung": "gesetzlich"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "123 wurde mit RV 3 vorgeschlagen; Anlage 16 lässt das nicht zu.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "123",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0310",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RF-02",
+      "titel": "Freiwilligendienst: Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1958, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Neben einer Altersvollrente nach der Regelaltersgrenze oder einer Pension wegen Alters gilt 119 (prüfen), weil 123 mit RV 3 nicht zulässig ist.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "geburtsdatum": "1958-01-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "123 wurde mit RV 3 vorgeschlagen; Anlage 16 lässt das nicht zu.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "123",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RF-03",
+      "titel": "Ausbildung: Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1958, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, 1.000 € im Monat, 18 Wochenstunden (Vollzeit). Neben einer Altersvollrente nach der Regelaltersgrenze gilt 119 (prüfen), weil 102 weder mit RV 3 noch mit AV 2 zulässig ist.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "geburtsdatum": "1958-01-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agMonatsentgelt": "1000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "102 wurde mit RV 3 und AV 2 vorgeschlagen; Anlage 16 lässt das nicht zu.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RF-04",
+      "titel": "Freiwilligendienst neben Altersvollrente nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": [
+              "§ 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8",
+              "105 setzt ein rentenversicherungspflichtiges Praktikum voraus",
+              "auch mit 119 allein (§ 20 Abs. 3 SGB IV)"
+            ]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-05",
+      "titel": "Freiwilligendienst neben Altersvollrente, Beratung zum Verzicht gewünscht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Wünscht Beratung zum Verzicht auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "beratung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-06",
+      "titel": "Freiwilligendienst neben Pension wegen Alters",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“. Vor der Regelaltersgrenze bleibt der volle Beitrag zur Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-07",
+      "titel": "Freiwilligendienst neben der Altersrente eines Versorgungswerks",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks. Kein Verzicht auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-08",
+      "titel": "Freiwilligendienst neben Altersvollrente mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-09",
+      "titel": "Freiwilligendienst neben Pension wegen Alters mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-10",
+      "titel": "Freiwilligendienst neben Altersvollrente, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": ["ab dann 120"]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-11",
+      "titel": "Freiwilligendienst neben Pension wegen Alters, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-12",
+      "titel": "Vor- oder Nachpraktikum neben Altersvollrente nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": [
+              "§ 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8",
+              "105 setzt ein rentenversicherungspflichtiges Praktikum voraus",
+              "auch mit 119 allein (§ 20 Abs. 3 SGB IV)"
+            ]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-13",
+      "titel": "Vor- oder Nachpraktikum neben Altersvollrente, Beratung zum Verzicht gewünscht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Wünscht Beratung zum Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "beratung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-14",
+      "titel": "Vor- oder Nachpraktikum neben Pension wegen Alters",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“. Vor der Regelaltersgrenze bleibt der volle Beitrag zur Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-15",
+      "titel": "Vor- oder Nachpraktikum neben der Altersrente eines Versorgungswerks",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-16",
+      "titel": "Vor- oder Nachpraktikum neben Altersvollrente mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-17",
+      "titel": "Vor- oder Nachpraktikum neben Pension wegen Alters mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-18",
+      "titel": "Vor- oder Nachpraktikum neben Altersvollrente, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": ["ab dann 120"]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-19",
+      "titel": "Vor- oder Nachpraktikum neben Pension wegen Alters, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-20",
+      "titel": "Vor- oder Nachpraktikum bis 325 € neben Altersvollrente nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": [
+              "§ 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8",
+              "105 setzt ein rentenversicherungspflichtiges Praktikum voraus",
+              "auch mit 119 allein (§ 20 Abs. 3 SGB IV)"
+            ]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-21",
+      "titel": "Vor- oder Nachpraktikum bis 325 € neben Altersvollrente, Beratung zum Verzicht gewünscht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Wünscht Beratung zum Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "beratung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-22",
+      "titel": "Vor- oder Nachpraktikum bis 325 € neben Pension wegen Alters",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“. Vor der Regelaltersgrenze bleibt der volle Beitrag zur Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-23",
+      "titel": "Vor- oder Nachpraktikum bis 325 € neben der Altersrente eines Versorgungswerks",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-24",
+      "titel": "Vor- oder Nachpraktikum bis 325 € neben Altersvollrente mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-25",
+      "titel": "Vor- oder Nachpraktikum bis 325 € neben Pension wegen Alters mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-26",
+      "titel": "Vor- oder Nachpraktikum bis 325 € neben Altersvollrente, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": ["ab dann 120"]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-27",
+      "titel": "Vor- oder Nachpraktikum bis 325 € neben Pension wegen Alters, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-28",
+      "titel": "Ausbildung neben Altersvollrente nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": [
+              "Für 102 spricht dieselbe Regel gegen 119",
+              "„Auszubildende ohne besondere Merkmale“",
+              "Im Zweifel entscheidet die Einzugsstelle"
+            ]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-29",
+      "titel": "Ausbildung neben Altersvollrente, Beratung zum Verzicht gewünscht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Wünscht Beratung zum Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "beratung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-30",
+      "titel": "Ausbildung neben Pension wegen Alters",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“. Vor der Regelaltersgrenze bleibt der volle Beitrag zur Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-31",
+      "titel": "Ausbildung neben der Altersrente eines Versorgungswerks",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-32",
+      "titel": "Ausbildung neben Altersvollrente mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-33",
+      "titel": "Ausbildung neben Pension wegen Alters mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-34",
+      "titel": "Ausbildung neben Altersvollrente, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": ["ab dann 120"]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-35",
+      "titel": "Ausbildung neben Pension wegen Alters, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-36",
+      "titel": "Ausbildung bis 325 € neben Altersvollrente nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-37",
+      "titel": "Ausbildung bis 325 € neben Altersvollrente, Beratung zum Verzicht gewünscht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Wünscht Beratung zum Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "beratung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-38",
+      "titel": "Ausbildung bis 325 € neben Pension wegen Alters",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“. Vor der Regelaltersgrenze bleibt der volle Beitrag zur Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-39",
+      "titel": "Ausbildung bis 325 € neben der Altersrente eines Versorgungswerks",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-40",
+      "titel": "Ausbildung bis 325 € neben Altersvollrente mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-41",
+      "titel": "Ausbildung bis 325 € neben Pension wegen Alters mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-42",
+      "titel": "Ausbildung bis 325 € neben Altersvollrente, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": ["ab dann 120"]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-43",
+      "titel": "Ausbildung bis 325 € neben Pension wegen Alters, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-44",
+      "titel": "Außerbetriebliche Ausbildung neben Altersvollrente nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-45",
+      "titel": "Außerbetriebliche Ausbildung neben Altersvollrente, Beratung zum Verzicht gewünscht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Wünscht Beratung zum Verzicht auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "beratung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-46",
+      "titel": "Außerbetriebliche Ausbildung neben Pension wegen Alters",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“. Vor der Regelaltersgrenze bleibt der volle Beitrag zur Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-47",
+      "titel": "Außerbetriebliche Ausbildung neben der Altersrente eines Versorgungswerks",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks. Kein Verzicht auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-48",
+      "titel": "Außerbetriebliche Ausbildung neben Altersvollrente mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-49",
+      "titel": "Außerbetriebliche Ausbildung neben Pension wegen Alters mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-50",
+      "titel": "Außerbetriebliche Ausbildung neben Altersvollrente, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusserbetrieblich": true,
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": ["ab dann 120"]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-51",
+      "titel": "Außerbetriebliche Ausbildung neben Pension wegen Alters, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Außerbetriebliche Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusserbetrieblich": true,
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-52",
+      "titel": "Duales Studium neben Altersvollrente nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Duales Studium ab 01.03.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-53",
+      "titel": "Duales Studium neben Altersvollrente, Beratung zum Verzicht gewünscht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Wünscht Beratung zum Verzicht auf die Rentenversicherungsfreiheit. Duales Studium ab 01.03.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "beratung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-54",
+      "titel": "Duales Studium neben Pension wegen Alters",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Duales Studium ab 01.03.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“. Vor der Regelaltersgrenze bleibt der volle Beitrag zur Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-55",
+      "titel": "Duales Studium neben der Altersrente eines Versorgungswerks",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks. Kein Verzicht auf die Rentenversicherungsfreiheit. Duales Studium ab 01.03.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Wer wegen der Altersrente oder Pension rentenversicherungsfrei ist, wird mit 119 gemeldet, immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-56",
+      "titel": "Duales Studium neben Altersvollrente mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Duales Studium ab 01.03.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-57",
+      "titel": "Duales Studium neben Pension wegen Alters mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Duales Studium ab 01.03.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-58",
+      "titel": "Duales Studium neben Altersvollrente, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Duales Studium ab 01.03.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": ["ab dann 120"]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-59",
+      "titel": "Duales Studium neben Pension wegen Alters, Verzicht geht später ein",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Duales Studium ab 01.03.2026, Vergütung 1.500 €, 18 Wochenstunden (Vollzeit). Die Verzichtserklärung geht erst am 20.08.2026 ein. Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120, bis zu seinem Eingang noch 119; immer mit „bitte prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-60",
+      "titel": "Freiwilligendienst neben vorgezogener Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Vor der Regelaltersgrenze gilt neben der Altersvollrente 120 vor 121, 122 und 123, aber nicht vor 102 und 105. Ist die Person für ein Versorgungswerk befreit, bleibt der Schlüssel der Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-61",
+      "titel": "Ausbildung bis 325 € neben vorgezogener Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Ausbildung ab 01.03.2026, Vergütung 300 €, 18 Wochenstunden (Vollzeit). Vor der Regelaltersgrenze gilt neben der Altersvollrente 120 vor 121, 122 und 123, aber nicht vor 102 und 105. Ist die Person für ein Versorgungswerk befreit, bleibt der Schlüssel der Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-62",
+      "titel": "Vor- oder Nachpraktikum bis 325 € neben vorgezogener Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 300 € im Monat, 18 Wochenstunden. Vor der Regelaltersgrenze gilt neben der Altersvollrente 120 vor 121, 122 und 123, aber nicht vor 102 und 105. Ist die Person für ein Versorgungswerk befreit, bleibt der Schlüssel der Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-63",
+      "titel": "Außerbetriebliche Ausbildung neben vorgezogener Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Außerbetriebliche Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Vor der Regelaltersgrenze gilt neben der Altersvollrente 120 vor 121, 122 und 123, aber nicht vor 102 und 105. Ist die Person für ein Versorgungswerk befreit, bleibt der Schlüssel der Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-64",
+      "titel": "Ausbildung neben vorgezogener Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Vor der Regelaltersgrenze gilt neben der Altersvollrente 120 vor 121, 122 und 123, aber nicht vor 102 und 105. Ist die Person für ein Versorgungswerk befreit, bleibt der Schlüssel der Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-65",
+      "titel": "Vor- oder Nachpraktikum neben vorgezogener Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Vor der Regelaltersgrenze gilt neben der Altersvollrente 120 vor 121, 122 und 123, aber nicht vor 102 und 105. Ist die Person für ein Versorgungswerk befreit, bleibt der Schlüssel der Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-66",
+      "titel": "Freiwilligendienst neben vorgezogener Altersvollrente, für ein Versorgungswerk befreit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28b SGB IV, Gemeinsame Grundsätze Nr. 1.8; DEÜV Anlage 2 und 16"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersvollrente. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Vor der Regelaltersgrenze gilt neben der Altersvollrente 120 vor 121, 122 und 123, aber nicht vor 102 und 105. Ist die Person für ein Versorgungswerk befreit, bleibt der Schlüssel der Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "123",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3011",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-67",
+      "titel": "Freiwilligendienst nach der Regelaltersgrenze, nie rentenversichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 3 SGB VI; DEÜV Anlage 16"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 01.01.1955, gesetzlich krankenversichert. War nie gesetzlich rentenversichert. Kein Verzicht auf die Rentenversicherungsfreiheit. Freiwilligendienst ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Ohne Rente widersprechen sich Gesetz (RV 3) und Anlage 16; der Schlüssel der Beschäftigung bleibt, die Beitragsgruppen sind zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1955-01-01",
+            "status": "haushalt",
+            "rvNieVersichert": "nieVersichert",
+            "rvVerzicht": "nein"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "123",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1321",
+            "pruefen": true,
+            "nennt": ["119, mit der 3 zulässig"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-68",
+      "titel": "Ausbildung nach der Regelaltersgrenze, nie rentenversichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 3 SGB VI; DEÜV Anlage 16"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 01.01.1955, gesetzlich krankenversichert. War nie gesetzlich rentenversichert. Kein Verzicht auf die Rentenversicherungsfreiheit. Ausbildung ab 01.03.2026, Vergütung 1.100 €, 18 Wochenstunden (Vollzeit). Ohne Rente widersprechen sich Gesetz (RV 3) und Anlage 16; der Schlüssel der Beschäftigung bleibt, die Beitragsgruppen sind zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1955-01-01",
+            "status": "haushalt",
+            "rvNieVersichert": "nieVersichert",
+            "rvVerzicht": "nein"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RF-69",
+      "titel": "Vor- oder Nachpraktikum neben Altersvollrente und Studium",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Wer eingeschrieben ist, macht das Praktikum vielleicht während des Studiums; dann käme 190 in Betracht. Die Begründung nennt das.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "status": "student",
+            "studienArt": "vollzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "nennt": ["190"]
+          }
+        }
+      }
+    }
+  ]
+}

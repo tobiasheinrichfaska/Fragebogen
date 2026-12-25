@@ -1,0 +1,554 @@
+{
+  "titel": "Dienstwagen: Tag der ersten Überlassung und Reihenfolge der Tage",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "BMF-Schreiben vom 05.11.2021 Rz. 22"
+  },
+  "fassungen": {
+    "ab": "1.3.0"
+  },
+  "vorlagen": {
+    "Elektroauto nur für den Arbeitsweg": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "elektro",
+        "agPrivatnutzung": false,
+        "agErsteTaetigkeitsstaette": "ja",
+        "agFahrtenWohnung": true
+      }
+    },
+    "Elektroauto privat, Arbeitsweg nicht erlaubt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "elektro",
+        "agPrivatnutzung": true,
+        "agErsteTaetigkeitsstaette": "ja",
+        "agFahrtenWohnung": false
+      }
+    },
+    "Elektroauto privat im Außendienst": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "elektro",
+        "agPrivatnutzung": true,
+        "agErsteTaetigkeitsstaette": "keine"
+      }
+    },
+    "Elektroauto, weder privat noch Arbeitsweg": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "elektro",
+        "agPrivatnutzung": false,
+        "agErsteTaetigkeitsstaette": "ja",
+        "agFahrtenWohnung": false
+      }
+    },
+    "Elektroauto im Außendienst, nur dienstlich": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "elektro",
+        "agPrivatnutzung": false,
+        "agErsteTaetigkeitsstaette": "keine"
+      }
+    },
+    "Elektroauto, zugelassen 01.03.2026, Angaben ab 01.06.2026": {
+      "rolle": "arbeitgeber",
+      "wie": "Elektroauto privat, Arbeitsweg nicht erlaubt",
+      "antworten": {
+        "agErstzulassung": "2026-03-01",
+        "agAngabenAb": "2026-06-01"
+      }
+    },
+    "Elektroauto, zugelassen 01.03.2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "elektro",
+        "agErstzulassung": "2026-03-01"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "DW-EU-01",
+      "titel": "Nur der Arbeitsweg erlaubt: Elektroauto",
+      "sachverhalt": "Private Fahrten oder der Arbeitsweg sind erlaubt: Der Tag der ersten Überlassung dafür ist nötig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto nur für den Arbeitsweg"
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agErstUeberlassungPrivat"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.2.0",
+            "bis": "1.2.0"
+          },
+          "fehler": "Verlangte den Tag einer Überlassung zur Privatnutzung, die es nie gab.",
+          "erwartet": {
+            "fehlend": ["agErstUeberlassung"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DW-EU-02",
+      "titel": "Nur der Arbeitsweg erlaubt: Plug-in-Hybrid",
+      "sachverhalt": "Auch für diesen Antrieb zählt die Überlassung für den Arbeitsweg.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto nur für den Arbeitsweg",
+          "antworten": {
+            "agAntrieb": "plugin"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agErstUeberlassungPrivat"]
+      }
+    },
+    {
+      "id": "DW-EU-03",
+      "titel": "Nur der Arbeitsweg erlaubt: Brennstoffzellenauto",
+      "sachverhalt": "Auch für diesen Antrieb zählt die Überlassung für den Arbeitsweg.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto nur für den Arbeitsweg",
+          "antworten": {
+            "agAntrieb": "brennstoff"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agErstUeberlassungPrivat"]
+      }
+    },
+    {
+      "id": "DW-EU-04",
+      "titel": "Nur der Arbeitsweg erlaubt: Verbrenner",
+      "sachverhalt": "Für einen Verbrenner spielt der Tag der ersten Überlassung keine Rolle.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto nur für den Arbeitsweg",
+          "antworten": {
+            "agAntrieb": "verbrenner"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agErstUeberlassungPrivat"]
+      }
+    },
+    {
+      "id": "DW-EU-05",
+      "titel": "Privat erlaubt, Arbeitsweg nicht: Elektroauto",
+      "sachverhalt": "Private Fahrten oder der Arbeitsweg sind erlaubt: Der Tag der ersten Überlassung dafür ist nötig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto privat, Arbeitsweg nicht erlaubt"
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agErstUeberlassungPrivat"]
+      }
+    },
+    {
+      "id": "DW-EU-06",
+      "titel": "Privat erlaubt, Arbeitsweg nicht: Elektroauto, bis Fassung 1.2.0",
+      "fassungen": {
+        "ab": "1.2.0",
+        "bis": "1.2.0"
+      },
+      "sachverhalt": "Die Fassung 1.2.0 verlangt den Tag der Überlassung zur Privatnutzung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto privat, Arbeitsweg nicht erlaubt"
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agErstUeberlassung"]
+      }
+    },
+    {
+      "id": "DW-EU-07",
+      "titel": "Privat erlaubt, Arbeitsweg nicht: Verbrenner",
+      "sachverhalt": "Für einen Verbrenner spielt der Tag der ersten Überlassung keine Rolle.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto privat, Arbeitsweg nicht erlaubt",
+          "antworten": {
+            "agAntrieb": "verbrenner"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agErstUeberlassungPrivat"]
+      }
+    },
+    {
+      "id": "DW-EU-08",
+      "titel": "Privat erlaubt, keine erste Tätigkeitsstätte: Elektroauto",
+      "sachverhalt": "Private Fahrten oder der Arbeitsweg sind erlaubt: Der Tag der ersten Überlassung dafür ist nötig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto privat im Außendienst"
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agErstUeberlassungPrivat"]
+      }
+    },
+    {
+      "id": "DW-EU-09",
+      "titel": "Privat erlaubt, keine erste Tätigkeitsstätte: Elektroauto, bis Fassung 1.2.0",
+      "fassungen": {
+        "ab": "1.2.0",
+        "bis": "1.2.0"
+      },
+      "sachverhalt": "Die Fassung 1.2.0 verlangt den Tag der Überlassung zur Privatnutzung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto privat im Außendienst"
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agErstUeberlassung"]
+      }
+    },
+    {
+      "id": "DW-EU-10",
+      "titel": "Privat erlaubt, keine erste Tätigkeitsstätte: Verbrenner",
+      "sachverhalt": "Für einen Verbrenner spielt der Tag der ersten Überlassung keine Rolle.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto privat im Außendienst",
+          "antworten": {
+            "agAntrieb": "verbrenner"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agErstUeberlassungPrivat"]
+      }
+    },
+    {
+      "id": "DW-EU-11",
+      "titel": "Weder privat noch Arbeitsweg erlaubt: Elektroauto",
+      "sachverhalt": "Weder private Fahrten noch der Arbeitsweg sind erlaubt: Einen solchen Tag gibt es nicht, also wird er nicht verlangt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, weder privat noch Arbeitsweg"
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agErstUeberlassungPrivat"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.2.0",
+            "bis": "1.2.0"
+          },
+          "fehler": "Verlangte den Tag einer Überlassung zur Privatnutzung, die es nie gab.",
+          "erwartet": {
+            "fehlend": ["agErstUeberlassung"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DW-EU-12",
+      "titel": "Weder privat noch Arbeitsweg erlaubt: Verbrenner",
+      "sachverhalt": "Für einen Verbrenner spielt der Tag der ersten Überlassung keine Rolle.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, weder privat noch Arbeitsweg",
+          "antworten": {
+            "agAntrieb": "verbrenner"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agErstUeberlassungPrivat"]
+      }
+    },
+    {
+      "id": "DW-EU-13",
+      "titel": "Außendienst, nur dienstliche Fahrten: Elektroauto",
+      "sachverhalt": "Weder private Fahrten noch der Arbeitsweg sind erlaubt: Einen solchen Tag gibt es nicht, also wird er nicht verlangt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto im Außendienst, nur dienstlich"
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agErstUeberlassungPrivat"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.2.0",
+            "bis": "1.2.0"
+          },
+          "fehler": "Verlangte den Tag einer Überlassung zur Privatnutzung, die es nie gab.",
+          "erwartet": {
+            "fehlend": ["agErstUeberlassung"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DW-EU-14",
+      "titel": "Außendienst, nur dienstliche Fahrten: Verbrenner",
+      "sachverhalt": "Für einen Verbrenner spielt der Tag der ersten Überlassung keine Rolle.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto im Außendienst, nur dienstlich",
+          "antworten": {
+            "agAntrieb": "verbrenner"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agErstUeberlassungPrivat"]
+      }
+    },
+    {
+      "id": "DW-EU-15",
+      "titel": "Erste Überlassung vor der Erstzulassung",
+      "sachverhalt": "Ein Auto kann nicht vor seiner Zulassung überlassen werden.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, zugelassen 01.03.2026, Angaben ab 01.06.2026",
+          "antworten": {
+            "agErstUeberlassungPrivat": "2026-02-28"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agErstUeberlassungPrivat": "liegt vor „Datum der Erstzulassung“"
+        }
+      }
+    },
+    {
+      "id": "DW-EU-16",
+      "titel": "Erste Überlassung nach dem Tag, ab dem die Angaben gelten",
+      "sachverhalt": "Die Angaben gelten ab dem 01.06.2026; die erste Überlassung kann nicht später liegen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, zugelassen 01.03.2026, Angaben ab 01.06.2026",
+          "antworten": {
+            "agErstUeberlassungPrivat": "2026-06-02"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agErstUeberlassungPrivat": "„Angaben gelten ab“"
+        }
+      }
+    },
+    {
+      "id": "DW-EU-17",
+      "titel": "Erste Überlassung am Tag, ab dem die Angaben gelten",
+      "sachverhalt": "Derselbe Tag ist erlaubt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, zugelassen 01.03.2026, Angaben ab 01.06.2026",
+          "antworten": {
+            "agErstUeberlassungPrivat": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agErstUeberlassungPrivat"]
+      }
+    },
+    {
+      "id": "DW-EU-18",
+      "titel": "„Überlassen ab“ vor der Erstzulassung",
+      "sachverhalt": "Ein Auto kann nicht vor seiner Zulassung überlassen werden.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, zugelassen 01.03.2026, Angaben ab 01.06.2026",
+          "antworten": {
+            "agUeberlassenAb": "2026-02-28"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agUeberlassenAb": "liegt vor „Datum der Erstzulassung“"
+        }
+      }
+    },
+    {
+      "id": "DW-EU-19",
+      "titel": "Erst dienstlich überlassen, privat drei Monate später",
+      "sachverhalt": "Seit März dienstlich überlassen, private Fahrten ab Juni: Beide Tage sind richtig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, zugelassen 01.03.2026, Angaben ab 01.06.2026",
+          "antworten": {
+            "agUeberlassenAb": "2026-03-01",
+            "agErstUeberlassungPrivat": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agUeberlassenAb", "agErstUeberlassungPrivat"]
+      }
+    },
+    {
+      "id": "DW-EU-20",
+      "titel": "Erstzulassung in der Zukunft",
+      "herkunft": {
+        "befund": "2026-12-20",
+        "grundlage": "Reihenfolge der Tage"
+      },
+      "fassungen": {
+        "ab": "1.1.0"
+      },
+      "sachverhalt": "Der Tag der Erstzulassung kann nicht nach heute liegen.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agErstzulassung": "2999-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agErstzulassung": "Datum"
+        }
+      }
+    },
+    {
+      "id": "DW-EU-21",
+      "titel": "Erstzulassung in der Vergangenheit",
+      "herkunft": {
+        "befund": "2026-12-20",
+        "grundlage": "Reihenfolge der Tage"
+      },
+      "fassungen": {
+        "ab": "1.1.0"
+      },
+      "sachverhalt": "Ein vergangener Tag wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agErstzulassung": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agErstzulassung"]
+      }
+    },
+    {
+      "id": "DW-EU-22",
+      "titel": "Bis Fassung 1.2.0: erste Überlassung vor der Erstzulassung",
+      "herkunft": {
+        "befund": "2026-12-20",
+        "grundlage": "Reihenfolge der Tage"
+      },
+      "fassungen": {
+        "ab": "1.1.0",
+        "bis": "1.2.0"
+      },
+      "sachverhalt": "Ein Auto kann nicht vor seiner Zulassung überlassen werden.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, zugelassen 01.03.2026",
+          "antworten": {
+            "agErstUeberlassung": "2026-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agErstUeberlassung": "liegt vor „Datum der Erstzulassung“"
+        }
+      }
+    },
+    {
+      "id": "DW-EU-23",
+      "titel": "Bis Fassung 1.2.0: erste Überlassung am Tag der Erstzulassung",
+      "herkunft": {
+        "befund": "2026-12-20",
+        "grundlage": "Reihenfolge der Tage"
+      },
+      "fassungen": {
+        "ab": "1.1.0",
+        "bis": "1.2.0"
+      },
+      "sachverhalt": "Derselbe Tag ist erlaubt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, zugelassen 01.03.2026",
+          "antworten": {
+            "agErstUeberlassung": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agErstUeberlassung"]
+      }
+    },
+    {
+      "id": "DW-EU-24",
+      "titel": "Bis Fassung 1.2.0: „Überlassen ab“ vor der ersten Überlassung",
+      "herkunft": {
+        "befund": "2026-12-20",
+        "grundlage": "Reihenfolge der Tage"
+      },
+      "fassungen": {
+        "ab": "1.1.0",
+        "bis": "1.2.0"
+      },
+      "sachverhalt": "Die Überlassung an diese Person kann nicht vor der ersten Überlassung liegen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, zugelassen 01.03.2026",
+          "antworten": {
+            "agErstUeberlassung": "2026-04-01",
+            "agUeberlassenAb": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agUeberlassenAb": "liegt vor „Erstmals einer beschäftigten Person"
+        }
+      }
+    },
+    {
+      "id": "DW-EU-25",
+      "titel": "Bis Fassung 1.2.0: „Überlassen ab“ am Tag der ersten Überlassung",
+      "herkunft": {
+        "befund": "2026-12-20",
+        "grundlage": "Reihenfolge der Tage"
+      },
+      "fassungen": {
+        "ab": "1.1.0",
+        "bis": "1.2.0"
+      },
+      "sachverhalt": "Derselbe Tag ist erlaubt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, zugelassen 01.03.2026",
+          "antworten": {
+            "agErstUeberlassung": "2026-04-01",
+            "agUeberlassenAb": "2026-04-01"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agUeberlassenAb"]
+      }
+    }
+  ]
+}

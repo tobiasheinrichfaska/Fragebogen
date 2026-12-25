@@ -1,0 +1,773 @@
+{
+  "titel": "Höchstens drei Monate befristet: vielleicht kurzfristig",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Schülerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2009-01-10",
+        "status": "schueler",
+        "bezugRente": false,
+        "artLautVereinbarung": "unbekannt",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "schulart": "allgemein"
+      }
+    },
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Hausfrau": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "haushalt",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Studentin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Aushilfe mit einer Aushilfe von Februar bis April": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": true,
+        "vorbeschaeftigungen": [
+          {
+            "rowId": "r1",
+            "vbArbeitgeber": "Beispiel GmbH",
+            "vbVon": "2026-02-01",
+            "vbBis": "2026-04-15",
+            "vbArt": "kurzfristig",
+            "vbArbeitstage": "50"
+          }
+        ]
+      }
+    },
+    "Teilzeitstelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe Juni und Juli, 45 Arbeitstage": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-06-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "45",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-31"
+      }
+    },
+    "Werkstudentenjob März und April": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agBefristetBis": "2026-04-30"
+      }
+    },
+    "freiwilliges Praktikum März und April": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-04-30"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-DM-01",
+      "titel": "Schülerin in den Sommerferien, als versicherungspflichtig angegeben",
+      "sachverhalt": "Sechs Wochen für 1.200 €: Die Stelle kann kurzfristig sein (110). Nach früheren Beschäftigungen im Jahr wurde die Schülerin nicht gefragt, deshalb „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-15",
+            "agMonatsentgelt": "1200.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-08-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Personengruppe 110", "früheren Beschäftigungen im Kalenderjahr"]
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true,
+            "nennt": ["0000"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-DM-02",
+      "titel": "Schülerin in den Sommerferien, als Minijob angegeben",
+      "sachverhalt": "Dieselbe Stelle als „Minijob“: Mit 1.200 € ist sie keiner, aber sie kann kurzfristig sein. Auch der Hinweis zur überschrittenen Grenze sagt das.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-15",
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "minijob",
+            "agBefristet": true,
+            "agBefristetBis": "2026-08-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Personengruppe 110", "früheren Beschäftigungen im Kalenderjahr"]
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true,
+            "nennt": ["0000"]
+          }
+        },
+        "hinweise": {
+          "minijobUeberGrenze": {
+            "nennt": ["höchstens drei Monate"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-DM-03",
+      "titel": "Zwei Monate neben einer Hauptbeschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3, Beispiel 39"
+      },
+      "sachverhalt": "Eine auf zwei Monate befristete Stelle mit 1.000 € neben 2.300 € im Hauptberuf kann kurzfristig sein.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "2300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1000.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Personengruppe 110", "früheren Beschäftigungen im Kalenderjahr"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["0000"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-DM-04",
+      "titel": "Drei Monate einer Hausfrau",
+      "sachverhalt": "Eine auf drei Monate befristete Stelle mit 1.200 € kann kurzfristig sein.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-05-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Personengruppe 110", "früheren Beschäftigungen im Kalenderjahr"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["0000"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-DM-05",
+      "titel": "Zwei Monate einer Studentin, als versicherungspflichtig angegeben",
+      "sachverhalt": "Vorgeschlagen wird 106 nach der Werkstudentenregel; die Stelle kann aber auch kurzfristig sein.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["Personengruppe 110", "früheren Beschäftigungen im Kalenderjahr"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true,
+            "nennt": ["0000"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-DM-06",
+      "titel": "Länger als drei Monate befristet",
+      "sachverhalt": "Vom 01.03. bis zum 01.06.2026 ist es ein Tag zu viel: Kurzfristig scheidet aus, zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110"]
+        }
+      }
+    },
+    {
+      "id": "PF-DM-07",
+      "titel": "Drei Monate einer arbeitslos gemeldeten Person",
+      "sachverhalt": "Wer arbeitslos gemeldet ist, wäre in der Aushilfe berufsmäßig beschäftigt. 110 kommt nicht in Frage.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau",
+          "antworten": {
+            "status": "arbeitslos",
+            "arbeitsuchendSeit": "2026-01-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-05-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110"]
+        }
+      }
+    },
+    {
+      "id": "PF-DM-08",
+      "titel": "Zwei Monate mit 500 € als Minijob",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze bleibt es beim Minijob; auf 110 wird nicht verwiesen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110"]
+        }
+      }
+    },
+    {
+      "id": "PF-DM-09",
+      "titel": "Unbefristete Stelle einer Studentin mit 1.200 €",
+      "sachverhalt": "Ohne Befristung kann die Stelle nicht kurzfristig sein. Die Begründung behauptet nicht, das sei schon geprüft.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["weder kurzfristig"]
+        }
+      }
+    },
+    {
+      "id": "PF-DM-10",
+      "titel": "Aushilfe laut Arbeitgeber, die Person nennt einen Minijob",
+      "sachverhalt": "Der Arbeitgeber meldet eine Aushilfe ab Juni mit 45 Arbeitstagen. Die Person hat einen Minijob angegeben und wurde deshalb nicht nach früheren Beschäftigungen im Jahr gefragt: 110 mit „prüfen“, und ein Hinweis sagt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Juni und Juli, 45 Arbeitstage"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["nicht nach früheren Beschäftigungen"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "vorbeschaeftigungNichtGefragt": true
+        },
+        "nichtGefragt": ["vorbeschJahr", "vorbeschaeftigungen"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "110 stand ohne „prüfen“ da, obwohl niemand nach früheren Beschäftigungen gefragt hatte.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-DM-11",
+      "titel": "Aushilfe laut Arbeitgeber, die Person nennt eine feste Stelle",
+      "sachverhalt": "Der Arbeitgeber meldet eine Aushilfe ab Juni mit 45 Arbeitstagen. Die Person hat eine feste Stelle angegeben und wurde deshalb nicht nach früheren Beschäftigungen im Jahr gefragt: 110 mit „prüfen“, und ein Hinweis sagt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Juni und Juli, 45 Arbeitstage"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["nicht nach früheren Beschäftigungen"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "vorbeschaeftigungNichtGefragt": true
+        },
+        "nichtGefragt": ["vorbeschJahr", "vorbeschaeftigungen"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "110 stand ohne „prüfen“ da, obwohl niemand nach früheren Beschäftigungen gefragt hatte.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-DM-12",
+      "titel": "Aushilfe laut Arbeitgeber, die Person nennt eine Ausbildung",
+      "sachverhalt": "Der Arbeitgeber meldet eine Aushilfe ab Juni mit 45 Arbeitstagen. Die Person hat eine Ausbildung angegeben und wurde deshalb nicht nach früheren Beschäftigungen im Jahr gefragt: 110 mit „prüfen“, und ein Hinweis sagt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "ausbildung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Juni und Juli, 45 Arbeitstage"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["nicht nach früheren Beschäftigungen"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "vorbeschaeftigungNichtGefragt": true
+        },
+        "nichtGefragt": ["vorbeschJahr", "vorbeschaeftigungen"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "110 stand ohne „prüfen“ da, obwohl niemand nach früheren Beschäftigungen gefragt hatte.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-DM-13",
+      "titel": "Aushilfe mit 500 € einer arbeitslosen Person, die einen Minijob nennt",
+      "sachverhalt": "Auch bis zur Geringfügigkeitsgrenze bleibt offen, ob die Zeitgrenze mit früheren Aushilfen überschritten ist: 110 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau",
+          "antworten": {
+            "status": "arbeitslos",
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Juni und Juli, 45 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-DM-14",
+      "titel": "Werkstudentenjob von zwei Monaten, die Studentin nennt eine feste Stelle",
+      "sachverhalt": "Nach früheren Beschäftigungen im Jahr wurde nicht gefragt; der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob März und April"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "vorbeschaeftigungNichtGefragt": true
+        }
+      }
+    },
+    {
+      "id": "PF-DM-15",
+      "titel": "Freiwilliges Praktikum von zwei Monaten, die Studentin nennt eine feste Stelle",
+      "sachverhalt": "Nach früheren Beschäftigungen im Jahr wurde nicht gefragt; der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum März und April"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "vorbeschaeftigungNichtGefragt": true
+        }
+      }
+    },
+    {
+      "id": "PF-DM-16",
+      "titel": "Unbefristete Stelle einer Studentin mit 2.500 €",
+      "sachverhalt": "Kurzfristig ist die Stelle nicht, deshalb fehlt auch keine Angabe zu früheren Beschäftigungen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["vorbeschaeftigungNichtGefragt"]
+      }
+    },
+    {
+      "id": "PF-DM-17",
+      "titel": "Aushilfe einer Hausfrau, die keine früheren Beschäftigungen hatte",
+      "sachverhalt": "Die Frage ist gestellt und verneint: kurzfristig ohne „prüfen“, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Juni und Juli, 45 Arbeitstage"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["vorbeschaeftigungNichtGefragt"]
+      }
+    },
+    {
+      "id": "PF-DM-18",
+      "titel": "Aushilfe nach einer Aushilfe von Februar bis April",
+      "sachverhalt": "Die Person wurde gefragt: Mit der früheren Aushilfe sind die Zeitgrenzen überschritten. Mit 1.200 € ist die Stelle versicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit einer Aushilfe von Februar bis April"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Juni und Juli, 45 Arbeitstage"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

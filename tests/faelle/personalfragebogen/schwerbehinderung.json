@@ -1,0 +1,358 @@
+{
+  "titel": "Passt der Grad der Behinderung zur Angabe „schwerbehindert“ oder „gleichgestellt“",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "§ 2 Abs. 2, 3, § 151 Abs. 4 SGB IX"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Ausbildung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-GDB-01",
+      "titel": "Schwerbehindert mit Grad 20",
+      "sachverhalt": "Schwerbehindert ist man erst ab 50.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agSchwerbehinderung": "schwerbehindert",
+            "agGdb": "20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "gdbUnter50": true
+        },
+        "keineHinweise": ["gdbGleichgestelltAb50", "gdbGleichgestelltUnter30"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": ["gdbUnter50", "gdbGleichgestelltAb50", "gdbGleichgestelltUnter30"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-GDB-02",
+      "titel": "Schwerbehindert mit Grad 50",
+      "sachverhalt": "Passt.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agSchwerbehinderung": "schwerbehindert",
+            "agGdb": "50"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["gdbUnter50", "gdbGleichgestelltAb50", "gdbGleichgestelltUnter30"]
+      }
+    },
+    {
+      "id": "PF-GDB-03",
+      "titel": "Gleichgestellt mit Grad 20",
+      "sachverhalt": "Gleichgestellt werden kann man erst ab 30.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agSchwerbehinderung": "gleichgestellt",
+            "agGdb": "20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "gdbGleichgestelltUnter30": true
+        },
+        "keineHinweise": ["gdbUnter50", "gdbGleichgestelltAb50"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": ["gdbUnter50", "gdbGleichgestelltAb50", "gdbGleichgestelltUnter30"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-GDB-04",
+      "titel": "Gleichgestellt mit Grad 30",
+      "sachverhalt": "Passt.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agSchwerbehinderung": "gleichgestellt",
+            "agGdb": "30"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["gdbUnter50", "gdbGleichgestelltAb50", "gdbGleichgestelltUnter30"]
+      }
+    },
+    {
+      "id": "PF-GDB-05",
+      "titel": "Gleichgestellt mit Grad 40",
+      "sachverhalt": "Passt.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agSchwerbehinderung": "gleichgestellt",
+            "agGdb": "40"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["gdbUnter50", "gdbGleichgestelltAb50", "gdbGleichgestelltUnter30"]
+      }
+    },
+    {
+      "id": "PF-GDB-06",
+      "titel": "Gleichgestellt mit Grad 50",
+      "sachverhalt": "Ab 50 ist die Person schwerbehindert, nicht gleichgestellt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agSchwerbehinderung": "gleichgestellt",
+            "agGdb": "50"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "gdbGleichgestelltAb50": true
+        },
+        "keineHinweise": ["gdbUnter50", "gdbGleichgestelltUnter30"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": ["gdbUnter50", "gdbGleichgestelltAb50", "gdbGleichgestelltUnter30"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-GDB-07",
+      "titel": "Auszubildende, gleichgestellt mit Grad 20",
+      "sachverhalt": "In der Ausbildung geht die Gleichstellung auch unter 30.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agSchwerbehinderung": "gleichgestellt",
+            "agGdb": "20"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["gdbUnter50", "gdbGleichgestelltAb50", "gdbGleichgestelltUnter30"]
+      }
+    },
+    {
+      "id": "PF-GDB-08",
+      "titel": "Auszubildende, gleichgestellt mit Grad 80",
+      "sachverhalt": "Ab 50 ist sie schwerbehindert, auch in der Ausbildung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agSchwerbehinderung": "gleichgestellt",
+            "agGdb": "80"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "gdbGleichgestelltAb50": true
+        },
+        "keineHinweise": ["gdbUnter50", "gdbGleichgestelltUnter30"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": ["gdbUnter50", "gdbGleichgestelltAb50", "gdbGleichgestelltUnter30"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-GDB-09",
+      "titel": "Auszubildende, gleichgestellt ohne Grad",
+      "sachverhalt": "In der Ausbildung muss kein Grad festgestellt sein: Er ist keine Pflichtangabe.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agSchwerbehinderung": "gleichgestellt"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["gdbUnter50", "gdbGleichgestelltAb50", "gdbGleichgestelltUnter30"],
+        "nichtFehlend": ["agGdb"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Grad war auch hier Pflicht.",
+          "erwartet": {
+            "keineHinweise": ["gdbUnter50", "gdbGleichgestelltAb50", "gdbGleichgestelltUnter30"],
+            "fehlend": ["agGdb"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-GDB-10",
+      "titel": "Auszubildende, schwerbehindert ohne Grad",
+      "sachverhalt": "Bei Schwerbehinderung gehört der Grad dazu.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agSchwerbehinderung": "schwerbehindert"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agGdb"]
+      }
+    },
+    {
+      "id": "PF-GDB-11",
+      "titel": "Feste Stelle, gleichgestellt ohne Grad",
+      "sachverhalt": "Außerhalb der Ausbildung gehört der Grad dazu.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agSchwerbehinderung": "gleichgestellt"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agGdb"]
+      }
+    }
+  ]
+}

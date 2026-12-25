@@ -1,9 +1,10 @@
 // Sofortmeldung draft 1.2.0 (Tobias 2026-12-25, audit of December 2026) against the published 1.1.0:
 // the sector is that of the business as a whole (Gemeinsames Rundschreiben Meldeverfahren, Stand
 // 17.06.2026, Tz. 1.1.8), a birth date without day or month, the help texts on names, street and place
-// of birth, and the privacy notice as in the Personalfragebogen draft 1.4.0. Fictitious data.
+// of birth, and the privacy notice as in the Personalfragebogen draft 1.4.0. The cases
+// stand in tests/faelle/sofortmeldung/; here are the texts, the takeover and the comparison.
 import { fieldsById } from '../../src/logic/form';
-import { activeExclusions, checkHints } from '../../src/logic/hints';
+import { checkHints } from '../../src/logic/hints';
 import { applyMasterData } from '../../src/logic/masterData';
 import type { FormDefinition, Questionnaire } from '../../src/logic/model';
 import { prefillFrom } from '../../src/logic/prefill';
@@ -35,13 +36,6 @@ function filled(role: string, values: Record<string, unknown>, of = form): Quest
   for (const [id, raw] of Object.entries(values)) q = ok(setValue(q, of, role, id, raw));
   return q;
 }
-const born = (geburtsdatum: string, german = false) =>
-  filled('person', {
-    geburtsdatum,
-    deutscheStaatsangehoerigkeit: german,
-    ...(german ? {} : { andereStaatsangehoerigkeit: 'afghanisch' }),
-  });
-const hints = (q: Questionnaire, of = form) => checkHints(q, of.definition).map((hint) => hint.id);
 
 describe('the sector is that of the business as a whole', () => {
   it('asks for the business, not for the work of the person', () => {
@@ -55,9 +49,6 @@ describe('the sector is that of the business as a whole', () => {
 
   it('„keiner“ speaks of the business, and still blocks with the rule and its source', () => {
     const none = filled('arbeitgeber', { agBranche: 'keiner' });
-    const [exclusion, ...more] = activeExclusions(none, form.definition);
-    expect(more).toEqual([]);
-    expect(exclusion?.message).toMatch(/Betrieb als Ganzes.*entscheidet der Zweck/);
     expect(form.definition.exclusions?.[0]?.source).toContain('Tz. 1.1.8');
     expect(transmissionBlockers(none, form).map((b) => b.code)).toContain('outOfScope');
     const label = (of: typeof form) =>
@@ -86,25 +77,15 @@ describe('a birth date without day or month', () => {
     expect(fieldOf(form, 'geburtsdatum').help).toBe(fieldOf(personal, 'geburtsdatum').help);
   });
 
-  it.each<[string, string, boolean, boolean]>([
-    ['01.01.1990, foreign', '01.01.1990', false, true],
-    ['01.05.1990, foreign', '01.05.1990', false, true],
-    ['17.05.1990, foreign', '17.05.1990', false, false],
-    ['01.01.1990, German', '01.01.1990', true, false],
-  ])('is named to the payroll office: %s', (_case, date, german, named) => {
-    expect(hints(born(date, german)).includes(HINT)).toBe(named);
-  });
-
-  it('names the notation 00 and the uncertain age', () => {
-    const hint = checkHints(born('01.01.1990'), form.definition).find(({ id }) => id === HINT);
-    expect(hint?.message).toMatch(/00 statt 01.*Alter ist dann unsicher/);
-  });
-
   it('goes over into the Personalfragebogen with date, nationality and hint', () => {
     const { questionnaire } = prefillFrom(
       createQuestionnaire('8d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a', personal),
       personal,
-      born('01.01.1990'),
+      filled('person', {
+        geburtsdatum: '01.01.1990',
+        deutscheStaatsangehoerigkeit: false,
+        andereStaatsangehoerigkeit: 'afghanisch',
+      }),
       form,
     );
     expect(currentPart(questionnaire, 'person')?.data).toMatchObject({
@@ -112,7 +93,7 @@ describe('a birth date without day or month', () => {
       deutscheStaatsangehoerigkeit: false,
       andereStaatsangehoerigkeit: 'afghanisch',
     });
-    expect(hints(questionnaire, personal)).toContain(HINT);
+    expect(checkHints(questionnaire, personal.definition).map(({ id }) => id)).toContain(HINT);
   });
 });
 

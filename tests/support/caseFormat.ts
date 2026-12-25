@@ -26,10 +26,13 @@ export const NO_VALUE = {
   keiner: 'none',
 } as const;
 
+/** The app proposes nothing but question marks („????“), which `wert` cannot say. */
+export const OPEN = 'offen';
+
 export interface WantedProposal extends Words {
   /** The proposed value; "?" stands for a digit the case leaves open. */
   wert?: string;
-  stand?: keyof typeof NO_VALUE;
+  stand?: keyof typeof NO_VALUE | typeof OPEN;
   pruefen?: boolean;
 }
 
@@ -213,11 +216,13 @@ function wanted(d: Decoder, value: unknown, path: string, local: boolean): Wante
     d.record(o.vorschlaege, at('vorschlaege'), FIELD, (v, p) => {
       const proposal = filledObject(d, v, p, ['wert', 'stand', 'pruefen', ...WORDS]);
       if (!proposal) return undefined;
-      if (proposal.wert !== undefined) d.string(proposal.wert, `${p}.wert`);
+      const wert = proposal.wert === undefined ? undefined : d.string(proposal.wert, `${p}.wert`);
+      if (wert !== undefined && /^\?+$/.test(wert)) d.report(`${p}.wert`, 'leaves everything open');
       if (proposal.pruefen !== undefined) d.boolean(proposal.pruefen, `${p}.pruefen`);
       if (proposal.stand !== undefined) {
-        d.literal(proposal.stand, `${p}.stand`, Object.keys(NO_VALUE));
-        if (proposal.wert !== undefined || proposal.pruefen !== undefined) {
+        d.literal(proposal.stand, `${p}.stand`, [...Object.keys(NO_VALUE), OPEN]);
+        const checked = proposal.stand !== OPEN && proposal.pruefen !== undefined;
+        if (proposal.wert !== undefined || checked) {
           d.report(p, 'stand says that there is no value');
         }
       }

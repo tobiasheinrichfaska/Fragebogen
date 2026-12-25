@@ -1,0 +1,373 @@
+{
+  "titel": "Beamtenstelle, die nur bei den weiteren Beschäftigungen steht",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 6 Abs. 1 Nr. 2, Abs. 3 SGB V"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin mit einem Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "300.00"
+          }
+        ]
+      }
+    },
+    "Arbeitnehmerin, privat versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "pkvBestand2002": "nein",
+        "kvBefreiung": "nein",
+        "gkvLetzte5Jahre": "ja"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BWB-01",
+      "titel": "700 € neben einer Beamtenstelle, gesetzlich versichert",
+      "sachverhalt": "Die Beamtenstelle steht nur bei den weiteren Beschäftigungen; nach der Beihilfe wird dann nicht gefragt. Mit Beihilfe wäre die Beschäftigung in Kranken- und Pflegeversicherung frei. Der Vorschlag lässt prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "beamter",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1800.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": [
+              "KV 1: Gesetzlich versichert: allgemeiner Beitrag. (prüfen) Bei den anderen Beschäftigungen ist ein Beamten-, Richter- oder Soldatenverhältnis angegeben. Mit Anspruch auf Beihilfe oder Heilfürsorge",
+              "PV 1: Gesetzlich versichert: voller Beitrag zur Pflegeversicherung, auch bei freiwilliger Versicherung (DEÜV Anlage 1, Fußnote 2). (prüfen) Wie in der KV: Bei den anderen Beschäftigungen ist ein Beamten-, Richter- oder Soldatenverhältnis angegeben. Mit Anspruch auf Beihilfe oder Heilfürsorge"
+            ]
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["ergibt sich kein Grund"]
+        }
+      }
+    },
+    {
+      "id": "PF-BWB-02",
+      "titel": "700 € neben einer Beamtenstelle, privat versichert",
+      "sachverhalt": "Die Beamtenstelle steht nur bei den weiteren Beschäftigungen; nach der Beihilfe wird dann nicht gefragt. Mit Beihilfe wäre die Beschäftigung in Kranken- und Pflegeversicherung frei. Der Vorschlag lässt prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "beamter",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1800.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": [
+              "KV 1: Privat oder anderweitig versichert; aus den Angaben ergibt sich kein sicherer Grund für Versicherungsfreiheit: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. (prüfen) Bei den anderen Beschäftigungen ist ein Beamten-, Richter- oder Soldatenverhältnis angegeben. Mit Anspruch auf Beihilfe oder Heilfürsorge",
+              "PV 1: Privat oder anderweitig versichert; aus den Angaben ergibt sich kein sicherer Grund für Versicherungsfreiheit: mit der gesetzlichen Krankenversicherung auch pflegeversichert (§ 20 Abs. 1 SGB XI) – prüfen. Dann auch die Elterneigenschaft und Zahl der Kinder unter 25 erfragen, soweit nicht angegeben (§ 55 Abs. 3, 3a SGB XI). (prüfen) Wie in der KV: Bei den anderen Beschäftigungen ist ein Beamten-, Richter- oder Soldatenverhältnis angegeben. Mit Anspruch auf Beihilfe oder Heilfürsorge"
+            ]
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["ergibt sich kein Grund"]
+        }
+      }
+    },
+    {
+      "id": "PF-BWB-03",
+      "titel": "700 € neben einer Beamtenstelle, Status Ausbildung anderswo",
+      "sachverhalt": "Die Beamtenstelle steht nur bei den weiteren Beschäftigungen; nach der Beihilfe wird dann nicht gefragt. Mit Beihilfe wäre die Beschäftigung in Kranken- und Pflegeversicherung frei. Der Vorschlag lässt prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "ausbildungAnderswo",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "beamter",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1800.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": [
+              "KV 1: Gesetzlich versichert: allgemeiner Beitrag. (prüfen) Bei den anderen Beschäftigungen ist ein Beamten-, Richter- oder Soldatenverhältnis angegeben. Mit Anspruch auf Beihilfe oder Heilfürsorge",
+              "PV 1: Gesetzlich versichert: voller Beitrag zur Pflegeversicherung, auch bei freiwilliger Versicherung (DEÜV Anlage 1, Fußnote 2). (prüfen) Wie in der KV: Bei den anderen Beschäftigungen ist ein Beamten-, Richter- oder Soldatenverhältnis angegeben. Mit Anspruch auf Beihilfe oder Heilfürsorge"
+            ]
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["ergibt sich kein Grund"]
+        }
+      }
+    },
+    {
+      "id": "PF-BWB-04",
+      "titel": "700 € neben einer festen Stelle",
+      "sachverhalt": "Eine gewöhnliche feste Stelle: Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1800.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BWB-05",
+      "titel": "Minijob neben einer Beamtenstelle",
+      "sachverhalt": "Im Minijob kommt es auf die Beihilfe nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "beamter",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1800.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BWB-06",
+      "titel": "700 €, Beamtin mit Beihilfe",
+      "sachverhalt": "Der Status und die Beihilfe sind bekannt: frei in Kranken- und Pflegeversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "beamter",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "beamter",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1800.00"
+              }
+            ],
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BWB-07",
+      "titel": "700 €, Beamtin ohne Beihilfe",
+      "sachverhalt": "Der Status ist bekannt, eine Beihilfe gibt es nicht: voll versicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "beamter",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "beamter",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1800.00"
+              }
+            ],
+            "beamtBeihilfe": false
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

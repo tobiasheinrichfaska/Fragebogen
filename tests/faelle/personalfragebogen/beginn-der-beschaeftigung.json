@@ -1,0 +1,302 @@
+{
+  "titel": "Vertrag beginnt vor dem ersten Arbeitstag: Beginn der Beschäftigung für die Anmeldung",
+  "herkunft": {
+    "befund": "2026-12-22"
+  },
+  "fassungen": {
+    "ab": "1.3.0"
+  },
+  "vorlagen": {
+    "Vertrag ab 4.1.2027, erster Arbeitstag 5.1.2027, Monatsentgelt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2027-01-05",
+        "agVertragsbeginnAbweichend": true,
+        "agVertragsbeginn": "2027-01-04",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BEG-01",
+      "titel": "Festes Monatsentgelt",
+      "sachverhalt": "Bezahlt wird ab Vertragsbeginn: Die Beschäftigung beginnt am 4.1.2027. Hinweise nennen die Abweichung und das volle Monatsentgelt; beide Tage liegen im selben Jahr.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Vertrag ab 4.1.2027, erster Arbeitstag 5.1.2027, Monatsentgelt"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "2027-01-04",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "vertragsbeginnWeichtAb": true,
+          "monatsentgeltErstAbArbeit": true
+        },
+        "keineHinweise": ["vertragsbeginnAnderesJahr"]
+      }
+    },
+    {
+      "id": "PF-BEG-02",
+      "titel": "Ausbildungsvergütung",
+      "sachverhalt": "Auch hier zählt der Vertragsbeginn.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Vertrag ab 4.1.2027, erster Arbeitstag 5.1.2027, Monatsentgelt",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1100.00",
+                "avGueltigAb": "2026-09-01"
+              }
+            ]
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "2027-01-04",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BEG-03",
+      "titel": "Stundenlohn",
+      "sachverhalt": "Bezahlt wird erst ab dem ersten Arbeitstag: Er zählt. Der Hinweis zum Monatsentgelt kommt nicht.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Vertrag ab 4.1.2027, erster Arbeitstag 5.1.2027, Monatsentgelt",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "2027-01-05",
+            "pruefen": true
+          }
+        },
+        "keineHinweise": ["monatsentgeltErstAbArbeit"]
+      }
+    },
+    {
+      "id": "PF-BEG-04",
+      "titel": "Pauschale",
+      "sachverhalt": "Es zählt der erste Arbeitstag, „prüfen“.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Vertrag ab 4.1.2027, erster Arbeitstag 5.1.2027, Monatsentgelt",
+          "antworten": {
+            "agEntgeltArt": "pauschale"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "2027-01-05",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BEG-05",
+      "titel": "Kein Arbeitsentgelt",
+      "sachverhalt": "Ohne Entgelt gibt es keinen sicheren Beginn: kein Datum, nur „prüfen“.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Vertrag ab 4.1.2027, erster Arbeitstag 5.1.2027, Monatsentgelt",
+          "antworten": {
+            "agEntgeltArt": "keines"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "prüfen",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BEG-06",
+      "titel": "Festes Monatsentgelt, Vertrag und erster Arbeitstag am selben Tag",
+      "sachverhalt": "Nichts zu prüfen.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Vertrag ab 4.1.2027, erster Arbeitstag 5.1.2027, Monatsentgelt",
+          "antworten": {
+            "agVertragsbeginnAbweichend": false
+          },
+          "ohne": ["agVertragsbeginn"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "2027-01-05",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BEG-07",
+      "titel": "Stundenlohn, Vertrag und erster Arbeitstag am selben Tag",
+      "sachverhalt": "Kein Hinweis auf eine Abweichung.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "antworten": {
+            "agAnlass": "neueinstellung",
+            "agBeschaeftigungsbeginn": "2027-01-05",
+            "agVertragsbeginnAbweichend": false,
+            "agEntgeltArt": "stundenlohn"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["vertragsbeginnWeichtAb"]
+      }
+    },
+    {
+      "id": "PF-BEG-08",
+      "titel": "Stundenlohn, Vertrag schon ab 31.12.2026",
+      "sachverhalt": "Vertrag und erster Arbeitstag liegen in verschiedenen Jahren: Der Hinweis nennt es.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Vertrag ab 4.1.2027, erster Arbeitstag 5.1.2027, Monatsentgelt",
+          "antworten": {
+            "agVertragsbeginn": "2026-12-31",
+            "agEntgeltArt": "stundenlohn"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "vertragsbeginnAnderesJahr": true
+        }
+      }
+    },
+    {
+      "id": "PF-BEG-09",
+      "titel": "Vertrag beginnt nach dem ersten Arbeitstag",
+      "sachverhalt": "Das ist unmöglich und wird abgelehnt.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Vertrag ab 4.1.2027, erster Arbeitstag 5.1.2027, Monatsentgelt",
+          "antworten": {
+            "agVertragsbeginn": "2027-01-06"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agVertragsbeginn": "liegt nach"
+        }
+      }
+    },
+    {
+      "id": "PF-BEG-10",
+      "titel": "Vertragsbeginn noch nicht beantwortet",
+      "sachverhalt": "Die Frage ist Pflicht und nicht vorbelegt.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "antworten": {
+            "agAnlass": "neueinstellung",
+            "agBeschaeftigungsbeginn": "2027-01-05",
+            "agEntgeltArt": "monatsentgelt"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agVertragsbeginnAbweichend"],
+        "fehlend": ["agVertragsbeginnAbweichend"]
+      }
+    },
+    {
+      "id": "PF-BEG-11",
+      "titel": "Änderung einer bestehenden Beschäftigung",
+      "herkunft": {
+        "befund": "2026-12-23"
+      },
+      "sachverhalt": "Es zählt der Tag der Änderung; nach dem Vertragsbeginn wird nicht gefragt.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agBeschaeftigungsbeginn": "2027-01-05",
+            "agEntgeltArt": "monatsentgelt"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "2027-01-05",
+            "pruefen": false
+          }
+        },
+        "nichtGefragt": ["agVertragsbeginnAbweichend"]
+      }
+    },
+    {
+      "id": "PF-BEG-12",
+      "titel": "Änderung, Vertragsbeginn schon vorher eingetragen",
+      "herkunft": {
+        "befund": "2026-12-23"
+      },
+      "sachverhalt": "Wird der Anlass erst später auf „Änderung“ gestellt, zählen die alten Antworten nicht: Kein Hinweis zu einem Vertrag, der längst läuft.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Vertrag ab 4.1.2027, erster Arbeitstag 5.1.2027, Monatsentgelt",
+          "antworten": {
+            "agAnlass": "aenderung"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agVertragsbeginnAbweichend", "agVertragsbeginn"],
+        "keineHinweise": [
+          "vertragsbeginnWeichtAb",
+          "monatsentgeltErstAbArbeit",
+          "vertragsbeginnAnderesJahr"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,440 @@
+{
+  "titel": "Eigenbeleg: Beträge, fremde Währung und Tage",
+  "herkunft": {
+    "befund": "2026-11-04",
+    "grundlage": "Prüfgrenze in Anlehnung an § 33 UStDV"
+  },
+  "fassungen": {
+    "ab": "0.1.0"
+  },
+  "vorlagen": {
+    "Parkgebühr bar, noch ohne Belegdaten": {
+      "rolle": "aussteller",
+      "antworten": {
+        "firma": "Beispiel Malerbetrieb",
+        "mandantennummer": "99999",
+        "ausstellerName": "Erika Musterfrau",
+        "vorgangsart": "ausgabe",
+        "vorgangsdatum": "2026-10-15",
+        "artAusgabe": "parken",
+        "grundOhneOriginal": "einbehalten",
+        "zahlungsempfaenger": "Parkhaus Beispielplatz",
+        "ortDerAusgabe": "Musterstadt, Beispielplatz 1",
+        "leistung": "2 Stunden Parken",
+        "betrieblicherAnlass": "Kundentermin bei der Beispiel GmbH",
+        "inEuro": true,
+        "betrag": "4.50",
+        "zahlungsart": "bar",
+        "kassenbuch": true
+      }
+    },
+    "Parkgebühr bar aus der Kasse": {
+      "rolle": "aussteller",
+      "wie": "Parkgebühr bar, noch ohne Belegdaten",
+      "antworten": {
+        "belegnummer": "EB-2026-001",
+        "ausstellungsdatum": "2026-10-16"
+      }
+    },
+    "Parkgebühr, Zahlungsart offen": {
+      "rolle": "aussteller",
+      "antworten": {
+        "firma": "Beispiel Malerbetrieb",
+        "mandantennummer": "99999",
+        "ausstellerName": "Erika Musterfrau",
+        "vorgangsart": "ausgabe",
+        "vorgangsdatum": "2026-10-15",
+        "artAusgabe": "parken",
+        "grundOhneOriginal": "einbehalten",
+        "zahlungsempfaenger": "Parkhaus Beispielplatz",
+        "ortDerAusgabe": "Musterstadt, Beispielplatz 1",
+        "leistung": "2 Stunden Parken",
+        "betrieblicherAnlass": "Kundentermin bei der Beispiel GmbH",
+        "inEuro": true,
+        "betrag": "4.50"
+      }
+    },
+    "Geschenk an einen Kunden": {
+      "rolle": "aussteller",
+      "wie": "Parkgebühr bar aus der Kasse",
+      "antworten": {
+        "artAusgabe": "geschenk",
+        "geschenkEmpfaenger": "Max Mustermann, Beispiel GmbH",
+        "betrag": "50.00"
+      }
+    },
+    "Parkgebühr in Franken": {
+      "rolle": "aussteller",
+      "wie": "Parkgebühr bar aus der Kasse",
+      "antworten": {
+        "inEuro": false,
+        "waehrung": "CHF",
+        "betragFremdwaehrung": "12.00",
+        "betrag": "12.80"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "EB-BT-01",
+      "titel": "Ausgabe über 249,99 €",
+      "sachverhalt": "Unter 250 € gibt es dazu keinen Hinweis.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "betrag": "249.99"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["hoherBetrag"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-BT-02",
+      "titel": "Ausgabe über 250,00 €",
+      "sachverhalt": "Ab 250 € soll die Kanzlei nach einer Rechnung fragen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "betrag": "250.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "hoherBetrag": {
+            "nennt": ["ab 250 €"]
+          }
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-BT-03",
+      "titel": "Ausgabe über 1.000,00 €",
+      "sachverhalt": "Ab 250 € soll die Kanzlei nach einer Rechnung fragen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "betrag": "1000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "hoherBetrag": {
+            "nennt": ["ab 250 €"]
+          }
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-BT-04",
+      "titel": "Ausgabe über 0,00 €",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "Prüfung der App"
+      },
+      "sachverhalt": "Ein Beleg über null Euro ist ein Tippfehler.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr, Zahlungsart offen",
+          "antworten": {
+            "betrag": "0.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "betragNull": true
+        }
+      }
+    },
+    {
+      "id": "EB-BT-05",
+      "titel": "Ausgabe über 4,50 €",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "Prüfung der App"
+      },
+      "sachverhalt": "Ein kleiner Betrag ist kein Tippfehler.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr, Zahlungsart offen"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["betragNull"]
+      }
+    },
+    {
+      "id": "EB-BT-06",
+      "titel": "Geschenk über 50,00 €",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "§ 4 Abs. 5 Satz 1 Nr. 1 EStG"
+      },
+      "sachverhalt": "Die Freigrenze von 50 € ist eingehalten. Der Empfänger ist zu nennen, das Geschenk gesondert aufzuzeichnen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Geschenk an einen Kunden"
+        }
+      },
+      "erwartet": {
+        "gefragt": ["geschenkEmpfaenger"],
+        "hinweise": {
+          "geschenkGesondert": true
+        },
+        "keineHinweise": ["geschenkUeberFreigrenze"]
+      }
+    },
+    {
+      "id": "EB-BT-07",
+      "titel": "Geschenk über 50,01 €",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "§ 4 Abs. 5 Satz 1 Nr. 1 EStG"
+      },
+      "sachverhalt": "Ein Cent mehr übersteigt die Freigrenze; das Geschenk ist nicht abziehbar.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Geschenk an einen Kunden",
+          "antworten": {
+            "betrag": "50.01"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "geschenkUeberFreigrenze": true
+        },
+        "nichtFehlend": ["geschenkEmpfaenger"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-BT-08",
+      "titel": "Geschenk ohne Empfänger",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "§ 4 Abs. 5 Satz 1 Nr. 1 EStG"
+      },
+      "sachverhalt": "Ohne Empfänger ist der Beleg nicht vollständig.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "artAusgabe": "geschenk"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["geschenkEmpfaenger"]
+      }
+    },
+    {
+      "id": "EB-BT-09",
+      "titel": "12,00 CHF ohne Angabe zur Umrechnung",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "GoBD Rz. 77"
+      },
+      "sachverhalt": "Währung, Betrag und Umrechnung werden gefragt; ohne Umrechnung ist der Kurs zu prüfen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr in Franken"
+        }
+      },
+      "erwartet": {
+        "gefragt": ["waehrung", "betragFremdwaehrung", "umrechnung"],
+        "hinweise": {
+          "fremdwaehrungOhneUmrechnung": true
+        }
+      }
+    },
+    {
+      "id": "EB-BT-10",
+      "titel": "12,00 CHF zum Tageskurs umgerechnet",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "GoBD Rz. 77"
+      },
+      "sachverhalt": "Mit der Angabe zum Kurs ist der Beleg vollständig.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr in Franken",
+          "antworten": {
+            "umrechnung": "Umgerechnet zum Tageskurs"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["fremdwaehrungOhneUmrechnung"],
+        "nichtFehlend": ["waehrung", "betragFremdwaehrung", "umrechnung"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-BT-11",
+      "titel": "Beleg ohne Belegnummer",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "GoBD Rz. 77"
+      },
+      "sachverhalt": "Die Nummer darf fehlen; die Kanzlei vergibt dann eine.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar, noch ohne Belegdaten",
+          "antworten": {
+            "ausstellungsdatum": "2026-10-16"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "belegnummerFehlt": true
+        },
+        "nichtFehlend": ["belegnummer"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-BT-12",
+      "titel": "Belegnummer mit 36 Zeichen",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "GoBD Rz. 77"
+      },
+      "sachverhalt": "So viele Zeichen nimmt das Feld gerade noch an.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar, noch ohne Belegdaten",
+          "antworten": {
+            "belegnummer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["belegnummer"]
+      }
+    },
+    {
+      "id": "EB-BT-13",
+      "titel": "Belegnummer mit 37 Zeichen",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "GoBD Rz. 77"
+      },
+      "sachverhalt": "Ein Zeichen zu viel wird abgelehnt.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar, noch ohne Belegdaten",
+          "antworten": {
+            "belegnummer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "belegnummer": "36"
+        }
+      }
+    },
+    {
+      "id": "EB-BT-14",
+      "titel": "Ausgabe am 01.01.2025",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "GoBD Rz. 46, 47"
+      },
+      "sachverhalt": "Der erste Tag, für den der Fragebogen gilt.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "vorgangsdatum": "2025-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["vorgangsdatum"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-BT-15",
+      "titel": "Vorgang im Oktober, Beleg im November",
+      "herkunft": {
+        "befund": "2026-11-14",
+        "grundlage": "GoBD Rz. 46, 47"
+      },
+      "sachverhalt": "Der Beleg entstand erst in einem späteren Monat; Kassenbuch und Voranmeldung sind zu prüfen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar, noch ohne Belegdaten",
+          "antworten": {
+            "ausstellungsdatum": "2026-11-03"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "spaeterErstellt": {
+            "nennt": ["Vorgang im Oktober 2026, Eigenbeleg erstellt im November 2026."],
+            "nenntNicht": ["Wirkt ab"]
+          }
+        },
+        "keineHinweise": ["ausstellungVorVorgang"]
+      }
+    },
+    {
+      "id": "EB-BT-16",
+      "titel": "Beleg am letzten Tag desselben Monats",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "GoBD Rz. 46, 47"
+      },
+      "sachverhalt": "Im selben Monat gilt der Beleg als zeitnah.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar, noch ohne Belegdaten",
+          "antworten": {
+            "ausstellungsdatum": "2026-10-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["spaeterErstellt"]
+      }
+    },
+    {
+      "id": "EB-BT-17",
+      "titel": "Beleg einen Tag vor dem Vorgang",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "GoBD Rz. 46, 47"
+      },
+      "sachverhalt": "Ein Beleg kann nicht vor dem Vorgang entstehen; die Daten sind zu prüfen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar, noch ohne Belegdaten",
+          "antworten": {
+            "ausstellungsdatum": "2026-10-14"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "ausstellungVorVorgang": true
+        },
+        "keineHinweise": ["spaeterErstellt"]
+      }
+    }
+  ]
+}

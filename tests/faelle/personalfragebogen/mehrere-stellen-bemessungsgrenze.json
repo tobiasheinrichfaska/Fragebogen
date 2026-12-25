@@ -1,0 +1,883 @@
+{
+  "titel": "Mehrere Stellen über der Beitragsbemessungsgrenze; andere Stellen, die schon beendet sind",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 22 Abs. 2 SGB IV"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "mit Hauptberuf, 4.000 €": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Muster GmbH",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2020-01-01",
+            "jobEntgeltMonat": "4000.00"
+          }
+        ]
+      }
+    },
+    "Aushilfe mit Hauptberuf, 4.500 €": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2024-01-01",
+            "jobEntgeltMonat": "4500.00"
+          }
+        ]
+      }
+    },
+    "Hauptberuf bis 28.02.2026 beendet": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2025-01-01",
+            "jobBefristetBis": "2026-02-28",
+            "jobEntgeltMonat": "5000.00"
+          }
+        ]
+      }
+    },
+    "Minijobberin mit Befreiungswunsch": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "minijob",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rvBefreiungWunsch": "ja"
+      }
+    },
+    "Teilzeitstelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Stelle im Stundenlohn, 2.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "stundenlohn",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agErwartetMonat": "2000.00"
+      }
+    },
+    "Aushilfe März und April, 1.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    },
+    "Minijob mit Befreiungsantrag": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agUnterlagen": ["rvBefreiung"],
+        "agRvBefreiungEingang": "2026-03-01"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-MS-01",
+      "titel": "2.000 € neben 4.000 € im Hauptberuf",
+      "sachverhalt": "Zusammen über der Beitragsbemessungsgrenze: Der Hinweis nennt die anteiligen Beiträge.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptberuf, 4.000 €"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "2000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgMonatsentgelt": true
+        },
+        "keineHinweise": ["mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-02",
+      "titel": "2.000 € im Stundenlohn neben 4.000 € im Hauptberuf",
+      "sachverhalt": "Ebenso mit dem erwarteten Verdienst im Stundenlohn.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptberuf, 4.000 €"
+        },
+        "arbeitgeber": {
+          "wie": "Stelle im Stundenlohn, 2.000 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgErwartet": true
+        },
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt"]
+      }
+    },
+    {
+      "id": "PF-MS-03",
+      "titel": "2.000 € neben einem Beamtenverhältnis",
+      "sachverhalt": "Die Besoldung ist nicht beitragspflichtig: Es ist nichts aufzuteilen, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptberuf, 4.000 €",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "beamter",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "2000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt", "mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-04",
+      "titel": "2.000 € im Stundenlohn neben einem Beamtenverhältnis",
+      "sachverhalt": "Die Besoldung ist nicht beitragspflichtig: Es ist nichts aufzuteilen, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptberuf, 4.000 €",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "beamter",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Stelle im Stundenlohn, 2.000 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt", "mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-05",
+      "titel": "7.000 € neben einem Beamtenverhältnis",
+      "sachverhalt": "Die Besoldung ist nicht beitragspflichtig: Es ist nichts aufzuteilen, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptberuf, 4.000 €",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "beamter",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "7000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt", "mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-06",
+      "titel": "7.000 € im Stundenlohn neben einem Beamtenverhältnis",
+      "sachverhalt": "Die Besoldung ist nicht beitragspflichtig: Es ist nichts aufzuteilen, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptberuf, 4.000 €",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "beamter",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Stelle im Stundenlohn, 2.000 €",
+          "antworten": {
+            "agErwartetMonat": "7000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt", "mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-07",
+      "titel": "2.000 € neben einer kurzfristigen Beschäftigung",
+      "sachverhalt": "Eine kurzfristige Beschäftigung ist beitragsfrei: Es ist nichts aufzuteilen, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptberuf, 4.000 €",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "2000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt", "mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-08",
+      "titel": "2.000 € im Stundenlohn neben einer kurzfristigen Beschäftigung",
+      "sachverhalt": "Eine kurzfristige Beschäftigung ist beitragsfrei: Es ist nichts aufzuteilen, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptberuf, 4.000 €",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Stelle im Stundenlohn, 2.000 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt", "mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-09",
+      "titel": "7.000 € neben einer kurzfristigen Beschäftigung",
+      "sachverhalt": "Eine kurzfristige Beschäftigung ist beitragsfrei: Es ist nichts aufzuteilen, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptberuf, 4.000 €",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "7000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt", "mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-10",
+      "titel": "7.000 € im Stundenlohn neben einer kurzfristigen Beschäftigung",
+      "sachverhalt": "Eine kurzfristige Beschäftigung ist beitragsfrei: Es ist nichts aufzuteilen, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptberuf, 4.000 €",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Stelle im Stundenlohn, 2.000 €",
+          "antworten": {
+            "agErwartetMonat": "7000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt", "mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-11",
+      "titel": "Kurzfristige Aushilfe mit 1.500 € neben 4.500 € im Hauptberuf",
+      "sachverhalt": "Die Aushilfe ist beitragsfrei: 110, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit Hauptberuf, 4.500 €"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt", "mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-12",
+      "titel": "Kurzfristige Aushilfe im Stundenlohn neben 4.500 € im Hauptberuf",
+      "sachverhalt": "Die Aushilfe ist beitragsfrei: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit Hauptberuf, 4.500 €"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, 1.500 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "20.00",
+            "agErwartetMonat": "1500.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt", "mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-13",
+      "titel": "Zu lange Aushilfe mit 1.500 € neben 4.500 € im Hauptberuf",
+      "sachverhalt": "Bis Juli mit 100 Arbeitstagen ist sie nicht kurzfristig und versicherungspflichtig: Der Hinweis kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit Hauptberuf, 4.500 €"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, 1.500 €",
+          "antworten": {
+            "agKurzfristigBis": "2026-07-31",
+            "agKurzfristigArbeitstage": "100",
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "mehrfachUeberBbgMonatsentgelt": true
+        },
+        "keineHinweise": ["mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-14",
+      "titel": "Stelle mit 1.500 € neben 4.500 € im Hauptberuf",
+      "sachverhalt": "Zusammen über der Beitragsbemessungsgrenze: Der Hinweis kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit Hauptberuf, 4.500 €"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgMonatsentgelt": true
+        },
+        "keineHinweise": ["mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-15",
+      "titel": "Stelle mit 1.500 € für zwei Monate neben 4.500 € im Hauptberuf",
+      "sachverhalt": "Auch eine befristete versicherungspflichtige Stelle zählt: Der Hinweis kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit Hauptberuf, 4.500 €"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgMonatsentgelt": true
+        },
+        "keineHinweise": ["mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-16",
+      "titel": "Stelle im Stundenlohn mit 1.500 € neben 4.500 € im Hauptberuf",
+      "sachverhalt": "Ebenso mit dem erwarteten Verdienst.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit Hauptberuf, 4.500 €"
+        },
+        "arbeitgeber": {
+          "wie": "Stelle im Stundenlohn, 2.000 €",
+          "antworten": {
+            "agStundenlohn": "20.00",
+            "agErwartetMonat": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgErwartet": true
+        },
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt"]
+      }
+    },
+    {
+      "id": "PF-MS-17",
+      "titel": "Privat versichert, 6.600 € neben 1.000 €",
+      "sachverhalt": "Ohne Beiträge zur Kranken- und Pflegeversicherung zählt nur die Grenze der Renten- und Arbeitslosenversicherung; der Hinweis sagt es.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptberuf, 4.000 €",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "1000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "6600.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgMonatsentgelt": {
+            "nennt": ["privat versichert", "Grenze der Renten- und Arbeitslosenversicherung"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MS-18",
+      "titel": "Privat versichert, 6.600 € im Stundenlohn neben 1.000 €",
+      "sachverhalt": "Ebenso mit dem erwarteten Verdienst.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptberuf, 4.000 €",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "1000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Stelle im Stundenlohn, 2.000 €",
+          "antworten": {
+            "agStundenlohn": "20.00",
+            "agErwartetMonat": "6600.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgErwartet": {
+            "nennt": ["privat versichert", "Grenze der Renten- und Arbeitslosenversicherung"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MS-19",
+      "titel": "6.000 € nach einer Hauptbeschäftigung bis 28.02.2026",
+      "sachverhalt": "Die andere Beschäftigung mit 5.000 € endete vor dem Beginn: Es ist nichts aufzuteilen, kein Hinweis.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Hauptberuf bis 28.02.2026 beendet"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "6000.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt", "mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-20",
+      "titel": "6.000 € im Stundenlohn nach einer Hauptbeschäftigung bis 28.02.2026",
+      "sachverhalt": "Ebenso mit dem erwarteten Verdienst.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Hauptberuf bis 28.02.2026 beendet"
+        },
+        "arbeitgeber": {
+          "wie": "Stelle im Stundenlohn, 2.000 €",
+          "antworten": {
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler",
+            "agStundenlohn": "40.00",
+            "agErwartetMonat": "6000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mehrfachUeberBbgMonatsentgelt", "mehrfachUeberBbgErwartet"]
+      }
+    },
+    {
+      "id": "PF-MS-21",
+      "titel": "Minijob nach einer Hauptbeschäftigung bis 28.02.2026",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Zusammengerechnet werden nur gleichzeitige Beschäftigungen: dieselben Vorschläge und Hinweise wie ohne die frühere.",
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin mit Befreiungswunsch",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobBefristetBis": "2026-02-28",
+                "jobEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit Befreiungsantrag"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true,
+          "statusfeststellung": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "PF-MS-22",
+      "titel": "Minijob ohne andere Beschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Gegenstück zum Minijob nach einer beendeten Hauptbeschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit Befreiungsantrag"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true,
+          "statusfeststellung": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "PF-MS-23",
+      "titel": "1.500 € nach einer Hauptbeschäftigung bis 28.02.2026",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Rundschreiben Übergangsbereich, Tz. 4.2.2"
+      },
+      "sachverhalt": "Die beendete Beschäftigung zählt nicht mit: Übergangsbereich, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin mit Befreiungswunsch",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobBefristetBis": "2026-02-28",
+                "jobEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MS-24",
+      "titel": "1.500 € ohne andere Beschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Rundschreiben Übergangsbereich, Tz. 4.2.2"
+      },
+      "sachverhalt": "Gegenstück: dieselben Vorschläge.",
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

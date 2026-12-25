@@ -1,0 +1,428 @@
+{
+  "titel": "Entgeltanspruch aus den Wochenstunden in Praktikum und Werkstudententätigkeit",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Studentin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Arbeitslose mit Arbeitslosengeld": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitslos",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "leistungArbeitslos": "arbeitslosengeld"
+      }
+    },
+    "Praktikantin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "ruhendeBeschaeftigung": "nein",
+        "praktikumArt": "freiwillig"
+      }
+    },
+    "Praktikum bis zwei Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "orientierung",
+        "agPraktikumBis": "2026-08-31"
+      }
+    },
+    "Werkstudententätigkeit bis zwei Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agBefristetBis": "2026-08-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-SJ-01",
+      "titel": "Praktikum im Studium bis zwei Monate: 20 Stunden für 603 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 603 € im Monat, 20 Wochenstunden. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "603.00",
+            "agWochenstunden": "20.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze", "minijobAnspruchUeberGrenzeStudentenjob"],
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SJ-02",
+      "titel": "Praktikum im Studium bis zwei Monate: 39 Stunden für 1.900 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 1.900 € im Monat, 39 Wochenstunden. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "1900.00",
+            "agWochenstunden": "39.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "entgeltAnspruchUeberUebergangsbereich",
+          "entgeltAnspruchUeberUebergangsbereichStudentenjob"
+        ]
+      }
+    },
+    {
+      "id": "PF-SJ-03",
+      "titel": "Praktikum im Studium über sechs Monate: 20 Stunden für 603 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Orientierungspraktikum ab 01.07.2026 bis 31.12.2026, 603 € im Monat, 20 Wochenstunden. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "603.00",
+            "agWochenstunden": "20.00",
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenzeStudentenjob": true
+        },
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-SJ-04",
+      "titel": "Praktikum im Studium über sechs Monate: 39 Stunden für 1.900 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Orientierungspraktikum ab 01.07.2026 bis 31.12.2026, 1.900 € im Monat, 39 Wochenstunden. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "1900.00",
+            "agWochenstunden": "39.00",
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "entgeltAnspruchUeberUebergangsbereichStudentenjob": true
+        },
+        "keineHinweise": ["entgeltAnspruchUeberUebergangsbereich"]
+      }
+    },
+    {
+      "id": "PF-SJ-05",
+      "titel": "Werkstudentin bis zwei Monate: 20 Stunden für 603 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.08.2026, 603 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit bis zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "603.00",
+            "agWochenstunden": "20.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze", "minijobAnspruchUeberGrenzeStudentenjob"],
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SJ-06",
+      "titel": "Werkstudentin bis zwei Monate: 39 Stunden für 1.900 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.08.2026, 1.900 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit bis zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "1900.00",
+            "agWochenstunden": "39.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "entgeltAnspruchUeberUebergangsbereich",
+          "entgeltAnspruchUeberUebergangsbereichStudentenjob"
+        ]
+      }
+    },
+    {
+      "id": "PF-SJ-07",
+      "titel": "Werkstudentin über sechs Monate: 20 Stunden für 603 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.12.2026, 603 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit bis zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "603.00",
+            "agWochenstunden": "20.00",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenzeStudentenjob": true
+        },
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-SJ-08",
+      "titel": "Werkstudentin über sechs Monate: 39 Stunden für 1.900 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.12.2026, 1.900 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit bis zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "1900.00",
+            "agWochenstunden": "39.00",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "entgeltAnspruchUeberUebergangsbereichStudentenjob": true
+        },
+        "keineHinweise": ["entgeltAnspruchUeberUebergangsbereich"]
+      }
+    },
+    {
+      "id": "PF-SJ-09",
+      "titel": "Praktikum einer Arbeitslosen bis zwei Monate: 20 Stunden für 603 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert, ohne Leistung der Arbeitsagentur. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 603 € im Monat, 20 Wochenstunden. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "vorbeschJahr": false,
+            "praktikumArt": "freiwillig",
+            "leistungArbeitslos": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "603.00",
+            "agWochenstunden": "20.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true
+        },
+        "keineHinweise": ["minijobAnspruchUeberGrenzeStudentenjob"]
+      }
+    },
+    {
+      "id": "PF-SJ-10",
+      "titel": "Praktikum einer Arbeitnehmerin ohne andere Beschäftigung bis zwei Monate: 20 Stunden für 603 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 603 € im Monat, 20 Wochenstunden. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "antworten": {
+        "person": {
+          "wie": "Praktikantin"
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "603.00",
+            "agWochenstunden": "20.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true
+        },
+        "keineHinweise": ["minijobAnspruchUeberGrenzeStudentenjob"]
+      }
+    }
+  ]
+}

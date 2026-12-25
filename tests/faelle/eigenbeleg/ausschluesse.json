@@ -1,0 +1,171 @@
+{
+  "titel": "Eigenbeleg: Ausgaben, für die er nicht gedacht ist",
+  "herkunft": {
+    "befund": "2026-11-04",
+    "grundlage": "Abgrenzung des Fragebogens"
+  },
+  "fassungen": {
+    "ab": "0.1.0"
+  },
+  "vorlagen": {
+    "Parkgebühr bar, noch ohne Belegdaten": {
+      "rolle": "aussteller",
+      "antworten": {
+        "firma": "Beispiel Malerbetrieb",
+        "mandantennummer": "99999",
+        "ausstellerName": "Erika Musterfrau",
+        "vorgangsart": "ausgabe",
+        "vorgangsdatum": "2026-10-15",
+        "artAusgabe": "parken",
+        "grundOhneOriginal": "einbehalten",
+        "zahlungsempfaenger": "Parkhaus Beispielplatz",
+        "ortDerAusgabe": "Musterstadt, Beispielplatz 1",
+        "leistung": "2 Stunden Parken",
+        "betrieblicherAnlass": "Kundentermin bei der Beispiel GmbH",
+        "inEuro": true,
+        "betrag": "4.50",
+        "zahlungsart": "bar",
+        "kassenbuch": true
+      }
+    },
+    "Parkgebühr bar aus der Kasse": {
+      "rolle": "aussteller",
+      "wie": "Parkgebühr bar, noch ohne Belegdaten",
+      "antworten": {
+        "belegnummer": "EB-2026-001",
+        "ausstellungsdatum": "2026-10-16"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "EB-AS-01",
+      "titel": "Eigene Verpflegung auf Reisen",
+      "sachverhalt": "Dafür gelten die Pauschalen der Reisekosten.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "artAusgabe": "eigeneVerpflegung"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "eigeneVerpflegung": true
+        }
+      }
+    },
+    {
+      "id": "EB-AS-02",
+      "titel": "Fahrt mit dem privaten Fahrzeug",
+      "sachverhalt": "Dafür braucht es eine Aufstellung der Fahrten.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "artAusgabe": "kilometer"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "kilometer": true
+        }
+      }
+    },
+    {
+      "id": "EB-AS-03",
+      "titel": "Zahlung an eine Aushilfe",
+      "sachverhalt": "Das gehört in die Lohnabrechnung.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "artAusgabe": "lohn"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "lohn": true
+        }
+      }
+    },
+    {
+      "id": "EB-AS-04",
+      "titel": "Spende",
+      "sachverhalt": "Dafür braucht es eine Zuwendungsbestätigung.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "artAusgabe": "spende"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "spende": true
+        }
+      }
+    },
+    {
+      "id": "EB-AS-05",
+      "titel": "Zweitschrift liegt schon vor",
+      "sachverhalt": "Mit einer Zweitschrift braucht es keinen Eigenbeleg.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "grundOhneOriginal": "verloren",
+            "zweitschrift": "erhalten"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "zweitschriftErhalten": true
+        }
+      }
+    },
+    {
+      "id": "EB-AS-06",
+      "titel": "Zahlung an eine Aushilfe, Beleg noch nicht fertig",
+      "sachverhalt": "Der Ausschluss steht fest, sobald die Art der Ausgabe gewählt ist.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar, noch ohne Belegdaten",
+          "antworten": {
+            "artAusgabe": "lohn"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "lohn": true
+        }
+      }
+    },
+    {
+      "id": "EB-AS-07",
+      "titel": "Spende, Beleg noch nicht fertig",
+      "sachverhalt": "Der Ausschluss nennt, was stattdessen nötig ist.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar, noch ohne Belegdaten",
+          "antworten": {
+            "artAusgabe": "spende"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "spende": {
+            "nennt": ["Zuwendungsbestätigung"]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,709 @@
+{
+  "titel": "Hinweis zur Jahresarbeitsentgeltgrenze: wann diese Beschäftigung mitzählt",
+  "herkunft": {
+    "befund": "2026-11-16",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+  },
+  "fassungen": {
+    "ab": "1.1.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin im Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "minijob",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rvBefreiungWunsch": "nein"
+      }
+    },
+    "Minijob ab März, 300 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "300.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-JHM-01",
+      "titel": "„Minijob“ mit 650 € neben einer Hauptbeschäftigung mit 6.000 €",
+      "sachverhalt": "650 € sind kein Minijob; sie zählen mit. Zusammen sind es 79.800 € im Jahr und damit mehr als 77.400 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "6000.00"
+              }
+            ]
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agMonatsentgelt": "650.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": {
+            "nennt": ["79.800,00 €"]
+          },
+          "jaegNichtAngegeben": true
+        }
+      }
+    },
+    {
+      "id": "PF-JHM-02",
+      "titel": "„Kurzfristige“ Beschäftigung mit 8.000 € ohne ein Ende",
+      "herkunft": {
+        "befund": "2026-11-16",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; § 6 Abs. 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Ohne eine Befristung im Voraus ist sie nicht kurzfristig; das Entgelt zählt: 96.000 € im Jahr.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV"
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agMonatsentgelt": "8000.00",
+            "agBeschaeftigungsart": "kurzfristig"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": {
+            "nennt": ["96.000,00 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JHM-03",
+      "titel": "Kurzfristige Beschäftigung mit 9.000 € auf zwei Monate",
+      "herkunft": {
+        "befund": "2026-11-16",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; § 6 Abs. 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Eine im Voraus befristete kurzfristige Beschäftigung ist versicherungsfrei: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03"
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-01",
+            "agMonatsentgelt": "9000.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBefristet": true,
+            "agKurzfristigBis": "2026-08-31",
+            "agKurzfristigArbeitstage": "40",
+            "agRahmenvereinbarung": false
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaeg", "jaegNichtAngegeben"]
+      }
+    },
+    {
+      "id": "PF-JHM-04",
+      "titel": "Erster Minijob mit 300 € neben einer Hauptbeschäftigung mit 7.000 €",
+      "herkunft": {
+        "beispiel": "Geringfügigkeits-Richtlinien 2026",
+        "stelle": "B 2.2.2.8, Beispiel 25, Arbeitgeber B",
+        "befund": "2026-11-16",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+      },
+      "sachverhalt": "Der erste Minijob neben einer Hauptbeschäftigung wird nicht zusammengerechnet: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "7000.00"
+              }
+            ]
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-01"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaeg", "jaegNichtAngegeben"]
+      }
+    },
+    {
+      "id": "PF-JHM-05",
+      "titel": "Zweiter Minijob mit 300 €, beide zusammen 600 €, neben einer Hauptbeschäftigung mit 7.000 €",
+      "herkunft": {
+        "beispiel": "Geringfügigkeits-Richtlinien 2026",
+        "stelle": "B 2.2.2.8, Beispiel 25, Arbeitgeber C",
+        "befund": "2026-11-16",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+      },
+      "sachverhalt": "Neben einer krankenversicherungsfreien Hauptbeschäftigung bleiben zwei Minijobs bis 603 € zusammen Minijobs: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "7000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-07-01",
+                "jobEntgeltMonat": "300.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-09-01"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaeg", "jaegNichtAngegeben"]
+      }
+    },
+    {
+      "id": "PF-JHM-06",
+      "titel": "Zweiter Minijob mit 500 €, beide zusammen 1.100 €, neben einer Hauptbeschäftigung mit 7.000 €",
+      "herkunft": {
+        "beispiel": "Geringfügigkeits-Richtlinien 2026",
+        "stelle": "B 2.2.2.8, Beispiel 26, Arbeitgeber C",
+        "befund": "2026-11-16",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+      },
+      "sachverhalt": "Zusammen liegen die Minijobs über 603 €. Sie sind keine mehr, und jeder Arbeitgeber zahlt seinen Teil des Beitragszuschusses.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "7000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-07-01",
+                "jobEntgeltMonat": "600.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-09-01",
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": {
+            "nennt": ["Beispiel 26", "§ 257 Abs. 1 Satz 3 SGB V"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JHM-07",
+      "titel": "Zweiter Minijob mit 500 € hebt die Hauptbeschäftigung mit 6.000 € über die Grenze",
+      "herkunft": {
+        "beispiel": "Geringfügigkeits-Richtlinien 2026",
+        "stelle": "B 2.2.2.8, Beispiel 27, Arbeitgeber C",
+        "befund": "2026-11-16",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+      },
+      "sachverhalt": "Nur der zweite Minijob zählt mit: 78.000 € im Jahr. Bis zum Jahresende bleibt die Person zunächst krankenversicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "6000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-06-01",
+                "jobEntgeltMonat": "550.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-10-01",
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": {
+            "nennt": ["zunächst krankenversicherungspflichtig", "78.000,00 €"],
+            "nenntNicht": ["84.600,00 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JHM-08",
+      "titel": "Erster Minijob mit 300 € neben einer Hauptbeschäftigung mit 6.300 €, gesetzlich versichert",
+      "sachverhalt": "Der erste Minijob zählt nicht mit; 6.300 € im Monat liegen unter der Grenze: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "6300.00"
+              }
+            ]
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaeg", "jaegNichtAngegeben"]
+      }
+    },
+    {
+      "id": "PF-JHM-09",
+      "titel": "Erster Minijob mit 300 € neben einer Hauptbeschäftigung mit 6.300 €, privat versichert",
+      "sachverhalt": "Der erste Minijob zählt nicht mit; 6.300 € im Monat liegen unter der Grenze: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "6300.00"
+              }
+            ],
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "nein"
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaeg", "jaegNichtAngegeben"]
+      }
+    },
+    {
+      "id": "PF-JHM-10",
+      "titel": "„Feste Stelle“ mit 300 € neben einer Hauptbeschäftigung mit 6.300 €",
+      "sachverhalt": "Nach dem Entgelt ist es ein Minijob, der erste neben der Hauptbeschäftigung: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "6300.00"
+              }
+            ],
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "nein"
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig",
+            "agArbeitszeitmodell": "gleitzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaeg", "jaegNichtAngegeben"]
+      }
+    },
+    {
+      "id": "PF-JHM-11",
+      "titel": "Minijob ab Juli, ein anderer ab September, neben einer Hauptbeschäftigung mit 7.000 €",
+      "herkunft": {
+        "beispiel": "Geringfügigkeits-Richtlinien 2026",
+        "stelle": "B 2.2.2.8, Beispiel 26, Arbeitgeber B",
+        "befund": "2026-11-16",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+      },
+      "sachverhalt": "Der spätere Minijob zählt erst ab seinem Beginn. Bis dahin bleibt diese Beschäftigung ein Minijob mit Pauschalbeitrag zur Krankenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "7000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-09-01",
+                "jobEntgeltMonat": "500.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-01",
+            "agMonatsentgelt": "600.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "6???"
+          }
+        },
+        "hinweise": {
+          "jaeg": {
+            "nennt": ["Ab 01.09.2026", "Bis dahin bleibt diese Beschäftigung ein Minijob."]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JHM-12",
+      "titel": "Zweiter Minijob mit 300 € und 600 € Weihnachtsgeld neben einem mit 280 €",
+      "herkunft": {
+        "befund": "2026-11-16",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.1 und B 2.2.2.8"
+      },
+      "sachverhalt": "Mit dem Weihnachtsgeld sind es 350 € im Monat, zusammen 630 € und damit mehr als 603 €: keine Minijobs mehr. Krankenversicherungsfrei wegen der Hauptbeschäftigung mit 7.000 €, pflegeversicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "7000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-01-01",
+                "jobEntgeltMonat": "280.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "600.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "0??1"
+          }
+        },
+        "hinweise": {
+          "jaeg": {
+            "nennt": ["630,00 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JHM-13",
+      "titel": "Altersteilzeit mit 500 € neben einer Hauptbeschäftigung mit 7.000 €",
+      "herkunft": {
+        "befund": "2026-11-16",
+        "grundlage": "DEÜV Anlage 2, Personengruppe 103; § 6 Abs. 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Altersteilzeit ist auch mit dem Entgelt eines Minijobs keiner. Sie zählt mit: 90.000 € im Jahr.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "7000.00"
+              }
+            ]
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agArbeitszeitmodell": "altersteilzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": {
+            "nennt": ["90.000,00 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JHM-14",
+      "titel": "„Minijob“ mit 560 € und 1.000 € Weihnachtsgeld neben einer Hauptbeschäftigung mit 6.000 €",
+      "herkunft": {
+        "befund": "2026-11-16",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.1 und B 2.2.2.8"
+      },
+      "sachverhalt": "Mit dem Weihnachtsgeld liegt der Verdienst über 603 € im Monat: kein Minijob. Zusammen sind es 79.720 € im Jahr.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "6000.00"
+              }
+            ]
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agMonatsentgelt": "560.00",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "1000.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": {
+            "nennt": ["79.720,00 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JHM-15",
+      "titel": "2027: zweiter Minijob neben einer Hauptbeschäftigung mit 6.750 €, Versicherung am 31.12.2026 unbekannt",
+      "herkunft": {
+        "befund": "2026-11-16",
+        "grundlage": "§ 6 Abs. 8 SGB V"
+      },
+      "sachverhalt": "81.000 € im Jahr liegen zwischen den beiden Grenzen für 2027. Ob die Person am 31.12.2026 versicherungsfrei und privat versichert war, entscheidet; der Hinweis nennt das.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "6750.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2027-01-01",
+                "jobEntgeltMonat": "400.00",
+                "jobRvBefreit": "nein"
+              }
+            ],
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "nein",
+            "pkvBestand2026": "unbekannt"
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "0??0"
+          }
+        },
+        "hinweise": {
+          "jaeg": {
+            "nennt": [
+              "Hauptbeschäftigung 81.000,00 € im Jahr.",
+              "Traf das zu, ist die Person versicherungsfrei"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

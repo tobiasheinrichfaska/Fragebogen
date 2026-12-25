@@ -1,0 +1,562 @@
+{
+  "titel": "Student in einer festen Stelle: gilt die Werkstudentenregel?",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten 2016, Tz. A 1.2"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Student": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-WRO-01",
+      "titel": "Teilzeitstudium: feste Stelle mit 1.200 € und 15 Wochenstunden",
+      "sachverhalt": "Ob die Person noch als ordentlicher Student gilt, wird nicht ausgerechnet. Der Vorschlag bleibt bei 101 und nennt 106 · 0100.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "studienArt": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["106 · 0100"]
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "101 · 1111 stand ohne „prüfen“ da.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WRO-02",
+      "titel": "Teilzeitstudium: „Minijob“ mit 1.200 € und 15 Wochenstunden",
+      "sachverhalt": "Ob die Person noch als ordentlicher Student gilt, wird nicht ausgerechnet. Der Vorschlag bleibt bei 101 und nennt 106 · 0100.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "studienArt": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "minijob",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["106 · 0100"]
+        }
+      }
+    },
+    {
+      "id": "PF-WRO-03",
+      "titel": "Duales Studium: feste Stelle mit 1.200 € und 15 Wochenstunden",
+      "sachverhalt": "Ob die Person noch als ordentlicher Student gilt, wird nicht ausgerechnet. Der Vorschlag bleibt bei 101 und nennt 106 · 0100.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "studienArt": "dual"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["106 · 0100"]
+        }
+      }
+    },
+    {
+      "id": "PF-WRO-04",
+      "titel": "Duales Studium: „Minijob“ mit 1.200 € und 15 Wochenstunden",
+      "sachverhalt": "Ob die Person noch als ordentlicher Student gilt, wird nicht ausgerechnet. Der Vorschlag bleibt bei 101 und nennt 106 · 0100.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "studienArt": "dual"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "minijob",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["106 · 0100"]
+        }
+      }
+    },
+    {
+      "id": "PF-WRO-05",
+      "titel": "27 Fachsemester: feste Stelle mit 1.200 € und 15 Wochenstunden",
+      "sachverhalt": "Ob die Person noch als ordentlicher Student gilt, wird nicht ausgerechnet. Der Vorschlag bleibt bei 101 und nennt 106 · 0100.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "fachsemester": "27"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["106 · 0100"]
+        }
+      }
+    },
+    {
+      "id": "PF-WRO-06",
+      "titel": "27 Fachsemester: „Minijob“ mit 1.200 € und 15 Wochenstunden",
+      "sachverhalt": "Ob die Person noch als ordentlicher Student gilt, wird nicht ausgerechnet. Der Vorschlag bleibt bei 101 und nennt 106 · 0100.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "fachsemester": "27"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "minijob",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["106 · 0100"]
+        }
+      }
+    },
+    {
+      "id": "PF-WRO-07",
+      "titel": "Teilzeitstudium: 30 Wochenstunden",
+      "sachverhalt": "Mit mehr als 20 Stunden gilt die Werkstudentenregel nicht. Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "studienArt": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agWochenstunden": "30.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WRO-08",
+      "titel": "Teilzeitstudium: Vollzeitstelle",
+      "sachverhalt": "In Vollzeit gilt die Werkstudentenregel nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "studienArt": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WRO-09",
+      "titel": "Promotion: feste Stelle mit 15 Wochenstunden",
+      "sachverhalt": "Wer promoviert, ist in der Regel kein ordentlicher Student.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "studienArt": "promotion"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WRO-10",
+      "titel": "Teilzeitstudium im Urlaubssemester: feste Stelle mit 15 Wochenstunden",
+      "sachverhalt": "Im Urlaubssemester gilt die Werkstudentenregel nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "studienArt": "teilzeit",
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WRO-11",
+      "titel": "Teilzeitstudium: feste Stelle mit 500 €",
+      "sachverhalt": "Das Entgelt ist das eines Minijobs; auf die Werkstudentenregel kommt es nicht an. „Prüfen“ nur, weil der Arbeitgeber eine feste Stelle nennt.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "studienArt": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WRO-12",
+      "titel": "Vollzeitstudium: feste Stelle mit 1.200 € und 15 Wochenstunden",
+      "sachverhalt": "Hier gilt die Werkstudentenregel: 106. „Prüfen“, weil der Arbeitgeber eine feste Stelle nennt.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WRO-13",
+      "titel": "Teilzeitstudium: Stunden dieser Stelle unbekannt, 15 Wochenstunden im anderen Job",
+      "sachverhalt": "Ob zusammen 20 Stunden eingehalten sind, ist offen. Der Vorschlag nennt 106 · 0100.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "studienArt": "teilzeit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00",
+                "jobStundenWoche": "15.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agArbeitszeitmodell": "anderes"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["106 · 0100"]
+        }
+      }
+    },
+    {
+      "id": "PF-WRO-14",
+      "titel": "Teilzeitstudium: Stunden dieser Stelle unbekannt, 25 Wochenstunden im anderen Job",
+      "sachverhalt": "Schon der andere Job liegt über 20 Stunden. Die Werkstudentenregel gilt sicher nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "studienArt": "teilzeit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00",
+                "jobStundenWoche": "25.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agArbeitszeitmodell": "anderes"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

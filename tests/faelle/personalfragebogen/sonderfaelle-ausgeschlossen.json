@@ -1,0 +1,183 @@
+{
+  "titel": "Sonderfälle, für die der Fragebogen nicht vorgesehen ist",
+  "herkunft": {
+    "befund": "2026-10-30",
+    "grundlage": "DEÜV Anlage 2"
+  },
+  "fassungen": {
+    "ab": "1.0.0"
+  },
+  "vorlagen": {
+    "feste Stelle ab November, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeschaeftigungsbeginn": "2026-11-02",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agBeschaeftigungsart": "svpflichtig"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-SON-01",
+      "titel": "Vorstand einer Aktiengesellschaft",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 1 Satz 3 SGB VI"
+      },
+      "sachverhalt": "Dieser Fall ist ausgeschlossen. Es gibt keinen Vorschlag; der Fragebogen kann nicht abgeschlossen werden.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "2500.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agSonderstatus": "vorstandAg"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "vorstandAg": true
+        }
+      }
+    },
+    {
+      "id": "PF-SON-02",
+      "titel": "Geistliche oder Ordensangehörige",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 1 Nr. 4 SGB V; § 5 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Dieser Fall ist ausgeschlossen. Es gibt keinen Vorschlag; der Fragebogen kann nicht abgeschlossen werden.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "2500.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agSonderstatus": "geistlich"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "geistlich": true
+        }
+      }
+    },
+    {
+      "id": "PF-SON-03",
+      "titel": "Versorgung nach beamtenrechtlichen Grundsätzen",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 1 Nr. 2 SGB V; § 5 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Dieser Fall ist ausgeschlossen. Es gibt keinen Vorschlag; der Fragebogen kann nicht abgeschlossen werden.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agSonderstatus": "beamtenrechtlich"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "beamtenrechtlich": true
+        }
+      }
+    },
+    {
+      "id": "PF-SON-04",
+      "titel": "Betrieb der Knappschaft",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 133 SGB VI"
+      },
+      "sachverhalt": "Dieser Fall ist ausgeschlossen. Es gibt keinen Vorschlag; der Fragebogen kann nicht abgeschlossen werden.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "2500.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBetriebsart": "knappschaft"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "knappschaft": true
+        }
+      }
+    },
+    {
+      "id": "PF-SON-05",
+      "titel": "Gewöhnliche feste Stelle",
+      "sachverhalt": "Kein Sonderfall: nichts ist ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "2500.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {}
+      }
+    }
+  ]
+}

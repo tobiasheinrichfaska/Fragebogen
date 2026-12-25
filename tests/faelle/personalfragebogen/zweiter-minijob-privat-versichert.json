@@ -1,0 +1,558 @@
+{
+  "titel": "Zweiter Minijob einer privat versicherten Person: Kranken- und Pflegeversicherung",
+  "herkunft": {
+    "befund": "2026-11-16",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+  },
+  "fassungen": {
+    "ab": "1.1.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin im Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "minijob",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rvBefreiungWunsch": "nein"
+      }
+    },
+    "Arbeitnehmerin, privat versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "pkvBestand2002": "nein",
+        "kvBefreiung": "nein",
+        "gkvLetzte5Jahre": "ja"
+      }
+    },
+    "Pensionär wegen Alters": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-05-05",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "beamtBeihilfe": false
+      }
+    },
+    "Minijob ab März, 300 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "300.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ZMP-01",
+      "titel": "300 € neben einem Minijob und einer Hauptbeschäftigung mit 6.300 €, als Minijob angegeben",
+      "sachverhalt": "Der zweite Minijob wird mit der Hauptbeschäftigung zusammengerechnet und ist krankenversicherungspflichtig, mit „prüfen“. Vorschlag und Hinweis sagen dasselbe.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "6300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "nein"
+              }
+            ],
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "nein"
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agArbeitszeitmodell": "gleitzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1??1",
+            "nennt": [
+              "KV 1: Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet",
+              "KV 1: Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet und ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8) – Krankenkasse wählen lassen. Privat versichert setzt dort aber meist eine Befreiung (§ 8 SGB V) oder die Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) voraus; dann wird nicht zusammengerechnet und der Minijob bleibt in der Krankenversicherung frei (0) – am Bescheid der Hauptbeschäftigung prüfen. (prüfen)"
+            ]
+          }
+        },
+        "hinweise": {
+          "jaeg": {
+            "nennt": ["zunächst krankenversicherungspflichtig"],
+            "nenntNicht": ["nicht zusammengerechnet"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZMP-02",
+      "titel": "300 € neben einem Minijob und einer Hauptbeschäftigung mit 6.300 €, als feste Stelle angegeben",
+      "sachverhalt": "Der zweite Minijob wird mit der Hauptbeschäftigung zusammengerechnet und ist krankenversicherungspflichtig, mit „prüfen“. Vorschlag und Hinweis sagen dasselbe.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "6300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "nein"
+              }
+            ],
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "nein"
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig",
+            "agArbeitszeitmodell": "gleitzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1??1",
+            "nennt": [
+              "KV 1: Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet",
+              "KV 1: Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet und ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8) – Krankenkasse wählen lassen. Privat versichert setzt dort aber meist eine Befreiung (§ 8 SGB V) oder die Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) voraus; dann wird nicht zusammengerechnet und der Minijob bleibt in der Krankenversicherung frei (0) – am Bescheid der Hauptbeschäftigung prüfen. (prüfen)"
+            ]
+          }
+        },
+        "hinweise": {
+          "jaeg": {
+            "nennt": ["zunächst krankenversicherungspflichtig"],
+            "nenntNicht": ["nicht zusammengerechnet"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZMP-03",
+      "titel": "500 € neben einem Minijob mit 600 € und einer Hauptbeschäftigung mit 7.000 €",
+      "herkunft": {
+        "beispiel": "Geringfügigkeits-Richtlinien 2026",
+        "stelle": "B 2.2.2.8, Beispiel 26, Arbeitgeber C, hier privat versichert",
+        "befund": "2026-11-16",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+      },
+      "sachverhalt": "Die Hauptbeschäftigung liegt über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei, privat pflegeversichert.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "7000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-07-01",
+                "jobEntgeltMonat": "600.00",
+                "jobRvBefreit": "nein"
+              }
+            ],
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "nein"
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-09-01",
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "0??0"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZMP-04",
+      "titel": "Pensionär mit Beihilfe",
+      "herkunft": {
+        "befund": "2026-11-16",
+        "grundlage": "§ 6 Abs. 1 Nr. 6, Abs. 3 SGB V"
+      },
+      "sachverhalt": "Mit Beihilfe ist die Person in jeder Beschäftigung krankenversicherungsfrei.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionär wegen Alters",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "artLautVereinbarung": "minijob",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "nein"
+              }
+            ],
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "nein",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "0??0"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZMP-05",
+      "titel": "Von der Krankenversicherung befreit",
+      "herkunft": {
+        "befund": "2026-11-16",
+        "grundlage": "§ 8 SGB V"
+      },
+      "sachverhalt": "Die Befreiung gilt als Grund für die Freiheit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "nein"
+              }
+            ],
+            "versicherungsunternehmen": "Muster-PKV",
+            "kvBefreiung": "ja"
+          },
+          "ohne": ["versorgungswerk", "gkvLetzte5Jahre"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig",
+            "agArbeitszeitmodell": "gleitzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "0??0"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZMP-06",
+      "titel": "Fünf Jahre nicht gesetzlich versichert, 61 Jahre alt",
+      "herkunft": {
+        "befund": "2026-11-16",
+        "grundlage": "§ 6 Abs. 3a, § 8 SGB V"
+      },
+      "sachverhalt": "Wer trotz einer Hauptbeschäftigung fünf Jahre nicht gesetzlich versichert war, muss einen Grund für die Freiheit haben. Der Vorschlag bleibt bei 0, mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "geburtsdatum": "1965-02-02",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "nein"
+              }
+            ],
+            "versicherungsunternehmen": "Muster-PKV",
+            "gkvLetzte5Jahre": "nein"
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig",
+            "agArbeitszeitmodell": "gleitzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "0??0",
+            "nennt": [
+              "KV 0: Weiterer Minijob neben einer Hauptbeschäftigung, privat oder anderweitig versichert und in den letzten fünf Jahren nicht gesetzlich versichert",
+              "KV 0: Weiterer Minijob neben einer Hauptbeschäftigung, privat oder anderweitig versichert und in den letzten fünf Jahren nicht gesetzlich versichert: Die Hauptbeschäftigung ist dann nicht krankenversicherungspflichtig (z. B. befreit nach § 8 SGB V oder ab 55 frei nach § 6 Abs. 3a SGB V); der Minijob wird nicht mit ihr zusammengerechnet (§ 7 Abs. 1 Satz 2 SGB V) und bleibt in der Krankenversicherung frei – am Bescheid der Hauptbeschäftigung prüfen. (prüfen)"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZMP-07",
+      "titel": "Fünf Jahre nicht gesetzlich versichert, 41 Jahre alt",
+      "herkunft": {
+        "befund": "2026-11-16",
+        "grundlage": "§ 6 Abs. 3a, § 8 SGB V"
+      },
+      "sachverhalt": "Wer trotz einer Hauptbeschäftigung fünf Jahre nicht gesetzlich versichert war, muss einen Grund für die Freiheit haben. Der Vorschlag bleibt bei 0, mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "geburtsdatum": "1985-02-02",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "nein"
+              }
+            ],
+            "versicherungsunternehmen": "Muster-PKV",
+            "gkvLetzte5Jahre": "nein"
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig",
+            "agArbeitszeitmodell": "gleitzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "0??0",
+            "nennt": [
+              "KV 0: Weiterer Minijob neben einer Hauptbeschäftigung, privat oder anderweitig versichert und in den letzten fünf Jahren nicht gesetzlich versichert",
+              "KV 0: Weiterer Minijob neben einer Hauptbeschäftigung, privat oder anderweitig versichert und in den letzten fünf Jahren nicht gesetzlich versichert: Die Hauptbeschäftigung ist dann nicht krankenversicherungspflichtig (z. B. befreit nach § 8 SGB V oder ab 55 frei nach § 6 Abs. 3a SGB V); der Minijob wird nicht mit ihr zusammengerechnet (§ 7 Abs. 1 Satz 2 SGB V) und bleibt in der Krankenversicherung frei – am Bescheid der Hauptbeschäftigung prüfen. (prüfen)"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZMP-08",
+      "titel": "Hauptberuflich selbständig",
+      "herkunft": {
+        "befund": "2026-11-16",
+        "grundlage": "§ 5 Abs. 5 SGB V"
+      },
+      "sachverhalt": "Wer hauptberuflich selbständig ist, wird durch eine Beschäftigung nicht krankenversicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "status": "selbstaendig",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "nein"
+              }
+            ],
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "nein",
+            "selbstHauptberuf": true
+          },
+          "ohne": ["elternzeitAnderswo", "versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "0??0",
+            "nennt": [
+              "KV 0: Weiterer Minijob neben einer Hauptbeschäftigung, hauptberuflich selbständig: nicht krankenversicherungspflichtig (§ 5 Abs. 5 SGB V"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZMP-09",
+      "titel": "300 € neben einem Minijob und einer Hauptbeschäftigung mit 6.300 €, ohne Angabe zur Arbeitszeit",
+      "sachverhalt": "Kein Grund für die Freiheit bekannt: kranken- und pflegeversicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "6300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "nein"
+              }
+            ],
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "nein"
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1??1"
+          }
+        }
+      }
+    }
+  ]
+}

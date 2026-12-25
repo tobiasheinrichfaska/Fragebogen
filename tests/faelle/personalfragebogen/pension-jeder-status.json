@@ -1,0 +1,703 @@
+{
+  "titel": "Pension wegen Alters: „Arbeitnehmer“ und „im Ruhestand“ führen zum selben Ergebnis",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI; DEÜV Anlage 2"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Pensionärin mit Beihilfe, Status „Arbeitnehmer“": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1962-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "pensionSeit": "2025-06-01",
+        "beamtBeihilfe": true
+      }
+    },
+    "Pensionärin mit Beihilfe, Status „im Ruhestand“": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1962-05-17",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "pensionSeit": "2025-06-01",
+        "beamtBeihilfe": true
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe, fünf Monate, 90 Arbeitstage, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "90",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-PEN-01",
+      "titel": "Pensionärin, Status „Arbeitnehmer“, feste Stelle mit 2.500 €",
+      "sachverhalt": "Mit Pension wegen Alters 119: rentenversicherungsfrei mit Arbeitgeberanteil, mit Beihilfe ohne Kranken- und Pflegeversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „Arbeitnehmer“"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": true
+        },
+        "keineHinweise": ["*"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PEN-02",
+      "titel": "Pensionärin, Status „im Ruhestand“, feste Stelle mit 2.500 €",
+      "sachverhalt": "Mit Pension wegen Alters 119: rentenversicherungsfrei mit Arbeitgeberanteil, mit Beihilfe ohne Kranken- und Pflegeversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „im Ruhestand“"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": true
+        },
+        "keineHinweise": ["*"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PEN-03",
+      "titel": "Pensionärin, Status „Arbeitnehmer“, Minijob",
+      "sachverhalt": "Im Minijob bleibt es bei 109, mit Pauschalbeitrag zur Rentenversicherung. Der Hinweis nennt die vielen Wochenstunden.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „Arbeitnehmer“",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob",
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0500",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": true,
+          "minijobAnspruchUeberGrenze": true
+        },
+        "keineHinweise": ["*"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PEN-04",
+      "titel": "Pensionärin, Status „im Ruhestand“, Minijob",
+      "sachverhalt": "Im Minijob bleibt es bei 109, mit Pauschalbeitrag zur Rentenversicherung. Der Hinweis nennt die vielen Wochenstunden.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „im Ruhestand“",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob",
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0500",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": true,
+          "minijobAnspruchUeberGrenze": true
+        },
+        "keineHinweise": ["*"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PEN-05",
+      "titel": "Pensionärin, Status „Arbeitnehmer“, Aushilfe für fünf Monate",
+      "sachverhalt": "Die Aushilfe ist zu lang und deshalb nicht kurzfristig: 119 wie in einer festen Stelle.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „Arbeitnehmer“",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, fünf Monate, 90 Arbeitstage, 1.200 €",
+          "antworten": {
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": true,
+          "saisonarbeitNichtGefragt": true,
+          "krankenkasseNichtGefragtAushilfe": true
+        },
+        "keineHinweise": ["*"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PEN-06",
+      "titel": "Pensionärin, Status „im Ruhestand“, Aushilfe für fünf Monate",
+      "sachverhalt": "Die Aushilfe ist zu lang und deshalb nicht kurzfristig: 119 wie in einer festen Stelle.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „im Ruhestand“",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, fünf Monate, 90 Arbeitstage, 1.200 €",
+          "antworten": {
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": true,
+          "saisonarbeitNichtGefragt": true,
+          "krankenkasseNichtGefragtAushilfe": true
+        },
+        "keineHinweise": ["*"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PEN-07",
+      "titel": "Pensionärin, Status „Arbeitnehmer“, Aushilfe für fünf Monate, gesetzlich versichert",
+      "sachverhalt": "Ohne Beihilfe fallen Beiträge zur Kranken- und Pflegeversicherung an, ermäßigt ohne Anspruch auf Krankengeld.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „Arbeitnehmer“",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "krankenversicherung": "gesetzlich",
+            "vorbeschJahr": false,
+            "beamtBeihilfe": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, fünf Monate, 90 Arbeitstage, 1.200 €",
+          "antworten": {
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": true,
+          "kinderNichtGefragtAushilfe": true,
+          "saisonarbeitNichtGefragt": true
+        },
+        "keineHinweise": ["*"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PEN-08",
+      "titel": "Pensionärin, Status „im Ruhestand“, Aushilfe für fünf Monate, gesetzlich versichert",
+      "sachverhalt": "Ohne Beihilfe fallen Beiträge zur Kranken- und Pflegeversicherung an, ermäßigt ohne Anspruch auf Krankengeld.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „im Ruhestand“",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "krankenversicherung": "gesetzlich",
+            "vorbeschJahr": false,
+            "beamtBeihilfe": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, fünf Monate, 90 Arbeitstage, 1.200 €",
+          "antworten": {
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": true,
+          "kinderNichtGefragtAushilfe": true,
+          "saisonarbeitNichtGefragt": true
+        },
+        "keineHinweise": ["*"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PEN-09",
+      "titel": "Pensionärin, Status „Arbeitnehmer“, Aushilfe für zwei Monate",
+      "sachverhalt": "Kurzfristig und mit Pension nicht berufsmäßig: 110.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „Arbeitnehmer“",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, fünf Monate, 90 Arbeitstage, 1.200 €",
+          "antworten": {
+            "agKurzfristigBis": "2026-04-30",
+            "agKurzfristigArbeitstage": "40",
+            "agBefristetBis": "2026-04-30",
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": true
+        },
+        "keineHinweise": ["*"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PEN-10",
+      "titel": "Pensionärin, Status „im Ruhestand“, Aushilfe für zwei Monate",
+      "sachverhalt": "Kurzfristig und mit Pension nicht berufsmäßig: 110.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „im Ruhestand“",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, fünf Monate, 90 Arbeitstage, 1.200 €",
+          "antworten": {
+            "agKurzfristigBis": "2026-04-30",
+            "agKurzfristigArbeitstage": "40",
+            "agBefristetBis": "2026-04-30",
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": true
+        },
+        "keineHinweise": ["*"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PEN-11",
+      "titel": "Pensionärin, Status „Arbeitnehmer“, freiwilliges Praktikum für zwei Monate",
+      "sachverhalt": "Auch ein kurzes freiwilliges Praktikum ist kurzfristig: 110.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „Arbeitnehmer“",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "vorbeschJahr": false,
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "praktikum",
+            "agVorlesungszeitStunden": "18.00",
+            "agPraktikumArt": "freiwillig",
+            "agPraktikumBis": "2026-04-30",
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": true
+        },
+        "keineHinweise": ["*"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PEN-12",
+      "titel": "Pensionärin, Status „im Ruhestand“, freiwilliges Praktikum für zwei Monate",
+      "sachverhalt": "Auch ein kurzes freiwilliges Praktikum ist kurzfristig: 110.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „im Ruhestand“",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "vorbeschJahr": false,
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "praktikum",
+            "agVorlesungszeitStunden": "18.00",
+            "agPraktikumArt": "freiwillig",
+            "agPraktikumBis": "2026-04-30",
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": true
+        },
+        "keineHinweise": ["*"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PEN-13",
+      "titel": "Pensionärin, 60 Jahre, Status „Arbeitnehmer“, ohne Datum der Pension",
+      "sachverhalt": "Niemand wird mehr aufgefordert, „im Ruhestand“ zu wählen: Der Status ändert den Vorschlag nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „Arbeitnehmer“",
+          "antworten": {
+            "geburtsdatum": "1965-05-17"
+          },
+          "ohne": ["pensionSeit"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PEN-14",
+      "titel": "Pensionärin, 60 Jahre, Status „im Ruhestand“, ohne Datum der Pension",
+      "sachverhalt": "Niemand wird mehr aufgefordert, „im Ruhestand“ zu wählen: Der Status ändert den Vorschlag nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Beihilfe, Status „im Ruhestand“",
+          "antworten": {
+            "geburtsdatum": "1965-05-17"
+          },
+          "ohne": ["pensionSeit"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PEN-15",
+      "titel": "Arbeitnehmerin: Frage nach der Pension",
+      "sachverhalt": "Alle werden gefragt; „Nein“ ist vorbelegt, niemand muss etwas eintragen.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "status": "arbeitnehmer"
+          }
+        },
+        "arbeitgeber": {}
+      },
+      "erwartet": {
+        "gefragt": ["bezugPension"],
+        "nichtFehlend": ["bezugPension"]
+      }
+    },
+    {
+      "id": "PF-PEN-16",
+      "titel": "Hausfrau: Frage nach der Pension",
+      "sachverhalt": "Alle werden gefragt; „Nein“ ist vorbelegt, niemand muss etwas eintragen.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "status": "haushalt"
+          }
+        },
+        "arbeitgeber": {}
+      },
+      "erwartet": {
+        "gefragt": ["bezugPension"],
+        "nichtFehlend": ["bezugPension"]
+      }
+    },
+    {
+      "id": "PF-PEN-17",
+      "titel": "Person im Ruhestand: Frage nach der Pension",
+      "sachverhalt": "Alle werden gefragt; „Nein“ ist vorbelegt, niemand muss etwas eintragen.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "status": "ruhestand"
+          }
+        },
+        "arbeitgeber": {}
+      },
+      "erwartet": {
+        "gefragt": ["bezugPension"],
+        "nichtFehlend": ["bezugPension"]
+      }
+    }
+  ]
+}

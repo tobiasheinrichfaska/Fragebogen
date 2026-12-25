@@ -1,0 +1,726 @@
+{
+  "titel": "Hinweise zu Renten und Pensionen: eigene Rente, Beginn und Ende, Verzicht, Aktivrente",
+  "herkunft": {
+    "befund": "2026-12-25"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    },
+    "Rentnerin mit Altersvollrente nach der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1955-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RTE-01",
+      "titel": "Hinterbliebenenrente nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-24"
+      },
+      "sachverhalt": "Neben der Hinterbliebenenrente gibt es in diesem Alter oft eine eigene Rente, die für die Beiträge zählt: nachfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "rentenart": "hinterbliebene",
+            "rvNieVersichert": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "hinterbliebeneEigeneRente": true
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": ["hinterbliebeneEigeneRente"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RTE-02",
+      "titel": "Hinterbliebenenrente mit 50 Jahren",
+      "herkunft": {
+        "befund": "2026-12-24"
+      },
+      "sachverhalt": "Auch vorher kann es eine eigene Rente geben: nachfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1975-05-17",
+            "rentenart": "hinterbliebene"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "hinterbliebeneEigeneRente": true
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": ["hinterbliebeneEigeneRente"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RTE-03",
+      "titel": "Waisenrente mit 22 Jahren",
+      "herkunft": {
+        "befund": "2026-12-24"
+      },
+      "sachverhalt": "In diesem Alter ist keine eigene Rente zu erwarten: kein Hinweis.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "2003-05-17",
+            "rentenart": "hinterbliebene"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["hinterbliebeneEigeneRente"]
+      }
+    },
+    {
+      "id": "PF-RTE-04",
+      "titel": "Eigene Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-24"
+      },
+      "sachverhalt": "Die eigene Rente ist angegeben: kein Hinweis.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["hinterbliebeneEigeneRente"]
+      }
+    },
+    {
+      "id": "PF-RTE-05",
+      "titel": "„Im Ruhestand“ ohne Rente und ohne Pension",
+      "herkunft": {
+        "befund": "2026-12-24"
+      },
+      "sachverhalt": "„Nein“ ist vorbelegt und kann übersehen worden sein: Person und Kanzlei werden darauf hingewiesen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "bezugRente": false,
+            "bezugPension": false
+          },
+          "ohne": ["rentenart"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "ruhestandOhneRente": true
+        }
+      }
+    },
+    {
+      "id": "PF-RTE-06",
+      "titel": "„Im Ruhestand“ mit Rente",
+      "herkunft": {
+        "befund": "2026-12-24"
+      },
+      "sachverhalt": "Die Rente ist angegeben: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "bezugPension": false
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["ruhestandOhneRente"]
+      }
+    },
+    {
+      "id": "PF-RTE-07",
+      "titel": "„Im Ruhestand“ mit Pension",
+      "herkunft": {
+        "befund": "2026-12-24"
+      },
+      "sachverhalt": "Die Pension ist angegeben: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "bezugRente": false,
+            "bezugPension": true,
+            "pensionArt": "alter"
+          },
+          "ohne": ["rentenart"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["ruhestandOhneRente"]
+      }
+    },
+    {
+      "id": "PF-RTE-08",
+      "titel": "„Im Ruhestand“, Frage nach der Pension noch offen",
+      "herkunft": {
+        "befund": "2026-12-24"
+      },
+      "sachverhalt": "Solange die Antwort fehlt, kommt kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "bezugRente": false,
+            "bezugPension": null
+          },
+          "ohne": ["rentenart"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["ruhestandOhneRente"],
+        "fehlend": ["bezugPension"]
+      }
+    },
+    {
+      "id": "PF-RTE-09",
+      "titel": "Arbeitnehmerin ohne Rente und Pension",
+      "herkunft": {
+        "befund": "2026-12-24"
+      },
+      "sachverhalt": "Der gewöhnliche Fall: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["ruhestandOhneRente"]
+      }
+    },
+    {
+      "id": "PF-RTE-10",
+      "titel": "Regelaltersgrenze im Monat des Beginns, Minijob",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 3 Nr. 21 EStG; § 5 Abs. 4, § 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Geboren am 17.02.1960, Minijob ab 1.6.2026: Aktivrente und die Meldung 119 statt 120 betreffen den Minijob nicht. Die Hinweise sagen das.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "geburtsdatum": "1960-02-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "regelaltersgrenzeBald": {
+            "nennt": ["beides betrifft Minijobs und kurzfristige Beschäftigungen nicht"]
+          },
+          "regelaltersgrenzeImMonat": {
+            "nennt": [
+              "ein Minijob (109)",
+              "5 statt 1",
+              "kurzfristige Beschäftigung (110) bleibt unverändert"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RTE-11",
+      "titel": "Rentnerin mit Verzicht in einer Aushilfe",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 2, § 172 Abs. 1 S. 2 SGB VI; § 3 Nr. 21 EStG"
+      },
+      "sachverhalt": "In einer kurzfristigen Aushilfe fallen keine Rentenbeiträge an: Der Verzicht wirkt nicht, auch die Aktivrente gilt nicht. Die Hinweise sagen das.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "rvVerzicht": "ja",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "verzichtFehlt": {
+            "nennt": ["kurzfristig ist", "der Verzicht wirkt nicht"]
+          },
+          "vollrenteOderPension": {
+            "nennt": ["außer in einer kurzfristigen Beschäftigung"]
+          },
+          "aktivrenteKurzfristig": true
+        },
+        "keineHinweise": ["aktivrenteMinijob"]
+      }
+    },
+    {
+      "id": "PF-RTE-12",
+      "titel": "Rentnerin im Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 3 Nr. 21 EStG"
+      },
+      "sachverhalt": "Hier kommt nicht der Hinweis für kurzfristige Aushilfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "rvVerzicht": "ja",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["aktivrenteKurzfristig"]
+      }
+    },
+    {
+      "id": "PF-RTE-13",
+      "titel": "Altersvollrente vor der Regelaltersgrenze, 1.500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; § 28 Abs. 1 Nr. 1 SGB III"
+      },
+      "sachverhalt": "Bis zum Ende des Monats der Regelaltersgrenze bleiben Renten- und Arbeitslosenversicherung voll beitragspflichtig. Der Hinweis nennt, ab wann die Freiheit gilt, auch bei einer Pension.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": {
+            "nennt": [
+              "Mit einer Altersvollrente beginnt sie",
+              "erst mit dem Monat nach Erreichen der Regelaltersgrenze",
+              "mit einer Pension",
+              "in der Rentenversicherung schon vorher"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RTE-14",
+      "titel": "Nie versichert, mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 3 SGB VI"
+      },
+      "sachverhalt": "Sie bekommt keine Rente. Der Hinweis zur fehlenden Verzichtserklärung darf das nicht behaupten.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "geburtsdatum": "1955-05-17",
+            "status": "haushalt",
+            "rvNieVersichert": "nieVersichert",
+            "rvVerzicht": "ja"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "verzichtFehlt": {
+            "nennt": ["(Altersvollrente, ", "nie versichert oder Beiträge erstattet"],
+            "nenntNicht": ["trotz Vollrente oder Pension"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RTE-15",
+      "titel": "Erwerbsminderungsrente bis 31.12.2026, Beginn 1.2.2027",
+      "sachverhalt": "Bei Beginn läuft die Rente nicht mehr, die Vorschläge rechnen aber mit ihr: Der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "sonstiges",
+            "bezugRente": true,
+            "rentenart": "emVoll",
+            "renteSeit": "2024-01-01",
+            "emBefristetBis": "2026-12-31"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "renteVorBeginnBeendet": {
+            "nennt": ["rechnen aber mit einer laufenden Rente"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RTE-16",
+      "titel": "Erwerbsminderungsrente bis zum ersten Tag der Beschäftigung",
+      "sachverhalt": "Am ersten Tag läuft die Rente noch: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "sonstiges",
+            "bezugRente": true,
+            "rentenart": "emVoll",
+            "renteSeit": "2024-01-01",
+            "emBefristetBis": "2027-02-01"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["renteVorBeginnBeendet"]
+      }
+    },
+    {
+      "id": "PF-RTE-17",
+      "titel": "Erwerbsminderungsrente bis Ende 2028",
+      "sachverhalt": "Die Rente läuft weiter: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "sonstiges",
+            "bezugRente": true,
+            "rentenart": "emVoll",
+            "renteSeit": "2024-01-01",
+            "emBefristetBis": "2028-12-31"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["renteVorBeginnBeendet"]
+      }
+    },
+    {
+      "id": "PF-RTE-18",
+      "titel": "Altersrente erst ab 1.6.2027, Beginn 1.2.2027",
+      "sachverhalt": "Bei Beginn gibt es die Rente noch nicht: Der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "renteSeit": "2027-06-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "renteNachBeginn": true
+        }
+      }
+    },
+    {
+      "id": "PF-RTE-19",
+      "titel": "Altersrente erst ab 1.6.2027, Minijob ab 1.2.2027",
+      "sachverhalt": "Der Hinweis kommt auch im Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "renteSeit": "2027-06-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "renteNachBeginn": true
+        }
+      }
+    },
+    {
+      "id": "PF-RTE-20",
+      "titel": "Pension erst ab 1.6.2027, Beginn 1.2.2027",
+      "sachverhalt": "Bei Beginn gibt es die Pension noch nicht: Der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "ruhestand",
+            "bezugPension": true,
+            "pensionArt": "alter",
+            "pensionSeit": "2027-06-01",
+            "beamtBeihilfe": false
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pensionNachBeginn": true
+        }
+      }
+    },
+    {
+      "id": "PF-RTE-21",
+      "titel": "Altersrente ab dem ersten Tag der Beschäftigung",
+      "sachverhalt": "Der erste Tag zählt schon mit: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "renteSeit": "2027-02-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["renteNachBeginn"]
+      }
+    },
+    {
+      "id": "PF-RTE-22",
+      "titel": "Pension ab dem ersten Tag der Beschäftigung",
+      "sachverhalt": "Der erste Tag zählt schon mit: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "ruhestand",
+            "bezugPension": true,
+            "pensionArt": "alter",
+            "pensionSeit": "2027-02-01",
+            "beamtBeihilfe": false
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["pensionNachBeginn"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1047 @@
+{
+  "titel": "Welche Krankenkasse gefragt wird und wer einen Zuschuss zur privaten Krankenversicherung bekommt",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "§ 175 Abs. 3 SGB V"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Studentin, privat versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "pkvBescheinigung": "folgt"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-KKA-01",
+      "titel": "Zurzeit nicht versichert",
+      "sachverhalt": "Mit der Stelle wird die Person versicherungspflichtig und wählt eine Krankenkasse. Die Angabe ist freiwillig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "krankenversicherung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["gewaehlteKrankenkasse"],
+        "nichtFehlend": ["gewaehlteKrankenkasse"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Nach der gewählten Krankenkasse wurde nicht gefragt.",
+          "erwartet": {
+            "nichtGefragt": ["gewaehlteKrankenkasse"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KKA-02",
+      "titel": "Bisher im Ausland versichert",
+      "sachverhalt": "Gefragt wird nach der gewählten Krankenkasse, nicht zugleich nach der letzten.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "krankenversicherung": "anderweitig"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["gewaehlteKrankenkasse"],
+        "nichtGefragt": ["pkvLetzteKrankenkasse"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Nach der gewählten Krankenkasse wurde nicht gefragt.",
+          "erwartet": {
+            "nichtGefragt": ["gewaehlteKrankenkasse"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KKA-03",
+      "titel": "Beamter mit Beihilfe und Heilfürsorge",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28i SGB IV"
+      },
+      "sachverhalt": "Er ist krankenversicherungsfrei und wählt keine Kasse. Die Beiträge zur Renten- und Arbeitslosenversicherung gehen an die letzte Krankenkasse; nur nach ihr wird gefragt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "krankenversicherung": "anderweitig",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["pkvLetzteKrankenkasse"],
+        "nichtGefragt": ["gewaehlteKrankenkasse"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Nach der letzten Krankenkasse wurde nicht gefragt.",
+          "erwartet": {
+            "nichtGefragt": ["gewaehlteKrankenkasse", "pkvLetzteKrankenkasse"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KKA-04",
+      "titel": "Beamter mit Beihilfe ohne Krankenversicherung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28i SGB IV"
+      },
+      "sachverhalt": "Für die Beiträge zur Renten- und Arbeitslosenversicherung wird nach der letzten Krankenkasse gefragt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "krankenversicherung": "keine",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["pkvLetzteKrankenkasse"]
+      }
+    },
+    {
+      "id": "PF-KKA-05",
+      "titel": "Beamter mit Beihilfe mit privater Krankenversicherung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28i SGB IV"
+      },
+      "sachverhalt": "Für die Beiträge zur Renten- und Arbeitslosenversicherung wird nach der letzten Krankenkasse gefragt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "krankenversicherung": "privat",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["pkvLetzteKrankenkasse"]
+      }
+    },
+    {
+      "id": "PF-KKA-06",
+      "titel": "Beamter mit Beihilfe mit Heilfürsorge im Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28i SGB IV"
+      },
+      "sachverhalt": "Im Minijob gehen die Beiträge an die Minijob-Zentrale: keine Frage nach der letzten Krankenkasse.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "artLautVereinbarung": "minijob",
+            "krankenversicherung": "anderweitig",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["pkvLetzteKrankenkasse"]
+      }
+    },
+    {
+      "id": "PF-KKA-07",
+      "titel": "Beamter mit Beihilfe ohne Krankenversicherung im Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28i SGB IV"
+      },
+      "sachverhalt": "Im Minijob gehen die Beiträge an die Minijob-Zentrale: keine Frage nach der letzten Krankenkasse.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "artLautVereinbarung": "minijob",
+            "krankenversicherung": "keine",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["pkvLetzteKrankenkasse"]
+      }
+    },
+    {
+      "id": "PF-KKA-08",
+      "titel": "Beamter mit Beihilfe mit privater Krankenversicherung im Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28i SGB IV"
+      },
+      "sachverhalt": "Im Minijob gehen die Beiträge an die Minijob-Zentrale: keine Frage nach der letzten Krankenkasse.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "artLautVereinbarung": "minijob",
+            "krankenversicherung": "privat",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["pkvLetzteKrankenkasse"]
+      }
+    },
+    {
+      "id": "PF-KKA-09",
+      "titel": "Nicht versichert, Minijob",
+      "sachverhalt": "Der Minijob macht nicht krankenversicherungspflichtig: keine Frage.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "krankenversicherung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["gewaehlteKrankenkasse"]
+      }
+    },
+    {
+      "id": "PF-KKA-10",
+      "titel": "Im Ausland versichert, Aushilfe",
+      "sachverhalt": "Eine kurzfristige Aushilfe macht nicht krankenversicherungspflichtig: keine Frage.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "krankenversicherung": "anderweitig"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["gewaehlteKrankenkasse"]
+      }
+    },
+    {
+      "id": "PF-KKA-11",
+      "titel": "Gesetzlich versichert",
+      "sachverhalt": "Die Krankenkasse steht schon fest: keine Frage nach einer gewählten.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["gewaehlteKrankenkasse"]
+      }
+    },
+    {
+      "id": "PF-KKA-12",
+      "titel": "Privat versichert",
+      "sachverhalt": "Hier wird nach der letzten gesetzlichen Kasse gefragt, nicht nach einer gewählten.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["gewaehlteKrankenkasse"]
+      }
+    },
+    {
+      "id": "PF-KKA-13",
+      "titel": "Privat versichert im Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 175 Abs. 3 SGB V"
+      },
+      "sachverhalt": "Ein echter Minijob: Die Krankenkasse wird nicht gebraucht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "krankenkasseNichtGefragt",
+          "krankenkasseNichtGefragtMinijob",
+          "krankenkasseNichtGefragtAushilfe",
+          "krankenkasseNichtGefragtBerufsmaessig"
+        ]
+      }
+    },
+    {
+      "id": "PF-KKA-14",
+      "titel": "Privat versichert, zwei Minijobs mit zusammen 900 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 175 Abs. 3 SGB V"
+      },
+      "sachverhalt": "Zusammengerechnet versicherungspflichtig; nach der Krankenkasse wurde nicht gefragt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Bäckerei Muster",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "400.00",
+                "jobStundenWoche": "8.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "krankenkasseNichtGefragtMinijob": true
+        },
+        "keineHinweise": [
+          "krankenkasseNichtGefragt",
+          "krankenkasseNichtGefragtAushilfe",
+          "krankenkasseNichtGefragtBerufsmaessig"
+        ]
+      }
+    },
+    {
+      "id": "PF-KKA-15",
+      "titel": "Privat versichert, „Minijob“ mit 900 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 175 Abs. 3 SGB V"
+      },
+      "sachverhalt": "Über der Geringfügigkeitsgrenze versicherungspflichtig: Krankenkasse erfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "900.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "krankenkasseNichtGefragtMinijob": true
+        },
+        "keineHinweise": [
+          "krankenkasseNichtGefragt",
+          "krankenkasseNichtGefragtAushilfe",
+          "krankenkasseNichtGefragtBerufsmaessig"
+        ]
+      }
+    },
+    {
+      "id": "PF-KKA-16",
+      "titel": "Privat versichert, laut Arbeitgeber eine feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 175 Abs. 3 SGB V"
+      },
+      "sachverhalt": "Die Person nennt einen Minijob und wurde nicht gefragt, der Arbeitgeber nennt eine Stelle: Krankenkasse erfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "krankenkasseNichtGefragt": true
+        },
+        "keineHinweise": [
+          "krankenkasseNichtGefragtMinijob",
+          "krankenkasseNichtGefragtAushilfe",
+          "krankenkasseNichtGefragtBerufsmaessig"
+        ]
+      }
+    },
+    {
+      "id": "PF-KKA-17",
+      "titel": "Arbeitslose Aushilfe ohne Krankenversicherung, 1.200 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 175 Abs. 3 SGB V"
+      },
+      "sachverhalt": "Berufsmäßig und über der Grenze: versicherungspflichtig, Krankenkasse erfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "arbeitslos",
+            "artLautVereinbarung": "aushilfe",
+            "krankenversicherung": "keine",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "krankenkasseNichtGefragtBerufsmaessig": true
+        },
+        "keineHinweise": [
+          "krankenkasseNichtGefragt",
+          "krankenkasseNichtGefragtMinijob",
+          "krankenkasseNichtGefragtAushilfe"
+        ]
+      }
+    },
+    {
+      "id": "PF-KKA-18",
+      "titel": "Arbeitslose Aushilfe ohne Krankenversicherung, 500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 175 Abs. 3 SGB V"
+      },
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze spielt die Berufsmäßigkeit keine Rolle: nichts zu erfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "arbeitslos",
+            "artLautVereinbarung": "aushilfe",
+            "krankenversicherung": "keine",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "krankenkasseNichtGefragt",
+          "krankenkasseNichtGefragtMinijob",
+          "krankenkasseNichtGefragtAushilfe",
+          "krankenkasseNichtGefragtBerufsmaessig"
+        ]
+      }
+    },
+    {
+      "id": "PF-KKA-19",
+      "titel": "Privat versicherte Hausfrau, zu lange Aushilfe",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 175 Abs. 3 SGB V"
+      },
+      "sachverhalt": "Fünf Monate und 90 Arbeitstage sind nicht kurzfristig: Krankenkasse erfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "haushalt",
+            "artLautVereinbarung": "aushilfe",
+            "krankenversicherung": "privat"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €",
+          "antworten": {
+            "agKurzfristigBis": "2026-07-31",
+            "agKurzfristigArbeitstage": "90",
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "krankenkasseNichtGefragtAushilfe": true
+        },
+        "keineHinweise": [
+          "krankenkasseNichtGefragt",
+          "krankenkasseNichtGefragtMinijob",
+          "krankenkasseNichtGefragtBerufsmaessig"
+        ]
+      }
+    },
+    {
+      "id": "PF-KKA-20",
+      "titel": "Privat versicherte Hausfrau, Aushilfe für zwei Monate",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 175 Abs. 3 SGB V"
+      },
+      "sachverhalt": "Kurzfristig und nicht berufsmäßig: nichts zu erfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "haushalt",
+            "artLautVereinbarung": "aushilfe",
+            "krankenversicherung": "privat"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "krankenkasseNichtGefragt",
+          "krankenkasseNichtGefragtMinijob",
+          "krankenkasseNichtGefragtAushilfe",
+          "krankenkasseNichtGefragtBerufsmaessig"
+        ]
+      }
+    },
+    {
+      "id": "PF-KKA-21",
+      "titel": "Privat versicherte Arbeitnehmerin ohne andere Beschäftigung, Aushilfe",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 175 Abs. 3 SGB V"
+      },
+      "sachverhalt": "Ohne Hauptbeschäftigung kann die Aushilfe berufsmäßig sein: Krankenkasse erfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "krankenkasseNichtGefragtBerufsmaessig": true
+        },
+        "keineHinweise": [
+          "krankenkasseNichtGefragt",
+          "krankenkasseNichtGefragtMinijob",
+          "krankenkasseNichtGefragtAushilfe"
+        ]
+      }
+    },
+    {
+      "id": "PF-KKA-22",
+      "titel": "Gesetzlich versichert, laut Arbeitgeber eine feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 175 Abs. 3 SGB V"
+      },
+      "sachverhalt": "Die Krankenkasse ist bekannt: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "krankenkasseNichtGefragt",
+          "krankenkasseNichtGefragtMinijob",
+          "krankenkasseNichtGefragtAushilfe",
+          "krankenkasseNichtGefragtBerufsmaessig"
+        ]
+      }
+    },
+    {
+      "id": "PF-KKA-23",
+      "titel": "Privat versichert in einer festen Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 175 Abs. 3 SGB V"
+      },
+      "sachverhalt": "Die Person wurde nach der letzten Krankenkasse gefragt: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "krankenkasseNichtGefragt",
+          "krankenkasseNichtGefragtMinijob",
+          "krankenkasseNichtGefragtAushilfe",
+          "krankenkasseNichtGefragtBerufsmaessig"
+        ]
+      }
+    },
+    {
+      "id": "PF-KKA-24",
+      "titel": "Beamter mit Beihilfe, Bescheinigung folgt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 257 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Er ist schon als Beamter versicherungsfrei: Ein Anspruch auf den Zuschuss ist fraglich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "krankenversicherung": "privat",
+            "pkvBescheinigung": "folgt",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pkvZuschussFraglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-KKA-25",
+      "titel": "Beamter mit Beihilfe, Bescheinigung liegt bei",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 257 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Auch mit der Bescheinigung bleibt der Anspruch fraglich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "krankenversicherung": "privat",
+            "pkvBescheinigung": "liegtBei",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pkvZuschussFraglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-KKA-26",
+      "titel": "Beamter mit Beihilfe möchte keinen Zuschuss",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 257 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Wer keinen Zuschuss möchte, braucht keinen Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "krankenversicherung": "privat",
+            "pkvBescheinigung": "keinZuschuss",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["pkvZuschussFraglich"]
+      }
+    },
+    {
+      "id": "PF-KKA-27",
+      "titel": "Beamter ohne Beihilfe",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 257 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Ohne Beihilfe kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "krankenversicherung": "privat",
+            "pkvBescheinigung": "folgt",
+            "beamtBeihilfe": false
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["pkvZuschussFraglich"]
+      }
+    },
+    {
+      "id": "PF-KKA-28",
+      "titel": "Pensionär mit Beihilfe",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 257 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Mit Beihilfe zur Pension ist er schon deshalb versicherungsfrei: Anspruch fraglich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "geburtsdatum": "1955-05-17",
+            "status": "ruhestand",
+            "krankenversicherung": "privat",
+            "pkvBescheinigung": "folgt",
+            "bezugPension": true,
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pkvZuschussFraglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-KKA-29",
+      "titel": "Hauptberuflich selbständig",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 257 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Versicherungsfrei wegen der Selbständigkeit, nicht wegen des Verdienstes: Anspruch fraglich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "selbstaendig",
+            "krankenversicherung": "privat",
+            "pkvBescheinigung": "folgt",
+            "selbstHauptberuf": true
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pkvZuschussFraglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-KKA-30",
+      "titel": "Nebenbei selbständig",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 257 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Die Selbständigkeit macht nicht versicherungsfrei: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "selbstaendig",
+            "krankenversicherung": "privat",
+            "pkvBescheinigung": "folgt",
+            "selbstHauptberuf": false
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["pkvZuschussFraglich"]
+      }
+    },
+    {
+      "id": "PF-KKA-31",
+      "titel": "Werkstudentin",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 257 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Versicherungsfrei als Werkstudentin, nicht wegen des Verdienstes: Anspruch fraglich.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, privat versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "werkstudent",
+            "agNurSemesterferien": false,
+            "agVorlesungszeitStunden": "18.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pkvZuschussFraglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-KKA-32",
+      "titel": "Studentin in einer festen Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 257 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Hier gilt die Werkstudentenregel nicht: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, privat versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["pkvZuschussFraglich"]
+      }
+    },
+    {
+      "id": "PF-KKA-33",
+      "titel": "Arbeitnehmer mit 9.000 € im Monat",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 257 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Wegen des Verdienstes versicherungsfrei: Der Zuschuss steht ihm zu.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "pkvBescheinigung": "folgt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "9000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["pkvZuschussFraglich"]
+      }
+    },
+    {
+      "id": "PF-KKA-34",
+      "titel": "Privat versichert, 2.500 €, Bescheinigung folgt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 257 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Der Hinweis auf die fehlende Bescheinigung sagt, dass es den Zuschuss nur bei Anspruch gibt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "pkvBescheinigung": "folgt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pkvBescheinigungFolgt": {
+            "nennt": ["nur bei Anspruch"]
+          }
+        }
+      }
+    }
+  ]
+}

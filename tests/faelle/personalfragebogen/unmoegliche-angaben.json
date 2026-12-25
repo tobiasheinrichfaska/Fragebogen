@@ -1,0 +1,928 @@
+{
+  "titel": "Angaben, die nicht stimmen können, werden abgelehnt",
+  "herkunft": {
+    "befund": "2026-12-24"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Vorruhestandsgeld": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "keines",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "vorruhestand",
+        "agVorruhestandBetrag": "3000.00"
+      }
+    },
+    "Aushilfe bis Ende Juli": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "90",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-31"
+      }
+    },
+    "Mutter eines Kindes im Ausland, geboren am 5.1.2026": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "kinder": true,
+        "kinderSonderfaelle": ["ausland"],
+        "kinderNichtAbrufbar": [
+          {
+            "rowId": "r1",
+            "kindGeburtsdatum": "2026-01-05",
+            "kindVerhaeltnis": "leiblich",
+            "kindNachweis": "geburtsurkunde"
+          }
+        ]
+      }
+    },
+    "Arbeitnehmerin mit Steuerklasse IV und Faktor": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "dienstverhaeltnis": "erstes",
+        "steuerklasse": "4f",
+        "faktor": "0,912"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-UNM-01",
+      "titel": "Vorruhestandsgeld endet vor dem Beginn",
+      "sachverhalt": "Beginn 1.3.2026, Ende 31.1.2025: unmöglich.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld",
+          "antworten": {
+            "agVorruhestandBis": "2025-01-31"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agVorruhestandBis": "liegt vor „Tag der Beschäftigungsaufnahme“"
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die unmögliche Angabe wurde angenommen.",
+          "erwartet": {
+            "gefragt": ["agVorruhestandBis"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-UNM-02",
+      "titel": "Vorruhestandsgeld endet am Tag des Beginns",
+      "sachverhalt": "Die Angabe wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld",
+          "antworten": {
+            "agVorruhestandBis": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agVorruhestandBis"]
+      }
+    },
+    {
+      "id": "PF-UNM-03",
+      "titel": "Aushilfe mit 0 Arbeitstagen",
+      "sachverhalt": "Mindestens ein Arbeitstag.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aushilfe bis Ende Juli",
+          "antworten": {
+            "agKurzfristigArbeitstage": "0"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agKurzfristigArbeitstage": "Mindestens"
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die unmögliche Angabe wurde angenommen.",
+          "erwartet": {
+            "gefragt": ["agKurzfristigArbeitstage"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-UNM-04",
+      "titel": "Aushilfe mit einem Arbeitstag",
+      "sachverhalt": "Die Angabe wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aushilfe bis Ende Juli",
+          "antworten": {
+            "agKurzfristigArbeitstage": "1"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agKurzfristigArbeitstage"]
+      }
+    },
+    {
+      "id": "PF-UNM-05",
+      "titel": "Wechselnde Arbeitszeit mit 0",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Null als Arbeitszeit ist unmöglich. Sie zählte früher als „höchstens 20 Stunden“ oder „unter 15 Stunden“.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agWochenstunden": "0.00",
+            "agArbeitstageProWoche": "0.0"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agWochenstunden": "Mindestens",
+          "agArbeitstageProWoche": "Mindestens"
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die unmögliche Angabe wurde angenommen.",
+          "erwartet": {
+            "gefragt": ["agWochenstunden", "agArbeitstageProWoche"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-UNM-06",
+      "titel": "Wechselnde Arbeitszeit mit kleinen, aber möglichen Werten",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Die Angabe wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agWochenstunden": "1.00",
+            "agArbeitstageProWoche": "0.2"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agWochenstunden", "agArbeitstageProWoche"]
+      }
+    },
+    {
+      "id": "PF-UNM-07",
+      "titel": "Schichtarbeit mit 0",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Null als Arbeitszeit ist unmöglich. Sie zählte früher als „höchstens 20 Stunden“ oder „unter 15 Stunden“.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "schicht",
+            "agZyklusWochen": "0",
+            "agArbeitstageZyklus": "0",
+            "agStundenZyklus": "0.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agZyklusWochen": "Mindestens",
+          "agArbeitstageZyklus": "Mindestens",
+          "agStundenZyklus": "Mindestens"
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die unmögliche Angabe wurde angenommen.",
+          "erwartet": {
+            "gefragt": ["agZyklusWochen", "agArbeitstageZyklus", "agStundenZyklus"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-UNM-08",
+      "titel": "Schichtarbeit mit kleinen, aber möglichen Werten",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Die Angabe wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "schicht",
+            "agZyklusWochen": "1",
+            "agArbeitstageZyklus": "1",
+            "agStundenZyklus": "8.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agZyklusWochen", "agArbeitstageZyklus", "agStundenZyklus"]
+      }
+    },
+    {
+      "id": "PF-UNM-09",
+      "titel": "Monatsstunden mit 0",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Null als Arbeitszeit ist unmöglich. Sie zählte früher als „höchstens 20 Stunden“ oder „unter 15 Stunden“.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "monatsstunden",
+            "agMonatsstunden": "0.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agMonatsstunden": "Mindestens"
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die unmögliche Angabe wurde angenommen.",
+          "erwartet": {
+            "gefragt": ["agMonatsstunden"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-UNM-10",
+      "titel": "Monatsstunden mit kleinen, aber möglichen Werten",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Die Angabe wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "monatsstunden",
+            "agMonatsstunden": "4.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agMonatsstunden"]
+      }
+    },
+    {
+      "id": "PF-UNM-11",
+      "titel": "Jahresarbeitszeit mit 0",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Null als Arbeitszeit ist unmöglich. Sie zählte früher als „höchstens 20 Stunden“ oder „unter 15 Stunden“.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "jahresarbeitszeit",
+            "agJahresstunden": "0.00",
+            "agArbeitstageJahr": "0"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agJahresstunden": "Mindestens",
+          "agArbeitstageJahr": "Mindestens"
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die unmögliche Angabe wurde angenommen.",
+          "erwartet": {
+            "gefragt": ["agJahresstunden", "agArbeitstageJahr"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-UNM-12",
+      "titel": "Jahresarbeitszeit mit kleinen, aber möglichen Werten",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Die Angabe wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "jahresarbeitszeit",
+            "agJahresstunden": "100.00",
+            "agArbeitstageJahr": "1"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agJahresstunden", "agArbeitstageJahr"]
+      }
+    },
+    {
+      "id": "PF-UNM-13",
+      "titel": "Arbeit auf Abruf mit 0",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Null als Arbeitszeit ist unmöglich. Sie zählte früher als „höchstens 20 Stunden“ oder „unter 15 Stunden“.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "abruf",
+            "agAbrufWochenstunden": "0.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agAbrufWochenstunden": "Mindestens"
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die unmögliche Angabe wurde angenommen.",
+          "erwartet": {
+            "gefragt": ["agAbrufWochenstunden"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-UNM-14",
+      "titel": "Arbeit auf Abruf mit kleinen, aber möglichen Werten",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Die Angabe wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "abruf",
+            "agAbrufWochenstunden": "3.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agAbrufWochenstunden"]
+      }
+    },
+    {
+      "id": "PF-UNM-15",
+      "titel": "Altersteilzeit mit 0",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Null als Arbeitszeit ist unmöglich. Sie zählte früher als „höchstens 20 Stunden“ oder „unter 15 Stunden“.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "altersteilzeit",
+            "agAtzVorherStunden": "0.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agAtzVorherStunden": "Mindestens"
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die unmögliche Angabe wurde angenommen.",
+          "erwartet": {
+            "gefragt": ["agAtzVorherStunden"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-UNM-16",
+      "titel": "Altersteilzeit mit kleinen, aber möglichen Werten",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Die Angabe wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "altersteilzeit",
+            "agAtzVorherStunden": "35.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agAtzVorherStunden"]
+      }
+    },
+    {
+      "id": "PF-UNM-17",
+      "titel": "Befreiungsantrag mit einem Datum im Jahr 2062",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Das Papier liegt schon vor; der Tag kann nicht in der Zukunft liegen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2062-02-20"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agRvBefreiungEingang": "zu spät – spätestens heute"
+        }
+      }
+    },
+    {
+      "id": "PF-UNM-18",
+      "titel": "Befreiungsantrag vom 20.2.2026",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Die Angabe wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-02-20"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agRvBefreiungEingang"]
+      }
+    },
+    {
+      "id": "PF-UNM-19",
+      "titel": "Verzichtserklärung mit einem Datum im Jahr 2062",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Das Papier liegt schon vor; der Tag kann nicht in der Zukunft liegen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2062-02-20"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agRvVerzichtEingang": "zu spät – spätestens heute"
+        }
+      }
+    },
+    {
+      "id": "PF-UNM-20",
+      "titel": "Verzichtserklärung vom 20.2.2026",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Die Angabe wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-02-20"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agRvVerzichtEingang"]
+      }
+    },
+    {
+      "id": "PF-UNM-21",
+      "titel": "Schriftliche Befristung mit einem Datum im Jahr 2062",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Das Papier liegt schon vor; der Tag kann nicht in der Zukunft liegen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-12-31",
+            "agBefristungSchriftlich": "ja",
+            "agBefristungSchriftlichAm": "2062-02-20"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agBefristungSchriftlichAm": "zu spät – spätestens heute"
+        }
+      }
+    },
+    {
+      "id": "PF-UNM-22",
+      "titel": "Schriftliche Befristung vom 20.2.2026",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Die Angabe wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-12-31",
+            "agBefristungSchriftlich": "ja",
+            "agBefristungSchriftlichAm": "2026-02-20"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agBefristungSchriftlichAm"]
+      }
+    },
+    {
+      "id": "PF-UNM-23",
+      "titel": "Kind im Jahr 2062 geboren",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Ein Geburtsdatum in der Zukunft ist unmöglich.",
+      "antworten": {
+        "person": {
+          "wie": "Mutter eines Kindes im Ausland, geboren am 5.1.2026",
+          "antworten": {
+            "kinderNichtAbrufbar": [
+              {
+                "rowId": "r1",
+                "kindVerhaeltnis": "leiblich",
+                "kindNachweis": "geburtsurkunde",
+                "kindGeburtsdatum": "2062-01-05"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "kinderNichtAbrufbar": "zu spät"
+        }
+      }
+    },
+    {
+      "id": "PF-UNM-24",
+      "titel": "Kind im Jahr 1850 geboren",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "So lange kann eine Geburt nicht zurückliegen.",
+      "antworten": {
+        "person": {
+          "wie": "Mutter eines Kindes im Ausland, geboren am 5.1.2026",
+          "antworten": {
+            "kinderNichtAbrufbar": [
+              {
+                "rowId": "r1",
+                "kindVerhaeltnis": "leiblich",
+                "kindNachweis": "geburtsurkunde",
+                "kindGeburtsdatum": "1850-01-01"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "kinderNichtAbrufbar": "zu weit zurück"
+        }
+      }
+    },
+    {
+      "id": "PF-UNM-25",
+      "titel": "Kind am 5.1.2026 geboren",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Das Datum wird angenommen.",
+      "antworten": {
+        "person": {
+          "wie": "Mutter eines Kindes im Ausland, geboren am 5.1.2026"
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["kinderNichtAbrufbar"]
+      }
+    },
+    {
+      "id": "PF-UNM-26",
+      "titel": "99 Mehrlinge",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "So viele Kinder an einem Tag sind unmöglich.",
+      "antworten": {
+        "person": {
+          "wie": "Mutter eines Kindes im Ausland, geboren am 5.1.2026",
+          "antworten": {
+            "kinderNichtAbrufbar": [
+              {
+                "rowId": "r1",
+                "kindVerhaeltnis": "leiblich",
+                "kindNachweis": "geburtsurkunde",
+                "kindGeburtsdatum": "2026-01-05",
+                "kindMehrlinge": "99"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "kinderNichtAbrufbar": "Höchstens"
+        }
+      }
+    },
+    {
+      "id": "PF-UNM-27",
+      "titel": "Drillinge",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Drei Kinder an einem Tag werden angenommen.",
+      "antworten": {
+        "person": {
+          "wie": "Mutter eines Kindes im Ausland, geboren am 5.1.2026",
+          "antworten": {
+            "kinderNichtAbrufbar": [
+              {
+                "rowId": "r1",
+                "kindGeburtsdatum": "2026-01-05",
+                "kindMehrlinge": "3",
+                "kindVerhaeltnis": "leiblich",
+                "kindNachweis": "geburtsurkunde"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["kinderNichtAbrufbar"]
+      }
+    },
+    {
+      "id": "PF-UNM-28",
+      "titel": "„Nichts davon“ zusammen mit „Stiefkind“",
+      "sachverhalt": "Die beiden Antworten schließen sich aus.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "kinder": true,
+            "kinderSonderfaelle": ["keines", "stiefkind"]
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "kinderSonderfaelle": "„Nichts davon“ nur allein"
+        }
+      }
+    },
+    {
+      "id": "PF-UNM-29",
+      "titel": "„Nichts davon“ allein",
+      "sachverhalt": "Die Antwort wird angenommen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "kinder": true,
+            "kinderSonderfaelle": ["keines"]
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["kinderSonderfaelle"]
+      }
+    },
+    {
+      "id": "PF-UNM-30",
+      "titel": "Faktor 0,912",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 39f EStG"
+      },
+      "sachverhalt": "Ein Faktor unter 1 mit drei Stellen wird angenommen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Steuerklasse IV und Faktor"
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["faktor"]
+      }
+    },
+    {
+      "id": "PF-UNM-31",
+      "titel": "Faktor „912“",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 39f EStG"
+      },
+      "sachverhalt": "Ohne „0,“ ist es kein Faktor.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Steuerklasse IV und Faktor",
+          "antworten": {
+            "faktor": "912"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "faktor": "kleiner als 1"
+        }
+      }
+    },
+    {
+      "id": "PF-UNM-32",
+      "titel": "Faktor „abc“",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 39f EStG"
+      },
+      "sachverhalt": "Kein Faktor.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Steuerklasse IV und Faktor",
+          "antworten": {
+            "faktor": "abc"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "faktor": "kleiner als 1"
+        }
+      }
+    },
+    {
+      "id": "PF-UNM-33",
+      "titel": "Faktor „1,2“",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 39f EStG"
+      },
+      "sachverhalt": "Der Faktor ist immer kleiner als 1.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Steuerklasse IV und Faktor",
+          "antworten": {
+            "faktor": "1,2"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "faktor": "kleiner als 1"
+        }
+      }
+    }
+  ]
+}

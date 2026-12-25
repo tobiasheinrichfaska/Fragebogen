@@ -1,0 +1,396 @@
+{
+  "titel": "Angaben, die noch fehlen: Steuer-ID, Bankverbindung, Betriebs- und Steuernummer, Geburtsdatum",
+  "herkunft": {
+    "befund": "2026-12-24"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-UNV-01",
+      "titel": "Steuer-ID noch nicht eingetragen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 39c Abs. 1, § 39e Abs. 8 EStG"
+      },
+      "sachverhalt": "„Ich habe eine“ ist vorbelegt; dann ist die Nummer Pflicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        }
+      },
+      "erwartet": {
+        "fehlend": ["steuerId"],
+        "nichtFehlend": ["steuerIdVorhanden"]
+      }
+    },
+    {
+      "id": "PF-UNV-02",
+      "titel": "Steuer-ID eingetragen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 39c Abs. 1, § 39e Abs. 8 EStG"
+      },
+      "sachverhalt": "Nichts fehlt, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "steuerId": "86095742719"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["steuerId"],
+        "keineHinweise": ["steuerIdFehlt"]
+      }
+    },
+    {
+      "id": "PF-UNV-03",
+      "titel": "Noch keine Steuer-ID",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 39c Abs. 1, § 39e Abs. 8 EStG"
+      },
+      "sachverhalt": "Die Person kann abschließen. Die Kanzlei liest, dass die Nummer noch kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "steuerIdVorhanden": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["steuerId"],
+        "nichtFehlend": ["steuerId", "steuerIdVorhanden"],
+        "hinweise": {
+          "steuerIdFehlt": true
+        }
+      }
+    },
+    {
+      "id": "PF-UNV-04",
+      "titel": "Überweisung ohne IBAN",
+      "sachverhalt": "IBAN und Kontoinhaber sind Pflicht; der Hinweis „reicht nach“ gilt hier nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "zahlungsweg": "ueberweisung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "fehlend": ["iban", "kontoinhaberSelbst"],
+        "keineHinweise": ["bankverbindungFehlt"]
+      }
+    },
+    {
+      "id": "PF-UNV-05",
+      "titel": "Bankverbindung wird nachgereicht",
+      "sachverhalt": "Die Person kann abschließen, ohne Barzahlung anzugeben. Die Kanzlei liest, dass das Konto noch kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "zahlungsweg": "ueberweisungNachreichen"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["iban"],
+        "nichtFehlend": ["zahlungsweg", "iban", "kontoinhaberSelbst"],
+        "hinweise": {
+          "bankverbindungFehlt": true
+        }
+      }
+    },
+    {
+      "id": "PF-UNV-06",
+      "titel": "Barzahlung vereinbart",
+      "sachverhalt": "Es fehlt kein Konto: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "zahlungsweg": "bar"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["bankverbindungFehlt"]
+      }
+    },
+    {
+      "id": "PF-UNV-07",
+      "titel": "Arbeitgeber mit beiden Nummern, noch nicht eingetragen",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Dass beide Nummern vorhanden sind, ist vorbelegt; dann sind sie Pflicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agBetriebsnummer", "agSteuernummer"],
+        "nichtFehlend": ["agNummernVorhanden"],
+        "keineHinweise": ["betriebsnummerFehlt", "steuernummerFehlt"]
+      }
+    },
+    {
+      "id": "PF-UNV-08",
+      "titel": "Arbeitgeber noch ohne Betriebsnummer",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Er kann abschließen. Die Kanzlei liest, was noch kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agNummernVorhanden": "keineBetriebsnummer"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agSteuernummer"],
+        "fehlend": ["agSteuernummer"],
+        "nichtGefragt": ["agBetriebsnummer"],
+        "nichtFehlend": ["agBetriebsnummer"],
+        "hinweise": {
+          "betriebsnummerFehlt": true
+        },
+        "keineHinweise": ["steuernummerFehlt"]
+      }
+    },
+    {
+      "id": "PF-UNV-09",
+      "titel": "Arbeitgeber noch ohne Steuernummer",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Er kann abschließen. Die Kanzlei liest, was noch kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agNummernVorhanden": "keineSteuernummer"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agBetriebsnummer"],
+        "fehlend": ["agBetriebsnummer"],
+        "nichtGefragt": ["agSteuernummer"],
+        "nichtFehlend": ["agSteuernummer"],
+        "hinweise": {
+          "steuernummerFehlt": true
+        },
+        "keineHinweise": ["betriebsnummerFehlt"]
+      }
+    },
+    {
+      "id": "PF-UNV-10",
+      "titel": "Arbeitgeber noch ohne beide Nummern",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Er kann abschließen. Die Kanzlei liest, was noch kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agNummernVorhanden": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agBetriebsnummer", "agSteuernummer"],
+        "nichtFehlend": ["agBetriebsnummer", "agSteuernummer"],
+        "hinweise": {
+          "betriebsnummerFehlt": true,
+          "steuernummerFehlt": true
+        }
+      }
+    },
+    {
+      "id": "PF-UNV-11",
+      "titel": "Afghanische Staatsangehörige, geboren am 1.1.1990",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Oft fehlen im Ausweis Tag und Monat, eingetragen wird dann 01. Die Meldung braucht 00, und das Alter ist unsicher.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "geburtsdatum": "1990-01-01",
+            "deutscheStaatsangehoerigkeit": false,
+            "andereStaatsangehoerigkeit": "afghanisch"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "geburtsdatumUnvollstaendig": {
+            "nennt": ["00 statt 01", "Das Alter ist dann unsicher"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-UNV-12",
+      "titel": "Afghanische Staatsangehörige, geboren am 1.5.1990",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Auch nur der Tag kann fehlen: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "geburtsdatum": "1990-05-01",
+            "deutscheStaatsangehoerigkeit": false,
+            "andereStaatsangehoerigkeit": "afghanisch"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "geburtsdatumUnvollstaendig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UNV-13",
+      "titel": "Afghanische Staatsangehörige, geboren am 17.5.1990",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Ein vollständiges Datum: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "deutscheStaatsangehoerigkeit": false,
+            "andereStaatsangehoerigkeit": "afghanisch"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["geburtsdatumUnvollstaendig"]
+      }
+    },
+    {
+      "id": "PF-UNV-14",
+      "titel": "Deutsche, geboren am 1.1.1990",
+      "herkunft": {
+        "befund": "2026-12-25"
+      },
+      "sachverhalt": "Bei Deutschen ist das Datum immer vollständig gemeldet: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "geburtsdatum": "1990-01-01",
+            "deutscheStaatsangehoerigkeit": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["geburtsdatumUnvollstaendig"]
+      }
+    }
+  ]
+}

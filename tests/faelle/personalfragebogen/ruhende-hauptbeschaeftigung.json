@@ -1,0 +1,1125 @@
+{
+  "titel": "Eine Hauptbeschäftigung ruht: Elternzeit oder unbezahlter Urlaub",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "in Elternzeit bei einem anderen Arbeitgeber": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": true,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "7000.00"
+          }
+        ]
+      }
+    },
+    "in unbezahltem Urlaub, Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "ruhendeBeschaeftigung": "unbezahlterUrlaub",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Firma 1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2020-01-01",
+            "jobEntgeltMonat": "3000.00",
+            "jobStundenWoche": "38.00"
+          }
+        ]
+      }
+    },
+    "Teilzeitstelle mit 1.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe bis 19.04.2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-02",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-19",
+        "agKurzfristigArbeitstage": "35",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-19"
+      }
+    },
+    "freiwilliges Praktikum bis Dezember, 1.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-02",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RH-01",
+      "titel": "Elternzeit anderswo ohne Verdienst, 1.500 € hier",
+      "sachverhalt": "Die ruhende Hauptbeschäftigung zählt nicht mit, dort wird nichts verdient: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "0.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-02",
+      "titel": "Elternzeit anderswo mit 7.000 €, Minijobs mit 500 € und 300 €",
+      "sachverhalt": "Die ruhende Hauptbeschäftigung zählt nicht mit; die Minijobs zusammen (800 €) sind versicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "7000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-03",
+      "titel": "Elternzeit anderswo mit 6.500 €, 1.000 € hier, gesetzlich versichert",
+      "sachverhalt": "Wer in der Elternzeit bei der ruhenden Hauptbeschäftigung in Teilzeit weiterarbeitet, liegt mit beiden Verdiensten über der Jahresarbeitsentgeltgrenze. Der Vorschlag bleibt KV 1 mit „prüfen“ und nennt die 9.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["B 2.2.2.4", "Teilzeit", "dann 9"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-04",
+      "titel": "Elternzeit anderswo mit 6.500 €, 1.000 € hier, privat versichert",
+      "sachverhalt": "Wer in der Elternzeit bei der ruhenden Hauptbeschäftigung in Teilzeit weiterarbeitet, liegt mit beiden Verdiensten über der Jahresarbeitsentgeltgrenze. Der Vorschlag bleibt KV 1 mit „prüfen“ und nennt die 9.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6500.00"
+              }
+            ],
+            "pkvBestand2002": "nein",
+            "gkvLetzte5Jahre": "teilweise",
+            "kvBefreiung": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["B 2.2.2.4", "Teilzeit", "dann 9"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-05",
+      "titel": "Elternzeit anderswo mit 6.500 €, 1.000 € hier, nicht versichert",
+      "sachverhalt": "Wer in der Elternzeit bei der ruhenden Hauptbeschäftigung in Teilzeit weiterarbeitet, liegt mit beiden Verdiensten über der Jahresarbeitsentgeltgrenze. Der Vorschlag bleibt KV 1 mit „prüfen“ und nennt die 9.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "krankenversicherung": "keine",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["B 2.2.2.4", "Teilzeit", "dann 9"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-06",
+      "titel": "Elternzeit anderswo mit 4.000 €, 3.000 € hier, gesetzlich versichert",
+      "sachverhalt": "Wer in der Elternzeit bei der ruhenden Hauptbeschäftigung in Teilzeit weiterarbeitet, liegt mit beiden Verdiensten über der Jahresarbeitsentgeltgrenze. Der Vorschlag bleibt KV 1 mit „prüfen“ und nennt die 9.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["B 2.2.2.4", "Teilzeit", "dann 9"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-07",
+      "titel": "Elternzeit anderswo mit 4.000 €, 3.000 € hier, privat versichert",
+      "sachverhalt": "Wer in der Elternzeit bei der ruhenden Hauptbeschäftigung in Teilzeit weiterarbeitet, liegt mit beiden Verdiensten über der Jahresarbeitsentgeltgrenze. Der Vorschlag bleibt KV 1 mit „prüfen“ und nennt die 9.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ],
+            "pkvBestand2002": "nein",
+            "gkvLetzte5Jahre": "teilweise",
+            "kvBefreiung": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["B 2.2.2.4", "Teilzeit", "dann 9"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-08",
+      "titel": "Elternzeit anderswo mit 4.000 €, 3.000 € hier, nicht versichert",
+      "sachverhalt": "Wer in der Elternzeit bei der ruhenden Hauptbeschäftigung in Teilzeit weiterarbeitet, liegt mit beiden Verdiensten über der Jahresarbeitsentgeltgrenze. Der Vorschlag bleibt KV 1 mit „prüfen“ und nennt die 9.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "krankenversicherung": "keine",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "4000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["B 2.2.2.4", "Teilzeit", "dann 9"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-09",
+      "titel": "Elternzeit anderswo mit 7.000 €, 1.500 € hier, gesetzlich versichert",
+      "sachverhalt": "Wer in der Elternzeit bei der ruhenden Hauptbeschäftigung in Teilzeit weiterarbeitet, liegt mit beiden Verdiensten über der Jahresarbeitsentgeltgrenze. Der Vorschlag bleibt KV 1 mit „prüfen“ und nennt die 9.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["B 2.2.2.4", "Teilzeit", "dann 9"]
+          }
+        },
+        "keineHinweise": ["jaeg", "jaegNichtAngegeben", "mehrfachUeberBbgMonatsentgelt"]
+      }
+    },
+    {
+      "id": "PF-RH-10",
+      "titel": "Elternzeit anderswo mit 7.000 €, 1.500 € hier, privat versichert",
+      "sachverhalt": "Wer in der Elternzeit bei der ruhenden Hauptbeschäftigung in Teilzeit weiterarbeitet, liegt mit beiden Verdiensten über der Jahresarbeitsentgeltgrenze. Der Vorschlag bleibt KV 1 mit „prüfen“ und nennt die 9.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "pkvBestand2002": "nein",
+            "gkvLetzte5Jahre": "teilweise",
+            "kvBefreiung": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["B 2.2.2.4", "Teilzeit", "dann 9"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-11",
+      "titel": "Elternzeit anderswo mit 7.000 €, 1.500 € hier, nicht versichert",
+      "sachverhalt": "Wer in der Elternzeit bei der ruhenden Hauptbeschäftigung in Teilzeit weiterarbeitet, liegt mit beiden Verdiensten über der Jahresarbeitsentgeltgrenze. Der Vorschlag bleibt KV 1 mit „prüfen“ und nennt die 9.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "krankenversicherung": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["B 2.2.2.4", "Teilzeit", "dann 9"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-12",
+      "titel": "Laufende Hauptbeschäftigung mit 7.000 €, 1.500 € hier",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V; § 22 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Ohne Elternzeit zählt die Hauptbeschäftigung: Die Hinweise zur Jahresarbeitsentgeltgrenze und zur Beitragsbemessungsgrenze kommen.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "elternzeitAnderswo": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": true,
+          "jaegNichtAngegeben": true,
+          "mehrfachUeberBbgMonatsentgelt": true
+        }
+      }
+    },
+    {
+      "id": "PF-RH-13",
+      "titel": "Unbezahlter Urlaub anderswo mit 6.500 €, 1.000 € hier",
+      "sachverhalt": "Auch im unbezahlten Urlaub ist zu prüfen, ob der Verdienst dort mitzählt; die Begründung nennt die 9.",
+      "antworten": {
+        "person": {
+          "wie": "in unbezahltem Urlaub, Aushilfe",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["dann 9"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-14",
+      "titel": "Elternzeit anderswo mit 3.000 €, 2.500 € hier",
+      "sachverhalt": "Zusammen bleibt es unter der Jahresarbeitsentgeltgrenze: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-15",
+      "titel": "Elternzeit anderswo ohne Verdienst, 2.500 € hier",
+      "sachverhalt": "Dort wird nichts verdient: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "0.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-16",
+      "titel": "Elternzeit anderswo mit 7.000 €, Minijob mit 500 € hier",
+      "sachverhalt": "Der Minijob bleibt einer; die Begründung spricht nicht von der 9.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["dann 9"]
+        }
+      }
+    },
+    {
+      "id": "PF-RH-17",
+      "titel": "Elternzeit anderswo ohne Verdienst, 7.000 € hier",
+      "sachverhalt": "Das eigene Entgelt liegt allein über der Jahresarbeitsentgeltgrenze: KV 9 ohne „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "0.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "7000.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-18",
+      "titel": "Unbezahlter Urlaub anderswo mit 7.000 €, freiwilliges Praktikum mit 1.500 €",
+      "sachverhalt": "Die ruhende Hauptbeschäftigung zählt weder für die Jahresarbeitsentgeltgrenze noch für den Übergangsbereich mit; beides ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "in unbezahltem Urlaub, Aushilfe",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "krankenversicherung": "privat",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Firma 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "7000.00",
+                "jobStundenWoche": "38.00"
+              }
+            ],
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Dezember, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-19",
+      "titel": "Unbezahlter Urlaub anderswo mit 7.000 €, Aushilfe mit 2.500 €, privat versichert",
+      "sachverhalt": "In der ruhenden Zeit ist die Aushilfe berufsmäßig. Die 7.000 € zählen nicht mit: KV 3 mit „prüfen“, nicht versicherungsfrei.",
+      "antworten": {
+        "person": {
+          "wie": "in unbezahltem Urlaub, Aushilfe",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Firma 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "7000.00",
+                "jobStundenWoche": "38.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis 19.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "2500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-20",
+      "titel": "Unbezahlter Urlaub anderswo mit 3.000 €, Aushilfe mit 1.500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 7 Abs. 3 SGB IV"
+      },
+      "sachverhalt": "Übergangsbereich mit „prüfen“: Dauert der unbezahlte Urlaub höchstens einen Monat, besteht die andere Beschäftigung fort und zählt mit.",
+      "antworten": {
+        "person": {
+          "wie": "in unbezahltem Urlaub, Aushilfe"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis 19.04.2026"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": true,
+            "nennt": ["länger als einen Monat dauert: ", "§ 7 Abs. 3 S. 1 SGB IV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-21",
+      "titel": "Unbezahlter Urlaub anderswo mit 3.000 €, zwei Minijobs",
+      "sachverhalt": "Die Minijobs mit 400 € und 200 € werden zusammengerechnet und bleiben unter der Grenze: 109 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "in unbezahltem Urlaub, Aushilfe",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Firma 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00",
+                "jobStundenWoche": "38.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Firma 2",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "200.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis 19.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "400.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agKurzfristigArbeitstage": "200",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-22",
+      "titel": "Unbezahlter Urlaub anderswo mit 0 €, zwei Minijobs",
+      "sachverhalt": "Wie mit 3.000 €: 109 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "in unbezahltem Urlaub, Aushilfe",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Firma 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "0.00",
+                "jobStundenWoche": "38.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Firma 2",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "200.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis 19.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "400.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agKurzfristigArbeitstage": "200",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-23",
+      "titel": "Elternzeit bei diesem Arbeitgeber, zwei Minijobs",
+      "sachverhalt": "Die Elternzeit hier wird gelesen wie eine Elternzeit bei einem anderen Arbeitgeber: gleiche Vorschläge, gleiche Begründung.",
+      "antworten": {
+        "person": {
+          "wie": "in unbezahltem Urlaub, Aushilfe",
+          "antworten": {
+            "ruhendeBeschaeftigung": "elternzeitHier",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Firma 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "0.00",
+                "jobStundenWoche": "38.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Firma 2",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "200.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis 19.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "400.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agKurzfristigArbeitstage": "200",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true,
+            "nennt": [
+              "ruht in der Elternzeit und zählt nicht mit",
+              "Minijobs zusammen 600,00 € im Monat; innerhalb"
+            ]
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": [
+              "ruht in der Elternzeit und zählt nicht mit",
+              "Minijobs zusammen 600,00 € im Monat; innerhalb"
+            ]
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true,
+            "nennt": [
+              "ruht in der Elternzeit und zählt nicht mit",
+              "Minijobs zusammen 600,00 € im Monat; innerhalb"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-24",
+      "titel": "Elternzeit bei einem anderen Arbeitgeber, zwei Minijobs",
+      "sachverhalt": "Gegenstück zur Elternzeit bei diesem Arbeitgeber: gleiche Vorschläge, gleiche Begründung.",
+      "antworten": {
+        "person": {
+          "wie": "in Elternzeit bei einem anderen Arbeitgeber",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Firma 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "0.00",
+                "jobStundenWoche": "38.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Firma 2",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "200.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis 19.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "400.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agKurzfristigArbeitstage": "200",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true,
+            "nennt": [
+              "ruht in der Elternzeit und zählt nicht mit",
+              "Minijobs zusammen 600,00 € im Monat; innerhalb"
+            ]
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": [
+              "ruht in der Elternzeit und zählt nicht mit",
+              "Minijobs zusammen 600,00 € im Monat; innerhalb"
+            ]
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true,
+            "nennt": [
+              "ruht in der Elternzeit und zählt nicht mit",
+              "Minijobs zusammen 600,00 € im Monat; innerhalb"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-25",
+      "titel": "Laufende Hauptbeschäftigung mit 3.000 €, Aushilfe mit 1.500 €",
+      "sachverhalt": "Die Hauptbeschäftigung ruht nicht: Sie zählt mit, die Aushilfe liegt nicht im Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "in unbezahltem Urlaub, Aushilfe",
+          "antworten": {
+            "ruhendeBeschaeftigung": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis 19.04.2026"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

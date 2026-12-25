@@ -1,0 +1,381 @@
+{
+  "titel": "Werkstudent: Zeiten über 20 Wochenstunden im letzten Jahr, erlaubt sind 26 Wochen",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Rundschreiben Studenten und Praktikanten 2016, Tz. A 1.2.4"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Student mit Zeiten über 20 Wochenstunden": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": true,
+        "ueber20hZeiten": [
+          {
+            "rowId": "r1",
+            "ueber20hVon": "2025-12-01",
+            "ueber20hBis": "2025-12-31",
+            "ueber20hStunden": "38.00"
+          }
+        ]
+      }
+    },
+    "Werkstudentenjob, 18 Stunden": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "Werkstudentenjob in den Semesterferien": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-10",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": true,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": true,
+        "agBefristetBis": "2026-10-14"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-W26-01",
+      "titel": "Semesterferien, die frühere Zeit liegt über ein Jahr zurück",
+      "sachverhalt": "Das Jahr bis zum 14.10.2026 beginnt am 15.10.2025. Die Zeit bis zum 15.09.2025 zählt nicht mehr; es bleiben die 97 Tage dieser Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Student mit Zeiten über 20 Wochenstunden",
+          "antworten": {
+            "ueber20hZeiten": [
+              {
+                "rowId": "r1",
+                "ueber20hVon": "2025-08-01",
+                "ueber20hBis": "2025-09-15",
+                "ueber20hStunden": "38.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob in den Semesterferien"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nennt": ["zusammen 97 Kalendertage, erlaubt sind 182"]
+        },
+        "keineHinweise": ["werkstudentFraglich"]
+      }
+    },
+    {
+      "id": "PF-W26-02",
+      "titel": "Semesterferien nach einem Monat über 20 Stunden",
+      "sachverhalt": "31 Tage im Dezember und 97 Tage jetzt sind 128 Tage und damit weniger als 182.",
+      "antworten": {
+        "person": {
+          "wie": "Student mit Zeiten über 20 Wochenstunden"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob in den Semesterferien"
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nennt": ["zusammen 128"]
+        }
+      }
+    },
+    {
+      "id": "PF-W26-03",
+      "titel": "25 Stunden mit Arbeit am Wochenende, befristet",
+      "sachverhalt": "Die Stunden über 20 liegen am Wochenende oder abends. Mit der früheren Zeit bleiben es höchstens 26 Wochen.",
+      "antworten": {
+        "person": {
+          "wie": "Student mit Zeiten über 20 Wochenstunden",
+          "antworten": {
+            "ueber20hZeiten": [
+              {
+                "rowId": "r1",
+                "ueber20hVon": "2025-08-01",
+                "ueber20hBis": "2025-09-15",
+                "ueber20hStunden": "38.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agBefristet": true,
+            "agVorlesungszeitStunden": "25.00",
+            "agRandzeiten": true,
+            "agBefristetBis": "2026-06-15"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-W26-04",
+      "titel": "Semesterferien, privat versichert und im Versorgungswerk befreit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten 2016, Tz. A 1.2.4"
+      },
+      "sachverhalt": "Es fällt kein Beitrag an. Zu melden ist nur die Unfallversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Student mit Zeiten über 20 Wochenstunden",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "ueber20hZeiten": [
+              {
+                "rowId": "r1",
+                "ueber20hVon": "2025-08-01",
+                "ueber20hBis": "2025-09-15",
+                "ueber20hStunden": "38.00"
+              }
+            ],
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob in den Semesterferien"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-W26-05",
+      "titel": "Genau 182 Tage",
+      "sachverhalt": "85 Tage früher und 97 Tage jetzt ergeben genau 26 Wochen; die Werkstudentenregel gilt noch.",
+      "antworten": {
+        "person": {
+          "wie": "Student mit Zeiten über 20 Wochenstunden",
+          "antworten": {
+            "ueber20hZeiten": [
+              {
+                "rowId": "r1",
+                "ueber20hVon": "2025-12-01",
+                "ueber20hBis": "2026-02-23",
+                "ueber20hStunden": "38.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob in den Semesterferien"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-W26-06",
+      "titel": "183 Tage",
+      "sachverhalt": "Mit einem Tag mehr sind 26 Wochen überschritten: voll versicherungspflichtig, mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Student mit Zeiten über 20 Wochenstunden",
+          "antworten": {
+            "ueber20hZeiten": [
+              {
+                "rowId": "r1",
+                "ueber20hVon": "2025-12-01",
+                "ueber20hBis": "2026-02-24",
+                "ueber20hStunden": "38.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob in den Semesterferien"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-W26-07",
+      "titel": "Das Ende der früheren Zeit fehlt",
+      "sachverhalt": "Ohne das Ende lassen sich die Tage nicht zählen; der Vorschlag bleibt mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Student mit Zeiten über 20 Wochenstunden",
+          "antworten": {
+            "ueber20hZeiten": [
+              {
+                "rowId": "r1",
+                "ueber20hVon": "2025-12-01",
+                "ueber20hStunden": "38.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob in den Semesterferien"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-W26-08",
+      "titel": "Die Stunden der früheren Zeit fehlen",
+      "sachverhalt": "Ohne die Wochenstunden steht nicht fest, ob die Zeit zählt.",
+      "antworten": {
+        "person": {
+          "wie": "Student mit Zeiten über 20 Wochenstunden",
+          "antworten": {
+            "ueber20hZeiten": [
+              {
+                "rowId": "r1",
+                "ueber20hVon": "2025-12-01",
+                "ueber20hBis": "2025-12-31"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob in den Semesterferien"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-W26-09",
+      "titel": "Der Ferienjob ist nicht befristet",
+      "sachverhalt": "Ohne ein Ende dieser Beschäftigung lassen sich die 26 Wochen nicht zählen.",
+      "antworten": {
+        "person": {
+          "wie": "Student mit Zeiten über 20 Wochenstunden"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob in den Semesterferien",
+          "antworten": {
+            "agBefristet": false
+          },
+          "ohne": ["agBefristetBis"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

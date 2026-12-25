@@ -1,0 +1,397 @@
+{
+  "titel": "Kurzfristige Aushilfe im Anschluss an eine Beschäftigung beim selben Arbeitgeber",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.4"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Aushilfe, bis Februar in einem Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": true,
+        "vorbeschaeftigungen": [
+          {
+            "rowId": "r1",
+            "vbVon": "2026-01-01",
+            "vbBis": "2026-02-28",
+            "vbArt": "minijob",
+            "vbEntgeltMonat": "900.00"
+          }
+        ]
+      }
+    },
+    "Studentin, bis Februar in einem Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "werkstudent",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "vorbeschJahr": true,
+        "vorbeschaeftigungen": [
+          {
+            "rowId": "r1",
+            "vbVon": "2026-01-01",
+            "vbBis": "2026-02-28",
+            "vbArt": "minijob",
+            "vbEntgeltMonat": "900.00"
+          }
+        ]
+      }
+    },
+    "Aushilfe März und April, früher schon hier beschäftigt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30",
+        "agFrueherBeschaeftigt": true,
+        "agErsteintritt": "2026-01-01"
+      }
+    },
+    "Werkstudentenjob März und April, früher schon hier beschäftigt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agBefristetBis": "2026-04-30",
+        "agFrueherBeschaeftigt": true,
+        "agErsteintritt": "2026-01-01"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-GA-01",
+      "titel": "Aushilfe ab März, bis Februar Minijob beim selben Arbeitgeber",
+      "sachverhalt": "Geht die Beschäftigung beim selben Arbeitgeber praktisch weiter, ist sie nicht kurzfristig: 110 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, bis Februar in einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, früher schon hier beschäftigt"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["B 2.4"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GA-02",
+      "titel": "Aushilfe ab März, im Februar Hauptbeschäftigung beim selben Arbeitgeber",
+      "sachverhalt": "Geht die Beschäftigung beim selben Arbeitgeber praktisch weiter, ist sie nicht kurzfristig: 110 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, bis Februar in einem Minijob",
+          "antworten": {
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbVon": "2026-02-01",
+                "vbBis": "2026-02-28",
+                "vbArt": "mehr",
+                "vbEntgeltMonat": "900.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, früher schon hier beschäftigt"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["B 2.4"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GA-03",
+      "titel": "Aushilfe ab 2. Januar, Beschäftigung beim selben Arbeitgeber seit 2020",
+      "sachverhalt": "Nach früheren Beschäftigungen in diesem Jahr gefragt, sagt die Person zu Recht „Nein“: Die frühere endete im Vorjahr. Wegen des Anschlusses trotzdem „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, bis Februar in einem Minijob",
+          "antworten": {
+            "vorbeschJahr": false
+          },
+          "ohne": ["vorbeschaeftigungen"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, früher schon hier beschäftigt",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-01-02",
+            "agKurzfristigBis": "2026-02-28",
+            "agBefristetBis": "2026-02-28",
+            "agErsteintritt": "2020-05-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["B 2.4"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GA-04",
+      "titel": "Werkstudentenjob von zwei Monaten, bis Februar Minijob beim selben Arbeitgeber",
+      "sachverhalt": "Dasselbe gilt für einen kurzen Werkstudentenjob: 110 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, bis Februar in einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob März und April, früher schon hier beschäftigt"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GA-05",
+      "titel": "Aushilfe ab April, Minijob beim selben Arbeitgeber bis Januar",
+      "sachverhalt": "Zwei Monate liegen dazwischen: eine neue Beschäftigung, kurzfristig ohne „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, bis Februar in einem Minijob",
+          "antworten": {
+            "status": "haushalt",
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbVon": "2025-06-01",
+                "vbBis": "2025-12-31",
+                "vbArt": "minijob",
+                "vbEntgeltMonat": "900.00"
+              },
+              {
+                "rowId": "r2",
+                "vbVon": "2026-01-01",
+                "vbBis": "2026-01-31",
+                "vbArt": "minijob",
+                "vbEntgeltMonat": "900.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, früher schon hier beschäftigt",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-04-01",
+            "agKurzfristigBis": "2026-05-31",
+            "agBefristetBis": "2026-05-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["B 2.4)"]
+        }
+      }
+    },
+    {
+      "id": "PF-GA-06",
+      "titel": "Aushilfe ab März, frühere kurzfristige Aushilfe beim selben Arbeitgeber",
+      "sachverhalt": "Auf eine kurzfristige Aushilfe darf eine weitere folgen, solange die Zeitgrenzen eingehalten sind.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, bis Februar in einem Minijob",
+          "antworten": {
+            "status": "haushalt",
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbVon": "2026-01-01",
+                "vbBis": "2026-01-20",
+                "vbArt": "kurzfristig",
+                "vbEntgeltMonat": "900.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, früher schon hier beschäftigt"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["B 2.4)"]
+        }
+      }
+    },
+    {
+      "id": "PF-GA-07",
+      "titel": "Aushilfe ab März, vor Jahren beim selben Arbeitgeber beschäftigt",
+      "sachverhalt": "In diesem Jahr gab es keine Beschäftigung: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, bis Februar in einem Minijob",
+          "antworten": {
+            "status": "haushalt",
+            "vorbeschJahr": false
+          },
+          "ohne": ["elternzeitAnderswo", "vorbeschaeftigungen"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, früher schon hier beschäftigt",
+          "antworten": {
+            "agErsteintritt": "2020-05-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["B 2.4)"]
+        }
+      }
+    },
+    {
+      "id": "PF-GA-08",
+      "titel": "Aushilfe ab März, bis Februar Minijob bei einem anderen Arbeitgeber",
+      "sachverhalt": "Der frühere Minijob war anderswo: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, bis Februar in einem Minijob",
+          "antworten": {
+            "status": "haushalt"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, früher schon hier beschäftigt",
+          "antworten": {
+            "agFrueherBeschaeftigt": false
+          },
+          "ohne": ["agErsteintritt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["B 2.4)"]
+        }
+      }
+    }
+  ]
+}

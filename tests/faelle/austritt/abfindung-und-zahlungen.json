@@ -1,0 +1,229 @@
+{
+  "titel": "Austritt: Abfindung und andere Zahlungen wegen des Endes",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "§ 158 SGB III"
+  },
+  "fassungen": {
+    "ab": "0.1.0"
+  },
+  "vorlagen": {
+    "Aufhebungsvertrag": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "aufhebungsvertrag",
+        "agSonderfall": "keiner"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "AU-AZ-01",
+      "titel": "Kündigung durch den Arbeitgeber mit Abfindung",
+      "sachverhalt": "Das Arbeitslosengeld kann ruhen, gleich wer gekündigt hat.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungArbeitgeber",
+            "agSonderfall": "keiner",
+            "agAbfindung": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abfindungRuhen": true
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-02",
+      "titel": "Kündigung durch den Arbeitgeber ohne Abfindung",
+      "sachverhalt": "Ohne Abfindung ruht das Arbeitslosengeld deswegen nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungArbeitgeber",
+            "agSonderfall": "keiner",
+            "agAbfindung": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["abfindungRuhen"]
+      }
+    },
+    {
+      "id": "AU-AZ-03",
+      "titel": "Kündigung durch die Person mit Abfindung",
+      "sachverhalt": "Das Arbeitslosengeld kann ruhen, gleich wer gekündigt hat.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungPerson",
+            "agSonderfall": "keiner",
+            "agAbfindung": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abfindungRuhen": true
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-04",
+      "titel": "Kündigung durch die Person ohne Abfindung",
+      "sachverhalt": "Ohne Abfindung ruht das Arbeitslosengeld deswegen nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungPerson",
+            "agSonderfall": "keiner",
+            "agAbfindung": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["abfindungRuhen"]
+      }
+    },
+    {
+      "id": "AU-AZ-05",
+      "titel": "Aufhebungsvertrag mit Abfindung",
+      "sachverhalt": "Das Arbeitslosengeld kann ruhen, gleich wer gekündigt hat.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "aufhebungsvertrag",
+            "agSonderfall": "keiner",
+            "agAbfindung": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abfindungRuhen": true
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-06",
+      "titel": "Aufhebungsvertrag ohne Abfindung",
+      "sachverhalt": "Ohne Abfindung ruht das Arbeitslosengeld deswegen nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "aufhebungsvertrag",
+            "agSonderfall": "keiner",
+            "agAbfindung": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["abfindungRuhen"]
+      }
+    },
+    {
+      "id": "AU-AZ-07",
+      "titel": "Aufhebungsvertrag mit 30.000 € Abfindung",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "§ 158 Abs. 1 Satz 6, 7 SGB III"
+      },
+      "sachverhalt": "Beiträge des Arbeitgebers an die Rentenversicherung oder ein Versorgungswerk zählen ab dem 50. Lebensjahr nicht mit; der Hinweis sagt es.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agAbfindung": "ja",
+            "agAbfindungBrutto": "30000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abfindungRuhen": {
+            "nennt": ["§ 187a SGB VI", "Versorgungswerk"]
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-08",
+      "titel": "Abfindung im Aufhebungsvertrag, der Arbeitgeber hätte nicht gekündigt",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Zu fragen ist trotzdem, ob es die Abfindung auch bei einer Kündigung gegeben hätte.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agHaetteGekuendigt": "nein",
+            "agAbfindung": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agAbfindungAuchBeiAgKuendigung"]
+      }
+    },
+    {
+      "id": "AU-AZ-09",
+      "titel": "Entgelt nach dem Ende steht noch nicht fest",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Die Leistung ist ungewiss; dann ist der Grund zu nennen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agEntgeltUeberEnde": "offen"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agUngewissGrund"],
+        "vorschlaege": {
+          "leistungBeiBeendigung": {
+            "wert": "ungewiss"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-10",
+      "titel": "Vorruhestandsleistung",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Beginn und Anteil am Bruttoentgelt gehören in die Bescheinigung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agAbfindung": "nein",
+            "agVorruhestand": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agVorruhestandAb", "agVorruhestandProzent"],
+        "vorschlaege": {
+          "leistungBeiBeendigung": {
+            "wert": "ja"
+          }
+        },
+        "hinweise": {
+          "vorruhestand": true
+        }
+      }
+    }
+  ]
+}

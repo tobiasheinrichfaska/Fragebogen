@@ -1,0 +1,315 @@
+{
+  "titel": "Vorruhestandsgeld neben einer Altersrente: wann es einen Übergangsbereich gibt",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 20 Abs. 2 SGB IV; Rundschreiben Übergangsbereich, Tz. 4.3.6.3"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Rentner mit Altersvollrente nach der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "renteSeit": "2024-02-01",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Vorruhestandsgeld, 3.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "keines",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "vorruhestand",
+        "agVorruhestandBetrag": "3000.00"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-VGR-01",
+      "titel": "Vorruhestandsgeld und Altersrente eines Versorgungswerks, privat versichert",
+      "sachverhalt": "Vor der Regelaltersgrenze ist offen, ob die Rente von der Rentenversicherung befreit. Fällt kein Beitrag an, gibt es keinen Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1963-05-05",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "rentenart": "versorgungswerkAlter",
+            "renteSeit": "2025-06-01",
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true,
+            "nennt": ["rentenversicherungsfrei"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VGR-02",
+      "titel": "Vorruhestandsgeld und Altersvollrente, privat versichert",
+      "sachverhalt": "Kein Beitrag ist fällig: kein Übergangsbereich, daran ist nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1963-05-05",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "renteSeit": "2025-06-01",
+            "pkvBestand2002": "nein"
+          },
+          "ohne": ["rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VGR-03",
+      "titel": "Vorruhestandsgeld und Altersrente eines Versorgungswerks, nicht versichert",
+      "sachverhalt": "Vor der Regelaltersgrenze ist offen, ob die Rente von der Rentenversicherung befreit. Fällt kein Beitrag an, gibt es keinen Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1963-05-05",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "rentenart": "versorgungswerkAlter",
+            "renteSeit": "2025-06-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true,
+            "nennt": ["rentenversicherungsfrei"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VGR-04",
+      "titel": "Vorruhestandsgeld und Altersvollrente, nicht versichert",
+      "sachverhalt": "Kein Beitrag ist fällig: kein Übergangsbereich, daran ist nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1963-05-05",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "renteSeit": "2025-06-01"
+          },
+          "ohne": ["rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VGR-05",
+      "titel": "Vorruhestandsgeld, Rente eines Versorgungswerks, Verzicht auf die Rentenversicherungsfreiheit",
+      "sachverhalt": "Mit dem Verzicht ist ein Rentenbeitrag fällig. Dann gilt der Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1963-05-05",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "rentenart": "versorgungswerkAlter",
+            "renteSeit": "2025-06-01",
+            "rvVerzicht": "ja",
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VGR-06",
+      "titel": "Vorruhestandsgeld, Rente eines Versorgungswerks, gesetzlich krankenversichert",
+      "sachverhalt": "Ein Beitrag zur Krankenversicherung ist fällig; der Übergangsbereich gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1963-05-05",
+            "versorgungswerk": "befreit",
+            "rentenart": "versorgungswerkAlter",
+            "renteSeit": "2025-06-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3001",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VGR-07",
+      "titel": "Vorruhestandsgeld, Rente eines Versorgungswerks, nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Der Anteil des Arbeitgebers zur Rentenversicherung gilt nur für Beschäftigte, nicht für Vorruhestandsgeld. Es ist kein Beitrag fällig.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "rentenart": "versorgungswerkAlter",
+            "renteSeit": "2025-06-01",
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

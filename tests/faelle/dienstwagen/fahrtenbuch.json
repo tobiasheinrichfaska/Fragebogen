@@ -1,0 +1,499 @@
+{
+  "titel": "Dienstwagen: Fahrtenbuch statt 1-%-Regelung",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 8 Abs. 2 Satz 4 EStG"
+  },
+  "fassungen": {
+    "ab": "1.3.0"
+  },
+  "vorlagen": {
+    "Verbrenner für 50.000 €, privat erlaubt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "verbrenner",
+        "agListenpreis": "50000.00",
+        "agSonderausstattung": "0.00",
+        "agPrivatnutzung": true,
+        "agErsteTaetigkeitsstaette": "ja",
+        "agFahrtenWohnung": false
+      }
+    },
+    "Hybrid ohne Stecker für 50.000 €, privat erlaubt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "hybrid",
+        "agListenpreis": "50000.00",
+        "agSonderausstattung": "0.00",
+        "agPrivatnutzung": true,
+        "agErsteTaetigkeitsstaette": "ja",
+        "agFahrtenWohnung": false
+      }
+    },
+    "Elektroauto für 50.000 €, privat erlaubt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "elektro",
+        "agListenpreis": "50000.00",
+        "agSonderausstattung": "0.00",
+        "agAnschaffung": "2025-03-01",
+        "agErstUeberlassungPrivat": "2025-03-01",
+        "agPrivatnutzung": true,
+        "agErsteTaetigkeitsstaette": "ja",
+        "agFahrtenWohnung": false
+      }
+    },
+    "Plug-in-Hybrid für 50.000 €, privat erlaubt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "plugin",
+        "agListenpreis": "50000.00",
+        "agSonderausstattung": "0.00",
+        "agCo2": "40",
+        "agReichweite": "80",
+        "agErstUeberlassungPrivat": "2025-03-01",
+        "agPrivatnutzung": true,
+        "agErsteTaetigkeitsstaette": "ja",
+        "agFahrtenWohnung": false
+      }
+    },
+    "Brennstoffzellenauto für 50.000 €, privat erlaubt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "brennstoff",
+        "agListenpreis": "50000.00",
+        "agSonderausstattung": "0.00",
+        "agAnschaffung": "2025-03-01",
+        "agErstUeberlassungPrivat": "2025-03-01",
+        "agPrivatnutzung": true,
+        "agErsteTaetigkeitsstaette": "ja",
+        "agFahrtenWohnung": false
+      }
+    },
+    "Verbrenner mit Fahrtenbuch, nicht privat": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "verbrenner",
+        "agSonderfaelle": ["fahrtenbuch"],
+        "agPrivatnutzung": false,
+        "agErsteTaetigkeitsstaette": "ja"
+      }
+    },
+    "Arbeitsweg mit Fahrtenbuch, weniger als fünf Tage vor Ort": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agPrivatnutzung": false,
+        "agErsteTaetigkeitsstaette": "ja",
+        "agFahrtenWohnung": true,
+        "agPauschal15": false,
+        "agSonderfaelle": ["fahrtenbuch", "wenigerTage"]
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "DW-FB-01",
+      "titel": "Verbrenner mit Fahrtenbuch",
+      "sachverhalt": "Mit einem Fahrtenbuch zählen die tatsächlichen Kosten, kein Anteil vom Listenpreis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Verbrenner für 50.000 €, privat erlaubt",
+          "antworten": {
+            "agSonderfaelle": ["fahrtenbuch"]
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "pruefen": true,
+            "nennt": ["§ 8 Abs. 2 Satz 4 EStG"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-FB-02",
+      "titel": "Verbrenner ohne Fahrtenbuch",
+      "sachverhalt": "Dasselbe Auto ohne Fahrtenbuch: Der Anteil vom Listenpreis bleibt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Verbrenner für 50.000 €, privat erlaubt",
+          "antworten": {
+            "agSonderfaelle": ["keine"]
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "1 %",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-FB-03",
+      "titel": "Hybrid ohne Stecker mit Fahrtenbuch",
+      "sachverhalt": "Mit einem Fahrtenbuch zählen die tatsächlichen Kosten, kein Anteil vom Listenpreis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Hybrid ohne Stecker für 50.000 €, privat erlaubt",
+          "antworten": {
+            "agSonderfaelle": ["fahrtenbuch"]
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "pruefen": true,
+            "nennt": ["§ 8 Abs. 2 Satz 4 EStG"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-FB-04",
+      "titel": "Hybrid ohne Stecker ohne Fahrtenbuch",
+      "sachverhalt": "Dasselbe Auto ohne Fahrtenbuch: Der Anteil vom Listenpreis bleibt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Hybrid ohne Stecker für 50.000 €, privat erlaubt",
+          "antworten": {
+            "agSonderfaelle": ["keine"]
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "1 %",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-FB-05",
+      "titel": "Elektroauto mit Fahrtenbuch",
+      "sachverhalt": "Mit einem Fahrtenbuch zählen die tatsächlichen Kosten, kein Anteil vom Listenpreis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto für 50.000 €, privat erlaubt",
+          "antworten": {
+            "agSonderfaelle": ["fahrtenbuch"]
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "pruefen": true,
+            "nennt": ["§ 8 Abs. 2 Satz 4 EStG"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-FB-06",
+      "titel": "Elektroauto ohne Fahrtenbuch",
+      "sachverhalt": "Dasselbe Auto ohne Fahrtenbuch: Der Anteil vom Listenpreis bleibt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto für 50.000 €, privat erlaubt",
+          "antworten": {
+            "agSonderfaelle": ["keine"]
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,25 %",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-FB-07",
+      "titel": "Plug-in-Hybrid mit Fahrtenbuch",
+      "sachverhalt": "Mit einem Fahrtenbuch zählen die tatsächlichen Kosten, kein Anteil vom Listenpreis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Plug-in-Hybrid für 50.000 €, privat erlaubt",
+          "antworten": {
+            "agSonderfaelle": ["fahrtenbuch"]
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "pruefen": true,
+            "nennt": ["§ 8 Abs. 2 Satz 4 EStG"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-FB-08",
+      "titel": "Plug-in-Hybrid ohne Fahrtenbuch",
+      "sachverhalt": "Dasselbe Auto ohne Fahrtenbuch: Der Anteil vom Listenpreis bleibt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Plug-in-Hybrid für 50.000 €, privat erlaubt",
+          "antworten": {
+            "agSonderfaelle": ["keine"]
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,5 %",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-FB-09",
+      "titel": "Brennstoffzellenauto mit Fahrtenbuch",
+      "sachverhalt": "Mit einem Fahrtenbuch zählen die tatsächlichen Kosten, kein Anteil vom Listenpreis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Brennstoffzellenauto für 50.000 €, privat erlaubt",
+          "antworten": {
+            "agSonderfaelle": ["fahrtenbuch"]
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "pruefen": true,
+            "nennt": ["§ 8 Abs. 2 Satz 4 EStG"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-FB-10",
+      "titel": "Brennstoffzellenauto ohne Fahrtenbuch",
+      "sachverhalt": "Dasselbe Auto ohne Fahrtenbuch: Der Anteil vom Listenpreis bleibt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Brennstoffzellenauto für 50.000 €, privat erlaubt",
+          "antworten": {
+            "agSonderfaelle": ["keine"]
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,25 %",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-FB-11",
+      "titel": "Fahrtenbuch, Privatnutzung und Arbeitsweg nicht erlaubt",
+      "sachverhalt": "Das Verbot geht vor: Es gibt nichts anzusetzen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Verbrenner mit Fahrtenbuch, nicht privat",
+          "antworten": {
+            "agFahrtenWohnung": false
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "nennt": ["Privatnutzung nicht erlaubt"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-FB-12",
+      "titel": "Fahrtenbuch, nur der Arbeitsweg erlaubt",
+      "sachverhalt": "Das Verbot geht vor. Die 0,03 % für den Arbeitsweg gelten mit einem Fahrtenbuch nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Verbrenner mit Fahrtenbuch, nicht privat",
+          "antworten": {
+            "agFahrtenWohnung": true
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "nennt": ["Privatnutzung nicht erlaubt", "(mit einem Fahrtenbuch gelten sie nicht)"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-FB-13",
+      "titel": "Fahrtenbuch, weniger als fünf Tage vor Ort, keine Pauschalierung",
+      "sachverhalt": "Weder 0,03 % im Monat noch 0,002 % je Fahrtag gelten; dazu darf kein Hinweis kommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Arbeitsweg mit Fahrtenbuch, weniger als fünf Tage vor Ort"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallFahrtenbuch": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-FB-14",
+      "titel": "Fahrtenbuch, weniger als fünf Tage vor Ort, auch privat erlaubt",
+      "sachverhalt": "Dasselbe, wenn private Fahrten erlaubt sind.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Arbeitsweg mit Fahrtenbuch, weniger als fünf Tage vor Ort",
+          "antworten": {
+            "agPrivatnutzung": true
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallFahrtenbuch": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-FB-15",
+      "titel": "Fahrtenbuch mit 15 % Pauschalsteuer, 1 Tag vor Ort",
+      "sachverhalt": "Für die Pauschalierung zählen 3 statt 15 Fahrten im Monat. Der Hinweis sagt dazu, dass die 0,03 % mit einem Fahrtenbuch nicht gelten.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Arbeitsweg mit Fahrtenbuch, weniger als fünf Tage vor Ort",
+          "antworten": {
+            "agPauschal15": true,
+            "agTageVorOrt": "tage1"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallFahrtenbuch": true,
+          "pauschaleTage1": {
+            "nennt": [
+              "Arbeitstage vor Ort je Woche: 1. Für die Pauschalierung mit 15 % gelten dann 3 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert (mit einem Fahrtenbuch gelten sie nicht)."
+            ]
+          }
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-FB-16",
+      "titel": "Fahrtenbuch mit 15 % Pauschalsteuer, 2 Tage vor Ort",
+      "sachverhalt": "Für die Pauschalierung zählen 6 statt 15 Fahrten im Monat. Der Hinweis sagt dazu, dass die 0,03 % mit einem Fahrtenbuch nicht gelten.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Arbeitsweg mit Fahrtenbuch, weniger als fünf Tage vor Ort",
+          "antworten": {
+            "agPauschal15": true,
+            "agTageVorOrt": "tage2"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallFahrtenbuch": true,
+          "pauschaleTage2": {
+            "nennt": [
+              "Arbeitstage vor Ort je Woche: 2. Für die Pauschalierung mit 15 % gelten dann 6 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert (mit einem Fahrtenbuch gelten sie nicht)."
+            ]
+          }
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-FB-17",
+      "titel": "Fahrtenbuch mit 15 % Pauschalsteuer, 3 Tage vor Ort",
+      "sachverhalt": "Für die Pauschalierung zählen 9 statt 15 Fahrten im Monat. Der Hinweis sagt dazu, dass die 0,03 % mit einem Fahrtenbuch nicht gelten.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Arbeitsweg mit Fahrtenbuch, weniger als fünf Tage vor Ort",
+          "antworten": {
+            "agPauschal15": true,
+            "agTageVorOrt": "tage3"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallFahrtenbuch": true,
+          "pauschaleTage3": {
+            "nennt": [
+              "Arbeitstage vor Ort je Woche: 3. Für die Pauschalierung mit 15 % gelten dann 9 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert (mit einem Fahrtenbuch gelten sie nicht)."
+            ]
+          }
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-FB-18",
+      "titel": "Fahrtenbuch mit 15 % Pauschalsteuer, 4 Tage vor Ort",
+      "sachverhalt": "Für die Pauschalierung zählen 12 statt 15 Fahrten im Monat. Der Hinweis sagt dazu, dass die 0,03 % mit einem Fahrtenbuch nicht gelten.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Arbeitsweg mit Fahrtenbuch, weniger als fünf Tage vor Ort",
+          "antworten": {
+            "agPauschal15": true,
+            "agTageVorOrt": "tage4"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallFahrtenbuch": true,
+          "pauschaleTage4": {
+            "nennt": [
+              "Arbeitstage vor Ort je Woche: 4. Für die Pauschalierung mit 15 % gelten dann 12 Fahrten im Monat statt 15; die 0,03 % je Entfernungskilometer bleiben unverändert (mit einem Fahrtenbuch gelten sie nicht)."
+            ]
+          }
+        },
+        "keineHinweise": ["*"]
+      }
+    }
+  ]
+}

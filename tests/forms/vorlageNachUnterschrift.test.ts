@@ -1,7 +1,8 @@
 // What a role that only prefills writes for the others after they signed (audit of December 2026,
 // finding F3.2): the Kanzlei's restrictions in the Zustimmung are part of what the client consents
 // to, but the client who signed first, or over an older version, never saw them. The Kanzlei gets a
-// check hint — nothing is blocked, no seal changes. Fictitious data.
+// check hint — nothing is blocked, no seal changes. Cases with one version per part stand in
+// tests/faelle/steuerfreigabe/; here are the sequences with later versions. Fictitious data.
 import { hintLine, checkHints } from '../../src/logic/hints';
 import { verifyQuestionnaire } from '../../src/logic/verify';
 import { completenessGaps } from '../../src/logic/requirements';
@@ -74,14 +75,6 @@ describe.each(VERSIONS)('Zustimmung %s: restrictions the signer never saw', (ver
   const spouse = (s: Session, minute: number) =>
     station(s, 'ehegatte', minute, { ehegatteName: 'Max Mustermann' }, 'Max Mustermann');
 
-  it('says nothing when both saw them', () => {
-    const kanzlei = station(start, 'kanzlei', 1, {
-      ...RETURNS,
-      einschraenkungenKanzlei: RESTRICTION,
-    });
-    expect(later(spouse(client(kanzlei, 2), 3), form)).toEqual([]);
-  });
-
   it('names a restriction added after client and spouse signed, and one that was taken out', () => {
     const signed = spouse(client(station(start, 'kanzlei', 1, RETURNS), 2), 3);
     const added = station(signed, 'kanzlei', 4, { einschraenkungenKanzlei: RESTRICTION });
@@ -122,28 +115,22 @@ describe.each(VERSIONS)('Zustimmung %s: restrictions the signer never saw', (ver
     expect(later(station(signed, 'kanzlei', 4, {}), form)).toEqual([]);
   });
 
-  it('names it when the client signed before the Kanzlei had a part', () => {
+  it('stays complete when the client signed before the Kanzlei had a part', () => {
+    const ust = (field: string) => (version === '1.0.0' ? {} : { [field]: 'eine' });
     const alone = client(start, 1, {
       zustimmungMandant: 'Erika Musterfrau',
       zustimmungSchreibenVom: '28.10.2026',
       zustimmungErklaerungen: ['ust'],
-      ...(version === '1.0.0' ? {} : { zustimmungUstAnzahl: 'eine' }),
+      ...ust('zustimmungUstAnzahl'),
     });
-    const same = {
+    const restricted = station(alone, 'kanzlei', 2, {
       mandantName: 'Erika Musterfrau',
       vorlageDatum: '28.10.2026',
       erklaerungen: ['ust'],
-      ...(version === '1.0.0' ? {} : { ustAnzahl: 'eine' }),
-    };
-    expect(later(station(alone, 'kanzlei', 2, same), form)).toEqual([]);
-    const restricted = station(alone, 'kanzlei', 2, {
-      ...same,
+      ...ust('ustAnzahl'),
       einschraenkungenKanzlei: RESTRICTION,
     });
     expect(completenessGaps(restricted.questionnaire, form)).toEqual([]);
-    const hints = later(restricted, form);
-    expect(hints.map((hint) => hint.id)).toEqual([HINT]);
-    expect(hints.map(hintLine).join()).toContain(RESTRICTION);
   });
 
   it('waits for the seal: a draft of the Kanzlei says nothing yet', () => {

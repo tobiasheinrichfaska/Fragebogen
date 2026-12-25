@@ -1,0 +1,131 @@
+{
+  "titel": "Austritt: Sonderfälle, die der Fragebogen nicht abdeckt",
+  "herkunft": {
+    "befund": "2026-11-15",
+    "grundlage": "§ 312 SGB III; Vordruck Arbeitsbescheinigung BA II 2"
+  },
+  "fassungen": {
+    "ab": "0.1.0"
+  },
+  "vorlagen": {
+    "Befristung bis 31.12.2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "befristung",
+        "agSonderfall": "keiner",
+        "agEndeArbeitsverhaeltnis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "AU-SF-01",
+      "titel": "Insolvenz",
+      "sachverhalt": "Dafür gelten eigene Regeln. Der Fragebogen schließt den Fall aus.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agSonderfall": "insolvenz"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "sonderfallInsolvenz": true
+        }
+      }
+    },
+    {
+      "id": "AU-SF-02",
+      "titel": "Arbeitskampf",
+      "sachverhalt": "Dafür gelten eigene Regeln. Der Fragebogen schließt den Fall aus.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agSonderfall": "arbeitskampf"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "sonderfallArbeitskampf": true
+        }
+      }
+    },
+    {
+      "id": "AU-SF-03",
+      "titel": "Heimarbeit",
+      "sachverhalt": "Dafür gelten eigene Regeln. Der Fragebogen schließt den Fall aus.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agSonderfall": "heimarbeit"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "sonderfallHeimarbeit": true
+        }
+      }
+    },
+    {
+      "id": "AU-SF-04",
+      "titel": "Wechsel in eine Transfergesellschaft",
+      "sachverhalt": "Dafür gelten eigene Regeln. Der Fragebogen schließt den Fall aus.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agSonderfall": "transfer"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "sonderfallTransfer": true
+        }
+      }
+    },
+    {
+      "id": "AU-SF-05",
+      "titel": "Altersteilzeit endet vorzeitig",
+      "sachverhalt": "Dafür gelten eigene Regeln. Der Fragebogen schließt den Fall aus.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agSonderfall": "altersteilzeitVorzeitig"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "sonderfallAltersteilzeitVorzeitig": true
+        }
+      }
+    },
+    {
+      "id": "AU-SF-06",
+      "titel": "Altersteilzeit endet wie vereinbart",
+      "sachverhalt": "Das ist kein Ausschluss, nur ein Hinweis für die Bescheinigung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agSonderfall": "altersteilzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "hinweise": {
+          "altersteilzeitEnde": true
+        }
+      }
+    }
+  ]
+}

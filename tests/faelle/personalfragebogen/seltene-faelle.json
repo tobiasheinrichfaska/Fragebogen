@@ -1,0 +1,1729 @@
+{
+  "titel": "Seltene Fälle: mit der Kennzeichnung „Seltene Fallkonstellation – prüfen“",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Festlegung der Kanzlei vom 25.12.2026 (häufige Fälle des Personalfragebogens)"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin im Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "minijob",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rvBefreiungWunsch": "nein"
+      }
+    },
+    "Arbeitnehmerin mit einem Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "300.00"
+          }
+        ]
+      }
+    },
+    "Arbeitnehmerin, privat versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "pkvBestand2002": "nein",
+        "kvBefreiung": "nein",
+        "gkvLetzte5Jahre": "ja"
+      }
+    },
+    "Student im Pflichtpraktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "praktikumArt": "pflicht"
+      }
+    },
+    "Student im Werkstudentenjob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "werkstudent",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "vorbeschJahr": false,
+        "rvBefreiungWunsch": "nein"
+      }
+    },
+    "Rentner mit Altersvollrente nach der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "renteSeit": "2024-02-01",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Beamtin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "beamter",
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "beamtBeihilfe": true
+      }
+    },
+    "Selbständige im Hauptberuf": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "selbstaendig",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "selbstHauptberuf": true
+      }
+    },
+    "Arbeitslose mit Arbeitslosengeld": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitslos",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "leistungArbeitslos": "arbeitslosengeld"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Werkstudentenjob, 18 Stunden": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "vorgeschriebenes Praktikum im Studium": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtStudium",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Ausbildung, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "ausbildungsverguetung",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false,
+        "agAusbildungsverguetung": [
+          {
+            "rowId": "r1",
+            "avJahr": "1",
+            "avBetrag": "900.00"
+          }
+        ]
+      }
+    },
+    "Aushilfe im März und April, 40 Arbeitstage": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    },
+    "Vorruhestandsgeld, 3.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "keines",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "vorruhestand",
+        "agVorruhestandBetrag": "3000.00"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-SEL-01",
+      "titel": "Zwei weitere Beschäftigungen",
+      "sachverhalt": "Zwei weitere Beschäftigungen sind zusammen zu beurteilen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "minijob",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "300.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-02",
+      "titel": "Ein zweiter Minijob",
+      "sachverhalt": "Zwei Minijobs werden zusammengerechnet.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "minijob",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "300.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-03",
+      "titel": "Zwei feste Stellen",
+      "sachverhalt": "Zwei Hauptbeschäftigungen: Beiträge und Grenzen betreffen beide Arbeitgeber.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-04",
+      "titel": "Eine feste Stelle neben zwei Minijobs",
+      "sachverhalt": "Von zwei Minijobs neben einer Hauptbeschäftigung bleibt nur einer frei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "minijob",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "300.00",
+                "jobRvBefreit": "nein"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "minijob",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "300.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-05",
+      "titel": "Eine feste Stelle neben einem „Minijob“ für 604 €",
+      "sachverhalt": "604 € liegen über der Grenze von 603 €; die andere Stelle ist kein Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "minijob",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "604.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-06",
+      "titel": "Eine feste Stelle neben einer kurzfristigen Aushilfe",
+      "sachverhalt": "Nur ein Minijob nebenan gilt als häufig, keine kurzfristige Aushilfe.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "300.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-07",
+      "titel": "Eine feste Stelle neben einem Minijob, der erst später beginnt",
+      "sachverhalt": "Der Minijob läuft am ersten Tag noch nicht; später ändert sich die Lage.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "minijob",
+                "jobSeit": "2026-05-01",
+                "jobEntgeltMonat": "300.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-08",
+      "titel": "Eine Ausbildung neben einem Minijob",
+      "sachverhalt": "Eine Ausbildung mit einem Minijob nebenan kommt selten vor.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "minijob",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "300.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-09",
+      "titel": "Eine laufende Ausbildung neben Arbeitslosengeld",
+      "sachverhalt": "Wer schon in einer Ausbildung ist, bekommt in der Regel kein Arbeitslosengeld. Die Angaben passen schlecht zusammen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2024-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-10",
+      "titel": "Eine Altersvollrente mit dem Status arbeitslos",
+      "sachverhalt": "Altersvollrente und arbeitslos passen schlecht zusammen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "status": "arbeitslos",
+            "grundsicherung": false,
+            "artLautVereinbarung": "minijob",
+            "leistungArbeitslos": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-11",
+      "titel": "Ein Arbeitsort im Ausland (feste Stelle)",
+      "sachverhalt": "Bei einem Arbeitsort im Ausland kann das Recht eines anderen Staates gelten.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitsortBundesland": "ausland"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-12",
+      "titel": "Ein Arbeitsort im Ausland (Minijob)",
+      "sachverhalt": "Bei einem Arbeitsort im Ausland kann das Recht eines anderen Staates gelten.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agArbeitsortBundesland": "ausland"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-13",
+      "titel": "Eine Hauptbeschäftigung, die erst später beginnt",
+      "sachverhalt": "Am ersten Tag des Minijobs läuft die Hauptbeschäftigung noch nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-05-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-14",
+      "titel": "Eine Pension",
+      "sachverhalt": "Bei einer Pension kommt es auf Art und Beihilfe an.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "bezugPension": true,
+            "pensionArt": "alter",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-15",
+      "titel": "Eine Rente aus dem Ausland",
+      "sachverhalt": "Ob eine ausländische Rente einer deutschen gleichsteht, ist im Einzelfall zu klären.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "bezugRente": true,
+            "weitereBeschaeftigung": false,
+            "rentenart": "ausland"
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-16",
+      "titel": "Die Rente eines Versorgungswerks",
+      "sachverhalt": "Eine Altersrente eines Versorgungswerks ist selten.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "rentenart": "versorgungswerkAlter"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-17",
+      "titel": "Eine Altersteilrente",
+      "sachverhalt": "Bei einer Teilrente gelten andere Schlüssel als bei der Vollrente.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "bezugRente": true,
+            "weitereBeschaeftigung": false,
+            "rentenart": "altersteil"
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-18",
+      "titel": "Eine Rente, die erst später beginnt",
+      "sachverhalt": "Am ersten Tag läuft die Rente noch nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "renteSeit": "2026-05-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-19",
+      "titel": "Der Verzicht auf die RV-Freiheit",
+      "sachverhalt": "Auf die Freiheit in der Rentenversicherung verzichten nur wenige Rentner.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-20",
+      "titel": "Die Regelaltersgrenze ohne Rente",
+      "sachverhalt": "Wer nach der Regelaltersgrenze keine Rente bezieht, ist selten.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "geburtsdatum": "1958-01-15",
+            "weitereBeschaeftigung": false,
+            "rvNieVersichert": "nein"
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-21",
+      "titel": "Hauptberuflich selbständig",
+      "sachverhalt": "Hauptberuflich Selbständige sind in der Beschäftigung nicht krankenversicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-22",
+      "titel": "Ein Beamter",
+      "sachverhalt": "Bei Beamten kommt es auf Beihilfe und Genehmigung an.",
+      "antworten": {
+        "person": {
+          "wie": "Beamtin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-23",
+      "titel": "Altersteilzeit",
+      "sachverhalt": "Altersteilzeit hat eigene Meldeschlüssel und Regeln.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "altersteilzeit",
+            "agAtzModell": "teilzeit"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-24",
+      "titel": "Vorruhestand",
+      "sachverhalt": "Vorruhestandsgeld hat eigene Meldeschlüssel und Regeln.",
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf",
+          "antworten": {
+            "status": "ruhestand"
+          },
+          "ohne": ["grundsicherung", "selbstHauptberuf"]
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-25",
+      "titel": "Ein Freiwilligendienst",
+      "sachverhalt": "Ein Freiwilligendienst hat eigene Meldeschlüssel und Regeln.",
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf",
+          "antworten": {
+            "status": "dienst"
+          },
+          "ohne": ["grundsicherung", "selbstHauptberuf"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "freiwilligendienst"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-26",
+      "titel": "Ein Urlaubssemester",
+      "sachverhalt": "Im Urlaubssemester gilt die Werkstudentenregel in der Regel nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Werkstudentenjob",
+          "antworten": {
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-27",
+      "titel": "Eine Promotion",
+      "sachverhalt": "Während einer Promotion gilt die Werkstudentenregel in der Regel nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Werkstudentenjob",
+          "antworten": {
+            "studienArt": "promotion"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-28",
+      "titel": "Ein duales Studium",
+      "sachverhalt": "In einem dualen Studium gilt die Werkstudentenregel in der Regel nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Werkstudentenjob",
+          "antworten": {
+            "studienArt": "dual"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-29",
+      "titel": "Ein Werkstudent mit mehr als 20 Wochenstunden",
+      "sachverhalt": "Über 20 Stunden gilt die Werkstudentenregel nur ausnahmsweise.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Werkstudentenjob"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agVorlesungszeitStunden": "25.00",
+            "agRandzeiten": true
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-30",
+      "titel": "Eine ruhende Beschäftigung",
+      "sachverhalt": "Ob eine ruhende Beschäftigung mitzählt, hängt von ihrer Dauer ab.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ],
+            "ruhendeBeschaeftigung": "unbezahlterUrlaub"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agBefristungsart": "kalender"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-31",
+      "titel": "Elternzeit",
+      "sachverhalt": "In der Elternzeit ruht die Hauptbeschäftigung; das ändert die Zusammenrechnung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Hauptarbeitgeber GmbH",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-32",
+      "titel": "Eine Aushilfe einer Arbeitslosen",
+      "sachverhalt": "Bei Arbeitslosen ist eine Aushilfe berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          },
+          "ohne": ["leistungArbeitslos"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agBefristungsart": "kalender"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-33",
+      "titel": "Über der JAEG durch eine Änderung",
+      "sachverhalt": "Wer die Grenze während der Beschäftigung überschreitet, wird erst zum Jahreswechsel frei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agMonatsentgelt": "7500.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler",
+            "agErsteintritt": "2024-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-34",
+      "titel": "Privat versichert unter der JAEG",
+      "sachverhalt": "Unter der Grenze entsteht in der Regel Versicherungspflicht; privat versichert bleibt nur, wer einen Grund hat.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "pkvBestand2026": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-35",
+      "titel": "Eine Befreiung von der Krankenversicherungspflicht",
+      "sachverhalt": "Eine Befreiung ist selten und setzt einen Bescheid voraus.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "pkvBestand2026": "nein",
+            "kvBefreiung": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "7500.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-36",
+      "titel": "Ein Versorgungswerk",
+      "sachverhalt": "Die Befreiung für ein Versorgungswerk betrifft nur einzelne Berufe.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-37",
+      "titel": "In einem anderen Staat versichert",
+      "sachverhalt": "Es gilt das Recht des anderen Staates.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agAuslandSvBetrieb": true,
+            "agSvAusland": true
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-38",
+      "titel": "Eine feste Stelle unter 15 Wochenstunden neben Arbeitslosengeld",
+      "sachverhalt": "Unter 15 Stunden bleibt das Arbeitslosengeld; die Beschäftigung ist in der Arbeitslosenversicherung frei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "900.00",
+            "agWochenstunden": "12.00"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-39",
+      "titel": "Eine feste Stelle für 500 €",
+      "sachverhalt": "Nach dem Entgelt ist es ein Minijob, der Arbeitgeber nennt eine feste Stelle.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-40",
+      "titel": "Über der JAEG mit 12 Wochenstunden neben Arbeitslosengeld",
+      "sachverhalt": "Unter 15 Stunden bleibt das Arbeitslosengeld. Über der Jahresarbeitsentgeltgrenze ist das sehr ungewöhnlich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "7500.00",
+            "agUeberJaeg": true,
+            "agWochenstunden": "12.00",
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-41",
+      "titel": "Über der JAEG mit 14,99 Wochenstunden neben Arbeitslosengeld",
+      "sachverhalt": "Unter 15 Stunden bleibt das Arbeitslosengeld. Über der Jahresarbeitsentgeltgrenze ist das sehr ungewöhnlich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "7500.00",
+            "agUeberJaeg": true,
+            "agWochenstunden": "14.99",
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-42",
+      "titel": "Über der JAEG in Teilzeit mit unbekannten Stunden neben Arbeitslosengeld",
+      "sachverhalt": "In Teilzeit ohne Stundenangabe ist offen, ob das Arbeitslosengeld endet.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "7500.00",
+            "agUeberJaeg": true,
+            "agArbeitszeitmodell": "anderes",
+            "agFirmenzahler": "firmenzahler"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-43",
+      "titel": "Eine Ausbildung unter 15 Wochenstunden neben Arbeitslosengeld",
+      "sachverhalt": "Eine Ausbildung mit 12 Wochenstunden ist ungewöhnlich, und das Arbeitslosengeld bliebe.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €",
+          "antworten": {
+            "agWochenstunden": "12.00"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-44",
+      "titel": "Eine Ausbildung für 300 €",
+      "sachverhalt": "Bis 325 € gilt die Geringverdienergrenze: Der Arbeitgeber trägt alle Beiträge.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-45",
+      "titel": "Eine Ausbildung mit 0 € als Monatsentgelt",
+      "sachverhalt": "Eine Ausbildung ohne Vergütung hat eigene Beitragsregeln.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €",
+          "antworten": {
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "0.00"
+          },
+          "ohne": ["agAusbildungsverguetung"]
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-46",
+      "titel": "Eine Ausbildung mit 0 € im Stundenlohn",
+      "sachverhalt": "Eine Ausbildung ohne Vergütung hat eigene Beitragsregeln.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agErwartetMonat": "0.00"
+          },
+          "ohne": ["agAusbildungsverguetung"]
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-47",
+      "titel": "Eine Ausbildung mit 200 € als Monatsentgelt",
+      "sachverhalt": "Bis 325 € gilt die Geringverdienergrenze: Der Arbeitgeber trägt alle Beiträge.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €",
+          "antworten": {
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "200.00"
+          },
+          "ohne": ["agAusbildungsverguetung"]
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-48",
+      "titel": "Eine Ausbildung mit 200 € im Stundenlohn",
+      "sachverhalt": "Bis 325 € gilt die Geringverdienergrenze: Der Arbeitgeber trägt alle Beiträge.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agErwartetMonat": "200.00"
+          },
+          "ohne": ["agAusbildungsverguetung"]
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-49",
+      "titel": "Eine Ausbildung mit 325 € als Monatsentgelt",
+      "sachverhalt": "Genau 325 € gehören noch zur Geringverdienergrenze: Der Arbeitgeber trägt alle Beiträge.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €",
+          "antworten": {
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "325.00"
+          },
+          "ohne": ["agAusbildungsverguetung"]
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-50",
+      "titel": "Eine Ausbildung mit 325 € im Stundenlohn",
+      "sachverhalt": "Genau 325 € gehören noch zur Geringverdienergrenze: Der Arbeitgeber trägt alle Beiträge.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agErwartetMonat": "325.00"
+          },
+          "ohne": ["agAusbildungsverguetung"]
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-51",
+      "titel": "Ein Werkstudent mit Altersvollrente, geboren 15.01.1958",
+      "sachverhalt": "Studium und Altersvollrente zugleich sind selten.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Werkstudentenjob",
+          "antworten": {
+            "geburtsdatum": "1958-01-15",
+            "bezugRente": true,
+            "rentenart": "altersvoll"
+          },
+          "ohne": ["rvBefreiungWunsch"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-52",
+      "titel": "Ein Pflichtpraktikum mit Altersvollrente, geboren 15.01.1958",
+      "sachverhalt": "Pflichtpraktikum und Altersvollrente zugleich sind selten.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Pflichtpraktikum",
+          "antworten": {
+            "geburtsdatum": "1958-01-15",
+            "bezugRente": true,
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum im Studium"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-53",
+      "titel": "Ein Werkstudent mit Altersvollrente, geboren 06.06.1962",
+      "sachverhalt": "Studium und Altersvollrente zugleich sind selten.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Werkstudentenjob",
+          "antworten": {
+            "geburtsdatum": "1962-06-06",
+            "bezugRente": true,
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-54",
+      "titel": "Ein Pflichtpraktikum mit Altersvollrente, geboren 06.06.1962",
+      "sachverhalt": "Pflichtpraktikum und Altersvollrente zugleich sind selten.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Pflichtpraktikum",
+          "antworten": {
+            "geburtsdatum": "1962-06-06",
+            "bezugRente": true,
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum im Studium"
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-55",
+      "titel": "Ein Minijob, Befreiungsantrag erst im nächsten Monat eingegangen",
+      "sachverhalt": "Die Befreiung wirkt erst ab April; bis dahin gilt ein anderer Schlüssel.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-04-10"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-56",
+      "titel": "Ein Werkstudent mit dem Entgelt eines Minijobs, Befreiungsantrag erst im nächsten Monat eingegangen",
+      "sachverhalt": "Die Befreiung wirkt erst ab April; bis dahin gilt ein anderer Schlüssel.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Werkstudentenjob",
+          "antworten": {
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-04-10"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-57",
+      "titel": "Eine feste Stelle nach der Regelaltersgrenze laut Geburtsdatum, die Person verneint sie",
+      "sachverhalt": "Geburtsdatum und Antwort der Person widersprechen sich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "geburtsdatum": "1959-12-31",
+            "weitereBeschaeftigung": false,
+            "ragErreicht": "nein"
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-01"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-58",
+      "titel": "Ein Minijob nach der Regelaltersgrenze laut Geburtsdatum, die Person verneint sie",
+      "sachverhalt": "Geburtsdatum und Antwort der Person widersprechen sich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1959-12-31",
+            "ragErreicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-01"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-59",
+      "titel": "Eine noch offene Art der Beschäftigung",
+      "sachverhalt": "Solange die Art der Beschäftigung offen ist, steht kein häufiger Fall fest.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "pruefen"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-60",
+      "titel": "Feste Stelle ab März 2027 mit 6.900 €, Versicherung am 31.12.2026 unbekannt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 8 SGB V"
+      },
+      "sachverhalt": "82.800 € im Jahr liegen zwischen 80.550 € und 84.150 €. Welche Grenze gilt, hängt an der fehlenden Angabe.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "pkvBestand2026": "unbekannt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-03-01",
+            "agMonatsentgelt": "6900.00",
+            "agUeberJaeg": true
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-SEL-61",
+      "titel": "Selbständige im Minijob in einem Privathaushalt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28a Abs. 7 SGB IV"
+      },
+      "sachverhalt": "Dieser Fall ist ausgeschlossen (Haushaltsscheck). Ohne Vorschläge gibt es auch keine Kennzeichnung.",
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agPrivathaushalt": true
+          }
+        }
+      },
+      "erwartet": {
+        "selten": false,
+        "ausschluesse": {
+          "haushaltsscheck": true
+        }
+      }
+    }
+  ]
+}

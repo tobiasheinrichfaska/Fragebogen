@@ -1,0 +1,468 @@
+{
+  "titel": "Welche Fragen bei welchen Antworten gestellt werden",
+  "herkunft": {
+    "befund": "2026-10-30",
+    "grundlage": "§ 28o SGB IV"
+  },
+  "fassungen": {
+    "ab": "1.0.0"
+  },
+  "vorlagen": {},
+  "faelle": [
+    {
+      "id": "PF-FRG-01",
+      "titel": "Pensionär: Frage nach der Beihilfe",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 1 Nr. 6 SGB V"
+      },
+      "sachverhalt": "Mit Beihilfe ist auch ein Pensionär krankenversicherungsfrei.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "status": "ruhestand",
+            "bezugPension": true
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["beamtBeihilfe"]
+      }
+    },
+    {
+      "id": "PF-FRG-02",
+      "titel": "Beamtin: Frage nach der Beihilfe",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 1 Nr. 2 SGB V"
+      },
+      "sachverhalt": "Von der Beihilfe hängt die Krankenversicherungsfreiheit ab.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "status": "beamter"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["beamtBeihilfe"]
+      }
+    },
+    {
+      "id": "PF-FRG-03",
+      "titel": "Arbeitnehmerin: keine Frage nach der Beihilfe und „nie versichert“",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 1 Nr. 2 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmer haben keinen Beihilfeanspruch. Ohne erreichte Regelaltersgrenze ist auch die Frage „nie versichert“ ohne Bedeutung.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "status": "arbeitnehmer"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["beamtBeihilfe", "rvNieVersichert"]
+      }
+    },
+    {
+      "id": "PF-FRG-04",
+      "titel": "Privat versichert: Fragen nach Befreiung und dem 31.12.2002",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 7, § 8 SGB V"
+      },
+      "sachverhalt": "Beides entscheidet über die Krankenversicherungsfreiheit.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kvBefreiung", "pkvBestand2002"]
+      }
+    },
+    {
+      "id": "PF-FRG-05",
+      "titel": "Anderweitig versichert: nur die Frage nach der Befreiung",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 7, § 8 SGB V"
+      },
+      "sachverhalt": "Die besondere Grenze gilt nur für privat Versicherte.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "krankenversicherung": "anderweitig"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kvBefreiung"],
+        "nichtGefragt": ["pkvBestand2002"]
+      }
+    },
+    {
+      "id": "PF-FRG-06",
+      "titel": "Gesetzlich versichert: keine Frage nach der Befreiung",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 8 SGB V"
+      },
+      "sachverhalt": "Wer gesetzlich versichert ist, hat keine Befreiung.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "krankenversicherung": "gesetzlich"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kvBefreiung"]
+      }
+    },
+    {
+      "id": "PF-FRG-07",
+      "titel": "Privat versichert und befreit: Grund und Beginn der Befreiung",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 8 SGB V"
+      },
+      "sachverhalt": "Eine Befreiung gilt nur für den Grund, aus dem sie erteilt wurde.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "krankenversicherung": "privat",
+            "kvBefreiung": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kvBefreiungGrund", "kvBefreiungAb"]
+      }
+    },
+    {
+      "id": "PF-FRG-08",
+      "titel": "Regelaltersgrenze erreicht, keine Rente: Frage „nie versichert“",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 5 Abs. 4 Satz 1 Nr. 3 SGB VI"
+      },
+      "sachverhalt": "Wer bis zur Regelaltersgrenze nie versichert war, ist frei.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "geburtsdatum": "1958-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["rvNieVersichert"]
+      }
+    },
+    {
+      "id": "PF-FRG-09",
+      "titel": "Altersvollrente nach der Regelaltersgrenze: Verzicht, aber nicht „nie versichert“",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 5 Abs. 4 SGB VI"
+      },
+      "sachverhalt": "Die Freiheit folgt schon aus der Rente. Auf sie kann die Person verzichten.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "status": "ruhestand",
+            "bezugRente": true,
+            "geburtsdatum": "1958-01-01",
+            "rentenart": "altersvoll"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["rvVerzicht"],
+        "nichtGefragt": ["rvNieVersichert"]
+      }
+    },
+    {
+      "id": "PF-FRG-10",
+      "titel": "Nie versichert bis zur Regelaltersgrenze: Frage nach dem Verzicht",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 5 Abs. 4 Satz 2 SGB VI"
+      },
+      "sachverhalt": "Wer frei ist, kann auf die Freiheit verzichten.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "geburtsdatum": "1958-01-01",
+            "rvNieVersichert": "nieVersichert"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["rvVerzicht"]
+      }
+    },
+    {
+      "id": "PF-FRG-11",
+      "titel": "Beiträge erstattet: Frage nach dem Verzicht",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 5 Abs. 4 Satz 2 SGB VI"
+      },
+      "sachverhalt": "Auch nach einer Beitragserstattung ist die Person frei und kann verzichten.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "geburtsdatum": "1958-01-01",
+            "rvNieVersichert": "erstattung"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["rvVerzicht"]
+      }
+    },
+    {
+      "id": "PF-FRG-12",
+      "titel": "Altersrente eines Versorgungswerks: Frage nach dem Verzicht",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 5 Abs. 4 Satz 2 SGB VI"
+      },
+      "sachverhalt": "Auch hier besteht Freiheit, auf die verzichtet werden kann.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "bezugRente": true,
+            "rentenart": "versorgungswerkAlter"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["rvVerzicht"]
+      }
+    },
+    {
+      "id": "PF-FRG-13",
+      "titel": "Regelaltersgrenze erreicht, früher versichert: keine Frage nach dem Verzicht",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 5 Abs. 4 SGB VI"
+      },
+      "sachverhalt": "Die Person ist versicherungspflichtig; es gibt nichts, worauf sie verzichten könnte.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "geburtsdatum": "1958-01-01",
+            "rvNieVersichert": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["rvVerzicht"]
+      }
+    },
+    {
+      "id": "PF-FRG-14",
+      "titel": "Andere Rente eines Versorgungswerks: keine Frage nach dem Verzicht",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 5 Abs. 4 SGB VI"
+      },
+      "sachverhalt": "Eine Rente, die nicht wegen Alters gezahlt wird, macht nicht frei.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "bezugRente": true,
+            "rentenart": "versorgungswerkAndere"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["rvVerzicht"]
+      }
+    },
+    {
+      "id": "PF-FRG-15",
+      "titel": "Befristete feste Stelle: Frage nach der Saisonarbeit",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 188 Abs. 4 SGB V"
+      },
+      "sachverhalt": "Das Kennzeichen Saisonarbeitnehmer gehört in die Anmeldung.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBefristet": true,
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agSaisonarbeit"]
+      }
+    },
+    {
+      "id": "PF-FRG-16",
+      "titel": "Befristeter Minijob: keine Frage nach der Saisonarbeit",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 188 Abs. 4 SGB V"
+      },
+      "sachverhalt": "Im Minijob wird das Kennzeichen nicht gebraucht.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBefristet": true,
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agSaisonarbeit"]
+      }
+    },
+    {
+      "id": "PF-FRG-17",
+      "titel": "Kurzfristige Aushilfe: keine Frage nach der Saisonarbeit",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 188 Abs. 4 SGB V"
+      },
+      "sachverhalt": "In einer kurzfristigen Beschäftigung wird das Kennzeichen nicht gebraucht.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBefristet": true,
+            "agBeschaeftigungsart": "kurzfristig"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agSaisonarbeit"]
+      }
+    },
+    {
+      "id": "PF-FRG-18",
+      "titel": "Unbefristete feste Stelle: keine Frage nach der Saisonarbeit",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 188 Abs. 4 SGB V"
+      },
+      "sachverhalt": "Saisonarbeit ist immer befristet.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBefristet": false,
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agSaisonarbeit"]
+      }
+    },
+    {
+      "id": "PF-FRG-19",
+      "titel": "Arbeitgeber am Anfang: die Frage nach dem Entgelt kommt ohne weitere Angaben",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 8 Abs. 1 SGB IV"
+      },
+      "sachverhalt": "Das Entgelt entscheidet mit, welche Art der Beschäftigung es ist. Es wird deshalb vorher gefragt.",
+      "antworten": {
+        "arbeitgeber": {}
+      },
+      "erwartet": {
+        "gefragt": ["agEntgeltArt"]
+      }
+    },
+    {
+      "id": "PF-FRG-20",
+      "titel": "Stundenlohn: Fragen nach Lohn und erwartetem Monatsverdienst",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 8 Abs. 1 SGB IV"
+      },
+      "sachverhalt": "Erst der erwartete Monatsverdienst zeigt, ob es ein Minijob ist.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agEntgeltArt": "stundenlohn"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agStundenlohn", "agErwartetMonat"]
+      }
+    },
+    {
+      "id": "PF-FRG-21",
+      "titel": "Schwerbehindert: Fragen zum Bescheid",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 163 SGB IX"
+      },
+      "sachverhalt": "Grad, Gültigkeit, Behörde und Aktenzeichen werden für die Anzeige an die Agentur für Arbeit gebraucht.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSchwerbehinderung": "schwerbehindert"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agGdb", "agSbGueltigAb", "agSbGueltigBis", "agSbBehoerde", "agSbAktenzeichen"]
+      }
+    },
+    {
+      "id": "PF-FRG-22",
+      "titel": "Gleichgestellt: Fragen zum Bescheid",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 163 SGB IX"
+      },
+      "sachverhalt": "Grad, Gültigkeit, Behörde und Aktenzeichen werden für die Anzeige an die Agentur für Arbeit gebraucht.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSchwerbehinderung": "gleichgestellt"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agGdb", "agSbGueltigAb", "agSbGueltigBis", "agSbBehoerde", "agSbAktenzeichen"]
+      }
+    },
+    {
+      "id": "PF-FRG-23",
+      "titel": "Keine Schwerbehinderung: keine Fragen zum Bescheid",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 163 SGB IX"
+      },
+      "sachverhalt": "Ohne Behinderung wird nichts weiter gefragt.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSchwerbehinderung": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": [
+          "agGdb",
+          "agSbGueltigAb",
+          "agSbGueltigBis",
+          "agSbBehoerde",
+          "agSbAktenzeichen"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "titel": "Beginn der Beschäftigung für die Anmeldung, wenn der Vertrag vor dem ersten Arbeitstag beginnt",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 7 Abs. 1, § 28a SGB IV; § 186 Abs. 1 SGB V"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "vorgeschriebenes Praktikum vor oder nach dem Studium": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtVorNach",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Ausbildung, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "ausbildungsverguetung",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false,
+        "agAusbildungsverguetung": [
+          {
+            "rowId": "r1",
+            "avJahr": "1",
+            "avBetrag": "900.00"
+          }
+        ]
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BOE-01",
+      "titel": "Unbezahltes Vorpraktikum: Vertrag ab 1. März, erster Arbeitstag 3. März",
+      "sachverhalt": "Ohne Entgelt gibt es ab dem 1. März keinen Anspruch, auf den sich ein früherer Beginn stützen ließe. Der Beginn bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-03-03",
+            "agMonatsentgelt": "0.00",
+            "agVertragsbeginnAbweichend": true,
+            "agVertragsbeginn": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "prüfen",
+            "nenntNicht": ["Entgeltanspruch besteht"]
+          }
+        },
+        "keineHinweise": ["monatsentgeltErstAbArbeit"]
+      }
+    },
+    {
+      "id": "PF-BOE-02",
+      "titel": "Vorpraktikum mit 900 €: Vertrag ab 1. März, erster Arbeitstag 3. März",
+      "sachverhalt": "Mit einem Monatsentgelt beginnt die Beschäftigung mit dem Vertrag. Der Hinweis nennt den Fall, dass erst ab der Arbeit bezahlt wird.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-03-03",
+            "agMonatsentgelt": "900.00",
+            "agVertragsbeginnAbweichend": true,
+            "agVertragsbeginn": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "2026-03-01"
+          }
+        },
+        "hinweise": {
+          "monatsentgeltErstAbArbeit": true
+        }
+      }
+    },
+    {
+      "id": "PF-BOE-03",
+      "titel": "Unbezahlte Ausbildung: Vertrag ab 1. März, erster Arbeitstag 3. März",
+      "sachverhalt": "Auch in einer Ausbildung ohne Vergütung bleibt der Beginn zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-03-03",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "0.00"
+              }
+            ],
+            "agVertragsbeginnAbweichend": true,
+            "agVertragsbeginn": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "prüfen"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BOE-04",
+      "titel": "Ausbildung mit 900 €: Vertrag ab 1. März, erster Arbeitstag 3. März",
+      "sachverhalt": "Mit einer Vergütung beginnt die Beschäftigung mit dem Vertrag.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-03-03",
+            "agVertragsbeginnAbweichend": true,
+            "agVertragsbeginn": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "2026-03-01"
+          }
+        }
+      }
+    }
+  ]
+}

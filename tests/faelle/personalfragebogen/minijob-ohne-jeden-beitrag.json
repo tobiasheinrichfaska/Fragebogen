@@ -1,0 +1,3500 @@
+{
+  "titel": "Entgelt eines Minijobs, für das kein Beitrag fällig ist",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, D 1; DEÜV Anlage 2"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Rentner mit Altersvollrente nach der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "renteSeit": "2024-02-01",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Werkstudentenjob, 18 Stunden": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "freiwilliges Praktikum bis Jahresende": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Aushilfe auf fünf Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "90",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-OBM-01",
+      "titel": "Minijob, privat versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-02",
+      "titel": "„feste Stelle“ mit 500 €, privat versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-03",
+      "titel": "Werkstudentenjob mit 500 €, privat versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-04",
+      "titel": "Freiwilliges Praktikum mit 500 €, privat versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-05",
+      "titel": "Aushilfe mit 500 € bis Jahresende, privat versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-06",
+      "titel": "Minijob, privat versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-07",
+      "titel": "„feste Stelle“ mit 500 €, privat versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-08",
+      "titel": "Werkstudentenjob mit 500 €, privat versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-09",
+      "titel": "Freiwilliges Praktikum mit 500 €, privat versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-10",
+      "titel": "Aushilfe mit 500 € bis Jahresende, privat versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-11",
+      "titel": "Minijob, privat versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-12",
+      "titel": "„feste Stelle“ mit 500 €, privat versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-13",
+      "titel": "Werkstudentenjob mit 500 €, privat versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-14",
+      "titel": "Freiwilliges Praktikum mit 500 €, privat versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-15",
+      "titel": "Aushilfe mit 500 € bis Jahresende, privat versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-16",
+      "titel": "Minijob, privat versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-17",
+      "titel": "„feste Stelle“ mit 500 €, privat versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-18",
+      "titel": "Werkstudentenjob mit 500 €, privat versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-19",
+      "titel": "Freiwilliges Praktikum mit 500 €, privat versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-20",
+      "titel": "Aushilfe mit 500 € bis Jahresende, privat versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-21",
+      "titel": "Minijob, privat versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-22",
+      "titel": "„feste Stelle“ mit 500 €, privat versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-23",
+      "titel": "Werkstudentenjob mit 500 €, privat versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-24",
+      "titel": "Freiwilliges Praktikum mit 500 €, privat versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-25",
+      "titel": "Aushilfe mit 500 € bis Jahresende, privat versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-26",
+      "titel": "Minijob, privat versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-27",
+      "titel": "„feste Stelle“ mit 500 €, privat versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-28",
+      "titel": "Werkstudentenjob mit 500 €, privat versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-29",
+      "titel": "Freiwilliges Praktikum mit 500 €, privat versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-30",
+      "titel": "Aushilfe mit 500 € bis Jahresende, privat versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-31",
+      "titel": "Minijob, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-32",
+      "titel": "„feste Stelle“ mit 500 €, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-33",
+      "titel": "Werkstudentenjob mit 500 €, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-34",
+      "titel": "Freiwilliges Praktikum mit 500 €, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-35",
+      "titel": "Aushilfe mit 500 € bis Jahresende, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-36",
+      "titel": "Minijob, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-37",
+      "titel": "„feste Stelle“ mit 500 €, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-38",
+      "titel": "Werkstudentenjob mit 500 €, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-39",
+      "titel": "Freiwilliges Praktikum mit 500 €, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-40",
+      "titel": "Aushilfe mit 500 € bis Jahresende, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-41",
+      "titel": "Minijob, anderweitig versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-42",
+      "titel": "„feste Stelle“ mit 500 €, anderweitig versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-43",
+      "titel": "Werkstudentenjob mit 500 €, anderweitig versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-44",
+      "titel": "Freiwilliges Praktikum mit 500 €, anderweitig versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-45",
+      "titel": "Aushilfe mit 500 € bis Jahresende, anderweitig versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-46",
+      "titel": "Minijob, anderweitig versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-47",
+      "titel": "„feste Stelle“ mit 500 €, anderweitig versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-48",
+      "titel": "Werkstudentenjob mit 500 €, anderweitig versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-49",
+      "titel": "Freiwilliges Praktikum mit 500 €, anderweitig versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-50",
+      "titel": "Aushilfe mit 500 € bis Jahresende, anderweitig versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-51",
+      "titel": "Minijob, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-52",
+      "titel": "„feste Stelle“ mit 500 €, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-53",
+      "titel": "Werkstudentenjob mit 500 €, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-54",
+      "titel": "Freiwilliges Praktikum mit 500 €, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-55",
+      "titel": "Aushilfe mit 500 € bis Jahresende, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-56",
+      "titel": "Minijob, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-57",
+      "titel": "„feste Stelle“ mit 500 €, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-58",
+      "titel": "Werkstudentenjob mit 500 €, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-59",
+      "titel": "Freiwilliges Praktikum mit 500 €, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-60",
+      "titel": "Aushilfe mit 500 € bis Jahresende, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-61",
+      "titel": "Minijob, nicht versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-62",
+      "titel": "„feste Stelle“ mit 500 €, nicht versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-63",
+      "titel": "Werkstudentenjob mit 500 €, nicht versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-64",
+      "titel": "Freiwilliges Praktikum mit 500 €, nicht versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-65",
+      "titel": "Aushilfe mit 500 € bis Jahresende, nicht versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-66",
+      "titel": "Minijob, nicht versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-67",
+      "titel": "„feste Stelle“ mit 500 €, nicht versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-68",
+      "titel": "Werkstudentenjob mit 500 €, nicht versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-69",
+      "titel": "Freiwilliges Praktikum mit 500 €, nicht versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-70",
+      "titel": "Aushilfe mit 500 € bis Jahresende, nicht versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-71",
+      "titel": "Minijob, nicht versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-72",
+      "titel": "„feste Stelle“ mit 500 €, nicht versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-73",
+      "titel": "Werkstudentenjob mit 500 €, nicht versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-74",
+      "titel": "Freiwilliges Praktikum mit 500 €, nicht versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-75",
+      "titel": "Aushilfe mit 500 € bis Jahresende, nicht versichert, im Versorgungswerk befreit, ohne Rente",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-76",
+      "titel": "Minijob, nicht versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-77",
+      "titel": "„feste Stelle“ mit 500 €, nicht versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-78",
+      "titel": "Werkstudentenjob mit 500 €, nicht versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-79",
+      "titel": "Freiwilliges Praktikum mit 500 €, nicht versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-80",
+      "titel": "Aushilfe mit 500 € bis Jahresende, nicht versichert, im Versorgungswerk befreit, ohne Rente, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kein Pauschalbeitrag zur Krankenversicherung und kein Beitrag zur Rentenversicherung: Es ist nur die Unfallversicherung zu melden, also 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-81",
+      "titel": "Minijob, nicht versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-82",
+      "titel": "„feste Stelle“ mit 500 €, nicht versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-83",
+      "titel": "Werkstudentenjob mit 500 €, nicht versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-84",
+      "titel": "Freiwilliges Praktikum mit 500 €, nicht versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-85",
+      "titel": "Aushilfe mit 500 € bis Jahresende, nicht versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-86",
+      "titel": "Minijob, nicht versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-87",
+      "titel": "„feste Stelle“ mit 500 €, nicht versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-88",
+      "titel": "Werkstudentenjob mit 500 €, nicht versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-89",
+      "titel": "Freiwilliges Praktikum mit 500 €, nicht versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-90",
+      "titel": "Aushilfe mit 500 € bis Jahresende, nicht versichert, im Versorgungswerk befreit, Altersvollrente nach der Regelaltersgrenze, neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Rentenversicherung trotz der Befreiung. Es ist also ein Beitrag fällig: 109.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2000.00"
+              }
+            ]
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-12-31",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-91",
+      "titel": "Minijob laut Person und Arbeitgeber, privat versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Beide nennen einen Minijob, kein Beitrag ist fällig: 190 ohne „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "artLautVereinbarung": "minijob",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-92",
+      "titel": "Minijob laut Person und Arbeitgeber, anderweitig versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Beide nennen einen Minijob, kein Beitrag ist fällig: 190 ohne „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "artLautVereinbarung": "minijob",
+            "krankenversicherung": "anderweitig",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-93",
+      "titel": "Minijob laut Person und Arbeitgeber, nicht versichert, im Versorgungswerk befreit, Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Beide nennen einen Minijob, kein Beitrag ist fällig: 190 ohne „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "artLautVereinbarung": "minijob",
+            "krankenversicherung": "keine",
+            "versorgungswerk": "befreit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBM-94",
+      "titel": "Minijob, privat versichert, im Versorgungswerk befreit, nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Der Arbeitgeber zahlt seinen Anteil zur Rentenversicherung: 109 ohne „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "pkvBestand2002": "nein"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0500",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

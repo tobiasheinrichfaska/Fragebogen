@@ -1,0 +1,635 @@
+{
+  "titel": "Kurzfristig: frühere Beschäftigungen im Jahr, auch bei demselben Arbeitgeber",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.1, B 2.3.2 und B 2.4"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Aushilfe ohne frühere Beschäftigung im Jahr": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false
+      }
+    },
+    "Aushilfe mit 70 Arbeitstagen von Juni bis September": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": true,
+        "vorbeschaeftigungen": [
+          {
+            "rowId": "r1",
+            "vbArbeitgeber": "Betrieb",
+            "vbVon": "2026-06-01",
+            "vbBis": "2026-09-13",
+            "vbArt": "kurzfristig",
+            "vbArbeitstage": "70",
+            "vbEntgeltMonat": "1500.00"
+          }
+        ]
+      }
+    },
+    "Studentin im Praktikum, von Februar bis April Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "vorbeschJahr": true,
+        "vorbeschaeftigungen": [
+          {
+            "rowId": "r1",
+            "vbArbeitgeber": "Betrieb",
+            "vbVon": "2026-02-01",
+            "vbBis": "2026-04-30",
+            "vbArt": "kurzfristig",
+            "vbArbeitstage": "60",
+            "vbEntgeltMonat": "1500.00"
+          }
+        ]
+      }
+    },
+    "wieder eingestellt vom 15. bis 23.12.2026, 7 Arbeitstage, 1.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-12-15",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-12-23",
+        "agKurzfristigArbeitstage": "7",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-12-23",
+        "agFrueherBeschaeftigt": true,
+        "agErsteintritt": "2026-06-01"
+      }
+    },
+    "Aushilfe seit 01.04.2026, verlängert vom 01.06. bis 31.07.2026, 1.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "aenderung",
+        "agBeschaeftigungsbeginn": "2026-06-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "44",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-31",
+        "agErsteintritt": "2026-04-01"
+      }
+    },
+    "freiwilliges Praktikum, 01.07. bis 30.09.2026, fünf Tage je Woche": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "40.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-09-30",
+        "agArbeitstageProWoche": "5.0",
+        "agRandzeiten": false
+      }
+    },
+    "Arbeitnehmerin mit fester Stelle": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-FZ-01",
+      "titel": "Praktikum von drei Monaten nach einer Aushilfe im selben Jahr",
+      "sachverhalt": "Aushilfe (60 Arbeitstage) und Praktikum überschreiten zusammen drei Monate und 70 Arbeitstage. Bei 40 Stunden je Woche greift auch die Werkstudentenregel nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum, von Februar bis April Aushilfe"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum, 01.07. bis 30.09.2026, fünf Tage je Woche"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "gefragt": ["vorbeschJahr", "vorbeschaeftigungen"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Fragt vor einem Praktikum nicht nach früheren Beschäftigungen im Jahr und schlägt 110 · 0000 vor.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["vorbeschJahr", "vorbeschaeftigungen"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-FZ-02",
+      "titel": "Wieder eingestellt, frühere Zeit nicht eingetragen",
+      "sachverhalt": "Der Arbeitgeber nennt einen Ersteintritt am 01.06.2026, die Person aber keine frühere Beschäftigung im Jahr. Beides passt nicht zusammen: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe ohne frühere Beschäftigung im Jahr"
+        },
+        "arbeitgeber": {
+          "wie": "wieder eingestellt vom 15. bis 23.12.2026, 7 Arbeitstage, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der frühere Ersteintritt im selben Jahr fiel nicht auf.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-FZ-03",
+      "titel": "Wieder eingestellt, 70 Arbeitstage schon verbraucht",
+      "sachverhalt": "Von Juni bis September sind 70 Arbeitstage zusammengekommen. Im Dezember ist für 1.500 € keine kurzfristige Beschäftigung mehr möglich.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit 70 Arbeitstagen von Juni bis September"
+        },
+        "arbeitgeber": {
+          "wie": "wieder eingestellt vom 15. bis 23.12.2026, 7 Arbeitstage, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FZ-04",
+      "titel": "Wieder eingestellt für 600 €, 70 Arbeitstage schon verbraucht",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, Beispiel 3b"
+      },
+      "sachverhalt": "Kurzfristig geht nicht mehr, mit 600 € ist die Beschäftigung aber ein Minijob.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit 70 Arbeitstagen von Juni bis September"
+        },
+        "arbeitgeber": {
+          "wie": "wieder eingestellt vom 15. bis 23.12.2026, 7 Arbeitstage, 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FZ-05",
+      "titel": "Zuletzt vor zwei Jahren hier beschäftigt",
+      "sachverhalt": "Der Ersteintritt liegt in einem früheren Jahr und zählt für die Zeitgrenze nicht.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe ohne frühere Beschäftigung im Jahr",
+          "antworten": {
+            "status": "haushalt"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "wieder eingestellt vom 15. bis 23.12.2026, 7 Arbeitstage, 1.500 €",
+          "antworten": {
+            "agErsteintritt": "2024-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FZ-06",
+      "titel": "Beginn im Februar 2027 nach einer Aushilfe über den Jahreswechsel",
+      "sachverhalt": "Die frühere Aushilfe zählt mit ihrer Zeit im Januar 2027. Mit den 62 Arbeitstagen und drei Monaten von Februar bis April sind beide Grenzen überschritten.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit 70 Arbeitstagen von Juni bis September",
+          "antworten": {
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Betrieb",
+                "vbVon": "2026-12-01",
+                "vbBis": "2027-01-31",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "42",
+                "vbEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "wieder eingestellt vom 15. bis 23.12.2026, 7 Arbeitstage, 1.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01",
+            "agKurzfristigBis": "2027-04-30",
+            "agKurzfristigArbeitstage": "62",
+            "agBefristetBis": "2027-04-30"
+          },
+          "ohne": ["agFrueherBeschaeftigt", "agErsteintritt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FZ-07",
+      "titel": "Verlängerte Aushilfe, frühere Zeit nicht eingetragen",
+      "sachverhalt": "Die Verlängerung ist als Änderung mit Ersteintritt 01.04.2026 eingetragen, die Person nennt die Zeit davor nicht: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe ohne frühere Beschäftigung im Jahr"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe seit 01.04.2026, verlängert vom 01.06. bis 31.07.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Zeit seit dem Ersteintritt fiel nicht auf.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-FZ-08",
+      "titel": "Verlängerte Aushilfe, frühere Zeit eingetragen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.1, B 2.3.2 und B 2.4"
+      },
+      "sachverhalt": "Seit dem 01.04.2026 sind es vier Monate und 86 Arbeitstage: nicht kurzfristig. Weil sie seit dem Ersteintritt mehr als zehn Wochen dauert, gilt der allgemeine Beitrag zur Krankenversicherung (1).",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit 70 Arbeitstagen von Juni bis September",
+          "antworten": {
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Betrieb",
+                "vbVon": "2026-04-01",
+                "vbBis": "2026-05-31",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "42",
+                "vbEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe seit 01.04.2026, verlängert vom 01.06. bis 31.07.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ermäßigter Beitrag (3), weil die Dauer erst ab der Verlängerung gerechnet wurde.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "3111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-FZ-09",
+      "titel": "Aushilfe über den Jahreswechsel verlängert, frühere Zeit nicht eingetragen",
+      "sachverhalt": "Ersteintritt 01.11.2025: Die Zeit im neuen Jahr vor der Verlängerung fehlt in den Angaben der Person: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe ohne frühere Beschäftigung im Jahr"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe seit 01.04.2026, verlängert vom 01.06. bis 31.07.2026, 1.500 €",
+          "antworten": {
+            "agErsteintritt": "2025-11-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Zeit seit dem Ersteintritt fiel nicht auf.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-FZ-10",
+      "titel": "Freiwilliges Praktikum: nach früheren Beschäftigungen gefragt",
+      "sachverhalt": "Auch ein nicht vorgeschriebenes Praktikum kann kurzfristig sein; dafür braucht es die früheren Beschäftigungen im Jahr.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "freiwillig"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["vorbeschJahr"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Fragt vor einem Praktikum nicht nach früheren Beschäftigungen im Jahr.",
+          "erwartet": {
+            "nichtGefragt": ["vorbeschJahr"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-FZ-11",
+      "titel": "Praktikum, Art unbekannt: nach früheren Beschäftigungen gefragt",
+      "sachverhalt": "Weiß die Person die Art des Praktikums nicht, kann es ein freiwilliges sein: Die Frage kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "unbekannt"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["vorbeschJahr"]
+      }
+    },
+    {
+      "id": "PF-FZ-12",
+      "titel": "Vorgeschriebenes Praktikum: nicht gefragt",
+      "sachverhalt": "Ein vorgeschriebenes Praktikum wird nicht nach der Zeitgrenze beurteilt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "pflicht"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["vorbeschJahr"]
+      }
+    },
+    {
+      "id": "PF-FZ-13",
+      "titel": "Feste Stelle: nicht nach früheren und ruhenden Beschäftigungen gefragt",
+      "sachverhalt": "Wer eine feste Stelle antritt, wird weder nach früheren Beschäftigungen im Jahr noch nach einer ruhenden Beschäftigung gefragt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle"
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["vorbeschJahr", "ruhendeBeschaeftigung"]
+      }
+    }
+  ]
+}

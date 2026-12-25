@@ -1,0 +1,1069 @@
+{
+  "titel": "Vereinbarte Stunden, die einen höheren Verdienst ergeben als angegeben",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.1"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Studentin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "freiwilliges Praktikum bis Jahresende, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Werkstudentenjob, 18 Stunden, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-STD-01",
+      "titel": "Minijob mit 500 € und 40 Wochenstunden",
+      "sachverhalt": "Schon mit dem Mindestlohn von 13,90 € ergeben die Stunden weit mehr als 603 € im Monat: Der Anspruch zählt, nicht die Auszahlung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": {
+            "nennt": ["40 Wochenstunden"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-STD-02",
+      "titel": "Minijob mit 30 Wochenstunden zu 15 €, 500 € erwartet",
+      "sachverhalt": "30 Stunden zu 15 € sind 1.950 € im Monat; der Hinweis rechnet es vor.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agWochenstunden": "30.00",
+            "agStundenlohn": "15.00",
+            "agErwartetMonat": "500.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": {
+            "nennt": ["30 Wochenstunden × 15,00 € × 13 : 3 = 1.950,00 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-STD-03",
+      "titel": "Minijob mit 9 Wochenstunden",
+      "sachverhalt": "Neun Stunden zum Mindestlohn bleiben unter der Grenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agWochenstunden": "9.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-STD-04",
+      "titel": "Minijob mit 9 Wochenstunden zu 20 €, 500 € erwartet",
+      "sachverhalt": "Mit 20 € je Stunde sind es 780 €: über der Grenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agWochenstunden": "9.00",
+            "agStundenlohn": "20.00",
+            "agErwartetMonat": "500.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true
+        }
+      }
+    },
+    {
+      "id": "PF-STD-05",
+      "titel": "Minijob mit 10 Wochenstunden",
+      "sachverhalt": "Zehn Stunden zum Mindestlohn bleiben gerade unter der Grenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agWochenstunden": "10.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-STD-06",
+      "titel": "Minijob mit zwei festen Tagen zu acht Stunden",
+      "sachverhalt": "Auch feste Tage ergeben 16 Wochenstunden: über der Grenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "festeTage",
+            "agArbeitstageFest": ["di", "mo"],
+            "agStdMo": "8.00",
+            "agStdDi": "8.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true
+        }
+      }
+    },
+    {
+      "id": "PF-STD-07",
+      "titel": "Minijob auf Abruf mit 15 Wochenstunden",
+      "sachverhalt": "Hier kommt der eigene Hinweis für die Arbeit auf Abruf, nicht beide.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "abruf",
+            "agAbrufWochenstunden": "15.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAbruf": true
+        },
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-STD-08",
+      "titel": "Minijob auf Abruf, 8 Wochenstunden zu 20 €",
+      "sachverhalt": "Der Stundenlohn hebt den Anspruch über die Grenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agArbeitszeitmodell": "abruf",
+            "agAbrufWochenstunden": "8.00",
+            "agStundenlohn": "20.00",
+            "agErwartetMonat": "500.00"
+          },
+          "ohne": ["agMonatsentgelt", "agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true
+        }
+      }
+    },
+    {
+      "id": "PF-STD-09",
+      "titel": "Minijob auf Abruf mit 5 Wochenstunden",
+      "sachverhalt": "Bis zehn Stunden bleibt der Mindestlohn unter der Grenze: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "abruf",
+            "agAbrufWochenstunden": "5.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAbruf"]
+      }
+    },
+    {
+      "id": "PF-STD-10",
+      "titel": "Minijob auf Abruf mit 10 Wochenstunden",
+      "sachverhalt": "Bis zehn Stunden bleibt der Mindestlohn unter der Grenze: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "abruf",
+            "agAbrufWochenstunden": "10.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAbruf"]
+      }
+    },
+    {
+      "id": "PF-STD-11",
+      "titel": "Minijob auf Abruf mit 10,5 Wochenstunden",
+      "sachverhalt": "Mehr als zehn Stunden zum Mindestlohn übersteigen die Grenze: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "abruf",
+            "agAbrufWochenstunden": "10.50"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAbruf": true
+        }
+      }
+    },
+    {
+      "id": "PF-STD-12",
+      "titel": "Minijob auf Abruf mit 20 Wochenstunden",
+      "sachverhalt": "Mehr als zehn Stunden zum Mindestlohn übersteigen die Grenze: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "abruf",
+            "agAbrufWochenstunden": "20.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAbruf": true
+        }
+      }
+    },
+    {
+      "id": "PF-STD-13",
+      "titel": "Werkstudentenjob mit 500 € und 18 Wochenstunden",
+      "sachverhalt": "Auch hier ergeben die Stunden mehr als einen Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenzeStudentenjob": true
+        }
+      }
+    },
+    {
+      "id": "PF-STD-14",
+      "titel": "Freiwilliges Praktikum mit 500 € und 38 Wochenstunden",
+      "sachverhalt": "Auch ein freiwilliges Praktikum hat Anspruch auf den Mindestlohn, wenn keine Ausnahme gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agWochenstunden": "38.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenzeStudentenjob": true
+        }
+      }
+    },
+    {
+      "id": "PF-STD-15",
+      "titel": "Werkstudentenjob mit 1.200 € und 18 Wochenstunden",
+      "sachverhalt": "Der Verdienst ist ohnehin kein Minijob: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenzeStudentenjob"]
+      }
+    },
+    {
+      "id": "PF-STD-16",
+      "titel": "Pflichtpraktikum im Studium mit 500 € und 38 Wochenstunden",
+      "sachverhalt": "Für Pflichtpraktika gilt der Mindestlohn nicht: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "praktikum",
+            "agWochenstunden": "38.00",
+            "agPraktikumArt": "pflichtStudium",
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "minijobAnspruchUeberGrenzeStudentenjob",
+          "entgeltAnspruchUeberUebergangsbereichStudentenjob"
+        ]
+      }
+    },
+    {
+      "id": "PF-STD-17",
+      "titel": "Feste Stelle mit 2.500 € und 38 Wochenstunden",
+      "sachverhalt": "Stunden und Verdienst passen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agWochenstunden": "38.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-STD-18",
+      "titel": "Ausbildung mit 500 € und 38 Wochenstunden",
+      "sachverhalt": "Für die Ausbildung gilt der Mindestlohn nicht: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "ausbildung",
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "38.00",
+            "agAusserbetrieblich": false
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-STD-19",
+      "titel": "Feste Stelle, 10,2 Stunden zu 14 €, 618,80 € im Monat",
+      "sachverhalt": "Über der Grenze von 603 € im Jahr 2026, also ohnehin kein Minijob: kein Hinweis, auch wenn 2027 bis 633 € gelten.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agWochenstunden": "10.20",
+            "agStundenlohn": "14.00",
+            "agErwartetMonat": "618.80"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-STD-20",
+      "titel": "Feste Stelle mit 626,37 € und 10,4 Stunden",
+      "sachverhalt": "Ebenso über der Grenze des Jahres 2026: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "626.37",
+            "agWochenstunden": "10.40"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-STD-21",
+      "titel": "Feste Stelle mit 600 €, Bonus 1.200 € und 10,4 Stunden",
+      "sachverhalt": "Mit dem Bonus sind es 700 € im Monat, also kein Minijob: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agWochenstunden": "10.40",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "bonus",
+                "ezBetrag": "1200.00",
+                "ezMonat": "12",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-STD-22",
+      "titel": "„Minijob“ mit 620 € und 10,4 Stunden im Jahr 2026",
+      "sachverhalt": "Schon der angegebene Verdienst liegt über der Grenze: Es kommt der Hinweis dazu, nicht der zu den Stunden.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "620.00",
+            "agWochenstunden": "10.40"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobUeberGrenze": true
+        },
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-STD-23",
+      "titel": "Feste Stelle mit 600 € und 10,4 Stunden",
+      "sachverhalt": "Nach dem Verdienst ein Minijob, nach den Stunden nicht: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agWochenstunden": "10.40"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true
+        }
+      }
+    },
+    {
+      "id": "PF-STD-24",
+      "titel": "Feste Stelle mit 620 € und 12 Stunden ab März 2027",
+      "sachverhalt": "Im Jahr 2027 gelten 633 €; 12 Stunden zum Mindestlohn liegen darüber: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-03-01",
+            "agMonatsentgelt": "620.00",
+            "agWochenstunden": "12.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true
+        }
+      }
+    },
+    {
+      "id": "PF-STD-25",
+      "titel": "Feste Stelle mit 500 €, Bonus 600 € und 9,9 Stunden",
+      "sachverhalt": "Der Bonus zählt auf beiden Seiten mit: 9,9 Stunden zum Mindestlohn und 50 € im Monat sind 646,31 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agWochenstunden": "9.90",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "bonus",
+                "ezBetrag": "600.00",
+                "ezMonat": "12",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": {
+            "nennt": ["646,31 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-STD-26",
+      "titel": "Feste Stelle, 40 Stunden zu 14 €, 1.950 € erwartet",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Nach den Stunden sind es 2.426,67 €: über dem Übergangsbereich. Der Hinweis nennt beide Beträge.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agWochenstunden": "40.00",
+            "agStundenlohn": "14.00",
+            "agErwartetMonat": "1950.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "entgeltAnspruchUeberUebergangsbereich": {
+            "nennt": ["1.950,00 €", "40 Wochenstunden × 14,00 € × 13 : 3 = 2.426,67 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-STD-27",
+      "titel": "Feste Stelle mit 1.950 € und 40 Stunden",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Schon der Mindestlohn ergibt 2.409,33 €: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1950.00",
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "entgeltAnspruchUeberUebergangsbereich": {
+            "nennt": ["40 Wochenstunden × 13,90 € (gesetzlicher Mindestlohn) × 13 : 3 = 2.409,33 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-STD-28",
+      "titel": "Feste Stelle mit 1.950 € und 32 Stunden",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Stunden und Verdienst passen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1950.00",
+            "agWochenstunden": "32.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["entgeltAnspruchUeberUebergangsbereich"]
+      }
+    },
+    {
+      "id": "PF-STD-29",
+      "titel": "Feste Stelle mit 2.100 € und 40 Stunden",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Schon über dem Übergangsbereich: Dieser Hinweis kommt nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2100.00",
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["entgeltAnspruchUeberUebergangsbereich"]
+      }
+    },
+    {
+      "id": "PF-STD-30",
+      "titel": "Feste Stelle mit 500 € und 40 Stunden",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Nur der Hinweis zur Geringfügigkeitsgrenze, nicht auch der zum Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true
+        },
+        "keineHinweise": ["entgeltAnspruchUeberUebergangsbereich"]
+      }
+    },
+    {
+      "id": "PF-STD-31",
+      "titel": "Feste Stelle mit 1.950 €, Bonus 1.200 € und 40 Stunden",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Mit dem Bonus sind es 2.050 € im Monat, also schon über dem Übergangsbereich: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1950.00",
+            "agWochenstunden": "40.00",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "bonus",
+                "ezBetrag": "1200.00",
+                "ezMonat": "12",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["entgeltAnspruchUeberUebergangsbereich"]
+      }
+    },
+    {
+      "id": "PF-STD-32",
+      "titel": "Altersteilzeit in Vollzeit mit 1.950 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "In der Altersteilzeit ist das Entgelt halbiert, die Stunden sagen nichts: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "geburtsdatum": "1966-05-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1950.00",
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "altersteilzeit"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["entgeltAnspruchUeberUebergangsbereich"]
+      }
+    },
+    {
+      "id": "PF-STD-33",
+      "titel": "Ausbildung mit 1.500 € und 40 Stunden",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "In der Ausbildung gibt es keinen Übergangsbereich: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agBeschaeftigungsart": "ausbildung",
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "40.00",
+            "agAusserbetrieblich": false
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["entgeltAnspruchUeberUebergangsbereich"]
+      }
+    },
+    {
+      "id": "PF-STD-34",
+      "titel": "Pflichtpraktikum im Studium mit 1.500 € und 40 Stunden",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Kein Übergangsbereich: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agWochenstunden": "40.00",
+            "agPraktikumArt": "pflichtStudium"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["entgeltAnspruchUeberUebergangsbereichStudentenjob"]
+      }
+    },
+    {
+      "id": "PF-STD-35",
+      "titel": "Freiwilliges Praktikum mit 1.500 € und 40 Stunden",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Der Übergangsbereich gilt, der Mindestlohn auch: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "entgeltAnspruchUeberUebergangsbereichStudentenjob": true
+        }
+      }
+    },
+    {
+      "id": "PF-STD-36",
+      "titel": "Minijob mit 10 Wochenstunden zu 14,50 €, 500 € erwartet",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.1; § 14 Abs. 1 S. 2 SGB IV"
+      },
+      "sachverhalt": "Zehn Stunden zu 14,50 € sind 628,33 € im Monat: über der Grenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agWochenstunden": "10.00",
+            "agStundenlohn": "14.50",
+            "agErwartetMonat": "500.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": {
+            "nennt": ["628,33 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-STD-37",
+      "titel": "Dasselbe mit 50 € Entgeltumwandlung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.1; § 14 Abs. 1 S. 2 SGB IV"
+      },
+      "sachverhalt": "In eine Betriebsrente umgewandeltes Entgelt zählt nicht: Es bleiben 578,33 €, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agWochenstunden": "10.00",
+            "agBav": "umwandlung",
+            "agStundenlohn": "14.50",
+            "agErwartetMonat": "500.00",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "50.00",
+                "bavZuschuss": "0.00"
+              }
+            ]
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-STD-38",
+      "titel": "Minijob mit 40 Wochenstunden ab März 2030",
+      "sachverhalt": "Für 2030 kennt die App weder Mindestlohn noch Grenze: Dieser Hinweis rät nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2030-03-01",
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-STD-39",
+      "titel": "Minijob in Schichtarbeit, Stunden noch offen",
+      "sachverhalt": "Ohne bekannte Stunden gibt es nichts zu vergleichen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "schicht"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "titel": "Förderung des Jobcenters nach § 16i SGB II: Wann der Hinweis kommt",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 16i SGB II; § 27 Abs. 3 Nr. 5 SGB III"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin mit Grundsicherungsgeld": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": true,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "leistungArbeitslos": "grundsicherungsgeld"
+      }
+    },
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-JC-01",
+      "titel": "Grundsicherungsgeld und eine versicherungspflichtige Stelle",
+      "sachverhalt": "Bei einer Förderung nach § 16i SGB II fiele kein Beitrag zur Arbeitslosenversicherung an. Der Fragebogen fragt nicht danach; ein Hinweis nennt sie.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Grundsicherungsgeld"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "foerderungJobcenter": true
+        }
+      }
+    },
+    {
+      "id": "PF-JC-02",
+      "titel": "Arbeitslos mit Grundsicherungsgeld und eine versicherungspflichtige Stelle",
+      "sachverhalt": "Bei einer Förderung nach § 16i SGB II fiele kein Beitrag zur Arbeitslosenversicherung an. Der Fragebogen fragt nicht danach; ein Hinweis nennt sie.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Grundsicherungsgeld",
+          "antworten": {
+            "status": "arbeitslos",
+            "grundsicherung": false
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "foerderungJobcenter": true
+        }
+      }
+    },
+    {
+      "id": "PF-JC-03",
+      "titel": "Arbeitnehmerin ohne Grundsicherungsgeld",
+      "sachverhalt": "Ohne Grundsicherungsgeld kommt die Förderung nicht in Frage: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["foerderungJobcenter"]
+      }
+    },
+    {
+      "id": "PF-JC-04",
+      "titel": "Arbeitslos ohne Leistung",
+      "sachverhalt": "Ohne Grundsicherungsgeld kommt die Förderung nicht in Frage: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["foerderungJobcenter"]
+      }
+    },
+    {
+      "id": "PF-JC-05",
+      "titel": "Grundsicherungsgeld und ein Minijob",
+      "sachverhalt": "Im Minijob fällt ohnehin kein Beitrag zur Arbeitslosenversicherung an: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Grundsicherungsgeld"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["foerderungJobcenter"]
+      }
+    },
+    {
+      "id": "PF-JC-06",
+      "titel": "Grundsicherungsgeld und eine Stelle mit 500 €",
+      "sachverhalt": "Auch „sv-pflichtig“ genannt ist die Stelle mit 500 € ein Minijob: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Grundsicherungsgeld"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["foerderungJobcenter"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "titel": "Betriebliche Altersversorgung: mehrere Verträge, offener Zuschuss",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BV-01",
+      "titel": "Minijob mit 500 € und zwei Verträgen zu 200 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 14 Abs. 1 S. 2 SGB IV; § 1 Abs. 1 S. 1 Nr. 9 SvEV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Betriebliche Altersversorgung: 200 € Direktversicherung und 200 € Pensionskasse, aus Entgeltumwandlung. Umgewandeltes Entgelt bleibt bis 338 € im Monat (4 % der Beitragsbemessungsgrenze 2026) beitragsfrei, je nach Durchführungsweg auch zweimal. Geprüft werden muss nur, wo das den Vorschlag ändert.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBav": "umwandlung",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "200.00"
+              },
+              {
+                "rowId": "r2",
+                "bavWeg": "pensionskasse",
+                "bavBeitrag": "200.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BV-02",
+      "titel": "Stelle mit 1.800 € und zwei Verträgen zu 200 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 14 Abs. 1 S. 2 SGB IV; § 1 Abs. 1 S. 1 Nr. 9 SvEV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.800 € im Monat, 18 Wochenstunden. Betriebliche Altersversorgung: 200 € Direktversicherung und 200 € Pensionskasse, aus Entgeltumwandlung. Umgewandeltes Entgelt bleibt bis 338 € im Monat (4 % der Beitragsbemessungsgrenze 2026) beitragsfrei, je nach Durchführungsweg auch zweimal. Geprüft werden muss nur, wo das den Vorschlag ändert.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1800.00",
+            "agBav": "umwandlung",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "200.00"
+              },
+              {
+                "rowId": "r2",
+                "bavWeg": "pensionskasse",
+                "bavBeitrag": "200.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BV-03",
+      "titel": "Stelle mit 2.350 € und zwei Verträgen zu 200 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 14 Abs. 1 S. 2 SGB IV; § 1 Abs. 1 S. 1 Nr. 9 SvEV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.350 € im Monat, 18 Wochenstunden. Betriebliche Altersversorgung: 200 € Direktversicherung und 200 € Pensionskasse, aus Entgeltumwandlung. Umgewandeltes Entgelt bleibt bis 338 € im Monat (4 % der Beitragsbemessungsgrenze 2026) beitragsfrei, je nach Durchführungsweg auch zweimal. Geprüft werden muss nur, wo das den Vorschlag ändert. Hier sind es 2.012 € oder 1.950 €: Die Grenze von 2.000 € liegt dazwischen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2350.00",
+            "agBav": "umwandlung",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "200.00"
+              },
+              {
+                "rowId": "r2",
+                "bavWeg": "pensionskasse",
+                "bavBeitrag": "200.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nennt": ["Durchführungsweg"]
+        },
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BV-04",
+      "titel": "Stelle mit 1.500 €, Vertrag über 100 €, Zuschuss offen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 14 Abs. 1 S. 2 SGB IV; § 1 Abs. 1 S. 1 Nr. 9 SvEV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Betriebliche Altersversorgung: 100 € Direktversicherung, aus Entgeltumwandlung und Zuschuss, Zuschuss nicht angegeben. Der Zuschuss des Arbeitgebers ist nicht angegeben. Geprüft werden muss nur, wo er über den Übergangsbereich entscheidet.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agBav": "beides",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "100.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BV-05",
+      "titel": "Stelle mit 2.050 €, Vertrag über 100 €, Zuschuss offen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 14 Abs. 1 S. 2 SGB IV; § 1 Abs. 1 S. 1 Nr. 9 SvEV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.050 € im Monat, 18 Wochenstunden. Betriebliche Altersversorgung: 100 € Direktversicherung, aus Entgeltumwandlung und Zuschuss, Zuschuss nicht angegeben. Der Zuschuss des Arbeitgebers ist nicht angegeben. Geprüft werden muss nur, wo er über den Übergangsbereich entscheidet.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2050.00",
+            "agBav": "beides",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "100.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

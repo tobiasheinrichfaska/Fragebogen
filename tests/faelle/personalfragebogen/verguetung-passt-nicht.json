@@ -1,0 +1,596 @@
+{
+  "titel": "Vergütung und Art der Beschäftigung passen nicht zusammen: Ausbildungsvergütung ohne Ausbildung, kein Entgelt",
+  "herkunft": {
+    "befund": "2026-12-24"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Studentin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "feste Stelle mit Ausbildungsvergütung 1.100 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "ausbildungsverguetung",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusbildungsverguetung": [
+          {
+            "rowId": "r1",
+            "avJahr": "1",
+            "avBetrag": "1100.00"
+          }
+        ]
+      }
+    },
+    "Werkstudentenjob mit Ausbildungsvergütung 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "ausbildungsverguetung",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agAusbildungsverguetung": [
+          {
+            "rowId": "r1",
+            "avJahr": "1",
+            "avBetrag": "500.00"
+          }
+        ]
+      }
+    },
+    "freiwilliges Praktikum bis Jahresende, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-AVG-01",
+      "titel": "Feste Stelle mit Ausbildungsvergütung von 300 €",
+      "sachverhalt": "Ob es eine Ausbildung ist, bleibt offen: „prüfen“, mit den Alternativen 102 und 109. Der Verdienst gilt als unbekannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle mit Ausbildungsvergütung 1.100 €",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["102", "109"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["Das Monatsentgelt ist nicht bekannt"],
+            "nenntNicht": ["2.000 €"]
+          }
+        },
+        "hinweise": {
+          "ausbildungsverguetungOhneAusbildung": true
+        }
+      }
+    },
+    {
+      "id": "PF-AVG-02",
+      "titel": "Feste Stelle mit Ausbildungsvergütung von 500 €",
+      "sachverhalt": "Ob es eine Ausbildung ist, bleibt offen: „prüfen“, mit den Alternativen 102 und 109. Der Verdienst gilt als unbekannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle mit Ausbildungsvergütung 1.100 €",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "500.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["102", "109"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["Das Monatsentgelt ist nicht bekannt"],
+            "nenntNicht": ["2.000 €"]
+          }
+        },
+        "hinweise": {
+          "ausbildungsverguetungOhneAusbildung": true
+        }
+      }
+    },
+    {
+      "id": "PF-AVG-03",
+      "titel": "Feste Stelle mit Ausbildungsvergütung von 1.100 €",
+      "sachverhalt": "Ob es eine Ausbildung ist, bleibt offen: „prüfen“, mit den Alternativen 102 und 109. Der Verdienst gilt als unbekannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle mit Ausbildungsvergütung 1.100 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["102", "109"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["Das Monatsentgelt ist nicht bekannt"],
+            "nenntNicht": ["2.000 €"]
+          }
+        },
+        "hinweise": {
+          "ausbildungsverguetungOhneAusbildung": true
+        }
+      }
+    },
+    {
+      "id": "PF-AVG-04",
+      "titel": "Minijob mit Ausbildungsvergütung von 500 €",
+      "sachverhalt": "Arbeitgeber und Kanzlei werden auf den Widerspruch hingewiesen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle mit Ausbildungsvergütung 1.100 €",
+          "antworten": {
+            "agBeschaeftigungsart": "minijob",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "500.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "ausbildungsverguetungOhneAusbildung": true
+        }
+      }
+    },
+    {
+      "id": "PF-AVG-05",
+      "titel": "Werkstudentenjob mit Ausbildungsvergütung von 1.100 €",
+      "sachverhalt": "Arbeitgeber und Kanzlei werden auf den Widerspruch hingewiesen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit Ausbildungsvergütung 500 €",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1100.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "ausbildungsverguetungOhneAusbildung": true
+        }
+      }
+    },
+    {
+      "id": "PF-AVG-06",
+      "titel": "Freiwilliges Praktikum mit Ausbildungsvergütung von 1.100 €",
+      "sachverhalt": "Arbeitgeber und Kanzlei werden auf den Widerspruch hingewiesen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende, 1.200 €",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1100.00"
+              }
+            ]
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "ausbildungsverguetungOhneAusbildung": true
+        }
+      }
+    },
+    {
+      "id": "PF-AVG-07",
+      "titel": "Ausbildung mit Ausbildungsvergütung von 1.100 €",
+      "sachverhalt": "Hier passt alles: kein Hinweis, kein Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle mit Ausbildungsvergütung 1.100 €",
+          "antworten": {
+            "agBeschaeftigungsart": "ausbildung",
+            "agArbeitszeitform": "vollzeit",
+            "agAusserbetrieblich": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["ausbildungsverguetungOhneAusbildung"]
+      }
+    },
+    {
+      "id": "PF-AVG-08",
+      "titel": "Vorgeschriebenes Vorpraktikum mit Ausbildungsvergütung von 1.100 €",
+      "sachverhalt": "Hier passt die Vergütung: kein Hinweis, kein Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle mit Ausbildungsvergütung 1.100 €",
+          "antworten": {
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "pflichtVorNach",
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["ausbildungsverguetungOhneAusbildung"]
+      }
+    },
+    {
+      "id": "PF-AVG-09",
+      "titel": "Werkstudentin, 18 Stunden, mit Ausbildungsvergütung von 500 €",
+      "sachverhalt": "Als Monatsentgelt wären 500 € ein Minijob, als Ausbildung gälte 102: Der Schlüssel ist offen, deshalb „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit Ausbildungsvergütung 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["102", "109"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AVG-10",
+      "titel": "Werkstudentin, 25 Stunden, mit Ausbildungsvergütung von 500 €",
+      "sachverhalt": "Als Monatsentgelt wären 500 € ein Minijob, als Ausbildung gälte 102: Der Schlüssel ist offen, deshalb „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit Ausbildungsvergütung 500 €",
+          "antworten": {
+            "agVorlesungszeitStunden": "25.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["102", "109"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AVG-11",
+      "titel": "Werkstudentin nur in den Semesterferien, mit Ausbildungsvergütung von 500 €",
+      "sachverhalt": "Als Monatsentgelt wären 500 € ein Minijob, als Ausbildung gälte 102: Der Schlüssel ist offen, deshalb „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit Ausbildungsvergütung 500 €",
+          "antworten": {
+            "agNurSemesterferien": true
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["102", "109"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AVG-12",
+      "titel": "Studentin im freiwilligen Praktikum, 18 Stunden, mit Ausbildungsvergütung von 500 €",
+      "sachverhalt": "Als Monatsentgelt wären 500 € ein Minijob, als Ausbildung gälte 102: Der Schlüssel ist offen, deshalb „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende, 1.200 €",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "500.00"
+              }
+            ]
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["102", "109"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AVG-13",
+      "titel": "Studentin im freiwilligen Praktikum, 25 Stunden, mit Ausbildungsvergütung von 500 €",
+      "sachverhalt": "Als Monatsentgelt wären 500 € ein Minijob, als Ausbildung gälte 102: Der Schlüssel ist offen, deshalb „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende, 1.200 €",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agVorlesungszeitStunden": "25.00",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "500.00"
+              }
+            ]
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["102", "109"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AVG-14",
+      "titel": "Feste Stelle, „kein Arbeitsentgelt“",
+      "sachverhalt": "Ohne Entgelt ist kein Verdienst bekannt: „prüfen“ statt eines Betrags.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle mit Ausbildungsvergütung 1.100 €",
+          "antworten": {
+            "agEntgeltArt": "keines"
+          },
+          "ohne": ["agAusbildungsverguetung"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["Das Monatsentgelt ist nicht bekannt"],
+            "nenntNicht": ["2.000 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AVG-15",
+      "titel": "Unbezahltes Vorpraktikum mit 0 € Monatsentgelt",
+      "sachverhalt": "So ist ein unbezahltes Praktikum richtig eingetragen: Der Hinweis zum fehlenden Entgelt kommt nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "praktikum"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "0.00",
+            "agPraktikumArt": "pflichtVorNach"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["entgeltOhneVorruhestand"]
+      }
+    }
+  ]
+}

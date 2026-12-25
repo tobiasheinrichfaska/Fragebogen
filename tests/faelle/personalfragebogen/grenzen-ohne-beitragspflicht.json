@@ -1,0 +1,780 @@
+{
+  "titel": "Hinweise zur Beitragsbemessungs- und Jahresarbeitsentgeltgrenze, wenn die Beschäftigung keine Beiträge auslöst",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 22 Abs. 2 SGB IV; § 6 Abs. 1 Nr. 1 SGB V"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin mit einem Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "300.00"
+          }
+        ]
+      }
+    },
+    "Student": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Werkstudentenjob, 18 Stunden": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "unbezahltes freiwilliges Praktikum, zwei Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "0.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-04-30"
+      }
+    },
+    "vorgeschriebenes Praktikum im Studium": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtStudium",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Aushilfe auf fünf Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "90",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-GOB-01",
+      "titel": "Freiwilliges Praktikum mit 2.000 € auf zwei Monate neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kurzfristig. Aus dieser Beschäftigung fällt kein Beitrag an. Hinweise zur Beitragsbemessungsgrenze und zur Jahresarbeitsentgeltgrenze wären falsch.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "2000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": [
+          "mehrfachUeberBbgMonatsentgelt",
+          "mehrfachUeberBbgErwartet",
+          "jaeg",
+          "jaegNichtAngegeben",
+          "jaegNurAngegeben",
+          "jaegAenderung"
+        ]
+      }
+    },
+    {
+      "id": "PF-GOB-02",
+      "titel": "Studentenjob mit 2.000 € auf zwei Monate neben einer Hauptbeschäftigung",
+      "sachverhalt": "Kurzfristig. Aus dieser Beschäftigung fällt kein Beitrag an. Hinweise zur Beitragsbemessungsgrenze und zur Jahresarbeitsentgeltgrenze wären falsch.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "2000.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": [
+          "mehrfachUeberBbgMonatsentgelt",
+          "mehrfachUeberBbgErwartet",
+          "jaeg",
+          "jaegNichtAngegeben",
+          "jaegNurAngegeben",
+          "jaegAenderung"
+        ]
+      }
+    },
+    {
+      "id": "PF-GOB-03",
+      "titel": "Pflichtpraktikum im Studium mit 1.500 € auf zwei Monate neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nur unfallversichert. Aus dieser Beschäftigung fällt kein Beitrag an. Hinweise zur Beitragsbemessungsgrenze und zur Jahresarbeitsentgeltgrenze wären falsch.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agPraktikumArt": "pflichtStudium"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": [
+          "mehrfachUeberBbgMonatsentgelt",
+          "mehrfachUeberBbgErwartet",
+          "jaeg",
+          "jaegNichtAngegeben",
+          "jaegNurAngegeben",
+          "jaegAenderung"
+        ]
+      }
+    },
+    {
+      "id": "PF-GOB-04",
+      "titel": "Pflichtpraktikum im Studium mit 1.500 € bis Jahresende neben einer Hauptbeschäftigung",
+      "sachverhalt": "Nur unfallversichert, auch bei längerer Dauer. Aus dieser Beschäftigung fällt kein Beitrag an. Hinweise zur Beitragsbemessungsgrenze und zur Jahresarbeitsentgeltgrenze wären falsch.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum im Studium",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": [
+          "mehrfachUeberBbgMonatsentgelt",
+          "mehrfachUeberBbgErwartet",
+          "jaeg",
+          "jaegNichtAngegeben",
+          "jaegNurAngegeben",
+          "jaegAenderung"
+        ]
+      }
+    },
+    {
+      "id": "PF-GOB-05",
+      "titel": "Freiwilliges Praktikum mit 2.000 € bis Jahresende neben einer Hauptbeschäftigung",
+      "sachverhalt": "Länger als drei Monate, also versicherungspflichtig. Hier fallen Beiträge an oder können anfallen. Zusammen mit den 5.500 € der anderen Beschäftigung sind beide Grenzen überschritten: Alle drei Hinweise erscheinen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "2000.00",
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgMonatsentgelt": true,
+          "jaeg": true,
+          "jaegNichtAngegeben": true
+        },
+        "keineHinweise": ["mehrfachUeberBbgErwartet", "jaegNurAngegeben", "jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-GOB-06",
+      "titel": "Studentenjob mit 30 Stunden in der Vorlesungszeit neben einer Hauptbeschäftigung",
+      "sachverhalt": "Mehr als 20 Stunden: Die Werkstudentenregel gilt nicht. Hier fallen Beiträge an oder können anfallen. Zusammen mit den 5.500 € der anderen Beschäftigung sind beide Grenzen überschritten: Alle drei Hinweise erscheinen.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "2000.00",
+            "agVorlesungszeitStunden": "30.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgMonatsentgelt": true,
+          "jaeg": true,
+          "jaegNichtAngegeben": true
+        },
+        "keineHinweise": ["mehrfachUeberBbgErwartet", "jaegNurAngegeben", "jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-GOB-07",
+      "titel": "Vorgeschriebenes Vorpraktikum mit 2.000 € auf zwei Monate neben einer Hauptbeschäftigung",
+      "sachverhalt": "Ein vorgeschriebenes Vorpraktikum ist nie kurzfristig. Hier fallen Beiträge an oder können anfallen. Zusammen mit den 5.500 € der anderen Beschäftigung sind beide Grenzen überschritten: Alle drei Hinweise erscheinen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "2000.00",
+            "agPraktikumArt": "pflichtVorNach"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgMonatsentgelt": true,
+          "jaeg": true,
+          "jaegNichtAngegeben": true
+        },
+        "keineHinweise": ["mehrfachUeberBbgErwartet", "jaegNurAngegeben", "jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-GOB-08",
+      "titel": "„Pflichtpraktikum im Studium“ einer Arbeitnehmerin neben einer Hauptbeschäftigung",
+      "sachverhalt": "Die Person nennt kein Studium; ohne Einschreibung ist das Praktikum versicherungspflichtig. Hier fallen Beiträge an oder können anfallen. Zusammen mit den 5.500 € der anderen Beschäftigung sind beide Grenzen überschritten: Alle drei Hinweise erscheinen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum im Studium",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgMonatsentgelt": true,
+          "jaeg": true,
+          "jaegNichtAngegeben": true
+        },
+        "keineHinweise": ["mehrfachUeberBbgErwartet", "jaegNurAngegeben", "jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-GOB-09",
+      "titel": "Pflichtpraktikum im Studium während einer Promotion neben einer Hauptbeschäftigung",
+      "sachverhalt": "Wer promoviert, ist in der Regel kein ordentlicher Student. Hier fallen Beiträge an oder können anfallen. Zusammen mit den 5.500 € der anderen Beschäftigung sind beide Grenzen überschritten: Alle drei Hinweise erscheinen.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "studienArt": "promotion",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum im Studium",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mehrfachUeberBbgMonatsentgelt": true,
+          "jaeg": true,
+          "jaegNichtAngegeben": true
+        },
+        "keineHinweise": ["mehrfachUeberBbgErwartet", "jaegNurAngegeben", "jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-GOB-10",
+      "titel": "Minijob mit 600 € neben einer Hauptbeschäftigung und einer Aushilfe anderswo",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2"
+      },
+      "sachverhalt": "Es ist der erste Minijob neben der Hauptbeschäftigung; die Aushilfe zählt nicht mit. Der Vorschlag und die Hinweise sehen das gleich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2026-02-01",
+                "jobBefristetBis": "2026-04-15",
+                "jobEntgeltMonat": "1000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": [
+          "mehrfachUeberBbgMonatsentgelt",
+          "mehrfachUeberBbgErwartet",
+          "jaeg",
+          "jaegNichtAngegeben",
+          "jaegNurAngegeben",
+          "jaegAenderung"
+        ]
+      }
+    },
+    {
+      "id": "PF-GOB-11",
+      "titel": "Minijob mit 600 € eines Studenten neben einer Aushilfe anderswo",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2"
+      },
+      "sachverhalt": "Ein Minijob bleibt es unabhängig von den Wochenstunden. Nach den Stunden einer Selbständigkeit muss niemand fragen.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2026-02-01",
+                "jobBefristetBis": "2026-04-15",
+                "jobEntgeltMonat": "1000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["studierendeSelbstaendig", "studierendeSelbstaendigArbeitszeit"]
+      }
+    },
+    {
+      "id": "PF-GOB-12",
+      "titel": "Freiwilliges Praktikum mit 600 € neben einer Hauptbeschäftigung und einer Aushilfe anderswo",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2"
+      },
+      "sachverhalt": "Es ist der erste Minijob neben der Hauptbeschäftigung; die Aushilfe zählt nicht mit. Der Vorschlag und die Hinweise sehen das gleich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2026-02-01",
+                "jobBefristetBis": "2026-04-15",
+                "jobEntgeltMonat": "1000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": [
+          "mehrfachUeberBbgMonatsentgelt",
+          "mehrfachUeberBbgErwartet",
+          "jaeg",
+          "jaegNichtAngegeben",
+          "jaegNurAngegeben",
+          "jaegAenderung"
+        ]
+      }
+    },
+    {
+      "id": "PF-GOB-13",
+      "titel": "Freiwilliges Praktikum mit 600 € eines Studenten neben einer Aushilfe anderswo",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2"
+      },
+      "sachverhalt": "Ein Minijob bleibt es unabhängig von den Wochenstunden. Nach den Stunden einer Selbständigkeit muss niemand fragen.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2026-02-01",
+                "jobBefristetBis": "2026-04-15",
+                "jobEntgeltMonat": "1000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["studierendeSelbstaendig", "studierendeSelbstaendigArbeitszeit"]
+      }
+    },
+    {
+      "id": "PF-GOB-14",
+      "titel": "Aushilfe über fünf Monate mit 600 € eines Studenten neben einer Aushilfe anderswo",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2, Beispiel 16"
+      },
+      "sachverhalt": "Über der Zeitgrenze ist sie nach ihrem eigenen Entgelt ein Minijob. Der Hinweis auf die Stunden einer Selbständigkeit entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2026-02-01",
+                "jobBefristetBis": "2026-04-15",
+                "jobEntgeltMonat": "1000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agWochenstunden": "12.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["studierendeSelbstaendigArbeitszeit"]
+      }
+    }
+  ]
+}

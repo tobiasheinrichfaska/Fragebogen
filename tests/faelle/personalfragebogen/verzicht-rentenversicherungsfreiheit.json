@@ -1,0 +1,1204 @@
+{
+  "titel": "Verzicht auf die Rentenversicherungsfreiheit: Tag des Eingangs",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "§ 5 Abs. 4 S. 2 SGB VI"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Altersvollrente nach der Regelaltersgrenze, Verzicht": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1955-05-05",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "rvVerzicht": "ja"
+      }
+    },
+    "Pension wegen Alters, Verzicht": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1962-05-05",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rvVerzicht": "ja",
+        "bezugPension": true,
+        "pensionArt": "alter"
+      }
+    },
+    "Seniorin im dualen Studium, Verzicht": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1955-05-05",
+        "status": "student",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "dual",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "rentenart": "altersvoll",
+        "rvVerzicht": "ja"
+      }
+    },
+    "Teilzeitstelle, Verzicht am ersten Tag": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agUnterlagen": ["rvVerzicht"],
+        "agRvVerzichtEingang": "2026-03-01"
+      }
+    },
+    "Aushilfe bis Dezember, 500 €, Verzicht am ersten Tag": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-12-31",
+        "agKurzfristigArbeitstage": "120",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-12-31",
+        "agUnterlagen": ["rvVerzicht"],
+        "agRvVerzichtEingang": "2026-03-01"
+      }
+    },
+    "Werkstudentenjob mit 900 €, Verzicht am ersten Tag": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agUnterlagen": ["rvVerzicht"],
+        "agRvVerzichtEingang": "2026-03-01"
+      }
+    },
+    "Vorruhestandsgeld, Verzicht am ersten Tag": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "keines",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "vorruhestand",
+        "agVorruhestandBetrag": "3000.00",
+        "agUnterlagen": ["rvVerzicht"],
+        "agRvVerzichtEingang": "2026-03-01"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-VZ-01",
+      "titel": "Altersvollrente: Verzicht am ersten Arbeitstag",
+      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt 120 und voller Rentenbeitrag, vorher 119.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-02",
+      "titel": "Altersvollrente: Verzicht vor dem Beginn",
+      "sachverhalt": "Die Erklärung geht am 10.02.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt 120 und voller Rentenbeitrag, vorher 119.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-02-10"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-03",
+      "titel": "Altersvollrente: Verzicht im August",
+      "sachverhalt": "Die Erklärung geht erst am 20.08.2026 ein; bis dahin gilt noch die Versicherungsfreiheit. Mit dem Verzicht gilt 120 und voller Rentenbeitrag, vorher 119.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": ["Eingang der Verzichtserklärung: 20.08.2026.", "ab dann 120"]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true,
+            "nennt": ["Eingang der Verzichtserklärung: 20.08.2026."]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-04",
+      "titel": "Altersvollrente: Verzicht im ersten Monat",
+      "sachverhalt": "Die Erklärung geht am 20.03.2026 ein; es zählt der Tag, nicht der Monat. Mit dem Verzicht gilt 120 und voller Rentenbeitrag, vorher 119.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-03-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-05",
+      "titel": "Pension wegen Alters: Verzicht am ersten Arbeitstag",
+      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt 120 und voller Rentenbeitrag, vorher 119.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Alters, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-06",
+      "titel": "Pension wegen Alters: Verzicht vor dem Beginn",
+      "sachverhalt": "Die Erklärung geht am 10.02.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt 120 und voller Rentenbeitrag, vorher 119.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Alters, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-02-10"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-07",
+      "titel": "Pension wegen Alters: Verzicht im August",
+      "sachverhalt": "Die Erklärung geht erst am 20.08.2026 ein; bis dahin gilt noch die Versicherungsfreiheit. Mit dem Verzicht gilt 120 und voller Rentenbeitrag, vorher 119.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Alters, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-08",
+      "titel": "Pension wegen Alters: Verzicht im ersten Monat",
+      "sachverhalt": "Die Erklärung geht am 20.03.2026 ein; es zählt der Tag, nicht der Monat. Mit dem Verzicht gilt 120 und voller Rentenbeitrag, vorher 119.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Alters, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-03-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-09",
+      "titel": "nie rentenversichert: Verzicht am ersten Arbeitstag",
+      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt RV 1, vorher RV 3.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht",
+          "antworten": {
+            "bezugRente": false,
+            "rvNieVersichert": "nieVersichert"
+          },
+          "ohne": ["rentenart"]
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-10",
+      "titel": "nie rentenversichert: Verzicht vor dem Beginn",
+      "sachverhalt": "Die Erklärung geht am 10.02.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt RV 1, vorher RV 3.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht",
+          "antworten": {
+            "bezugRente": false,
+            "rvNieVersichert": "nieVersichert"
+          },
+          "ohne": ["rentenart"]
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-02-10"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-11",
+      "titel": "nie rentenversichert: Verzicht im August",
+      "sachverhalt": "Die Erklärung geht erst am 20.08.2026 ein; bis dahin gilt noch die Versicherungsfreiheit. Mit dem Verzicht gilt RV 1, vorher RV 3.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht",
+          "antworten": {
+            "bezugRente": false,
+            "rvNieVersichert": "nieVersichert"
+          },
+          "ohne": ["rentenart"]
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-12",
+      "titel": "nie rentenversichert: Verzicht im ersten Monat",
+      "sachverhalt": "Die Erklärung geht am 20.03.2026 ein; es zählt der Tag, nicht der Monat. Mit dem Verzicht gilt RV 1, vorher RV 3.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht",
+          "antworten": {
+            "bezugRente": false,
+            "rvNieVersichert": "nieVersichert"
+          },
+          "ohne": ["rentenart"]
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-03-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-13",
+      "titel": "Altersvollrente im Minijob: Verzicht am ersten Arbeitstag",
+      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt RV 1, vorher RV 5.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-14",
+      "titel": "Altersvollrente im Minijob: Verzicht vor dem Beginn",
+      "sachverhalt": "Die Erklärung geht am 10.02.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt RV 1, vorher RV 5.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob",
+            "agRvVerzichtEingang": "2026-02-10"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-15",
+      "titel": "Altersvollrente im Minijob: Verzicht im August",
+      "sachverhalt": "Die Erklärung geht erst am 20.08.2026 ein; bis dahin gilt noch die Versicherungsfreiheit. Mit dem Verzicht gilt RV 1, vorher RV 5.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob",
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true,
+            "nennt": ["Eingang der Verzichtserklärung: 20.08.2026."]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-16",
+      "titel": "Altersvollrente im Minijob: Verzicht im ersten Monat",
+      "sachverhalt": "Die Erklärung geht am 20.03.2026 ein; es zählt der Tag, nicht der Monat. Mit dem Verzicht gilt RV 1, vorher RV 5.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob",
+            "agRvVerzichtEingang": "2026-03-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-17",
+      "titel": "Altersvollrente, „Minijob“ mit 900 €: Verzicht am ersten Arbeitstag",
+      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Es ist kein Minijob. Mit dem Verzicht gilt 120, vorher 119.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agMonatsentgelt": "900.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-18",
+      "titel": "Altersvollrente, „Minijob“ mit 900 €: Verzicht vor dem Beginn",
+      "sachverhalt": "Die Erklärung geht am 10.02.2026 ein und wirkt von Anfang an. Es ist kein Minijob. Mit dem Verzicht gilt 120, vorher 119.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agMonatsentgelt": "900.00",
+            "agBeschaeftigungsart": "minijob",
+            "agRvVerzichtEingang": "2026-02-10"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-19",
+      "titel": "Altersvollrente, „Minijob“ mit 900 €: Verzicht im August",
+      "sachverhalt": "Die Erklärung geht erst am 20.08.2026 ein; bis dahin gilt noch die Versicherungsfreiheit. Es ist kein Minijob. Mit dem Verzicht gilt 120, vorher 119.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agMonatsentgelt": "900.00",
+            "agBeschaeftigungsart": "minijob",
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-20",
+      "titel": "Altersvollrente, „Minijob“ mit 900 €: Verzicht im ersten Monat",
+      "sachverhalt": "Die Erklärung geht am 20.03.2026 ein; es zählt der Tag, nicht der Monat. Es ist kein Minijob. Mit dem Verzicht gilt 120, vorher 119.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agMonatsentgelt": "900.00",
+            "agBeschaeftigungsart": "minijob",
+            "agRvVerzichtEingang": "2026-03-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-21",
+      "titel": "Altersvollrente, zu lange „Aushilfe“ mit 500 €: Verzicht am ersten Arbeitstag",
+      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Es ist ein Minijob. Mit dem Verzicht gilt RV 1, vorher RV 5.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis Dezember, 500 €, Verzicht am ersten Tag"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-22",
+      "titel": "Altersvollrente, zu lange „Aushilfe“ mit 500 €: Verzicht vor dem Beginn",
+      "sachverhalt": "Die Erklärung geht am 10.02.2026 ein und wirkt von Anfang an. Es ist ein Minijob. Mit dem Verzicht gilt RV 1, vorher RV 5.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis Dezember, 500 €, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-02-10"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-23",
+      "titel": "Altersvollrente, zu lange „Aushilfe“ mit 500 €: Verzicht im August",
+      "sachverhalt": "Die Erklärung geht erst am 20.08.2026 ein; bis dahin gilt noch die Versicherungsfreiheit. Es ist ein Minijob. Mit dem Verzicht gilt RV 1, vorher RV 5.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis Dezember, 500 €, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-24",
+      "titel": "Altersvollrente, zu lange „Aushilfe“ mit 500 €: Verzicht im ersten Monat",
+      "sachverhalt": "Die Erklärung geht am 20.03.2026 ein; es zählt der Tag, nicht der Monat. Es ist ein Minijob. Mit dem Verzicht gilt RV 1, vorher RV 5.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis Dezember, 500 €, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-03-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-25",
+      "titel": "Altersvollrente und Befreiung für ein Versorgungswerk: Verzicht am ersten Arbeitstag",
+      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt 120, vorher 119; wegen der Befreiung immer „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-26",
+      "titel": "Altersvollrente und Befreiung für ein Versorgungswerk: Verzicht vor dem Beginn",
+      "sachverhalt": "Die Erklärung geht am 10.02.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt 120, vorher 119; wegen der Befreiung immer „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-02-10"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-27",
+      "titel": "Altersvollrente und Befreiung für ein Versorgungswerk: Verzicht im August",
+      "sachverhalt": "Die Erklärung geht erst am 20.08.2026 ein; bis dahin gilt noch die Versicherungsfreiheit. Mit dem Verzicht gilt 120, vorher 119; wegen der Befreiung immer „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-28",
+      "titel": "Altersvollrente und Befreiung für ein Versorgungswerk: Verzicht im ersten Monat",
+      "sachverhalt": "Die Erklärung geht am 20.03.2026 ein; es zählt der Tag, nicht der Monat. Mit dem Verzicht gilt 120, vorher 119; wegen der Befreiung immer „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-03-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-29",
+      "titel": "Altersvollrente und duales Studium: Verzicht am ersten Arbeitstag",
+      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt 120, vorher 119; wegen des Studiums immer „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Seniorin im dualen Studium, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 900 €, Verzicht am ersten Tag"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-30",
+      "titel": "Altersvollrente und duales Studium: Verzicht vor dem Beginn",
+      "sachverhalt": "Die Erklärung geht am 10.02.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt 120, vorher 119; wegen des Studiums immer „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Seniorin im dualen Studium, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 900 €, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-02-10"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-31",
+      "titel": "Altersvollrente und duales Studium: Verzicht im August",
+      "sachverhalt": "Die Erklärung geht erst am 20.08.2026 ein; bis dahin gilt noch die Versicherungsfreiheit. Mit dem Verzicht gilt 120, vorher 119; wegen des Studiums immer „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Seniorin im dualen Studium, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 900 €, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-32",
+      "titel": "Altersvollrente und duales Studium: Verzicht im ersten Monat",
+      "sachverhalt": "Die Erklärung geht am 20.03.2026 ein; es zählt der Tag, nicht der Monat. Mit dem Verzicht gilt 120, vorher 119; wegen des Studiums immer „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Seniorin im dualen Studium, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 900 €, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-03-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-33",
+      "titel": "Pension wegen Alters und Vorruhestandsgeld: Verzicht am ersten Arbeitstag",
+      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt RV 1, vorher RV 0; das Vorruhestandsgeld ist immer zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Alters, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, Verzicht am ersten Tag"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-34",
+      "titel": "Pension wegen Alters und Vorruhestandsgeld: Verzicht vor dem Beginn",
+      "sachverhalt": "Die Erklärung geht am 10.02.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt RV 1, vorher RV 0; das Vorruhestandsgeld ist immer zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Alters, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-02-10"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-35",
+      "titel": "Pension wegen Alters und Vorruhestandsgeld: Verzicht im August",
+      "sachverhalt": "Die Erklärung geht erst am 20.08.2026 ein; bis dahin gilt noch die Versicherungsfreiheit. Mit dem Verzicht gilt RV 1, vorher RV 0; das Vorruhestandsgeld ist immer zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Alters, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3001",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-36",
+      "titel": "Pension wegen Alters und Vorruhestandsgeld: Verzicht im ersten Monat",
+      "sachverhalt": "Die Erklärung geht am 20.03.2026 ein; es zählt der Tag, nicht der Monat. Mit dem Verzicht gilt RV 1, vorher RV 0; das Vorruhestandsgeld ist immer zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Alters, Verzicht"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, Verzicht am ersten Tag",
+          "antworten": {
+            "agRvVerzichtEingang": "2026-03-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3001",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VZ-37",
+      "titel": "Altersvollrente: Beginn vor dem Folgemonat der Regelaltersgrenze, Verzicht im August",
+      "sachverhalt": "Die Regelaltersgrenze fällt in den Februar 2026, die Stelle beginnt am 15.02.2026. In diesem Monat besteht noch Versicherungspflicht; auf den Verzicht kommt es nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht",
+          "antworten": {
+            "geburtsdatum": "1959-12-10",
+            "renteSeit": "2026-01-01",
+            "ragErreicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, Verzicht am ersten Tag",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-02-15",
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

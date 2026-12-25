@@ -1,0 +1,31 @@
+{
+  "titel": "Sofortmeldung: Wirtschaftsbereich des Betriebs",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 28a Abs. 4 SGB IV; Gemeinsames Rundschreiben Meldeverfahren Tz. 1.1.8"
+  },
+  "fassungen": {
+    "ab": "1.2.0"
+  },
+  "faelle": [
+    {
+      "id": "SM-WB-01",
+      "titel": "Betrieb gehört zu keinem der Bereiche",
+      "sachverhalt": "Dann ist keine Sofortmeldung vorgeschrieben. Es zählt der Betrieb als Ganzes, nicht die Arbeit der Person.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBranche": "keiner"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "keinSofortmeldeBereich": {
+            "nennt": ["Betrieb als Ganzes", "entscheidet der Zweck"]
+          }
+        }
+      }
+    }
+  ]
+}

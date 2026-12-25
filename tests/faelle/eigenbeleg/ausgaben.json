@@ -1,0 +1,369 @@
+{
+  "titel": "Eigenbeleg: Ausgabe ohne Originalbeleg",
+  "herkunft": {
+    "befund": "2026-11-04",
+    "grundlage": "GoBD Rz. 77"
+  },
+  "fassungen": {
+    "ab": "0.1.0"
+  },
+  "vorlagen": {
+    "Parkgebühr bar, noch ohne Belegdaten": {
+      "rolle": "aussteller",
+      "antworten": {
+        "firma": "Beispiel Malerbetrieb",
+        "mandantennummer": "99999",
+        "ausstellerName": "Erika Musterfrau",
+        "vorgangsart": "ausgabe",
+        "vorgangsdatum": "2026-10-15",
+        "artAusgabe": "parken",
+        "grundOhneOriginal": "einbehalten",
+        "zahlungsempfaenger": "Parkhaus Beispielplatz",
+        "ortDerAusgabe": "Musterstadt, Beispielplatz 1",
+        "leistung": "2 Stunden Parken",
+        "betrieblicherAnlass": "Kundentermin bei der Beispiel GmbH",
+        "inEuro": true,
+        "betrag": "4.50",
+        "zahlungsart": "bar",
+        "kassenbuch": true
+      }
+    },
+    "Parkgebühr bar aus der Kasse": {
+      "rolle": "aussteller",
+      "wie": "Parkgebühr bar, noch ohne Belegdaten",
+      "antworten": {
+        "belegnummer": "EB-2026-001",
+        "ausstellungsdatum": "2026-10-16"
+      }
+    },
+    "Parkgebühr, Zahlungsart offen": {
+      "rolle": "aussteller",
+      "antworten": {
+        "firma": "Beispiel Malerbetrieb",
+        "mandantennummer": "99999",
+        "ausstellerName": "Erika Musterfrau",
+        "vorgangsart": "ausgabe",
+        "vorgangsdatum": "2026-10-15",
+        "artAusgabe": "parken",
+        "grundOhneOriginal": "einbehalten",
+        "zahlungsempfaenger": "Parkhaus Beispielplatz",
+        "ortDerAusgabe": "Musterstadt, Beispielplatz 1",
+        "leistung": "2 Stunden Parken",
+        "betrieblicherAnlass": "Kundentermin bei der Beispiel GmbH",
+        "inEuro": true,
+        "betrag": "4.50"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "EB-AG-01",
+      "titel": "Parkgebühr bar aus der Kasse",
+      "sachverhalt": "Der Fall ist vollständig. Gefragt wird nur, was der Beleg braucht; die Kanzlei erfährt, dass es keine Vorsteuer gibt.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse"
+        }
+      },
+      "erwartet": {
+        "gefragt": [
+          "firma",
+          "mandantennummer",
+          "ausstellerName",
+          "vorgangsart",
+          "vorgangsdatum",
+          "artAusgabe",
+          "grundOhneOriginal",
+          "grundErlaeuterung",
+          "zahlungsempfaenger",
+          "ortDerAusgabe",
+          "leistung",
+          "betrieblicherAnlass",
+          "inEuro",
+          "betrag",
+          "zahlungsart",
+          "kassenbuch",
+          "belegnummer",
+          "ausstellungsdatum"
+        ],
+        "nichtGefragt": [
+          "rechtsform",
+          "hinweisKapitalgesellschaft",
+          "bbGaststaette",
+          "bbRechnungsnummer",
+          "bbAnlass",
+          "bbTeilnehmer",
+          "bbRechnungsbetrag",
+          "bbTrinkgeld",
+          "bbBezahlt",
+          "geschenkEmpfaenger",
+          "fahrtenbuch",
+          "bewirtungHinweis",
+          "bewirtungOrt",
+          "originalRestLiegtBei",
+          "zweitschrift",
+          "bewirtungAnlass",
+          "bewirtungTeilnehmer",
+          "waehrung",
+          "betragFremdwaehrung",
+          "umrechnung",
+          "zahlungsnachweis",
+          "entnahmeAus",
+          "einlageIn",
+          "geldtransitRichtung",
+          "kassenBezeichnung",
+          "transitKassen",
+          "entnahmePerson",
+          "einlagePerson",
+          "transitPerson",
+          "geldBetrag",
+          "entnahmeZweck",
+          "einlageHerkunft",
+          "transitGrund",
+          "kassenbuchGeld",
+          "bankbeleg"
+        ],
+        "nichtFehlend": [
+          "firma",
+          "ausstellerName",
+          "vorgangsart",
+          "vorgangsdatum",
+          "artAusgabe",
+          "grundOhneOriginal",
+          "zahlungsempfaenger",
+          "ortDerAusgabe",
+          "leistung",
+          "betrieblicherAnlass",
+          "inEuro",
+          "betrag",
+          "zahlungsart",
+          "kassenbuch",
+          "ausstellungsdatum"
+        ],
+        "ausschluesse": {},
+        "hinweise": {
+          "ohneVorsteuer": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "EB-AG-02",
+      "titel": "Ausgabe: Rechtsform",
+      "sachverhalt": "Bei einer Ausgabe kommt es auf die Rechtsform nicht an.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar, noch ohne Belegdaten"
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["rechtsform", "waehrung"]
+      }
+    },
+    {
+      "id": "EB-AG-03",
+      "titel": "Barausgabe nicht am selben Tag im Kassenbuch",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "§ 146 Abs. 1 Satz 2 AO"
+      },
+      "sachverhalt": "Bargeld gehört täglich ins Kassenbuch; die Kanzlei muss es prüfen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar, noch ohne Belegdaten",
+          "antworten": {
+            "kassenbuch": false
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kassenbuchFehlt": true
+        }
+      }
+    },
+    {
+      "id": "EB-AG-04",
+      "titel": "Ausgabe bar aus eigener Tasche",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "§ 4 Abs. 1 Satz 8 EStG; GoBD Rz. 37"
+      },
+      "sachverhalt": "Privat bezahlt ist eine Einlage. Kassenbuch und Zahlungsnachweis werden nicht gefragt.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "zahlungsart": "barPrivat"
+          },
+          "ohne": ["kassenbuch"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kassenbuch", "zahlungsnachweis"],
+        "hinweise": {
+          "privatBezahlt": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-AG-05",
+      "titel": "Mit der Karte des Betriebs bezahlt, ohne Zahlungsnachweis",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "GoBD Rz. 41, 71, 79"
+      },
+      "sachverhalt": "Der Beleg gehört zur Kartenbuchung; der fehlende Nachweis ist nachzufordern.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar, noch ohne Belegdaten",
+          "antworten": {
+            "zahlungsart": "karte",
+            "zahlungsnachweis": false
+          },
+          "ohne": ["kassenbuch"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "unbarZuordnen": true,
+          "keinZahlungsnachweis": true
+        }
+      }
+    },
+    {
+      "id": "EB-AG-06",
+      "titel": "Bezahldienst des Betriebs",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "§ 4 Abs. 1 Satz 8 EStG; GoBD Rz. 37, 41"
+      },
+      "sachverhalt": "Der Beleg gehört zur Buchung des Bezahldienstes; es ist keine Einlage.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr, Zahlungsart offen",
+          "antworten": {
+            "zahlungsart": "bezahldienstBetrieb"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["zahlungsnachweis"],
+        "hinweise": {
+          "unbarZuordnen": true
+        },
+        "keineHinweise": ["privatBezahlt"]
+      }
+    },
+    {
+      "id": "EB-AG-07",
+      "titel": "Privater Bezahldienst",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "§ 4 Abs. 1 Satz 8 EStG; GoBD Rz. 37, 41"
+      },
+      "sachverhalt": "Privat bezahlt ist eine Einlage; eine Buchung des Betriebs gibt es dazu nicht.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr, Zahlungsart offen",
+          "antworten": {
+            "zahlungsart": "bezahldienstPrivat"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["zahlungsnachweis"],
+        "hinweise": {
+          "privatBezahlt": true
+        },
+        "keineHinweise": ["unbarZuordnen"]
+      }
+    },
+    {
+      "id": "EB-AG-08",
+      "titel": "Parkbeleg verloren, keine Zweitschrift angefragt",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "UStAE 15.11 Abs. 1 Satz 4; §§ 33, 34 UStDV"
+      },
+      "sachverhalt": "Mit einer Zweitschrift wäre die Vorsteuer vielleicht zu retten; Online-Tickets lassen sich neu abrufen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "grundOhneOriginal": "verloren",
+            "zweitschrift": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "zweitschriftNichtVersucht": true,
+          "ticketAbrufbar": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-AG-09",
+      "titel": "Kein Originalbeleg „aus einem anderen Grund“, ohne Erklärung",
+      "sachverhalt": "Der andere Grund ist zu erklären.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "grundOhneOriginal": "andererGrund"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["grundErlaeuterung"]
+      }
+    },
+    {
+      "id": "EB-AG-10",
+      "titel": "Kein Originalbeleg „aus einem anderen Grund“, mit Erklärung",
+      "sachverhalt": "Mit der Erklärung ist der Beleg vollständig.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "grundOhneOriginal": "andererGrund",
+            "grundErlaeuterung": "Der Automat druckte nicht."
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["grundErlaeuterung"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-AG-11",
+      "titel": "Anschaffung für 900 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 2 EStG; R 9b Abs. 2 Satz 1, 2 EStR"
+      },
+      "sachverhalt": "Für die Grenze geringwertiger Wirtschaftsgüter zählt der Preis ohne die enthaltene Umsatzsteuer, auch ohne Vorsteuerabzug.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr, Zahlungsart offen",
+          "antworten": {
+            "artAusgabe": "anschaffung",
+            "betrag": "900.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "anschaffung": {
+            "nennt": ["ohne die im Preis enthaltene Umsatzsteuer"],
+            "nenntNicht": ["brutto"]
+          }
+        }
+      }
+    }
+  ]
+}

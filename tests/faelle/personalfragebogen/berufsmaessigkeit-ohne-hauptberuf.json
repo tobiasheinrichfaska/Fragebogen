@@ -1,0 +1,1402 @@
+{
+  "titel": "Kurzfristige Beschäftigung: berufsmäßig ohne Hauptbeschäftigung oder vor dem Studium",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Arbeitslose mit Arbeitslosengeld": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitslos",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "leistungArbeitslos": "arbeitslosengeld"
+      }
+    },
+    "Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "ruhendeBeschaeftigung": "nein"
+      }
+    },
+    "Praktikantin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "ruhendeBeschaeftigung": "nein",
+        "praktikumArt": "freiwillig"
+      }
+    },
+    "Studienbewerberin als Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2007-05-17",
+        "status": "studienbewerber",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "planNachSchule": "studium"
+      }
+    },
+    "Studienbewerberin im Praktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2007-05-17",
+        "status": "studienbewerber",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "praktikumArt": "freiwillig",
+        "planNachSchule": "studium"
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Praktikum bis zwei Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "orientierung",
+        "agPraktikumBis": "2026-08-31"
+      }
+    },
+    "Werkstudententätigkeit bis zwei Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agBefristetBis": "2026-08-31"
+      }
+    },
+    "Aushilfe über zwei Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-08-31",
+        "agKurzfristigArbeitstage": "43",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-08-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BM-01",
+      "titel": "Frage nach dem nächsten Vorhaben: Studienbewerberin",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.1990, gesetzlich krankenversichert. Vom Vorhaben hängt ab, ob eine Aushilfe berufsmäßig ist.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "status": "studienbewerber"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["planNachSchule"]
+      }
+    },
+    {
+      "id": "PF-BM-02",
+      "titel": "Keine Frage nach dem nächsten Vorhaben: arbeitslos",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert. Arbeitslose gelten ohnehin als berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld",
+          "ohne": ["leistungArbeitslos"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["planNachSchule"]
+      }
+    },
+    {
+      "id": "PF-BM-03",
+      "titel": "Aushilfe einer Studienbewerberin mit 2.500 €: plant ein Studium",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, plant ein Studium. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate"
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kinder"],
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-04",
+      "titel": "Praktikum einer Studienbewerberin mit 1.500 €: plant ein Studium",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, plant ein Studium. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 1.500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-05",
+      "titel": "Aushilfe einer Studienbewerberin mit 500 €: plant ein Studium",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, plant ein Studium. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-06",
+      "titel": "Aushilfe einer Studienbewerberin mit 2.500 €: plant zuerst eine Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, plant zuerst eine Ausbildung. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "planNachSchule": "ausbildung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kurzfristigNachSchule": true
+        },
+        "gefragt": ["kinder"],
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-07",
+      "titel": "Praktikum einer Studienbewerberin mit 1.500 €: plant zuerst eine Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, plant zuerst eine Ausbildung. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 1.500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Praktikum",
+          "antworten": {
+            "planNachSchule": "ausbildung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-08",
+      "titel": "Aushilfe einer Studienbewerberin mit 500 €: plant zuerst eine Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, plant zuerst eine Ausbildung. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "planNachSchule": "ausbildung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-09",
+      "titel": "Aushilfe einer Studienbewerberin mit 2.500 €: plant zuerst einen Freiwilligendienst",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, plant zuerst einen Freiwilligendienst. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "planNachSchule": "freiwilligendienst"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-10",
+      "titel": "Praktikum einer Studienbewerberin mit 1.500 €: plant zuerst einen Freiwilligendienst",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, plant zuerst einen Freiwilligendienst. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 1.500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Praktikum",
+          "antworten": {
+            "planNachSchule": "freiwilligendienst"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-11",
+      "titel": "Aushilfe einer Studienbewerberin mit 500 €: plant zuerst einen Freiwilligendienst",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, plant zuerst einen Freiwilligendienst. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "planNachSchule": "freiwilligendienst"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-12",
+      "titel": "Aushilfe einer Studienbewerberin mit 2.500 €: plant zuerst Wehrdienst",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, plant zuerst Wehrdienst. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "planNachSchule": "wehrdienst"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-13",
+      "titel": "Praktikum einer Studienbewerberin mit 1.500 €: plant zuerst Wehrdienst",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, plant zuerst Wehrdienst. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 1.500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Praktikum",
+          "antworten": {
+            "planNachSchule": "wehrdienst"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-14",
+      "titel": "Aushilfe einer Studienbewerberin mit 500 €: plant zuerst Wehrdienst",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, plant zuerst Wehrdienst. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "planNachSchule": "wehrdienst"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-15",
+      "titel": "Aushilfe einer Studienbewerberin mit 2.500 €: Vorhaben offen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, nächster Schritt offen. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "planNachSchule": "offen"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-16",
+      "titel": "Praktikum einer Studienbewerberin mit 1.500 €: Vorhaben offen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, nächster Schritt offen. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 1.500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Praktikum",
+          "antworten": {
+            "planNachSchule": "offen"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-17",
+      "titel": "Aushilfe einer Studienbewerberin mit 500 €: Vorhaben offen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.2007, gesetzlich krankenversichert, nächster Schritt offen. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 500 € im Monat, 18 Wochenstunden. Wer vor dem Studium eine Ausbildung, einen Freiwilligendienst oder Wehrdienst plant, ist berufsmäßig beschäftigt: 101 statt 110 (prüfen). Geht es direkt ins Studium, bleibt es bei 110. Bis zur Geringfügigkeitsgrenze kommt es darauf nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "planNachSchule": "offen"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-18",
+      "titel": "Aushilfe bis zwei Monate ohne andere Beschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Eine Arbeitnehmerin ohne andere Hauptbeschäftigung kann in einer kurzfristigen Beschäftigung berufsmäßig sein: 110 bleibt, aber „bitte prüfen“. Mit Hauptbeschäftigung oder bis zur Geringfügigkeitsgrenze nicht. Ist die als kurzfristig vorgesehene Aushilfe vielleicht versicherungspflichtig, fragt genau ein Hinweis nach dem Kennzeichen Saisonarbeitnehmer; sonst keiner.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate"
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nennt": ["keine andere Beschäftigung", "B 2.3.3.1"]
+        },
+        "hinweise": {
+          "kurzfristigOhneHauptberuf": true,
+          "saisonarbeitNichtGefragtBerufsmaessig": true
+        },
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "keineHinweise": ["saisonarbeitNichtGefragt"]
+      }
+    },
+    {
+      "id": "PF-BM-19",
+      "titel": "Aushilfe bis zwei Monate neben einer Hauptbeschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 3.000 € im Monat seit 01.01.2025. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Eine Arbeitnehmerin ohne andere Hauptbeschäftigung kann in einer kurzfristigen Beschäftigung berufsmäßig sein: 110 bleibt, aber „bitte prüfen“. Mit Hauptbeschäftigung oder bis zur Geringfügigkeitsgrenze nicht. Ist die als kurzfristig vorgesehene Aushilfe vielleicht versicherungspflichtig, fragt genau ein Hinweis nach dem Kennzeichen Saisonarbeitnehmer; sonst keiner.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "kurzfristigOhneHauptberuf",
+          "saisonarbeitNichtGefragt",
+          "saisonarbeitNichtGefragtBerufsmaessig"
+        ],
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-20",
+      "titel": "Aushilfe bis zwei Monate mit 500 € im Monat",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 500 € im Monat, 18 Wochenstunden. Eine Arbeitnehmerin ohne andere Hauptbeschäftigung kann in einer kurzfristigen Beschäftigung berufsmäßig sein: 110 bleibt, aber „bitte prüfen“. Mit Hauptbeschäftigung oder bis zur Geringfügigkeitsgrenze nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["kurzfristigOhneHauptberuf"],
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-21",
+      "titel": "Praktikum bis zwei Monate ohne andere Beschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 1.500 € im Monat, 18 Wochenstunden. Eine Arbeitnehmerin ohne andere Hauptbeschäftigung kann in einer kurzfristigen Beschäftigung berufsmäßig sein: 110 bleibt, aber „bitte prüfen“. Mit Hauptbeschäftigung oder bis zur Geringfügigkeitsgrenze nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Praktikantin"
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate"
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nennt": ["keine andere Beschäftigung", "B 2.3.3.1"]
+        },
+        "hinweise": {
+          "praktikumBerufsmaessig": true
+        },
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-23",
+      "titel": "Praktikum bis zwei Monate mit 500 € im Monat",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 500 € im Monat, 18 Wochenstunden. Eine Arbeitnehmerin ohne andere Hauptbeschäftigung kann in einer kurzfristigen Beschäftigung berufsmäßig sein: 110 bleibt, aber „bitte prüfen“. Mit Hauptbeschäftigung oder bis zur Geringfügigkeitsgrenze nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Praktikantin"
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-24",
+      "titel": "Werkstudententätigkeit bis zwei Monate ohne andere Beschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.08.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Eine Arbeitnehmerin ohne andere Hauptbeschäftigung kann in einer kurzfristigen Beschäftigung berufsmäßig sein: 110 bleibt, aber „bitte prüfen“. Mit Hauptbeschäftigung oder bis zur Geringfügigkeitsgrenze nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit bis zwei Monate"
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nennt": ["keine andere Beschäftigung", "B 2.3.3.1"]
+        },
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-26",
+      "titel": "Werkstudententätigkeit bis zwei Monate mit 500 € im Monat",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.08.2026, 500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Eine Arbeitnehmerin ohne andere Hauptbeschäftigung kann in einer kurzfristigen Beschäftigung berufsmäßig sein: 110 bleibt, aber „bitte prüfen“. Mit Hauptbeschäftigung oder bis zur Geringfügigkeitsgrenze nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit bis zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-27",
+      "titel": "Aushilfe bis zwei Monate, im Haushalt tätig",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Wer den Haushalt führt, ist nicht berufsmäßig beschäftigt.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "status": "haushalt"
+          },
+          "ohne": ["planNachSchule"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate"
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kinder"],
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-28",
+      "titel": "Aushilfe bis zwei Monate mit Grundsicherungsgeld",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert, bezieht Grundsicherungsgeld. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Diese Angabe macht die Beschäftigung berufsmäßig: 101 statt 110 (prüfen). Der allgemeine Hinweis auf die fehlende Hauptbeschäftigung entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe",
+          "antworten": {
+            "grundsicherung": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["kurzfristigOhneHauptberuf"],
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-29",
+      "titel": "Praktikum bis zwei Monate mit Grundsicherungsgeld",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert, bezieht Grundsicherungsgeld. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 1.500 € im Monat, 18 Wochenstunden. Diese Angabe macht die Beschäftigung berufsmäßig: 101 statt 110 (prüfen). Der allgemeine Hinweis auf die fehlende Hauptbeschäftigung entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Praktikantin",
+          "antworten": {
+            "grundsicherung": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-30",
+      "titel": "Aushilfe bis zwei Monate in Elternzeit beim anderen Arbeitgeber",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert, in Elternzeit bei einem anderen Arbeitgeber. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Diese Angabe macht die Beschäftigung berufsmäßig: 101 statt 110 (prüfen). Der allgemeine Hinweis auf die fehlende Hauptbeschäftigung entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe",
+          "antworten": {
+            "elternzeitAnderswo": true
+          },
+          "ohne": ["ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["kurzfristigOhneHauptberuf"],
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-31",
+      "titel": "Praktikum bis zwei Monate in Elternzeit beim anderen Arbeitgeber",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert, in Elternzeit bei einem anderen Arbeitgeber. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 1.500 € im Monat, 18 Wochenstunden. Diese Angabe macht die Beschäftigung berufsmäßig: 101 statt 110 (prüfen). Der allgemeine Hinweis auf die fehlende Hauptbeschäftigung entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Praktikantin",
+          "antworten": {
+            "elternzeitAnderswo": true
+          },
+          "ohne": ["ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-32",
+      "titel": "Aushilfe bis zwei Monate im unbezahlten Urlaub",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert, Hauptbeschäftigung ruht (unbezahlter Urlaub). Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Diese Angabe macht die Beschäftigung berufsmäßig: 101 statt 110 (prüfen). Der allgemeine Hinweis auf die fehlende Hauptbeschäftigung entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe",
+          "antworten": {
+            "ruhendeBeschaeftigung": "unbezahlterUrlaub"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["kurzfristigOhneHauptberuf"],
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-33",
+      "titel": "Praktikum bis zwei Monate im unbezahlten Urlaub",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.3.3.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert, Hauptbeschäftigung ruht (unbezahlter Urlaub). Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 1.500 € im Monat, 18 Wochenstunden. Diese Angabe macht die Beschäftigung berufsmäßig: 101 statt 110 (prüfen). Der allgemeine Hinweis auf die fehlende Hauptbeschäftigung entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Praktikantin",
+          "antworten": {
+            "ruhendeBeschaeftigung": "unbezahlterUrlaub"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum bis zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BM-34",
+      "titel": "Frage nach Kindern: Aushilfe, Status „etwas anderes“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 55 Abs. 3 SGB XI"
+      },
+      "sachverhalt": "Status „etwas anderes“, geboren am 17.05.1990, gesetzlich krankenversichert. Nach Kindern wird gefragt, wenn die Aushilfe berufsmäßig und damit versicherungspflichtig sein kann, sonst nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "status": "sonstiges"
+          },
+          "ohne": ["planNachSchule"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-BM-35",
+      "titel": "Frage nach Kindern: Aushilfe ohne andere Beschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 55 Abs. 3 SGB XI"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Nach Kindern wird gefragt, wenn die Aushilfe berufsmäßig und damit versicherungspflichtig sein kann, sonst nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe"
+        }
+      },
+      "erwartet": {
+        "gefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-BM-36",
+      "titel": "Keine Frage nach Kindern: Aushilfe neben einer Hauptbeschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 55 Abs. 3 SGB XI"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 3.000 € im Monat seit 01.01.2025. Nach Kindern wird gefragt, wenn die Aushilfe berufsmäßig und damit versicherungspflichtig sein kann, sonst nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-BM-37",
+      "titel": "Keine Frage nach Kindern: Aushilfe, im Haushalt tätig",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 55 Abs. 3 SGB XI"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Nach Kindern wird gefragt, wenn die Aushilfe berufsmäßig und damit versicherungspflichtig sein kann, sonst nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "status": "haushalt"
+          },
+          "ohne": ["planNachSchule"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kinder"]
+      }
+    },
+    {
+      "id": "PF-BM-38",
+      "titel": "Hinweis Saisonarbeitnehmer: Aushilfe über sechs Monate",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "DEÜV-Rundschreiben Tz. 1.1.11"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 3.000 € im Monat seit 01.01.2025. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.12.2026, 130 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Ist die als kurzfristig vorgesehene Aushilfe vielleicht versicherungspflichtig, fragt genau ein Hinweis nach dem Kennzeichen Saisonarbeitnehmer; sonst keiner.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate",
+          "antworten": {
+            "agKurzfristigBis": "2026-12-31",
+            "agKurzfristigArbeitstage": "130",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "saisonarbeitNichtGefragtBerufsmaessig": true
+        },
+        "keineHinweise": ["saisonarbeitNichtGefragt"]
+      }
+    },
+    {
+      "id": "PF-BM-39",
+      "titel": "Hinweis Saisonarbeitnehmer: Aushilfe einer Arbeitslosen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "DEÜV-Rundschreiben Tz. 1.1.11"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert, ohne Leistung der Arbeitsagentur. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 2.500 € im Monat, 18 Wochenstunden. Ist die als kurzfristig vorgesehene Aushilfe vielleicht versicherungspflichtig, fragt genau ein Hinweis nach dem Kennzeichen Saisonarbeitnehmer; sonst keiner.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false,
+            "leistungArbeitslos": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "saisonarbeitNichtGefragtBerufsmaessig": true
+        },
+        "keineHinweise": ["saisonarbeitNichtGefragt"]
+      }
+    },
+    {
+      "id": "PF-BM-40",
+      "titel": "Kein Hinweis Saisonarbeitnehmer: befristete versicherungspflichtige Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "DEÜV-Rundschreiben Tz. 1.1.11"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026 bis 31.08.2026, 2.500 € im Monat, 18 Wochenstunden. Ist die als kurzfristig vorgesehene Aushilfe vielleicht versicherungspflichtig, fragt genau ein Hinweis nach dem Kennzeichen Saisonarbeitnehmer; sonst keiner.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-08-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["saisonarbeitNichtGefragt", "saisonarbeitNichtGefragtBerufsmaessig"]
+      }
+    }
+  ]
+}

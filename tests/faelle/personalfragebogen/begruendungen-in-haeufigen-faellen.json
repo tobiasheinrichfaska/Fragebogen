@@ -1,0 +1,167 @@
+{
+  "titel": "Was die Kanzlei in häufigen Fällen liest",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 8 SGB IV"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Student im Werkstudentenjob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "werkstudent",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "vorbeschJahr": false,
+        "rvBefreiungWunsch": "nein"
+      }
+    },
+    "Arbeitslose mit Arbeitslosengeld": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitslos",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "leistungArbeitslos": "arbeitslosengeld"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe im März und April, 40 Arbeitstage": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BHF-01",
+      "titel": "Student als Aushilfe auf zwei Monate: Begründung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Die Begründung sagt, was geprüft wurde, und verweist nicht auf Prüfhinweise, die es hier nicht gibt.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Werkstudentenjob",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe"
+          },
+          "ohne": ["rvBefreiungWunsch"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agBefristungsart": "kalender"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "nennt": ["weder eine überschrittene Zeitgrenze"],
+            "nenntNicht": ["Prüfhinweis"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BHF-02",
+      "titel": "Feste Stelle mit 25 Wochenstunden neben Arbeitslosengeld",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 138 Abs. 3, § 313 SGB III"
+      },
+      "sachverhalt": "Ab 15 Wochenstunden endet das Arbeitslosengeld. Der Hinweis sagt das zuerst und verlangt eine Nebeneinkommensbescheinigung nur darunter.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitslosengeld": {
+            "nennt": ["Arbeitslosengeld: Ab 15 Wochenstunden, ", " endet ", "Darunter "]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BHF-03",
+      "titel": "Minijob neben Arbeitslosengeld: Hinweis auf die Bescheinigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 138 Abs. 3, § 313 SGB III"
+      },
+      "sachverhalt": "Unter 15 Wochenstunden bleibt das Arbeitslosengeld. Der Hinweis nennt die Nebeneinkommensbescheinigung, die auf Verlangen auszustellen ist.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitslosengeld": {
+            "nennt": ["Darunter ", "auf Verlangen ", "Nebeneinkommensbescheinigung"]
+          }
+        }
+      }
+    }
+  ]
+}

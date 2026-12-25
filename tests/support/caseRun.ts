@@ -20,6 +20,7 @@ import {
 import { transitionMessage } from '../../src/logic/session';
 import {
   NO_VALUE,
+  OPEN,
   type Fall,
   type VersionRange,
   type Wanted,
@@ -285,8 +286,12 @@ export function deviations(
       if (want.wert !== undefined && !fits(value, want.wert)) {
         found.push(`${id} is ${value}, wanted ${want.wert} (${textOf(proposal)})`);
       }
-      if (want.stand !== undefined && status !== NO_VALUE[want.stand]) {
-        found.push(`${id} is ${status} ${value}, wanted ${want.stand}`);
+      const stands =
+        want.stand === OPEN
+          ? status === 'proposed' && /^\?+$/.test(value)
+          : want.stand === undefined || status === NO_VALUE[want.stand];
+      if (!stands) {
+        found.push(`${id} is ${status} ${value}, wanted ${want.stand ?? ''}`);
       }
       if (want.pruefen !== undefined && (status !== 'proposed' || check !== want.pruefen)) {
         const mark = check ? 'asks for a check' : 'asks for no check';

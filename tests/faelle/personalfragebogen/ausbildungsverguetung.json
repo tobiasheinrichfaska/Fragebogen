@@ -1,0 +1,864 @@
+{
+  "titel": "Ausbildung und Vorpraktikum: Geringverdienergrenze und Vergütung nach Jahren",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Vor- oder Nachpraktikum, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtVorNach",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Ausbildung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false
+      }
+    },
+    "Ausbildung mit Vergütung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "ausbildungsverguetung",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false,
+        "agAusbildungsverguetung": [
+          {
+            "rowId": "r1",
+            "avJahr": "1",
+            "avBetrag": "1100.00"
+          }
+        ]
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-AB-01",
+      "titel": "Geringverdiener: Ausbildung, Monatsentgelt 300 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 300 € im Monat, 18 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Betrag und Entgeltart wurden vermischt: Die Grenze von 325 € oder das fehlende Entgelt blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AB-02",
+      "titel": "Geringverdiener: Ausbildung, Stundenlohn, 300 € erwartet",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 3 € die Stunde, erwartet 300 € im Monat, 18 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "3.00",
+            "agErwartetMonat": "300.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Betrag und Entgeltart wurden vermischt: Die Grenze von 325 € oder das fehlende Entgelt blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AB-03",
+      "titel": "Geringverdiener: duales Studium, Monatsentgelt 325 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Duales Studium ab 01.03.2026, 325 € im Monat, 18 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "325.00",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agArbeitszeitform": "vollzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Betrag und Entgeltart wurden vermischt: Die Grenze von 325 € oder das fehlende Entgelt blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AB-04",
+      "titel": "Geringverdiener: Ausbildung, 325,01 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 325,01 € im Monat, 18 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agMonatsentgelt": "325.01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AB-05",
+      "titel": "Geringverdiener: Ausbildung, 0 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 0 € im Monat, 18 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agMonatsentgelt": "0.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Betrag und Entgeltart wurden vermischt: Die Grenze von 325 € oder das fehlende Entgelt blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AB-06",
+      "titel": "Geringverdiener: Ausbildung, „kein Arbeitsentgelt“",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, kein Arbeitsentgelt, 18 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agEntgeltArt": "keines"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Betrag und Entgeltart wurden vermischt: Die Grenze von 325 € oder das fehlende Entgelt blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AB-07",
+      "titel": "Geringverdiener: Vorpraktikum, Ausbildungsvergütung 300 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, Vergütung 300 €, 18 Wochenstunden. Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Betrag und Entgeltart wurden vermischt: Die Grenze von 325 € oder das fehlende Entgelt blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "105",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AB-08",
+      "titel": "Geringverdiener: Vorpraktikum, Ausbildungsvergütung 0 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, Vergütung 0 €, 18 Wochenstunden. Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "0.00"
+              }
+            ]
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Betrag und Entgeltart wurden vermischt: Die Grenze von 325 € oder das fehlende Entgelt blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "105",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AB-09",
+      "titel": "Ausbildungsvergütung mit mehreren Jahren: Änderung ins zweite Jahr mit 900 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung geändert zum 01.08.2026, Vergütung 300 € ab 01.08.2025, dann aufgeführt 900 € ab 01.08.2026, 18 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agBeschaeftigungsbeginn": "2026-08-01",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00",
+                "avGueltigAb": "2025-08-01"
+              },
+              {
+                "rowId": "r2",
+                "avJahr": "2",
+                "avBetrag": "900.00",
+                "avGueltigAb": "2026-08-01"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Es zählte die erste Zeile der Tabelle.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "121",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AB-10",
+      "titel": "Ausbildungsvergütung mit mehreren Jahren: erstes Jahr ohne Vergütung, jetzt 900 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung geändert zum 01.08.2026, Vergütung 0 € ab 01.08.2025, dann aufgeführt 900 € ab 01.08.2026, 18 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agBeschaeftigungsbeginn": "2026-08-01",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "0.00",
+                "avGueltigAb": "2025-08-01"
+              },
+              {
+                "rowId": "r2",
+                "avJahr": "2",
+                "avBetrag": "900.00",
+                "avGueltigAb": "2026-08-01"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Es zählte die erste Zeile der Tabelle.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0110",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AB-11",
+      "titel": "Ausbildungsvergütung mit mehreren Jahren: duales Studium, erstes Jahr ohne Vergütung, jetzt 900 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Duales Studium geändert zum 01.08.2026, Vergütung 0 € ab 01.08.2025, dann aufgeführt 900 € ab 01.08.2026, 18 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agBeschaeftigungsbeginn": "2026-08-01",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "0.00",
+                "avGueltigAb": "2025-08-01"
+              },
+              {
+                "rowId": "r2",
+                "avJahr": "2",
+                "avBetrag": "900.00",
+                "avGueltigAb": "2026-08-01"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Es zählte die erste Zeile der Tabelle.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0110",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AB-12",
+      "titel": "Ausbildungsvergütung mit mehreren Jahren: das spätere Jahr steht zuerst",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, Vergütung 900 € ab 01.03.2027, dann aufgeführt 300 € ab 01.03.2026, 18 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "900.00",
+                "avGueltigAb": "2027-03-01"
+              },
+              {
+                "rowId": "r2",
+                "avJahr": "2",
+                "avBetrag": "300.00",
+                "avGueltigAb": "2026-03-01"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Es zählte die erste Zeile der Tabelle.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AB-13",
+      "titel": "Ausbildungsvergütung mit mehreren Jahren: alle Zeilen gelten erst nach dem Beginn: die früheste",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, Vergütung 900 € ab 01.04.2027, dann aufgeführt 300 € ab 01.04.2026, 18 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "900.00",
+                "avGueltigAb": "2027-04-01"
+              },
+              {
+                "rowId": "r2",
+                "avJahr": "2",
+                "avBetrag": "300.00",
+                "avGueltigAb": "2026-04-01"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Es zählte die erste Zeile der Tabelle.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

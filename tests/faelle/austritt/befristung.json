@@ -1,0 +1,761 @@
+{
+  "titel": "Austritt: Ende einer Befristung",
+  "herkunft": {
+    "befund": "2026-11-15",
+    "grundlage": "Vordruck Arbeitsbescheinigung BA II 2, Nr. 62 bis 67; § 41 Abs. 3 SGB VI"
+  },
+  "fassungen": {
+    "ab": "0.1.0"
+  },
+  "vorlagen": {
+    "Befristung bis 31.12.2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "befristung",
+        "agSonderfall": "keiner",
+        "agEndeArbeitsverhaeltnis": "2026-12-31"
+      }
+    },
+    "Befristung mit Verlängerung vom 15.06.2026": {
+      "rolle": "arbeitgeber",
+      "wie": "Befristung bis 31.12.2026",
+      "antworten": {
+        "agBefristungAbschluss": "2026-01-01",
+        "agBefristungVerlaengert": true,
+        "agBefristungVerlaengertAm": "2026-06-15"
+      }
+    },
+    "Altersgrenze 30.06.2027 in Textform, Vertrag vom 01.07.2024": {
+      "rolle": "arbeitgeber",
+      "wie": "Befristung bis 31.12.2026",
+      "antworten": {
+        "agBefristungUrspruenglichBis": "2027-06-30",
+        "agBefristungAbschluss": "2024-07-01",
+        "agBefristungSchriftlich": "textformRegelaltersgrenze"
+      }
+    },
+    "Befristung bis 30.06.2026, am 01.05.2026 verlängert": {
+      "rolle": "arbeitgeber",
+      "wie": "Befristung bis 31.12.2026",
+      "antworten": {
+        "agBefristungUrspruenglichBis": "2026-06-30",
+        "agBefristungVerlaengert": true,
+        "agBefristungAbschluss": "2026-01-01",
+        "agBefristungVerlaengertAm": "2026-05-01"
+      }
+    },
+    "Kündigung eines befristeten Vertrags": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "kuendigungArbeitgeber",
+        "agSonderfall": "keiner",
+        "agEndeArbeitsverhaeltnis": "2026-12-31",
+        "agBefristet": true
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "AU-BF-01",
+      "titel": "Verlängerte Befristung",
+      "sachverhalt": "Die Arbeitsbescheinigung will das erste Ende, den Vertragstag, die Verlängerung mit Tag und neuem Ende, die Form und die Aussicht auf Weiterbeschäftigung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBefristungVerlaengert": true
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": [
+          "agBefristungUrspruenglichBis",
+          "agBefristungAbschluss",
+          "agBefristungVerlaengert",
+          "agBefristungVerlaengertAm",
+          "agBefristetBis",
+          "agBefristungSchriftlich",
+          "agBefristungWeiterbeschaeftigung"
+        ]
+      }
+    },
+    {
+      "id": "AU-BF-02",
+      "titel": "Nicht verlängerte Befristung",
+      "sachverhalt": "Ohne Verlängerung gibt es weder deren Tag noch ein neues Ende.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBefristungVerlaengert": false
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agBefristungVerlaengertAm", "agBefristetBis"]
+      }
+    },
+    {
+      "id": "AU-BF-03",
+      "titel": "Vertrag nach dem ersten Ende geschlossen",
+      "sachverhalt": "Eine Befristung kann nicht erst nach ihrem Ende vereinbart sein.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBefristungUrspruenglichBis": "2026-06-30",
+            "agBefristungAbschluss": "2026-07-01"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agBefristungAbschluss": "liegt nach"
+        }
+      }
+    },
+    {
+      "id": "AU-BF-04",
+      "titel": "Vertrag vor dem ersten Ende geschlossen",
+      "sachverhalt": "Der übliche Fall wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBefristungUrspruenglichBis": "2026-06-30",
+            "agBefristungAbschluss": "2026-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agBefristungAbschluss"]
+      }
+    },
+    {
+      "id": "AU-BF-05",
+      "titel": "Verlängerung endet vor dem Tag, an dem sie vereinbart wurde",
+      "sachverhalt": "Das neue Ende kann nicht vor der Vereinbarung liegen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung mit Verlängerung vom 15.06.2026",
+          "antworten": {
+            "agBefristetBis": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agBefristetBis": "liegt vor"
+        }
+      }
+    },
+    {
+      "id": "AU-BF-06",
+      "titel": "Verlängerung endet nach dem Tag, an dem sie vereinbart wurde",
+      "sachverhalt": "Der übliche Fall wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung mit Verlängerung vom 15.06.2026",
+          "antworten": {
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agBefristetBis"]
+      }
+    },
+    {
+      "id": "AU-BF-07",
+      "titel": "Befristung weder schriftlich noch in Textform",
+      "sachverhalt": "Ohne Schriftform kann das Arbeitsverhältnis als unbefristet gelten; das Ende ist zu klären.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBefristungSchriftlich": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "befristungNichtSchriftlich": true
+        }
+      }
+    },
+    {
+      "id": "AU-BF-08",
+      "titel": "Ende mit der Regelaltersgrenze, in Textform vereinbart",
+      "sachverhalt": "Für dieses Ende genügt Textform; die fehlende Schriftform ist kein Mangel.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBefristungSchriftlich": "textformRegelaltersgrenze"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["befristungNichtSchriftlich"]
+      }
+    },
+    {
+      "id": "AU-BF-09",
+      "titel": "Altersgrenze in Textform, Vertrag von 2020",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "§ 41 Abs. 3 SGB VI"
+      },
+      "sachverhalt": "Textform genügt erst seit dem 01.01.2025; vorher war Schriftform nötig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBefristungSchriftlich": "textformRegelaltersgrenze",
+            "agBefristungAbschluss": "2020-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "textformVor2025": true
+        }
+      }
+    },
+    {
+      "id": "AU-BF-10",
+      "titel": "Altersgrenze in Textform, Vertrag vom 15.01.2025",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "§ 41 Abs. 3 SGB VI"
+      },
+      "sachverhalt": "Für einen Vertrag nach dem 01.01.2025 genügt Textform.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBefristungSchriftlich": "textformRegelaltersgrenze",
+            "agBefristungAbschluss": "2025-01-15"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["textformVor2025"]
+      }
+    },
+    {
+      "id": "AU-BF-11",
+      "titel": "Altersgrenze in Textform, Vertrag von 2024",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet das Arbeitsverhältnis durch die Befristung, kommt es auf deren Form an.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Altersgrenze 30.06.2027 in Textform, Vertrag vom 01.07.2024"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "textformVor2025": true
+        }
+      }
+    },
+    {
+      "id": "AU-BF-12",
+      "titel": "Kündigung durch den Arbeitgeber, Befristung nicht schriftlich",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet der befristete Vertrag aus einem anderen Grund, ist die Form der Befristung gleichgültig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBeendigungsart": "kuendigungArbeitgeber",
+            "agBefristet": true,
+            "agBefristungSchriftlich": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["befristungNichtSchriftlich"]
+      }
+    },
+    {
+      "id": "AU-BF-13",
+      "titel": "Kündigung durch den Arbeitgeber, Altersgrenze von 2024 in Textform",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet der befristete Vertrag aus einem anderen Grund, ist die Form der Altersgrenze gleichgültig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Altersgrenze 30.06.2027 in Textform, Vertrag vom 01.07.2024",
+          "antworten": {
+            "agBeendigungsart": "kuendigungArbeitgeber",
+            "agBefristet": true
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["textformVor2025"]
+      }
+    },
+    {
+      "id": "AU-BF-14",
+      "titel": "Kündigung durch die Person, Befristung nicht schriftlich",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet der befristete Vertrag aus einem anderen Grund, ist die Form der Befristung gleichgültig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBeendigungsart": "kuendigungPerson",
+            "agBefristet": true,
+            "agBefristungSchriftlich": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["befristungNichtSchriftlich"]
+      }
+    },
+    {
+      "id": "AU-BF-15",
+      "titel": "Kündigung durch die Person, Altersgrenze von 2024 in Textform",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet der befristete Vertrag aus einem anderen Grund, ist die Form der Altersgrenze gleichgültig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Altersgrenze 30.06.2027 in Textform, Vertrag vom 01.07.2024",
+          "antworten": {
+            "agBeendigungsart": "kuendigungPerson",
+            "agBefristet": true
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["textformVor2025"]
+      }
+    },
+    {
+      "id": "AU-BF-16",
+      "titel": "Aufhebungsvertrag, Befristung nicht schriftlich",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet der befristete Vertrag aus einem anderen Grund, ist die Form der Befristung gleichgültig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBeendigungsart": "aufhebungsvertrag",
+            "agBefristet": true,
+            "agBefristungSchriftlich": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["befristungNichtSchriftlich"]
+      }
+    },
+    {
+      "id": "AU-BF-17",
+      "titel": "Aufhebungsvertrag, Altersgrenze von 2024 in Textform",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet der befristete Vertrag aus einem anderen Grund, ist die Form der Altersgrenze gleichgültig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Altersgrenze 30.06.2027 in Textform, Vertrag vom 01.07.2024",
+          "antworten": {
+            "agBeendigungsart": "aufhebungsvertrag",
+            "agBefristet": true
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["textformVor2025"]
+      }
+    },
+    {
+      "id": "AU-BF-18",
+      "titel": "Ende kraft Gesetzes oder Tarifvertrags, Befristung nicht schriftlich",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet der befristete Vertrag aus einem anderen Grund, ist die Form der Befristung gleichgültig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBeendigungsart": "gesetzTarif",
+            "agBefristet": true,
+            "agBefristungSchriftlich": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["befristungNichtSchriftlich"]
+      }
+    },
+    {
+      "id": "AU-BF-19",
+      "titel": "Ende kraft Gesetzes oder Tarifvertrags, Altersgrenze von 2024 in Textform",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet der befristete Vertrag aus einem anderen Grund, ist die Form der Altersgrenze gleichgültig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Altersgrenze 30.06.2027 in Textform, Vertrag vom 01.07.2024",
+          "antworten": {
+            "agBeendigungsart": "gesetzTarif",
+            "agBefristet": true
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["textformVor2025"]
+      }
+    },
+    {
+      "id": "AU-BF-20",
+      "titel": "Wechsel beim selben Arbeitgeber, Befristung nicht schriftlich",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet der befristete Vertrag aus einem anderen Grund, ist die Form der Befristung gleichgültig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBeendigungsart": "wechselIntern",
+            "agBefristet": true,
+            "agBefristungSchriftlich": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["befristungNichtSchriftlich"]
+      }
+    },
+    {
+      "id": "AU-BF-21",
+      "titel": "Wechsel beim selben Arbeitgeber, Altersgrenze von 2024 in Textform",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet der befristete Vertrag aus einem anderen Grund, ist die Form der Altersgrenze gleichgültig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Altersgrenze 30.06.2027 in Textform, Vertrag vom 01.07.2024",
+          "antworten": {
+            "agBeendigungsart": "wechselIntern",
+            "agBefristet": true
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["textformVor2025"]
+      }
+    },
+    {
+      "id": "AU-BF-22",
+      "titel": "Betriebsübergang, Befristung nicht schriftlich",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet der befristete Vertrag aus einem anderen Grund, ist die Form der Befristung gleichgültig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBeendigungsart": "betriebsuebergang",
+            "agBefristet": true,
+            "agBefristungSchriftlich": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["befristungNichtSchriftlich"]
+      }
+    },
+    {
+      "id": "AU-BF-23",
+      "titel": "Betriebsübergang, Altersgrenze von 2024 in Textform",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§§ 16, 17 TzBfG"
+      },
+      "sachverhalt": "Endet der befristete Vertrag aus einem anderen Grund, ist die Form der Altersgrenze gleichgültig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Altersgrenze 30.06.2027 in Textform, Vertrag vom 01.07.2024",
+          "antworten": {
+            "agBeendigungsart": "betriebsuebergang",
+            "agBefristet": true
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["textformVor2025"]
+      }
+    },
+    {
+      "id": "AU-BF-24",
+      "titel": "Ende einen Monat nach dem Ende der Befristung",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "§ 15 Abs. 6 TzBfG"
+      },
+      "sachverhalt": "Wird über das vereinbarte Ende hinaus gearbeitet, kann der Vertrag unbefristet geworden sein.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBefristungVerlaengert": false,
+            "agBefristungUrspruenglichBis": "2026-11-30"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "endeNachBefristung": true
+        }
+      }
+    },
+    {
+      "id": "AU-BF-25",
+      "titel": "Ende genau am Ende der Befristung",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "§ 15 Abs. 6 TzBfG"
+      },
+      "sachverhalt": "Beide Tage stimmen überein.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBefristungVerlaengert": false,
+            "agBefristungUrspruenglichBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["endeNachBefristung"]
+      }
+    },
+    {
+      "id": "AU-BF-26",
+      "titel": "Ende einen Monat nach dem Ende der Verlängerung",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "§ 15 Abs. 6 TzBfG"
+      },
+      "sachverhalt": "Es zählt das Ende der Verlängerung, nicht das ursprüngliche.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 30.06.2026, am 01.05.2026 verlängert",
+          "antworten": {
+            "agBefristetBis": "2026-11-30"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "endeNachBefristungVerlaengert": true
+        },
+        "keineHinweise": ["endeNachBefristung"]
+      }
+    },
+    {
+      "id": "AU-BF-27",
+      "titel": "Ende genau am Ende der Verlängerung",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "§ 15 Abs. 6 TzBfG"
+      },
+      "sachverhalt": "Beide Tage stimmen überein.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 30.06.2026, am 01.05.2026 verlängert",
+          "antworten": {
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["endeNachBefristungVerlaengert"]
+      }
+    },
+    {
+      "id": "AU-BF-28",
+      "titel": "Zweckbefristung endet später als erwartet",
+      "herkunft": {
+        "befund": "2026-12-23",
+        "grundlage": "§ 15 Abs. 2 TzBfG"
+      },
+      "sachverhalt": "Der Vertrag nennt nur das voraussichtliche Ende; ein späteres ist normal.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 31.12.2026",
+          "antworten": {
+            "agBefristungsart": "zweck",
+            "agBefristungUrspruenglichBis": "2026-11-30",
+            "agBefristungVerlaengert": false
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["endeNachBefristung"]
+      }
+    },
+    {
+      "id": "AU-BF-29",
+      "titel": "Verlängerte Zweckbefristung endet später als erwartet",
+      "herkunft": {
+        "befund": "2026-12-23",
+        "grundlage": "§ 15 Abs. 2 TzBfG"
+      },
+      "sachverhalt": "Auch nach einer Verlängerung nennt der Vertrag nur das voraussichtliche Ende.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Befristung bis 30.06.2026, am 01.05.2026 verlängert",
+          "antworten": {
+            "agBefristungsart": "zweck",
+            "agBefristetBis": "2026-11-30"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["endeNachBefristungVerlaengert"]
+      }
+    },
+    {
+      "id": "AU-BF-30",
+      "titel": "Kündigung zu einem Tag nach dem Ende der Befristung",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "§ 15 Abs. 6 TzBfG"
+      },
+      "sachverhalt": "Das Arbeitsverhältnis endet durch Kündigung; der Hinweis zur Befristung passt nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung eines befristeten Vertrags",
+          "antworten": {
+            "agBefristungUrspruenglichBis": "2026-11-30",
+            "agBefristungVerlaengert": false
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["endeNachBefristung"]
+      }
+    },
+    {
+      "id": "AU-BF-31",
+      "titel": "Kündigung zu einem Tag nach dem Ende der Verlängerung",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "§ 15 Abs. 6 TzBfG"
+      },
+      "sachverhalt": "Das Arbeitsverhältnis endet durch Kündigung; der Hinweis zur Befristung passt nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung eines befristeten Vertrags",
+          "antworten": {
+            "agBefristungUrspruenglichBis": "2026-06-30",
+            "agBefristungVerlaengert": true,
+            "agBefristetBis": "2026-11-30"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["endeNachBefristungVerlaengert"]
+      }
+    },
+    {
+      "id": "AU-BF-32",
+      "titel": "Ende am 31.12.1999",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "Prüfung der App: Ende zwischen 2000 und 2036"
+      },
+      "sachverhalt": "So alte Tage sind Tippfehler.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "befristung",
+            "agEndeArbeitsverhaeltnis": "1999-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agEndeArbeitsverhaeltnis": "01.01.2000"
+        }
+      }
+    },
+    {
+      "id": "AU-BF-33",
+      "titel": "Ende am 01.01.2037",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "Prüfung der App: Ende zwischen 2000 und 2036"
+      },
+      "sachverhalt": "So späte Tage sind Tippfehler.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "befristung",
+            "agEndeArbeitsverhaeltnis": "2037-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agEndeArbeitsverhaeltnis": "31.12.2036"
+        }
+      }
+    },
+    {
+      "id": "AU-BF-34",
+      "titel": "Ende am 31.12.2036",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "Prüfung der App: Ende zwischen 2000 und 2036"
+      },
+      "sachverhalt": "Der letzte mögliche Tag wird angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "befristung",
+            "agEndeArbeitsverhaeltnis": "2036-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agEndeArbeitsverhaeltnis"]
+      }
+    }
+  ]
+}

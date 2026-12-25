@@ -1,0 +1,728 @@
+{
+  "titel": "Minijob: Antrag auf Befreiung von der Rentenversicherung",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien 2026, B 2.2.4.1"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Person mit Befreiungswunsch": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "unbekannt",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rvBefreiungWunsch": "ja"
+      }
+    },
+    "Studentin mit Befreiungswunsch": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "werkstudent",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "rvBefreiungWunsch": "ja"
+      }
+    },
+    "Stelle mit 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe März und April, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    },
+    "Werkstudentenjob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "freiwilliges Praktikum, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Ausbildung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "ausbildungsverguetung",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false,
+        "agAusbildungsverguetung": [
+          {
+            "rowId": "r1",
+            "avJahr": "1",
+            "avBetrag": "500.00"
+          }
+        ]
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BA-01",
+      "titel": "Minijob: Befreiungsantrag erst im Mai eingegangen",
+      "sachverhalt": "Der Minijob beginnt im März, der Antrag kommt am 04.05.2026: Zunächst gilt RV 1, die Befreiung wirkt ab 01.05.2026.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "minijob",
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-05-04"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": ["Wirkt ab 01.05.2026"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BA-02",
+      "titel": "Stelle mit 1.200 €: Befreiungsantrag im Mai",
+      "sachverhalt": "In einer versicherungspflichtigen Stelle gibt es diese Befreiung nicht; der Antrag wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-05-04"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Befreiungsantrag erst nach dem Monat"]
+        }
+      }
+    },
+    {
+      "id": "PF-BA-03",
+      "titel": "Ausbildung mit 900 €: Befreiungsantrag im Mai",
+      "sachverhalt": "In einer Ausbildung gibt es diese Befreiung nicht; der Antrag wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "900.00",
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-05-04"
+          },
+          "ohne": ["agAusbildungsverguetung"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Befreiungsantrag erst nach dem Monat"]
+        }
+      }
+    },
+    {
+      "id": "PF-BA-04",
+      "titel": "Minijob neben einem schon befreiten Minijob",
+      "sachverhalt": "Die Befreiung im anderen Minijob gilt auch für diesen: RV 5, auf den Eingang des Antrags kommt es nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "80.00",
+                "jobRvBefreit": "ja"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "minijob",
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-05-04"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BA-05",
+      "titel": "Aushilfe, die ein Minijob ist: Befreiungsantrag im Mai",
+      "sachverhalt": "Bis Dezember mit 500 € ist die Aushilfe ein Minijob. Auch hier wirkt der späte Antrag erst ab 01.05.2026.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, 500 €",
+          "antworten": {
+            "agKurzfristigBis": "2026-12-31",
+            "agKurzfristigArbeitstage": "90",
+            "agBefristetBis": "2026-12-31",
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-05-04"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": ["Wirkt ab 01.05.2026"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BA-06",
+      "titel": "Befreiung gewünscht, kein Antrag: kurzfristige Aushilfe mit 500 €",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Kurzfristig ist die Aushilfe ohnehin beitragsfrei: kein Hinweis auf den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          }
+        },
+        "keineHinweise": ["befreiungsantragFehlt", "befreiungsantragFehltBefristet"]
+      }
+    },
+    {
+      "id": "PF-BA-07",
+      "titel": "Befreiung gewünscht, kein Antrag: Stelle mit 2.500 €",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. In einer versicherungspflichtigen Stelle gibt es diese Befreiung nicht: kein Hinweis auf den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €",
+          "antworten": {
+            "agMonatsentgelt": "2500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["befreiungsantragFehlt", "befreiungsantragFehltBefristet"]
+      }
+    },
+    {
+      "id": "PF-BA-08",
+      "titel": "Befreiung gewünscht, kein Antrag: „Minijob“ mit 900 €",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Mit 900 € ist es kein Minijob: kein Hinweis auf den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €",
+          "antworten": {
+            "agMonatsentgelt": "900.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        },
+        "keineHinweise": ["befreiungsantragFehlt", "befreiungsantragFehltBefristet"]
+      }
+    },
+    {
+      "id": "PF-BA-09",
+      "titel": "Befreiung gewünscht, kein Antrag: Werkstudentenjob mit 1.200 €",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Über der Geringfügigkeitsgrenze gibt es diese Befreiung nicht: kein Hinweis auf den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["befreiungsantragFehlt", "befreiungsantragFehltBefristet"]
+      }
+    },
+    {
+      "id": "PF-BA-10",
+      "titel": "Befreiung gewünscht, kein Antrag: Werkstudentenjob mit 500 € für zwei Monate",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Kurzfristig ist er ohnehin beitragsfrei: kein Hinweis auf den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["befreiungsantragFehlt", "befreiungsantragFehltBefristet"]
+      }
+    },
+    {
+      "id": "PF-BA-11",
+      "titel": "Befreiung gewünscht, kein Antrag: freiwilliges Praktikum mit 500 € für zwei Monate",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Kurzfristig ist es ohnehin beitragsfrei: kein Hinweis auf den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Befreiungswunsch",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum, 500 €",
+          "antworten": {
+            "agPraktikumBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["befreiungsantragFehlt", "befreiungsantragFehltBefristet"]
+      }
+    },
+    {
+      "id": "PF-BA-12",
+      "titel": "Befreiung gewünscht, kein Antrag: vorgeschriebenes Praktikum mit 500 €",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Es ist ohnehin versicherungsfrei: kein Hinweis auf den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Befreiungswunsch",
+          "antworten": {
+            "artLautVereinbarung": "unbekannt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum, 500 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["befreiungsantragFehlt", "befreiungsantragFehltBefristet"]
+      }
+    },
+    {
+      "id": "PF-BA-13",
+      "titel": "Befreiung gewünscht, kein Antrag: Ausbildung mit 500 €",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. In der Ausbildung gibt es diese Befreiung nicht: kein Hinweis auf den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["befreiungsantragFehlt", "befreiungsantragFehltBefristet"]
+      }
+    },
+    {
+      "id": "PF-BA-14",
+      "titel": "Befreiung gewünscht, Antrag fehlt: Minijob",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Es ist ein Minijob: Der Hinweis nennt den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "befreiungsantragFehlt": true
+        },
+        "keineHinweise": ["befreiungsantragFehltBefristet"]
+      }
+    },
+    {
+      "id": "PF-BA-15",
+      "titel": "Befreiung gewünscht, Antrag fehlt: Art der Beschäftigung noch offen, 500 €",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Ob es ein Minijob wird, ist noch offen: Der Hinweis nennt den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "pruefen"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "prüfen",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "befreiungsantragFehlt": true
+        },
+        "keineHinweise": ["befreiungsantragFehltBefristet"]
+      }
+    },
+    {
+      "id": "PF-BA-16",
+      "titel": "Befreiung gewünscht, Antrag fehlt: als versicherungspflichtig genannt, 500 €",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Es ist ein Minijob: Der Hinweis nennt den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "befreiungsantragFehlt": true
+        },
+        "keineHinweise": ["befreiungsantragFehltBefristet"]
+      }
+    },
+    {
+      "id": "PF-BA-17",
+      "titel": "Befreiung gewünscht, Antrag fehlt: als versicherungspflichtig genannt, 500 €, zwei Monate",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Es ist ein Minijob: Der Hinweis nennt den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "befreiungsantragFehlt": true
+        },
+        "keineHinweise": ["befreiungsantragFehltBefristet"]
+      }
+    },
+    {
+      "id": "PF-BA-18",
+      "titel": "Befreiung gewünscht, Antrag fehlt: Aushilfe mit 500 € über den Zeitgrenzen",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Es ist ein Minijob: Der Hinweis nennt den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, 500 €",
+          "antworten": {
+            "agKurzfristigBis": "2026-07-31",
+            "agKurzfristigArbeitstage": "100",
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "befreiungsantragFehltBefristet": true
+        },
+        "keineHinweise": ["befreiungsantragFehlt"]
+      }
+    },
+    {
+      "id": "PF-BA-19",
+      "titel": "Befreiung gewünscht, Antrag fehlt: Werkstudentenjob mit 500 €",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Es ist ein Minijob: Der Hinweis nennt den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "befreiungsantragFehltBefristet": true
+        },
+        "keineHinweise": ["befreiungsantragFehlt"]
+      }
+    },
+    {
+      "id": "PF-BA-20",
+      "titel": "Befreiung gewünscht, Antrag fehlt: freiwilliges Praktikum mit 500 €",
+      "sachverhalt": "Die Person wünscht die Befreiung, der Antrag liegt nicht vor. Es ist ein Minijob: Der Hinweis nennt den fehlenden Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Befreiungswunsch",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "befreiungsantragFehltBefristet": true
+        },
+        "keineHinweise": ["befreiungsantragFehlt"]
+      }
+    }
+  ]
+}

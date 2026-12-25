@@ -1,0 +1,165 @@
+{
+  "titel": "Tätigkeitsschlüssel: letzte Stelle (Vertragsform)",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "DEÜV Anlage 5"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin mit Bachelor": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "schulabschluss": "abitur",
+        "berufsabschluss": "bachelor"
+      }
+    },
+    "unbefristete Teilzeitstelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKldb": "71402",
+        "agArbeitnehmerueberlassung": false
+      }
+    },
+    "Aushilfe ohne Befristung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "90",
+        "agRahmenvereinbarung": false,
+        "agKldb": "71402",
+        "agArbeitnehmerueberlassung": false
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-TLS-01",
+      "titel": "Kurzfristige Aushilfe in Teilzeit, „nicht befristet“",
+      "sachverhalt": "Eine kurzfristige Aushilfe endet gewöhnlich an einem festen Tag. Die letzte Stelle bleibt 2 (Teilzeit, unbefristet) mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Bachelor"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe ohne Befristung"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714024412",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TLS-02",
+      "titel": "Freiwilligendienst in Vollzeit, „nicht befristet“",
+      "sachverhalt": "Auch ein Freiwilligendienst endet gewöhnlich an einem festen Tag: 1 (Vollzeit, unbefristet) mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Bachelor"
+        },
+        "arbeitgeber": {
+          "wie": "unbefristete Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "400.00",
+            "agBeschaeftigungsart": "freiwilligendienst",
+            "agArbeitszeitform": "vollzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714024411",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TLS-03",
+      "titel": "Freiwilligendienst in Vollzeit bis Februar 2027",
+      "sachverhalt": "Befristet angegeben: 3 (Vollzeit, befristet), nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Bachelor"
+        },
+        "arbeitgeber": {
+          "wie": "unbefristete Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "400.00",
+            "agBeschaeftigungsart": "freiwilligendienst",
+            "agBefristet": true,
+            "agArbeitszeitform": "vollzeit",
+            "agBefristetBis": "2027-02-28"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714024413",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TLS-04",
+      "titel": "Unbefristete Stelle in Teilzeit",
+      "sachverhalt": "2 (Teilzeit, unbefristet), nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Bachelor"
+        },
+        "arbeitgeber": {
+          "wie": "unbefristete Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714024412",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

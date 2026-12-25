@@ -1,0 +1,629 @@
+{
+  "titel": "Schulbesuch neben Beschäftigung, Ausbildung oder Dienst",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Schülerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2008-05-05",
+        "status": "schueler",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "schulart": "allgemein"
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Vor- oder Nachpraktikum, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtVorNach",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Ausbildung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false
+      }
+    },
+    "Freiwilligendienst": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "freiwilligendienst",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-SB-01",
+      "titel": "Schülerin: Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 1.100 € im Monat, 18 Wochenstunden (Vollzeit). Mit einer Ausbildung, einem dualen Studium oder einem Freiwilligendienst endet der Schulbesuch: Die Beschäftigung ist arbeitslosenversicherungspflichtig (prüfen). Neben der Schule ist sie frei.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agMonatsentgelt": "1100.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Status „Schüler“ machte ohne Prüfung arbeitslosenversicherungsfrei.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-SB-02",
+      "titel": "Schülerin: duales Studium",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Duales Studium ab 01.03.2026, 1.100 € im Monat, 18 Wochenstunden (Vollzeit). Mit einer Ausbildung, einem dualen Studium oder einem Freiwilligendienst endet der Schulbesuch: Die Beschäftigung ist arbeitslosenversicherungspflichtig (prüfen). Neben der Schule ist sie frei.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1100.00",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agArbeitszeitform": "vollzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Status „Schüler“ machte ohne Prüfung arbeitslosenversicherungsfrei.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-SB-03",
+      "titel": "Schülerin: Freiwilligendienst",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Freiwilligendienst ab 01.03.2026, 1.100 € im Monat, 18 Wochenstunden (Vollzeit). Mit einer Ausbildung, einem dualen Studium oder einem Freiwilligendienst endet der Schulbesuch: Die Beschäftigung ist arbeitslosenversicherungspflichtig (prüfen). Neben der Schule ist sie frei.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agMonatsentgelt": "1100.00",
+            "agArbeitszeitform": "vollzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "123",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Status „Schüler“ machte ohne Prüfung arbeitslosenversicherungsfrei.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "123",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-SB-04",
+      "titel": "Schülerin: vorgeschriebenes Vorpraktikum: nur prüfen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. Mit einer Ausbildung, einem dualen Studium oder einem Freiwilligendienst endet der Schulbesuch: Die Beschäftigung ist arbeitslosenversicherungspflichtig (prüfen). Neben der Schule ist sie frei.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "105",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-SB-05",
+      "titel": "Schülerin: neben der Schule",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 800 € im Monat, 18 Wochenstunden. Mit einer Ausbildung, einem dualen Studium oder einem Freiwilligendienst endet der Schulbesuch: Die Beschäftigung ist arbeitslosenversicherungspflichtig (prüfen). Neben der Schule ist sie frei.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Schülerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SB-06",
+      "titel": "Stelle neben der Schule: allgemeinbildende Schule",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2004, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 800 € im Monat, 18 Wochenstunden. Neben einer allgemeinbildenden Schule oder einem Kolleg ist die Beschäftigung arbeitslosenversicherungsfrei, neben einer Abendschule nicht. An einer beruflichen Schule kann die Werkstudentenregel gelten (prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin",
+          "antworten": {
+            "geburtsdatum": "2004-05-05"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SB-07",
+      "titel": "Stelle neben der Schule: Kolleg",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin eines Kollegs, geboren am 05.05.2004, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 800 € im Monat, 18 Wochenstunden. Neben einer allgemeinbildenden Schule oder einem Kolleg ist die Beschäftigung arbeitslosenversicherungsfrei, neben einer Abendschule nicht. An einer beruflichen Schule kann die Werkstudentenregel gelten (prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin",
+          "antworten": {
+            "geburtsdatum": "2004-05-05",
+            "schulart": "kolleg"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SB-08",
+      "titel": "Stelle neben der Schule: Abendschule",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer Abendschule, geboren am 05.05.2004, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 800 € im Monat, 18 Wochenstunden. Neben einer allgemeinbildenden Schule oder einem Kolleg ist die Beschäftigung arbeitslosenversicherungsfrei, neben einer Abendschule nicht. An einer beruflichen Schule kann die Werkstudentenregel gelten (prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin",
+          "antworten": {
+            "geburtsdatum": "2004-05-05",
+            "schulart": "abendschule"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SB-09",
+      "titel": "Stelle neben der Schule: berufliche Schule",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer beruflichen Schule, geboren am 05.05.2004, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 800 € im Monat, 18 Wochenstunden. Neben einer allgemeinbildenden Schule oder einem Kolleg ist die Beschäftigung arbeitslosenversicherungsfrei, neben einer Abendschule nicht. An einer beruflichen Schule kann die Werkstudentenregel gelten (prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin",
+          "antworten": {
+            "geburtsdatum": "2004-05-05",
+            "schulart": "beruflich"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SB-10",
+      "titel": "Hinweis: Schülerin beginnt eine Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden (Vollzeit). Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "schuelerNebenVollzeit": true
+        }
+      }
+    },
+    {
+      "id": "PF-SB-11",
+      "titel": "Hinweis: Schülerin in einer Vollzeitstelle",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden (Vollzeit). Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "schuelerNebenVollzeit": true
+        }
+      }
+    },
+    {
+      "id": "PF-SB-12",
+      "titel": "Hinweis: Schülerin im Vor- oder Nachpraktikum",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 31.12.2026, 1.200 € im Monat, 18 Wochenstunden. Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "schuelerNebenVollzeit": true
+        }
+      }
+    },
+    {
+      "id": "PF-SB-13",
+      "titel": "Kein Hinweis: Schülerin in einer Teilzeitstelle",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["schuelerNebenVollzeit"]
+      }
+    },
+    {
+      "id": "PF-SB-14",
+      "titel": "Kein Hinweis: Abendschule neben einer Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Schülerin einer Abendschule, geboren am 05.05.2008, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden (Vollzeit). Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin",
+          "antworten": {
+            "schulart": "abendschule"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["schuelerNebenVollzeit"]
+      }
+    },
+    {
+      "id": "PF-SB-15",
+      "titel": "Kein Hinweis: Ausbildung ohne Schulbesuch",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 4 SGB III"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden (Vollzeit). Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["schuelerNebenVollzeit"]
+      }
+    }
+  ]
+}

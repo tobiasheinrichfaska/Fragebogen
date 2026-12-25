@@ -1,0 +1,634 @@
+{
+  "titel": "Kurzfristig in der Landwirtschaft: 15 Wochen statt drei Monaten",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.4"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Student": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Rentner mit Altersvollrente nach der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "renteSeit": "2024-02-01",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Schülerin im Schulpraktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2010-05-17",
+        "status": "schueler",
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "schulart": "allgemein",
+        "praktikumArt": "pflicht"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Werkstudentenjob, 18 Stunden": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "freiwilliges Praktikum bis Jahresende": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-LFW-01",
+      "titel": "Studentenjob in der Landwirtschaft, genau 15 Wochen",
+      "sachverhalt": "15 Wochen ab dem 1. März enden am 13. Juni 2026. Die Zeitgrenze ist eingehalten: kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agBefristet": true,
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-06-13"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        },
+        "begruendung": {
+          "nennt": ["15 Wochen"]
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-02",
+      "titel": "Studentenjob in der Landwirtschaft, ein Tag mehr als 15 Wochen",
+      "sachverhalt": "Am 14. Juni ist die Grenze überschritten: nicht mehr kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agBefristet": true,
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-06-14"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-03",
+      "titel": "Studentenjob außerhalb der Landwirtschaft, 15 Wochen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "sachverhalt": "Außerhalb der Landwirtschaft gelten drei Monate: nicht kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agBefristet": true,
+            "agLandwirtschaft": false,
+            "agBefristetBis": "2026-06-13"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-04",
+      "titel": "Studentenjob außerhalb der Landwirtschaft, genau drei Monate",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "sachverhalt": "Drei Monate ab dem 1. März enden am 31. Mai: kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agBefristet": true,
+            "agLandwirtschaft": false,
+            "agBefristetBis": "2026-05-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-05",
+      "titel": "Freiwilliges Praktikum einer Schülerin in der Landwirtschaft, genau 15 Wochen",
+      "sachverhalt": "15 Wochen ab dem 1. März enden am 13. Juni 2026. Die Zeitgrenze ist eingehalten: kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin im Schulpraktikum",
+          "antworten": {
+            "geburtsdatum": "2009-05-17",
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agBefristet": true,
+            "agPraktikumBis": "2026-06-13",
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-06-13"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          }
+        },
+        "begruendung": {
+          "nennt": ["15 Wochen"]
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-06",
+      "titel": "Freiwilliges Praktikum einer Schülerin in der Landwirtschaft, ein Tag mehr als 15 Wochen",
+      "sachverhalt": "Am 14. Juni ist die Grenze überschritten: nicht mehr kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin im Schulpraktikum",
+          "antworten": {
+            "geburtsdatum": "2009-05-17",
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agBefristet": true,
+            "agPraktikumBis": "2026-06-14",
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-06-14"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-07",
+      "titel": "Freiwilliges Praktikum einer Schülerin außerhalb der Landwirtschaft, 15 Wochen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "sachverhalt": "Außerhalb der Landwirtschaft gelten drei Monate: nicht kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin im Schulpraktikum",
+          "antworten": {
+            "geburtsdatum": "2009-05-17",
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agBefristet": true,
+            "agPraktikumBis": "2026-06-13",
+            "agLandwirtschaft": false,
+            "agBefristetBis": "2026-06-13"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-08",
+      "titel": "Freiwilliges Praktikum einer Schülerin außerhalb der Landwirtschaft, genau drei Monate",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "sachverhalt": "Drei Monate ab dem 1. März enden am 31. Mai: kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin im Schulpraktikum",
+          "antworten": {
+            "geburtsdatum": "2009-05-17",
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agBefristet": true,
+            "agPraktikumBis": "2026-05-31",
+            "agLandwirtschaft": false,
+            "agBefristetBis": "2026-05-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-09",
+      "titel": "Arbeitnehmerin: feste Stelle in der Landwirtschaft auf genau 15 Wochen",
+      "sachverhalt": "Der Arbeitgeber nennt eine feste Stelle. Sie kann aber kurzfristig sein; der Vorschlag lässt prüfen und nennt 110 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-06-13"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-10",
+      "titel": "Arbeitnehmerin: feste Stelle in der Landwirtschaft, ein Tag mehr als 15 Wochen",
+      "sachverhalt": "Über der Zeitgrenze ist nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-06-14"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-11",
+      "titel": "Rentner nach der Regelaltersgrenze: feste Stelle in der Landwirtschaft auf genau 15 Wochen",
+      "sachverhalt": "Der Arbeitgeber nennt eine feste Stelle. Sie kann aber kurzfristig sein; der Vorschlag lässt prüfen und nennt 110 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1955-05-17"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-06-13"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-12",
+      "titel": "Rentner nach der Regelaltersgrenze: feste Stelle in der Landwirtschaft, ein Tag mehr als 15 Wochen",
+      "sachverhalt": "Über der Zeitgrenze ist nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1955-05-17"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-06-14"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-13",
+      "titel": "Studentenjob in der Landwirtschaft, 15 Wochen, neben einer Hauptbeschäftigung mit 6.500 €",
+      "sachverhalt": "Eine kurzfristige Beschäftigung zählt bei der Jahresarbeitsentgeltgrenze nicht: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agBefristet": true,
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-06-13"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaeg"]
+      }
+    },
+    {
+      "id": "PF-LFW-14",
+      "titel": "Studentenjob in der Landwirtschaft, ein Tag länger, neben einer Hauptbeschäftigung mit 6.500 €",
+      "sachverhalt": "Nicht mehr kurzfristig: Der Hinweis zur Jahresarbeitsentgeltgrenze erscheint.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agBefristet": true,
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-06-14"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-15",
+      "titel": "Studentenjob in der Landwirtschaft mit 500 €, 15 Wochen, 2 % Pauschalsteuer",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 1, 2 EStG"
+      },
+      "sachverhalt": "2 % setzen einen Minijob voraus; eine kurzfristige Beschäftigung ist keiner.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBefristet": true,
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-06-13",
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerKurzfristig": true
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-16",
+      "titel": "Studentenjob in der Landwirtschaft mit 500 €, ein Tag länger, 2 % Pauschalsteuer",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 1, 2 EStG"
+      },
+      "sachverhalt": "Nicht mehr kurzfristig, also ein Minijob: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBefristet": true,
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-06-14",
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["pauschalsteuerKurzfristig"]
+      }
+    }
+  ]
+}

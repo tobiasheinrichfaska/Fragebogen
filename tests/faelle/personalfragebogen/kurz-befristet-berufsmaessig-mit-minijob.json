@@ -1,0 +1,667 @@
+{
+  "titel": "Höchstens drei Monate befristet, möglicherweise berufsmäßig, neben einem Minijob",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin mit einem Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "300.00"
+          }
+        ]
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-KBM-01",
+      "titel": "Arbeitslose mit einem Minijob: „Minijob“ mit 500 € auf zwei Monate",
+      "sachverhalt": "Mit dem anderen Minijob zusammengerechnet ist es kein Minijob. Bis 603 € kommt es auf Berufsmäßigkeit nicht an; die Beschäftigung kann kurzfristig sein. Der Vorschlag nennt 110 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Personengruppe 110, Beitragsgruppen 0000", "B 2.3.3"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-02",
+      "titel": "Arbeitslose mit einem Minijob: „Minijob“ mit 700 € auf zwei Monate",
+      "sachverhalt": "Über 603 € schließt die Berufsmäßigkeit eine kurzfristige Beschäftigung aus. Die andere Meldung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-03",
+      "titel": "Arbeitslose mit einem Minijob: Feste Stelle mit 500 € auf zwei Monate",
+      "sachverhalt": "Mit dem anderen Minijob zusammengerechnet ist es kein Minijob. Bis 603 € kommt es auf Berufsmäßigkeit nicht an; die Beschäftigung kann kurzfristig sein. Der Vorschlag nennt 110 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Personengruppe 110, Beitragsgruppen 0000", "B 2.3.3"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-04",
+      "titel": "Arbeitslose mit einem Minijob: Feste Stelle mit 700 € auf zwei Monate",
+      "sachverhalt": "Über 603 € schließt die Berufsmäßigkeit eine kurzfristige Beschäftigung aus. Die andere Meldung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-05",
+      "titel": "Arbeitslose mit einem Minijob: „Minijob“ mit 500 € auf fünf Monate",
+      "sachverhalt": "Mit fünf Monaten ist die Zeitgrenze überschritten. Die andere Meldung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-06",
+      "titel": "Arbeitnehmerin in Elternzeit mit einem Minijob: „Minijob“ mit 500 € auf zwei Monate",
+      "sachverhalt": "Mit dem anderen Minijob zusammengerechnet ist es kein Minijob. Bis 603 € kommt es auf Berufsmäßigkeit nicht an; die Beschäftigung kann kurzfristig sein. Der Vorschlag nennt 110 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "elternzeitAnderswo": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Personengruppe 110, Beitragsgruppen 0000", "B 2.3.3"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-07",
+      "titel": "Arbeitnehmerin in Elternzeit mit einem Minijob: „Minijob“ mit 700 € auf zwei Monate",
+      "sachverhalt": "Über 603 € schließt die Berufsmäßigkeit eine kurzfristige Beschäftigung aus. Die andere Meldung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "elternzeitAnderswo": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-08",
+      "titel": "Arbeitnehmerin in Elternzeit mit einem Minijob: Feste Stelle mit 500 € auf zwei Monate",
+      "sachverhalt": "Mit dem anderen Minijob zusammengerechnet ist es kein Minijob. Bis 603 € kommt es auf Berufsmäßigkeit nicht an; die Beschäftigung kann kurzfristig sein. Der Vorschlag nennt 110 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "elternzeitAnderswo": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Personengruppe 110, Beitragsgruppen 0000", "B 2.3.3"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-09",
+      "titel": "Arbeitnehmerin in Elternzeit mit einem Minijob: Feste Stelle mit 700 € auf zwei Monate",
+      "sachverhalt": "Über 603 € schließt die Berufsmäßigkeit eine kurzfristige Beschäftigung aus. Die andere Meldung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "elternzeitAnderswo": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-10",
+      "titel": "Arbeitnehmerin in Elternzeit mit einem Minijob: „Minijob“ mit 500 € auf fünf Monate",
+      "sachverhalt": "Mit fünf Monaten ist die Zeitgrenze überschritten. Die andere Meldung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "elternzeitAnderswo": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-11",
+      "titel": "Schulabgängerin vor einer Ausbildung mit einem Minijob: „Minijob“ mit 500 € auf zwei Monate",
+      "sachverhalt": "Mit dem anderen Minijob zusammengerechnet ist es kein Minijob. Bis 603 € kommt es auf Berufsmäßigkeit nicht an; die Beschäftigung kann kurzfristig sein. Der Vorschlag nennt 110 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "schulende",
+            "planNachSchule": "ausbildung"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Personengruppe 110, Beitragsgruppen 0000", "B 2.3.3"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-12",
+      "titel": "Schulabgängerin vor einer Ausbildung mit einem Minijob: „Minijob“ mit 700 € auf zwei Monate",
+      "sachverhalt": "Über 603 € schließt die Berufsmäßigkeit eine kurzfristige Beschäftigung aus. Die andere Meldung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "schulende",
+            "planNachSchule": "ausbildung"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-13",
+      "titel": "Schulabgängerin vor einer Ausbildung mit einem Minijob: Feste Stelle mit 500 € auf zwei Monate",
+      "sachverhalt": "Mit dem anderen Minijob zusammengerechnet ist es kein Minijob. Bis 603 € kommt es auf Berufsmäßigkeit nicht an; die Beschäftigung kann kurzfristig sein. Der Vorschlag nennt 110 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "schulende",
+            "planNachSchule": "ausbildung"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Personengruppe 110, Beitragsgruppen 0000", "B 2.3.3"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-14",
+      "titel": "Schulabgängerin vor einer Ausbildung mit einem Minijob: Feste Stelle mit 700 € auf zwei Monate",
+      "sachverhalt": "Über 603 € schließt die Berufsmäßigkeit eine kurzfristige Beschäftigung aus. Die andere Meldung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "schulende",
+            "planNachSchule": "ausbildung"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-15",
+      "titel": "Schulabgängerin vor einer Ausbildung mit einem Minijob: „Minijob“ mit 500 € auf fünf Monate",
+      "sachverhalt": "Mit fünf Monaten ist die Zeitgrenze überschritten. Die andere Meldung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "status": "schulende",
+            "planNachSchule": "ausbildung"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-16",
+      "titel": "Studentin im Urlaubssemester mit einem Minijob: „Minijob“ mit 500 € auf zwei Monate",
+      "sachverhalt": "Mit dem anderen Minijob zusammengerechnet ist es kein Minijob. Bis 603 € kommt es auf Berufsmäßigkeit nicht an; die Beschäftigung kann kurzfristig sein. Der Vorschlag nennt 110 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "geburtsdatum": "2003-05-17",
+            "status": "student",
+            "studienArt": "vollzeit",
+            "urlaubssemester": true,
+            "fachsemester": "5",
+            "ueber20hJahr": false
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Personengruppe 110, Beitragsgruppen 0000", "B 2.3.3"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-17",
+      "titel": "Studentin im Urlaubssemester mit einem Minijob: „Minijob“ mit 700 € auf zwei Monate",
+      "sachverhalt": "Über 603 € schließt die Berufsmäßigkeit eine kurzfristige Beschäftigung aus. Die andere Meldung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "geburtsdatum": "2003-05-17",
+            "status": "student",
+            "studienArt": "vollzeit",
+            "urlaubssemester": true,
+            "fachsemester": "5",
+            "ueber20hJahr": false
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-18",
+      "titel": "Studentin im Urlaubssemester mit einem Minijob: Feste Stelle mit 500 € auf zwei Monate",
+      "sachverhalt": "Mit dem anderen Minijob zusammengerechnet ist es kein Minijob. Bis 603 € kommt es auf Berufsmäßigkeit nicht an; die Beschäftigung kann kurzfristig sein. Der Vorschlag nennt 110 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "geburtsdatum": "2003-05-17",
+            "status": "student",
+            "studienArt": "vollzeit",
+            "urlaubssemester": true,
+            "fachsemester": "5",
+            "ueber20hJahr": false
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Personengruppe 110, Beitragsgruppen 0000", "B 2.3.3"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-19",
+      "titel": "Studentin im Urlaubssemester mit einem Minijob: Feste Stelle mit 700 € auf zwei Monate",
+      "sachverhalt": "Über 603 € schließt die Berufsmäßigkeit eine kurzfristige Beschäftigung aus. Die andere Meldung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "geburtsdatum": "2003-05-17",
+            "status": "student",
+            "studienArt": "vollzeit",
+            "urlaubssemester": true,
+            "fachsemester": "5",
+            "ueber20hJahr": false
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-KBM-20",
+      "titel": "Studentin im Urlaubssemester mit einem Minijob: „Minijob“ mit 500 € auf fünf Monate",
+      "sachverhalt": "Mit fünf Monaten ist die Zeitgrenze überschritten. Die andere Meldung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "geburtsdatum": "2003-05-17",
+            "status": "student",
+            "studienArt": "vollzeit",
+            "urlaubssemester": true,
+            "fachsemester": "5",
+            "ueber20hJahr": false
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    }
+  ]
+}
