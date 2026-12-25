@@ -60,7 +60,7 @@ const ISO_DATE_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
 /** A fixed day or `today` (minDate/maxDate). */
 const DATE_BOUND_SHAPE = /^(?:\d{4}-\d{2}-\d{2}|today)$/;
 const MAX_CONDITION_DEPTH = 8;
-import { MAX_NUMBER_DECIMALS, normalizeFieldValue } from './normalize';
+import { MAX_NUMBER_DECIMALS, maxRowsOf, normalizeFieldValue } from './normalize';
 import { optionsOf, REFERENCE_LISTS } from './options';
 
 export type DefinitionResult =
@@ -948,6 +948,9 @@ export function checkFormDefinition(definition: FormDefinition): DecodeIssue[] {
   const report = (path: string, message: string) => {
     if (issues.length < MAX_ISSUES) issues.push({ path, message });
   };
+  sizes(definition, report);
+  // The rules below look through a form many times over; one beyond all measure is not read further.
+  if (issues.length > 0) return issues;
   const fields = collectFields(definition, report);
   const context: CheckContext = {
     definition,
@@ -957,6 +960,65 @@ export function checkFormDefinition(definition: FormDefinition): DecodeIssue[] {
   };
   for (const rule of DEFINITION_RULES) rule(context);
   return issues;
+}
+
+/**
+ * How much a form may hold (audit 2026-12-25): a file brings its own definition, and a page of
+ * thousands of columns, options or fields stands still. Several times what the largest published
+ * form needs (250 fields, 10 columns, 25 options, 760 rules); raise one here when a real form comes near.
+ */
+export const DEFINITION_LIMITS = {
+  fields: 1_000,
+  /** Columns of one table. */
+  columns: 40,
+  /** Answers or quick answers of one field; longer lists are reference lists of the app. */
+  options: 2_000,
+  /** Check hints, exclusions and the rules of all proposals together: most pages run them. */
+  rules: 2_000,
+  /** Placeholders in one text: each brings an answer along. */
+  placeholders: 10,
+  /** Characters of a label: it comes again with every version, answer and message that names it. */
+  label: 1_000,
+  /** The definition of a table's columns as JSON, once per row the table takes. */
+  tableText: 1_000_000,
+} as const;
+
+function sizes(definition: FormDefinition, report: (path: string, message: string) => void): void {
+  const atMost = (path: string, count: number, limit: number, what: string) => {
+    if (count > limit) report(path, `${count} ${what}, at most ${limit}`);
+  };
+  const all = definition.sections.reduce((sum, section) => sum + section.fields.length, 0);
+  atMost('$.sections', all, DEFINITION_LIMITS.fields, 'fields');
+  const { checkHints = [], exclusions = [], derivations = [] } = definition;
+  const rules = derivations.reduce(
+    (sum, one) => sum + (one.rules?.length ?? 0),
+    checkHints.length + exclusions.length,
+  );
+  atMost('$.derivations', rules, DEFINITION_LIMITS.rules, 'hints, exclusions and rules');
+  const named = (path: string, { label }: { label: string }) =>
+    atMost(path, label.length, DEFINITION_LIMITS.label, 'characters in a label');
+  definition.roles.forEach((role, r) => named(`$.roles[${r}].label`, role));
+  definition.sections.forEach((section, s) => {
+    section.fields.forEach((field, f) => {
+      const path = `$.sections[${s}].fields[${f}]`;
+      const columns = field.columns ?? [];
+      atMost(`${path}.columns`, columns.length, DEFINITION_LIMITS.columns, 'columns');
+      if (columns.length > 0) {
+        const text = JSON.stringify(columns).length * maxRowsOf(field);
+        atMost(`${path}.columns`, text, DEFINITION_LIMITS.tableText, 'characters in all rows');
+      }
+      for (const one of [field, ...columns]) {
+        for (const label of [one, ...(one.options ?? [])]) named(`${path}.label`, label);
+        for (const key of ['options', 'quickAnswers'] as const) {
+          atMost(`${path}.${key}`, one[key]?.length ?? 0, DEFINITION_LIMITS.options, 'answers');
+        }
+      }
+      for (const text of [field.question, field.help, ...[field.suggestedText ?? []].flat()]) {
+        const count = placeholderIds(text ?? '').length;
+        atMost(path, count, DEFINITION_LIMITS.placeholders, 'placeholders in one text');
+      }
+    });
+  });
 }
 
 /** Field ids are unique across the whole form, columns included. */

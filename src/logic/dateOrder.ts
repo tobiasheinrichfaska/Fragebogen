@@ -44,23 +44,24 @@ export function dateOrderProblems(
   data: PartData,
   only?: FieldId,
 ): DateOrderProblem[] {
+  const ordered = definition.sections
+    .flatMap((section) => section.fields)
+    .filter((field) => field.role === role && (only === undefined || field.id === only))
+    .flatMap((field) => dateOrderRules(field).map((rule) => ({ field, rule })));
+  // Asked with every answer: most fields have no rule, and the conditions need not be looked at.
+  if (ordered.length === 0) return [];
   const visible = visibility(definition, role, data);
   const dateOf = (id: FieldId) => {
     const value = visible.get(id) === true ? data[id] : undefined;
     return typeof value === 'string' && isIsoDate(value) ? value : undefined;
   };
-  return definition.sections
-    .flatMap((section) => section.fields)
-    .filter((field) => field.role === role && (only === undefined || field.id === only))
-    .flatMap((field) =>
-      dateOrderRules(field).flatMap(([relation, other]) => {
-        const value = dateOf(field.id);
-        const otherValue = dateOf(other);
-        if (value === undefined || otherValue === undefined) return [];
-        if (DATE_ORDER_RELATIONS[relation].holds(value, otherValue)) return [];
-        return [{ fieldId: field.id, relation, other, value, otherValue }];
-      }),
-    );
+  return ordered.flatMap(({ field, rule: [relation, other] }) => {
+    const value = dateOf(field.id);
+    const otherValue = dateOf(other);
+    if (value === undefined || otherValue === undefined) return [];
+    if (DATE_ORDER_RELATIONS[relation].holds(value, otherValue)) return [];
+    return [{ fieldId: field.id, relation, other, value, otherValue }];
+  });
 }
 
 /** "Das Datum liegt vor „Tag der Beschäftigungsaufnahme“ (01.11.2026)." — said at the field. */

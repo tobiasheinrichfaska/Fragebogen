@@ -3,8 +3,17 @@
 // the year 9999 …), and single places of a file or a form definition are replaced, dropped, doubled
 // or swapped. Sealed again like the files in praeparierteDateien.ts; seeded, all data invented.
 import { fieldsById } from '../../src/logic/form';
-import type { FieldDefinition, FieldValue, FormDefinition } from '../../src/logic/model';
+import { SHA256_HEX } from '../../src/logic/hash';
+import { mergeHashOf } from '../../src/logic/mergeRecord';
+import type {
+  FieldDefinition,
+  FieldValue,
+  FormDefinition,
+  Questionnaire,
+} from '../../src/logic/model';
+import { maxRowsOf } from '../../src/logic/normalize';
 import { optionsOf } from '../../src/logic/options';
+import { contentHashOf, fieldHashesOf, strokesHashOf } from '../../src/logic/seal';
 import { emptyCrafted, type Crafted } from './praeparierteDateien';
 
 type Random = () => number;
@@ -123,14 +132,16 @@ export function oddFile(form: FormDefinition, random: Random): Crafted {
 }
 
 /**
- * Every answer opens the next questions where it can, and every table holds far more rows than the
- * form takes: `bytes` in all, every other one empty.
+ * Every answer opens the next questions where it can, and every table holds as many rows as the form
+ * takes or as given, every other one empty.
  */
-export function overfullTables(form: FormDefinition, random: Random, bytes: number): Crafted {
+export function fullTables(
+  form: FormDefinition,
+  random: Random,
+  rowsOf: (table: FieldDefinition) => number = maxRowsOf,
+): Crafted {
   const file = oddFile(form, random);
-  const fields = [...fieldsById(form).values()];
-  const tables = fields.filter((field) => field.type === 'repeatGroup');
-  for (const field of fields) {
+  for (const field of fieldsById(form).values()) {
     const own = file.data[field.role];
     if (!own) continue;
     if (field.type === 'boolean') own[field.id] = true;
@@ -138,8 +149,7 @@ export function overfullTables(form: FormDefinition, random: Random, bytes: numb
     const filled = Object.fromEntries(
       (field.columns ?? []).map((column) => [column.id, openingAnswer(random, column)]),
     );
-    const size = JSON.stringify(filled).length + 20;
-    own[field.id] = Array.from({ length: Math.ceil(bytes / tables.length / size) }, (_, i) =>
+    own[field.id] = Array.from({ length: rowsOf(field) }, (_, i) =>
       i % 2 === 0 ? { rowId: `r${i + 1}`, ...filled } : {},
     );
   }
@@ -184,10 +194,17 @@ function places(value: Json): { parent: Json[] | { [key: string]: Json }; key: s
   return found;
 }
 
-/** A copy with one place replaced, dropped, doubled or swapped with another. */
-export function damaged(original: unknown, random: Random): { value: unknown; what: string } {
-  const value = structuredClone(original) as Json;
-  const all = places(value);
+/**
+ * A copy with one place replaced, dropped, doubled or swapped with another; `within` picks what of it
+ * may be hit (all of it otherwise).
+ */
+export function damaged<T>(
+  original: T,
+  random: Random,
+  within: (copy: T) => unknown = (copy) => copy,
+): { value: T; what: string } {
+  const value = structuredClone(original);
+  const all = places(within(value) as Json);
   const { parent, key } = pick(random, all);
   const at = parent as Record<string | number, Json>;
   const where = `${String(key)} (${JSON.stringify(at[key])?.slice(0, 40) ?? ''})`;
@@ -207,4 +224,57 @@ export function damaged(original: unknown, random: Random): { value: unknown; wh
     at[key] = structuredClone(pick(random, ODD_JSON));
   }
   return { value, what: `${where} ${how}` };
+}
+
+/**
+ * The answers, signatures and receipts of a file: damaged there it is still a file, while nearly every
+ * other place is one the decoder refuses.
+ */
+export function contents({ parts, receipts, mergeRecord }: Questionnaire): unknown {
+  return [
+    Object.values(parts)
+      .flat()
+      .map(({ data, preset, deferred, acknowledged, seal }) => [
+        data,
+        preset ?? {},
+        deferred ?? [],
+        acknowledged ?? [],
+        seal ? [seal.payload.systemNote, seal.payload.receivedParts, seal.payload.signature] : [],
+      ]),
+    receipts,
+    mergeRecord ?? {},
+  ];
+}
+
+/**
+ * Seals a damaged file anew, as somebody who prepares one would: every hash is computed again and what
+ * names an old one names the new one. What is too damaged to be sealed stays as it is.
+ */
+export function resealed(questionnaire: Questionnaire): Questionnaire {
+  let text = JSON.stringify(questionnaire);
+  const parts = () => Object.values((JSON.parse(text) as Questionnaire).parts).flat();
+  const count = parts().length;
+  try {
+    // A part's hash changes with those it names, also of a role that comes later: a few rounds.
+    for (let i = 0; i < 4 * count; i += 1) {
+      const part = parts()[i % count];
+      if (!part?.seal) continue;
+      const { payload, contentHash } = part.seal;
+      const fieldHashes = fieldHashesOf(payload.nonce, part.data);
+      const signature =
+        payload.signature?.method === 'drawn' && part.signatureStrokes !== undefined
+          ? { ...payload.signature, strokesHash: strokesHashOf(part.signatureStrokes) }
+          : payload.signature;
+      const sealed = { ...payload, fieldHashes, ...(signature ? { signature } : {}) };
+      const fresh = contentHashOf(sealed);
+      const at = JSON.stringify(part);
+      const now = JSON.stringify({ ...part, seal: { payload: sealed, contentHash: fresh } });
+      text = text.replace(at, () => now);
+      if (SHA256_HEX.test(contentHash)) text = text.replaceAll(contentHash, fresh);
+    }
+    const result = JSON.parse(text) as Questionnaire;
+    return result.mergeRecord ? { ...result, mergeHash: mergeHashOf(result) } : result;
+  } catch {
+    return questionnaire;
+  }
 }

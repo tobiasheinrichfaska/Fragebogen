@@ -554,6 +554,7 @@ Feldtypen in der festen Reihenfolge; sie wird aus der App erzeugt und gilt, wenn
 
 - Kennungen eindeutig (Felder formularweit, Spalten eingeschlossen); Optionen nur bei Auswahlfeldern.
 - `showIf` nur auf frühere Felder derselben Rolle, ohne Kreise; `requiredIf` derselben Rolle, nicht auf sich selbst.
+- Höchstens 1.000 Felder; je Tabelle höchstens 40 Spalten, deren Texte mal der Zeilenzahl höchstens 1.000.000 Zeichen ergeben; je Feld höchstens 2.000 Antworten; je Bezeichnung (Rolle, Feld, Antwort) höchstens 1.000 Zeichen; je Text höchstens 10 Platzhalter; Prüfhinweise, Ausschlüsse und Regeln der Vorschläge zusammen höchstens 2.000. Mehr kann eine Seite nicht zeigen, ohne stehen zu bleiben.
 - Höchstens 20 Rollen; jede Rolle hat Felder oder eine Unterschrift; bedingte Rollen unterschreiben.
 - `initial` nur auf immer verfügbaren Ja/Nein- oder Auswahlfeldern; nicht zusammen mit `fromRole`.
 - `quickAnswers` nur auf Eingabefeldern (auch Auswahl aus einer Liste), jeder Wert eine gültige Antwort, `null` nicht bei `required: true` (bei `requiredIf` erscheint der Knopf nur, solange die Frage nicht Pflicht ist).

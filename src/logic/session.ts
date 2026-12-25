@@ -962,13 +962,18 @@ export function fillMasterData(
 
 /**
  * The role whose proposal (`fromRole.changeable`) the field still holds unchanged, e.g. the IBAN
- * the Kanzlei prefilled; undefined once the answer was changed.
+ * the Kanzlei prefilled; undefined once the answer was changed. `fields`: the index of the form, for
+ * a page that asks about every field.
  */
-export function proposedBy(session: Session, fieldId: FieldId): string | undefined {
+export function proposedBy(
+  session: Session,
+  fieldId: FieldId,
+  fields = fieldsById(session.form.definition),
+): string | undefined {
   const role = session.role;
   if (role === undefined) return undefined;
   const { definition } = session.form;
-  const from = fieldsById(definition).get(fieldId)?.fromRole;
+  const from = fields.get(fieldId)?.fromRole;
   if (from?.changeable !== true) return undefined;
   if (presetOf(currentPart(session.questionnaire, role), fieldId) !== 'otherRole') return undefined;
   return roleLabel(definition, from.role);

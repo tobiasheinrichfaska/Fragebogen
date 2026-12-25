@@ -361,7 +361,13 @@ export function setValue(
     return refuse('fixedByOtherRole', [fieldId, fixed.from]);
   }
   // Input is only possible once the field's precondition holds; clearing is always allowed.
-  if (value.value !== null && visibility(form.definition, role, draft.data).get(fieldId) !== true) {
+  // Without a condition of its own it is always available: a takeover sets hundreds of fields.
+  const always = field.showIf === undefined && field.fromRole?.onlyTaken !== true;
+  if (
+    value.value !== null &&
+    !always &&
+    visibility(form.definition, role, draft.data).get(fieldId) !== true
+  ) {
     const condition = field.showIf;
     const reason = condition
       ? `erst wenn ${describeCondition(condition, fieldsById(form.definition))}`

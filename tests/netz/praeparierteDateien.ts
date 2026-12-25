@@ -56,8 +56,6 @@ export interface Crafted {
   deferred: string[];
   /** The bookmark link of the employer, for the interview. */
   master: Record<string, string>;
-  /** The app may refuse the file (`Axis.refusable`). */
-  refusable: boolean;
   /** Which axis is growing, for ids that never repeat. */
   count: number;
 }
@@ -66,8 +64,6 @@ export interface Axis {
   name: string;
   /** What it blows up: an answer or another part of the file, or the form. */
   kind: 'data' | 'form';
-  /** The app may refuse such a file: saying so is an answer, too. */
-  refusable?: true;
   grow: (file: Crafted, bytes: number) => void;
 }
 
@@ -247,7 +243,6 @@ export function emptyCrafted(): Crafted {
     open: 'person',
     deferred: [],
     master: { firma: 'Muster GmbH' },
-    refusable: false,
     count: 0,
   };
 }
@@ -390,10 +385,11 @@ export const AXES: readonly Axis[] = [
     ),
   ),
   data('eine volle Tabelle', (file) =>
-    // As many rows as a form allows without saying more (MAX_ROWS), whatever the size.
+    // As many rows as a form allows without saying more (MAX_ROWS) but a few for the other kinds,
+    // whatever the size; `fullTables` takes them all.
     rows(
       file,
-      Array.from({ length: 29 }, (_, i) => ({ rowId: `r${i + 2}`, cText: 'x', cJa: true })),
+      Array.from({ length: 25 }, (_, i) => ({ rowId: `r${i + 2}`, cText: 'x', cJa: true })),
     ),
   ),
   data('viele Tabellenzeilen', (file, bytes) =>
@@ -625,6 +621,16 @@ export const AXES: readonly Axis[] = [
       field(id, 'person', 'text', { showIf: { field: 'cJa', equals: true } }),
     );
   }),
+  form('viele Spalten mit amtlicher Liste', (file, bytes) => {
+    newColumns(file, bytes, (id, i) =>
+      i % 2 === 0
+        ? field(id, 'person', 'choice', { optionsFrom: 'deuevStaaten2025' })
+        : field(id, 'person', 'text', { suggestionsFrom: 'gkvKrankenkassen202610' }),
+    );
+  }),
+  form('lange Hilfen an Spalten', (file, bytes) => {
+    for (const id of ['cText', 'cJa']) anchor(file, id).help = text(bytes / 2, 'x');
+  }),
   form('viele Kalenderspalten', (file, bytes) => {
     newColumns(file, bytes, (id) =>
       field(id, 'person', 'calendar', { options: marks(), monthFrom: 'pMonat' }),
@@ -637,14 +643,11 @@ export const AXES: readonly Axis[] = [
     const made = newColumns(file, bytes, (id) => field(id, 'person', 'text'));
     table(file).rowTitle = [...(table(file).rowTitle ?? []), ...made.map((column) => column.id)];
   }),
-  {
-    ...form('Zeilen heißen immer wieder nach derselben Spalte', (file, bytes) => {
-      // The last text column: a search through the columns finds it last.
-      const last = (table(file).columns ?? []).filter((column) => column.type === 'text').at(-1);
-      table(file).rowTitle = many(bytes, () => last?.id ?? 'cText');
-    }),
-    refusable: true,
-  },
+  form('Zeilen heißen immer wieder nach derselben Spalte', (file, bytes) => {
+    // The last text column: a search through the columns finds it last.
+    const last = (table(file).columns ?? []).filter((column) => column.type === 'text').at(-1);
+    table(file).rowTitle = many(bytes, () => last?.id ?? 'cText');
+  }),
   form('viele Seiten einer Tabelle', (file, bytes) => {
     const made = newColumns(file, bytes / 2, (id) => field(id, 'person', 'text'));
     table(file).pages = made.map((column, i) => ({
@@ -870,7 +873,8 @@ export const AXES: readonly Axis[] = [
       file,
       bytes,
       (id) => field(id, 'person', 'date', { notBefore: 'pDatum' }),
-      () => '1980-01-01',
+      // Every other one on the wrong side of it.
+      (i) => (i % 2 === 0 ? '1980-01-01' : '2026-11-02'),
     );
   }),
   form('viele Felder mit amtlicher Liste', (file, bytes) => {
@@ -892,7 +896,8 @@ export const AXES: readonly Axis[] = [
     table(file).rowTitle ??= ['cText'];
   }),
   form('viele Tabellen', (file, bytes) => {
-    const filled = many(1_500, () => ({}));
+    // As many rows as a table takes; more are refused (`viele leere Tabellenzeilen`).
+    const filled = Array.from({ length: 30 }, () => ({}));
     newFields(
       file,
       bytes,
@@ -948,14 +953,16 @@ export function axis(name: string): Axis {
   return found;
 }
 
-/** The skeleton with the axes grown one after the other, `bytes` each; the answers come first. */
-export function crafted(axes: readonly Axis[], bytes: number): Crafted {
+/**
+ * The skeleton with the axes grown one after the other, `bytes` each or as many as given for the
+ * axis; the answers come first.
+ */
+export function crafted(axes: readonly Axis[], bytes: number | ((axis: Axis) => number)): Crafted {
   const file = emptyCrafted();
   const inOrder = [...axes].sort((a, b) => a.kind.localeCompare(b.kind));
-  for (const [i, { grow, refusable }] of inOrder.entries()) {
+  for (const [i, one] of inOrder.entries()) {
     file.count = i + 1;
-    if (refusable) file.refusable = true;
-    grow(file, bytes);
+    one.grow(file, typeof bytes === 'number' ? bytes : bytes(one));
   }
   return file;
 }

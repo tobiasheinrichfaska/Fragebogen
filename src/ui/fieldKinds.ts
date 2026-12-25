@@ -1,6 +1,8 @@
 // Field types typed as text (kept locally until "Weiter") versus chosen with buttons. A choice from
 // a reference list (hundreds of entries) is typed too, with suggestions.
-import type { FieldDefinition, FieldType } from '../logic/model';
+import { answerSuggestions } from '../logic/answerSuggestions';
+import type { PartData } from '../logic/form';
+import type { FieldDefinition, FieldType, FormDefinition } from '../logic/model';
 
 const TEXT_LIKE: ReadonlySet<FieldType> = new Set([
   'text',
@@ -104,4 +106,15 @@ export function keyedLines(lines: readonly string[]): { key: string; line: strin
 /** Whether a buttons-chosen answer exists, so "Auswahl aufheben" has something to take back. */
 export function hasChoice(textLike: boolean, raw: unknown): boolean {
   return !textLike && raw !== null && !(Array.isArray(raw) && raw.length === 0);
+}
+
+/** What a field with `suggestionsFrom` offers from the role's earlier answers, as list entries. */
+export function suggestionOptions(
+  field: FieldDefinition,
+  context: { definition: FormDefinition; data: PartData },
+): { value: string; label: string }[] {
+  return answerSuggestions(context.definition, field, context.data).map((label) => ({
+    value: label,
+    label,
+  }));
 }

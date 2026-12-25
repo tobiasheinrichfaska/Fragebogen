@@ -30,7 +30,7 @@ import {
   type Session,
 } from '../logic/session';
 import { Card, Explainer } from './common';
-import { isTextLike, rowAfterRemoval } from './fieldKinds';
+import { isTextLike, rowAfterRemoval, suggestionOptions } from './fieldKinds';
 import { FieldInput } from './FieldInput';
 import { usePendingCommit, useTyped, type PendingRef } from './pendingCommit';
 import { contentMoved } from './strayClicks';
@@ -129,6 +129,14 @@ export function TableStep({
   const columns = pageColumns(field, step.page);
   const label = field.rowLabel ?? 'Zeile';
   const context = { definition: session.form.definition, data: part?.data ?? {} };
+  // One list per source, not per cell: a crafted answer has any number of lines (audit 2026-12-25).
+  const offered = new Map<string, ReturnType<typeof suggestionOptions>>();
+  for (const column of columns) {
+    const source = column.suggestionsFrom;
+    if (source !== undefined && !offered.has(source)) {
+      offered.set(source, suggestionOptions(column, context));
+    }
+  }
   // Only the first page can be left without rows; a skipped question may stay without an answer.
   const mustAnswer = !page && step.required && step.state !== 'deferred';
 
@@ -283,6 +291,7 @@ export function TableStep({
                         }}
                         onSubmit={next}
                         context={context}
+                        offered={offered.get(column.suggestionsFrom ?? '') ?? []}
                         selectOnArrow
                         {...(error?.rowId === row.rowId && error.column === column.id
                           ? { errorId: `${id}-error` }

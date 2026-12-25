@@ -11,7 +11,13 @@ import { calendarEntries, cycleDay, entryText } from '../../src/logic/calendar';
 import { decodeDataLines, encodeDataLines, inflatePackage } from '../../src/logic/dataPages';
 import { buildPackage, packageText } from '../../src/logic/dataPackage';
 import { derive, isRareCase, proposalLine } from '../../src/logic/derivations';
-import { mappingFor, parseExportMappings, type ExportMapping } from '../../src/logic/exportMapping';
+import {
+  checkExportMapping,
+  EMPLOYEE_MODES,
+  mappingFor,
+  parseExportMappings,
+  type ExportMapping,
+} from '../../src/logic/exportMapping';
 import { fileNameFor } from '../../src/logic/fileNames';
 import { registryOf, type RegisteredForm } from '../../src/logic/formRegistry';
 import { fieldsById } from '../../src/logic/form';
@@ -39,6 +45,7 @@ import {
   masterDataRolesText,
 } from '../../src/logic/masterData';
 import { canonicalize } from '../../src/logic/jcs';
+import { buildLugImport } from '../../src/logic/lugImport';
 import { fragmentOf, parseMasterDataFragment } from '../../src/logic/masterDataLink';
 import type { Questionnaire } from '../../src/logic/model';
 import { printedNotices, shadedRoleLabels } from '../../src/logic/pdfContent';
@@ -92,11 +99,19 @@ import {
 } from '../../src/logic/transferLink';
 import { findingLines, verifyQuestionnaire } from '../../src/logic/verify';
 import { DoneScreen } from '../../src/ui/DoneScreen';
+import type { BannerMessage } from '../../src/ui/common';
+import { suggestionOptions } from '../../src/ui/fieldKinds';
 import { FormView } from '../../src/ui/FormView';
+import { filterOptions, optionsOf } from '../../src/logic/options';
 import { InterviewScreen } from '../../src/ui/InterviewScreen';
 import { KanzleiScreen } from '../../src/ui/KanzleiScreen';
 import { LugExport } from '../../src/ui/LugExport';
-import { fromPackageText, fromTransferText } from '../../src/ui/pdfActions';
+import {
+  fromPackageText,
+  fromResumeText,
+  fromTransferText,
+  type OpenResult,
+} from '../../src/ui/pdfActions';
 import { RolesScreen } from '../../src/ui/RolesScreen';
 import { SignatureScreen } from '../../src/ui/SignatureScreen';
 import beispiel from '../fixtures/export/beispiel.json';
@@ -110,8 +125,13 @@ export const IMPORT_LIMIT = 2_000_000;
  * several times as long.
  */
 export const BUDGET_MS = process.env.npm_lifecycle_event === 'test:coverage' ? 10_000 : 2_000;
-/** A page of more text than this stops answering however quickly it was put together. */
-const MAX_TEXT = 40_000_000;
+/**
+ * A page of more text than this stops answering however quickly it was put together: measured in
+ * Chromium (2026-12-25), 25 million characters of a table took 7.4 s to lay out, 5 million about 1 s.
+ */
+const MAX_TEXT = 5_000_000;
+/** A message is read by a person; the import names a few details of each kind. */
+const MAX_MESSAGE = 20_000;
 
 export interface Problem {
   step: string;
@@ -125,7 +145,11 @@ export class Watch {
 
   private readonly frozen = new Set<string>();
 
-  constructor(private readonly budget: number = BUDGET_MS) {}
+  private readonly budget: number;
+
+  constructor(budget: number = BUDGET_MS) {
+    this.budget = Math.round(budget);
+  }
 
   /**
    * Runs a step; a crash or a freeze is a problem, and the result is then undefined. One over the
@@ -161,6 +185,31 @@ export class Watch {
     } finally {
       this.times.push({ step, ms: performance.now() - started });
     }
+  }
+
+  /** The longest time each step took. */
+  slowest(): Map<string, number> {
+    const longest = new Map<string, number>();
+    for (const { step, ms } of this.times) longest.set(step, Math.max(ms, longest.get(step) ?? 0));
+    return longest;
+  }
+
+  /** What the app says about a file: some words, and not a flood of them. */
+  message(step: string, { text, detail = [] }: BannerMessage): void {
+    const said = [text, ...detail].join('\n');
+    if (text.trim() === '') this.problems.push({ step, what: 'a message without words' });
+    if (said.length > MAX_MESSAGE) {
+      this.problems.push({ step, what: `a message of ${said.length} characters` });
+    }
+  }
+
+  /** The result of a step that must not be refused: a refusal would leave the rest untested. */
+  done(step: string, work: () => SessionResult): Session | undefined {
+    const result = this.run(step, work);
+    if (result?.ok === false) {
+      this.problems.push({ step, what: `is refused: ${result.message.slice(0, 200)}` });
+    }
+    return result?.ok === true ? result.session : undefined;
   }
 
   /** A screen of the app with these properties. */
@@ -214,23 +263,25 @@ const inboxFile = (
   received: RECEIVED,
 });
 
-const after = (result: SessionResult | undefined): Session | undefined =>
-  result?.ok === true ? result.session : undefined;
+/** What the app does with the file, its message judged; `Datei öffnen` as `openAnyFile` does it. */
+export function readFile(watch: Watch, text: string): OpenResult | undefined {
+  const result = watch.run('Datei öffnen', () => fromPackageText(text, NO_FORMS, ARRIVAL, []));
+  if (result) watch.message('Datei öffnen', result.message);
+  return result;
+}
 
-/** Opens the file as `openAnyFile` does; undefined where the app refuses it with a message. */
+/** The session of a file the app must read. */
 export function opened(
   watch: Watch,
   form: RegisteredForm,
   questionnaire: Questionnaire,
-  refusable: boolean,
 ): Session | undefined {
-  const text = packageText(buildPackage(questionnaire, form));
-  const result = watch.run('Datei öffnen', () => fromPackageText(text, NO_FORMS, ARRIVAL, []));
-  if (result?.kind === 'error' && !refusable) {
+  const result = readFile(watch, packageText(buildPackage(questionnaire, form)));
+  if (result?.kind === 'error') {
     // A net that is refused at the door finds nothing: the generator is at fault then.
     watch.problems.push({
       step: 'Datei öffnen',
-      what: `the crafted file is refused: ${(result.message.detail ?? []).join(' | ').slice(0, 300)}`,
+      what: `the crafted file is refused: ${[result.message.text, ...(result.message.detail ?? [])].join(' | ').slice(0, 400)}`,
     });
   }
   return result?.kind === 'session' ? result.session : undefined;
@@ -269,12 +320,12 @@ export function overview(watch: Watch, session: Session, role: string): void {
   } as unknown as ComponentProps<typeof DoneScreen>);
   watch.screen('Formularansicht', FormView, { questionnaire, definition: form.definition });
   watch.run('nächste Rolle', () => roleToFillNext(session));
-  watch.run('Entwurf verwerfen', () => {
-    for (const { id } of form.definition.roles) {
+  for (const { id } of form.definition.roles) {
+    watch.run('Entwurf verwerfen', () => {
       dropDraftQuestion(session, id);
       dropDraft(session, id);
-    }
-  });
+    });
+  }
 }
 
 /** What `writeQuestionnairePdf` asks the logic for, and the data pages and QR codes both ways. */
@@ -313,22 +364,32 @@ export function pdfLogic(watch: Watch, session: Session): void {
 /** The browser memory, a link both ways and the entries of a bookmark link. */
 export function memoryAndLinks(watch: Watch, session: Session, file: Crafted): void {
   const { questionnaire, form } = session;
-  watch.run('Browser-Speicher', () => {
-    const record = resumeRecord({
-      title: form.definition.title,
-      definitionHash: form.definitionHash,
-      questionnaire,
-      definition: form.definition,
-      arrivals: session.arrivals,
-      masterData: { record: file.master, fills: {} },
-      savedAt: NOW.utc,
+  const record = watch.run('im Browser merken', () =>
+    JSON.stringify(
+      resumeRecord({
+        title: form.definition.title,
+        definitionHash: form.definitionHash,
+        questionnaire,
+        definition: form.definition,
+        arrivals: session.arrivals,
+        masterData: { record: file.master, fills: {} },
+        savedAt: NOW.utc,
+      }),
+    ),
+  );
+  const read = watch.run('Gemerktes finden', () => readResume(record ?? '', NOW.utc));
+  if (read?.kind === 'found') {
+    const kept = watch.run('Gemerktes fortsetzen', () => {
+      const text = resumePackageText(read.record, (hash) =>
+        hash === form.definitionHash ? form.definition : undefined,
+      );
+      resumeMasterData(read.record);
+      return fromResumeText(text ?? '', NO_FORMS, resumeArrivals(read.record));
     });
-    const read = readResume(JSON.stringify(record), NOW.utc);
-    if (read.kind !== 'found') throw new Error(`the browser memory answers "${read.kind}"`);
-    resumePackageText(read.record, () => undefined);
-    resumeArrivals(read.record);
-    resumeMasterData(read.record);
-  });
+    if (kept) watch.message('Gemerktes fortsetzen', kept.message);
+  } else if (read) {
+    watch.problems.push({ step: 'Gemerktes finden', what: `answers "${read.kind}"` });
+  }
   // The app opens a link of any length: only the one it makes itself is short.
   watch.run('Link erstellen und lesen', () => {
     const made = transferFragment(questionnaire);
@@ -356,36 +417,42 @@ export function memoryAndLinks(watch: Watch, session: Session, file: Crafted): v
 /** The open draft: every kind of step, the summary, signing, and the steps between. */
 export function interview(watch: Watch, session: Session, file: Crafted): void {
   const role = file.open;
-  const entered = after(watch.run(`Rolle ${role} öffnen`, () => enterRole(session, role)));
+  const entered = watch.done(`Rolle ${role} öffnen`, () => enterRole(session, role));
   if (!entered) return;
   const filled = watch.run('Stammdaten eintragen', () => fillMasterData(entered, file.master));
   const at = filled?.ok ? filled.session : entered;
   const { definition } = at.form;
   const steps = watch.run('Schritte', () => stepsFor(at)) ?? [];
   const fields = fieldsById(definition);
-  // Of every kind of field the first step, the last one and the one with the largest field.
-  const kinds = new Map<string, { key: string; size: number }[]>();
+  const answers = currentPart(at.questionnaire, role)?.data ?? {};
+  // Of every kind of field the first step, the last one, the largest field and the largest answer;
+  // of tables every page of the largest ones.
+  const kinds = new Map<string, { key: string; field: number; answer: number }[]>();
   for (const step of steps) {
     const field = step.kind === 'question' ? fields.get(step.fieldId) : undefined;
     const kind = field
-      ? `${field.type}${field.multiline === true ? ', mehrzeilig' : ''}`
+      ? `${field.type}${field.multiline ? ', mehrzeilig' : ''}${field.suggestionsFrom || field.optionsFrom ? ' mit Liste' : ''}`
       : step.kind;
-    const size = field ? JSON.stringify(field).length : 0;
-    const found = kinds.get(kind);
-    if (found) found.push({ key: step.key, size });
-    else kinds.set(kind, [{ key: step.key, size }]);
+    const found = kinds.get(kind) ?? [];
+    kinds.set(kind, found);
+    found.push({
+      key: step.key,
+      field: field ? JSON.stringify(field).length : 0,
+      answer: field ? JSON.stringify(answers[field.id] ?? null).length : 0,
+    });
   }
   const shown = new Map<string, string>();
+  const show = (name: string, step: { key: string } | undefined) => {
+    if (step && ![...shown.values()].includes(step.key)) shown.set(name, step.key);
+  };
   for (const [kind, found] of kinds) {
-    const largest = [...found].sort((x, y) => y.size - x.size)[0];
-    const picked = {
-      [kind]: found[0],
-      [`${kind}, letzter`]: found.at(-1),
-      [`${kind}, größter`]: largest,
-    };
-    for (const [name, step] of Object.entries(picked)) {
-      if (step && ![...shown.values()].includes(step.key)) shown.set(name, step.key);
-    }
+    const byAnswer = [...found].sort((x, y) => y.answer - x.answer);
+    show(kind, found[0]);
+    show(`${kind}, letzter`, found.at(-1));
+    show(`${kind}, größter`, [...found].sort((x, y) => y.field - x.field)[0]);
+    show(`${kind}, längste Antwort`, byAnswer[0]);
+    if (kind !== 'repeatGroup') continue;
+    byAnswer.slice(0, 12).forEach((step, i) => show(`${kind} ${i + 1}`, step));
   }
   for (const [kind, key] of shown) {
     const standing = goTo(at, key);
@@ -406,21 +473,37 @@ export function interview(watch: Watch, session: Session, file: Crafted): void {
       skipToMissing(standing);
     });
   }
-  const asked = [...shown.values()].flatMap((key) =>
-    key.startsWith('question:') ? [key.slice('question:'.length)] : [],
+  // What the buttons of each step do with its answer: a table checks every row.
+  const asked = steps.flatMap((step) =>
+    step.kind === 'question' && [...shown.values()].includes(step.key) ? [step.fieldId] : [],
   );
-  for (const id of new Set([asked[0], asked.at(-1)])) {
-    if (id === undefined) continue;
-    const value = currentPart(at.questionnaire, role)?.data[id] ?? null;
-    watch.run('Antwort eintragen', () => answer(at, id, value));
+  for (const id of new Set(asked)) {
+    watch.run('Antwort eintragen', () => {
+      const taken = answer(at, id, answers[id] ?? null);
+      if (!taken.ok && taken.message.trim() === '') throw new Error('refused without a word');
+    });
     watch.run('Antwort ändern', () => {
-      const editing = after(answer(editFromSummary(at, id), id, 'x'));
-      if (editing) nextStep(editing);
-      quickAnswer(at, id, null);
-      leaveEmpty(at, id);
-      deferEmptied(at, id);
+      const editing = answer(editFromSummary(at, id), id, 'x');
+      if (editing.ok) nextStep(editing.session);
     });
   }
+  // These do not look at the answer: one of an ordinary question and the last one say it all.
+  for (const id of new Set([asked[0], asked.at(-1)])) {
+    if (id === undefined) continue;
+    watch.run('Schnellantwort', () => quickAnswer(at, id, null));
+    watch.run('leer lassen', () => leaveEmpty(at, id));
+    watch.run('vorerst überspringen', () => deferEmptied(at, id));
+  }
+  // Only an opened list is filled; a table has one per column.
+  watch.run('Suchliste öffnen', () => {
+    const context = { definition, data: answers };
+    for (const id of new Set(asked)) {
+      const field = fields.get(id);
+      for (const one of field ? [field, ...(field.columns ?? []).slice(0, 5)] : []) {
+        filterOptions([...suggestionOptions(one, context), ...optionsOf(one)], 'a 1');
+      }
+    }
+  });
   const calendars = [...fields.values()].filter((f) => f.type === 'calendar' && f.role === role);
   watch.run('Kalendertag antippen', () => {
     const data = currentPart(at.questionnaire, role)?.data;
@@ -449,12 +532,10 @@ export function interview(watch: Watch, session: Session, file: Crafted): void {
 /** Changing a sealed part, and answers taken over from this file and into it. */
 export function afterwards(watch: Watch, session: Session): void {
   const { questionnaire, form } = session;
-  watch.run('neue Fassung', () => {
-    for (const { id } of form.definition.roles) startNewVersion(session, id);
-  });
-  watch.run('Abschluss zurücknehmen', () => {
-    for (const { id } of form.definition.roles) reopen(session, id);
-  });
+  for (const { id } of form.definition.roles) {
+    watch.run('neue Fassung', () => startNewVersion(session, id));
+    watch.run('Abschluss zurücknehmen', () => reopen(session, id));
+  }
   const source = { questionnaire, form, altered: false };
   watch.run('Angaben aus dieser Datei übernehmen', () => {
     const fresh = startSession(form, 'aaaaaaaa-5d4a-4b6f-9a1c-2e7d8f9a0b1c');
@@ -463,7 +544,7 @@ export function afterwards(watch: Watch, session: Session): void {
 }
 
 /** The station of the Kanzlei with the file, another newest version of it and another one. */
-export function kanzlei(watch: Watch, built: Built): void {
+export function kanzlei(watch: Watch, built: Omit<Built, 'draft'>): void {
   const { form } = built;
   const files = [
     inboxFile('erste.pdf', built.sealed, form),
@@ -508,6 +589,17 @@ export function kanzlei(watch: Watch, built: Built): void {
   });
   if (!decided) return;
   show('Kanzlei: entschieden', decided);
+  // „Formular ansehen“ and the hand-over of the first group put together.
+  const group = watch
+    .run('Kanzlei: Zusammenführen', () => mergeInbox(decided, NO_FORMS))
+    ?.groups.find((g) => g.questionnaire);
+  if (group?.questionnaire) {
+    watch.screen('Kanzlei: Formular ansehen', FormView, {
+      questionnaire: group.questionnaire,
+      definition: form.definition,
+    });
+    handOver(watch, group.questionnaire, form);
+  }
   watch.run('Kanzlei: Empfangsvermerke', () => {
     for (const group of mergeInbox(decided, NO_FORMS).groups) {
       filesOfGroup(group, decided);
@@ -521,22 +613,115 @@ export function kanzlei(watch: Watch, built: Built): void {
   });
 }
 
-/** The hand-over to the payroll program for a form the mapping knows. */
+/**
+ * The hand-over to the payroll program: the fixture mapping for the real form it knows, for the
+ * crafted one a mapping that writes its answers in every way there is.
+ */
+const craftedMapping = ({ definition }: RegisteredForm): ExportMapping => {
+  const derivations = (definition.derivations ?? []).slice(0, 5).map(({ id }) => id);
+  const parsed = parseExportMappings([
+    {
+      format: 'fragebogen.export',
+      version: 1,
+      target: 'LuG',
+      title: 'Netz',
+      form: definition.id,
+      importVersion: '1.0',
+      special: beispiel[0]?.special,
+      inputs: [
+        {
+          id: 'frei',
+          label: 'Frei',
+          options: [{ value: '1', label: 'Eins' }],
+          context: ['pText', 'pTabelle'],
+          defaultFrom: { field: 'pText' },
+        },
+        { id: 'zahl', label: 'Zahl', digits: [1, 4], default: '7' },
+      ],
+      employee: {
+        number: { field: 'pZahl' },
+        name: { field: 'pText' },
+        firstName: { field: 'agText' },
+        start: { field: 'pDatum', format: 'date' },
+        firstMonth: { field: 'pMonat', format: 'month' },
+      },
+      records: [
+        {
+          mask: 'Netz|Texte',
+          fields: [
+            { name: 'Text', values: [{ field: 'pText', note: 'prüfen' }] },
+            { name: 'Kurz', values: [{ field: 'pNotiz', maxLength: 30 }] },
+            { name: 'Teil', values: [{ field: 'pText', slice: [0, 5] }] },
+            { name: 'Zusammen(a;b)', values: [{ field: 'kzText' }, { input: 'frei' }] },
+            { name: 'Erste', values: [{ first: [{ field: 'pKopie' }, { input: 'zahl' }] }] },
+          ],
+        },
+        {
+          mask: 'Netz|Werte',
+          when: { field: 'pJa', equals: true },
+          fields: [
+            { name: 'Wahl', values: [{ field: 'pWahl', map: { a: 'A' } }] },
+            { name: 'Ja', values: [{ field: 'pJa', format: 'jn' }] },
+            { name: 'Geld', values: [{ field: 'pGeld', format: 'decimal' }] },
+            { name: 'Summe', values: [{ sum: ['pZahl', 'pGeld'] }] },
+            { name: 'IBAN', values: [{ field: 'pIban' }] },
+            { name: 'Lohnart', values: [{ blank: true }] },
+          ],
+        },
+        ...derivations.map((derivation) => ({
+          mask: `Netz|${derivation}`,
+          fields: [{ name: 'Vorschlag', values: [{ derivation }] }],
+        })),
+      ],
+    },
+  ]);
+  if (!parsed.ok) throw new Error(JSON.stringify(parsed.issues));
+  return parsed.mappings[0] as ExportMapping;
+};
+
+export const mappingsOf = (form: RegisteredForm): ExportMapping[] =>
+  form.definition.id === 'netz'
+    ? [craftedMapping(form)]
+    : MAPPINGS.filter((mapping) => mappingFor(mapping, form.definition));
+
 export function handOver(watch: Watch, questionnaire: Questionnaire, form: RegisteredForm): void {
-  for (const mapping of MAPPINGS.filter((m: ExportMapping) => mappingFor(m, form.definition))) {
-    watch.screen('Übergabe an die Lohnabrechnung', LugExport, {
-      questionnaire,
-      definition: form.definition,
-      mapping,
-      entries: { mandant: '1', employeeNumber: '1', mode: 'neu', inputs: {} },
-      onEntries: nothing,
-    } as unknown as ComponentProps<typeof LugExport>);
+  const { definition } = form;
+  for (const mapping of mappingsOf(form)) {
+    const unfit = checkExportMapping(mapping, definition);
+    if (unfit.length > 0) throw new Error(`the mapping does not fit: ${JSON.stringify(unfit)}`);
+    for (const mode of EMPLOYEE_MODES) {
+      const inputs =
+        mode === 'neu' ? {} : Object.fromEntries((mapping.inputs ?? []).map(({ id }) => [id, '1']));
+      const entries = { mandant: '1', employeeNumber: '1', mode, inputs };
+      watch.screen(`Übergabe an die Lohnabrechnung: ${mode}`, LugExport, {
+        questionnaire,
+        definition,
+        mapping,
+        entries,
+        onEntries: nothing,
+      } as unknown as ComponentProps<typeof LugExport>);
+      const written = watch.run(`Importdatei: ${mode}`, () =>
+        buildLugImport(questionnaire, definition, mapping, {
+          mandantennummer: '1',
+          mitarbeiternummer: '1',
+          mode,
+          inputs,
+        }),
+      );
+      if (!written) continue;
+      const lines = [...written.problems, ...written.notes, ...written.checks];
+      const said = JSON.stringify(lines).length;
+      if (said > MAX_TEXT) {
+        const step = `Importdatei: ${mode}`;
+        watch.problems.push({ step, what: `messages of ${said} characters` });
+      }
+    }
   }
 }
 
 /** Everything above for one file. */
 export function everything(watch: Watch, built: Built, file: Crafted): void {
-  const session = opened(watch, built.form, built.sealed, file.refusable);
+  const session = opened(watch, built.form, built.sealed);
   if (session) {
     overview(watch, session, file.open);
     pdfLogic(watch, session);
@@ -545,6 +730,6 @@ export function everything(watch: Watch, built: Built, file: Crafted): void {
     kanzlei(watch, built);
     handOver(watch, session.questionnaire, built.form);
   }
-  const open = opened(watch, built.form, built.draft, file.refusable);
+  const open = opened(watch, built.form, built.draft);
   if (open) interview(watch, open, file);
 }
