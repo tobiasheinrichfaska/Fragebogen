@@ -79,7 +79,7 @@ import {
 } from './pdfActions';
 import { linkMayLeaveAddressBar } from '../logic/linkArrival';
 import { ResumeOffer } from './ResumeOffer';
-import { holdsOtherMasterData, masterDataRolesText } from '../logic/masterData';
+import { holdsOtherMasterData, masterDataForRole, masterDataRolesText } from '../logic/masterData';
 import { parseTransferFragment, transferOffer } from '../logic/transferLink';
 import type { MadePdf } from './useProtection';
 import { UnlockLinkScreen } from './UnlockLinkScreen';
@@ -490,10 +490,9 @@ function Workspace({
       next.questionnaire.questionnaireId === broughtIn &&
       next.masterData === undefined &&
       holdsOtherMasterData(next.questionnaire, next.form, data);
-    if (filled.applied.length === 0 && filled.skipped.length === 0) {
-      return { session: foreign ? next : filled.session };
-    }
     if (foreign) {
+      // Said also when there is nothing to fill right now: a question opened later stays empty as well.
+      if (!masterDataForRole(next.form.definition, next.role ?? '', data)) return { session: next };
       return {
         session: next,
         info: {
@@ -501,6 +500,9 @@ function Workspace({
           text: 'Die Stammdaten aus Ihrem Lesezeichen wurden nicht übernommen, weil in diesem Fragebogen schon andere stehen. Bitte füllen Sie offene Angaben selbst aus.',
         },
       };
+    }
+    if (filled.applied.length === 0 && filled.skipped.length === 0) {
+      return { session: filled.session };
     }
     return {
       session: filled.session,
@@ -576,24 +578,34 @@ function Workspace({
   /**
    * Reads a PDF, interim file or photo; photos of a print-out are collected until complete. `use`
    * says whether it took the questionnaire: if not, the codes of its print-out stay, so opening the
-   * last photo again completes it (audit 2026-12-25).
+   * last photo again completes it (audit 2026-12-25). Any other outcome is said only while the file is
+   * still `wanted`, and names the file once the person has gone on to something else.
    */
   const readOpened = (
     file: File,
+    wanted: () => boolean,
     use: (opened: Extract<OpenResult, { kind: 'session' }>) => boolean,
-  ): Promise<void> =>
-    readInTurn(async () => {
+  ): Promise<void> => {
+    const chosenOn = currentScreen.current.kind;
+    return readInTurn(async () => {
       const { result: opened } = await openAnyFile(file, registry, collected.current, askPassword);
-      if (opened.kind !== 'session') report(opened.message);
-      else if (!use(opened)) return;
+      if (opened.kind === 'session') {
+        if (!use(opened)) return;
+      } else if (wanted()) {
+        const { message } = opened;
+        const here = currentScreen.current.kind === chosenOn;
+        report(here ? message : { ...message, text: `„${file.name}“: ${message.text}` });
+      }
       collected.current = opened.collected ?? collected.current;
     });
+  };
 
   // How many files opened on the start page are still being read.
   const [reading, setReading] = useState(0);
   const open = async (file: File) => {
     setReading((count) => count + 1);
-    await readOpened(file, (opened) => {
+    const wanted = () => true;
+    await readOpened(file, wanted, (opened) => {
       // Whatever was begun while the file was read is never replaced by it.
       if (currentScreen.current.kind !== 'start') {
         report({
@@ -615,13 +627,15 @@ function Workspace({
   const takeOverFile = async (file: File) => {
     if (!session) return;
     setTakingOver((count) => count + 1);
-    await readOpened(file, (opened) => {
+    // Closed meanwhile: whatever is open now has nothing to do with that file (audit 2026-12-25).
+    const stillOpen = () =>
+      currentSession.current?.questionnaire.questionnaireId ===
+      session.questionnaire.questionnaireId;
+    await readOpened(file, stillOpen, (opened) => {
       // Only what was answered or begun meanwhile stands against it: saving an interim file or
       // copying the link leaves the questionnaire as it was (audit 2026-12-24).
       const now = currentSession.current;
-      // Closed meanwhile: whatever is open now has nothing to do with that file (audit 2026-12-25).
-      if (now?.questionnaire.questionnaireId !== session.questionnaire.questionnaireId)
-        return false;
+      if (!now || !stillOpen()) return false;
       if (now.questionnaire !== session.questionnaire || now.role !== session.role) {
         report({
           tone: 'warning',
@@ -791,8 +805,8 @@ function Workspace({
       setBanner(opened.message);
       return;
     }
-    // The link it was begun with, which the reload took away; a link of this visit goes first.
-    const kept = remembered.ok && remembered.data ? undefined : resumeMasterData(offer);
+    // The link it was begun with, which the reload took away; another link of this visit goes first.
+    const kept = resumeMasterData(offer, remembered.ok ? remembered.data : undefined);
     // Still saved nowhere else: kept in the browser until a PDF or an interim file exists.
     setSession({ ...opened.session, dirty: true, ...(kept ? { masterData: kept } : {}) });
     setBroughtIn(opened.session.questionnaire.questionnaireId);

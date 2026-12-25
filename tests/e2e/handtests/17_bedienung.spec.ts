@@ -132,6 +132,42 @@ test('a takeover read slowly says nothing once its questionnaire was closed', as
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-25: „Die Daten der Datei sind beschädigt.“ stood in the questionnaire begun meanwhile.
+test('a damaged file read slowly says nothing in another questionnaire, or which file it is', async ({
+  page,
+}, testInfo) => {
+  await slowReading(page);
+  const { found, app } = await openApp(page);
+  const broken = testInfo.outputPath('kaputt.json');
+  writeFileSync(broken, '{"format":');
+  const damaged = app.getByText('Die Daten der Datei sind beschädigt.');
+
+  // For a takeover: on the overview it was chosen on, in its interview, and once it was closed.
+  await press(app, SOFORT);
+  const chooser = app.locator('.take-over input[type=file]');
+  const status = app.locator('.take-over').getByRole('status');
+  await chooser.setInputFiles(broken);
+  await expect(damaged).toHaveText('Die Daten der Datei sind beschädigt.');
+  await chooser.setInputFiles(broken);
+  await app.getByRole('button', { name: 'Ich bin: Beschäftigte Person' }).click();
+  await expect(damaged).toHaveText('„kaputt.json“: Die Daten der Datei sind beschädigt.');
+  await app.getByRole('button', { name: PAUSE_LINK }).click();
+  await chooser.setInputFiles(broken);
+  await expect(status).toContainText('Wird gelesen …');
+  await press(app, 'Fragebogen schließen');
+  await press(app, 'SEPA');
+  await expect(status).toHaveText('');
+  await page.waitForTimeout(200);
+  await expect(damaged).toHaveCount(0);
+
+  // From the start page: named once something else was begun.
+  await press(app, 'Fragebogen schließen');
+  await app.locator('input[type=file]').setInputFiles(broken);
+  await press(app, SOFORT);
+  await expect(damaged).toHaveText('„kaputt.json“: Die Daten der Datei sind beschädigt.');
+  await expectQuiet(page, found);
+});
+
 test('a file read slowly never replaces the Kanzlei inbox opened meanwhile', async ({
   page,
 }, testInfo) => {
@@ -2160,4 +2196,87 @@ test('a chosen answer whose condition no longer holds can be taken out', async (
   await expect(app.getByRole('checkbox').first()).toBeVisible();
   await expect(contract).toHaveCount(0);
   await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: only „leer lassen“ ended the mark; the quick answer led back to the same list.
+test('a quick answer that stores nothing ends „Übersprungen“', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-person-ab-geburtsname');
+  const number = 'Versicherungsnummer';
+  await app.getByRole('button', { name: SUMMARY_LINK }).click();
+  await app
+    .locator('.summary-row')
+    .filter({ hasText: number })
+    .getByRole('button', { name: 'ändern' })
+    .click();
+  await press(app, 'Vorerst überspringen');
+  if ((await heading(app)) !== 'Zusammenfassung') {
+    await app.getByRole('button', { name: SUMMARY_LINK }).click();
+  }
+  const skipped = app.getByRole('group', { name: 'Übersprungene Fragen' });
+  await expect(skipped).toContainText(number);
+  await skipped.getByRole('button', { name: 'beantworten' }).click();
+  await press(app, 'Kenne ich nicht');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await expect(skipped).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
+test.describe('in a narrow window', () => {
+  // Audit 2026-12-25: the browser took a control behind the sticky buttons for visible (WCAG 2.4.11).
+  for (const viewport of [
+    { width: 390, height: 664 },
+    { width: 600, height: 400 },
+  ]) {
+    test(`the focused control stands above the row of buttons: ${viewport.width}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      const { found, app } = await openApp(page);
+      await press(app, 'Zustimmung zur elektronischen Übermittlung');
+      await press(app, 'Ich bin: Kanzlei');
+      const boxes = app.locator('.question input[type=checkbox]');
+      while ((await boxes.count()) === 0) {
+        const before = await heading(app);
+        const notice = app.locator('.confirm input');
+        if (await notice.count()) await notice.check();
+        else {
+          const date = (await box(app).getAttribute('inputmode')) === 'decimal';
+          await box(app).fill(date ? '01.12.2026' : 'Muster GmbH');
+        }
+        await press(app, 'Weiter');
+        await expect.poll(() => heading(app)).not.toBe(before);
+      }
+      const covered: string[] = [];
+      for (const key of ['Tab', 'Shift+Tab']) {
+        for (let i = 0; i < (await boxes.count()) + 1; i++) {
+          await page.keyboard.press(key);
+          covered.push(
+            ...(await page.evaluate(() => {
+              const row = document.querySelector('.interview .nav');
+              const active = document.activeElement;
+              if (!row || !active?.closest('.interview .card') || row.contains(active)) return [];
+              const { bottom } = active.getBoundingClientRect();
+              return bottom > row.getBoundingClientRect().top
+                ? [active.closest('label')?.textContent ?? active.tagName]
+                : [];
+            })),
+          );
+        }
+      }
+      expect(covered).toEqual([]);
+      // A click on a control just above the row still hits it, though the page may scroll.
+      for (let i = 0; i < (await boxes.count()); i++) {
+        await boxes.nth(i).evaluate((element) => {
+          const row = document.querySelector('.interview .nav')?.getBoundingClientRect().top ?? 0;
+          window.scrollBy(0, element.getBoundingClientRect().bottom - row + 4);
+        });
+        const at = await boxes.nth(i).boundingBox();
+        if (!at) throw new Error('no box');
+        const was = await boxes.nth(i).isChecked();
+        await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2, { delay: 60 });
+        expect(await boxes.nth(i).isChecked()).toBe(!was);
+      }
+      await expectQuiet(page, found);
+    });
+  }
 });

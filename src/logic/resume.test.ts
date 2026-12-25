@@ -125,6 +125,10 @@ describe('the record', () => {
     expect(readResume(JSON.stringify(kept), SAVED)).toEqual({ kind: 'found', record: kept });
     expect(resumeMasterData(kept)).toEqual(masterData);
     expect(resumeMasterData(record)).toBeUndefined();
+    // The same link opened again goes on; a different one of this visit goes first.
+    const { lohnsteuerMinijob, firma } = masterData.record;
+    expect(resumeMasterData(kept, { lohnsteuerMinijob, firma })).toEqual(masterData);
+    expect(resumeMasterData(kept, { firma })).toBeUndefined();
   });
 
   it.each([

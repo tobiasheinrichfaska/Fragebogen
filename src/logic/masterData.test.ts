@@ -2,6 +2,7 @@ import { QUESTIONNAIRE_ID, fill, linkedForm, ok } from '../../tests/support/samp
 import {
   applyMasterData,
   holdsOtherMasterData,
+  masterDataForRole,
   masterDataOf,
   masterDataRoleLabels,
   masterDataRolesText,
@@ -182,5 +183,14 @@ describe('holdsOtherMasterData', () => {
     expect(holdsOtherMasterData(q, form, { firma: 42 as never })).toBe(false);
     const preset = markPreset(q, 'arbeitgeber', 'agFirma', 'initial');
     expect(holdsOtherMasterData(preset, form, record)).toBe(false);
+  });
+});
+
+describe('masterDataForRole', () => {
+  it('tells whether the record has a value for a question of the role', () => {
+    const record = { firma: 'Beispiel GmbH' };
+    expect(masterDataForRole(definition, 'arbeitgeber', record)).toBe(true);
+    expect(masterDataForRole(definition, 'person', record)).toBe(false);
+    expect(masterDataForRole(definition, 'arbeitgeber', { kostenstelle: '4711' })).toBe(false);
   });
 });

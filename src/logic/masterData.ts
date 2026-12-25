@@ -72,6 +72,17 @@ export function masterDataRolesText(definition: FormDefinition, record?: MasterD
     : `${labels.slice(0, -1).join(', ')} und ${labels[labels.length - 1] ?? ''}`;
 }
 
+/** Whether the record has a value under a key one of the role's questions carries. */
+export function masterDataForRole(
+  definition: FormDefinition,
+  role: RoleId,
+  record: MasterData,
+): boolean {
+  return fieldsOfRole(definition, role).some((field) =>
+    masterDataKeysOf(field).some(({ key }) => Object.hasOwn(record, key)),
+  );
+}
+
 export function masterDataKeysOf(field: FieldDefinition): MasterDataKey[] {
   if (field.masterData !== undefined) return [{ key: field.masterData, label: field.label }];
   return (field.masterDataCases ?? []).map((entry) => ({

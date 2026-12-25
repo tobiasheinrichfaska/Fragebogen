@@ -780,6 +780,17 @@ export function leaveEmpty(session: Session, fieldId: string): SessionResult {
   );
 }
 
+/**
+ * A quick answer. One that stores nothing („Kenne ich nicht“) settles the question too: it ends the
+ * mark of a skipped one, as "leer lassen" does (audit 2026-12-25).
+ */
+export function quickAnswer(session: Session, fieldId: string, raw: string | null): SessionResult {
+  const given = answer(session, fieldId, raw);
+  if (!given.ok || raw !== null) return given;
+  const settled = leaveEmpty(given.session, fieldId);
+  return settled.ok ? ok(settled.session, given.warnings) : given;
+}
+
 export function acknowledge(session: Session, infoBlockId: string, confirmed: boolean): Session {
   const role = session.role;
   if (role === undefined) return session;

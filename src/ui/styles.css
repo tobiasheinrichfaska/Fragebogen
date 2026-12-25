@@ -305,8 +305,11 @@ textarea {
     background: var(--surface);
   }
 
-  /* Brought into sight above that row, which has up to three lines of buttons. */
-  .interview .field-error {
+  /* Brought into sight above that row, which has up to three lines of buttons: the message of a refused
+     answer, and what the keyboard focuses. Not every focus: a click on a control near the row would
+     move the page under the pointer. */
+  .interview .field-error,
+  .interview .card :focus-visible:not(.nav > *) {
     scroll-margin-bottom: 12rem;
   }
 }

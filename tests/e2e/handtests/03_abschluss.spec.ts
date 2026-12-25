@@ -253,6 +253,40 @@ test.describe('on a touch screen', () => {
   });
 });
 
+// Audit 2026-12-25: a right click for a menu left a dot, a right drag a stroke that was sealed.
+test('only the main mouse button draws a signature', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
+  await press(app, 'Weiter zum Abschluss');
+  await press(app, CONFIRM_PERSON);
+  const done = app.getByRole('button', { name: 'Unterschreiben und abschließen' });
+  const pad = app.locator('canvas.signature-pad');
+  await pad.scrollIntoViewIfNeeded();
+  const at = await pad.boundingBox();
+  if (!at) throw new Error('no signature pad');
+  const drag = async (button: 'left' | 'right' | 'middle') => {
+    await page.mouse.move(at.x + 40, at.y + 40);
+    await page.mouse.down({ button });
+    await page.mouse.move(at.x + 290, at.y + 90, { steps: 8 });
+    await page.mouse.up({ button });
+  };
+  const painted = () =>
+    pad.evaluate((canvas: HTMLCanvasElement) =>
+      canvas
+        .getContext('2d')
+        ?.getImageData(0, 0, canvas.width, canvas.height)
+        .data.some((value) => value > 0),
+    );
+  for (const button of ['right', 'middle'] as const) {
+    await drag(button);
+    expect(await painted()).toBe(false);
+    await expect(done).toBeDisabled();
+  }
+  await drag('left');
+  expect(await painted()).toBe(true);
+  await expect(done).toBeEnabled();
+  await expectQuiet(page, found);
+});
+
 test('MT-22: a typed name must be the full name', async ({ page }) => {
   const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
   await press(app, 'Weiter zum Abschluss');

@@ -593,6 +593,39 @@ test('a reload keeps the link’s master data for the questionnaire continued', 
   await expect(row('Art der Lohnsteuer')).toContainText('vorbelegt aus Ihrem Stammdaten-Link');
 });
 
+// Audit 2026-12-25: the same bookmark opened again instead of a reload counted as another firm's once a
+// value was changed, without a word, and filled a value the person had taken out.
+for (const [what, firm] of [
+  ['changed', 'Erste Bau GmbH & Co. KG'],
+  ['emptied', ''],
+] as const) {
+  test(`the own bookmark opened again goes on like a reload: a value ${what}`, async ({ page }) => {
+    await serve(page);
+    const link =
+      '#stammdaten=1&formular=personalfragebogen&firma=Erste+Bau+GmbH&lohnsteuerMinijob=pauschal2';
+    await page.goto(`${ORIGIN}/${link}`);
+    await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
+    const row = (label: string) => page.locator('.summary-row').filter({ hasText: label });
+    const box = page.locator('.question input').first();
+    await expect(box).toHaveValue('Erste Bau GmbH');
+    await box.fill(firm);
+    await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+    await expect(page.locator('main')).not.toContainText('vorbelegt aus Ihrem Stammdaten-Link');
+    await expect.poll(() => stored(page)).toContain('pauschal2');
+
+    await page.goto(`${ORIGIN}/index.html${link}`);
+    await page.getByRole('button', { name: 'Fortsetzen' }).click();
+    await page.getByRole('button', { name: 'Weitermachen' }).click();
+    await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+    await expect(page.locator('main')).not.toContainText('vorbelegt aus Ihrem Stammdaten-Link');
+    await expect(page.getByLabel('Stammdaten-Link')).toHaveValue(/lohnsteuerMinijob=pauschal2/);
+    await row('Vorgesehene Art der Beschäftigung').getByRole('button', { name: 'ändern' }).click();
+    await page.getByRole('radio', { name: /^Minijob/ }).click();
+    await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+    await expect(row('Art der Lohnsteuer')).toContainText('vorbelegt aus Ihrem Stammdaten-Link');
+  });
+}
+
 // Audit 2026-12-25: the same for a questionnaire opened from its file; only „Fortsetzen“ was guarded.
 test('a link of another firm does not fill a questionnaire opened from its file', async ({
   page,
@@ -621,6 +654,33 @@ test('a link of another firm does not fill a questionnaire opened from its file'
   await expect(page.locator('main')).toContainText('Beispiel Bau GmbH');
   await expect(page.locator('main')).not.toContainText('Zweite Bau GmbH');
   await expect(page.locator('main')).not.toContainText('12345671');
+});
+
+// Audit 2026-12-25: with every question of the moment answered, the link left aside was not mentioned, so
+// a question opened later stayed empty without a reason.
+test('a link left aside is mentioned also when it could fill nothing at once', async ({
+  page,
+}, testInfo) => {
+  await serve(page);
+  await startEmployer(page);
+  await page.getByRole('button', { name: /^Unterbrechen/ }).click();
+  const [saved] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Zwischenstand speichern' }).click(),
+  ]);
+  const file = testInfo.outputPath('beispiel.json');
+  await saved.saveAs(file);
+
+  await page.goto(`${ORIGIN}/index.html#stammdaten=1&formular=sofortmeldung&firma=Zweite+Bau+GmbH`);
+  await page.getByRole('button', { name: 'Fragebogen schließen' }).click();
+  await page.locator('input[type=file]').first().setInputFiles(file);
+  await page.getByRole('button', { name: 'Weitermachen' }).click();
+  await expect(page.locator('main')).toContainText('wurden nicht übernommen');
+  // Not in a part the link has nothing for.
+  await page.getByRole('button', { name: /^Unterbrechen/ }).click();
+  await page.getByRole('button', { name: /^Ich bin: Beschäftigte Person/ }).click();
+  await expect(page.getByRole('button', { name: /^Zur Zusammenfassung/ })).toBeVisible();
+  await expect(page.locator('main')).not.toContainText('wurden nicht übernommen');
 });
 
 // Audit 2026-12-25: the second click closed the message that had just moved up, unread.

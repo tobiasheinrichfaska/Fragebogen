@@ -19,6 +19,7 @@ import {
   nextStep,
   noticeFromSummary,
   previousStep,
+  quickAnswer,
   sessionFromFile,
   skipToMissing,
   stepsFor,
@@ -153,6 +154,22 @@ describe('revising: "Weiter" or straight to the next missing answer', () => {
     // Never answered stays so: another role's proposal may still come.
     const open = must(deferEmptied(at, 'geburtsdatum'));
     expect(currentPart(open.questionnaire, 'person')?.data).not.toHaveProperty('geburtsdatum');
+  });
+
+  it('ends the mark of a skipped question with a quick answer that stores nothing', () => {
+    const skipped = must(defer(person(BASE), 'versicherungsnummer'));
+    const settled = must(quickAnswer(skipped, 'versicherungsnummer', null));
+    const part = currentPart(settled.questionnaire, 'person');
+    expect(part?.data.versicherungsnummer).toBeNull();
+    expect(part).not.toHaveProperty('deferred');
+    // Emptying the box alone does not (audit 2026-12-25), nor is a required question settled so.
+    const emptied = must(answer(skipped, 'versicherungsnummer', null));
+    expect(currentPart(emptied.questionnaire, 'person')?.deferred).toEqual(['versicherungsnummer']);
+    const required = must(defer(person(BASE), 'geburtsdatum'));
+    expect(
+      currentPart(must(quickAnswer(required, 'geburtsdatum', null)).questionnaire, 'person')
+        ?.deferred,
+    ).toEqual(['geburtsdatum']);
   });
 
   it('offers no shortcut while the next question is still open', () => {

@@ -38,10 +38,12 @@ import {
   outOfScopeOf,
   previousStep,
   proposedBy,
+  quickAnswer,
   skipToMissing,
   stepsFor,
   summaryOf,
   type Session,
+  type SessionResult,
 } from '../logic/session';
 import { outsideValidityAdviceFor } from '../logic/validity';
 import { Banner, Card, Explainer, NoticeText, type BannerMessage } from './common';
@@ -359,8 +361,9 @@ function QuestionStep({
   // another role's proposal away (audit 2026-12-24).
   const locked = step.required && empty && step.state !== 'deferred';
 
-  const commit = (raw: unknown): Session | undefined => {
-    const result = answer(session, field.id, raw);
+  const commit = (raw: unknown): Session | undefined => take(answer(session, field.id, raw));
+
+  const take = (result: SessionResult): Session | undefined => {
     if (!result.ok) {
       setError({ text: result.message });
       return undefined;
@@ -399,8 +402,8 @@ function QuestionStep({
     onSession(several ? committed : nextStep(committed));
   };
 
-  const quickAnswer = (raw: string | null) => {
-    const committed = commit(raw);
+  const chooseQuick = (raw: string | null) => {
+    const committed = take(quickAnswer(session, field.id, raw));
     if (committed) onSession(nextStep(committed));
   };
 
@@ -500,7 +503,7 @@ function QuestionStep({
             {field.quickAnswers
               .filter((quick) => quick.value !== null || !step.required)
               .map((quick) => (
-                <button key={quick.label} type="button" onClick={() => quickAnswer(quick.value)}>
+                <button key={quick.label} type="button" onClick={() => chooseQuick(quick.value)}>
                   {quick.label}
                 </button>
               ))}

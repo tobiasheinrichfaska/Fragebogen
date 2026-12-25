@@ -114,6 +114,8 @@ export function SignaturePad({ strokes, onChange }: Props) {
   };
 
   const begin = (event: PointerEvent<HTMLCanvasElement>) => {
+    // A right click asks for a menu; only the main button draws (audit 2026-12-25).
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     const touch = event.pointerType === 'touch';
     if (touch && penUsed.current) return;
     lift(event.pointerId);
