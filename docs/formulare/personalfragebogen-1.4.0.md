@@ -6,7 +6,7 @@
 | Angabe | Wert |
 | --- | --- |
 | Formular | personalfragebogen, Version 1.4.0 |
-| Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
+| Status | Veröffentlicht und eingefroren |
 | Gültigkeit | gilt für „Tag der Beschäftigungsaufnahme“ vom 01.01.2026 bis 31.12.2027 |
 | Stand | zuletzt überarbeitet am 25.12.2026 um 19:17 |
 | Definition (SHA-256) | 80c93a350fce92e41ee47f6fe74972106304df799de30bc819fe3a5499cc44a6 |

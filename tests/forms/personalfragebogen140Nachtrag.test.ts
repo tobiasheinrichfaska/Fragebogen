@@ -1,4 +1,4 @@
-// Personalfragebogen draft 1.4.0 (audit of 2026-12-25): texts about pensions at the start of the job,
+// Personalfragebogen 1.4.0 (audit of 2026-12-25): texts about pensions at the start of the job,
 // incomplete papers, relatives and farms; the characters of a missing name, and which papers the
 // employer is offered. What the form asks, proposes and
 // notes for given answers stands as cases in tests/faelle/personalfragebogen/. Fictitious persons.

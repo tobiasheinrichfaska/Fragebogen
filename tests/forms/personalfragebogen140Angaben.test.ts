@@ -5,7 +5,13 @@
 import { fieldsById } from '../../src/logic/form';
 import { normalizeFieldValue } from '../../src/logic/normalize';
 import { availableOptions } from '../../src/logic/optionConditions';
-import { definitionFiles, DRAFTS_DIR, readJson } from '../support/formFiles';
+import {
+  definitionFiles,
+  DRAFTS_DIR,
+  FORMS_DIR,
+  newestPublished,
+  readJson,
+} from '../support/formFiles';
 import { before, form } from '../support/svRegeln';
 
 const fieldOf = (id: string) => {
@@ -99,12 +105,16 @@ describe('help, questions and reasons', () => {
     expect(hintOf('entgeltOhneVorruhestand')?.message).toContain('„festes Monatsentgelt“ mit 0 €');
   });
 
-  it('names the source of the outlook on further employment; no draft carries a working note', () => {
+  it('names the source of the outlook on further employment; no form in use or draft carries a working note', () => {
     expect(fieldOf('agBefristungAussicht').because).toContain('§ 312 SGB III');
-    const drafts = definitionFiles(DRAFTS_DIR);
+    const drafts = definitionFiles(DRAFTS_DIR).map(({ path }) => readJson(path));
+    const inUse = [...new Set(definitionFiles(FORMS_DIR).map(({ folder }) => folder))].map(
+      (id) => newestPublished(id).definition,
+    );
     expect(drafts.length).toBeGreaterThan(0);
-    for (const { path } of drafts) {
-      expect(JSON.stringify(readJson(path)), path).not.toMatch(
+    expect(inUse.length).toBeGreaterThan(3);
+    for (const form of [...drafts, ...inUse]) {
+      expect(JSON.stringify(form)).not.toMatch(
         /(?:noch|Fundstelle) (?:zu|nicht) (?:prüfen|geprüft|verifiziert)|TODO|FIXME/,
       );
     }

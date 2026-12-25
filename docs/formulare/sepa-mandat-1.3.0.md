@@ -6,7 +6,7 @@
 | Angabe | Wert |
 | --- | --- |
 | Formular | sepa-mandat, Version 1.3.0 |
-| Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
+| Status | Veröffentlicht und eingefroren |
 | Gültigkeit | gilt für „Datum“ ab 01.01.2026 |
 | Stand | zuletzt überarbeitet am 25.12.2026 um 08:58 |
 | Definition (SHA-256) | ac2e6fd12549ae618f9fe62315f66946133e5892387bbf7395e6af55454b2ff1 |

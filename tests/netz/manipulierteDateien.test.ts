@@ -97,10 +97,13 @@ it('has a file for every share of the parts that act on each other', () => {
 });
 
 const files = [...definitionFiles(FORMS_DIR), ...definitionFiles(DRAFTS_DIR)];
-// The newest version of each form where it lies: the last file of its folder.
-const newest = files.filter(
-  ({ folder, path }) => files.filter((other) => other.folder === folder).at(-1)?.path === path,
-);
+// The newest version of each form where it lies: the last file of its folder. In the order of their names,
+// so that publishing a draft changes neither which cases are drawn nor how many.
+const newest = files
+  .filter(
+    ({ folder, path }) => files.filter((other) => other.folder === folder).at(-1)?.path === path,
+  )
+  .sort((a, b) => a.folder.localeCompare(b.folder, 'en'));
 
 describe.skipIf(PART > files.length)('real forms answered with nonsense', () => {
   const seeds = WIDE ? 12 : 1;
@@ -331,7 +334,7 @@ describe('single places damaged', () => {
     () => {
       const problems = new Set<string>();
       const random = seeded(7);
-      const forms = [...definitionFiles(DRAFTS_DIR)].map(({ path }) => readJson(path));
+      const forms = newest.map(({ path }) => readJson(path));
       let accepted = 0;
       const tries = WIDE ? 600 : 25;
       for (let i = 0; i < tries; i += 1) {

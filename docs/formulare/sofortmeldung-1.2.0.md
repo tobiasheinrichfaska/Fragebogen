@@ -6,7 +6,7 @@
 | Angabe | Wert |
 | --- | --- |
 | Formular | sofortmeldung, Version 1.2.0 |
-| Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
+| Status | Veröffentlicht und eingefroren |
 | Gültigkeit | gilt für „Tag der Beschäftigungsaufnahme“ ab 01.01.2026 |
 | Stand | zuletzt überarbeitet am 25.12.2026 um 10:11 |
 | Definition (SHA-256) | 3ac6b083318714f009af60d16178ac761537c4bff605aa7658952897d13a3379 |

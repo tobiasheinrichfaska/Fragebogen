@@ -1,7 +1,7 @@
-// Sofortmeldung draft 1.2.0 (Tobias 2026-12-25, audit of December 2026) against the published 1.1.0:
+// Sofortmeldung 1.2.0 (Tobias 2026-12-25, audit of December 2026) against the published 1.1.0:
 // the sector is that of the business as a whole (Gemeinsames Rundschreiben Meldeverfahren, Stand
 // 17.06.2026, Tz. 1.1.8), a birth date without day or month, the help texts on names, street and place
-// of birth, and the privacy notice as in the Personalfragebogen draft 1.4.0. The cases
+// of birth, and the privacy notice as in the Personalfragebogen 1.4.0. The cases
 // stand in tests/faelle/sofortmeldung/; here are the texts, the takeover and the comparison.
 import { fieldsById } from '../../src/logic/form';
 import { checkHints } from '../../src/logic/hints';

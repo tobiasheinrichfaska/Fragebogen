@@ -33,8 +33,8 @@ Hinweistext (Stand 29.10.2026).
 **Welcher Bereich zählt:** Ist ein Arbeitgeber nur teilweise in diesen Bereichen tätig, sind der
 Unternehmenszweck und die wirtschaftliche Tätigkeit des überwiegenden Teils der Beschäftigten maßgeblich; bei einem
 Widerspruch entscheidet der Zweck des Betriebs (Gemeinsames Rundschreiben Meldeverfahren, Stand 17.06.2026,
-Tz. 1.1.8, am Text geprüft). Die Sofortmeldung 1.1.0 fragt noch nach dem Bereich, in dem die Person arbeitet; der
-Entwurf 1.2.0 fragt nach dem Betrieb.
+Tz. 1.1.8, am Text geprüft). Die Sofortmeldung 1.1.0 fragt noch nach dem Bereich, in dem die Person arbeitet; die
+Fassung 1.2.0 fragt nach dem Betrieb.
 
 Die Sofortmeldung enthält weiterhin nur Familien- und Vornamen, die Versicherungsnummer (sonst Tag
 und Ort der Geburt und Anschrift), die Betriebsnummer des Arbeitgebers und den Tag der
@@ -109,10 +109,10 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
   Zusammenspiel mit einer konkreten Pflicht nutzbar (Handreichung der hessischen
   Datenschutzaufsicht vom 25.04.2023; Urteilstext am Original _nicht verifiziert_).
 - **Information:** Die Pflichtangaben nach Art. 13 DSGVO stehen im Formular. Ausnahme: Das Recht auf
-  Datenübertragbarkeit (Art. 13 Abs. 2 Buchst. b, Art. 20 DSGVO) fehlt noch in Sofortmeldung 1.1.0,
+  Datenübertragbarkeit (Art. 13 Abs. 2 Buchst. b, Art. 20 DSGVO) fehlt in Sofortmeldung 1.1.0,
   SEPA-Mandat 1.2.0, Zustimmung 1.1.0 und Dienstwagen 1.2.0 sowie ihren älteren Fassungen; der
-  Dienstwagen nennt es ab dem Entwurf 1.3.0, dort auch den Verantwortlichen und seine Kontaktdaten.
-  Auch die Entwürfe Sofortmeldung 1.2.0, SEPA-Mandat 1.3.0 und Zustimmung 1.2.0 nennen es.
+  Dienstwagen nennt es ab der Fassung 1.3.0, dort auch den Verantwortlichen und seine Kontaktdaten.
+  Auch Sofortmeldung 1.2.0, SEPA-Mandat 1.3.0 und Zustimmung 1.2.0 nennen es.
 - **Konfession, Steuerklasse, Kinderfreibeträge (geändert 30.10.2026, Tobias):** Maßgeblich sind
   die ELStAM. Für die erste Abrechnung, solange der Abruf nicht klappt, legt der Arbeitgeber die
   voraussichtlichen Merkmale zugrunde, längstens drei Kalendermonate (§ 39c Abs. 1 S. 2 EStG, am
@@ -335,11 +335,11 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
   2026-12-24): Dazu zählen „z. B. … Privatfahrten, Fahrten zwischen Wohnung und erster
   Tätigkeitsstätte, Fahrten nach § 9 Absatz 1 Satz 3 Nummer 4a Satz 3 EStG oder Familienheimfahrten“.
   War eine davon vor 2019 erlaubt, bleibt es auch bei einem Wechsel der Person bei der alten Bewertung.
-  Bis zur Fassung 1.2.0 nannte die Frage nur die „Privatnutzung“; der Entwurf 1.3.0 nennt den
+  Bis zur Fassung 1.2.0 nannte die Frage nur die „Privatnutzung“; die Fassung 1.3.0 nennt den
   Arbeitsweg mit und fragt nur, wenn Privatfahrten oder Fahrten zur ersten Tätigkeitsstätte erlaubt sind.
 - **Weniger als fünf Tage an der ersten Tätigkeitsstätte:** Die Prognose mindert nur die 15 Fahrten der
   Pauschalierung mit 15 % (drei Tage: 9 Fahrten; BMF vom 18.11.2021 Rz. 41, Wortlaut gelesen
-  2026-12-24). Der Entwurf 1.3.0 fragt die Tage deshalb nur, wenn so pauschaliert wird.
+  2026-12-24). Die Fassung 1.3.0 fragt die Tage deshalb nur, wenn so pauschaliert wird.
 - **Einzelbewertung der Fahrten Wohnung – erste Tätigkeitsstätte:** 0,002 % je Fahrt, höchstens
   180 Fahrten im Jahr, monatliche Angabe der Fahrtage mit Datum je Fahrzeug, die Erklärung des Vormonats
   genügt, Belege zum Lohnkonto (BMF vom 03.03.2022 Rz. 13). Einheitlich für das Kalenderjahr und alle
@@ -347,7 +347,7 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
   arbeitsrechtliche Grundlage nichts anderes bestimmt (Buchst. e); die Person kann sie in der
   Steuererklärung nachholen (Buchst. g). 0,03 % gelten auch bei 1 bis 4 Tagen vor Ort und in Monaten ohne
   Fahrt (Rz. 12). Mit der Einzelbewertung umfassen die 15 % nur die erklärten Tage (Buchst. d). Günstiger
-  unter 15 Fahrtagen im Monat (gerechnet). Der Entwurf 1.3.0 erklärt das nur, er fragt die Methode nicht ab
+  unter 15 Fahrtagen im Monat (gerechnet). Die Fassung 1.3.0 erklärt das nur, sie fragt die Methode nicht ab
   (Tobias 2026-12-25). Grundlage ist seine Recherche im Browser vom 25.12.2026; die Seite des BMF ließ sich
   aus der Cloud nicht lesen.
 - **Ladestrom ab 2026:** keine Monatspauschalen mehr; Strompreispauschale 2026 34 Cent/kWh oder

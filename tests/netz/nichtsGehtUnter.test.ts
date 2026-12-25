@@ -14,7 +14,7 @@ import { derive, proposalLine, RARE_CASE } from '../../src/logic/derivations';
 import { mappingFor, parseExportMappings, type ExportMapping } from '../../src/logic/exportMapping';
 import { displayValue } from '../../src/logic/display';
 import { fieldsById, takenOverValue } from '../../src/logic/form';
-import type { RegisteredForm } from '../../src/logic/formRegistry';
+import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
 import { buildLugImport, neededInputs, type LugImport } from '../../src/logic/lugImport';
 import type { FieldDefinition, FieldValue, Questionnaire } from '../../src/logic/model';
 import { optionsOf } from '../../src/logic/options';
@@ -45,8 +45,8 @@ import {
   MISSING_PAPER,
   NOT_HANDED_OVER,
   PAYROLL_NEEDS,
-  PUBLISHED_SILENT,
-  PUBLISHED_UNREAD,
+  PREVIOUS_SILENT,
+  PREVIOUS_UNREAD,
   READ_BY_PEOPLE,
 } from '../support/nichtsGehtUnterListen';
 import {
@@ -78,8 +78,13 @@ const drafts = new Map(
   definitionFiles(DRAFTS_DIR).map((file) => [file.folder, registeredFrom(readJson(file.path))]),
 );
 const newest = (id: string) => drafts.get(id) ?? newestPublished(id);
-const isPublished = new Set(definitionFiles(FORMS_DIR).map((file) => file.folder));
-const published = (id: string) => (isPublished.has(id) ? newestPublished(id) : undefined);
+/** The published version before the newest state: the last people used, still in use for a while. */
+const previous = (id: string): RegisteredForm | undefined => {
+  const { version } = newest(id).definition;
+  return allForms
+    .filter(({ definition }) => definition.id === id && definition.version !== version)
+    .sort((a, b) => compareVersions(b.definition.version, a.definition.version))[0];
+};
 const versionName = ({ definition }: RegisteredForm) => `${definition.id} ${definition.version}`;
 
 /** "field" or "field[a,b]"; a column as "table.column". */
@@ -89,7 +94,7 @@ const nameOf = ({ id, options }: { id: string; options: string[] }) =>
 const questionOf = (name: string) => name.split(/[.[]/)[0] ?? name;
 
 // The newest state of each form: its draft, else its newest published version. A published version is
-// frozen, so what its draft already reads (or no longer asks) is on the way and not reported again.
+// frozen, so what the version after it reads (or no longer asks) is not reported again.
 describe('(a) every field is read, or a reason says why a person is enough', () => {
   const readable = formIds.filter((id) => HAS_FILE || !MAPPED.includes(id));
   it.skipIf(!HAS_FILE)('the mapping is there', () => expect(parsed.ok).toBe(true));
@@ -112,19 +117,19 @@ describe('(a) every field is read, or a reason says why a person is enough', () 
       Object.keys(GATES[id] ?? {}).sort(),
     );
   });
-  // Frozen versions, still in use: what only the draft reads is on the way, and said here.
-  it.each(readable.filter((id) => published(id) !== undefined && drafts.has(id)))(
-    '%s: what the published version leaves unread',
+  // Frozen versions, still in use: what only the version after them reads is said here.
+  it.each(readable.filter((id) => previous(id) !== undefined))(
+    '%s: what the version before leaves unread',
     (id) => {
-      const form = published(id) ?? newest(id);
+      const form = previous(id) ?? newest(id);
       const names = ({ definition }: RegisteredForm, mapping = mappingOf(form)) =>
         unreadFields(definition, mapping).map(nameOf);
-      const drafted = new Set(names(newest(id), mappingOf(newest(id))));
+      const later = new Set(names(newest(id), mappingOf(newest(id))));
       const only = names(form).filter(
         (name) =>
-          !drafted.has(name) && !(id === 'personalfragebogen' && questionOf(name) in PAYROLL_NEEDS),
+          !later.has(name) && !(id === 'personalfragebogen' && questionOf(name) in PAYROLL_NEEDS),
       );
-      expect(only).toEqual(PUBLISHED_UNREAD[versionName(form)] ?? []);
+      expect(only).toEqual(PREVIOUS_UNREAD[versionName(form)] ?? []);
     },
   );
 });
@@ -316,7 +321,7 @@ interface GridCase {
   name: string;
   cast: Cast;
 }
-/** The kinds of employment of a default run: the draft in the common ones, the published version in two. */
+/** The kinds of employment of a default run: the newest version in the common ones, the one before in two. */
 const COMMON: readonly CaseName[] = [
   'feste',
   'ueberJaegPrivat',
@@ -326,7 +331,7 @@ const COMMON: readonly CaseName[] = [
   'werkstudent',
   'altersrente',
 ];
-const COMMON_PUBLISHED: readonly CaseName[] = ['feste', 'minijob'];
+const COMMON_PREVIOUS: readonly CaseName[] = ['feste', 'minijob'];
 const gridCases = (form: RegisteredForm, kinds: readonly CaseName[]): GridCase[] =>
   form.definition.id === 'sofortmeldung'
     ? [{ form, kind: 'sofortmeldung', name: versionName(form), cast: SOFORTMELDUNG }]
@@ -342,10 +347,10 @@ const GRID: GridCase[] = MAPPED.flatMap((id) => {
       .filter((form) => form.definition.id === id)
       .flatMap((form) => gridCases(form, Object.keys(CASES) as CaseName[]));
   }
-  const frozen = published(id);
+  const frozen = previous(id);
   return [
     ...gridCases(newest(id), COMMON),
-    ...(frozen !== undefined && frozen !== newest(id) ? gridCases(frozen, COMMON_PUBLISHED) : []),
+    ...(frozen !== undefined && frozen !== newest(id) ? gridCases(frozen, COMMON_PREVIOUS) : []),
   ];
 }).filter((_, i) => i % parts === part - 1);
 
@@ -684,17 +689,17 @@ describe.skipIf(part > 1)('(c) two answers that cannot both be true are reported
       });
     });
   });
-  // Older versions are frozen: what the newest one says nothing about, the draft names above.
-  it.each(Object.keys(PAIRS).filter((id) => published(id) !== undefined && drafts.has(id)))(
-    '%s: what the published version does not name',
+  // Older versions are frozen: what the one before says nothing about, the newest names above.
+  it.each(Object.keys(PAIRS).filter((id) => previous(id) !== undefined))(
+    '%s: what the version before does not name',
     LONG,
     (id) => {
-      const form = published(id) ?? newest(id);
+      const form = previous(id) ?? newest(id);
       const silent = (PAIRS[id] ?? []).filter((pair) => {
         const { named, marked } = said(form, pair);
         return !named && !marked;
       });
-      expect(silent.map((pair) => pair.name)).toEqual(PUBLISHED_SILENT[versionName(form)] ?? []);
+      expect(silent.map((pair) => pair.name)).toEqual(PREVIOUS_SILENT[versionName(form)] ?? []);
     },
   );
   // The other direction: an answer that calls for a paper the employer has not ticked.

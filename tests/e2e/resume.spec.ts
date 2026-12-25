@@ -647,7 +647,7 @@ for (const [what, visit] of [
     await page.getByRole('button', { name: 'Weitermachen' }).click();
     await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
     const row = (label: string) => page.locator('.summary-row').filter({ hasText: label });
-    if (visit) await expect(row('Betriebsnummer')).toContainText('12345671');
+    if (visit) await expect(row('Betriebsnummer des Arbeitgebers')).toContainText('12345671');
     await row('Vorgesehene Art der Beschäftigung').getByRole('button', { name: 'ändern' }).click();
     await page.getByRole('radio', { name: /^Minijob/ }).click();
     await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();

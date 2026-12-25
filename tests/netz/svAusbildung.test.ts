@@ -1,4 +1,4 @@
-// Safety net for the social-security proposals of the Personalfragebogen draft 1.4.0 around studies, training and
+// Safety net for the social-security proposals of the Personalfragebogen 1.4.0 around studies, training and
 // short-term work: thousands of invented cases against a reference calculator written from the legal texts
 // (`svAusbildungRechner.ts`). Every case has to end with the right key or with a message that names the doubt.
 //

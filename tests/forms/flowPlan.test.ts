@@ -142,7 +142,7 @@ describe('flow plan of the Personalfragebogen', () => {
   it('shows only the newest version of each form', () => {
     // Sofortmeldung 0.1.0 was withdrawn when 0.2.0 was published (Tobias 2026-11-01); the test
     // versions 0.2.0–0.4.0 stay next to the first production version 1.0.0 (2026-11-03) while
-    // questionnaires of them are on their way; the draft 1.2.0 (2026-12-25) is the newest.
+    // questionnaires of them are on their way; 1.2.0 (2026-12-25) is the newest.
     const sofort = entries.filter((entry) => entry.form.definition.id === 'sofortmeldung');
     expect(sofort.map((entry) => entry.form.definition.version)).toEqual(['1.2.0']);
     expect(sofort[0]?.older).toEqual([

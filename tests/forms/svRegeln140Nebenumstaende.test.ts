@@ -1,4 +1,4 @@
-// Personalfragebogen draft 1.4.0 (audit 2026-12-25): the middle of an Altersteilzeit and the help on a
+// Personalfragebogen 1.4.0 (audit 2026-12-25): the middle of an Altersteilzeit and the help on a
 // main job at rest. The cases with their proposals lie in tests/faelle/personalfragebogen/.
 import { fieldsById } from '../../src/logic/form';
 import { HINT_TESTS } from '../../src/logic/hints';
