@@ -74,6 +74,7 @@ import {
   fromResumeText,
   fromTransferLink,
   fromTransferText,
+  namesFile,
   openAnyFile,
   type OpenResult,
 } from './pdfActions';
@@ -598,10 +599,8 @@ function Workspace({
         if (!use(opened)) return;
       } else if (wanted()) {
         const { message } = opened;
-        const name = `„${file.name}“`;
-        // A message may name the file itself (a protected PDF without its password).
-        const named = currentScreen.current.kind === chosenOn || message.text.startsWith(name);
-        report(named ? message : { ...message, text: `${name}: ${message.text}` });
+        const named = currentScreen.current.kind === chosenOn || namesFile(message, file.name);
+        report(named ? message : { ...message, text: `„${file.name}“: ${message.text}` });
       }
       collected.current = opened.collected ?? collected.current;
     });

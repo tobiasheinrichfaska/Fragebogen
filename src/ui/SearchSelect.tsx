@@ -133,7 +133,10 @@ export function SearchSelect({
               role="option"
               aria-selected={i === active}
               className={i === active ? 'active' : undefined}
-              onMouseDown={() => pick(option)}
+              // Only the main button: a right click opened the context menu and chose (audit 2026-12-25).
+              onMouseDown={(event) => {
+                if (event.button === 0) pick(option);
+              }}
             >
               {show(option)}
             </li>

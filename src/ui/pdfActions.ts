@@ -502,6 +502,10 @@ export async function openPdfOrImage(
   }
 }
 
+/** Whether a message about a file already begins with its name (a protected PDF without its password). */
+export const namesFile = (message: BannerMessage, name: string): boolean =>
+  message.text.startsWith(`„${name}“`);
+
 /** What a reader that failed unexpectedly shows: the file cannot be read, and why. */
 export function unreadableFile(error: unknown): BannerMessage {
   return { tone: 'error', text: 'Die Datei lässt sich nicht lesen.', detail: [String(error)] };

@@ -94,9 +94,12 @@ body {
   color: var(--accent);
 }
 
-/* Long words of a form's headings („Schwarzarbeitsbekämpfungsgesetz“) stay in the card on a phone. */
+/* Long words of a form's texts („Schwarzarbeitsbekämpfungsgesetz“) stay in the card on a phone. */
 h2,
-h3 {
+h3,
+.help,
+.confirm,
+.table-row legend {
   overflow-wrap: anywhere;
   hyphens: auto;
 }
@@ -609,6 +612,8 @@ textarea {
 
 .table-row {
   display: grid;
+  /* A fieldset is else as wide as its longest word (audit 2026-12-25). */
+  min-inline-size: 0;
   gap: 0.75rem;
   margin: 1rem 0;
   padding: 0.75rem 1rem 1rem;

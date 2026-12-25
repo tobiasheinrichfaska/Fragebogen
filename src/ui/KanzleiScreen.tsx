@@ -49,7 +49,7 @@ import { LugExport, type HandOverEntries } from './LugExport';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
 import { useCardFocus } from './focus';
 import { usePasswordDialog } from './usePasswordDialog';
-import { createPdf, openAnyFile, unreadableFile } from './pdfActions';
+import { createPdf, namesFile, openAnyFile, unreadableFile } from './pdfActions';
 import { withDetail } from '../logic/issues';
 
 interface Props {
@@ -320,7 +320,11 @@ export function KanzleiScreen({
             {reports.map((report, i) => (
               <Banner
                 key={`${report.name}-${i}`}
-                message={{ ...report.message, text: `${report.name}: ${report.message.text}` }}
+                message={
+                  namesFile(report.message, report.name)
+                    ? report.message
+                    : { ...report.message, text: `${report.name}: ${report.message.text}` }
+                }
               />
             ))}
           </details>

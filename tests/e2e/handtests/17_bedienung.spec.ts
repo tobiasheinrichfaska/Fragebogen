@@ -187,6 +187,15 @@ test('a protected PDF not opened is named once, also after something else was be
   await expect(app.getByText('Ohne das Kennwort lässt sich die PDF nicht öffnen.')).toHaveText(
     '„geschuetzt.pdf“ ist mit einem Kennwort geschützt. Ohne das Kennwort lässt sich die PDF nicht öffnen.',
   );
+
+  // In the report per file of the Kanzlei station, too.
+  await press(app, 'Fragebogen schließen');
+  await press(app, 'Eingänge zusammenführen');
+  await app.locator('input[type=file]').setInputFiles(file);
+  await press(page.getByRole('dialog', { name: 'Geschützte PDF' }), 'Abbrechen');
+  await expect(app.locator('.file-reports .banner-error')).toHaveText(
+    '„geschuetzt.pdf“ ist mit einem Kennwort geschützt. Ohne das Kennwort lässt sich die PDF nicht öffnen.',
+  );
   await expectQuiet(page, found);
 });
 
@@ -393,6 +402,24 @@ test('search list: a press on the box of a refused entry opens the list', async 
   await expect(list).toHaveCount(0);
   await state.click();
   await expect(list.getByRole('option')).toHaveCount(2);
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: a right click chose the entry under it.
+test('search list: a right click chooses no entry', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-person-ab-geburtsdatum');
+  const answers = { geburtsdatum: '17.05.1990', anschriftAusland: 'Ja' };
+  await answerUntil(app, formFields('sofortmeldung', true), answers, 'anschriftStaat');
+  const state = app.getByRole('combobox');
+  await state.click();
+  const entry = app.locator('.search-list').getByRole('option').nth(3);
+  await entry.click({ button: 'right' });
+  await expect(entry).toBeVisible();
+  await expect(state).toHaveValue('');
+  await expect(state).toBeFocused();
+  const name = await entry.innerText();
+  await entry.click();
+  await expect(state).toHaveValue(name);
   await expectQuiet(page, found);
 });
 
@@ -2038,6 +2065,93 @@ test.describe('on the narrowest phone', () => {
     const answer = await longest.boundingBox();
     if (!card || !answer) throw new Error('no answer');
     expect(answer.x + answer.width).toBeLessThanOrEqual(card.x + card.width);
+    await expectQuiet(page, found);
+  });
+
+  // Audit 2026-12-25: help texts, the confirmation before signing and the name of a table row ran out
+  // of the card.
+  const sticksOut = (app: Locator) =>
+    app.locator('.card').evaluateAll((cards) =>
+      cards.flatMap((card) => {
+        const right = card.getBoundingClientRect().right;
+        // The texts themselves: a word may run out of a box that fits.
+        const words = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+        const past: string[] = [];
+        for (let node = words.nextNode(); node; node = words.nextNode()) {
+          const box = (node.parentElement?.closest('.confirm') ?? card).getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          if (range.getBoundingClientRect().right > Math.min(box.right, right))
+            past.push(node.textContent ?? '');
+        }
+        for (const input of card.querySelectorAll('input:not([type=file]), fieldset'))
+          if (input.getBoundingClientRect().right > right) past.push(input.outerHTML);
+        return past;
+      }),
+    );
+
+  test('a long word in a help text stays in the card', async ({ page }) => {
+    const { found, app } = await openTestApp(page, 'personalfragebogen-person-ab-geburtsdatum');
+    const answers = { geburtsdatum: '17.05.1990', krankenversicherung: 'privat' };
+    const fields = formFields('personalfragebogen', true);
+    await answerUntil(app, fields, answers, 'pkvLetzteKrankenkasse');
+    await expect(app.locator('.help')).toContainText('Arbeitslosenversicherungsbeiträge');
+    expect(await sticksOut(app)).toEqual([]);
+    await expectQuiet(page, found);
+  });
+
+  test('a long word in the confirmation before signing stays in its box', async ({ page }) => {
+    const { found, app } = await openApp(page);
+    await press(app, 'Zustimmung zur elektronischen Übermittlung');
+    // The spouse is asked once the client's part names a joint assessment.
+    await press(app, 'Ich bin: Kanzlei');
+    const fields = formFields('steuerfreigabe', false);
+    const answers = {
+      mandantName: 'Erika Musterfrau',
+      vorlageDatum: '28.10.2026',
+      veranlagung: 'zusammen',
+      ehegatteNameKanzlei: 'Max Beispiel',
+      ehegatteName: 'Max Beispiel',
+    };
+    await answerUntil(app, fields, answers, 'erklaerungen');
+    await app.locator('label.choice', { hasText: /^Einkommensteuererklärung$/ }).click();
+    await press(app, 'Weiter');
+    await answerUntil(app, fields, answers);
+    await press(app, 'Weiter zum Abschluss');
+    await app.locator('.confirm input').check();
+    await press(app, 'Abschließen');
+    await toOverview(app);
+    await press(app, 'Ich bin: Mandant');
+    await answerUntil(app, fields, answers);
+    await press(app, 'Weiter zum Abschluss');
+    await app.locator('.confirm input').check();
+    await press(app, 'Namen tippen');
+    await app.locator('.typed-name input').fill('Erika Musterfrau');
+    await press(app, 'Unterschreiben und abschließen');
+    await toOverview(app);
+    await press(app, 'Ich bin: Ehegatte');
+    await answerUntil(app, fields, answers);
+    await press(app, 'Weiter zum Abschluss');
+    await expect(app.locator('.confirm')).toContainText('Einkommensteuererklärung');
+    for (const width of [320, 344, 360]) {
+      await page.setViewportSize({ width, height: 640 });
+      expect({ width, past: await sticksOut(app) }).toEqual({ width, past: [] });
+    }
+    await expectQuiet(page, found);
+  });
+
+  test('a long name of a table row leaves the row in its card', async ({ page }) => {
+    const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+    await press(app, 'Fragebogen schließen');
+    await press(app, 'Monatsmeldung');
+    await press(app, 'Ich bin: Arbeitgeber');
+    await answerUntil(app, formFields('lohnmeldung', true), {}, 'mitarbeitende');
+    await app.getByRole('button', { name: /hinzufügen$/ }).click();
+    const row = app.locator('.table-row').first();
+    const name = 'Beispielhausenbergerstettenfeldermann';
+    await row.locator('input').first().fill(name);
+    await expect(row.locator('legend')).toContainText(name);
+    expect(await sticksOut(app)).toEqual([]);
     await expectQuiet(page, found);
   });
 
