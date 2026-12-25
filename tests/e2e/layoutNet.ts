@@ -21,7 +21,7 @@
 //   text        a placeholder, an internal name or a broken value stands in the text
 // All measured in one font (Noto Sans of assets/fonts, a little wider than Arial or Roboto), so the
 // result does not depend on the machine. Not measured: a phone held sideways, one with its on-screen
-// keyboard open, and larger system fonts.
+// keyboard open. With enlarged text (the last tests of the spec) „reach“ and „covered“ are not judged.
 // It must stay self-contained: Playwright sends its source text to the page.
 import type { LayoutForm } from '../support/layoutForms';
 
@@ -73,6 +73,8 @@ export function installLayoutNet({ root, fonts }: { root: string; fonts: NetFont
   face('Cascadia Mono', fonts.mono, '100 900');
   document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.style.fontFamily = "'Layout Net'";
+    // The help pages name their font at the body.
+    document.body.style.fontFamily = 'inherit';
   });
 
   // Measured at once, not after an animation.
@@ -86,7 +88,9 @@ export function installLayoutNet({ root, fonts }: { root: string; fonts: NetFont
 
   const PX = 1.5; // rounding of layout and borders
   const CONTROLS = 'button, a[href], input, select, textarea, summary, label.choice, label.confirm';
-  const NOT_READ = '.visually-hidden, .mask, .slot, script, style, noscript, option, [hidden]';
+  // „MUSTER“ lies across the sample documents of the help pages on purpose.
+  const NOT_READ =
+    '.visually-hidden, .mask, .slot, .watermark, script, style, noscript, option, [hidden]';
 
   const OWN_NAME =
     /\{\w+\}|\bundefined\b|^\s*null\s*$|\bNaN\b|\[object|(?<![\p{L}\p{N}_.])\p{Ll}{2,}\p{Lu}\p{Ll}+|(?<![\p{L}\p{N}_.-])(?:person|arbeitgeber|vertretung|mandant|ehegatte|kanzlei|aussteller|kontoinhaber)\d?(?![\p{L}\p{N}_-])/u;

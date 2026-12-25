@@ -613,6 +613,35 @@ describe('findingLines', () => {
     );
   });
 
+  it('names states, roles and notices in German words, never by their ids', () => {
+    const linesOf = (change: (q: Questionnaire) => void) => {
+      const q = structuredClone(twoRoles());
+      change(q);
+      return findingLines(verify(q));
+    };
+    expect(linesOf((q) => (versionOf(q, 'person').status = 'sealed'))).toEqual([
+      `${FINDING_MESSAGES.statusMismatch} (angegeben „abgeschlossen“, laut Siegel „unterschrieben“)`,
+    ]);
+    expect(linesOf((q) => delete versionOf(q, 'arbeitgeber').seal)).toContain(
+      `${FINDING_MESSAGES.statusMismatch} („abgeschlossen“ ohne Siegel)`,
+    );
+    const misfiled = linesOf((q) => {
+      q.parts.vertretung = q.parts.person ?? [];
+      delete q.parts.person;
+    });
+    expect(misfiled).toContain(
+      `${FINDING_MESSAGES.misfiled} (Teil trägt Rolle Beschäftigte Person)`,
+    );
+    expect(misfiled).toContain(
+      `${FINDING_MESSAGES.misfiled} (Siegel nennt Rolle Beschäftigte Person)`,
+    );
+    const { form, questionnaire } = manyNotices(1, 1);
+    const notices = verifyQuestionnaire(questionnaire, { registry: registryOf([form]) });
+    const named = findingLines(notices).find((l) => l.startsWith(FINDING_MESSAGES.noticeMismatch));
+    expect(named).toMatch(/\bT\)$/);
+    expect(named).not.toContain('n0');
+  });
+
   it('shortens the station name of a confirmation too', () => {
     const q = personSigned();
     const receipt = flooded(q, '\u{1F600}'.repeat(500), 1).receipts[0];

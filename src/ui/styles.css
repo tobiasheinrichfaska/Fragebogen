@@ -80,6 +80,9 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
+  /* Long words of the texts („Schwarzarbeitsbekämpfungsgesetz“) break instead of making the page wider
+     than a phone, also with enlarged text (audit 2026-12-25). */
+  overflow-wrap: anywhere;
 }
 
 .shell {
@@ -94,14 +97,15 @@ body {
   color: var(--accent);
 }
 
-/* Long words of a form's texts („Schwarzarbeitsbekämpfungsgesetz“) stay in the card on a phone. */
+/* The forms' own texts with hyphens; not the answers, where a hyphen would read as part of them. */
+h1,
 h2,
 h3,
 .help,
 .confirm,
+.form-scope,
 .skipped li > span,
 .table-row legend {
-  overflow-wrap: anywhere;
   hyphens: auto;
 }
 
@@ -193,6 +197,9 @@ button {
   background: var(--surface);
   color: var(--fg);
   font: inherit;
+  /* A long word breaks here too, but a text beside the button never squeezes it to a few letters. */
+  overflow-wrap: break-word;
+  hyphens: auto;
   cursor: pointer;
 }
 
@@ -753,10 +760,12 @@ textarea {
   margin-top: 1rem;
 }
 
+/* Pushed sideways in itself: its columns are never squeezed to a few letters. */
 .compare {
   display: block;
   width: 100%;
   overflow-x: auto;
+  overflow-wrap: normal;
   border-collapse: collapse;
   margin: 0.5rem 0 1rem;
 }

@@ -136,6 +136,13 @@ export const LEVEL_LABELS: Readonly<Record<PartLevel, string>> = {
   confirmed: 'Bestätigt',
 };
 
+/** The state of a part in the words of the screens. */
+const STATUS_LABELS: Readonly<Record<PartStatus, string>> = {
+  draft: 'Entwurf',
+  sealed: 'abgeschlossen',
+  signed: 'unterschrieben',
+};
+
 export interface Finding {
   code: FindingCode;
   severity: Severity;
@@ -229,6 +236,7 @@ export function verifyQuestionnaire(
         position === versions.length - 1,
         definition,
         fields,
+        roleName,
         position >= unchecked,
         linked,
       ),
@@ -288,6 +296,7 @@ function checkPart(
   isLast: boolean,
   definition: FormDefinition | undefined,
   fields: Fields,
+  roleName: RoleName,
   checkContent: boolean,
   linked: ReadonlySet<string>,
 ): PartVerdict {
@@ -304,10 +313,11 @@ function checkPart(
   const add = (code: FindingCode, detail: readonly string[] = []) => {
     verdict.findings.push(finding(code, detail, role, version));
   };
-  if (part.role !== role) add('misfiled', [`Teil trägt Rolle ${part.role}`]);
+  if (part.role !== role) add('misfiled', [`Teil trägt Rolle ${roleName(part.role)}`]);
 
   if (!part.seal) {
-    if (part.status !== 'draft') add('statusMismatch', [`${part.status} ohne Siegel`]);
+    if (part.status !== 'draft')
+      add('statusMismatch', [`„${STATUS_LABELS[part.status]}“ ohne Siegel`]);
     if (!isLast) add('draftNotLast');
     return verdict;
   }
@@ -326,11 +336,13 @@ function checkPart(
   }
   if (canonicalize(payload.form) !== canonicalize(questionnaire.form))
     add('misfiled', ['Formular']);
-  if (payload.role !== role) add('misfiled', [`Siegel nennt Rolle ${payload.role}`]);
+  if (payload.role !== role) add('misfiled', [`Siegel nennt Rolle ${roleName(payload.role)}`]);
 
   const expectedStatus = payload.signature ? 'signed' : 'sealed';
   if (part.status !== expectedStatus)
-    add('statusMismatch', [`${part.status}, gesiegelt als ${expectedStatus}`]);
+    add('statusMismatch', [
+      `angegeben „${STATUS_LABELS[part.status]}“, laut Siegel „${STATUS_LABELS[expectedStatus]}“`,
+    ]);
 
   const diff = diffFieldHashes(payload, part.data);
   if (!isEmptyDiff(diff)) {
@@ -417,7 +429,7 @@ function checkAgainstDefinition(
     expected.length !== sealedNotices.length ||
     canonicalize(expectedNotices()) !== canonicalize(sealedNotices)
   ) {
-    add('noticeMismatch', firstNamed(expected.map((block) => block.id)));
+    add('noticeMismatch', firstNamed(expected.map((block) => shortLabel(block.title))));
   }
 }
 

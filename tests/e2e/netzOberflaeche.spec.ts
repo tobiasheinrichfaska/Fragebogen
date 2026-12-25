@@ -6,7 +6,9 @@
 // Focus Not Obscured, 3.3.1 Error Identification) and the promises of CLAUDE.md about the buttons.
 //   npx playwright test netzOberflaeche --project=chromium      about a minute
 //   NETZ=weit …                          every version of every form, two more screens
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
 import { lockedTransferFragment, TRANSFER_LOCK } from '../../src/logic/transferLink';
@@ -162,6 +164,27 @@ async function start(page: Page, screen: (typeof SCREENS)[number], root = '#root
   await page.setViewportSize(screen);
   await page.addInitScript(installLayoutNet, { root, fonts: FONTS });
   return new Findings(page, screen.width);
+}
+
+/** The help pages as the build writes them (the overview, one folder per page), every tile opened. */
+async function lookAtHelpPages(page: Page, net: Findings): Promise<void> {
+  const folder = join(dirname(APP), 'hilfe');
+  const files = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(
+    (file) => basename(file) === 'index.html',
+  );
+  expect(files.length).toBeGreaterThanOrEqual(3);
+  // The whole sample at once instead of its zoom to the spot.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const file of files) {
+    await page.goto(pathToFileURL(join(folder, file)).href);
+    await net.look(`Hilfe ${file}`);
+    for (const tile of await page.locator('.tiles a[href^="#"]').all()) {
+      const target = (await tile.getAttribute('href')) ?? '';
+      await tile.click();
+      await expect(page.locator(target)).toBeVisible();
+      await net.look(`Hilfe ${file}${target}`);
+    }
+  }
 }
 
 /** What a click led to: its message is on the screen without scrolling. */
@@ -413,6 +436,12 @@ for (const screen of SCREENS) {
         await app.getByRole('button', { name: 'Unterbrechen' }).click();
       }
       expect(met).toBeGreaterThanOrEqual(longest.length);
+      net.none();
+    });
+
+    test('Hilfeseiten', async ({ page }) => {
+      const net = await start(page, screen, 'main');
+      await lookAtHelpPages(page, net);
       net.none();
     });
 
@@ -684,6 +713,85 @@ for (const screen of SCREENS) {
       await press(app, 'Fortsetzen');
       await net.look('Fortgesetzt', { focus: 'seen' });
       net.none();
+    });
+  });
+}
+
+// The person set larger text on the phone (WCAG 1.4.4: up to 200 % without loss). The button row then
+// takes more of the screen, so what it covers and where „Weiter“ stands is not judged here; nor a
+// proposed password, which at 200 % is wider than any phone and scrolls in its box.
+const ENLARGED = [
+  { width: 320, height: 568, percent: 130 },
+  { width: 390, height: 664, percent: 200 },
+];
+for (const { percent, ...screen } of ENLARGED) {
+  test.describe(`${String(screen.width)} px, Schrift ${String(percent)} %`, () => {
+    // Only a browser on a phone follows the text size of the device.
+    test.use({ isMobile: true, hasTouch: true });
+
+    const enlarged = async (page: Page, root?: string) => {
+      const net = await start(page, screen, root);
+      await page.addInitScript(
+        (size) => {
+          document.addEventListener('DOMContentLoaded', () => {
+            document.documentElement.style.setProperty('text-size-adjust', size);
+          });
+        },
+        `${String(percent)}%`,
+      );
+      const judged = () => {
+        const kept = net.lines.filter(
+          (line) => !/ – (reach: |covered: |cut: the text of input „Kennwort“)/.test(line),
+        );
+        net.lines.splice(0, net.lines.length, ...kept);
+        net.none();
+      };
+      return { net, judged };
+    };
+
+    test('Startseite, alle Formulare, Kennwortfrage', async ({ page }) => {
+      const { net, judged } = await enlarged(page);
+      const { app } = await openApp(page);
+      const plain = await page.evaluate(() => {
+        const line = document.querySelector('.card h2');
+        return line === null ? 0 : line.getBoundingClientRect().height;
+      });
+      expect(plain, 'the text is enlarged').toBeGreaterThan(24 * (percent / 100));
+      await net.look('Startseite');
+      const overview = app.getByRole('heading', { name: 'Wer füllt jetzt aus?' });
+      for (const source of walkedAt(screen.width === 320 ? 375 : 320)) {
+        const form = layoutForm(source, ID);
+        await fileInput(app).setInputFiles(json(FILE, form.file));
+        await expect(overview).toBeVisible();
+        await net.look(`Übersicht ${nameOf(source)}`);
+        for (const role of form.roles) {
+          await app
+            .locator('.role')
+            .filter({ has: page.getByText(role.label, { exact: true }) })
+            .getByRole('button', { name: 'Weitermachen' })
+            .click();
+          const name = `${nameOf(source)}, ${role.id}`;
+          await net.look(`Zusammenfassung ${name}`);
+          net.add(name, (await page.evaluate(() => window.layoutNet.walk())).findings);
+          await app.getByRole('button', { name: 'Unterbrechen' }).click();
+        }
+        await app.getByRole('button', { name: 'Fragebogen schließen' }).click();
+      }
+      const done = signed(newestPublished('sofortmeldung'), ID, 'first');
+      await fileInput(app).setInputFiles(json(FILE, done));
+      await press(app, 'PDF erstellen');
+      const dialog = page.getByRole('dialog', { name: 'Mit Kennwort schützen?' });
+      await expect(dialog).toBeVisible();
+      await net.look('Kennwortfrage');
+      await dialog.getByRole('button', { name: 'Mit Kennwort schützen', exact: true }).click();
+      await net.look('Kennwort vorgeschlagen');
+      judged();
+    });
+
+    test('Hilfeseiten', async ({ page }) => {
+      const { net, judged } = await enlarged(page, 'main');
+      await lookAtHelpPages(page, net);
+      judged();
     });
   });
 }
