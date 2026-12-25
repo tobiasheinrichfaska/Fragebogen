@@ -361,9 +361,10 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
     expect(asked({ ...PRIVAT, pkvBestand2002: 'unbekannt' })).toContain('pkvBestand2026');
   });
 
-  it('is the last argument of the JAEG tests, which the published 1.0.0 leaves out', () => {
+  it('is an optional argument of the JAEG tests, which the published 1.0.0 leaves out', () => {
     const jaeg = HINT_TESTS.ueberMassgeblicheJahresarbeitsentgeltgrenze;
-    const full = jaeg?.args.length ?? 0;
+    // Behind it only parental leave, which the 1.4.0 added (audit of December 2026).
+    const full = (jaeg?.args.length ?? 0) - 1;
     // Fields and table columns of 1.1.0 (a JAEG test reads the other jobs' columns).
     const all = form110.definition.sections
       .flatMap((section) => section.fields)
@@ -383,7 +384,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
     expect(hintTestProblem(test, fieldOf)).toBeUndefined();
     expect(hintTestProblem({ ...test, args: args.slice(0, -1) }, fieldOf)).toBeUndefined();
     expect(hintTestProblem({ ...test, args: args.slice(0, -2) }, fieldOf)).toBe(
-      `"ueberMassgeblicheJahresarbeitsentgeltgrenze" takes ${full - 1} to ${full} fields`,
+      `"ueberMassgeblicheJahresarbeitsentgeltgrenze" takes ${full - 1} to ${full + 1} fields`,
     );
   });
 
@@ -392,48 +393,59 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
   it.each([
     ['1.1.0', form110],
     ['1.4.0', formVersion('personalfragebogen', '1.4.0')],
-  ])('is passed to every JAEG test of %s, in hints, proposals and exclusions alike', (_v, form) => {
-    const calls: { fn: string; args: string[] }[] = [];
-    const walk = (value: unknown): void => {
-      if (Array.isArray(value)) value.forEach(walk);
-      else if (value !== null && typeof value === 'object') {
-        const record = value as Record<string, unknown>;
-        if (typeof record.fn === 'string' && Array.isArray(record.args)) {
-          calls.push({ fn: record.fn, args: record.args as string[] });
+  ])(
+    'is passed to every JAEG test of %s, in hints, proposals and exclusions alike',
+    (version, form) => {
+      const calls: { fn: string; args: string[] }[] = [];
+      const walk = (value: unknown): void => {
+        if (Array.isArray(value)) value.forEach(walk);
+        else if (value !== null && typeof value === 'object') {
+          const record = value as Record<string, unknown>;
+          if (typeof record.fn === 'string' && Array.isArray(record.args)) {
+            calls.push({ fn: record.fn, args: record.args as string[] });
+          }
+          Object.values(record).forEach(walk);
         }
-        Object.values(record).forEach(walk);
+      };
+      walk(form.definition);
+      // The tests that read the JAEG take the answer about 31.12.2026 right after the JAEG arguments;
+      // from the 1.4.0 on parental leave follows as the last one (audit of December 2026).
+      const leaveToo = version === '1.4.0';
+      const LATER: Readonly<Record<string, number>> = {
+        ueberMassgeblicheJahresarbeitsentgeltgrenze: 12,
+        nichtUeberMassgeblicheJahresarbeitsentgeltgrenze: 12,
+        einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze: 12,
+        nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze: 12,
+        ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung: 12,
+        weitererMinijobNebenHauptbeschaeftigung: 12,
+      };
+      const jaeg = calls.filter(
+        (call) =>
+          // Its optional arguments are the bAV, not the JAEG (audit 2026-12-23).
+          call.fn !== 'hoechstensGeringverdienergrenze' &&
+          call.fn !== 'keinArbeitsentgelt' &&
+          call.fn !== 'keineAusbildungsverguetung' &&
+          // Its optional arguments are the hours and weeks of a shift cycle (1.4.0).
+          call.fn !== 'werkstudentenprivilegNachArbeitszeit' &&
+          // Its optional arguments are the kind of the other jobs and parental leave (1.4.0).
+          call.fn !== 'ueberBeitragsbemessungsgrenze' &&
+          // Theirs are earlier time with this employer, parental leave, other Minijobs and pensions (1.4.0).
+          !/^(nichtK|k)urzfristigGegeben|^kurzfristigBefristet|^geringfuegig(Entlohnt|NebenKurz)|^unstaendigStattKurz/.test(
+            call.fn,
+          ) &&
+          !/^(nichtI|i)mUebergangsbereich$|^nurZusammenKeinMinijob$/.test(call.fn) &&
+          ((HINT_TESTS[call.fn]?.optional ?? 0) > 0 || call.fn in LATER),
+      );
+      expect(jaeg.length).toBeGreaterThanOrEqual(13);
+      for (const call of jaeg) {
+        const leave = HINT_TESTS[call.fn]?.args.at(-1) === 'boolean' && call.fn in LATER;
+        const all = HINT_TESTS[call.fn]?.args.length ?? 0;
+        expect(call.args, call.fn).toHaveLength(leave && !leaveToo ? all - 1 : all);
+        if (leave && leaveToo) expect(call.args.at(-1), call.fn).toBe('elternzeitAnderswo');
+        expect(call.args.at(LATER[call.fn] ?? -1), call.fn).toBe('pkvBestand2026');
       }
-    };
-    walk(form.definition);
-    // The tests that read the JAEG take the answer about 31.12.2026: as their last, optional
-    // argument, or — added for 1.1.0 only (audit 2026-11-16) — right after the JAEG arguments.
-    const LATER: Readonly<Record<string, number>> = {
-      ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung: 12,
-      weitererMinijobNebenHauptbeschaeftigung: 12,
-    };
-    const jaeg = calls.filter(
-      (call) =>
-        // Its optional arguments are the bAV, not the JAEG (audit 2026-12-23).
-        call.fn !== 'hoechstensGeringverdienergrenze' &&
-        call.fn !== 'keinArbeitsentgelt' &&
-        call.fn !== 'keineAusbildungsverguetung' &&
-        // Its optional arguments are the hours and weeks of a shift cycle (1.4.0).
-        call.fn !== 'werkstudentenprivilegNachArbeitszeit' &&
-        // Its optional argument is the kind of the other jobs (1.4.0).
-        call.fn !== 'ueberBeitragsbemessungsgrenze' &&
-        // Theirs are earlier time with this employer, parental leave, other Minijobs and pensions (1.4.0).
-        !/^(nichtK|k)urzfristigGegeben|^kurzfristigBefristet|^geringfuegig(Entlohnt|NebenKurz)|^unstaendigStattKurz/.test(
-          call.fn,
-        ) &&
-        call.fn !== 'imUebergangsbereich' &&
-        ((HINT_TESTS[call.fn]?.optional ?? 0) > 0 || call.fn in LATER),
-    );
-    expect(jaeg.length).toBeGreaterThanOrEqual(13);
-    for (const call of jaeg) {
-      expect(call.args, call.fn).toHaveLength(HINT_TESTS[call.fn]?.args.length ?? 0);
-      expect(call.args.at(LATER[call.fn] ?? -1), call.fn).toBe('pkvBestand2026');
-    }
-  });
+    },
+  );
 
   it('is not asked after „Ja“ for 31.12.2002, nor of the statutorily insured', () => {
     expect(asked({ ...PRIVAT, pkvBestand2002: 'ja' })).not.toContain('pkvBestand2026');

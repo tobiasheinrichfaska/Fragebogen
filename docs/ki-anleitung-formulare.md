@@ -271,14 +271,18 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   weiteren Beschäftigungen; Art, Beitrag und Zuschuss der betrieblichen Altersversorgung;
   landwirtschaftlicher Betrieb; Rentenart und Rentenbeginn; nicht mehr berufstätig seit: Zeitgrenze,
   Regelmäßigkeit und Berufsmäßigkeit einer kurzfristigen Beschäftigung – frühere Beschäftigungen vor
-  dem Ausscheiden aus dem Berufsleben zählen nicht –, sonst Minijob; dahinter, wenn gewünscht, sechs weitere:
+  dem Ausscheiden aus dem Berufsleben zählen nicht –, sonst Minijob; dahinter, wenn gewünscht, sieben weitere:
   Ersteintritt bei diesem Arbeitgeber und Anlass – fehlt die frühere Zeit bei den früheren Beschäftigungen, verlangt der
   Vorschlag eine Prüfung –, Elternzeit, Spalte „im anderen Minijob von der Rentenversicherung befreit“,
-  Art der Rente aus dem Ausland und Beginn der Pension wegen Alters – beide für das Ausscheiden);
+  Art der Rente aus dem Ausland und Beginn der Pension wegen Alters – beide für das Ausscheiden –, Status der
+  Person: Neben einer Hauptbeschäftigung, Selbständigkeit oder einem Dienst macht eine frühere Beschäftigung nicht
+  berufsmäßig, B 2.3.3.1. Nennt das Formular hier Ersteintritt und Anlass und ist dieser eine Änderung, gilt für
+  die Reihenfolge der Minijobs, `kuerzerAlsZehnWochen` und `kuerzerAlsEineWoche` der Ersteintritt statt des Tags der Änderung);
   `geringfuegigNebenKurzfristigenUndBefreitemMinijob` und `geringfuegigNebenKurzfristigenOhneAnderenMinijob` (alle
-  31 Felder: ebenso, und ein anderer laufender Minijob ist befreit bzw. es gibt keinen);
-  `geringfuegigNebenKurzfristigenVerzichtNachBeginn` (alle 31 Felder und ein Datum: ebenso ein Minijob, und
-  die Verzichtserklärung ging nach dem Beginn ein); `nichtKurzfristigGegeben` und
+  32 Felder: ebenso, und ein anderer laufender Minijob ist befreit bzw. es gibt keinen);
+  `geringfuegigNebenKurzfristigenVerzichtNachBeginn` und `geringfuegigNebenKurzfristigenBefreiungVerspaetet`
+  (alle 32 Felder und ein Datum: ebenso ein Minijob, und die Verzichtserklärung ging nach dem Beginn ein bzw. der
+  Befreiungsantrag erst in einem späteren Kalendermonat); `nichtKurzfristigGegeben` und
   `nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze` (dieselben 25 Felder: das Gegenteil der beiden
   Aushilfe-Tests mit denselben Fakten, damit ein Vorschlag 101 den Grund nennt); `unstaendigStattKurzfristig` und
   `unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze` (dieselben 25 Felder: auf weniger als eine Woche befristet und
@@ -287,7 +291,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Ja/Nein, Datum: festes Monatsentgelt, erwarteter Monatsverdienst – es zählt der beantwortete –,
   Spalte der Einmalzahlungen und Spalte „Anspruch“ derselben Tabelle, Stichtag; zwölf Monate plus
   Einmalzahlungen mit Anspruch höchstens bzw. mehr als das Zwölffache der Minijob-Grenze des
-  Jahres); `geringfuegigEntlohnt` (wie `hoechstensGeringfuegigkeitsgrenze`, dazu die Spalten Art, Monatsentgelt und Beginn der weiteren Beschäftigungen: neben einer Hauptbeschäftigung bleibt nur der zuerst aufgenommene Minijob frei, ohne sie zählen alle Minijobs zusammen, § 8 Abs. 2 SGB IV; dahinter, wenn gewünscht, Ja/Nein „in Elternzeit“: Die ruhende Hauptbeschäftigung zählt dann nicht); `geringfuegigEntlohntNebenBefreitemMinijob` und `geringfuegigEntlohntOhneAnderenMinijob` (dieselben Felder mit der Elternzeit und der Spalte „von der Rentenversicherung befreit“: ein Minijob, und ein anderer laufender ist befreit bzw. es gibt keinen anderen, § 6 Abs. 1b SGB VI); `geringfuegigEntlohntBefreiungRechtzeitig` und `geringfuegigEntlohntNachRegelaltersgrenze` (dieselben Felder mit der Elternzeit und ein Datum: ein Minijob, und der Eingang des Befreiungsantrags liegt nicht in einem späteren Kalendermonat als der Beginn bzw. laut Geburtsdatum ist der Monat der Regelaltersgrenze am Beginn abgelaufen); `geringfuegigEntlohntVerzichtNachBeginn` (dieselben Felder: ein Minijob, und die Verzichtserklärung ging nach dem Beginn ein, wie `verzichtNachBeginn`); `minijobNebenHauptbeschaeftigung` (die 11 Felder von `geringfuegigEntlohnt` – mit denen der Entgeltumwandlung, aber ohne die Elternzeit, auch nicht wahlweise –: Entgelt bis zur Grenze und eine Hauptbeschäftigung – arbeitslosenversicherungsfrei auch als zweiter Minijob); `hoechstensGeringverdienergrenze` (Betrag, dazu Beginn der Beschäftigung, Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge; ohne diese vier rechnet der Test ohne sie und der Vorschlag verlangt eine Prüfung, wo sie entscheiden: über 0 € und bis 325 €, bei einer Tabellenspalte die
+  Jahres); `geringfuegigEntlohnt` (wie `hoechstensGeringfuegigkeitsgrenze`, dazu die Spalten Art, Monatsentgelt und Beginn der weiteren Beschäftigungen: neben einer Hauptbeschäftigung bleibt nur der zuerst aufgenommene Minijob frei, ohne sie zählen alle Minijobs zusammen, § 8 Abs. 2 SGB IV; dahinter, wenn gewünscht, Ja/Nein „in Elternzeit“: Die ruhende Hauptbeschäftigung zählt dann nicht); `geringfuegigEntlohntNebenBefreitemMinijob` und `geringfuegigEntlohntOhneAnderenMinijob` (dieselben Felder mit der Elternzeit und der Spalte „von der Rentenversicherung befreit“: ein Minijob, und ein anderer laufender ist befreit bzw. es gibt keinen anderen, § 6 Abs. 1b SGB VI); `geringfuegigEntlohntBefreiungRechtzeitig` und `geringfuegigEntlohntNachRegelaltersgrenze` (dieselben Felder mit der Elternzeit und ein Datum: ein Minijob, und der Eingang des Befreiungsantrags liegt nicht in einem späteren Kalendermonat als der Beginn bzw. laut Geburtsdatum ist der Monat der Regelaltersgrenze am Beginn abgelaufen); `geringfuegigEntlohntVerzichtNachBeginn` (dieselben Felder: ein Minijob, und die Verzichtserklärung ging nach dem Beginn ein, wie `verzichtNachBeginn`); `geringfuegigEntlohntBefreiungVerspaetet` (dieselben Felder: ein Minijob, und der Befreiungsantrag ging erst in einem späteren Kalendermonat ein, wie `inSpaeteremMonat`); `nurZusammenKeinMinijob` (die Felder von `geringfuegigEntlohnt`: allein bis zur Grenze, mit den anderen Beschäftigungen aber kein Minijob); `minijobNebenHauptbeschaeftigung` (die 11 Felder von `geringfuegigEntlohnt` – mit denen der Entgeltumwandlung, aber ohne die Elternzeit, auch nicht wahlweise –: Entgelt bis zur Grenze und eine Hauptbeschäftigung – arbeitslosenversicherungsfrei auch als zweiter Minijob); `hoechstensGeringverdienergrenze` (Betrag, dazu Beginn der Beschäftigung, Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge; ohne diese vier rechnet der Test ohne sie und der Vorschlag verlangt eine Prüfung, wo sie entscheiden: über 0 € und bis 325 €, bei einer Tabellenspalte die
   erste Zeile oder, mit der Datumsspalte „gültig ab“ als letztem Feld, die am Beginn gültige, vor der ersten die früheste); `keinArbeitsentgelt` (Betrag, Betrag, dazu, wenn gewünscht, Beginn der Beschäftigung, Art der betrieblichen
   Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge: der erste beantwortete Betrag ist 0 €, mit diesen
   vier auch nach Abzug der Entgeltumwandlung; die mitgelieferten Formulare lassen die vier bewusst weg, weil
@@ -296,14 +300,16 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Altersversorgung gilt dasselbe wie bei `keinArbeitsentgelt`); `ueberBeitragsbemessungsgrenze` (Betrag, Betrag, Datum: eigenes Monatsentgelt, Entgelte
   weiterer Beschäftigungen – darf eine Tabellenspalte sein, sie wird summiert – und der Stichtag,
   dessen Jahr die Rechengrößen bestimmt, dazu, wenn gewünscht, die Spalte Art der weiteren
-  Beschäftigungen: Beamtenbezüge und kurzfristige Beschäftigungen zählen dann nicht mit); `ueberMassgeblicheJahresarbeitsentgeltgrenze` (Betrag,
+  Beschäftigungen – Beamtenbezüge und kurzfristige Beschäftigungen zählen dann nicht mit – und die Elternzeit:
+  Die ruhende Hauptbeschäftigung zählt dann nicht); `ueberMassgeblicheJahresarbeitsentgeltgrenze` (Betrag,
   Betrag, Betrag, Betrag, Ja/Nein, Auswahl, Datum, Auswahl, Datum: festes bzw. erwartetes Monatsentgelt,
   Entgelte weiterer Beschäftigungen, Einmalzahlungen mit Anspruch, Stichtag, dazu Art und Beginn der
   weiteren Beschäftigungen – der zuerst aufgenommene Minijob neben einer Hauptbeschäftigung zählt nicht;
   die besondere Grenze nach § 6 Abs. 7 SGB V, wenn die Auswahl „ja“ ist; dahinter die drei Felder der
-  Entgeltumwandlung, siehe unten, und zuletzt, wenn gewünscht, die Auswahl, ob die Person am 31.12.2026
-  wegen Überschreitens der Grenze versicherungsfrei und privat versichert war: ab 2027 bei „ja“ die Grenze
-  nach § 6 Abs. 8 SGB V, ohne klare Antwort zwischen ihr und der allgemeinen „prüfen“); `nichtUeberMassgeblicheJahresarbeitsentgeltgrenze`
+  Entgeltumwandlung, siehe unten, und, wenn gewünscht, die Auswahl, ob die Person am 31.12.2026
+  wegen Überschreitens der Grenze versicherungsfrei und privat versichert war – ab 2027 bei „ja“ die Grenze
+  nach § 6 Abs. 8 SGB V, ohne klare Antwort zwischen ihr und der allgemeinen „prüfen“ –, zuletzt die Elternzeit: Die ruhende
+  Hauptbeschäftigung zählt dann nicht); `nichtUeberMassgeblicheJahresarbeitsentgeltgrenze`
   (dieselben Felder: das Gegenteil mit denselben Fakten); `einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze` und
   `nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze` (dieselben Felder: über der Grenze, und eine der
   Beschäftigungen liegt schon allein darüber bzw. keine – dann endet die Krankenversicherungspflicht erst mit dem
@@ -316,17 +322,18 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `weitererMinijobNebenHauptbeschaeftigung` (dieselben Felder – alle 13, die Auswahl zum 31.12.2026 ist hier Pflicht –: weiterer Minijob neben einer
   Hauptbeschäftigung, die selbst nicht über der Grenze liegt, ob er sie darüber hebt oder nicht – für einen
   Vorschlag, der an diesem Punkt nicht umschlagen darf); `ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung` (die Felder von
-  `ueberMassgeblicheJahresarbeitsentgeltgrenze` – alle 13, die Auswahl zum 31.12.2026 ist hier Pflicht –,
-  danach Art der Beschäftigung, Arbeitszeitmodell, Art des Praktikums, befristet, Rahmenvereinbarung, zusammen
-  18 Felder: wie dort, aber ein Minijob zählt nur, wo er zusammengerechnet
+  `ueberMassgeblicheJahresarbeitsentgeltgrenze` ohne die Elternzeit – alle 13, die Auswahl zum 31.12.2026 ist hier
+  Pflicht –, danach Art der Beschäftigung, Arbeitszeitmodell, Art des Praktikums, befristet, Rahmenvereinbarung,
+  zusammen 18 Felder, und, wenn gewünscht, die Elternzeit: wie dort, aber ein Minijob zählt nur, wo er zusammengerechnet
   wird – mit Einmalzahlungen in der Jahresbetrachtung, ein später aufgenommener Minijob erst ab seinem
   Beginn –, und eine im Voraus befristete kurzfristige Aushilfe gar nicht; für Hinweise an den Arbeitgeber
   dieser Beschäftigung); `imUebergangsbereich` (dieselben Felder wie `geringfuegigEntlohnt`: eigenes Entgelt mit
   Einmalzahlungen und nur die Entgelte versicherungspflichtiger weiterer Beschäftigungen – ohne Beamtenbezüge,
   kurzfristige Beschäftigungen und den zuerst aufgenommenen Minijob neben einer Hauptbeschäftigung – im Monat
   über der Minijob-Grenze und höchstens 2.000 €; liegt das Entgelt erst mit den kurzfristigen Beschäftigungen
-  darüber, zählen sie mit, und der Vorschlag verlangt eine Prüfung); `andereBeschaeftigungAusbildung` (Auswahl-Spalte: eine
-  weitere Beschäftigung ist eine Ausbildung); `andereBeschaeftigungFreiwilligendienst` und das Gegenteil
+  darüber, zählen sie mit, und der Vorschlag verlangt eine Prüfung); `nichtImUebergangsbereich` (dieselben Felder:
+  das Gegenteil mit denselben Fakten); `andereBeschaeftigungAusbildung` und `andereBeschaeftigungAusland` (Auswahl-Spalte: eine
+  weitere Beschäftigung ist eine Ausbildung bzw. im Ausland); `andereBeschaeftigungFreiwilligendienst` und das Gegenteil
   `keineAndereBeschaeftigungFreiwilligendienst` (Auswahl-Spalte: eine bzw. keine weitere Beschäftigung ist ein Freiwilligendienst); `ab55Jahren` (Geburtsdatum, Stichtag); `anderesKalenderjahr` (Datum, Datum: in verschiedenen Jahren); `viertelAnsatz` (Listenpreis, Sonderausstattung, Anschaffung: Bruttolistenpreis bis zur Grenze des Viertel-Ansatzes); `pluginHalberAnsatz` (CO2, elektrische Reichweite, erste Überlassung: Bedingung des halben Ansatzes); `listeneintragNichtGueltig` (Textfeld mit Vorschlagsliste, Datum: der gewählte Listeneintrag gilt an diesem Tag nicht, z. B. eine Krankenkasse nach einer Fusion); `kuerzerAlsZehnWochen` (Datum, Datum, Spalte
   Art der anderen Beschäftigungen, Elternzeit: weniger als 70 Tage einschließlich und keine Hauptbeschäftigung
   daneben, außer sie ruht in der Elternzeit); `versicherungsnummerWeichtAb` (Versicherungsnummer, Geburtsdatum,

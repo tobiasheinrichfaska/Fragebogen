@@ -6,8 +6,8 @@ import { formatGermanDate, isIsoDate } from './dates';
 import { fieldLabel } from './form';
 import {
   activeExclusions,
-  BAV_READINGS,
   describeHint,
+  OTHER_READINGS,
   ownersOf,
   rolesOf,
   ruleHolds,
@@ -125,7 +125,8 @@ export function derive(
     const { rule, outcome, value } = found;
     // The doubt of an earlier rule that just does not hold counts as well, but only where it decides:
     // the bAV contract without a stated subsidy read as the employer's, or the employer's part kept
-    // out of the 4 %, gives another value (audit 2026-12-23, at the JAEG).
+    // out of the 4 %, gives another value (audit 2026-12-23, at the JAEG). So does „Weiß ich nicht“
+    // to the insurance on 31.12.2002.
     // A frozen form version may leave the bAV out of a pay test: then the value with it is compared.
     // The same for a term of less than a year, which no pay test gets (audit 2026-12-24).
     const complete = first(filled)?.value;
@@ -138,7 +139,7 @@ export function derive(
     const withEnded = jobsKept({ ended: true, later: false }, ended);
     const notes = [
       ...(complete === value ? [] : [WITHOUT_BAV_NOTE]),
-      ...BAV_READINGS.filter(
+      ...OTHER_READINGS.filter(
         ({ read }) => first((types, args) => read(types, filled(types, args)))?.value !== complete,
       ).map(({ note }) => note),
       ...(term === undefined || inTerm === undefined || inTerm === complete

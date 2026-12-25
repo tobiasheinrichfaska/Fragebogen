@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-24T23:32",
+  "revised": "2026-12-25T00:16",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -7302,7 +7302,8 @@
           "elternzeitAnderswo",
           "jobRvBefreit",
           "auslandsrenteArt",
-          "pensionSeit"
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Nicht vorgeschriebenes Praktikum bis drei Monate bei einer Person, die berufsmäßig beschäftigt sein kann (arbeitslos gemeldet, Elternzeit oder unbezahlter Urlaub, nach der Schule, Urlaubssemester): über der Geringfügigkeitsgrenze nicht kurzfristig, sondern versicherungspflichtig.",
@@ -7436,6 +7437,23 @@
       },
       "message": "Minijob mit Arbeit auf Abruf: Ohne vereinbarte Wochenstunden gelten 20 Stunden – das übersteigt die Minijob-Grenze.",
       "source": "§ 12 Abs. 1 TzBfG"
+    },
+    {
+      "id": "altersteilzeitMinijob",
+      "when": {
+        "all": [
+          {
+            "field": "agArbeitszeitmodell",
+            "equals": "altersteilzeit"
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "in": ["minijob", "kurzfristig"]
+          }
+        ]
+      },
+      "message": "Altersteilzeit setzt eine versicherungspflichtige Beschäftigung voraus; mit einem Minijob oder einer kurzfristigen Aushilfe schließt sie sich aus. Bitte die Art der Beschäftigung oder das Arbeitszeitmodell klären.",
+      "source": "§ 2 Abs. 1 Nr. 2 AltTZG"
     },
     {
       "id": "minijobBefreiungEinheitlich",
@@ -7630,6 +7648,191 @@
       },
       "message": "Werkstudentenregel fraglich: kein Studium angegeben, Urlaubssemester, Teilzeit-, berufsbegleitendes, duales oder Promotionsstudium, mehr als 25 Fachsemester oder Zeiten über 20 Wochenstunden.",
       "source": "§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III"
+    },
+    {
+      "id": "studierendeSelbstaendig",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "praktikum"
+                  },
+                  {
+                    "field": "agPraktikumArt",
+                    "in": ["orientierung", "begleitend", "freiwillig"]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "field": "agNurSemesterferien",
+              "equals": true
+            }
+          },
+          {
+            "not": {
+              "field": "fachsemester",
+              "greaterThan": "25"
+            }
+          },
+          {
+            "field": "status",
+            "equals": "student"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "field": "urlaubssemester",
+                  "equals": true
+                },
+                {
+                  "field": "studienArt",
+                  "in": ["promotion", "dual"]
+                }
+              ]
+            }
+          },
+          {
+            "any": [
+              {
+                "field": "agMonatsentgelt",
+                "greaterThan": "603"
+              },
+              {
+                "field": "agErwartetMonat",
+                "greaterThan": "603"
+              },
+              {
+                "field": "weitereBeschaeftigung",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "werkstudentenprivileg",
+        "args": [
+          "agNurSemesterferien",
+          "agVorlesungszeitStunden",
+          "agRandzeiten",
+          "agBefristet",
+          "agBeschaeftigungsbeginn",
+          "agBefristetBis",
+          "ueber20hJahr",
+          "jobStundenWoche"
+        ]
+      },
+      "message": "Für die 20-Stunden-Grenze der Werkstudentenregel zählen auch die Wochenstunden einer selbständigen Tätigkeit. Danach fragt der Fragebogen Studierende nicht: bitte klären, ob die Person daneben selbständig tätig ist und mit wie vielen Stunden. Liegen alle Tätigkeiten zusammen in der Vorlesungszeit über 20 Stunden, gilt die Regel in der Regel nicht.",
+      "source": "Rundschreiben Studenten und Praktikanten vom 23.11.2016, Tz. A 1.2.4"
+    },
+    {
+      "id": "studierendeSelbstaendigArbeitszeit",
+      "when": {
+        "all": [
+          {
+            "all": [
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "field": "studienArt",
+                "equals": "vollzeit"
+              },
+              {
+                "field": "urlaubssemester",
+                "equals": false
+              },
+              {
+                "not": {
+                  "field": "fachsemester",
+                  "greaterThan": "25"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "kurzfristig"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "field": "agMonatsentgelt",
+                "greaterThan": "603"
+              },
+              {
+                "field": "agErwartetMonat",
+                "greaterThan": "603"
+              },
+              {
+                "field": "weitereBeschaeftigung",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "werkstudentenprivilegNachArbeitszeit",
+        "args": [
+          "agArbeitszeitmodell",
+          "agWochenstunden",
+          "agStdMo",
+          "agStdDi",
+          "agStdMi",
+          "agStdDo",
+          "agStdFr",
+          "agStdSa",
+          "agStdSo",
+          "agAbrufWochenstunden",
+          "agMonatsstunden",
+          "agJahresstunden",
+          "agBefristet",
+          "agBeschaeftigungsbeginn",
+          "agBefristetBis",
+          "ueber20hJahr",
+          "jobStundenWoche",
+          "agStundenZyklus",
+          "agZyklusWochen"
+        ]
+      },
+      "message": "Für die 20-Stunden-Grenze der Werkstudentenregel zählen auch die Wochenstunden einer selbständigen Tätigkeit. Danach fragt der Fragebogen Studierende nicht: bitte klären, ob die Person daneben selbständig tätig ist und mit wie vielen Stunden. Liegen alle Tätigkeiten zusammen in der Vorlesungszeit über 20 Stunden, gilt die Regel in der Regel nicht.",
+      "source": "Rundschreiben Studenten und Praktikanten vom 23.11.2016, Tz. A 1.2.4"
     },
     {
       "id": "schuelerNebenVollzeit",
@@ -8074,7 +8277,8 @@
           "elternzeitAnderswo",
           "jobRvBefreit",
           "auslandsrenteArt",
-          "pensionSeit"
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Als kurzfristige Aushilfe vorgesehen, aber nach den Angaben keine; nach Kindern wurde die Person nicht gefragt. Wird die Beschäftigung in der Pflegeversicherung beitragspflichtig, die Elterneigenschaft und die Zahl der Kinder unter 25 erfragen und Kinder, die beim Bundeszentralamt für Steuern nicht abrufbar sind, nachweisen lassen; sonst fällt ab 23 Jahren der Zuschlag für Kinderlose an.",
@@ -8150,6 +8354,29 @@
       },
       "message": "Der Arbeitsort liegt im Ausland: Die Vorschläge zur Sozialversicherung gelten nur, wenn deutsches Recht anzuwenden ist, zum Beispiel bei einer Entsendung. Sonst gilt in der Regel das Recht des Staats, in dem gearbeitet wird. Vor der Anmeldung klären; bei einer Entsendung innerhalb der EU, des EWR oder in die Schweiz die A1-Bescheinigung beantragen.",
       "source": "§§ 3, 4 SGB IV; Art. 11 bis 13 VO (EG) Nr. 883/2004"
+    },
+    {
+      "id": "weitereBeschaeftigungAusland",
+      "when": {
+        "all": [
+          {
+            "field": "weitereBeschaeftigung",
+            "equals": true
+          },
+          {
+            "not": {
+              "field": "agSvAusland",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "andereBeschaeftigungAusland",
+        "args": ["jobArt"]
+      },
+      "message": "Die Person hat eine weitere Beschäftigung im Ausland. Wer in zwei Staaten der EU, des EWR oder in der Schweiz arbeitet, ist nur nach dem Recht eines Staats sozialversichert, auch mit dieser Beschäftigung. Vor der Anmeldung klären, welcher Staat zuständig ist, und die A1-Bescheinigung anfordern lassen; die Vorschläge gelten nur, wenn deutsches Recht anzuwenden ist. Bei einem anderen Staat kommt es auf ein Abkommen an.",
+      "source": "Art. 11, 13 VO (EG) Nr. 883/2004; Art. 16 VO (EG) Nr. 987/2009"
     },
     {
       "id": "wohnsitzAuslandLohnsteuer",
@@ -8250,7 +8477,13 @@
       },
       "test": {
         "fn": "ueberBeitragsbemessungsgrenze",
-        "args": ["agMonatsentgelt", "jobEntgeltMonat", "agBeschaeftigungsbeginn", "jobArt"]
+        "args": [
+          "agMonatsentgelt",
+          "jobEntgeltMonat",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "elternzeitAnderswo"
+        ]
       },
       "message": "Mehrere Beschäftigungen zusammen über der Beitragsbemessungsgrenze: Die Beiträge werden im Verhältnis der Entgelte verteilt; die Krankenkasse ermittelt nach den Entgeltmeldungen das Gesamtentgelt und übermittelt es den Arbeitgebern. Minijobs zählen dabei grundsätzlich nicht mit – bitte prüfen.",
       "source": "§ 22 Abs. 2, § 26 Abs. 4 SGB IV"
@@ -8263,7 +8496,13 @@
       },
       "test": {
         "fn": "ueberBeitragsbemessungsgrenze",
-        "args": ["agErwartetMonat", "jobEntgeltMonat", "agBeschaeftigungsbeginn", "jobArt"]
+        "args": [
+          "agErwartetMonat",
+          "jobEntgeltMonat",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "elternzeitAnderswo"
+        ]
       },
       "message": "Mehrere Beschäftigungen zusammen voraussichtlich über der Beitragsbemessungsgrenze: Die Beiträge werden im Verhältnis der Entgelte verteilt; die Krankenkasse ermittelt nach den Entgeltmeldungen das Gesamtentgelt und übermittelt es den Arbeitgebern. Minijobs zählen dabei grundsätzlich nicht mit – bitte prüfen.",
       "source": "§ 22 Abs. 2, § 26 Abs. 4 SGB IV"
@@ -8290,7 +8529,8 @@
           "agArbeitszeitmodell",
           "agPraktikumArt",
           "agBefristet",
-          "agRahmenvereinbarung"
+          "agRahmenvereinbarung",
+          "elternzeitAnderswo"
         ]
       },
       "message": "Das regelmäßige Jahresarbeitsentgelt – mit den Beschäftigungen, die mit dieser zusammengerechnet werden, und Einmalzahlungen mit Anspruch – übersteigt die maßgebliche Jahresarbeitsentgeltgrenze (bei am 31.12.2002 privat Versicherten die besondere; 2027 bei Personen, die am 31.12.2026 wegen ihres Verdiensts versicherungsfrei und privat versichert waren, die nach § 6 Abs. 8 SGB V): Versicherungsfreiheit in der Krankenversicherung prüfen; dann freiwillige oder private Versicherung mit Beitragszuschuss des Arbeitgebers, bei mehreren Arbeitgebern anteilig. Ein Minijob zählt nur, wo er zusammengerechnet wird; liegt keine Beschäftigung allein über der Grenze und hebt erst eine zweite versicherungspflichtige Beschäftigung oder ein weiterer Minijob die Summe darüber, bleibt die Person bis zum Ende des Kalenderjahres versicherungspflichtig, wenn sie nicht schon vorher frei war. Eine im Voraus befristete kurzfristige Aushilfe zählt nicht.",
@@ -8322,7 +8562,8 @@
           "agArbeitszeitmodell",
           "agPraktikumArt",
           "agBefristet",
-          "agRahmenvereinbarung"
+          "agRahmenvereinbarung",
+          "elternzeitAnderswo"
         ]
       },
       "message": "Laut den Verdienstangaben – mit weiteren Beschäftigungen und Einmalzahlungen mit Anspruch – liegt das regelmäßige Jahresarbeitsentgelt über der maßgeblichen Jahresarbeitsentgeltgrenze, der Arbeitgeber hat „nicht über der Grenze“ angegeben: klären; bei freiwilliger Versicherung Firmen- oder Selbstzahler erfragen (liegt erst die Summe mehrerer Beschäftigungen über der Grenze, erst ab dem nächsten Kalenderjahr).",
@@ -8359,7 +8600,8 @@
           "agBav",
           "bavBeitrag",
           "bavZuschuss",
-          "pkvBestand2026"
+          "pkvBestand2026",
+          "elternzeitAnderswo"
         ]
       },
       "message": "Der Arbeitgeber gibt an, dass der Verdienst über der Jahresarbeitsentgeltgrenze liegt; nach den Verdienstangaben liegt er darunter. Regelmäßige Zulagen, die nur als Text angegeben sind, rechnet die App nicht mit: bitte klären.",
@@ -8405,7 +8647,8 @@
           "agArbeitszeitmodell",
           "agPraktikumArt",
           "agBefristet",
-          "agRahmenvereinbarung"
+          "agRahmenvereinbarung",
+          "elternzeitAnderswo"
         ]
       },
       "message": "Übersteigt der Verdienst die Jahresarbeitsentgeltgrenze erst durch diese Änderung, bleibt die Person bis zum Ablauf des Kalenderjahres krankenversicherungspflichtig. Zum Jahreswechsel prüfen, ob der Verdienst auch die Grenze des neuen Jahres übersteigt.",
@@ -8921,7 +9164,8 @@
           "elternzeitAnderswo",
           "jobRvBefreit",
           "auslandsrenteArt",
-          "pensionSeit"
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
@@ -9014,7 +9258,8 @@
           "elternzeitAnderswo",
           "jobRvBefreit",
           "auslandsrenteArt",
-          "pensionSeit"
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
@@ -9109,7 +9354,8 @@
           "elternzeitAnderswo",
           "jobRvBefreit",
           "auslandsrenteArt",
-          "pensionSeit"
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
@@ -9202,7 +9448,8 @@
           "elternzeitAnderswo",
           "jobRvBefreit",
           "auslandsrenteArt",
-          "pensionSeit"
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
@@ -9318,7 +9565,8 @@
           "elternzeitAnderswo",
           "jobRvBefreit",
           "auslandsrenteArt",
-          "pensionSeit"
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Als kurzfristige Aushilfe vorgesehen, aber keine: auf weniger als eine Woche befristet und versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
@@ -9399,7 +9647,8 @@
           "elternzeitAnderswo",
           "jobRvBefreit",
           "auslandsrenteArt",
-          "pensionSeit"
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Als kurzfristige Aushilfe vorgesehen, aber berufsmäßig und über der Geringfügigkeitsgrenze: auf weniger als eine Woche befristet und versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
@@ -9525,7 +9774,8 @@
           "elternzeitAnderswo",
           "jobRvBefreit",
           "auslandsrenteArt",
-          "pensionSeit"
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Werkstudent(in) oder nicht vorgeschriebenes Praktikum, auf weniger als eine Woche befristet, aber weder kurzfristig noch ein Minijob: versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
@@ -9614,7 +9864,8 @@
           "elternzeitAnderswo",
           "jobRvBefreit",
           "auslandsrenteArt",
-          "pensionSeit"
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Werkstudent(in) oder nicht vorgeschriebenes Praktikum, auf weniger als eine Woche befristet, berufsmäßig und über der Geringfügigkeitsgrenze: versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
@@ -10058,8 +10309,46 @@
         {
           "value": "103",
           "when": {
-            "field": "agArbeitszeitmodell",
-            "equals": "altersteilzeit"
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "svpflichtig"
+              },
+              {
+                "field": "agArbeitszeitmodell",
+                "equals": "altersteilzeit"
+              }
+            ]
+          },
+          "test": {
+            "fn": "hoechstensGeringfuegigkeitsgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss"
+            ]
+          },
+          "check": true,
+          "reason": "Altersteilzeit laut Arbeitszeitmodell, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze. Altersteilzeit im Sinne des Gesetzes setzt eine versicherungspflichtige Beschäftigung voraus (§ 2 Abs. 1 Nr. 2 AltTZG); ist diese ein Minijob, gilt 109, bei gesetzlicher Krankenversicherung mit den Beitragsgruppen 6100. Bitte klären."
+        },
+        {
+          "value": "103",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "svpflichtig"
+              },
+              {
+                "field": "agArbeitszeitmodell",
+                "equals": "altersteilzeit"
+              }
+            ]
           },
           "check": true,
           "reason": "Altersteilzeit laut Arbeitszeitmodell; die Voraussetzungen nach dem Altersteilzeitgesetz bitte prüfen."
@@ -10146,7 +10435,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -10230,7 +10520,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -10287,7 +10578,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -10371,7 +10663,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "check": true
@@ -10416,7 +10709,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "check": true
@@ -11159,7 +11453,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -11246,7 +11541,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -11308,7 +11604,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -11400,7 +11697,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -11487,7 +11785,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -11549,7 +11848,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -12283,7 +12583,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet, im Urlaubssemester und mit einem Entgelt über der Geringfügigkeitsgrenze: Nach der TK Fachinformation (April 2026) ist die Beschäftigung dann berufsmäßig und versicherungspflichtig; die Geringfügigkeits-Richtlinien nennen den Fall nicht. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
@@ -12360,7 +12661,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, im Urlaubssemester und mit einem Entgelt über der Geringfügigkeitsgrenze: Nach der TK Fachinformation (April 2026) ist die Beschäftigung dann berufsmäßig und versicherungspflichtig; die Geringfügigkeits-Richtlinien nennen den Fall nicht. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
@@ -16154,19 +16456,10 @@
         {
           "value": "101",
           "when": {
-            "field": "agBeschaeftigungsart",
-            "equals": "minijob"
-          },
-          "check": true,
-          "reason": "Als Minijob vorgesehen, aber das Entgelt übersteigt die Geringfügigkeitsgrenze oder fehlt: dann versicherungspflichtig."
-        },
-        {
-          "value": "101",
-          "when": {
             "all": [
               {
                 "field": "agBeschaeftigungsart",
-                "equals": "svpflichtig"
+                "in": ["minijob", "svpflichtig"]
               },
               {
                 "field": "weitereBeschaeftigung",
@@ -16175,20 +16468,33 @@
             ]
           },
           "test": {
-            "fn": "hoechstensGeringfuegigkeitsgrenze",
+            "fn": "nurZusammenKeinMinijob",
             "args": [
               "agMonatsentgelt",
               "agErwartetMonat",
               "ezBetrag",
               "ezAnspruch",
               "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
               "agBav",
               "bavBeitrag",
-              "bavZuschuss"
+              "bavZuschuss",
+              "elternzeitAnderswo"
             ]
           },
           "check": true,
           "reason": "Entgelt bis zur Geringfügigkeitsgrenze, aber mit den anderen Beschäftigungen zusammengerechnet versicherungspflichtig (§ 8 Abs. 2 SGB IV)."
+        },
+        {
+          "value": "101",
+          "when": {
+            "field": "agBeschaeftigungsart",
+            "equals": "minijob"
+          },
+          "check": true,
+          "reason": "Als Minijob vorgesehen, aber das Entgelt übersteigt die Geringfügigkeitsgrenze oder fehlt: dann versicherungspflichtig."
         },
         {
           "value": "101",
@@ -16247,7 +16553,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, aber berufsmäßig und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig. Zwischen Schule und Arbeit: Die Geringfügigkeits-Richtlinien nennen nur Ausbildung, duales Studium und Dienst (B 2.3.3.2); nach der TK Fachinformation (April 2026) ist auch eine Beschäftigung vor einer geplanten festen Arbeit berufsmäßig, und „gelegentlich“ ist sie nur ohne absehbare weitere Beschäftigung. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
@@ -16332,7 +16639,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, aber berufsmäßig (arbeitslos oder arbeitsuchend gemeldet, in Elternzeit oder unbezahltem Urlaub, zwischen Schule und Ausbildung oder Dienst) und mit einem Entgelt über der Geringfügigkeitsgrenze: nicht kurzfristig, versicherungspflichtig (Geringfügigkeits-Richtlinien B 2.3.3.2 bis 2.3.3.5).",
@@ -16391,7 +16699,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Als kurzfristige Aushilfe vorgesehen, aber berufsmäßig und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig. Zwischen Schule und Arbeit: Die Geringfügigkeits-Richtlinien nennen nur Ausbildung, duales Studium und Dienst (B 2.3.3.2); nach der TK Fachinformation (April 2026) ist auch eine Beschäftigung vor einer geplanten festen Arbeit berufsmäßig, und „gelegentlich“ ist sie nur ohne absehbare weitere Beschäftigung. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
@@ -16450,7 +16759,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Als kurzfristige Aushilfe vorgesehen, im Urlaubssemester und mit einem Entgelt über der Geringfügigkeitsgrenze: Nach der TK Fachinformation (April 2026) ist die Beschäftigung dann berufsmäßig und versicherungspflichtig; die Geringfügigkeits-Richtlinien nennen den Fall nicht. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
@@ -16501,7 +16811,7 @@
             ]
           },
           "check": true,
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Geringfügigkeits-Richtlinien B 2.3) und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig.",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Geringfügigkeits-Richtlinien B 2.3) und – allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV) – kein Minijob: versicherungspflichtig.",
           "test": {
             "fn": "nichtKurzfristigGegeben",
             "args": [
@@ -16535,7 +16845,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -16582,7 +16893,7 @@
             ]
           },
           "check": true,
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Geringfügigkeits-Richtlinien B 2.3) und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig.",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Geringfügigkeits-Richtlinien B 2.3) und – allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV) – kein Minijob: versicherungspflichtig.",
           "test": {
             "fn": "nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze",
             "args": [
@@ -16616,7 +16927,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -16627,7 +16939,7 @@
             "equals": "kurzfristig"
           },
           "check": true,
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3) und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig."
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3) und – allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV) – kein Minijob: versicherungspflichtig."
         },
         {
           "value": "101",
@@ -16754,7 +17066,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -16838,7 +17151,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -16895,7 +17209,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -16949,7 +17264,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -16993,7 +17309,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -17289,7 +17606,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -17376,7 +17694,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -17438,7 +17757,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -17530,7 +17850,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -17617,7 +17938,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -17679,7 +18001,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -18248,237 +18571,6 @@
           }
         },
         {
-          "value": "3",
-          "reason": "Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, mit ihm darüber: zunächst krankenversicherungspflichtig; die Pflicht endet mit Ablauf des Kalenderjahres, wenn die Grenze auch im nächsten Jahr überschritten wird (Geringfügigkeits-Richtlinien B 2.2.2.8). Neben einer Altersvollrente, ab 2027 auch einer Teilrente von mehr als zwei Dritteln, einer Rente wegen voller Erwerbsminderung, einer ihr entsprechenden Rente eines Versorgungswerks oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 44 Abs. 2 S. 1 Nr. 4, § 50 Abs. 1, § 243 SGB V).",
-          "when": {
-            "all": [
-              {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "not": {
-                          "field": "agArbeitszeitmodell",
-                          "equals": "altersteilzeit"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "field": "krankenversicherung",
-                "equals": "gesetzlich"
-              },
-              {
-                "not": {
-                  "all": [
-                    {
-                      "field": "status",
-                      "equals": "selbstaendig"
-                    },
-                    {
-                      "field": "selbstHauptberuf",
-                      "equals": true
-                    }
-                  ]
-                }
-              },
-              {
-                "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
-                }
-              },
-              {
-                "any": [
-                  {
-                    "field": "rentenart",
-                    "in": ["altersvoll", "versorgungswerkAlter", "emVoll", "versorgungswerkAndere"]
-                  },
-                  {
-                    "field": "pensionArt",
-                    "in": ["alter", "dienstunfaehigkeit"]
-                  },
-                  {
-                    "field": "auslandsrenteArt",
-                    "in": ["altersvoll", "emVoll"]
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "teilrenteUeberZweiDrittel",
-                        "equals": "ja"
-                      },
-                      {
-                        "not": {
-                          "field": "agBeschaeftigungsbeginn",
-                          "onOrBefore": "2026-12-31"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "test": {
-            "fn": "weitererMinijobUeberJaeg",
-            "args": [
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "agBeschaeftigungsbeginn",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "pkvBestand2002",
-              "pkvBestand2026"
-            ]
-          },
-          "check": true
-        },
-        {
-          "value": "1",
-          "reason": "Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, mit ihm darüber: zunächst krankenversicherungspflichtig; die Pflicht endet mit Ablauf des Kalenderjahres, wenn die Grenze auch im nächsten Jahr überschritten wird (Geringfügigkeits-Richtlinien B 2.2.2.8).",
-          "when": {
-            "all": [
-              {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "not": {
-                          "field": "agArbeitszeitmodell",
-                          "equals": "altersteilzeit"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "field": "krankenversicherung",
-                "equals": "gesetzlich"
-              },
-              {
-                "not": {
-                  "all": [
-                    {
-                      "field": "status",
-                      "equals": "selbstaendig"
-                    },
-                    {
-                      "field": "selbstHauptberuf",
-                      "equals": true
-                    }
-                  ]
-                }
-              },
-              {
-                "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "weitererMinijobUeberJaeg",
-            "args": [
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "agBeschaeftigungsbeginn",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "pkvBestand2002",
-              "pkvBestand2026"
-            ]
-          },
-          "check": true
-        },
-        {
-          "value": "0",
-          "reason": "Weiterer Minijob neben einer Hauptbeschäftigung über der Jahresarbeitsentgeltgrenze: in der KV nicht mit ihr zusammengerechnet, weil sie krankenversicherungsfrei ist (Geringfügigkeits-Richtlinien, Beispiele 25 und 26) – Meldung an die Krankenkasse ohne KV; bleiben die Minijobs zusammen bis zur Grenze, zusätzlich an die Minijob-Zentrale 101 · 6000.",
-          "when": {
-            "all": [
-              {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "not": {
-                          "field": "agArbeitszeitmodell",
-                          "equals": "altersteilzeit"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "field": "elternzeitAnderswo",
-                  "equals": true
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "weitererMinijobNebenJaegFreierHauptbeschaeftigung",
-            "args": [
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "agBeschaeftigungsbeginn",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "pkvBestand2002",
-              "pkvBestand2026"
-            ]
-          },
-          "check": true
-        },
-        {
           "value": "6",
           "when": {
             "all": [
@@ -18714,6 +18806,273 @@
           "reason": "Werkstudent: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 3 SGB V)."
         },
         {
+          "value": "3",
+          "reason": "Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, mit ihm darüber: zunächst krankenversicherungspflichtig; die Pflicht endet mit Ablauf des Kalenderjahres, wenn die Grenze auch im nächsten Jahr überschritten wird (Geringfügigkeits-Richtlinien B 2.2.2.8). Neben einer Altersvollrente, ab 2027 auch einer Teilrente von mehr als zwei Dritteln, einer Rente wegen voller Erwerbsminderung, einer ihr entsprechenden Rente eines Versorgungswerks oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 44 Abs. 2 S. 1 Nr. 4, § 50 Abs. 1, § 243 SGB V).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "in": ["minijob", "kurzfristig", "werkstudent"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "field": "status",
+                      "equals": "selbstaendig"
+                    },
+                    {
+                      "field": "selbstHauptberuf",
+                      "equals": true
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                }
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter", "emVoll", "versorgungswerkAndere"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "in": ["alter", "dienstunfaehigkeit"]
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "in": ["altersvoll", "emVoll"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "teilrenteUeberZweiDrittel",
+                        "equals": "ja"
+                      },
+                      {
+                        "not": {
+                          "field": "agBeschaeftigungsbeginn",
+                          "onOrBefore": "2026-12-31"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "weitererMinijobUeberJaeg",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2002",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, mit ihm darüber: zunächst krankenversicherungspflichtig; die Pflicht endet mit Ablauf des Kalenderjahres, wenn die Grenze auch im nächsten Jahr überschritten wird (Geringfügigkeits-Richtlinien B 2.2.2.8).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "in": ["minijob", "kurzfristig", "werkstudent"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "field": "status",
+                      "equals": "selbstaendig"
+                    },
+                    {
+                      "field": "selbstHauptberuf",
+                      "equals": true
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "weitererMinijobUeberJaeg",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2002",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "0",
+          "reason": "Weiterer Minijob neben einer Hauptbeschäftigung über der Jahresarbeitsentgeltgrenze: in der KV nicht mit ihr zusammengerechnet, weil sie krankenversicherungsfrei ist (Geringfügigkeits-Richtlinien, Beispiele 25 und 26) – Meldung an die Krankenkasse ohne KV; bleiben die Minijobs zusammen bis zur Grenze, zusätzlich an die Minijob-Zentrale 101 · 6000.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "in": ["minijob", "kurzfristig", "werkstudent"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "weitererMinijobNebenJaegFreierHauptbeschaeftigung",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2002",
+              "pkvBestand2026"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "0",
           "reason": "Beamte, Richter, Soldaten oder Pensionäre mit Anspruch auf Beihilfe oder Heilfürsorge: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 2, 6, Abs. 3 SGB V).",
           "when": {
@@ -18834,7 +19193,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "check": true
@@ -18911,7 +19271,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "check": true
@@ -18946,7 +19307,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "check": true
@@ -18980,7 +19342,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "reason": "Über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V), freiwillig gesetzlich versichert, Firmenzahler laut Arbeitgeber."
@@ -19014,7 +19377,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "reason": "Über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V), freiwillig gesetzlich versichert, Selbstzahler laut Arbeitgeber."
@@ -19079,7 +19443,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "check": true
@@ -19114,7 +19479,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "check": true
@@ -19175,7 +19541,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "check": true
@@ -19202,7 +19569,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "check": true
@@ -19228,7 +19596,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "check": true,
@@ -19243,7 +19612,7 @@
                 "any": [
                   {
                     "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
+                    "in": ["minijob", "kurzfristig", "werkstudent"]
                   },
                   {
                     "all": [
@@ -19256,6 +19625,18 @@
                           "field": "agArbeitszeitmodell",
                           "equals": "altersteilzeit"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       }
                     ]
                   }
@@ -19306,7 +19687,7 @@
                 "any": [
                   {
                     "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
+                    "in": ["minijob", "kurzfristig", "werkstudent"]
                   },
                   {
                     "all": [
@@ -19319,6 +19700,18 @@
                           "field": "agArbeitszeitmodell",
                           "equals": "altersteilzeit"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       }
                     ]
                   }
@@ -19373,7 +19766,7 @@
                 "any": [
                   {
                     "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
+                    "in": ["minijob", "kurzfristig", "werkstudent"]
                   },
                   {
                     "all": [
@@ -19386,6 +19779,18 @@
                           "field": "agArbeitszeitmodell",
                           "equals": "altersteilzeit"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       }
                     ]
                   }
@@ -19462,7 +19867,7 @@
                 "any": [
                   {
                     "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
+                    "in": ["minijob", "kurzfristig", "werkstudent"]
                   },
                   {
                     "all": [
@@ -19475,6 +19880,18 @@
                           "field": "agArbeitszeitmodell",
                           "equals": "altersteilzeit"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       }
                     ]
                   }
@@ -19534,7 +19951,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           }
         },
@@ -19556,7 +19974,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "check": true
@@ -19673,7 +20092,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "check": true
@@ -19718,7 +20138,55 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "3",
+          "reason": "Privat oder anderweitig versichert; ob die Person von der Krankenversicherungspflicht befreit ist (§ 8 SGB V), weiß sie nicht. Mit einer Befreiung, die für diese Beschäftigung gilt, 0; sonst versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V). Den Bescheid der Krankenkasse anfordern. Neben einer Altersvollrente, ab 2027 auch einer Teilrente von mehr als zwei Dritteln, einer Rente wegen voller Erwerbsminderung, einer ihr entsprechenden Rente eines Versorgungswerks oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 44 Abs. 2 S. 1 Nr. 4, § 50 Abs. 1, § 243 SGB V).",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig"]
+              },
+              {
+                "field": "kvBefreiung",
+                "equals": "unbekannt"
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter", "emVoll", "versorgungswerkAndere"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "in": ["alter", "dienstunfaehigkeit"]
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "in": ["altersvoll", "emVoll"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "teilrenteUeberZweiDrittel",
+                        "equals": "ja"
+                      },
+                      {
+                        "not": {
+                          "field": "agBeschaeftigungsbeginn",
+                          "onOrBefore": "2026-12-31"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
             ]
           },
           "check": true
@@ -19784,6 +20252,53 @@
                 "equals": true
               }
             ]
+          },
+          "check": true
+        },
+        {
+          "value": "3",
+          "reason": "Zurzeit nicht versichert und ab 55 Jahren: War die Person in den letzten fünf Jahren nicht gesetzlich versichert und mindestens die Hälfte dieser Zeit versicherungsfrei, befreit oder hauptberuflich selbständig, ist sie versicherungsfrei (§ 6 Abs. 3a SGB V) – dann 0. Der Fragebogen fragt hier nicht danach: bitte klären. Sonst versicherungspflichtig – Krankenkasse wählen lassen. Neben einer Altersvollrente, ab 2027 auch einer Teilrente von mehr als zwei Dritteln, einer Rente wegen voller Erwerbsminderung, einer ihr entsprechenden Rente eines Versorgungswerks oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 44 Abs. 2 S. 1 Nr. 4, § 50 Abs. 1, § 243 SGB V).",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "keine"
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter", "emVoll", "versorgungswerkAndere"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "in": ["alter", "dienstunfaehigkeit"]
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "in": ["altersvoll", "emVoll"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "teilrenteUeberZweiDrittel",
+                        "equals": "ja"
+                      },
+                      {
+                        "not": {
+                          "field": "agBeschaeftigungsbeginn",
+                          "onOrBefore": "2026-12-31"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "ab55Jahren",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
           },
           "check": true
         },
@@ -19934,10 +20449,40 @@
         },
         {
           "value": "1",
+          "reason": "Privat oder anderweitig versichert; ob die Person von der Krankenversicherungspflicht befreit ist (§ 8 SGB V), weiß sie nicht. Mit einer Befreiung, die für diese Beschäftigung gilt, 0; sonst versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V). Den Bescheid der Krankenkasse anfordern.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig"]
+              },
+              {
+                "field": "kvBefreiung",
+                "equals": "unbekannt"
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
           "reason": "Privat oder anderweitig versichert, aber kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen.",
           "when": {
             "field": "krankenversicherung",
             "in": ["privat", "anderweitig"]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Zurzeit nicht versichert und ab 55 Jahren: War die Person in den letzten fünf Jahren nicht gesetzlich versichert und mindestens die Hälfte dieser Zeit versicherungsfrei, befreit oder hauptberuflich selbständig, ist sie versicherungsfrei (§ 6 Abs. 3a SGB V) – dann 0. Der Fragebogen fragt hier nicht danach: bitte klären. Sonst versicherungspflichtig – Krankenkasse wählen lassen.",
+          "when": {
+            "field": "krankenversicherung",
+            "equals": "keine"
+          },
+          "test": {
+            "fn": "ab55Jahren",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
           },
           "check": true
         },
@@ -20234,7 +20779,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           },
           "check": true
@@ -20513,7 +21059,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -20597,7 +21144,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -20654,7 +21202,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -20778,7 +21327,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -20865,7 +21415,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -20927,7 +21478,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -21019,7 +21571,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -21106,7 +21659,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -21168,7 +21722,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -21295,19 +21850,6 @@
               }
             ]
           }
-        },
-        {
-          "value": "1",
-          "reason": "Befreiungsantrag erst nach dem Monat des Beschäftigungsbeginns beim Arbeitgeber eingegangen: bis dahin rentenversicherungspflichtig; die Befreiung wirkt ab Beginn des Eingangsmonats, dann 5 melden (im nicht vorgeschriebenen Praktikum während des Studiums 0) (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1, Beispiel 36).",
-          "when": {
-            "field": "rvBefreiungWunsch",
-            "equals": "ja"
-          },
-          "test": {
-            "fn": "inSpaeteremMonat",
-            "args": ["agRvBefreiungEingang", "agBeschaeftigungsbeginn"]
-          },
-          "check": true
         },
         {
           "value": "1",
@@ -21597,10 +22139,135 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Minijob. Die Person ist in einem anderen laufenden Minijob von der Rentenversicherungspflicht befreit: Die Befreiung gilt einheitlich, auch für später aufgenommene Minijobs (§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.4) – Pauschalbeitrag des Arbeitgebers."
+        },
+        {
+          "value": "1",
+          "reason": "Befreiungsantrag erst nach dem Monat des Beschäftigungsbeginns beim Arbeitgeber eingegangen: bis dahin rentenversicherungspflichtig; die Befreiung wirkt ab Beginn des Eingangsmonats, dann 5 melden (im nicht vorgeschriebenen Praktikum während des Studiums 0) (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1, Beispiel 36).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rvBefreiungWunsch",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntBefreiungVerspaetet",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo",
+              "agRvBefreiungEingang"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Befreiungsantrag erst nach dem Monat des Beschäftigungsbeginns beim Arbeitgeber eingegangen: bis dahin rentenversicherungspflichtig; die Befreiung wirkt ab Beginn des Eingangsmonats, dann 5 melden (im nicht vorgeschriebenen Praktikum während des Studiums 0) (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1, Beispiel 36).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "field": "rvBefreiungWunsch",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigNebenKurzfristigenBefreiungVerspaetet",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "agRvBefreiungEingang"
+            ]
+          },
+          "check": true
         },
         {
           "value": "1",
@@ -21947,7 +22614,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Minijob. Die Person gibt an, in einem anderen Minijob schon befreit zu sein, nennt aber keinen laufenden: Die Befreiung endet mit dem letzten befreiten Minijob (Geringfügigkeits-Richtlinien B 2.2.4.1, 2.2.4.4), ohne neuen Antrag also rentenversicherungspflichtig. Bestand der frühere Minijob bei diesem Arbeitgeber und liegt sein Ende weniger als zwei Monate zurück, gilt sie weiter, dann 5.",
@@ -22258,7 +22926,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "check": true
@@ -22355,7 +23024,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -22903,6 +23573,7 @@
               "jobRvBefreit",
               "auslandsrenteArt",
               "pensionSeit",
+              "status",
               "agRvVerzichtEingang"
             ]
           },
@@ -23108,7 +23779,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "check": true
@@ -23153,7 +23825,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -23526,7 +24199,7 @@
         },
         {
           "value": "1",
-          "reason": "Vorruhestandsgeld: in der Regel rentenversicherungspflichtig (Personengruppe 108 kennt 0, 1, 2).",
+          "reason": "Vorruhestandsgeld: rentenversicherungspflichtig, wenn die Person unmittelbar vor Beginn rentenversicherungspflichtig war (§ 3 S. 1 Nr. 4 SGB VI) – sonst 0; bitte prüfen (Personengruppe 108 kennt 0 und 1).",
           "when": {
             "field": "agBeschaeftigungsart",
             "equals": "vorruhestand"
@@ -23643,7 +24316,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -23727,7 +24401,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -23784,7 +24459,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -23830,7 +24506,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -23991,7 +24668,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -24078,7 +24756,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -24140,7 +24819,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -24232,7 +24912,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -24319,7 +25000,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -24381,7 +25063,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -25161,8 +25844,7 @@
           "when": {
             "field": "rentenart",
             "equals": "emVoll"
-          },
-          "check": true
+          }
         },
         {
           "value": "0",
@@ -25529,6 +26211,36 @@
         },
         {
           "value": "1",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "svpflichtig"
+              },
+              {
+                "field": "agArbeitszeitmodell",
+                "equals": "altersteilzeit"
+              }
+            ]
+          },
+          "test": {
+            "fn": "hoechstensGeringfuegigkeitsgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss"
+            ]
+          },
+          "check": true,
+          "reason": "Altersteilzeit mit einem Entgelt bis zur Geringfügigkeitsgrenze: voller Beitrag nur, wenn die Beschäftigung versicherungspflichtig ist und kein Minijob (siehe Personengruppe)."
+        },
+        {
+          "value": "1",
           "reason": "Arbeitslosenversicherungspflichtig: voller Beitrag."
         }
       ]
@@ -25637,7 +26349,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -25721,7 +26434,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -25778,7 +26492,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -25824,7 +26539,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -26052,7 +26768,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -26139,7 +26856,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -26201,7 +26919,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -26293,7 +27012,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -26380,7 +27100,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -26442,7 +27163,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -26834,7 +27556,7 @@
                 "any": [
                   {
                     "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
+                    "in": ["minijob", "kurzfristig", "werkstudent"]
                   },
                   {
                     "all": [
@@ -26847,6 +27569,18 @@
                           "field": "agArbeitszeitmodell",
                           "equals": "altersteilzeit"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       }
                     ]
                   }
@@ -27089,7 +27823,7 @@
                 "any": [
                   {
                     "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
+                    "in": ["minijob", "kurzfristig", "werkstudent"]
                   },
                   {
                     "all": [
@@ -27102,6 +27836,18 @@
                           "field": "agArbeitszeitmodell",
                           "equals": "altersteilzeit"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       }
                     ]
                   }
@@ -27152,7 +27898,7 @@
                 "any": [
                   {
                     "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
+                    "in": ["minijob", "kurzfristig", "werkstudent"]
                   },
                   {
                     "all": [
@@ -27165,6 +27911,18 @@
                           "field": "agArbeitszeitmodell",
                           "equals": "altersteilzeit"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       }
                     ]
                   }
@@ -27219,7 +27977,7 @@
                 "any": [
                   {
                     "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
+                    "in": ["minijob", "kurzfristig", "werkstudent"]
                   },
                   {
                     "all": [
@@ -27232,6 +27990,18 @@
                           "field": "agArbeitszeitmodell",
                           "equals": "altersteilzeit"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       }
                     ]
                   }
@@ -27291,7 +28061,8 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
           }
         },
@@ -27375,7 +28146,25 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Wie in der Krankenversicherung: Privat oder anderweitig versichert; ob eine Befreiung besteht (§ 8 SGB V), weiß die Person nicht. Mit ihr 0, sonst auch pflegeversichert (§ 20 Abs. 1 SGB XI). Dann auch die Elterneigenschaft und Zahl der Kinder unter 25 erfragen, soweit nicht angegeben (§ 55 Abs. 3, 3a SGB XI).",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig"]
+              },
+              {
+                "field": "kvBefreiung",
+                "equals": "unbekannt"
+              }
             ]
           },
           "check": true
@@ -27461,8 +28250,22 @@
               "agBav",
               "bavBeitrag",
               "bavZuschuss",
-              "pkvBestand2026"
+              "pkvBestand2026",
+              "elternzeitAnderswo"
             ]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Zurzeit nicht versichert und ab 55 Jahren: mit der Krankenkasse auch pflegeversichert, außer die Person ist nach § 6 Abs. 3a SGB V versicherungsfrei (siehe Krankenversicherung) – dann 0.",
+          "when": {
+            "field": "krankenversicherung",
+            "equals": "keine"
+          },
+          "test": {
+            "fn": "ab55Jahren",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
           },
           "check": true
         },
@@ -27791,7 +28594,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -27913,7 +28717,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -28000,7 +28805,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -28062,7 +28868,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -28154,7 +28961,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -28241,7 +29049,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
@@ -28303,7 +29112,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -28548,7 +29358,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -28605,7 +29416,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
@@ -28651,7 +29463,8 @@
               "elternzeitAnderswo",
               "jobRvBefreit",
               "auslandsrenteArt",
-              "pensionSeit"
+              "pensionSeit",
+              "status"
             ]
           }
         },
@@ -29024,7 +29837,29 @@
         },
         {
           "value": "0",
-          "reason": "Arbeitsentgelt über 2.000 € im Monat: kein Übergangsbereich."
+          "reason": "Kein Übergangsbereich: Das regelmäßige Monatsentgelt, mit dem der versicherungspflichtigen anderen Beschäftigungen zusammen (Rundschreiben Übergangsbereich, Tz. 4.2.2), liegt nicht zwischen der Geringfügigkeitsgrenze und 2.000 €.",
+          "test": {
+            "fn": "nichtImUebergangsbereich",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo"
+            ]
+          }
+        },
+        {
+          "value": "0",
+          "reason": "Das Monatsentgelt fehlt: ohne Angabe kein Übergangsbereich.",
+          "check": true
         }
       ]
     },
@@ -29417,6 +30252,48 @@
             ]
           },
           "reason": "Teilzeit, unbefristet laut Arbeitgeber. Ein duales Studium endet in der Regel mit dem Vertrag; ist er befristet, gilt 4.",
+          "check": true
+        },
+        {
+          "value": "1",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["kurzfristig", "freiwilligendienst"]
+              },
+              {
+                "field": "agBefristet",
+                "equals": false
+              },
+              {
+                "field": "agArbeitszeitform",
+                "equals": "vollzeit"
+              }
+            ]
+          },
+          "reason": "Vollzeit, unbefristet laut Arbeitgeber. Eine kurzfristige Aushilfe und ein Freiwilligendienst enden in der Regel an einem festen Tag; ist die Beschäftigung befristet, gilt 3.",
+          "check": true
+        },
+        {
+          "value": "2",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["kurzfristig", "freiwilligendienst"]
+              },
+              {
+                "field": "agBefristet",
+                "equals": false
+              },
+              {
+                "field": "agArbeitszeitform",
+                "equals": "teilzeit"
+              }
+            ]
+          },
+          "reason": "Teilzeit, unbefristet laut Arbeitgeber. Eine kurzfristige Aushilfe und ein Freiwilligendienst enden in der Regel an einem festen Tag; ist die Beschäftigung befristet, gilt 4.",
           "check": true
         },
         {

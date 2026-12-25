@@ -340,7 +340,8 @@ const CASES: Record<string, Row[]> = {
       aushilfe(frueher('2026-04-01', '2026-05-31', '42')),
       verlaengerung(),
       '101 (p) · 3111 (p)',
-      '101 (p) · 3111 (p)',
+      // Since the first entry on 01.04.2026 it lasts more than ten weeks.
+      '101 (p) · 1111',
     ],
     [
       'Verlängerung über den Jahreswechsel, nicht eingetragen',

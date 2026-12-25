@@ -245,6 +245,7 @@ describe('check hints — definition rules', () => {
     expect(Object.keys(HINT_TESTS).sort()).toEqual([
       'ab55Jahren',
       'andereBeschaeftigungAusbildung',
+      'andereBeschaeftigungAusland',
       'andereBeschaeftigungFreiwilligendienst',
       'anderesKalenderjahr',
       'belegSpaeterErstellt',
@@ -252,11 +253,13 @@ describe('check hints — definition rules', () => {
       'einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze',
       'geringfuegigEntlohnt',
       'geringfuegigEntlohntBefreiungRechtzeitig',
+      'geringfuegigEntlohntBefreiungVerspaetet',
       'geringfuegigEntlohntNachRegelaltersgrenze',
       'geringfuegigEntlohntNebenBefreitemMinijob',
       'geringfuegigEntlohntOhneAnderenMinijob',
       'geringfuegigEntlohntVerzichtNachBeginn',
       'geringfuegigNebenKurzfristigen',
+      'geringfuegigNebenKurzfristigenBefreiungVerspaetet',
       'geringfuegigNebenKurzfristigenOhneAnderenMinijob',
       'geringfuegigNebenKurzfristigenUndBefreitemMinijob',
       'geringfuegigNebenKurzfristigenVerzichtNachBeginn',
@@ -277,9 +280,11 @@ describe('check hints — definition rules', () => {
       'mehrAls26WochenUeber20Stunden',
       'mindestens15Wochenstunden',
       'minijobNebenHauptbeschaeftigung',
+      'nichtImUebergangsbereich',
       'nichtKurzfristigGegeben',
       'nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze',
       'nichtUeberMassgeblicheJahresarbeitsentgeltgrenze',
+      'nurZusammenKeinMinijob',
       'nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze',
       'pluginHalberAnsatz',
       'plzAuslandFormat',
@@ -965,11 +970,19 @@ describe('Entgeltumwandlung in the pay tests', () => {
     expect(within('600.00', null, [], [])?.holds).toBe(true);
   });
 
-  it('caps the free part at 4 % of the BBG RV and marks more as uncertain', () => {
+  it('caps the free part at 4 % of the BBG RV and marks several contracts above it as uncertain', () => {
     const capped = within('940.00', 'umwandlung', ['400.00'], ['0.00']);
-    // 940 € − 338 € = 602 €: within; the 62 € above the cap stay Arbeitsentgelt.
-    expect(capped).toMatchObject({ holds: true, uncertain: true });
+    // 940 € − 338 € = 602 €: within; the 62 € above the cap stay Arbeitsentgelt. One contract with
+    // known amounts has one limit, so nothing is open (audit of December 2026).
+    expect(capped?.holds).toBe(true);
+    expect(capped?.uncertain).toBeUndefined();
     expect(within('942.00', 'umwandlung', ['400.00'], ['0.00'])?.holds).toBe(false);
+    // Two contracts may each have a limit of their own.
+    expect(within('940.00', 'umwandlung', ['200.00', '200.00'], ['0.00', '0.00'])).toMatchObject({
+      holds: true,
+      uncertain: true,
+    });
+    expect(within('940.00', 'beides', ['400.00'], [null as never])?.uncertain).toBe(true);
   });
 
   it('is uncertain when a contribution is missing', () => {

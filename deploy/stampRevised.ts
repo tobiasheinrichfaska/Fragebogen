@@ -58,6 +58,8 @@ function committedText(root: string, path: string): string | undefined {
       cwd: root,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
+      // Node's default of 1 MB is less than a large draft: it read as not committed, never stamped.
+      maxBuffer: 64 * 1024 * 1024,
     });
   } catch {
     return undefined;

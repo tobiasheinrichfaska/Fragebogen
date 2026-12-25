@@ -642,6 +642,20 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
 - **Aktivrente** (§ 3 Nr. 21 EStG): nur, wenn der Arbeitgeber Rentenbeiträge nach § 168 Abs. 1 Nr. 1, 1d
   oder Abs. 3, § 172 Abs. 1 oder § 172a SGB VI zahlt, also nicht im Minijob und nicht in einer kurzfristigen
   Beschäftigung.
+- **Nachtrag vom 25.12.2026** (Fundstellen der Geringfügigkeits-Richtlinien 2026 als „B“):
+  - Eine Aushilfe neben einer Hauptbeschäftigung, einer selbständigen Tätigkeit oder einem Dienst ist
+    grundsätzlich nicht berufsmäßig (B 2.3.3.1, Beispiel 39); frühere Beschäftigungen im Jahr ändern das nicht.
+  - Frei bleibt der zuerst _aufgenommene_ Minijob (B 2.2.2.2). Bei einer Änderung zählt dafür der Ersteintritt →
+    prüfen, wenn ein anderer Minijob vor der Änderung begann. Auch die Zehn-Wochen- und die Wochenfrist laufen ab
+    dem Ersteintritt.
+  - In der Elternzeit zählt die ruhende Hauptbeschäftigung nicht mit (B 2.2.2.4), also auch nicht für die
+    Jahresarbeitsentgeltgrenze.
+  - Altersteilzeit setzt eine versicherungspflichtige Beschäftigung voraus (§ 2 Abs. 1 Nr. 2 AltTZG): bis zur
+    Geringfügigkeitsgrenze 103, prüfen; mit einem Minijob oder einer Aushilfe nur ein Hinweis.
+  - Für die 20 Stunden der Werkstudentenregel zählt auch eine selbständige Tätigkeit (Rundschreiben Studenten und
+    Praktikanten vom 23.11.2016, Tz. A 1.2.4) → Prüfhinweis, der Fragebogen fragt nicht danach.
+  - Weitere Beschäftigung im Ausland: zuständig ist nur ein Staat (Art. 11, 13 VO (EG) Nr. 883/2004, _nicht_ am Text
+    gelesen) → Prüfhinweis.
 
 ## Quellen
 
