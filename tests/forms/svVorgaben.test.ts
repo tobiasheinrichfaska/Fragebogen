@@ -71,23 +71,14 @@ const resultOf = (c: Case): Assessment => {
 interface Deviation {
   /** What the app proposes today. */
   app: Partial<Record<Aspect, string>>;
-  gruppe: keyof typeof GROUPS;
+  /** A key of GROUPS. */
+  gruppe: string;
 }
 
-// Why the app differs from an official example; open for Tobias' decision (2026-11-02). A fix of
-// the definition makes the test fail until the entry is removed here.
-const GROUPS = {
-  A: 'Kurzfristige Aushilfe: Zeitgrenzen, Regelmäßigkeit und Vorbeschäftigungen wirken nicht auf den Vorschlag',
-  B: 'Berufsmäßigkeit: Entgelte anderer kurzfristiger Beschäftigungen werden nicht mitgerechnet',
-  C: 'Werkstudenten und freiwillige Praktika: 20-Stunden-Grenze und Vorrang von 109/110 fehlen',
-  D: 'Versorgungswerk im Minijob: Minijob-Regel der RV steht vor der Versorgungswerk-Regel',
-  E: 'JAEG bei mehreren Beschäftigungen: erster Minijob wird mitgezählt, KV im zweiten Minijob',
-  F: 'Summe für den Übergangsbereich: zählt nicht nur versicherungspflichtige Entgelte, Ausschlüsse fehlen',
-  G: 'Entgeltumwandlung senkt das Entgelt für die Minijob-Grenze nicht',
-  H: 'Ausbildung oder Praktikum ohne Arbeitsentgelt: keine Antwort „ohne Entgelt“',
-  I: 'Eingang des Befreiungsantrags nach dem Beginnmonat verschiebt die Befreiung nicht',
-  K: 'Studierende in einer als Minijob oder versicherungspflichtig gewählten Beschäftigung: Werkstudentenprivileg nicht geprüft (Wochenstunden nur bei „Werkstudent“ gefragt)',
-} as const;
+// Causes why the app differs from an official example, by letter, and the cases concerned. Both are
+// empty: every deviation found so far is fixed (CLAUDE.md, „Official examples as tests“). A new one is
+// listed here until it is decided; a fix of the definition makes the test fail until its entry is removed.
+const GROUPS: Record<string, string> = {};
 
 const KNOWN_DEVIATIONS: Record<string, Deviation> = {};
 
@@ -162,6 +153,8 @@ describe('the official cases themselves', () => {
   it('records every known deviation for an existing, mappable case', () => {
     const ids = new Set(MAPPABLE.map((c) => c.id));
     expect(Object.keys(KNOWN_DEVIATIONS).filter((id) => !ids.has(id))).toEqual([]);
+    const causes = Object.values(KNOWN_DEVIATIONS).map((d) => d.gruppe);
+    expect(causes.filter((gruppe) => !(gruppe in GROUPS))).toEqual([]);
   });
 
   // A household Minijob (GFR-29) and an unständige Beschäftigung (BA-01) are excluded, not guessed.
