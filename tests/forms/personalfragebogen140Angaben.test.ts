@@ -5,6 +5,7 @@
 import { fieldsById, missingRequired, visibleFields } from '../../src/logic/form';
 import { fillingHints } from '../../src/logic/hints';
 import { normalizeFieldValue } from '../../src/logic/normalize';
+import { availableOptions } from '../../src/logic/optionConditions';
 import {
   createQuestionnaire,
   currentPart,
@@ -171,6 +172,22 @@ describe('the health insurer of a person who becomes insured with the job (§ 17
     );
     expect(fieldOf('gewaehlteKrankenkasse').suggestionsFrom).toBe('gkvKrankenkassen202610');
     expect(fieldOf('gewaehlteKrankenkasse').help).toMatch(/zuletzt versichert.*Arbeitgeber/);
+  });
+
+  // Audit 2026-12-25: the RV and AV contributions go to the last Krankenkasse (§ 28i SGB IV).
+  it.each(['anderweitig', 'keine', 'privat'])(
+    'asks for the last one with Beihilfe or Heilfürsorge: %s',
+    (krankenversicherung) => {
+      const answers = person({ status: 'beamter', beamtBeihilfe: true, krankenversicherung });
+      expect(asked('person', 'pkvLetzteKrankenkasse', answers)).toBe(true);
+      const kein = { ...answers, artLautVereinbarung: 'minijob' };
+      expect(asked('person', 'pkvLetzteKrankenkasse', kein)).toBe(false);
+    },
+  );
+
+  it('asks for only one of the two', () => {
+    const answers = person({ krankenversicherung: 'anderweitig' });
+    expect(asked('person', 'pkvLetzteKrankenkasse', answers)).toBe(false);
   });
 });
 
@@ -692,6 +709,19 @@ describe('reason and written form of a fixed term', () => {
     expect(asked('arbeitgeber', 'agBefristetBis', late)).toBe(true);
   });
 
+  // Audit 2026-12-25: a prescribed internship is no employment contract either (§ 26 BBiG).
+  it.each(['pflichtStudium', 'pflichtVorNach'])('are not asked: internship %s', (kind) => {
+    const job = praktikum({ ...FIXED, agPraktikumArt: kind, agBefristungSchriftlich: 'nein' });
+    expect(askedOf(job, before)).toEqual(REASON.slice(0, 2));
+    expect(askedOf(job)).toEqual([]);
+    expect(about(job)).toEqual([]);
+    expect(asked('arbeitgeber', 'agBefristetBis', job)).toBe(true);
+  });
+
+  it('are still asked of a voluntary internship', () => {
+    expect(askedOf(praktikum(FIXED))).toEqual(REASON);
+  });
+
   it('are still asked of an employment contract', () => {
     expect(askedOf(employer(FIXED))).toEqual(REASON);
     expect(about(employer(FIXED))).toEqual(['befristungNachBeginn']);
@@ -851,5 +881,58 @@ describe('an impossible end or number', () => {
     expect(answer(job, id, wrong, before)).toBe('taken');
     expect(answer(job, id, wrong)).not.toBe('taken');
     expect(answer(job, id, right)).toBe('taken');
+  });
+});
+
+// Audit 2026-12-25.
+describe('impossible and missing answers', () => {
+  const column = (id: string) => {
+    const found = fieldOf('kinderNichtAbrufbar').columns?.find((c) => c.id === id);
+    if (found === undefined) throw new Error(id);
+    return found;
+  };
+
+  it('refuses a birth date of a child in the future or long ago and too many at once', () => {
+    const date = column('kindGeburtsdatum');
+    expect(normalizeFieldValue(date, '05.01.2062').ok).toBe(false);
+    expect(normalizeFieldValue(date, '01.01.1850').ok).toBe(false);
+    expect(normalizeFieldValue(date, '05.01.2026').ok).toBe(true);
+    const several = column('kindMehrlinge');
+    expect(normalizeFieldValue(several, '99').ok).toBe(false);
+    expect(normalizeFieldValue(several, '3').ok).toBe(true);
+  });
+
+  it('names the longer limits of farms wherever three months or 70 working days stand', () => {
+    const texts = [
+      ...['artLautVereinbarung', 'agBeschaeftigungsart'].map(
+        (id) =>
+          fieldOf(id).options?.find((o) => ['aushilfe', 'kurzfristig'].includes(o.id))?.label ?? '',
+      ),
+      ...[
+        'vorbeschJahr',
+        'agKurzfristigBis',
+        'agKurzfristigArbeitstage',
+        'agRahmenvereinbarung',
+      ].map((id) => fieldOf(id).because ?? ''),
+      ...[
+        'kurzfristigVorbeschaeftigung',
+        'befristungLaengerAlsAushilfe',
+        'befristungLaengerAlsPraktikum',
+      ].map((id) => form.definition.checkHints?.find((h) => h.id === id)?.message ?? ''),
+    ];
+    for (const text of texts) expect(text).toMatch(/15 Wochen oder 90 Arbeitstage/);
+  });
+
+  it('offers the A1 for work abroad and for persons insured abroad', () => {
+    const offered = (more: Answers) =>
+      availableOptions(
+        form.definition,
+        fieldOf('agUnterlagen'),
+        dataOf('arbeitgeber', employer(more)),
+        () => undefined,
+      ).some((option) => option.id === 'a1');
+    expect(offered({ agArbeitsortBundesland: 'ausland' })).toBe(true);
+    expect(offered({ agAuslandSvBetrieb: true, agSvAusland: true })).toBe(true);
+    expect(offered({ agArbeitsortBundesland: 'BY' })).toBe(false);
   });
 });

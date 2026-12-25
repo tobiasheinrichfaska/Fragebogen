@@ -384,7 +384,7 @@ const CASES: Record<string, Row[]> = {
     ],
     [
       'kurzfristig bleibt kurzfristig',
-      student(),
+      student({ artLautVereinbarung: 'aushilfe', vorbeschJahr: false }),
       shortTerm({
         agKurzfristigBis: '2026-04-30',
         agBefristetBis: '2026-04-30',

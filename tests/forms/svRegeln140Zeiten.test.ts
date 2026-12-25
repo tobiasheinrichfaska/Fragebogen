@@ -47,7 +47,8 @@ const sommer = (more: Answers = {}) =>
     ...more,
   });
 const praktikant = (more: Answers = {}) => person({ artLautVereinbarung: 'praktikum', ...more });
-const aushilfe = (more: Answers = {}) => person({ artLautVereinbarung: 'aushilfe', ...more });
+const aushilfe = (more: Answers = {}) =>
+  person({ artLautVereinbarung: 'aushilfe', vorbeschJahr: false, ...more });
 const schulende = (planNachSchule: string): Answers => ({
   geburtsdatum: '2007-05-17',
   status: 'schulende',
@@ -240,7 +241,7 @@ const CASES: Record<string, Row[]> = {
     ],
     [
       'Studium ohne Beurlaubung',
-      student({ artLautVereinbarung: 'aushilfe' }),
+      student({ artLautVereinbarung: 'aushilfe', vorbeschJahr: false }),
       sommer(),
       '110 · 0000',
       '110 · 0000',

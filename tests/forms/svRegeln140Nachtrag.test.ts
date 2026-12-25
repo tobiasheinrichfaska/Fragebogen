@@ -5,6 +5,8 @@
 // Fictitious persons. Not legal advice.
 import { proposalLine } from '../../src/logic/derivations';
 import { checkHints } from '../../src/logic/hints';
+import type { FieldValue } from '../../src/logic/model';
+import { availableOptions } from '../../src/logic/optionConditions';
 import { assess, shownValue, type Answers } from '../support/svCase';
 import {
   before,
@@ -20,6 +22,7 @@ import {
   shortTerm,
   student,
   training,
+  vorruhestand,
   werkstudent,
   withBoth,
 } from '../support/svRegeln';
@@ -359,7 +362,8 @@ describe('Altersteilzeit', () => {
       agBefristetBis: '2026-04-30',
       agKurzfristigArbeitstage: '30',
     });
-    expect(proposals(p, aushilfe)).toBe('110 · 0000');
+    const helfer = { ...p, artLautVereinbarung: 'aushilfe', vorbeschJahr: false };
+    expect(proposals(helfer, aushilfe)).toBe('110 · 0000');
     for (const a of [klein, aushilfe]) expect(hints(p, a)).toContain('altersteilzeitMinijob');
     expect(hints(p, atz({}))).not.toContain('altersteilzeitMinijob');
   });
@@ -475,5 +479,172 @@ describe('other jobs that ended before the start', () => {
     expect(hints(beendet, a)).toEqual(hints(p, a));
     const versichert = employer({ agMonatsentgelt: '1500.00' });
     expect(all(beendet, versichert)).toBe(all(p, versichert));
+  });
+});
+
+// Second audit round of 2026-12-25.
+describe('a short-term job of a person who was not asked about earlier jobs of the year', () => {
+  const vorher: Answers = {
+    vorbeschJahr: true,
+    vorbeschaeftigungen: [
+      {
+        rowId: 'r1',
+        vbArbeitgeber: 'Beispiel GmbH',
+        vbVon: '2026-02-01',
+        vbBis: '2026-04-15',
+        vbArt: 'kurzfristig',
+        vbArbeitstage: '50',
+      },
+    ],
+  };
+  const sommer = (more: Answers = {}) =>
+    shortTerm({ agBeschaeftigungsbeginn: '2026-06-01', agKurzfristigArbeitstage: '45', ...more });
+
+  it.each(['minijob', 'festeStelle', 'ausbildung'])('is to be checked: %s', (kind) => {
+    const p = person({ ...vorher, artLautVereinbarung: kind });
+    expect(proposals(p, sommer(), before)).toBe('110 · 0000');
+    expect(proposals(p, sommer())).toBe('110 (p) · 0000 (p)');
+    expect(text(p, sommer())).toContain('nicht nach früheren Beschäftigungen');
+    expect(hints(p, sommer())).toContain('vorbeschaeftigungNichtGefragt');
+  });
+
+  it('also up to the Minijob limit with a person who may be berufsmäßig', () => {
+    const p = person({ artLautVereinbarung: 'minijob', status: 'arbeitslos' });
+    expect(proposals(p, sommer({ agMonatsentgelt: '500.00' }))).toBe('110 (p) · 0000 (p)');
+  });
+
+  it('is named for a Werkstudent job and an internship of up to three months too', () => {
+    const p = student({ artLautVereinbarung: 'festeStelle' });
+    const befristet = { agBefristet: true, agBefristetBis: '2026-04-30' };
+    for (const a of [werkstudent(befristet), praktikum({ agPraktikumBis: '2026-04-30' })])
+      expect(hints(p, a)).toContain('vorbeschaeftigungNichtGefragt');
+    expect(hints(p, employer())).not.toContain('vorbeschaeftigungNichtGefragt');
+  });
+
+  it('stays without a check when the person was asked', () => {
+    const p = person({ artLautVereinbarung: 'aushilfe', vorbeschJahr: false });
+    expect(proposals(p, sommer())).toBe('110 · 0000');
+    expect(hints(p, sommer())).not.toContain('vorbeschaeftigungNichtGefragt');
+    const asked = person({ ...vorher, artLautVereinbarung: 'aushilfe' });
+    expect(proposals(asked, sommer())).toBe('101 (p) · 3111 (p)');
+  });
+});
+
+// § 5 Abs. 4 S. 1 Nr. 2 SGB VI: "eine Versorgung nach Erreichen einer Altersgrenze"; BSG vom
+// 17.06.1999, B 12 KR 18/98 R: one for Dienstunfähigkeit too, once the Altersgrenze is reached.
+describe('a Pension wegen Dienstunfähigkeit after the Altersgrenze', () => {
+  const pensioner = (more: Answers = {}) =>
+    person({
+      geburtsdatum: '1957-05-17',
+      status: 'ruhestand',
+      bezugPension: true,
+      pensionArt: 'dienstunfaehigkeit',
+      beamtBeihilfe: true,
+      krankenversicherung: 'privat',
+      rvNieVersichert: 'nein',
+      ...more,
+    });
+  const field = form.definition.sections
+    .flatMap((section) => section.fields)
+    .find((f) => f.id === 'pensionArt');
+  if (field === undefined) throw new Error('pensionArt');
+  const offered = (data: Record<string, FieldValue>) =>
+    availableOptions(form.definition, field, { bezugPension: true, ...data }, () => undefined).map(
+      (option) => option.id,
+    );
+
+  it('is answered as a Versorgung wegen Alters', () => {
+    expect(offered({ geburtsdatum: '1957-05-17' })).toEqual(['alter']);
+    expect(offered({ geburtsdatum: '1960-01-17', ragErreicht: 'ja' })).toEqual(['alter']);
+    expect(offered({ geburtsdatum: '1990-05-17' })).toEqual(['alter', 'dienstunfaehigkeit']);
+    expect(field.options?.find((o) => o.id === 'alter')?.label).toMatch(/Dienstunfähigkeit/);
+    expect(proposals(pensioner({ pensionArt: 'alter', rvVerzicht: 'nein' }), employer())).toBe(
+      '119 · 0320',
+    );
+  });
+
+  it.each<[string, Answers, string]>([
+    ['insured job', employer(), '101 (p) · 0120 (p)'],
+    ['Minijob', minijob(), '109 · 0100 (p)'],
+  ])('is to be checked where the old answer stands: %s', (_name, a, now) => {
+    expect(proposals(pensioner(), a)).toBe(now);
+    expect(text(pensioner(), a)).toMatch(
+      /Dienstunfähigkeit.*altersgrenze.*Versorgung wegen Alters/,
+    );
+  });
+
+  it('is to be checked where the birth date contradicts the answer about the Altersgrenze', () => {
+    const p = pensioner({ geburtsdatum: '1959-12-17', ragErreicht: 'unbekannt' });
+    expect(text(p, employer())).toMatch(/Dienstunfähigkeit.*altersgrenze.*Versorgung wegen Alters/);
+  });
+
+  it('leaves the proposal before the Altersgrenze as it is', () => {
+    expect(proposals(pensioner({ geburtsdatum: '1990-05-17' }), employer())).toBe('101 · 0110');
+  });
+});
+
+// § 41 Abs. 2 SGB VI: § 14 Abs. 2 S. 2 TzBfG does not bar it after the Regelaltersgrenze.
+describe('a second fixed term without Sachgrund', () => {
+  const wieder = employer({
+    agFrueherBeschaeftigt: true,
+    agErsteintritt: '1990-01-01',
+    agBefristet: true,
+    agBefristungsart: 'kalender',
+    agBefristetBis: '2027-02-28',
+    agBefristungsgrund: 'ohneSachgrund',
+    agBefristungSchriftlich: 'ja',
+    agBefristungSchriftlichAm: '2026-02-01',
+  });
+  const about = (geburtsdatum: string) =>
+    hints(person({ geburtsdatum }), wieder).filter((id) => id.startsWith('sachgrundlos'));
+
+  it('is allowed within limits after the Regelaltersgrenze', () => {
+    expect(about('1958-03-10')).toEqual(['sachgrundlosNachRegelaltersgrenze']);
+    const message = hintText(
+      person({ geburtsdatum: '1958-03-10' }),
+      wieder,
+      'sachgrundlosNachRegelaltersgrenze',
+    );
+    expect(message).toMatch(/acht Jahre.*zwölf/);
+  });
+
+  it('is as a rule not allowed before it', () => {
+    expect(about('1990-05-17')).toEqual(['sachgrundlosVorbeschaeftigung']);
+    expect(about('1961-05-17')).toEqual(['sachgrundlosVorbeschaeftigung']);
+  });
+});
+
+describe('cases the proposals cannot settle', () => {
+  it('excludes an Einstiegsqualifizierung instead of proposing a Minijob', () => {
+    const p = person({ status: 'schulende', geburtsdatum: '2008-02-17' });
+    const eq = praktikum({
+      agPraktikumArt: 'einstiegsqualifizierung',
+      agMonatsentgelt: '276.00',
+    });
+    expect(exclusions(p, eq)).toEqual(['einstiegsqualifizierung']);
+    expect(proposals(p, eq)).toBe('– · –');
+    expect(form.definition.limits?.join(' ')).toContain('Einstiegsqualifizierung');
+  });
+
+  it('asks to compare a Vorruhestandsgeld with the former pay (§ 5 Abs. 3 SGB V)', () => {
+    const p = person({ artLautVereinbarung: 'vorruhestand', geburtsdatum: '1965-05-17' });
+    const reasons = text(p, vorruhestand({ agVorruhestandBetrag: '800.00' }));
+    expect(proposals(p, vorruhestand({ agVorruhestandBetrag: '800.00' }))).toBe('108 · 3101 (p)');
+    expect(reasons).toMatch(/KV 3[^\n]*65 %/);
+    expect(reasons).toMatch(/PV 1[^\n]*65 %/);
+  });
+
+  it('names the quota admission for a short-term job of a foreigner (§ 8 Abs. 2a SGB IV)', () => {
+    const fremd = person({
+      deutscheStaatsangehoerigkeit: false,
+      andereStaatsangehoerigkeit: 'georgisch',
+      artLautVereinbarung: 'aushilfe',
+      vorbeschJahr: false,
+    });
+    expect(hintText(fremd, shortTerm(), 'kurzfristigKontingent')).toMatch(/Kontingent/);
+    expect(hints(fremd, employer())).not.toContain('kurzfristigKontingent');
+    expect(hints({ ...fremd, deutscheStaatsangehoerigkeit: true }, shortTerm())).not.toContain(
+      'kurzfristigKontingent',
+    );
   });
 });

@@ -607,7 +607,9 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Kasse; ohne Angabe binnen zwei Wochen meldet dieser ihn bei der letzten an, ohne eine letzte bei einer
   wählbaren Kasse, und unterrichtet ihn in Textform (§ 175 Abs. 3 S. 1, 2 SGB V). Gefragt werden deshalb
   freiwillig auch zurzeit nicht oder anderweitig Versicherte ohne Beihilfe oder Heilfürsorge, nicht im
-  Minijob und in der Aushilfe.
+  Minijob und in der Aushilfe. Mit Beihilfe oder Heilfürsorge besteht nur in der Krankenversicherung keine
+  Pflicht; gefragt wird dann wie bei privat Versicherten nach der letzten Kasse, an die die Beiträge zur Renten- und
+  Arbeitslosenversicherung gehen (§ 28i SGB IV).
 - **Inklusionsbetrieb:** Personengruppe 127 (nicht abgedeckt) nur im Anschluss an eine Beschäftigung in einer
   anerkannten Werkstatt für behinderte Menschen (DEÜV Anlage 2); andere behinderte Beschäftigte sind
   gewöhnlich beschäftigt.
@@ -636,7 +638,7 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
 - **Sachgrund und Schriftform der Befristung** (seit 1.4.0): § 14 TzBfG gilt für Arbeitsverträge. Ein
   Berufsausbildungsverhältnis ist kein Arbeitsverhältnis in diesem Sinne (BAG, Urteil vom 21.09.2011 – 7 AZR
   375/10, zu § 14 Abs. 2 S. 2) und endet mit der Ausbildungsdauer (§ 21 Abs. 1 BBiG). Bei Ausbildung, dualem
-  Studium und Freiwilligendienst fragt der Fragebogen deshalb nicht nach Grund und Schriftform. Zu § 14
+  Studium, Freiwilligendienst und vorgeschriebenem Praktikum fragt der Fragebogen deshalb nicht nach Grund und Schriftform. Zu § 14
   Abs. 4 selbst wurde keine Entscheidung _gefunden_, für duales Studium und Freiwilligendienst keine
   maßgebliche Quelle. Eine frühere Ausbildung beim selben Arbeitgeber hindert eine Befristung ohne Sachgrund nicht.
 - **Aktivrente** (§ 3 Nr. 21 EStG): nur, wenn der Arbeitgeber Rentenbeiträge nach § 168 Abs. 1 Nr. 1, 1d
@@ -656,6 +658,19 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
     Praktikanten vom 23.11.2016, Tz. A 1.2.4) → Prüfhinweis, der Fragebogen fragt nicht danach.
   - Weitere Beschäftigung im Ausland: zuständig ist nur ein Staat (Art. 11, 13 VO (EG) Nr. 883/2004, _nicht_ am Text
     gelesen) → Prüfhinweis.
+  - Pension wegen Dienstunfähigkeit: Nach Erreichen einer Altersgrenze ist auch sie eine Versorgung nach § 5 Abs. 4
+    S. 1 Nr. 2 SGB VI (BSG, Urteil vom 17.06.1999 – B 12 KR 18/98 R), also 119 und RV 3, im Minijob RV 5.
+  - Sachgrundlose Befristung nach der Regelaltersgrenze: trotz früherer Beschäftigung beim selben Arbeitgeber
+    zulässig, zusammen höchstens acht Jahre und zwölf Verträge (§ 41 Abs. 2 SGB VI) → eigener Prüfhinweis.
+  - Vorruhestandsgeld: Kranken- und Pflegeversicherung nur ab 65 % des früheren Bruttoarbeitsentgelts (§ 5 Abs. 3
+    SGB V, § 20 Abs. 2 SGB XI); der Fragebogen fragt das nicht → prüfen.
+  - Einstiegsqualifizierung (§ 54a SGB III): Die Bundesagentur für Arbeit nennt sie ein sozialversicherungspflichtiges
+    Praktikum (_nur über Suchergebnisse gelesen_). Als betriebliche Berufsbildung ist sie auch mit kleiner
+    Vergütung kein Minijob (§ 7 Abs. 1 S. 1 Nr. 1 SGB V) → Sonderfall, gesperrt.
+  - Drittstaatsangehörige im Kontingent für die kurzzeitige Beschäftigung (§ 15d BeschV) sind nie kurzfristig
+    beschäftigt (§ 8 Abs. 2a SGB IV); für Saisonkräfte (§ 15a BeschV) und EU-Bürger gilt das nicht → Prüfhinweis.
+  - In der Landwirtschaft gelten 15 Wochen oder 90 Arbeitstage statt drei Monate oder 70 Arbeitstage (§ 8 Abs. 1 Nr. 2
+    SGB IV); die Texte nennen beides.
 
 ## Quellen
 

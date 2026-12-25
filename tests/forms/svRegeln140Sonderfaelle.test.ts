@@ -142,7 +142,8 @@ describe('waiver of the freedom from the RV (§ 5 Abs. 4 S. 2 SGB VI)', () => {
       '120 (p) · 3121 (p)',
       '119 (p) · 3321 (p)',
     ],
-    ['Vorruhestandsgeld', rentner(pension), vorruhestand(), '108 · 3101', '108 · 3301 (p)'],
+    // The 65 % of § 5 Abs. 3 SGB V are not asked, so the KV is always to be checked.
+    ['Vorruhestandsgeld', rentner(pension), vorruhestand(), '108 · 3101 (p)', '108 · 3301 (p)'],
   ])('works only from its receipt: %s', (_name, p, a, onTime, late) => {
     expect(proposals(p, { ...a, ...eingang('2026-03-01') }), 'on the first day').toBe(onTime);
     expect(proposals(p, { ...a, ...eingang('2026-02-10') }), 'before').toBe(onTime);

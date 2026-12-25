@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T00:16",
+  "revised": "2026-12-25T00:29",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -1076,20 +1076,34 @@
           "label": "Grund der Pension",
           "question": "Weshalb beziehen Sie Ihre Pension?",
           "required": true,
-          "purpose": "Versicherungsfreiheit in der Rentenversicherung nur bei Pension wegen Alters (§ 5 Abs. 4 Nr. 2 SGB VI)",
+          "purpose": "Versicherungsfreiheit in der Rentenversicherung bei einer Pension nach Erreichen einer Altersgrenze (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI)",
           "showIf": {
             "field": "bezugPension",
             "equals": true
           },
-          "because": "Nur eine Pension wegen Alters macht in der Rentenversicherung frei (§ 5 Abs. 4 Nr. 2 SGB VI); deshalb wird der Grund nur bei Pensionären gefragt.",
+          "because": "Nur eine Pension nach Erreichen einer Altersgrenze macht in der Rentenversicherung frei (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI) – auch eine, die wegen Dienstunfähigkeit begonnen hat (BSG, Urteil vom 17.06.1999 – B 12 KR 18/98 R). Deshalb wird der Grund nur bei Pensionären gefragt; ab der Regelaltersgrenze gilt immer „wegen Alters“.",
           "options": [
             {
               "id": "alter",
-              "label": "wegen Alters"
+              "label": "wegen Alters – auch nach Dienstunfähigkeit, wenn die Altersgrenze inzwischen erreicht ist"
             },
             {
               "id": "dienstunfaehigkeit",
-              "label": "wegen Dienstunfähigkeit"
+              "label": "wegen Dienstunfähigkeit, Altersgrenze noch nicht erreicht",
+              "showIf": {
+                "not": {
+                  "any": [
+                    {
+                      "field": "geburtsdatum",
+                      "onOrBefore": "1959-11-02"
+                    },
+                    {
+                      "field": "ragErreicht",
+                      "equals": "ja"
+                    }
+                  ]
+                }
+              }
             }
           ]
         },
@@ -1306,7 +1320,7 @@
               }
             ]
           },
-          "because": "Wer die Regelaltersgrenze erreicht hat, aber keine Vollrente und keine Versorgung wegen Alters bezieht, ist nur rentenversicherungsfrei, wenn er bis dahin nie versichert war oder sich die Beiträge hat erstatten lassen (§ 5 Abs. 4 S. 1 Nr. 3 SGB VI).",
+          "because": "Wer die Regelaltersgrenze erreicht hat, aber keine Vollrente und keine Versorgung wegen Alters (dazu zählt nach der Altersgrenze auch eine Pension, die wegen Dienstunfähigkeit begonnen hat) bezieht, ist nur rentenversicherungsfrei, wenn er bis dahin nie versichert war oder sich die Beiträge hat erstatten lassen (§ 5 Abs. 4 S. 1 Nr. 3 SGB VI).",
           "options": [
             {
               "id": "nein",
@@ -1332,7 +1346,7 @@
           "type": "choice",
           "label": "Rentenbeiträge trotz Versicherungsfreiheit im Alter",
           "question": "Möchten Sie in dieser Beschäftigung trotzdem Rentenbeiträge zahlen, um Ihre Rente zu erhöhen?",
-          "help": "Mit einer Altersvollrente nach der Regelaltersgrenze, einer Versorgung wegen Alters oder wenn Sie bis zur Regelaltersgrenze nie versichert waren, sind Sie rentenversicherungsfrei. Sie können darauf verzichten; der Verzicht gilt für die Dauer der Beschäftigung und wird auf Papier mit eigenhändiger Unterschrift erklärt.",
+          "help": "Mit einer Altersvollrente nach der Regelaltersgrenze, einer Versorgung wegen Alters (auch nach Dienstunfähigkeit, sobald die Altersgrenze erreicht ist) oder wenn Sie bis zur Regelaltersgrenze nie versichert waren, sind Sie rentenversicherungsfrei. Sie können darauf verzichten; der Verzicht gilt für die Dauer der Beschäftigung und wird auf Papier mit eigenhändiger Unterschrift erklärt.",
           "required": true,
           "purpose": "Verzicht auf die Versicherungsfreiheit in der Rentenversicherung (§ 5 Abs. 4 Satz 2 SGB VI)",
           "showIf": {
@@ -1371,7 +1385,7 @@
               }
             ]
           },
-          "because": "Nur wer nach § 5 Abs. 4 S. 1 SGB VI rentenversicherungsfrei ist (Vollrente wegen Alters nach der Regelaltersgrenze, Versorgung wegen Alters, nie versichert oder Beiträge erstattet), kann darauf verzichten (§ 5 Abs. 4 S. 2 SGB VI).",
+          "because": "Nur wer nach § 5 Abs. 4 S. 1 SGB VI rentenversicherungsfrei ist (Vollrente wegen Alters nach der Regelaltersgrenze, Versorgung nach Erreichen einer Altersgrenze, nie versichert oder Beiträge erstattet), kann darauf verzichten (§ 5 Abs. 4 S. 2 SGB VI).",
           "options": [
             {
               "id": "nein",
@@ -1575,7 +1589,7 @@
             },
             {
               "id": "aushilfe",
-              "label": "eine Aushilfe für höchstens 3 Monate oder 70 Arbeitstage"
+              "label": "eine Aushilfe für höchstens 3 Monate oder 70 Arbeitstage (in der Landwirtschaft 15 Wochen oder 90 Arbeitstage)"
             },
             {
               "id": "ausbildung",
@@ -1638,7 +1652,8 @@
               "pflichtVorNach": "pflicht",
               "orientierung": "freiwillig",
               "begleitend": "freiwillig",
-              "freiwillig": "freiwillig"
+              "freiwillig": "freiwillig",
+              "einstiegsqualifizierung": "freiwillig"
             }
           }
         },
@@ -1898,7 +1913,7 @@
               }
             ]
           },
-          "because": "Eine Aushilfe – auch eine kurz befristete Werkstudenten-Beschäftigung oder ein kurzes, nicht vorgeschriebenes Praktikum – ist nur kurzfristig, solange im Kalenderjahr zusammen höchstens 3 Monate oder 70 Arbeitstage erreicht werden, auch mit Zeiten bei demselben Arbeitgeber (§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien B 2.3.2; Rundschreiben Studenten und Praktikanten Tz. C 1, Beispiel 4); bei anderen Beschäftigungen zählen frühere Beschäftigungen dafür nicht.",
+          "because": "Eine Aushilfe – auch eine kurz befristete Werkstudenten-Beschäftigung oder ein kurzes, nicht vorgeschriebenes Praktikum – ist nur kurzfristig, solange im Kalenderjahr zusammen höchstens 3 Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage, erreicht werden, auch mit Zeiten bei demselben Arbeitgeber (§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien B 2.3.2; Rundschreiben Studenten und Praktikanten Tz. C 1, Beispiel 4); bei anderen Beschäftigungen zählen frühere Beschäftigungen dafür nicht.",
           "help": "Es kommt auf das Jahr des Beginns an: Bei einem Beginn im Februar 2027 zählt das Jahr 2027. Auch eine Beschäftigung, die im Jahr davor begonnen hat und in dieses Jahr hineinreicht, zählt, ebenso bei einer Verlängerung die bisherige Zeit.",
           "carryOver": false
         },
@@ -2090,8 +2105,24 @@
           "showIf": {
             "all": [
               {
-                "field": "krankenversicherung",
-                "equals": "privat"
+                "any": [
+                  {
+                    "field": "krankenversicherung",
+                    "equals": "privat"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "krankenversicherung",
+                        "in": ["anderweitig", "keine"]
+                      },
+                      {
+                        "field": "beamtBeihilfe",
+                        "equals": true
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "not": {
@@ -2101,7 +2132,7 @@
               }
             ]
           },
-          "because": "Bei privat Versicherten gehen die Beiträge zur Renten- und Arbeitslosenversicherung an die zuletzt zuständige gesetzliche Krankenkasse (§ 28i SGB IV). Im Minijob und in der kurzfristigen Aushilfe entfällt die Frage: Die Beiträge gehen dort an die Minijob-Zentrale oder fallen nicht an.",
+          "because": "Bei privat Versicherten und bei Personen mit Beihilfe oder Heilfürsorge ohne gesetzliche Krankenversicherung gehen die Beiträge zur Renten- und Arbeitslosenversicherung an die zuletzt zuständige gesetzliche Krankenkasse (§ 28i SGB IV). Im Minijob und in der kurzfristigen Aushilfe entfällt die Frage: Die Beiträge gehen dort an die Minijob-Zentrale oder fallen nicht an.",
           "suggestionsFrom": "gkvKrankenkassen202610"
         },
         {
@@ -2133,7 +2164,7 @@
               }
             ]
           },
-          "because": "Wer zurzeit nicht oder anderweitig versichert ist, wird mit der Beschäftigung in der Regel versicherungspflichtig und nennt dem Arbeitgeber die gewählte Krankenkasse (§ 175 Abs. 3 SGB V). Mit Anspruch auf Beihilfe oder Heilfürsorge, im Minijob und in der kurzfristigen Aushilfe entfällt die Frage: Dort besteht keine Versicherungspflicht.",
+          "because": "Wer zurzeit nicht oder anderweitig versichert ist, wird mit der Beschäftigung in der Regel versicherungspflichtig und nennt dem Arbeitgeber die gewählte Krankenkasse (§ 175 Abs. 3 SGB V). Mit Anspruch auf Beihilfe oder Heilfürsorge besteht in der Krankenversicherung keine Versicherungspflicht; dort wird nur nach der letzten Krankenkasse gefragt, an die die Beiträge zur Renten- und Arbeitslosenversicherung gehen. Im Minijob und in der kurzfristigen Aushilfe entfallen beide Fragen.",
           "suggestionsFrom": "gkvKrankenkassen202610"
         },
         {
@@ -3208,6 +3239,8 @@
               "id": "kindGeburtsdatum",
               "role": "person",
               "type": "date",
+              "minDate": "1876-01-01",
+              "maxDate": "today",
               "label": "Geburtsdatum",
               "required": true,
               "purpose": "Beitrag zur Pflegeversicherung nach Elterneigenschaft und Zahl der Kinder unter 25 (§ 55 Abs. 3, 3a SGB XI); Abgleich mit dem digitalen Abruf beim Bundeszentralamt für Steuern (§ 55a SGB XI)"
@@ -3221,7 +3254,9 @@
               "required": false,
               "purpose": "Zahl der Kinder unter 25 für den Beitrag zur Pflegeversicherung (§ 55 Abs. 3a SGB XI), ohne Namen der Kinder",
               "decimals": 0,
-              "min": 2
+              "min": 2,
+              "max": 9,
+              "warnAbove": 3
             },
             {
               "id": "kindVerhaeltnis",
@@ -3751,7 +3786,7 @@
               }
             ]
           },
-          "because": "Bei einer früheren Beschäftigung oder bei einer Änderung eines bestehenden Arbeitsverhältnisses weicht der erste Eintritt vom jetzigen Beginn ab; er zählt für die Betriebszugehörigkeit und schließt eine sachgrundlose Befristung grundsätzlich aus, außer nach einer Berufsausbildung (§ 14 Abs. 2 S. 2 TzBfG); bei einer kurzfristigen Beschäftigung zählen auch die früheren Zeiten bei demselben Arbeitgeber (Geringfügigkeits-Richtlinien B 2.3.2).",
+          "because": "Bei einer früheren Beschäftigung oder bei einer Änderung eines bestehenden Arbeitsverhältnisses weicht der erste Eintritt vom jetzigen Beginn ab; er zählt für die Betriebszugehörigkeit und schließt eine sachgrundlose Befristung grundsätzlich aus, außer nach einer Berufsausbildung (§ 14 Abs. 2 S. 2 TzBfG) und, in Grenzen, nach der Regelaltersgrenze (§ 41 Abs. 2 SGB VI); bei einer kurzfristigen Beschäftigung zählen auch die früheren Zeiten bei demselben Arbeitgeber (Geringfügigkeits-Richtlinien B 2.3.2).",
           "purpose": "Betriebszugehörigkeit; Vorbeschäftigung bei Befristungen (§ 14 Abs. 2 S. 2 TzBfG); Zeitgrenzen der kurzfristigen Beschäftigung (§ 8 Abs. 1 Nr. 2 SGB IV)"
         },
         {
@@ -4533,7 +4568,7 @@
             },
             {
               "id": "kurzfristig",
-              "label": "kurzfristige Aushilfe (höchstens 3 Monate oder 70 Arbeitstage)"
+              "label": "kurzfristige Aushilfe (höchstens 3 Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage)"
             },
             {
               "id": "ausbildung",
@@ -4587,6 +4622,7 @@
           "type": "money",
           "label": "Vorruhestandsgeld im Monat",
           "question": "Wie hoch ist das Vorruhestandsgeld im Monat (brutto)?",
+          "help": "In der Kranken- und Pflegeversicherung ist das Vorruhestandsgeld nur versicherungspflichtig, wenn es mindestens 65 % des früheren Bruttoarbeitsentgelts beträgt und die Person unmittelbar vorher versicherungspflichtig war. Liegt es darunter, sagen Sie das bitte der lohnabrechnenden Stelle.",
           "required": true,
           "showIf": {
             "field": "agBeschaeftigungsart",
@@ -4622,7 +4658,7 @@
             "field": "agBeschaeftigungsart",
             "equals": "kurzfristig"
           },
-          "because": "Nur eine kurzfristige Aushilfe ist an 3 Monate oder 70 Arbeitstage im Kalenderjahr gebunden (§ 8 Abs. 1 Nr. 2 SGB IV); dafür werden Ende, Arbeitstage und eine Rahmenvereinbarung gebraucht."
+          "because": "Nur eine kurzfristige Aushilfe ist an 3 Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage, im Kalenderjahr gebunden (§ 8 Abs. 1 Nr. 2 SGB IV); dafür werden Ende, Arbeitstage und eine Rahmenvereinbarung gebraucht."
         },
         {
           "id": "agKurzfristigArbeitstage",
@@ -4636,7 +4672,7 @@
             "field": "agBeschaeftigungsart",
             "equals": "kurzfristig"
           },
-          "because": "Nur eine kurzfristige Aushilfe ist an 3 Monate oder 70 Arbeitstage im Kalenderjahr gebunden (§ 8 Abs. 1 Nr. 2 SGB IV); dafür werden Ende, Arbeitstage und eine Rahmenvereinbarung gebraucht.",
+          "because": "Nur eine kurzfristige Aushilfe ist an 3 Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage, im Kalenderjahr gebunden (§ 8 Abs. 1 Nr. 2 SGB IV); dafür werden Ende, Arbeitstage und eine Rahmenvereinbarung gebraucht.",
           "decimals": 0,
           "min": 1,
           "max": 366,
@@ -4655,7 +4691,7 @@
             "field": "agBeschaeftigungsart",
             "equals": "kurzfristig"
           },
-          "because": "Nur eine kurzfristige Aushilfe ist an 3 Monate oder 70 Arbeitstage im Kalenderjahr gebunden (§ 8 Abs. 1 Nr. 2 SGB IV); dafür werden Ende, Arbeitstage und eine Rahmenvereinbarung gebraucht."
+          "because": "Nur eine kurzfristige Aushilfe ist an 3 Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage, im Kalenderjahr gebunden (§ 8 Abs. 1 Nr. 2 SGB IV); dafür werden Ende, Arbeitstage und eine Rahmenvereinbarung gebraucht."
         },
         {
           "id": "agPraktikumArt",
@@ -4690,6 +4726,10 @@
             {
               "id": "freiwillig",
               "label": "anderes freiwilliges Praktikum"
+            },
+            {
+              "id": "einstiegsqualifizierung",
+              "label": "Einstiegsqualifizierung vor einer Ausbildung (§ 54a SGB III)"
             }
           ]
         },
@@ -4989,10 +5029,16 @@
                   "field": "agBeschaeftigungsart",
                   "in": ["ausbildung", "dualesStudium", "freiwilligendienst"]
                 }
+              },
+              {
+                "not": {
+                  "field": "agPraktikumArt",
+                  "in": ["pflichtStudium", "pflichtVorNach"]
+                }
               }
             ]
           },
-          "because": "Nur eine Befristung braucht einen Sachgrund oder die Voraussetzungen einer Befristung ohne Sachgrund (§ 14 Abs. 1, 2 TzBfG). Ausbildung, duales Studium und Freiwilligendienst sind ohnehin auf Zeit angelegt; dort entfällt die Frage.",
+          "because": "Nur eine Befristung braucht einen Sachgrund oder die Voraussetzungen einer Befristung ohne Sachgrund (§ 14 Abs. 1, 2 TzBfG). Ausbildung, duales Studium, Freiwilligendienst und vorgeschriebenes Praktikum sind ohnehin auf Zeit angelegt und keine Arbeitsverhältnisse in diesem Sinne; dort entfällt die Frage.",
           "purpose": "Wirksamkeit der Befristung (§ 14 Abs. 1, 2 TzBfG)",
           "options": [
             {
@@ -5057,10 +5103,16 @@
                   "field": "agBeschaeftigungsart",
                   "in": ["ausbildung", "dualesStudium", "freiwilligendienst"]
                 }
+              },
+              {
+                "not": {
+                  "field": "agPraktikumArt",
+                  "in": ["pflichtStudium", "pflichtVorNach"]
+                }
               }
             ]
           },
-          "because": "Eine Befristung ist nur mit schriftlicher Vereinbarung wirksam; sonst gilt das Arbeitsverhältnis als unbefristet (§ 14 Abs. 4, § 16 TzBfG). Ausbildung, duales Studium und Freiwilligendienst sind ohnehin auf Zeit angelegt; dort entfällt die Frage.",
+          "because": "Eine Befristung ist nur mit schriftlicher Vereinbarung wirksam; sonst gilt das Arbeitsverhältnis als unbefristet (§ 14 Abs. 4, § 16 TzBfG). Ausbildung, duales Studium, Freiwilligendienst und vorgeschriebenes Praktikum sind ohnehin auf Zeit angelegt und keine Arbeitsverhältnisse in diesem Sinne; dort entfällt die Frage.",
           "purpose": "Wirksamkeit der Befristung (§ 14 Abs. 4, § 16 TzBfG)",
           "options": [
             {
@@ -6661,10 +6713,18 @@
             },
             {
               "id": "a1",
-              "label": "A1-Bescheinigung (Beschäftigung im Ausland)",
+              "label": "A1-Bescheinigung (Arbeit im Ausland oder Versicherung in einem anderen Staat)",
               "showIf": {
-                "field": "agSvAusland",
-                "equals": true
+                "any": [
+                  {
+                    "field": "agSvAusland",
+                    "equals": true
+                  },
+                  {
+                    "field": "agArbeitsortBundesland",
+                    "equals": "ausland"
+                  }
+                ]
               }
             },
             {
@@ -7376,8 +7436,72 @@
           }
         ]
       },
-      "message": "Frühere Beschäftigungen im Kalenderjahr des Beginns: Die Zeitgrenzen einer kurzfristigen Beschäftigung (3 Monate oder 70 Arbeitstage) gelten zusammengerechnet, auch mit Zeiten bei demselben Arbeitgeber.",
+      "message": "Frühere Beschäftigungen im Kalenderjahr des Beginns: Die Zeitgrenzen einer kurzfristigen Beschäftigung (3 Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage) gelten zusammengerechnet, auch mit Zeiten bei demselben Arbeitgeber.",
       "source": "§ 8 Abs. 1 Nr. 2 SGB IV"
+    },
+    {
+      "id": "vorbeschaeftigungNichtGefragt",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "praktikum"
+                  },
+                  {
+                    "field": "agPraktikumArt",
+                    "in": ["orientierung", "begleitend", "freiwillig"]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "field": "agBefristet",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "field": "vorbeschJahr",
+              "answered": true
+            }
+          }
+        ]
+      },
+      "message": "Die Person wurde nach ihren Angaben zur Art der Beschäftigung nicht nach früheren Beschäftigungen im Kalenderjahr gefragt. Soll die Beschäftigung kurzfristig sein, bitte erfragen: Frühere Zeiten zählen für die Zeitgrenzen und können sie berufsmäßig machen.",
+      "source": "§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien B 2.3.2, B 2.3.3.3"
+    },
+    {
+      "id": "kurzfristigKontingent",
+      "when": {
+        "all": [
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "kurzfristig"
+          },
+          {
+            "field": "deutscheStaatsangehoerigkeit",
+            "equals": false
+          }
+        ]
+      },
+      "message": "Keine deutsche Staatsangehörigkeit: Wurde die Person aus einem Drittstaat im Kontingent für die kurzzeitige Beschäftigung zugelassen (§ 15d BeschV), ist die Aushilfe nie kurzfristig, sondern versicherungspflichtig. Bitte den Aufenthaltstitel oder die Arbeitserlaubnis ansehen; für Staatsangehörige der EU und andere Zulassungen (zum Beispiel als Saisonkraft nach § 15a BeschV) gilt das nicht.",
+      "source": "§ 8 Abs. 2a SGB IV; § 15d BeschV"
     },
     {
       "id": "minijobNebenAnderen",
@@ -8434,7 +8558,7 @@
         "fn": "spaeterAls",
         "args": ["agBefristetBis", "agKurzfristigBis"]
       },
-      "message": "Das Arbeitsverhältnis ist länger befristet, als bei „Ende der Aushilfe“ angegeben: bitte klären, welches Ende gilt. Der Vorschlag zur Sozialversicherung rechnet mit dem früheren; gilt das spätere, sind die drei Monate oder 70 Arbeitstage einer kurzfristigen Beschäftigung vielleicht überschritten.",
+      "message": "Das Arbeitsverhältnis ist länger befristet, als bei „Ende der Aushilfe“ angegeben: bitte klären, welches Ende gilt. Der Vorschlag zur Sozialversicherung rechnet mit dem früheren; gilt das spätere, sind die drei Monate oder 70 Arbeitstage einer kurzfristigen Beschäftigung (in der Landwirtschaft 15 Wochen oder 90 Arbeitstage) vielleicht überschritten.",
       "source": "§ 8 Abs. 1 Nr. 2 SGB IV",
       "showWhileFilling": true
     },
@@ -8448,7 +8572,7 @@
         "fn": "spaeterAls",
         "args": ["agBefristetBis", "agPraktikumBis"]
       },
-      "message": "Das Arbeitsverhältnis ist länger befristet, als bei „Ende des Praktikums“ angegeben: bitte klären, welches Ende gilt. Der Vorschlag zur Sozialversicherung rechnet mit dem früheren; gilt das spätere, sind die drei Monate oder 70 Arbeitstage einer kurzfristigen Beschäftigung vielleicht überschritten.",
+      "message": "Das Arbeitsverhältnis ist länger befristet, als bei „Ende des Praktikums“ angegeben: bitte klären, welches Ende gilt. Der Vorschlag zur Sozialversicherung rechnet mit dem früheren; gilt das spätere, sind die drei Monate oder 70 Arbeitstage einer kurzfristigen Beschäftigung (in der Landwirtschaft 15 Wochen oder 90 Arbeitstage) vielleicht überschritten.",
       "source": "§ 8 Abs. 1 Nr. 2 SGB IV",
       "showWhileFilling": true
     },
@@ -8466,8 +8590,33 @@
           }
         ]
       },
+      "test": {
+        "fn": "regelaltersgrenzeNichtErreicht",
+        "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+      },
       "message": "Sachgrundlose Befristung trotz früherer Beschäftigung beim selben Arbeitgeber: grundsätzlich unzulässig, Ausnahmen nur bei sehr lange zurückliegender oder ganz anders gearteter Vorbeschäftigung. Eine frühere Berufsausbildung beim selben Arbeitgeber zählt nicht als Vorbeschäftigung.",
       "source": "§ 14 Abs. 2 S. 2 TzBfG; BVerfG, Beschluss vom 06.06.2018 – 1 BvL 7/14; BAG, Urteil vom 21.09.2011 – 7 AZR 375/10"
+    },
+    {
+      "id": "sachgrundlosNachRegelaltersgrenze",
+      "when": {
+        "all": [
+          {
+            "field": "agBefristungsgrund",
+            "equals": "ohneSachgrund"
+          },
+          {
+            "field": "agFrueherBeschaeftigt",
+            "equals": true
+          }
+        ]
+      },
+      "test": {
+        "fn": "regelaltersgrenzeErreicht",
+        "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+      },
+      "message": "Sachgrundlose Befristung nach früherer Beschäftigung beim selben Arbeitgeber: Die Person hat die Regelaltersgrenze erreicht, deshalb ist das zulässig – der einzelne Vertrag höchstens zwei Jahre, bei höchstens drei Verlängerungen; alle zusammen höchstens acht Jahre und höchstens zwölf befristete Verträge. Bitte die bisherigen befristeten Verträge mit diesem Arbeitgeber prüfen.",
+      "source": "§ 41 Abs. 2 SGB VI; § 14 Abs. 2 TzBfG"
     },
     {
       "id": "mehrfachUeberBbgMonatsentgelt",
@@ -8946,7 +9095,7 @@
   "limits": [
     "Eine Änderung eines bestehenden Arbeitsverhältnisses (z. B. Arbeitszeit, Entgelt, Befristung, Wechsel vom Minijob) füllt er als vollständigen Fragebogen mit dem Stand ab dem Tag der Änderung aus; die Sozialversicherung wird beurteilt wie bei einer neuen Beschäftigung ab diesem Tag. Zwei Ausnahmen: Bei einer kurzfristigen Beschäftigung zählt die bisherige Zeit bei demselben Arbeitgeber mit; fehlt sie bei den früheren Beschäftigungen, ist der Vorschlag zu prüfen. Und steigt der Verdienst erst durch die Änderung über die Jahresarbeitsentgeltgrenze, gilt der Vorschlag bis zum Ende des Kalenderjahres. Der Mitarbeiter in der Lohnabrechnung bleibt derselbe: die Kanzlei wählt dort „vorhandenen ergänzen“.",
     "Der Fragebogen entscheidet nicht über Versicherungspflicht, Personengruppe und Beitragsgruppen. Er sammelt die Angaben und gibt Prüfhinweise; die Beurteilung trifft die lohnabrechnende Stelle.",
-    "Sonderfälle (Heimarbeit, Werkstätten und Einrichtungen, Seefahrt, knappschaftliche Betriebe, mitarbeitende Familienangehörige und Nebenerwerbslandwirte in der Landwirtschaft, unständige Beschäftigung, Haushaltsscheck, FELEG, Vorstände von Aktiengesellschaften, Geistliche und Ordensangehörige, Beschäftigte mit beamtenrechtlicher Absicherung) schließt er über Vorfragen aus: Dann sind Abschließen und Weitergeben gesperrt.",
+    "Sonderfälle (Heimarbeit, Werkstätten und Einrichtungen, Seefahrt, knappschaftliche Betriebe, mitarbeitende Familienangehörige und Nebenerwerbslandwirte in der Landwirtschaft, unständige Beschäftigung, Einstiegsqualifizierung, Haushaltsscheck, FELEG, Vorstände von Aktiengesellschaften, Geistliche und Ordensangehörige, Beschäftigte mit beamtenrechtlicher Absicherung) schließt er über Vorfragen aus: Dann sind Abschließen und Weitergeben gesperrt.",
     "Die Werte dieser Fassung (z. B. die Minijob-Grenze von 603 € im Jahr 2026 und 633 € im Jahr 2027 und die Rechengrößen der Sozialversicherung) gelten für einen Beschäftigungsbeginn in den Jahren 2026 und 2027; maßgeblich sind jeweils die Werte des Jahres, in dem die Beschäftigung beginnt.",
     "Bei mehreren Beschäftigungen erfasst er die Entgelte und weist auf die Beitragsbemessungs- und die Jahresarbeitsentgeltgrenze hin. Die anteilige Beitragsberechnung und das Verfahren mit der Krankenkasse übernimmt die Lohnabrechnung.",
     "Steuerklasse, Kinderfreibeträge und Kirchensteuermerkmal sind nur vorläufige Angaben für die erste Abrechnung; maßgeblich sind die abgerufenen ELStAM.",
@@ -9949,6 +10098,15 @@
       },
       "message": "Beschäftigung in einem knappschaftlichen Betrieb: knappschaftliche Rentenversicherung und Datenbaustein Knappschaft/See.",
       "source": "DEÜV-Rundschreiben 2026 Tz. 1.3.5"
+    },
+    {
+      "id": "einstiegsqualifizierung",
+      "when": {
+        "field": "agPraktikumArt",
+        "equals": "einstiegsqualifizierung"
+      },
+      "message": "Einstiegsqualifizierung: eine sozialversicherungspflichtige betriebliche Berufsbildung, auch bei einer Vergütung bis zur Minijob-Grenze.",
+      "source": "§ 54a SGB III; § 7 Abs. 1 S. 1 Nr. 1 SGB V"
     }
   ],
   "derivations": [
@@ -10398,6 +10556,192 @@
                     }
                   ]
                 }
+              },
+              {
+                "not": {
+                  "field": "vorbeschJahr",
+                  "answered": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegeben",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Person hat eine andere Art der Beschäftigung angegeben und wurde deshalb nicht nach früheren Beschäftigungen im Kalenderjahr gefragt: Mit ihnen können die Zeitgrenzen überschritten oder die Beschäftigung berufsmäßig sein (§ 8 Abs. 1 Nr. 2 SGB IV) – bitte erfragen.",
+          "check": true
+        },
+        {
+          "value": "110",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "field": "vorbeschJahr",
+                  "answered": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Person hat eine andere Art der Beschäftigung angegeben und wurde deshalb nicht nach früheren Beschäftigungen im Kalenderjahr gefragt: Mit ihnen können die Zeitgrenzen überschritten oder die Beschäftigung berufsmäßig sein (§ 8 Abs. 1 Nr. 2 SGB IV) – bitte erfragen.",
+          "check": true
+        },
+        {
+          "value": "110",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "equals": "offen"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -10671,7 +11015,7 @@
         },
         {
           "value": "109",
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): mit diesem Entgelt ein Minijob.",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): mit diesem Entgelt ein Minijob.",
           "when": {
             "field": "agBeschaeftigungsart",
             "equals": "kurzfristig"
@@ -16939,7 +17283,7 @@
             "equals": "kurzfristig"
           },
           "check": true,
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3) und – allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV) – kein Minijob: versicherungspflichtig."
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3) und – allein oder mit den anderen Beschäftigungen zusammen (§ 8 Abs. 2 SGB IV) – kein Minijob: versicherungspflichtig."
         },
         {
           "value": "101",
@@ -16949,6 +17293,29 @@
           },
           "check": true,
           "reason": "Eine Ausbildungsvergütung ist angegeben, als Art der Beschäftigung aber keine Ausbildung: Ist es eine, gilt 102 (bis zur Geringverdienergrenze 121). Sonst entscheidet das Monatsentgelt, das noch fehlt: bis zur Geringfügigkeitsgrenze ein Minijob (109), darüber versicherungspflichtig."
+        },
+        {
+          "value": "101",
+          "when": {
+            "all": [
+              {
+                "field": "pensionArt",
+                "equals": "dienstunfaehigkeit"
+              },
+              {
+                "not": {
+                  "field": "rentenart",
+                  "in": ["altersvoll", "versorgungswerkAlter"]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Die Person gibt eine Pension wegen Dienstunfähigkeit an, laut Geburtsdatum hat sie die Regelaltersgrenze aber erreicht: Dann zählt die Pension als Versorgung wegen Alters – 119, bei einem Verzicht auf die Rentenversicherungsfreiheit 120. Bitte klären und die Angabe berichtigen lassen.",
+          "check": true
         },
         {
           "value": "101",
@@ -16983,6 +17350,192 @@
           },
           "check": true,
           "reason": "Die Art der Beschäftigung ist noch offen."
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "equals": "offen"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "field": "vorbeschJahr",
+                  "answered": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegeben",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
+          "check": true
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "field": "vorbeschJahr",
+                  "answered": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
+          "check": true
         },
         {
           "value": "0",
@@ -17218,7 +17771,7 @@
         },
         {
           "value": "6",
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, gesetzlich versichert – Pauschalbeitrag (§ 249b SGB V).",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, gesetzlich versichert – Pauschalbeitrag (§ 249b SGB V).",
           "when": {
             "all": [
               {
@@ -17271,7 +17824,7 @@
         },
         {
           "value": "0",
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, nicht gesetzlich versichert – kein Pauschalbeitrag.",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, nicht gesetzlich versichert – kein Pauschalbeitrag.",
           "when": {
             "field": "agBeschaeftigungsart",
             "equals": "kurzfristig"
@@ -19201,7 +19754,7 @@
         },
         {
           "value": "3",
-          "reason": "Vorruhestandsgeld: ermäßigter Beitrag (Personengruppe 108 kennt in der KV nur 0, 3, 4, 9 – DEÜV Anlage 16).",
+          "reason": "Vorruhestandsgeld: ermäßigter Beitrag (Personengruppe 108 kennt in der KV nur 0, 3, 4, 9 – DEÜV Anlage 16). Versicherungspflichtig nur, wenn es mindestens 65 % des früheren Bruttoarbeitsentgelts beträgt und die Person unmittelbar vorher versicherungspflichtig war (§ 5 Abs. 3 SGB V) – sonst 0; beides fragt der Fragebogen nicht ab, bitte prüfen.",
           "when": {
             "all": [
               {
@@ -19213,7 +19766,8 @@
                 "equals": "gesetzlich"
               }
             ]
-          }
+          },
+          "check": true
         },
         {
           "value": "0",
@@ -21022,6 +21576,192 @@
                     }
                   ]
                 }
+              },
+              {
+                "not": {
+                  "field": "vorbeschJahr",
+                  "answered": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegeben",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
+          "check": true
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "field": "vorbeschJahr",
+                  "answered": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
+          "check": true
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "equals": "offen"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -22365,6 +23105,41 @@
         },
         {
           "value": "1",
+          "when": {
+            "all": [
+              {
+                "field": "pensionArt",
+                "equals": "dienstunfaehigkeit"
+              },
+              {
+                "not": {
+                  "field": "rentenart",
+                  "in": ["altersvoll", "versorgungswerkAlter"]
+                }
+              },
+              {
+                "not": {
+                  "field": "rvBefreiungWunsch",
+                  "in": ["ja", "schonBefreit"]
+                }
+              },
+              {
+                "not": {
+                  "field": "rvNieVersichert",
+                  "in": ["nieVersichert", "erstattung"]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Die Person gibt eine Pension wegen Dienstunfähigkeit an, laut Geburtsdatum hat sie die Regelaltersgrenze aber erreicht: Dann zählt die Pension als Versorgung wegen Alters und macht rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI) – 3, im Minijob 5, wenn die Person nicht darauf verzichtet. Bitte klären und die Angabe berichtigen lassen.",
+          "check": true
+        },
+        {
+          "value": "1",
           "reason": "Laut Geburtsdatum hat die Person die Regelaltersgrenze erreicht, das aber nicht angegeben; deshalb wurde sie nicht gefragt, ob sie bis dahin nie versichert war: Dann wäre sie rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 3 SGB VI) – bitte klären.",
           "when": {
             "all": [
@@ -22826,7 +23601,7 @@
         },
         {
           "value": "5",
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, rentenversicherungsfrei – Pauschalbeitrag des Arbeitgebers (§ 172 Abs. 3 SGB VI). Laut Geburtsdatum hat die Person die Regelaltersgrenze erreicht, das aber nicht angegeben; deshalb wurde sie nicht gefragt, ob sie auf die Versicherungsfreiheit verzichtet – bitte klären.",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, rentenversicherungsfrei – Pauschalbeitrag des Arbeitgebers (§ 172 Abs. 3 SGB VI). Laut Geburtsdatum hat die Person die Regelaltersgrenze erreicht, das aber nicht angegeben; deshalb wurde sie nicht gefragt, ob sie auf die Versicherungsfreiheit verzichtet – bitte klären.",
           "when": {
             "all": [
               {
@@ -22934,7 +23709,7 @@
         },
         {
           "value": "5",
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, von der Rentenversicherungspflicht befreit oder rentenversicherungsfrei – Pauschalbeitrag des Arbeitgebers (§ 6 Abs. 1b, § 172 Abs. 3 SGB VI).",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, von der Rentenversicherungspflicht befreit oder rentenversicherungsfrei – Pauschalbeitrag des Arbeitgebers (§ 6 Abs. 1b, § 172 Abs. 3 SGB VI).",
           "when": {
             "all": [
               {
@@ -23787,7 +24562,7 @@
         },
         {
           "value": "1",
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, rentenversicherungspflichtig; eine Befreiung wünscht die Person nicht, oder sie wurde nicht gefragt; sie ist nur auf Antrag möglich (§ 6 Abs. 1b SGB VI).",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, rentenversicherungspflichtig; eine Befreiung wünscht die Person nicht, oder sie wurde nicht gefragt; sie ist nur auf Antrag möglich (§ 6 Abs. 1b SGB VI).",
           "when": {
             "field": "agBeschaeftigungsart",
             "equals": "kurzfristig"
@@ -24279,6 +25054,192 @@
                     }
                   ]
                 }
+              },
+              {
+                "not": {
+                  "field": "vorbeschJahr",
+                  "answered": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegeben",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
+          "check": true
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "field": "vorbeschJahr",
+                  "answered": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
+          "check": true
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "equals": "offen"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -24468,7 +25429,7 @@
         },
         {
           "value": "0",
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, arbeitslosenversicherungsfrei (§ 27 Abs. 2 SGB III).",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, arbeitslosenversicherungsfrei (§ 27 Abs. 2 SGB III).",
           "when": {
             "field": "agBeschaeftigungsart",
             "equals": "kurzfristig"
@@ -26312,6 +27273,192 @@
                     }
                   ]
                 }
+              },
+              {
+                "not": {
+                  "field": "vorbeschJahr",
+                  "answered": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegeben",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
+          "check": true
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "field": "vorbeschJahr",
+                  "answered": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "reason": "Kurzfristige Beschäftigung: versicherungsfrei (Personengruppe 110 nur mit 0000, DEÜV Anlage 16) – nur, wenn frühere Beschäftigungen im Kalenderjahr nicht entgegenstehen; danach wurde die Person nicht gefragt.",
+          "check": true
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "equals": "offen"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -26501,7 +27648,7 @@
         },
         {
           "value": "0",
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, keine Pflegeversicherung aus dieser Beschäftigung.",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, keine Pflegeversicherung aus dieser Beschäftigung.",
           "when": {
             "field": "agBeschaeftigungsart",
             "equals": "kurzfristig"
@@ -28337,6 +29484,23 @@
         },
         {
           "value": "1",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "vorruhestand"
+              },
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              }
+            ]
+          },
+          "reason": "Vorruhestandsgeld, gesetzlich versichert: Beiträge zur Pflegeversicherung nur wie in der Krankenversicherung – bei Versicherungspflicht, also mindestens 65 % des früheren Bruttoarbeitsentgelts und unmittelbar vorher versicherungspflichtig (§ 20 Abs. 2 SGB XI), oder bei freiwilliger Versicherung; bitte prüfen.",
+          "check": true
+        },
+        {
+          "value": "1",
           "reason": "Ob die Werkstudentenregel gilt, ist offen (siehe Personengruppe) – gilt sie, 0; sonst voller Beitrag.",
           "when": {
             "all": [
@@ -29425,7 +30589,7 @@
         },
         {
           "value": "0",
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, kein Übergangsbereich.",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, kein Übergangsbereich.",
           "when": {
             "field": "agBeschaeftigungsart",
             "equals": "kurzfristig"
