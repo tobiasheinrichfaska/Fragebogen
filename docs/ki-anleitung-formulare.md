@@ -276,7 +276,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Stunden und Wochen eines Schichtzyklus, Stundenlohn, dann die Felder von `hoechstensGeringfuegigkeitsgrenze`: das
   angegebene Entgelt hält die Minijob-Grenze ein, die Wochenstunden ergeben mit dem Stundenlohn oder dem Mindestlohn
   aber mehr; ohne Stunden kein Ergebnis) und `rechtsanspruchUeberUebergangsbereich` (dieselben Felder: das Entgelt
-  liegt zwischen Minijob-Grenze und 2.000 €, der Anspruch aus den Stunden darüber); `monatserster` (Datum: es ist der Erste eines Monats);
+  liegt zwischen Minijob-Grenze und 2.000 €, der Anspruch aus den Stunden darüber);
+  `rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige` und `rechtsanspruchUeberUebergangsbereichOhneKurzfristige`
+  (die Felder des jeweiligen Tests, dann Praktikum bis und die 33 Felder der Aushilfe-Tests: ebenso, aber nicht bei einer sicher
+  kurzfristigen Werkstudententätigkeit oder einem solchen Praktikum); `monatserster` (Datum: es ist der Erste eines Monats);
   `kurzfristigBefristetBisDreiMonate` (wie die
   Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen, befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
   (dieselben Felder: ebenso, für berufsmäßig Beschäftigte nur mit einem Entgelt bis zur Minijob-Grenze); `kurzfristigBisAufBefristung` (die Felder von `kurzfristigGegeben`: „befristet“ ist mit Nein beantwortet, nach Ende, Arbeitstagen und früheren Beschäftigungen wäre sie aber kurzfristig); `kurzfristigGegeben`, `kurzfristigGegebenBisGeringfuegigkeitsgrenze` und

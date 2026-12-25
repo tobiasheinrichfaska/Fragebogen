@@ -339,7 +339,7 @@ const CASES: Record<string, Row[]> = {
     ],
     [
       'zuletzt vor zwei Jahren hier beschäftigt',
-      aushilfe({ vorbeschJahr: false }),
+      aushilfe({ vorbeschJahr: false, status: 'haushalt' }),
       dezember({ agErsteintritt: '2024-06-01' }),
       '110 · 0000',
       '110 · 0000',
@@ -821,7 +821,9 @@ describe('questions of 1.4.0', () => {
 describe('check hints of 1.4.0 on these questions', () => {
   it('names Berufsmäßigkeit for an internship', () => {
     expect(hints(praktikant(arbeitslos), drei())).toContain('praktikumBerufsmaessig');
-    expect(hints(praktikant(), drei())).not.toContain('praktikumBerufsmaessig');
+    expect(hints(praktikant({ status: 'haushalt' }), drei())).not.toContain(
+      'praktikumBerufsmaessig',
+    );
     expect(hints(praktikant(arbeitslos), drei({ agPraktikumBis: '2026-12-31' }))).not.toContain(
       'praktikumBerufsmaessig',
     );
@@ -912,7 +914,8 @@ describe('an Aushilfe of less than a week that is none', () => {
     ['BA-01, arbeitsuchend', arbeitslos, woche(), ['unstaendigBerufsmaessig'], '– · –'],
     ['in Elternzeit', elternzeit, woche(), ['unstaendigBerufsmaessig'], '– · –'],
     ['Zeitgrenze verbraucht', vierMonate, woche(imMai), ['unstaendigAushilfe'], '– · –'],
-    ['nicht berufsmäßig', {}, woche(), [], '110 · 0000'],
+    ['nicht berufsmäßig', { status: 'haushalt' }, woche(), [], '110 · 0000'],
+    ['ohne Hauptbeschäftigung', {}, woche(), [], '110 (p) · 0000 (p)'],
     [
       'arbeitsuchend, bis zur Grenze',
       arbeitslos,
@@ -969,7 +972,13 @@ describe('a student job of less than a week', () => {
   it.each<[string, Answers, Answers, string[], string]>([
     ['vorgeschrieben im Studium', student(), dreiTage('pflichtStudium'), [], '190 · 0000'],
     ['freiwillig', student(), dreiTage('freiwillig'), [], '110 · 0000'],
-    ['Orientierung, kein Studium', person(), dreiTage('orientierung'), [], '110 · 0000'],
+    [
+      'Orientierung, kein Studium',
+      person({ status: 'haushalt' }),
+      dreiTage('orientierung'),
+      [],
+      '110 · 0000',
+    ],
     ['Werkstudent', student(), messe(), [], '110 · 0000'],
     ['Werkstudent, Zeit im Vorjahr', student(vierMonate), messe(), [], '110 · 0000'],
     [

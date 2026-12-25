@@ -398,7 +398,12 @@ describe('Altersteilzeit', () => {
       agBefristetBis: '2026-04-30',
       agKurzfristigArbeitstage: '30',
     });
-    const helfer = { ...p, artLautVereinbarung: 'aushilfe', vorbeschJahr: false };
+    const helfer = {
+      ...p,
+      artLautVereinbarung: 'aushilfe',
+      vorbeschJahr: false,
+      status: 'haushalt',
+    };
     expect(proposals(helfer, aushilfe)).toBe('110 · 0000');
     for (const a of [klein, aushilfe]) expect(hints(p, a)).toContain('altersteilzeitMinijob');
     expect(hints(p, atz({}))).not.toContain('altersteilzeitMinijob');
@@ -558,7 +563,7 @@ describe('a short-term job of a person who was not asked about earlier jobs of t
   });
 
   it('stays without a check when the person was asked', () => {
-    const p = person({ artLautVereinbarung: 'aushilfe', vorbeschJahr: false });
+    const p = person({ artLautVereinbarung: 'aushilfe', vorbeschJahr: false, status: 'haushalt' });
     expect(proposals(p, sommer())).toBe('110 · 0000');
     expect(hints(p, sommer())).not.toContain('vorbeschaeftigungNichtGefragt');
     const asked = person({ ...vorher, artLautVereinbarung: 'aushilfe' });

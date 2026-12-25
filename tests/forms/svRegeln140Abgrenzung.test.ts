@@ -173,11 +173,15 @@ describe('a short-term job right after another one at the same employer (GfR 202
     expect(proposals(p, a)).toBe('110 (p) · 0000 (p)');
   });
 
+  /** Not berufsmäßig by the status: only the time with this employer is in question. */
+  const neben = (answers: Answers): Answers => ({ ...answers, status: 'haushalt' });
   it.each<[string, Answers, Answers]>([
     [
       'two months in between',
       person(
-        earlier(['minijob', '2025-06-01', '2025-12-31'], ['minijob', '2026-01-01', '2026-01-31']),
+        neben(
+          earlier(['minijob', '2025-06-01', '2025-12-31'], ['minijob', '2026-01-01', '2026-01-31']),
+        ),
       ),
       again({
         agBeschaeftigungsbeginn: '2026-04-01',
@@ -187,17 +191,17 @@ describe('a short-term job right after another one at the same employer (GfR 202
     ],
     [
       'an earlier short-term job here',
-      person(earlier(['kurzfristig', '2026-01-01', '2026-01-20'])),
+      person(neben(earlier(['kurzfristig', '2026-01-01', '2026-01-20']))),
       again(),
     ],
     [
       'a job here years ago and none this year',
-      person({ artLautVereinbarung: 'aushilfe', vorbeschJahr: false }),
+      person(neben({ artLautVereinbarung: 'aushilfe', vorbeschJahr: false })),
       again({ agErsteintritt: '2020-05-01' }),
     ],
     [
       'an earlier job elsewhere',
-      person(earlier(['minijob', '2026-01-01', '2026-02-28'])),
+      person(neben(earlier(['minijob', '2026-01-01', '2026-02-28']))),
       again({ agFrueherBeschaeftigt: false }),
     ],
   ])('not after %s', (_name, p, a) => {

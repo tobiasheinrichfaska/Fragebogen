@@ -1756,7 +1756,11 @@ const EXAMPLES = readdirSync(FIXTURES)
 
 describe('the examples of tests/fixtures/sv-vorgaben in 1.4.0', () => {
   it.each(EXAMPLES.map((c) => [c.id, c] as const))('%s', (_id, c) => {
-    const app = actual(assess(c.person, c.arbeitgeber, form));
+    // The start of the studies is no longer asked: nothing used it (audit 2026-12-25).
+    const answers = Object.fromEntries(
+      Object.entries(c.person).filter(([id]) => id !== 'studienbeginnGeplant'),
+    );
+    const app = actual(assess(answers, c.arbeitgeber, form));
     const expected = wanted(c.erwartet);
     expect({
       pgr: app.pgr,

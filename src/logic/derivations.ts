@@ -14,6 +14,7 @@ import {
   shorterThanAYear,
   taxedBav,
   valuesOf,
+  vwlAsPay,
   withBav,
   WITHOUT_BAV_NOTE,
   type JobsKept,
@@ -98,6 +99,7 @@ export function derive(
   const filled = withBav(definition, values);
   const term = shorterThanAYear(definition, values);
   const taxed = taxedBav(definition, values);
+  const vwl = vwlAsPay(values);
   const evaluate = (derivation: Derivation): DerivationResult => {
     if (excluded.length > 0) {
       return result(derivation, 'excluded', 'Sonderfall – bitte selbst beurteilen.', {
@@ -145,6 +147,7 @@ export function derive(
     // A bAV that is pay in a further job for the wage tax (audit 2026-12-25).
     const withTaxed =
       taxed && first((types, args) => taxed.read(types, filled(types, args)))?.value;
+    const withVwl = vwl && first((types, args) => vwl.read(types, filled(types, args)))?.value;
     const jobsKept = (kept: JobsKept, dates: readonly string[]) =>
       dates.length === 0
         ? undefined
@@ -163,6 +166,9 @@ export function derive(
       ...(taxed === undefined || withTaxed === undefined || withTaxed === complete
         ? []
         : [taxed.note(shownValue(withTaxed))]),
+      ...(vwl === undefined || withVwl === undefined || withVwl === complete
+        ? []
+        : [vwl.note(shownValue(withVwl))]),
       ...(withLater === undefined || withLater === value
         ? []
         : [LATER_JOBS_NOTE(later, shownValue(withLater))]),

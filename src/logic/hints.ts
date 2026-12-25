@@ -438,6 +438,9 @@ const offering = (definition: FormDefinition, option: string) =>
   definition.sections
     .flatMap((section) => section.fields.flatMap((field) => [field, ...(field.columns ?? [])]))
     .find((field) => field.options?.some(({ id }) => id === option))?.id;
+/** Where the fixed and the expected pay stand: first, in the short-term tests right before the one-off. */
+const payAt = (types: readonly FieldType[]) =>
+  readsShortTerm(types) ? KURZFRISTIG_ONE_OFF - 2 : 0;
 /** Ways of a bAV with 4 % of their own, whatever the tax (§ 14 Abs. 1 S. 2 SGB IV). */
 const EIGENE_GRENZE: ReadonlySet<FieldValue> = new Set<FieldValue>([
   'unterstuetzungskasse',
@@ -482,8 +485,7 @@ export function taxedBav(
       };
       const untaxed = (amounts: readonly FieldValue[]) =>
         amounts.map((amount, i) => (taxed[i] ? '0.00' : amount)) as FieldValue;
-      // The fixed and the expected pay stand first, in the short-term tests right before the one-off.
-      const pay = readsShortTerm(types) ? KURZFRISTIG_ONE_OFF - 2 : 0;
+      const pay = payAt(types);
       return args.map((value, i) => {
         if (i === at + 1 || i === at + 2) return Array.isArray(value) ? untaxed(value) : value;
         if (i !== pay && i !== pay + 1) return value;
@@ -492,6 +494,38 @@ export function taxedBav(
     },
     note: (value) =>
       `Die Beiträge zur Direktversicherung, Pensionskasse oder zum Pensionsfonds sind hier bis 4 % der Beitragsbemessungsgrenze kein Arbeitsentgelt. Das gilt nur, soweit sie nach § 3 Nr. 63 EStG steuerfrei sind (§ 1 Abs. 1 S. 1 Nr. 9 SvEV), also im ersten Dienstverhältnis. In einem weiteren (Steuerklasse VI) sind sie Arbeitsentgelt, und es ergibt sich „${value}“ – bitte prüfen.`,
+  };
+}
+
+/**
+ * The employer's share of the vermögenswirksame Leistungen, the same field in every form version (a field
+ * id never changes its meaning, `checkFieldIdStability`).
+ */
+const VWL_ARBEITGEBER = 'agVwlArbeitgeber';
+
+/**
+ * The pay tests with the employer's monthly share of the vermögenswirksame Leistungen: it is
+ * Arbeitsentgelt (§ 2 Abs. 6 5. VermBG), but no test gets it (audit 2026-12-25). Undefined without one.
+ */
+export function vwlAsPay(
+  values: Values,
+): { read: Reading; note: (value: string) => string } | undefined {
+  const share = cents(values.argumentOf(VWL_ARBEITGEBER)) ?? 0;
+  if (share === 0) return undefined;
+  const more = (pay: FieldValue) => {
+    const value = cents(pay) ?? 0;
+    return value === 0 ? pay : ((value + share) / 100).toFixed(2);
+  };
+  return {
+    read: (types, args) => {
+      const at = payAt(types);
+      const isPay = (i: number) => (i === at || i === at + 1) && types[i] === 'money';
+      return args.map((value, i) =>
+        !isPay(i) ? value : Array.isArray(value) ? (value.map(more) as FieldValue) : more(value),
+      );
+    },
+    note: (value) =>
+      `Der Arbeitgeberanteil der vermögenswirksamen Leistungen (${euro(share)} im Monat) ist Arbeitsentgelt (§ 2 Abs. 6 5. VermBG), hier aber nicht mitgerechnet; mit ihm ergibt sich „${value}“ – bitte prüfen.`,
   };
 }
 
@@ -2412,6 +2446,29 @@ function weitergehendeBeschaeftigung(test: HintTest, mode: 'gegeben' | 'werkstud
 }
 
 /**
+ * A test about the pay of a Werkstudent job or an internship nobody prescribes only where that job is not
+ * short-term: up to three months the pay decides nothing (audit 2026-12-25; for someone berufsmäßig it
+ * does, which the form knows). Arguments: those of the test, the end of an internship (instead of the
+ * fixed term, where given), then those of the short-term tests.
+ */
+function ohneKurzfristige(test: HintTest): HintTest {
+  const at = test.args.length;
+  return {
+    args: [...test.args, 'date', ...KURZFRISTIG_ARGS],
+    optional: KURZFRISTIG_OPTIONAL,
+    describe: (labels) =>
+      `${test.describe(labels.slice(0, at))}, und die Beschäftigung (Ende laut „${labels[at] ?? ''}“ oder „${labels[at + 2] ?? ''}“) nicht kurzfristig ist`,
+    run: (values, takenUp) => {
+      const [internshipEnd = null, start = null, end = null, ...rest] = values.slice(at);
+      const shortTerm = kurzfristigkeit('werkstudent').run([start, internshipEnd ?? end, ...rest]);
+      return shortTerm?.holds && !shortTerm.uncertain
+        ? { holds: false, detail: [] }
+        : test.run(values.slice(0, at), takenUp);
+    },
+  };
+}
+
+/**
  * A Minijob that is not short-term, so that an exemption from the RV or a flat-rate wage tax can matter
  * (§ 6 Abs. 1b SGB VI, § 40a Abs. 2, 2a EStG; audit 2026-12-25). An open time limit does not rule it
  * out, a job without any pay does. Arguments: the kind of the job, the end of an internship and the
@@ -3222,6 +3279,12 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   mindestens15Wochenstunden: negated(wenigerAls15Wochenstunden),
   rechtsanspruchUeberGeringfuegigkeitsgrenze: rechtsanspruchUeber('minijob'),
   rechtsanspruchUeberUebergangsbereich: rechtsanspruchUeber('uebergangsbereich'),
+  rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige: ohneKurzfristige(
+    rechtsanspruchUeber('minijob'),
+  ),
+  rechtsanspruchUeberUebergangsbereichOhneKurzfristige: ohneKurzfristige(
+    rechtsanspruchUeber('uebergangsbereich'),
+  ),
   monatserster,
   geringfuegigEntlohnt,
   nurZusammenKeinMinijob,

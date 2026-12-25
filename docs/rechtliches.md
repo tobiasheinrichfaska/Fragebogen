@@ -538,6 +538,16 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   2026); die Richtlinien nennen beides nicht → 101, prüfen. Vorhaben nach der Schule offen → 110, prüfen.
   Ebenso beim Status „etwas anderes“, dessen Beschreibung keine Regel liest, zum Beispiel zwischen Studienabschluss und
   erster Stelle (für diesen Fall _keine Stelle in den Richtlinien gefunden_); ein Prüfhinweis nennt die Beschreibung.
+  Studienbewerber werden ebenso nach ihrem Vorhaben gefragt: Ein duales Studium oder ein Dienst vor dem Studium macht
+  die Aushilfe berufsmäßig (B 2.3.3.2); eine Wartezeit bis zum Studienbeginn nennen die Richtlinien nicht. Wer sich
+  Arbeitnehmer nennt, aber keine andere Beschäftigung angibt, hat keine Hauptbeschäftigung, neben der die Aushilfe
+  nicht berufsmäßig wäre (B 2.3.3.1); ob sie es ist, hängt von ihrer wirtschaftlichen Bedeutung ab (B 2.3.3) → 110, prüfen.
+- **Vermögenswirksame Leistungen:** Der Arbeitgeberanteil ist Arbeitsentgelt (§ 2 Abs. 6 5. VermBG) und zählt für die
+  Minijob-Grenze, den Übergangsbereich und die JAEG. Die Vorschläge rechnen ohne ihn und verlangen eine Prüfung, wo er
+  den Wert ändert.
+- **Landwirtschaftlicher Betrieb** (15 Wochen oder 90 Arbeitstage, B 2.3.4): Gruppen 01.1 bis 01.6 der Klassifikation der
+  Wirtschaftszweige 2025, also nicht die Forstwirtschaft; es zählt der Beschäftigungsbetrieb mit eigener Betriebsnummer,
+  im Mischbetrieb die Mehrzahl der Arbeitnehmer.
   Frühere Beschäftigungen zählen bei Personen, die aus dem Berufsleben ausgeschieden sind, erst danach (B
   2.3.3.3; die Altersvollrente steht dort nur als Beispiel): ebenso ab dem Beginn der Altersrente eines
   Versorgungswerks, einer Pension wegen Alters oder einer vollen Altersrente aus dem Ausland.

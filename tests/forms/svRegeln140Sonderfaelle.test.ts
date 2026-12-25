@@ -191,7 +191,7 @@ describe('private household', () => {
     agBefristet: true,
     agBefristetBis: '2026-04-30',
   };
-  const praktikant = person({ artLautVereinbarung: 'praktikum' });
+  const praktikant = person({ artLautVereinbarung: 'praktikum', status: 'haushalt' });
   const arbeitslos = { status: 'arbeitslos', leistungArbeitslos: 'keine' };
 
   it.each<[string, Answers, Answers, string]>([

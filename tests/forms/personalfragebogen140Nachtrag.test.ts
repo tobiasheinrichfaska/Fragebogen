@@ -168,12 +168,14 @@ describe('agreed hours that give a claim above the Minijob limit (Geringfügigke
 
   it('covers a Werkstudent job and a voluntary internship at Minijob pay, nothing else', () => {
     const low = { agMonatsentgelt: '500.00' };
-    expect(hints(student(), werkstudent({ ...low, ...hours('18.00') }))).toContain(id);
-    expect(hints(student(), praktikum({ ...low, ...hours('38.00') }))).toContain(id);
-    expect(hints(student(), werkstudent(hours('18.00')))).not.toContain(id);
+    // The same hint, left out where such a job is short-term (audit 2026-12-25).
+    const ofStudent = `${id}Studentenjob`;
+    expect(hints(student(), werkstudent({ ...low, ...hours('18.00') }))).toContain(ofStudent);
+    expect(hints(student(), praktikum({ ...low, ...hours('38.00') }))).toContain(ofStudent);
+    expect(hints(student(), werkstudent(hours('18.00')))).not.toContain(ofStudent);
     expect(
       hints(student(), praktikum({ ...low, ...hours('38.00'), agPraktikumArt: 'pflichtStudium' })),
-    ).not.toContain(id);
+    ).not.toContain(ofStudent);
     expect(hints(person(), employer(hours('38.00')))).not.toContain(id);
     expect(hints(person(), training({ ...low, ...hours('38.00') }))).not.toContain(id);
   });
@@ -288,8 +290,8 @@ describe('agreed hours that give a claim above the Minijob limit (Geringfügigke
           student(),
           praktikum({ ...at('1500.00', '40.00'), agPraktikumArt: 'pflichtStudium' }),
         ),
-      ).not.toContain(above);
-      expect(hints(student(), praktikum(at('1500.00', '40.00')))).toContain(above);
+      ).not.toContain(`${above}Studentenjob`);
+      expect(hints(student(), praktikum(at('1500.00', '40.00')))).toContain(`${above}Studentenjob`);
     });
   });
 });

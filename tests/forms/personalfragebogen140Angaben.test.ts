@@ -81,7 +81,9 @@ describe('children are asked for where contributions to the Pflegeversicherung m
       true,
       true,
     ],
-    ['Aushilfe', { artLautVereinbarung: 'aushilfe' }, true, false],
+    ['Aushilfe', { artLautVereinbarung: 'aushilfe', status: 'haushalt' }, true, false],
+    // Without a main job it may be berufsmäßig (audit 2026-12-25).
+    ['Aushilfe ohne andere Beschäftigung', { artLautVereinbarung: 'aushilfe' }, true, true],
     [
       'Aushilfe neben einer Stelle',
       { artLautVereinbarung: 'aushilfe', weitereBeschaeftigung: true },
@@ -1177,6 +1179,8 @@ describe('the Krankenkasse of a person whose Minijob or Aushilfe turns out to be
     status: 'arbeitslos',
     leistungArbeitslos: 'keine',
   });
+  /** Not berufsmäßig: the household is what the person mainly does. */
+  const neben: Answers = { artLautVereinbarung: 'aushilfe', status: 'haushalt' };
   it.each<[string, Answers, Answers, string[]]>([
     ['Minijob', inMinijob(), minijob(), []],
     [
@@ -1196,15 +1200,16 @@ describe('the Krankenkasse of a person whose Minijob or Aushilfe turns out to be
     ['berufsmäßige Aushilfe bis zur Grenze', helper, twoMonths({ agMonatsentgelt: '500.00' }), []],
     [
       'zu lange Aushilfe',
-      person({ artLautVereinbarung: 'aushilfe', krankenversicherung: 'privat' }),
+      person({ ...neben, krankenversicherung: 'privat' }),
       shortTerm(),
       ['krankenkasseNichtGefragtAushilfe'],
     ],
+    ['Aushilfe', person({ ...neben, krankenversicherung: 'privat' }), twoMonths(), []],
     [
-      'Aushilfe',
+      'Aushilfe ohne andere Beschäftigung',
       person({ artLautVereinbarung: 'aushilfe', krankenversicherung: 'privat' }),
       twoMonths(),
-      [],
+      ['krankenkasseNichtGefragtBerufsmaessig'],
     ],
     ['gesetzlich versichert', inMinijob({ krankenversicherung: 'gesetzlich' }), employer(), []],
     ['gefragt', person({ krankenversicherung: 'privat' }), employer(), []],
