@@ -2,6 +2,7 @@
 // which main job speaks against Berufsmäßigkeit, the training pay at the Jahresarbeitsentgeltgrenze, the
 // reduced KV rate below ten weeks, § 16i SGB II, a signed request for the RV exemption and jobs of less
 // than a week without „befristet“. "(p)" = "bitte prüfen". Fictitious persons. Not legal advice.
+import { HINT_TESTS } from '../../src/logic/hints';
 import { assess, shownValue, type Answers } from '../support/svCase';
 import {
   employer,
@@ -138,6 +139,23 @@ describe('an Aushilfe of an Arbeitnehmer with only a Minijob elsewhere', () => {
     expect(unstaendig(aushilfe())).toHaveLength(1);
     expect(unstaendig(aushilfe(hauptberuf))).toEqual([]);
   });
+});
+
+// The generated catalogue named the pay limit only, although the test holds above it next to a main job.
+it('says in the catalogue that a running main occupation lifts the pay limit', () => {
+  const exception = 'neben einer laufenden Hauptbeschäftigung';
+  for (const name of [
+    'kurzfristigGegebenBisGeringfuegigkeitsgrenze',
+    'nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze',
+    'kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze',
+  ]) {
+    const test = HINT_TESTS[name];
+    if (!test) throw new Error(`no test ${name}`);
+    const labels = test.args.map((_type, i) => `Feld ${String(i + 1)}`);
+    expect(test.describe(labels)).toContain(exception);
+    // Versions that hand over no status keep the plain limit.
+    expect(test.describe(labels.slice(0, -(test.optional ?? 0)))).not.toContain(exception);
+  }
 });
 
 describe.each(kinds)('%s next to a running main job (GfR B 2.3.3.1, example 39)', (kind, p, a) => {

@@ -1871,7 +1871,7 @@ function kurzfristigkeit(
     args: KURZFRISTIG_ARGS,
     optional: KURZFRISTIG_OPTIONAL,
     describe: ([beginn = '', bis = '', tage = '', rahmen = '', , vbArt = '', ...rest]) =>
-      `die Aushilfe von „${beginn}“ bis „${bis}“ (mit „${tage}“, „${rahmen}“, den früheren Beschäftigungen laut „${vbArt}“ und den laufenden Aushilfen laut „${rest[8] ?? ''}“${rest[19] === undefined ? '' : `; eine nicht genannte Zeit bei diesem Arbeitgeber seit „${rest[19]}“ ist zu prüfen, ebenso, ob eine Beschäftigung dort nur fortgesetzt wird`}) die Zeitgrenze von drei Monaten oder 70 Arbeitstagen einhält, nicht regelmäßig ist und ${bisGrenze ? 'mit den gleichzeitigen oder im selben Monat liegenden Aushilfen höchstens die Geringfügigkeitsgrenze erreicht' : 'nicht nach den früheren Beschäftigungen berufsmäßig mit einem Entgelt über der Geringfügigkeitsgrenze ist'}${dreiMonate ? '; sie dauert höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen' : ''}${dreiMonate && rest[19] !== undefined ? `, bei einer Änderung gerechnet ab „${rest[19]}“` : ''}`,
+      `die Aushilfe von „${beginn}“ bis „${bis}“ (mit „${tage}“, „${rahmen}“, den früheren Beschäftigungen laut „${vbArt}“ und den laufenden Aushilfen laut „${rest[8] ?? ''}“${rest[19] === undefined ? '' : `; eine nicht genannte Zeit bei diesem Arbeitgeber seit „${rest[19]}“ ist zu prüfen, ebenso, ob eine Beschäftigung dort nur fortgesetzt wird`}) die Zeitgrenze von drei Monaten oder 70 Arbeitstagen einhält, nicht regelmäßig ist und ${bisGrenze ? 'mit den gleichzeitigen oder im selben Monat liegenden Aushilfen höchstens die Geringfügigkeitsgrenze erreicht' + (rest[25] === undefined ? '' : ' (neben einer laufenden Hauptbeschäftigung, einer selbständigen Tätigkeit oder einem Dienst auch mehr, dann ist es zu prüfen)') : 'nicht nach den früheren Beschäftigungen berufsmäßig mit einem Entgelt über der Geringfügigkeitsgrenze ist'}${dreiMonate ? '; sie dauert höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen' : ''}${dreiMonate && rest[19] !== undefined ? `, bei einer Änderung gerechnet ab „${rest[19]}“` : ''}`,
     run: (values) => {
       const facts = shortTermFacts(values);
       if (facts === undefined) return undefined;
@@ -2695,8 +2695,9 @@ const highestYearly = (rows: OtherJobs['rows']) =>
  * (Geringfügigkeits-Richtlinien 2026, examples 25 and 26): the main job is free in the KV, so the
  * Minijob is not added to it there. `bisGrenze`: the Minijobs together also stay within the limit —
  * then no PV from this job, the employer pays the KV flat rate with a report of its own to the
- * Minijob-Zentrale (101 · 6000). Arguments as `geringfuegigEntlohnt`, then "privately insured on
- * 31.12.2002" and, optionally, the same on 31.12.2026 (§ 6 Abs. 8 SGB V).
+ * Minijob-Zentrale (101 · 6000). Arguments as `geringfuegigEntlohnt` without the parental leave
+ * (`MINIJOB_ARGS`), then "privately insured on 31.12.2002" and, optionally, the same on 31.12.2026
+ * (§ 6 Abs. 8 SGB V).
  */
 function weitererMinijobNebenJaegFrei(bisGrenze: boolean): HintTest {
   return {

@@ -1132,6 +1132,8 @@ function fieldShapes({ fields, roleIds, report }: CheckContext): void {
       'computed',
       'suggestedText',
       'fromRole',
+      'explainer',
+      'quickAnswers',
     ] as const) {
       if (isColumn && field[key] !== undefined)
         report(`${path}.${key}`, `table columns cannot have ${key}`);

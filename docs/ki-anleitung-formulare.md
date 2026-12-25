@@ -286,7 +286,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   kurzfristigen Werkstudententätigkeit oder einem solchen Praktikum); `monatserster` (Datum: es ist der Erste eines Monats);
   `kurzfristigBefristetBisDreiMonate` (wie die
   Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen, bei einer Änderung ab dem Ersteintritt gerechnet, befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
-  (dieselben Felder: ebenso, für berufsmäßig Beschäftigte nur mit einem Entgelt bis zur Minijob-Grenze); `kurzfristigBisAufBefristung` (die Felder von `kurzfristigGegeben`: „befristet“ ist mit Nein beantwortet, nach Ende, Arbeitstagen und früheren Beschäftigungen wäre sie aber kurzfristig); `kurzfristigGegeben`, `kurzfristigGegebenBisGeringfuegigkeitsgrenze` und
+  (dieselben Felder: ebenso, für berufsmäßig Beschäftigte nur mit einem Entgelt bis zur Minijob-Grenze, neben einer laufenden Hauptbeschäftigung mit dem Status der Person auch darüber, dann mit „prüfen“); `kurzfristigBisAufBefristung` (die Felder von `kurzfristigGegeben`: „befristet“ ist mit Nein beantwortet, nach Ende, Arbeitstagen und früheren Beschäftigungen wäre sie aber kurzfristig); `kurzfristigGegeben`, `kurzfristigGegebenBisGeringfuegigkeitsgrenze` und
   `geringfuegigNebenKurzfristigen` (25 Felder: Beginn, Ende, Arbeitstage, Rahmenvereinbarung,
   befristet; die Spalten Art, von, bis, Arbeitstage, Entgelt der früheren Beschäftigungen; festes und
   erwartetes Entgelt, Einmalzahlungen und Anspruch; die Spalten Art, Entgelt, seit, befristet bis der
@@ -427,6 +427,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
 - `masterData` und die Schlüssel in `masterDataCases` je Formular eindeutig, nur einzelne Werte (eine Mehrfachauswahl reist als ihre Antwort-IDs mit Komma, z. B. `sokaBau,ukbBayern`; keine Tabellen, Kalender oder Dateien), nie beides an einem Feld; derselbe Schlüssel bedeutet in allen Formularen dasselbe (Typ, Optionen, Format). Ein bedingtes Feld wird gefüllt, sobald seine Frage erscheint.
 - `exclusive` nur bei Antworten eines `multiChoice`, höchstens eine je Feld; die Meldung nennt ihre Bezeichnung.
 - `fromRole` nicht bei Tabellen und Tabellenspalten.
+- `explainer` und `quickAnswers` nicht in Tabellenspalten; die Tabelle selbst darf einen `explainer` haben.
 - `fromRole` mit `onlyTaken`: nie `changeable` oder `required`, ohne `requiredIf`, `question`, `help`, `voluntary`, `masterData`, `masterDataCases`, `quickAnswers`, `suggestedText` und `explainer`.
 - `because` nur bei Feldern mit Bedingung oder `fromRole` und bei bedingten Rollen.
 

@@ -340,6 +340,20 @@ describe('definition rules for fromRole and because', () => {
     expect(found).toEqual([expect.stringContaining('table columns cannot have fromRole')]);
   });
 
+  // Audit 2026-12-25: accepted, but a cell shows neither a help link nor quick answers.
+  it.each<[string, Partial<FieldDefinition>]>([
+    ['explainer', { explainer: 'steuer-id' }],
+    ['quickAnswers', { quickAnswers: [{ label: 'Hier', value: 'Hier' }] }],
+  ])('refuses %s on a table column', (key, extra) => {
+    const found = problems((fields) => {
+      const columns = fields.get('ueber20hZeiten')?.columns;
+      const column = columns?.find((c) => c.id === 'ueber20hArbeitgeber');
+      if (!column) throw new Error('form changed');
+      Object.assign(column, extra);
+    });
+    expect(found).toEqual([expect.stringContaining(`table columns cannot have ${key}`)]);
+  });
+
   it('refuses a because on a field without a condition and on a role that is always needed', () => {
     const found = problems((fields, definition) => {
       const name = fields.get('familienname');
