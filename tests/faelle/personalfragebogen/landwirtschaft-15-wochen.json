@@ -156,7 +156,7 @@
     {
       "id": "PF-LFW-02",
       "titel": "Studentenjob in der Landwirtschaft, ein Tag mehr als 15 Wochen",
-      "sachverhalt": "Am 14. Juni ist die Grenze überschritten: nicht mehr kurzfristig.",
+      "sachverhalt": "Am 14. Juni sind die 15 Wochen überschritten. Ob höchstens 90 Arbeitstage zusammenkommen, ist hier offen; der Schlüssel folgt den Wochen.",
       "antworten": {
         "person": {
           "wie": "Student"
@@ -185,7 +185,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV"
       },
-      "sachverhalt": "Außerhalb der Landwirtschaft gelten drei Monate: nicht kurzfristig.",
+      "sachverhalt": "Außerhalb der Landwirtschaft gelten drei Monate; 15 Wochen sind länger. Ob höchstens 70 Arbeitstage zusammenkommen, ist hier offen; der Schlüssel folgt den Monaten.",
       "antworten": {
         "person": {
           "wie": "Student"
@@ -275,7 +275,7 @@
     {
       "id": "PF-LFW-06",
       "titel": "Freiwilliges Praktikum einer Schülerin in der Landwirtschaft, ein Tag mehr als 15 Wochen",
-      "sachverhalt": "Am 14. Juni ist die Grenze überschritten: nicht mehr kurzfristig.",
+      "sachverhalt": "Am 14. Juni sind die 15 Wochen überschritten. Ob höchstens 90 Arbeitstage zusammenkommen, ist hier offen; der Schlüssel folgt den Wochen.",
       "antworten": {
         "person": {
           "wie": "Schülerin im Schulpraktikum",
@@ -309,7 +309,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV"
       },
-      "sachverhalt": "Außerhalb der Landwirtschaft gelten drei Monate: nicht kurzfristig.",
+      "sachverhalt": "Außerhalb der Landwirtschaft gelten drei Monate; 15 Wochen sind länger. Ob höchstens 70 Arbeitstage zusammenkommen, ist hier offen; der Schlüssel folgt den Monaten.",
       "antworten": {
         "person": {
           "wie": "Schülerin im Schulpraktikum",
@@ -404,8 +404,8 @@
     },
     {
       "id": "PF-LFW-10",
-      "titel": "Arbeitnehmerin: feste Stelle in der Landwirtschaft, ein Tag mehr als 15 Wochen",
-      "sachverhalt": "Über der Zeitgrenze ist nichts zu prüfen.",
+      "titel": "Arbeitnehmerin: feste Stelle in der Landwirtschaft, ein Tag mehr als 15 Wochen, fünf Tage je Woche",
+      "sachverhalt": "Die 15 Wochen sind um einen Tag überschritten. Es sind aber nur etwa 76 Arbeitstage, und höchstens 90 genügen ebenso: „prüfen“.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
@@ -415,7 +415,8 @@
           "antworten": {
             "agBefristet": true,
             "agLandwirtschaft": true,
-            "agBefristetBis": "2026-06-14"
+            "agBefristetBis": "2026-06-14",
+            "agArbeitstageProWoche": "5.0"
           }
         }
       },
@@ -423,14 +424,15 @@
         "vorschlaege": {
           "personengruppe": {
             "wert": "101",
-            "pruefen": false
+            "pruefen": true,
+            "nennt": [
+              "Rund 76 Arbeitstage bis zum 14.06.2026",
+              "Personengruppe 110, Beitragsgruppen 0000"
+            ]
           },
           "beitragsgruppen": {
-            "pruefen": false
+            "pruefen": true
           }
-        },
-        "begruendung": {
-          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
         }
       }
     },
@@ -472,8 +474,8 @@
     },
     {
       "id": "PF-LFW-12",
-      "titel": "Rentner nach der Regelaltersgrenze: feste Stelle in der Landwirtschaft, ein Tag mehr als 15 Wochen",
-      "sachverhalt": "Über der Zeitgrenze ist nichts zu prüfen.",
+      "titel": "Rentner nach der Regelaltersgrenze: feste Stelle in der Landwirtschaft, ein Tag mehr als 15 Wochen, fünf Tage je Woche",
+      "sachverhalt": "Die 15 Wochen sind um einen Tag überschritten. Es sind aber nur etwa 76 Arbeitstage, und höchstens 90 genügen ebenso: „prüfen“.",
       "antworten": {
         "person": {
           "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
@@ -487,7 +489,8 @@
           "antworten": {
             "agBefristet": true,
             "agLandwirtschaft": true,
-            "agBefristetBis": "2026-06-14"
+            "agBefristetBis": "2026-06-14",
+            "agArbeitstageProWoche": "5.0"
           }
         }
       },
@@ -495,14 +498,15 @@
         "vorschlaege": {
           "personengruppe": {
             "wert": "119",
-            "pruefen": false
+            "pruefen": true,
+            "nennt": [
+              "Rund 76 Arbeitstage bis zum 14.06.2026",
+              "Personengruppe 110, Beitragsgruppen 0000"
+            ]
           },
           "beitragsgruppen": {
-            "pruefen": false
+            "pruefen": true
           }
-        },
-        "begruendung": {
-          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
         }
       }
     },
@@ -542,7 +546,7 @@
     {
       "id": "PF-LFW-14",
       "titel": "Studentenjob in der Landwirtschaft, ein Tag länger, neben einer Hauptbeschäftigung mit 6.500 €",
-      "sachverhalt": "Nicht mehr kurzfristig: Der Hinweis zur Jahresarbeitsentgeltgrenze erscheint.",
+      "sachverhalt": "Die 15 Wochen sind überschritten: Der Hinweis zur Jahresarbeitsentgeltgrenze erscheint.",
       "antworten": {
         "person": {
           "wie": "Student",
@@ -610,7 +614,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 40a Abs. 1, 2 EStG"
       },
-      "sachverhalt": "Nicht mehr kurzfristig, also ein Minijob: kein Hinweis.",
+      "sachverhalt": "Die 15 Wochen sind überschritten, vorgeschlagen wird ein Minijob; zu ihm passen die 2 %: kein Hinweis.",
       "antworten": {
         "person": {
           "wie": "Student"
@@ -628,6 +632,76 @@
       },
       "erwartet": {
         "keineHinweise": ["pauschalsteuerKurzfristig"]
+      }
+    },
+    {
+      "id": "PF-LFW-17",
+      "titel": "Arbeitnehmerin: feste Stelle in der Landwirtschaft über fünf Monate, fünf Tage je Woche",
+      "sachverhalt": "Länger als 15 Wochen und mit etwa 109 mehr als 90 Arbeitstage: Kurzfristig scheidet aus, zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-07-31",
+            "agArbeitstageProWoche": "5.0"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-LFW-18",
+      "titel": "Rentner nach der Regelaltersgrenze: feste Stelle in der Landwirtschaft über fünf Monate, fünf Tage je Woche",
+      "sachverhalt": "Länger als 15 Wochen und mit etwa 109 mehr als 90 Arbeitstage: Kurzfristig scheidet aus, zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1955-05-17"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agLandwirtschaft": true,
+            "agBefristetBis": "2026-07-31",
+            "agArbeitstageProWoche": "5.0"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110, Beitragsgruppen 0000"]
+        }
       }
     }
   ]

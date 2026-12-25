@@ -50,7 +50,7 @@
         "agVorlesungszeitStunden": "18.00"
       }
     },
-    "Werkstudentenjob in den Semesterferien": {
+    "Werkstudentenjob in den Semesterferien, sechs Tage je Woche": {
       "rolle": "arbeitgeber",
       "antworten": {
         "agAnlass": "neueinstellung",
@@ -63,6 +63,7 @@
         "agArbeitszeitform": "vollzeit",
         "agArbeitszeitmodell": "wechselnd",
         "agWochenstunden": "18.00",
+        "agArbeitstageProWoche": "6.0",
         "agBav": "keine",
         "agNurSemesterferien": true,
         "agBefristetBis": "2026-10-14"
@@ -89,7 +90,7 @@
           }
         },
         "arbeitgeber": {
-          "wie": "Werkstudentenjob in den Semesterferien"
+          "wie": "Werkstudentenjob in den Semesterferien, sechs Tage je Woche"
         }
       },
       "erwartet": {
@@ -118,7 +119,7 @@
           "wie": "Student mit Zeiten über 20 Wochenstunden"
         },
         "arbeitgeber": {
-          "wie": "Werkstudentenjob in den Semesterferien"
+          "wie": "Werkstudentenjob in den Semesterferien, sechs Tage je Woche"
         }
       },
       "erwartet": {
@@ -130,7 +131,7 @@
     {
       "id": "PF-W26-03",
       "titel": "25 Stunden mit Arbeit am Wochenende, befristet",
-      "sachverhalt": "Die Stunden über 20 liegen am Wochenende oder abends. Mit der früheren Zeit bleiben es höchstens 26 Wochen.",
+      "sachverhalt": "Die Stunden über 20 liegen am Wochenende oder abends. Mit der früheren Zeit bleiben es höchstens 26 Wochen. An sechs Tagen in der Woche werden es mehr als 70 Arbeitstage, also nicht kurzfristig.",
       "antworten": {
         "person": {
           "wie": "Student mit Zeiten über 20 Wochenstunden",
@@ -151,7 +152,8 @@
             "agBefristet": true,
             "agVorlesungszeitStunden": "25.00",
             "agRandzeiten": true,
-            "agBefristetBis": "2026-06-15"
+            "agBefristetBis": "2026-06-15",
+            "agArbeitstageProWoche": "6.0"
           }
         }
       },
@@ -194,7 +196,7 @@
           }
         },
         "arbeitgeber": {
-          "wie": "Werkstudentenjob in den Semesterferien"
+          "wie": "Werkstudentenjob in den Semesterferien, sechs Tage je Woche"
         }
       },
       "erwartet": {
@@ -229,7 +231,7 @@
           }
         },
         "arbeitgeber": {
-          "wie": "Werkstudentenjob in den Semesterferien"
+          "wie": "Werkstudentenjob in den Semesterferien, sechs Tage je Woche"
         }
       },
       "erwartet": {
@@ -264,7 +266,7 @@
           }
         },
         "arbeitgeber": {
-          "wie": "Werkstudentenjob in den Semesterferien"
+          "wie": "Werkstudentenjob in den Semesterferien, sechs Tage je Woche"
         }
       },
       "erwartet": {
@@ -298,7 +300,7 @@
           }
         },
         "arbeitgeber": {
-          "wie": "Werkstudentenjob in den Semesterferien"
+          "wie": "Werkstudentenjob in den Semesterferien, sechs Tage je Woche"
         }
       },
       "erwartet": {
@@ -332,7 +334,7 @@
           }
         },
         "arbeitgeber": {
-          "wie": "Werkstudentenjob in den Semesterferien"
+          "wie": "Werkstudentenjob in den Semesterferien, sechs Tage je Woche"
         }
       },
       "erwartet": {
@@ -357,7 +359,7 @@
           "wie": "Student mit Zeiten über 20 Wochenstunden"
         },
         "arbeitgeber": {
-          "wie": "Werkstudentenjob in den Semesterferien",
+          "wie": "Werkstudentenjob in den Semesterferien, sechs Tage je Woche",
           "antworten": {
             "agBefristet": false
           },

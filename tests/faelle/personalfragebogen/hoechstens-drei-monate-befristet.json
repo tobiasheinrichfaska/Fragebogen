@@ -350,8 +350,12 @@
     },
     {
       "id": "PF-DM-06",
-      "titel": "Länger als drei Monate befristet",
-      "sachverhalt": "Vom 01.03. bis zum 01.06.2026 ist es ein Tag zu viel: Kurzfristig scheidet aus, zu prüfen ist nichts.",
+      "titel": "Einen Tag länger als drei Monate befristet, fünf Tage je Woche",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien 2026, B 2.3.1"
+      },
+      "sachverhalt": "Vom 01.03. bis zum 01.06.2026 ist es ein Tag zu viel. Es sind aber nur etwa 66 Arbeitstage, und höchstens 70 genügen ebenso: „prüfen“.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
@@ -360,7 +364,8 @@
           "wie": "Teilzeitstelle",
           "antworten": {
             "agBefristet": true,
-            "agBefristetBis": "2026-06-01"
+            "agBefristetBis": "2026-06-01",
+            "agArbeitstageProWoche": "5.0"
           }
         }
       },
@@ -368,15 +373,16 @@
         "vorschlaege": {
           "personengruppe": {
             "wert": "101",
-            "pruefen": false
+            "pruefen": true,
+            "nennt": [
+              "Rund 66 Arbeitstage bis zum 01.06.2026",
+              "Personengruppe 110, Beitragsgruppen 0000"
+            ]
           },
           "beitragsgruppen": {
             "wert": "1111",
-            "pruefen": false
+            "pruefen": true
           }
-        },
-        "begruendung": {
-          "nenntNicht": ["Personengruppe 110"]
         }
       }
     },
@@ -766,6 +772,39 @@
             "wert": "3111",
             "pruefen": true
           }
+        }
+      }
+    },
+    {
+      "id": "PF-DM-19",
+      "titel": "Vier Monate befristet, fünf Tage je Woche",
+      "sachverhalt": "Länger als drei Monate und mit etwa 87 mehr als 70 Arbeitstage: Kurzfristig scheidet aus, zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-06-30",
+            "agArbeitstageProWoche": "5.0"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Personengruppe 110"]
         }
       }
     }

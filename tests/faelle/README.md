@@ -76,6 +76,8 @@ Passende Datei suchen oder eine neue anlegen (Name klein, mit Bindestrichen). Zu
 - `antworten`: Schreibweise wie gespeichert (Datum `2026-03-01`, Betrag `"2000.00"`); Feldnamen und
   Auswahl stehen im Formular (`forms/`, `form-drafts/`). `wie` übernimmt eine Vorlage, `ohne` nimmt
   Antworten heraus. Tippfehler und nie gestellte Fragen lassen den Fall fehlschlagen.
+  Wer `"pruefen": false` erwartet, gibt auch die Antworten an, an denen das hängt: bei einer befristeten
+  Stelle über drei Monate die Arbeitstage je Woche, denn höchstens 70 (Landwirtschaft 90) genügen ebenso.
 - `tag`: das Datum des Geräts, wenn es darauf ankommt. `reihenfolge`: Rollen, die ihren Teil
   nacheinander abschließen (die nächste übernimmt dann Antworten der vorigen).
 
