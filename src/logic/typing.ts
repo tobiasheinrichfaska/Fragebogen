@@ -1,7 +1,9 @@
-// Typing aids for dates and months; the stored value still comes from normalize.ts on "Weiter".
-// The German iPhone keypad offers digits and a comma but no dot (iPhone test reports 2026-11-01 and
-// 2026-11-04), and nobody can know that the comma counts. So the mask shows the dots before they
-// are typed, they appear by themselves after the digits of day and month, and a comma shows as a dot.
+// Typing aids: dots for dates and months, groups of characters for IBAN, tax id and SV number, and
+// where the cursor stays with both. The stored value still comes from normalize.ts on "Weiter".
+// Why the dots: the German iPhone keypad offers digits and a comma but no dot (iPhone test reports
+// 2026-11-01 and 2026-11-04), and nobody can know that the comma counts. So the mask shows the dots
+// before they are typed, they appear by themselves after the digits of day and month, and a comma
+// shows as a dot.
 import { boundDay } from './clock';
 import { formatGermanDate, isIsoDate } from './dates';
 import { groupedText, groupsOf } from './display';

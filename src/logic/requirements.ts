@@ -322,9 +322,10 @@ function conditionalRoleBlockers(
 }
 
 /**
- * What the recipient still misses: all transmission blockers, required roles without a part, and
- * linked parts (`partLinks`) of which neither confirms the other's current version. A missing part
- * or a missing link does not stop passing the questionnaire on to the next station.
+ * What the recipient still misses: all transmission blockers but `nothingSealed` (then `draftOpen`
+ * or `roleMissing` already names what is missing), required roles without a part, and linked parts
+ * (`partLinks`) of which neither confirms the other's current version. A missing part or a missing
+ * link does not stop passing the questionnaire on to the next station.
  */
 export function completenessGaps(questionnaire: Questionnaire, form: RegisteredForm): Blocker[] {
   const { definition } = form;
