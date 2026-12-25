@@ -152,7 +152,7 @@ describe('the Regelaltersgrenze over a start in 2026 or 2027', () => {
 
 // Limits of 2027 to the cent through 1.1.0, next to the same answers in 2026: Geringfügigkeits-
 // grenze 633 € (MiLoV5: 14,60 €; BMAS notice of 07.11.2025), JAEG 84.150 €, besondere JAEG 72.900 €,
-// JAEG of § 6 Abs. 8 SGB V 80.550 € (government draft of the SVBezGrV 2027, 07.10.2026).
+// JAEG of § 6 Abs. 8 SGB V 80.550 € (SVBezGrV 2027, BGBl. 2026 I Nr. 387).
 const PERSON: Answers = {
   geburtsdatum: '1985-06-01',
   status: 'arbeitnehmer',
