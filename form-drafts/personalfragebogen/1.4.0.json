@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T04:19",
+  "revised": "2026-12-25T04:50",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -7550,7 +7550,7 @@
           "ruhendeBeschaeftigung"
         ]
       },
-      "message": "Nicht vorgeschriebenes Praktikum bis drei Monate bei einer Person, die berufsmäßig beschäftigt sein kann (arbeitslos gemeldet, Elternzeit oder unbezahlter Urlaub, nach der Schule, Urlaubssemester): über der Geringfügigkeitsgrenze nicht kurzfristig, sondern versicherungspflichtig.",
+      "message": "Nicht vorgeschriebenes Praktikum bis drei Monate (in der Landwirtschaft 15 Wochen) bei einer Person, die berufsmäßig beschäftigt sein kann (arbeitslos gemeldet, Elternzeit oder unbezahlter Urlaub, nach der Schule, Urlaubssemester): über der Geringfügigkeitsgrenze nicht kurzfristig, sondern versicherungspflichtig.",
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.4"
     },
     {
@@ -9888,10 +9888,11 @@
           "agRahmenvereinbarung",
           "elternzeitAnderswo",
           "agBefristetBis",
-          "agPraktikumBis"
+          "agPraktikumBis",
+          "agLandwirtschaft"
         ]
       },
-      "message": "Das regelmäßige Jahresarbeitsentgelt – mit den Beschäftigungen, die mit dieser zusammengerechnet werden, und Einmalzahlungen mit Anspruch – übersteigt die maßgebliche Jahresarbeitsentgeltgrenze (bei am 31.12.2002 privat Versicherten die besondere; 2027 bei Personen, die am 31.12.2026 wegen ihres Verdiensts versicherungsfrei und privat versichert waren, die nach § 6 Abs. 8 SGB V): Versicherungsfreiheit in der Krankenversicherung prüfen; dann freiwillige oder private Versicherung mit Beitragszuschuss des Arbeitgebers, bei mehreren Arbeitgebern anteilig. Ein Minijob zählt nur, wo er zusammengerechnet wird; liegt keine Beschäftigung allein über der Grenze und hebt erst eine zweite versicherungspflichtige Beschäftigung oder ein weiterer Minijob die Summe darüber, bleibt die Person bis zum Ende des Kalenderjahres versicherungspflichtig, wenn sie nicht schon vorher frei war. Eine im Voraus befristete kurzfristige Aushilfe zählt nicht, ebenso wenig eine Werkstudententätigkeit oder ein nicht vorgeschriebenes Praktikum bis höchstens drei Monate.",
+      "message": "Das regelmäßige Jahresarbeitsentgelt – mit den Beschäftigungen, die mit dieser zusammengerechnet werden, und Einmalzahlungen mit Anspruch – übersteigt die maßgebliche Jahresarbeitsentgeltgrenze (bei am 31.12.2002 privat Versicherten die besondere; 2027 bei Personen, die am 31.12.2026 wegen ihres Verdiensts versicherungsfrei und privat versichert waren, die nach § 6 Abs. 8 SGB V): Versicherungsfreiheit in der Krankenversicherung prüfen; dann freiwillige oder private Versicherung mit Beitragszuschuss des Arbeitgebers, bei mehreren Arbeitgebern anteilig. Ein Minijob zählt nur, wo er zusammengerechnet wird; liegt keine Beschäftigung allein über der Grenze und hebt erst eine zweite versicherungspflichtige Beschäftigung oder ein weiterer Minijob die Summe darüber, bleibt die Person bis zum Ende des Kalenderjahres versicherungspflichtig, wenn sie nicht schon vorher frei war. Eine im Voraus befristete kurzfristige Aushilfe zählt nicht, ebenso wenig eine Werkstudententätigkeit oder ein nicht vorgeschriebenes Praktikum bis höchstens drei Monate (in der Landwirtschaft 15 Wochen).",
       "source": "§ 6 Abs. 1 Nr. 1, Abs. 4, Abs. 6 bis 8, § 7 Abs. 1, § 257 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8",
       "when": {
         "all": [
@@ -10003,7 +10004,8 @@
           "agRahmenvereinbarung",
           "elternzeitAnderswo",
           "agBefristetBis",
-          "agPraktikumBis"
+          "agPraktikumBis",
+          "agLandwirtschaft"
         ]
       },
       "message": "Laut den Verdienstangaben – mit weiteren Beschäftigungen und Einmalzahlungen mit Anspruch – liegt das regelmäßige Jahresarbeitsentgelt über der maßgeblichen Jahresarbeitsentgeltgrenze, der Arbeitgeber hat „nicht über der Grenze“ angegeben: klären; bei freiwilliger Versicherung Firmen- oder Selbstzahler erfragen (liegt erst die Summe mehrerer Beschäftigungen über der Grenze, erst ab dem nächsten Kalenderjahr).",
@@ -10126,7 +10128,8 @@
           "agRahmenvereinbarung",
           "elternzeitAnderswo",
           "agBefristetBis",
-          "agPraktikumBis"
+          "agPraktikumBis",
+          "agLandwirtschaft"
         ]
       },
       "message": "Übersteigt der Verdienst die Jahresarbeitsentgeltgrenze erst durch diese Änderung, bleibt die Person bis zum Ablauf des Kalenderjahres krankenversicherungspflichtig. Zum Jahreswechsel prüfen, ob der Verdienst auch die Grenze des neuen Jahres übersteigt.",
@@ -10789,7 +10792,7 @@
     },
     {
       "id": "pauschalsteuerKurzfristig",
-      "message": "Werkstudententätigkeit oder Praktikum, auf höchstens drei Monate begrenzt: in der Regel eine kurzfristige Beschäftigung (Personengruppe 110). Pauschal 2 % und 20 % setzen einen Minijob voraus; für eine kurzfristige Beschäftigung kommen nur 25 % (höchstens 18 zusammenhängende Arbeitstage) oder die Lohnsteuermerkmale in Frage. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
+      "message": "Werkstudententätigkeit oder Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) begrenzt: in der Regel eine kurzfristige Beschäftigung (Personengruppe 110). Pauschal 2 % und 20 % setzen einen Minijob voraus; für eine kurzfristige Beschäftigung kommen nur 25 % (höchstens 18 zusammenhängende Arbeitstage) oder die Lohnsteuermerkmale in Frage. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "when": {
         "all": [
           {
@@ -10820,7 +10823,7 @@
       },
       "test": {
         "fn": "hoechstensDreiMonate",
-        "args": ["agBeschaeftigungsbeginn", "agBefristetBis", "agPraktikumBis"]
+        "args": ["agBeschaeftigungsbeginn", "agBefristetBis", "agPraktikumBis", "agLandwirtschaft"]
       },
       "source": "§ 40a Abs. 1, 2, 2a EStG; § 8 Abs. 1 Nr. 2 SGB IV",
       "showWhileFilling": true
@@ -13958,7 +13961,7 @@
           "reason": "Als versicherungspflichtig vorgesehen, aber das Entgelt liegt im Jahr nicht über der Geringfügigkeitsgrenze: neben den weiteren Beschäftigungen ein Minijob (§ 8 Abs. 1 Nr. 1, Abs. 2 SGB IV)."
         },
         {
-          "reason": "Auf höchstens drei Monate befristet und kein Anzeichen für Berufsmäßigkeit: Dann ist die Beschäftigung unabhängig vom Verdienst kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien B 2.3, Beispiel 39) –, wenn sie nicht regelmäßig ist und die Zeitgrenze auch mit den früheren Beschäftigungen im Kalenderjahr eingehalten wird. Nach diesen fragen, auch nach Arbeitslosigkeit in dem Jahr: Sie können sie auch berufsmäßig machen (B 2.3.3.3).",
+          "reason": "Auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet und kein Anzeichen für Berufsmäßigkeit: Dann ist die Beschäftigung unabhängig vom Verdienst kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien B 2.3, Beispiel 39) –, wenn sie nicht regelmäßig ist und die Zeitgrenze auch mit den früheren Beschäftigungen im Kalenderjahr eingehalten wird. Nach diesen fragen, auch nach Arbeitslosigkeit in dem Jahr: Sie können sie auch berufsmäßig machen (B 2.3.3.3).",
           "when": {
             "all": [
               {
@@ -14031,6 +14034,116 @@
           },
           "test": {
             "fn": "kurzfristigBefristetBisDreiMonate",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet und mit einem Entgelt bis zur Geringfügigkeitsgrenze: Dann kommt es auf die Berufsmäßigkeit nicht an, und die Beschäftigung ist kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien B 2.3.3) –, wenn sie nicht regelmäßig ist und die Zeitgrenze auch mit den früheren Beschäftigungen im Kalenderjahr eingehalten wird. Nach diesen fragen; das Entgelt einer anderen Aushilfe im selben Monat zählt für die Geringfügigkeitsgrenze mit.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "agBefristet",
+                "equals": true
+              },
+              {
+                "not": {
+                  "field": "agAnlass",
+                  "equals": "aenderung"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze",
             "args": [
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
@@ -14501,7 +14614,7 @@
         },
         {
           "value": "110",
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
           "when": {
             "all": [
               {
@@ -14679,7 +14792,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "110",
@@ -14743,12 +14856,12 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
           "value": "110",
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
           "when": {
             "all": [
               {
@@ -14926,7 +15039,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "110",
@@ -14990,7 +15103,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -15889,7 +16002,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet, im Urlaubssemester und mit einem Entgelt über der Geringfügigkeitsgrenze: Nach der TK Fachinformation (April 2026) ist die Beschäftigung dann berufsmäßig und versicherungspflichtig; die Geringfügigkeits-Richtlinien nennen den Fall nicht. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet, im Urlaubssemester und mit einem Entgelt über der Geringfügigkeitsgrenze: Nach der TK Fachinformation (April 2026) ist die Beschäftigung dann berufsmäßig und versicherungspflichtig; die Geringfügigkeits-Richtlinien nennen den Fall nicht. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
           "check": true
         },
         {
@@ -15968,7 +16081,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, im Urlaubssemester und mit einem Entgelt über der Geringfügigkeitsgrenze: Nach der TK Fachinformation (April 2026) ist die Beschäftigung dann berufsmäßig und versicherungspflichtig; die Geringfügigkeits-Richtlinien nennen den Fall nicht. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet, im Urlaubssemester und mit einem Entgelt über der Geringfügigkeitsgrenze: Nach der TK Fachinformation (April 2026) ist die Beschäftigung dann berufsmäßig und versicherungspflichtig; die Geringfügigkeits-Richtlinien nennen den Fall nicht. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
           "check": true
         },
         {
@@ -20505,7 +20618,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, aber berufsmäßig und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig. Zwischen Schule und Arbeit: Die Geringfügigkeits-Richtlinien nennen nur betriebliche Ausbildung, duales Studium und Dienst (B 2.3.3.2); nach der TK Fachinformation (April 2026) ist auch eine Beschäftigung vor einer geplanten festen Arbeit berufsmäßig, und „gelegentlich“ ist sie nur ohne absehbare weitere Beschäftigung. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet, aber berufsmäßig und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig. Zwischen Schule und Arbeit: Die Geringfügigkeits-Richtlinien nennen nur betriebliche Ausbildung, duales Studium und Dienst (B 2.3.3.2); nach der TK Fachinformation (April 2026) ist auch eine Beschäftigung vor einer geplanten festen Arbeit berufsmäßig, und „gelegentlich“ ist sie nur ohne absehbare weitere Beschäftigung. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
           "check": true
         },
         {
@@ -20592,7 +20705,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, aber berufsmäßig (arbeitslos oder arbeitsuchend gemeldet, in Elternzeit oder unbezahltem Urlaub, zwischen Schule und betrieblicher Ausbildung, dualem Studium oder Dienst) und mit einem Entgelt über der Geringfügigkeitsgrenze: nicht kurzfristig, versicherungspflichtig (Geringfügigkeits-Richtlinien B 2.3.3.2 bis 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet, aber berufsmäßig (arbeitslos oder arbeitsuchend gemeldet, in Elternzeit oder unbezahltem Urlaub, zwischen Schule und betrieblicher Ausbildung, dualem Studium oder Dienst) und mit einem Entgelt über der Geringfügigkeitsgrenze: nicht kurzfristig, versicherungspflichtig (Geringfügigkeits-Richtlinien B 2.3.3.2 bis 2.3.3.5).",
           "check": true
         },
         {
@@ -21839,7 +21952,7 @@
         },
         {
           "value": "0",
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
           "when": {
             "all": [
               {
@@ -22017,7 +22130,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -22081,12 +22194,12 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
           "value": "0",
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
           "when": {
             "all": [
               {
@@ -22264,7 +22377,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -22328,7 +22441,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -23089,7 +23202,7 @@
           "reason": "Minijob ohne gesetzliche Krankenversicherung: kein Pauschalbeitrag (§ 249b SGB V gilt nur für Versicherte)."
         },
         {
-          "reason": "Auf höchstens drei Monate befristet und kein Anzeichen für Berufsmäßigkeit: Ist die Beschäftigung kurzfristig (Personengruppe 110, siehe dort), fallen keine Beiträge an, Beitragsgruppen 0000 (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet und kein Anzeichen für Berufsmäßigkeit: Ist die Beschäftigung kurzfristig (Personengruppe 110, siehe dort), fallen keine Beiträge an, Beitragsgruppen 0000 (Geringfügigkeits-Richtlinien B 2.3).",
           "when": {
             "all": [
               {
@@ -23162,6 +23275,116 @@
           },
           "test": {
             "fn": "kurzfristigBefristetBisDreiMonate",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet und mit einem Entgelt bis zur Geringfügigkeitsgrenze: Ist die Beschäftigung kurzfristig (Personengruppe 110, siehe dort), fallen keine Beiträge an, Beitragsgruppen 0000 (Geringfügigkeits-Richtlinien B 2.3.3).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "agBefristet",
+                "equals": true
+              },
+              {
+                "not": {
+                  "field": "agAnlass",
+                  "equals": "aenderung"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze",
             "args": [
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
@@ -24797,6 +25020,29 @@
           "when": {
             "field": "kvBefreiungGrund",
             "equals": "studium"
+          },
+          "check": true
+        },
+        {
+          "reason": "Die Hauptbeschäftigung ruht und zählt hier nicht mit (Geringfügigkeits-Richtlinien B 2.2.2.4), die Person verdient dort laut Angabe aber etwas: Arbeitet sie in der Elternzeit in Teilzeit weiter, oder dauert der unbezahlte Urlaub höchstens einen Monat, zählt der Verdienst dort mit und liegt zusammen über der Jahresarbeitsentgeltgrenze (§ 6 Abs. 1 Nr. 1 SGB V): dann 9 als Firmenzahler, sonst 0. Liegt keine Beschäftigung allein darüber, gilt das erst ab dem nächsten Kalenderjahr (§ 6 Abs. 4 SGB V).",
+          "test": {
+            "fn": "ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026",
+              "elternzeitAnderswo"
+            ]
           },
           "check": true
         },
@@ -26582,7 +26828,7 @@
         },
         {
           "value": "0",
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
           "when": {
             "all": [
               {
@@ -26760,7 +27006,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -26824,12 +27070,12 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
           "value": "0",
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
           "when": {
             "all": [
               {
@@ -27007,7 +27253,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -27071,7 +27317,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -30705,7 +30951,7 @@
         },
         {
           "value": "0",
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
           "when": {
             "all": [
               {
@@ -30883,7 +31129,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -30947,12 +31193,12 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
           "value": "0",
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
           "when": {
             "all": [
               {
@@ -31130,7 +31376,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -31194,7 +31440,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -33454,7 +33700,7 @@
         },
         {
           "value": "0",
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
           "when": {
             "all": [
               {
@@ -33632,7 +33878,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -33696,12 +33942,12 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
           "value": "0",
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
           "when": {
             "all": [
               {
@@ -33879,7 +34125,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -33943,7 +34189,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -35040,6 +35286,43 @@
           "check": true
         },
         {
+          "reason": "Wie in der KV: Die Hauptbeschäftigung ruht und zählt hier nicht mit (Geringfügigkeits-Richtlinien B 2.2.2.4), die Person verdient dort laut Angabe aber etwas: Arbeitet sie in der Elternzeit in Teilzeit weiter, oder dauert der unbezahlte Urlaub höchstens einen Monat, zählt der Verdienst dort mit und liegt zusammen über der Jahresarbeitsentgeltgrenze (§ 6 Abs. 1 Nr. 1 SGB V): dann 0, außer sie versichert sich freiwillig gesetzlich.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "not": {
+                  "field": "beamtBeihilfe",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "1",
           "reason": "Wie in der KV: Erst zusammen mit einer anderen Beschäftigung über der Jahresarbeitsentgeltgrenze, keine liegt allein darüber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). Bis dahin mit der gesetzlichen Krankenversicherung auch pflegeversichert (§ 20 Abs. 1 SGB XI); war die Person schon vorher krankenversicherungsfrei oder befreit, gilt 0. Bei 1 auch die Elterneigenschaft und Zahl der Kinder unter 25 erfragen, soweit nicht angegeben (§ 55 Abs. 3, 3a SGB XI).",
           "when": {
@@ -35726,7 +36009,7 @@
         },
         {
           "value": "0",
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
           "when": {
             "all": [
               {
@@ -35904,7 +36187,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -35968,12 +36251,12 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
           "value": "0",
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
           "when": {
             "all": [
               {
@@ -36151,7 +36434,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -36215,7 +36498,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {

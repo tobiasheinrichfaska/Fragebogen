@@ -49,17 +49,21 @@ interface Limits {
   text: string;
 }
 
+/** Last day of the time limit for one job: three months, in an agricultural business 15 weeks. */
+export const letzterTagDerZeitgrenze = (beginn: IsoDate, landwirtschaft: boolean): IsoDate =>
+  landwirtschaft ? addDays(beginn, 15 * 7 - 1) : endOfMonths(beginn, 3);
+
 function limitsOf(job: ShortTermJob): Limits {
   if (job.landwirtschaft === true) {
     return {
-      ende: addDays(job.beginn, 15 * 7 - 1),
+      ende: letzterTagDerZeitgrenze(job.beginn, true),
       tage: 105,
       arbeitstage: 90,
       text: '15 Wochen (105 Kalendertage) oder 90 Arbeitstage im landwirtschaftlichen Betrieb (Geringfügigkeits-Richtlinien B 2.3.4)',
     };
   }
   return {
-    ende: endOfMonths(job.beginn, 3),
+    ende: letzterTagDerZeitgrenze(job.beginn, false),
     tage: KURZFRISTIG_KALENDERTAGE,
     arbeitstage: KURZFRISTIG_ARBEITSTAGE,
     text: 'drei Monate (90 Kalendertage) oder 70 Arbeitstage',

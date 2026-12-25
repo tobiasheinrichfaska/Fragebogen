@@ -416,6 +416,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
         nichtUeberMassgeblicheJahresarbeitsentgeltgrenze: 12,
         einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze: 12,
         nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze: 12,
+        ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze: 12,
         ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung: 12,
         weitererMinijobNebenHauptbeschaeftigung: 12,
       };
@@ -426,6 +427,8 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
           call.fn !== 'keinArbeitsentgelt' &&
           call.fn !== 'arbeitsentgeltVorhanden' &&
           call.fn !== 'keineAusbildungsverguetung' &&
+          // Its optional argument is the agricultural business (1.4.0).
+          !/^(nichtH|h)oechstensDreiMonate$/.test(call.fn) &&
           // Its optional argument is parental leave (1.4.0).
           call.fn !== 'minijobNebenHauptbeschaeftigung' &&
           // Their optional arguments are the hours and weeks of a shift cycle (1.4.0).
@@ -443,14 +446,14 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
       );
       expect(jaeg.length).toBeGreaterThanOrEqual(13);
       for (const call of jaeg) {
-        // The two ends behind parental leave are optional too and came with 1.4.0.
+        // The two ends and the agricultural business behind parental leave are optional too (1.4.0).
         const args = HINT_TESTS[call.fn]?.args ?? [];
-        const ends = call.fn === 'ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung' ? 2 : 0;
+        const ends = call.fn === 'ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung' ? 3 : 0;
         const all = args.length - ends;
         const leave = args[all - 1] === 'boolean' && call.fn in LATER;
         const given = call.args.slice(0, all);
         expect(call.args.slice(all), call.fn).toEqual(
-          leaveToo && ends > 0 ? ['agBefristetBis', 'agPraktikumBis'] : [],
+          leaveToo && ends > 0 ? ['agBefristetBis', 'agPraktikumBis', 'agLandwirtschaft'] : [],
         );
         expect(given, call.fn).toHaveLength(leave && !leaveToo ? all - 1 : all);
         if (leave && leaveToo) expect(given.at(-1), call.fn).toBe('elternzeitAnderswo');

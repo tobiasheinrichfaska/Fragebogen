@@ -16,6 +16,7 @@ import {
   regelmaessig,
   addDays,
   endOfMonths,
+  letzterTagDerZeitgrenze,
   zeitgrenze,
   type ShortTermJob,
 } from './kurzfristig';
@@ -834,6 +835,34 @@ function jaegBeiMehreren(mode: 'einzeln' | 'nurZusammen'): HintTest {
     },
   };
 }
+
+/**
+ * The JAEG exceeded only with the main job at rest, which the tests of the JAEG leave out although the
+ * person earns something there: working on part-time in parental leave, or in an unpaid leave of up to a
+ * month, it counts (GfR 2026 B 2.2.2.4, § 7 Abs. 3 S. 1 SGB IV; audit 2026-12-25). For a rule that asks
+ * for a check. Arguments as `massgeblicheJaeg`, all of them.
+ */
+const ruhendeBeschaeftigungUeberJaeg: HintTest = {
+  args: massgeblicheJaeg.args,
+  describe: (labels) =>
+    `die Hauptbeschäftigung laut „${labels[JAEG_OWN] ?? ''}“ ruht, dort trotzdem Entgelt angegeben ist und erst mit ihm ${massgeblicheJaeg.describe(labels.slice(0, JAEG_OWN))}`,
+  run: (values) => {
+    const [arts, pays, leave] = [values[JAEG_ART], values[2], values[JAEG_OWN]];
+    const resting = column(withoutResting(arts, pays, leave).arts).indexOf(RUHEND);
+    const paid = cents(column(pays)[resting] ?? null);
+    const without = massgeblicheJaeg.run(values);
+    const withIt = massgeblicheJaeg.run(values.map((v, i) => (i === JAEG_OWN ? false : v)));
+    if (without === undefined || withIt === undefined) return undefined;
+    return paid !== undefined && paid > 0 && !without.holds && withIt.holds
+      ? {
+          holds: true,
+          detail: [
+            `Mit der ruhenden Beschäftigung (${euro(paid)} im Monat): ${withIt.detail.join(' ')}`,
+          ],
+        }
+      : { holds: false, detail: [] };
+  },
+};
 
 /**
  * Minijob limit in the yearly view (Geringfügigkeits-Richtlinien): twelve months plus one-off
@@ -1691,6 +1720,10 @@ function nebenHaupttaetigkeit(values: readonly FieldValue[], start: IsoDate): bo
   );
 }
 
+/** A short-term job is fixed in advance (GfR B 2.3, 2.4); "befristet: Nein" rules it out. */
+const nichtImVorausBefristet = (job: ShortTermJob) =>
+  job.befristet === false && job.rahmenvereinbarung !== true;
+
 /**
  * Whether the job chosen as short-term is one (Geringfügigkeits-Richtlinien 2026 B 2.3): within the
  * time limit, not regular and — where Berufsmäßigkeit matters — not above the pay limit counting the
@@ -1699,9 +1732,10 @@ function nebenHaupttaetigkeit(values: readonly FieldValue[], start: IsoDate): bo
  * (B 2.3.3.3), and not next to a main occupation (B 2.3.3.1). `bisGrenze`: for a person berufsmäßig
  * by status — only within the pay limit. Open facts: holds, uncertain (the employer's choice stands,
  * with a check); so does a job without any pay (audit 2026-12-25). `werkstudent`: a Werkstudent
- * job with a fixed term of at most three months is also short-term and then reported as 110
- * (Rundschreiben Studenten und Praktikanten Tz. C 1); the working days are not asked there, so only
- * the three months count. `werkstudentBisGrenze`: the same for a person berufsmäßig by status.
+ * job with a fixed term of at most three months, in an agricultural business 15 weeks (B 2.3.4), is
+ * also short-term and then reported as 110 (Rundschreiben Studenten und Praktikanten Tz. C 1); the
+ * working days are not asked there, so only that time counts. `werkstudentBisGrenze`: the same for a
+ * person berufsmäßig by status.
  */
 function kurzfristigkeit(
   mode: 'gegeben' | 'bisGrenze' | 'werkstudent' | 'werkstudentBisGrenze',
@@ -1712,7 +1746,7 @@ function kurzfristigkeit(
     args: KURZFRISTIG_ARGS,
     optional: KURZFRISTIG_OPTIONAL,
     describe: ([beginn = '', bis = '', tage = '', rahmen = '', , vbArt = '', ...rest]) =>
-      `die Aushilfe von „${beginn}“ bis „${bis}“ (mit „${tage}“, „${rahmen}“, den früheren Beschäftigungen laut „${vbArt}“ und den laufenden Aushilfen laut „${rest[8] ?? ''}“${rest[19] === undefined ? '' : `; eine nicht genannte Zeit bei diesem Arbeitgeber seit „${rest[19]}“ ist zu prüfen, ebenso, ob eine Beschäftigung dort nur fortgesetzt wird`}) die Zeitgrenze von drei Monaten oder 70 Arbeitstagen einhält, nicht regelmäßig ist und ${bisGrenze ? 'mit den gleichzeitigen oder im selben Monat liegenden Aushilfen höchstens die Geringfügigkeitsgrenze erreicht' : 'nicht nach den früheren Beschäftigungen berufsmäßig mit einem Entgelt über der Geringfügigkeitsgrenze ist'}${dreiMonate ? '; sie dauert höchstens drei Monate' : ''}`,
+      `die Aushilfe von „${beginn}“ bis „${bis}“ (mit „${tage}“, „${rahmen}“, den früheren Beschäftigungen laut „${vbArt}“ und den laufenden Aushilfen laut „${rest[8] ?? ''}“${rest[19] === undefined ? '' : `; eine nicht genannte Zeit bei diesem Arbeitgeber seit „${rest[19]}“ ist zu prüfen, ebenso, ob eine Beschäftigung dort nur fortgesetzt wird`}) die Zeitgrenze von drei Monaten oder 70 Arbeitstagen einhält, nicht regelmäßig ist und ${bisGrenze ? 'mit den gleichzeitigen oder im selben Monat liegenden Aushilfen höchstens die Geringfügigkeitsgrenze erreicht' : 'nicht nach den früheren Beschäftigungen berufsmäßig mit einem Entgelt über der Geringfügigkeitsgrenze ist'}${dreiMonate ? '; sie dauert höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen' : ''}`,
     run: (values) => {
       const facts = shortTermFacts(values);
       if (facts === undefined) return undefined;
@@ -1724,7 +1758,8 @@ function kurzfristigkeit(
         };
       }
       const { job, limit, own, parallel } = facts;
-      if (dreiMonate && (job.bis === undefined || job.bis > endOfMonths(job.beginn, 3))) {
+      const last = letzterTagDerZeitgrenze(job.beginn, job.landwirtschaft === true);
+      if (dreiMonate && (job.bis === undefined || job.bis > last)) {
         return { holds: false, detail: [] };
       }
       const time = zeitgrenze(job);
@@ -1732,6 +1767,11 @@ function kurzfristigkeit(
       const total = own === undefined ? undefined : own + parallel + entgeltImSelbenMonat(job);
       const payOver = total !== undefined && total > limit;
       const detail = [...time.detail];
+      if (dreiMonate && job.bis !== undefined && job.bis > endOfMonths(job.beginn, 3)) {
+        detail.push(
+          'Im landwirtschaftlichen Betrieb gelten 15 Wochen statt drei Monaten (Geringfügigkeits-Richtlinien B 2.3.4).',
+        );
+      }
       if (regular) {
         detail.push(
           'Rahmenvereinbarung ohne Befristung oder über mehr als ein Jahr: regelmäßig, keine kurzfristige Beschäftigung (Geringfügigkeits-Richtlinien B 2.3).',
@@ -1742,8 +1782,7 @@ function kurzfristigkeit(
           `Mit den gleichzeitig laufenden oder im selben Monat liegenden Aushilfen ${euro(total)} im Monat (Geringfügigkeits-Richtlinien B 2.3.3).`,
         );
       }
-      // A short-term job is fixed in advance (GfR B 2.3, 2.4); "befristet: Nein" rules it out.
-      const open = !dreiMonate && job.befristet === false && job.rahmenvereinbarung !== true;
+      const open = !dreiMonate && nichtImVorausBefristet(job);
       if (open) {
         detail.push(
           'Nicht im Voraus befristet: keine kurzfristige Beschäftigung (Geringfügigkeits-Richtlinien B 2.3, 2.4).',
@@ -2226,19 +2265,26 @@ const geringfuegigEntlohntLaut = (values: readonly FieldValue[], takenUp?: IsoDa
 };
 
 /**
- * A job chosen as short-term that is not one, but a Minijob: its pay with the other short-term
- * jobs running at the same time within the limit (B 2.3.3, example 4d) and a Minijob next to the
- * other jobs (`geringfuegigEntlohnt`).
+ * A job chosen as short-term that is not one, but a Minijob next to the other jobs
+ * (`geringfuegigEntlohnt`). The pay of other short-term jobs running at the same time counts only where
+ * nothing but the Berufsmäßigkeit speaks against a short-term job (B 2.3.3, example 4d): beyond the
+ * time limit, regular or not fixed in advance the job is no short-term one, and short-term jobs are not
+ * added to a Minijob (B 2.2.2, example 16; audit 2026-12-25).
  */
 const geringfuegigNebenKurzfristigen: HintTest = {
   args: KURZFRISTIG_ARGS,
   optional: KURZFRISTIG_OPTIONAL,
   describe: ([beginn = '']) =>
-    `das Entgelt mit den gleichzeitig laufenden Aushilfen die Geringfügigkeitsgrenze des Jahres von „${beginn}“ einhält und die Beschäftigung neben den anderen ein Minijob ist`,
+    `die Beschäftigung neben den anderen ein Minijob ist und, wenn sie sonst kurzfristig wäre, das Entgelt mit den gleichzeitig laufenden Aushilfen die Geringfügigkeitsgrenze des Jahres von „${beginn}“ einhält`,
   run: (values, takenUp) => {
     const facts = shortTermFacts(values);
     if (facts === undefined || facts === 'noYear' || facts.own === undefined) return undefined;
-    if (facts.own + facts.parallel > facts.limit) {
+    const { job } = facts;
+    const added =
+      zeitgrenze(job).status !== 'ueberschritten' &&
+      !regelmaessig(job) &&
+      !nichtImVorausBefristet(job);
+    if (added && facts.own + facts.parallel > facts.limit) {
       return {
         holds: false,
         detail: [
@@ -2251,8 +2297,8 @@ const geringfuegigNebenKurzfristigen: HintTest = {
 };
 
 /**
- * A Minijob as the proposals read it: the pay of other short-term jobs running at the same time counts
- * for an Aushilfe only (B 2.3.3, example 4d; audit 2026-12-25). `job`: the arguments of the short-term
+ * A Minijob as the proposals read it: the pay of other short-term jobs running at the same time can
+ * count for an Aushilfe only (`geringfuegigNebenKurzfristigen`; audit 2026-12-25). `job`: the arguments of the short-term
  * tests.
  */
 const minijobNachArt = (art: FieldValue, job: readonly FieldValue[], takenUp?: IsoDate) =>
@@ -2260,15 +2306,20 @@ const minijobNachArt = (art: FieldValue, job: readonly FieldValue[], takenUp?: I
     ? geringfuegigNebenKurzfristigen.run(job, takenUp)
     : geringfuegigEntlohntLaut(job, takenUp);
 
-/** Limited in advance to three months from the start, by the fixed term or the end of an internship. */
+/**
+ * Limited in advance to three months from the start, by the fixed term or the end of an internship;
+ * optionally to 15 weeks in an agricultural business (GfR B 2.3.4).
+ */
 const hoechstensDreiMonate: HintTest = {
-  args: ['date', 'date', 'date'],
-  describe: ([from = '', until = '', internship = '']) =>
-    `„${until}“ oder „${internship}“ höchstens drei Monate nach „${from}“ liegt`,
-  run: ([from, ...ends]) => {
+  args: ['date', 'date', 'date', 'boolean'],
+  optional: 1,
+  describe: ([from = '', until = '', internship = '', farm]) =>
+    `„${until}“ oder „${internship}“ höchstens drei Monate${farm === undefined ? '' : ` (bei „${farm}“ 15 Wochen)`} nach „${from}“ liegt`,
+  run: ([from, until, internship, farm]) => {
     const start = isoOrUndefined(from);
     if (start === undefined) return undefined;
-    const last = endOfMonths(start, 3);
+    const ends = [until, internship];
+    const last = letzterTagDerZeitgrenze(start, farm === true);
     return { holds: ends.some((end) => (isoOrUndefined(end) ?? '9999-12-31') <= last), detail: [] };
   },
 };
@@ -2633,11 +2684,11 @@ const werkstudentOderPraktikum = (
  * subsidy, § 257 Abs. 1 Satz 3). The first Minijob next to a main job subject to KV never counts. A
  * short-term job fixed in advance is left out (free; whether it is one, the Personengruppe decides);
  * one not fixed in advance is none (GfR B 2.3) and is read by its pay. Left out in the same way, where
- * their ends are given: a Werkstudent job and an internship nobody prescribes of up to three months
- * (Rundschreiben Studenten und Praktikanten Tz. C 1; audit 2026-12-25). Arguments: those of
- * `massgeblicheJaeg`, then the employer's kind of employment, working-time model, kind of internship,
- * fixed term and framework agreement, and optionally parental leave, the fixed term's end and the end
- * of the internship.
+ * their ends are given: a Werkstudent job and an internship nobody prescribes of up to three months,
+ * in an agricultural business 15 weeks (Rundschreiben Studenten und Praktikanten Tz. C 1; audit
+ * 2026-12-25). Arguments: those of `massgeblicheJaeg`, then the employer's kind of employment,
+ * working-time model, kind of internship, fixed term and framework agreement, and optionally parental
+ * leave, the fixed term's end, the end of the internship and the agricultural business.
  */
 const jaegDieserBeschaeftigung: HintTest = {
   args: [
@@ -2650,18 +2701,21 @@ const jaegDieserBeschaeftigung: HintTest = {
     'boolean',
     'date',
     'date',
+    'boolean',
   ],
-  optional: 3,
+  optional: 4,
   describe: (labels) => {
-    const [art = '', modell = '', praktikum = '', befristet = '', rahmen = '', leave, until, end] =
+    const [art = '', modell = '', praktikum = '', befristet = '', rahmen = '', ...more] =
       labels.slice(JAEG_OWN);
-    return `${massgeblicheJaeg.describe([...labels.slice(0, JAEG_OWN), ...(leave === undefined ? [] : [leave])])}; ist diese Beschäftigung laut „${art}“, „${modell}“ und „${praktikum}“ ein Minijob, zählt sie nur, wo sie zusammengerechnet wird (ein weiterer Minijob neben einer krankenversicherungspflichtigen Hauptbeschäftigung, sonst wenn die Minijobs zusammen die Geringfügigkeitsgrenze übersteigen); eine kurzfristige Aushilfe, die laut „${befristet}“ und „${rahmen}“ im Voraus befristet ist, zählt nicht${until === undefined || end === undefined ? '' : `, ebenso wenig eine Tätigkeit als Werkstudent oder ein nicht vorgeschriebenes Praktikum bis höchstens drei Monate (laut „${until}“ und „${end}“)`}`;
+    const [leave, until, end, farm] = more;
+    return `${massgeblicheJaeg.describe([...labels.slice(0, JAEG_OWN), ...(leave === undefined ? [] : [leave])])}; ist diese Beschäftigung laut „${art}“, „${modell}“ und „${praktikum}“ ein Minijob, zählt sie nur, wo sie zusammengerechnet wird (ein weiterer Minijob neben einer krankenversicherungspflichtigen Hauptbeschäftigung, sonst wenn die Minijobs zusammen die Geringfügigkeitsgrenze übersteigen); eine kurzfristige Aushilfe, die laut „${befristet}“ und „${rahmen}“ im Voraus befristet ist, zählt nicht${until === undefined || end === undefined ? '' : `, ebenso wenig eine Tätigkeit als Werkstudent oder ein nicht vorgeschriebenes Praktikum bis höchstens drei Monate${farm === undefined ? '' : `, bei „${farm}“ 15 Wochen`} (laut „${until}“ und „${end}“)`}`;
   },
   run: (values, takenUp) => {
     const [, , others, oneOff, entitled, y2002, on, , starts, , , , y2026] = values;
     const [fixed, expected, , , , , , , , kind, beitrag, zuschuss] = values;
-    const [art, modell, praktikumArt, befristet, rahmen, leave = null, until, internshipEnd] =
+    const [art, modell, praktikumArt, befristet, rahmen, leave = null, ...more] =
       values.slice(JAEG_OWN);
+    const [until, internshipEnd, farm = null] = more;
     const base = [...values.slice(0, JAEG_OWN), leave];
     if (art === 'kurzfristig' && !(befristet === false && rahmen !== true)) {
       return { holds: false, detail: [] };
@@ -2669,7 +2723,7 @@ const jaegDieserBeschaeftigung: HintTest = {
     const end = art === 'werkstudent' ? until : internshipEnd;
     if (
       werkstudentOderPraktikum(art, praktikumArt) &&
-      hoechstensDreiMonate.run([on ?? null, end ?? null, null])?.holds
+      hoechstensDreiMonate.run([on ?? null, end ?? null, null, farm])?.holds
     ) {
       return { holds: false, detail: [] };
     }
@@ -3225,6 +3279,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   nichtUeberMassgeblicheJahresarbeitsentgeltgrenze: negated(massgeblicheJaeg),
   einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze: jaegBeiMehreren('einzeln'),
   nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze: jaegBeiMehreren('nurZusammen'),
+  ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze: ruhendeBeschaeftigungUeberJaeg,
   ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung: jaegDieserBeschaeftigung,
   // A list entry (e.g. a health insurer after a merger) that is not valid on the reference day.
   listeneintragNichtGueltig: {

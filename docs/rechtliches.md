@@ -673,7 +673,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
     prüfen, wenn ein anderer Minijob vor der Änderung begann. Auch die Zehn-Wochen- und die Wochenfrist laufen ab
     dem Ersteintritt.
   - In der Elternzeit zählt die ruhende Hauptbeschäftigung nicht mit (B 2.2.2.4), also auch nicht für die
-    Jahresarbeitsentgeltgrenze.
+    Jahresarbeitsentgeltgrenze. Ist dort trotzdem ein Verdienst angegeben und liegt erst mit ihm die Summe darüber
+    → KV und PV prüfen: Wer in Teilzeit weiterarbeitet, ist frei (9 oder 0).
   - Altersteilzeit setzt eine versicherungspflichtige Beschäftigung voraus (§ 2 Abs. 1 Nr. 2 AltTZG): bis zur
     Geringfügigkeitsgrenze 103, prüfen; mit einem Minijob oder einer Aushilfe nur ein Hinweis.
   - Für die 20 Stunden der Werkstudentenregel zählt auch eine selbständige Tätigkeit (Rundschreiben Studenten und
@@ -692,7 +693,13 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   - Drittstaatsangehörige im Kontingent für die kurzzeitige Beschäftigung (§ 15d BeschV) sind nie kurzfristig
     beschäftigt (§ 8 Abs. 2a SGB IV); für Saisonkräfte (§ 15a BeschV) und EU-Bürger gilt das nicht → Prüfhinweis.
   - In der Landwirtschaft gelten 15 Wochen oder 90 Arbeitstage statt drei Monate oder 70 Arbeitstage (§ 8 Abs. 1 Nr. 2
-    SGB IV); die Texte nennen beides.
+    SGB IV); die Texte nennen beides. Auch für Werkstudententätigkeiten und nicht vorgeschriebene Praktika gelten dort
+    15 Wochen (Geringfügigkeits-Richtlinien B 2.3.4).
+  - Aushilfe neben einer anderen Aushilfe: Das Entgelt beider zählt nur zusammen, wenn allein die Berufsmäßigkeit gegen
+    „kurzfristig“ spricht (B 2.3.3, Beispiel 4d). Überschreitet sie die Zeitgrenze, ist sie regelmäßig oder nicht im
+    Voraus befristet, zählt für den Minijob nur ihr eigenes Entgelt (B 2.2.2, Beispiel 16).
+  - Berufsmäßig, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze: trotzdem kurzfristig (B 2.3.3). Ist eine auf
+    höchstens drei Monate befristete Beschäftigung anders bezeichnet → prüfen, mit 110 · 0000 in der Begründung.
   - Vorgeschriebenes Vor- oder Nachpraktikum einer eingeschriebenen Person: Während des Studiums oder der Fachschule
     ist es in der Regel ein Zwischenpraktikum, 190 · 0000, auch im Urlaubssemester (Rundschreiben Studenten und
     Praktikanten vom 23.11.2016, Tz. 3.3.1, 3.3.2; § 5 Abs. 3 SGB VI). 105 oder 121 gelten vor der Einschreibung,

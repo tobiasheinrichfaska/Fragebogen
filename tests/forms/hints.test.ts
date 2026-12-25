@@ -314,6 +314,7 @@ describe('check hints — definition rules', () => {
       'regelaltersgrenzeInnerhalbEinesJahres',
       'regelaltersgrenzeNachMonatsende',
       'regelaltersgrenzeNichtErreicht',
+      'ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze',
       'spaeterAls',
       'ueberBeitragsbemessungsgrenze',
       'ueberBeitragsbemessungsgrenzeOhneKurzfristige',

@@ -192,9 +192,42 @@ describe('a main job at rest in parental leave (GfR 2026 B 2.2.2.4)', () => {
   it('does not count for the JAEG', () => {
     const a = employer({ agMonatsentgelt: '1500.00' });
     expect(proposals(person({ ...privat, ...ruhend('7000.00') }), a)).toBe('101 · 1111 (p)');
-    expect(proposals(person(ruhend('7000.00')), a)).toBe('101 · 1111');
+    expect(proposals(person(ruhend('0.00')), a)).toBe('101 · 1111');
     const zweiMinijobs = person(ruhend('7000.00', ['minijob', '300.00']));
     expect(proposals(zweiMinijobs, minijob())).toMatch(/^101 \(p\) · 11/);
+  });
+
+  it('names the JAEG where the person earns there and both together exceed it', () => {
+    const text = (p: Answers, a: Answers) => proposalLine(assess(p, a, form).bgr as never);
+    const a = (agMonatsentgelt: string) => employer({ agMonatsentgelt });
+    for (const [dort, hier] of [
+      ['6500.00', '1000.00'],
+      ['4000.00', '3000.00'],
+      ['7000.00', '1500.00'],
+    ] as const) {
+      for (const kv of [{}, privat, { krankenversicherung: 'keine' }]) {
+        const p = person({ ...ruhend(dort), ...kv });
+        expect(proposals(p, a(hier))).toBe('101 · 1111 (p)');
+        expect(text(p, a(hier))).toContain('B 2.2.2.4');
+        expect(text(p, a(hier))).toContain('Teilzeit');
+        expect(text(p, a(hier))).toContain('dann 9');
+      }
+    }
+    const urlaub = person({
+      artLautVereinbarung: 'aushilfe',
+      ruhendeBeschaeftigung: 'unbezahlterUrlaub',
+      ...others(['svpflichtig', '6500.00']),
+    });
+    expect(proposals(urlaub, a('1000.00'))).toMatch(/1111 \(p\)$/);
+    expect(text(urlaub, a('1000.00'))).toContain('dann 9');
+    // Within the JAEG together, without pay there, or free anyway: nothing to add.
+    for (const [p, hier] of [
+      [person(ruhend('3000.00')), '2500.00'],
+      [person(ruhend('0.00')), '2500.00'],
+    ] as const) {
+      expect(proposals(p, a(hier))).toBe('101 · 1111');
+    }
+    expect(text(person(ruhend('7000.00')), minijob())).not.toContain('dann 9');
   });
 
   it('gives no hint on the JAEG or the BBG', () => {

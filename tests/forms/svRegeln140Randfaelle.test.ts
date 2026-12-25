@@ -7,6 +7,7 @@ import { checkHints } from '../../src/logic/hints';
 import { assess, shownValue, type Answers } from '../support/svCase';
 import {
   allowance,
+  before,
   employer,
   exclusions,
   form,
@@ -544,9 +545,10 @@ describe('hints on the BBG and the JAEG for a job that owes no contributions', (
       expect(proposals(arbeitszeit, a)).toBe('109 · 6100');
       expect(hints(arbeitszeit, a).filter((id) => id.startsWith('studierendeSelb'))).toEqual([]);
     }
-    // An Aushilfe that is not short-term is added up with the other one (GfR B 2.3.3, example 4d).
-    const helfer = { ...pay('600.00'), agWochenstunden: '12.00' };
-    expect(hints(arbeitszeit, shortTerm(helfer))).toContain('studierendeSelbstaendigArbeitszeit');
+    // An Aushilfe beyond the time limit is a Minijob by its own pay (GfR B 2.2.2, example 16).
+    const helfer = shortTerm({ ...pay('600.00'), agWochenstunden: '12.00' });
+    expect(proposals(arbeitszeit, helfer)).toBe('109 (p) · 6100');
+    expect(hints(arbeitszeit, helfer)).not.toContain('studierendeSelbstaendigArbeitszeit');
   });
 });
 
@@ -650,5 +652,135 @@ describe('an Altersteilzeit that does not run on the first day', () => {
     ['until the first day', '2020-01-01', '2026-03-01', []],
   ])('is named: %s', (_case, from, until, expected) => {
     expect(told(from, until)).toEqual(expected);
+  });
+});
+
+describe('an Aushilfe next to another one (GfR 2026 B 2.2.2, B 2.3.3, examples 4d and 16)', () => {
+  const neben = (entgelt: string, bis: string, more: Answers = {}) =>
+    person({
+      artLautVereinbarung: 'aushilfe',
+      ...others(['kurzfristig', entgelt, { jobSeit: '2026-05-02', jobBefristetBis: bis }]),
+      ...more,
+    });
+  const haushalt = { status: 'haushalt', vorbeschJahr: false };
+  const aushilfe = (amount: string, bis: string, tage: string, more: Answers = {}) =>
+    shortTerm({
+      ...pay(amount),
+      agBeschaeftigungsbeginn: '2026-05-02',
+      agKurzfristigBis: bis,
+      agBefristetBis: bis,
+      agKurzfristigArbeitstage: tage,
+      ...more,
+    });
+
+  it('is a Minijob by its own pay where it is no short-term job (example 16, employer B)', () => {
+    const b = aushilfe('600.00', '2026-08-03', '79');
+    const p = neben('1200.00', '2026-06-28', haushalt);
+    expect(all(p, b)).toMatch(/^109( \(p\))? · 6100( \(p\))? · 0$/);
+    expect(proposals(p, b, before)).toMatch(/^109( \(p\))? · 6100/);
+    // The same pay under its own name.
+    expect(proposals(p, minijob({ ...b, agBeschaeftigungsart: 'minijob' }))).toMatch(/^109/);
+  });
+
+  it.each([
+    ['fixed to five months', aushilfe('500.00', '2026-10-01', '100')],
+    [
+      'a framework agreement without an end',
+      aushilfe('500.00', '2026-07-01', '40', {
+        agRahmenvereinbarung: true,
+        agBefristet: false,
+        agKurzfristigBis: null,
+      }),
+    ],
+    ['not fixed', aushilfe('500.00', '2026-07-01', '40', { agBefristet: false })],
+  ])('also %s', (_case, a) => {
+    const p = neben('900.00', '2026-07-15', haushalt);
+    expect(proposals(p, a)).toMatch(/^109( \(p\))? · 6100/);
+  });
+
+  it('is added up where only the Berufsmäßigkeit speaks against it (example 4d)', () => {
+    const p = neben('900.00', '2026-07-15', { status: 'arbeitslos', leistungArbeitslos: 'keine' });
+    const a = aushilfe('500.00', '2026-07-01', '40');
+    expect(proposals(p, a)).toMatch(/^101/);
+    expect(text(p, a)).toContain('1.400,00 €');
+  });
+});
+
+/** How the proposal of an insured job names the other reading. */
+const KURZ = 'Personengruppe 110, Beitragsgruppen 0000';
+
+describe('at most three months, in agriculture 15 weeks (GfR 2026 B 2.3.4)', () => {
+  const bis = (tag: string, more: Answers = {}): Answers => ({
+    agLandwirtschaft: true,
+    agBefristet: true,
+    agBefristetBis: tag,
+    agPraktikumBis: tag,
+    ...more,
+  });
+  const schueler = person({
+    status: 'schueler',
+    schulart: 'allgemein',
+    geburtsdatum: '2009-05-17',
+    artLautVereinbarung: 'praktikum',
+    praktikumArt: 'freiwillig',
+  });
+  // 15 weeks from 01.03.2026 end on 13.06.2026; three months end on 31.05.2026.
+  it.each([
+    ['a Werkstudent job', student(), werkstudent],
+    ['a voluntary internship', schueler, praktikum],
+  ])('%s', (_case, p, art) => {
+    expect(proposals(p, art(bis('2026-06-13')))).toMatch(/^110( \(p\))? · 0000/);
+    expect(text(p, art(bis('2026-06-13')))).toContain('15 Wochen');
+    expect(proposals(p, art(bis('2026-06-14')))).not.toMatch(/^110/);
+    expect(proposals(p, art(bis('2026-06-13', { agLandwirtschaft: false })))).not.toMatch(/^110/);
+    expect(proposals(p, art(bis('2026-05-31', { agLandwirtschaft: false })))).toMatch(/^110/);
+  });
+
+  it('names 110 for a job called insured', () => {
+    for (const p of [person(), person({ ...full, geburtsdatum: '1955-05-17' })]) {
+      const [kurz, lang] = ['2026-06-13', '2026-06-14'].map((tag) => employer(bis(tag)));
+      expect(proposals(p, kurz as Answers)).toMatch(/^1(01|19) \(p\) · \d{4} \(p\)$/);
+      expect(text(p, kurz as Answers)).toContain(KURZ);
+      expect(proposals(p, lang as Answers)).not.toContain('(p)');
+      expect(text(p, lang as Answers)).not.toContain(KURZ);
+    }
+  });
+
+  it('leaves such a job out of the JAEG hints', () => {
+    const p = student(others(['svpflichtig', '6500.00']));
+    const kurz = werkstudent(bis('2026-06-13'));
+    const lang = werkstudent(bis('2026-06-14'));
+    expect(hints(p, kurz)).not.toContain('jaeg');
+    expect(hints(p, lang)).toContain('jaeg');
+  });
+
+  it('allows no 2 % in such a job', () => {
+    const zwei = { ...pay('500.00'), agBesteuerung: 'pauschal2' };
+    const kurz = werkstudent(bis('2026-06-13', zwei));
+    expect(hints(student(), kurz)).toContain('pauschalsteuerKurzfristig');
+    expect(hints(student(), werkstudent(bis('2026-06-14', zwei)))).not.toContain(
+      'pauschalsteuerKurzfristig',
+    );
+  });
+});
+
+describe('a job of at most three months of someone berufsmäßig, next to a Minijob', () => {
+  const zwei = { agBefristet: true, agBefristetBis: '2026-04-30' };
+  const neben = others(['minijob', '300.00']);
+  it.each([
+    ['job-seeking', person({ status: 'arbeitslos', leistungArbeitslos: 'keine', ...neben })],
+    ['in parental leave', person({ elternzeitAnderswo: true, ...neben })],
+    ['before a training', person({ status: 'schulende', planNachSchule: 'ausbildung', ...neben })],
+    ['in an Urlaubssemester', student({ urlaubssemester: true, ...neben })],
+  ])('names 110 · 0000 up to the Minijob limit: %s', (_case, p) => {
+    for (const a of [minijob(zwei), employer({ ...pay('500.00'), ...zwei })]) {
+      expect(proposals(p, a)).toMatch(/^101 \(p\)/);
+      expect(text(p, a)).toContain(KURZ);
+      expect(text(p, a)).toContain('B 2.3.3');
+      // Above the limit the Berufsmäßigkeit rules it out.
+      expect(text(p, { ...a, ...pay('700.00') })).not.toContain(KURZ);
+    }
+    const lang = minijob({ ...zwei, agBefristetBis: '2026-07-31' });
+    expect(text(p, lang)).not.toContain(KURZ);
   });
 });

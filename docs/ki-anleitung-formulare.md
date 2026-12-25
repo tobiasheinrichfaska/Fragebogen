@@ -278,7 +278,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   aber mehr; ohne Stunden kein Ergebnis) und `rechtsanspruchUeberUebergangsbereich` (dieselben Felder: das Entgelt
   liegt zwischen Minijob-Grenze und 2.000 €, der Anspruch aus den Stunden darüber); `monatserster` (Datum: es ist der Erste eines Monats);
   `kurzfristigBefristetBisDreiMonate` (wie die
-  Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
+  Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen, befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
   (dieselben Felder: ebenso, für berufsmäßig Beschäftigte nur mit einem Entgelt bis zur Minijob-Grenze); `kurzfristigBisAufBefristung` (die Felder von `kurzfristigGegeben`: „befristet“ ist mit Nein beantwortet, nach Ende, Arbeitstagen und früheren Beschäftigungen wäre sie aber kurzfristig); `kurzfristigGegeben`, `kurzfristigGegebenBisGeringfuegigkeitsgrenze` und
   `geringfuegigNebenKurzfristigen` (25 Felder: Beginn, Ende, Arbeitstage, Rahmenvereinbarung,
   befristet; die Spalten Art, von, bis, Arbeitstage, Entgelt der früheren Beschäftigungen; festes und
@@ -286,7 +286,8 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   weiteren Beschäftigungen; Art, Beitrag und Zuschuss der betrieblichen Altersversorgung;
   landwirtschaftlicher Betrieb; Rentenart und Rentenbeginn; nicht mehr berufstätig seit: Zeitgrenze,
   Regelmäßigkeit und Berufsmäßigkeit einer kurzfristigen Beschäftigung – frühere Beschäftigungen vor
-  dem Ausscheiden aus dem Berufsleben zählen nicht –, sonst Minijob; ohne Entgelt verlangt der Vorschlag eine Prüfung,
+  dem Ausscheiden aus dem Berufsleben zählen nicht –, sonst Minijob – gleichzeitige Aushilfen zählen dafür nur mit, wenn allein die
+  Berufsmäßigkeit gegen „kurzfristig“ spricht, B 2.2.2, B 2.3.3 –; ohne Entgelt verlangt der Vorschlag eine Prüfung,
   ob überhaupt etwas zu melden ist; dahinter, wenn gewünscht, acht weitere:
   Ersteintritt bei diesem Arbeitgeber und Anlass – fehlt die frühere Zeit bei den früheren Beschäftigungen, verlangt der
   Vorschlag eine Prüfung –, Elternzeit, Spalte „im anderen Minijob von der Rentenversicherung befreit“,
@@ -312,7 +313,8 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   und nicht kurzfristig; außer bei einer Aushilfe zählen die beiden Daten, kurzfristig sind dann höchstens drei Monate;
   ohne Entgelt nie); `hoechstensDreiMonate`
   und `nichtHoechstensDreiMonate` (Datum, Datum, Datum: Beginn, befristet bis, Praktikum bis – eines der beiden Enden
-  liegt höchstens drei Monate nach dem Beginn bzw. keines); `kuerzerAlsEineWocheOhneMinijob` (Datum, dahinter die Felder von
+  liegt höchstens drei Monate nach dem Beginn bzw. keines; dahinter, wenn gewünscht, Ja/Nein „landwirtschaftlicher
+  Betrieb“: dann 15 Wochen); `kuerzerAlsEineWocheOhneMinijob` (Datum, dahinter die Felder von
   `geringfuegigEntlohnt`: bis zu diesem Tag weniger als eine Woche und kein Minijob); `kuerzerAlsEineWoche` (Datum, Datum: vom ersten bis zum zweiten
   weniger als sieben Tage); `hoechstensGeringfuegigkeitsgrenze` und `ueberGeringfuegigkeitsgrenze` (Betrag, Betrag, Betrag,
   Ja/Nein, Datum: festes Monatsentgelt, erwarteter Monatsverdienst – es zählt der beantwortete –,
@@ -345,7 +347,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   (dieselben Felder: das Gegenteil mit denselben Fakten); `einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze` und
   `nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze` (dieselben Felder: über der Grenze, und eine der
   Beschäftigungen liegt schon allein darüber bzw. keine – dann endet die Krankenversicherungspflicht erst mit dem
-  Kalenderjahr, § 6 Abs. 4 SGB V);
+  Kalenderjahr, § 6 Abs. 4 SGB V); `ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze` (dieselben Felder, alle 14: die
+  Hauptbeschäftigung ruht, dort ist trotzdem Entgelt angegeben, und erst mit ihm liegt die Summe über der Grenze – für eine Regel, die nur
+  eine Prüfung verlangt);
   `weitererMinijobNebenJaegFreierHauptbeschaeftigung` und `weitererMinijobNebenJaegFreierHauptbeschaeftigungBisGrenze` (die 11 Felder von `geringfuegigEntlohnt`
   ohne die Elternzeit, dazu die Auswahl zum 31.12.2002 und, wenn gewünscht, die zum 31.12.2026 (§ 6 Abs. 8 SGB V): weiterer Minijob neben einer Hauptbeschäftigung über der Grenze, bzw.
   dazu die Minijobs zusammen in der Geringfügigkeitsgrenze); `weitererMinijobUeberJaeg` (dieselben
@@ -356,10 +360,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Vorschlag, der an diesem Punkt nicht umschlagen darf); `ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung` (die Felder von
   `ueberMassgeblicheJahresarbeitsentgeltgrenze` ohne die Elternzeit – alle 13, die Auswahl zum 31.12.2026 ist hier
   Pflicht –, danach Art der Beschäftigung, Arbeitszeitmodell, Art des Praktikums, befristet, Rahmenvereinbarung,
-  zusammen 18 Felder, und, wenn gewünscht, die Elternzeit, befristet bis und Praktikum bis: wie dort, aber ein Minijob zählt nur, wo er zusammengerechnet
+  zusammen 18 Felder, und, wenn gewünscht, die Elternzeit, befristet bis, Praktikum bis und landwirtschaftlicher Betrieb: wie dort, aber ein Minijob zählt nur, wo er zusammengerechnet
   wird – mit Einmalzahlungen in der Jahresbetrachtung, ein später aufgenommener Minijob erst ab seinem
   Beginn –, und eine im Voraus befristete kurzfristige Aushilfe gar nicht, mit den beiden Enden auch keine
-  Werkstudententätigkeit und kein nicht vorgeschriebenes Praktikum bis höchstens drei Monate; für Hinweise an den Arbeitgeber
+  Werkstudententätigkeit und kein nicht vorgeschriebenes Praktikum bis höchstens drei Monate (im landwirtschaftlichen Betrieb 15 Wochen); für Hinweise an den Arbeitgeber
   dieser Beschäftigung); `imUebergangsbereich` (dieselben Felder wie `geringfuegigEntlohnt`: eigenes Entgelt mit
   Einmalzahlungen und nur die Entgelte versicherungspflichtiger weiterer Beschäftigungen – ohne Beamtenbezüge,
   kurzfristige Beschäftigungen und den zuerst aufgenommenen Minijob neben einer Hauptbeschäftigung – im Monat
