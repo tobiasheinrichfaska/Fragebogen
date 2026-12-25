@@ -244,8 +244,10 @@
               "(6 Monate, ",
               " und der Arbeitgeberanteil ",
               "(6,65 € im Monat",
-              "erst zusammen führen sie zu „101“"
-            ]
+              "erst zusammen führen sie zu „101“",
+              "statt auf zwölf Monate"
+            ],
+            "nenntNicht": ["Nicht mitgerechnet sind die Einmalzahlungen"]
           },
           "beitragsgruppen": {
             "wert": "6100",
@@ -370,7 +372,9 @@
           },
           "uebergangsbereich": {
             "wert": "1",
-            "pruefen": true
+            "pruefen": true,
+            "nennt": ["erst zusammen führen sie zu „0“", "statt auf zwölf Monate"],
+            "nenntNicht": ["Nicht mitgerechnet sind die Einmalzahlungen"]
           }
         }
       }

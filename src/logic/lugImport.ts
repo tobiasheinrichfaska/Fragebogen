@@ -511,8 +511,16 @@ export function buildLugImport(
         continue;
       }
       if (nothingToWrite) continue;
-      if (results.some((r, i) => 'empty' in r && field.values[i]?.optional !== true)) {
-        problems.push(`${record.mask} – ${label}: unvollständig, nicht übertragen`);
+      const gaps = field.values.flatMap((value, i) => {
+        const result = results[i];
+        return result && 'empty' in result && value.optional !== true ? [{ value, i }] : [];
+      });
+      if (gaps.length > 0) {
+        // Nothing is missing in the questionnaire where only the Kanzlei knows the rest.
+        const own = gaps.every(({ value }) => value.blank)
+          ? `„${gaps.map(({ i }) => subs[i] ?? label).join('“, „')}“ selbst erfassen –`
+          : 'unvollständig,';
+        problems.push(`${record.mask} – ${label}: ${own} nicht übertragen`);
         continue;
       }
       used.push(field);

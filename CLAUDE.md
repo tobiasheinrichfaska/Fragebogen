@@ -1157,6 +1157,8 @@ Key design decisions (details in `docs/plan.md`):
   - Who agreed on a Minijob or an Aushilfe is not asked about an exemption from the KV or the last five years; where the
     job turns out insured, KV and PV of a privately insured person are „prüfen“ and say that nobody asked.
   - „In einem anderen Minijob schon befreit“ without such an exemption stated there keeps RV 5 or 0, „prüfen“.
+  - An RV exemption only wished for, without the request among the documents, keeps RV 5 (0 in a student's voluntary
+    internship) without „prüfen“; the reason and a check hint say that it depends on the request, else 1 (2026-12-25).
   - A raise above the JAEG, or a second main job that lifts only the sum above it, gives the key until the
     end of the year only; the second report is a hint. The app does not know whether the person was free before
     (over the limit, or at the same employer as a Werkstudent: then free at once; the reason says so). The employer has to

@@ -513,8 +513,9 @@ describe('import file', () => {
   });
 
   it('leaves out a combination field with such a gap, but writes the rest of the record', () => {
+    // Every answer is there; only the wage type is left to the Kanzlei (audit 2026-12-25).
     expect(result.problems).toContain(
-      'Beispiel|Vertrag – Beitrag: unvollständig, nicht übertragen',
+      'Beispiel|Vertrag – Beitrag: „Lohnart“ selbst erfassen – nicht übertragen',
     );
     expect(lines).toContain('1005;Beispiel|Vertrag;Ort');
     expect(lines).toContain('1005;Wien');

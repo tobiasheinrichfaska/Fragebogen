@@ -723,6 +723,146 @@
         },
         "keineHinweise": ["befreiungsantragFehlt"]
       }
+    },
+    {
+      "id": "PF-BA-21",
+      "titel": "Minijob, Befreiung gewünscht, Antrag fehlt: Begründung der 5",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b, Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien 2026, B 2.2.4.1"
+      },
+      "sachverhalt": "Ohne den Antrag ist die Person nicht befreit. Die Begründung sagt, dass die 5 vom Antrag abhängt und sonst 1 gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": false,
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false,
+            "nennt": [
+              "Befreiung von der Rentenversicherungspflicht gewünscht",
+              "Antrag liegt dem Arbeitgeber noch nicht vor",
+              "dann 1 ("
+            ],
+            "nenntNicht": ["von der Rentenversicherungspflicht befreit"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BA-22",
+      "titel": "Minijob, Befreiung gewünscht, Antrag im Monat des Beginns eingegangen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b, Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien 2026, B 2.2.4.1"
+      },
+      "sachverhalt": "Der Antrag wirkt ab Beginn: Die Begründung nennt keine Bedingung mehr.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "minijob",
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-03-20"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": false,
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false,
+            "nenntNicht": ["noch nicht vor"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BA-23",
+      "titel": "Aushilfe, die ein Minijob ist: Antrag fehlt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b, Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien 2026, B 2.2.4.1"
+      },
+      "sachverhalt": "Bis Juli mit 100 Arbeitstagen ist die Aushilfe ein Minijob. Auch hier hängt die 5 am Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April, 500 €",
+          "antworten": {
+            "agKurzfristigBis": "2026-07-31",
+            "agKurzfristigArbeitstage": "100",
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "6500",
+            "nennt": [
+              "Befreiung von der Rentenversicherungspflicht gewünscht",
+              "Antrag liegt dem Arbeitgeber noch nicht vor",
+              "dann 1 ("
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BA-24",
+      "titel": "Freiwilliges Praktikum mit 500 €: Antrag fehlt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b, Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien 2026, B 2.2.4.1"
+      },
+      "sachverhalt": "Im Praktikum während des Studiums fällt nur mit der Befreiung kein Beitrag an: 0, ohne den Antrag 1.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Befreiungswunsch",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "6000",
+            "pruefen": false,
+            "nennt": [
+              "Befreiung von der Rentenversicherungspflicht gewünscht",
+              "Antrag liegt dem Arbeitgeber noch nicht vor",
+              "dann 1 ("
+            ],
+            "nenntNicht": ["von der Rentenversicherungspflicht befreit"]
+          }
+        }
+      }
     }
   ]
 }

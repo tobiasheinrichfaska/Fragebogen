@@ -104,6 +104,8 @@ interface Message {
   causes: Cause[];
   /** The case with what the message speaks of settled. */
   settled: (c: Case) => Case;
+  /** Counts only where the reason of the proposal names the other key as well: the check sheet prints no hints. */
+  inReason?: true;
 }
 /**
  * The check hints that may stand for a „prüfen“, each for its causes only. Where the case still has the other
@@ -118,7 +120,7 @@ const HINTS: Record<string, Message> = {
   minijobAbruf: { causes: ['minijob'], settled: noClaim },
   entgeltAnspruchUeberUebergangsbereich: { causes: ['midi'], settled: noClaim },
   einmalzahlungAusserhalb: { causes: ['minijob', 'jaeg', 'midi'], settled: paidInTheJob },
-  befreiungsantragFehlt: { causes: ['exemption'], settled: requestThere },
+  befreiungsantragFehlt: { causes: ['exemption'], settled: requestThere, inReason: true },
   befreiungsantragOhneWunsch: { causes: ['exemption'], settled: requestGone },
   befreiungsantragNichtGefragt: { causes: ['exemption'], settled: requestGone },
 };
@@ -236,12 +238,15 @@ function findingsOf(c: Case): Finding[] {
     );
     if (doubts.some(({ i, text }) => names(i, other[i] ?? '').test(text))) return true;
     const cause = causeBetween(got, other);
+    const inReason = seen.some(
+      (r, i) => r && other[i] !== got[i] && names(i, other[i] ?? '').test(textOf(r)),
+    );
     const messages = [
       ...REASONS.filter((r) =>
         doubts.some(({ text }) => text.toLowerCase().includes(r.text.toLowerCase())),
       ),
       ...hints.flatMap(({ id }) => HINTS[id] ?? []),
-    ].filter(({ causes }) => causes.includes(cause));
+    ].filter((m) => m.causes.includes(cause) && (m.inReason !== true || inReason));
     if (messages.length === 0) return false;
     const rest = messages.reduce((one, { settled }) => settled(one), c);
     return !judge(rest).readings.includes(reading);

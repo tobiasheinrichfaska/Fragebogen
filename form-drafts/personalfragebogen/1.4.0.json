@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T18:45",
+  "revised": "2026-12-25T19:06",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -9717,7 +9717,7 @@
           }
         ]
       },
-      "message": "Altersvollrente oder Pension wegen Alters: Versicherungsfreiheit wegen des Alters in der Renten- und Arbeitslosenversicherung prüfen. Mit einer Altersvollrente beginnt sie in beiden Zweigen erst mit dem Monat nach Erreichen der Regelaltersgrenze; mit einer Pension gilt das nur für die Arbeitslosenversicherung, in der Rentenversicherung schon vorher. Ab dann fallen die Arbeitgeberanteile weiter an (außer in einer kurzfristigen Beschäftigung; im Minijob nur der Pauschalbeitrag zur Rentenversicherung, denn arbeitslosenversicherungsfrei ist er ohnehin), und ein Wunsch, auf die Freiheit in der Rentenversicherung zu verzichten, ist zu beachten.",
+      "message": "Altersvollrente oder Pension wegen Alters: Wegen des Alters gibt es eine Versicherungsfreiheit in der Renten- und Arbeitslosenversicherung. Mit einer Altersvollrente beginnt sie in beiden Zweigen erst mit dem Monat nach Erreichen der Regelaltersgrenze; mit einer Pension gilt das nur für die Arbeitslosenversicherung, in der Rentenversicherung schon vorher. Ab dann fallen die Arbeitgeberanteile weiter an (außer in einer kurzfristigen Beschäftigung; im Minijob nur der Pauschalbeitrag zur Rentenversicherung, denn arbeitslosenversicherungsfrei ist er ohnehin), und ein Wunsch, auf die Freiheit in der Rentenversicherung zu verzichten, ist zu beachten.",
       "source": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI, § 28 Abs. 1 Nr. 1 SGB III"
     },
     {
@@ -11532,7 +11532,7 @@
           "avGueltigAb"
         ]
       },
-      "message": "Das regelmäßige Jahresarbeitsentgelt – mit den Beschäftigungen, die mit dieser zusammengerechnet werden, und Einmalzahlungen mit Anspruch – übersteigt die maßgebliche Jahresarbeitsentgeltgrenze (bei am 31.12.2002 privat Versicherten die besondere; 2027 bei Personen, die am 31.12.2026 wegen ihres Verdiensts versicherungsfrei und privat versichert waren, die nach § 6 Abs. 8 SGB V): Versicherungsfreiheit in der Krankenversicherung prüfen; dann freiwillige oder private Versicherung mit Beitragszuschuss des Arbeitgebers, bei mehreren Arbeitgebern anteilig. Ein Minijob zählt nur, wo er zusammengerechnet wird; liegt keine Beschäftigung allein über der Grenze und hebt erst eine zweite versicherungspflichtige Beschäftigung oder ein weiterer Minijob die Summe darüber, bleibt die Person bis zum Ende des Kalenderjahres versicherungspflichtig, wenn sie nicht schon vorher frei war. Eine im Voraus befristete kurzfristige Aushilfe zählt nicht, ebenso wenig eine Werkstudententätigkeit oder ein nicht vorgeschriebenes Praktikum bis höchstens drei Monate (in der Landwirtschaft 15 Wochen).",
+      "message": "Das regelmäßige Jahresarbeitsentgelt – mit den Beschäftigungen, die mit dieser zusammengerechnet werden, und Einmalzahlungen mit Anspruch – übersteigt die maßgebliche Jahresarbeitsentgeltgrenze (bei am 31.12.2002 privat Versicherten die besondere; 2027 bei Personen, die am 31.12.2026 wegen ihres Verdiensts versicherungsfrei und privat versichert waren, die nach § 6 Abs. 8 SGB V). Wer deshalb in der Krankenversicherung versicherungsfrei ist, ist freiwillig oder privat versichert, mit Beitragszuschuss des Arbeitgebers, bei mehreren Arbeitgebern anteilig. Ein Minijob zählt nur, wo er zusammengerechnet wird; liegt keine Beschäftigung allein über der Grenze und hebt erst eine zweite versicherungspflichtige Beschäftigung oder ein weiterer Minijob die Summe darüber, bleibt die Person bis zum Ende des Kalenderjahres versicherungspflichtig, wenn sie nicht schon vorher frei war. Eine im Voraus befristete kurzfristige Aushilfe zählt nicht, ebenso wenig eine Werkstudententätigkeit oder ein nicht vorgeschriebenes Praktikum bis höchstens drei Monate (in der Landwirtschaft 15 Wochen).",
       "source": "§ 6 Abs. 1 Nr. 1, Abs. 4, Abs. 6 bis 8, § 7 Abs. 1, § 257 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8",
       "when": {
         "all": [
@@ -32874,6 +32874,69 @@
                 "equals": "vollzeit"
               },
               {
+                "field": "rvBefreiungWunsch",
+                "equals": "ja"
+              },
+              {
+                "not": {
+                  "field": "agUnterlagen",
+                  "contains": "rvBefreiung"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohnt",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo"
+            ]
+          },
+          "reason": "Nicht vorgeschriebenes Praktikum während des Studiums, Minijob, Befreiung von der Rentenversicherungspflicht gewünscht: Bei ordentlich Studierenden fällt kein Pauschalbeitrag an (§ 172 Abs. 3 S. 2 SGB VI; Geringfügigkeits-Richtlinien C 3.3.2). Der unterschriebene Antrag liegt dem Arbeitgeber noch nicht vor: 0 gilt ab Beginn nur, wenn er noch im Monat des Beschäftigungsbeginns eingeht; bis zum Eingangsmonat ist die Person rentenversicherungspflichtig, dann 1 (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1)."
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "not": {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
+              },
+              {
+                "not": {
+                  "field": "fachsemester",
+                  "greaterThan": "25"
+                }
+              },
+              {
+                "field": "studienArt",
+                "equals": "vollzeit"
+              },
+              {
                 "any": [
                   {
                     "field": "rvBefreiungWunsch",
@@ -32941,6 +33004,70 @@
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum während des Studiums, Minijob, von der Rentenversicherungspflicht befreit oder rentenversicherungsfrei: Bei ordentlich Studierenden fällt kein Pauschalbeitrag an (§ 172 Abs. 3 S. 2 SGB VI; Geringfügigkeits-Richtlinien C 3.3.2)."
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "not": {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
+              },
+              {
+                "not": {
+                  "field": "fachsemester",
+                  "greaterThan": "25"
+                }
+              },
+              {
+                "field": "studienArt",
+                "in": ["teilzeit", "dual"]
+              },
+              {
+                "field": "rvBefreiungWunsch",
+                "equals": "ja"
+              },
+              {
+                "not": {
+                  "field": "agUnterlagen",
+                  "contains": "rvBefreiung"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohnt",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo"
+            ]
+          },
+          "reason": "Nicht vorgeschriebenes Praktikum während des Studiums, Minijob, Befreiung von der Rentenversicherungspflicht gewünscht: Bei ordentlich Studierenden fällt kein Pauschalbeitrag an (§ 172 Abs. 3 S. 2 SGB VI; Geringfügigkeits-Richtlinien C 3.3.2). Ob im Teilzeit- oder dualen Studium noch ordentlich studiert wird, ist offen; sonst 5. Der unterschriebene Antrag liegt dem Arbeitgeber noch nicht vor: 0 gilt ab Beginn nur, wenn er noch im Monat des Beschäftigungsbeginns eingeht; bis zum Eingangsmonat ist die Person rentenversicherungspflichtig, dann 1 (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1).",
+          "check": true
         },
         {
           "value": "0",
@@ -33152,6 +33279,66 @@
             ]
           },
           "check": true
+        },
+        {
+          "value": "5",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, Befreiung von der Rentenversicherungspflicht gewünscht – Pauschalbeitrag des Arbeitgebers (§ 6 Abs. 1b, § 172 Abs. 3 SGB VI). Der unterschriebene Antrag liegt dem Arbeitgeber noch nicht vor: 5 gilt ab Beginn nur, wenn er noch im Monat des Beschäftigungsbeginns eingeht; bis zum Eingangsmonat ist die Person rentenversicherungspflichtig, dann 1 (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "field": "rvBefreiungWunsch",
+                "equals": "ja"
+              },
+              {
+                "not": {
+                  "field": "agUnterlagen",
+                  "contains": "rvBefreiung"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigNebenKurzfristigen",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          }
         },
         {
           "value": "5",
@@ -33382,6 +33569,79 @@
           },
           "reason": "Minijob, von der Rentenversicherungspflicht befreit oder rentenversicherungsfrei: Pauschalbeitrag des Arbeitgebers (§ 6 Abs. 1b, § 172 Abs. 3 SGB VI). Laut Geburtsdatum hat die Person die Regelaltersgrenze erreicht, das aber nicht angegeben; deshalb wurde sie nicht gefragt, ob sie auf die Versicherungsfreiheit verzichtet – bitte klären.",
           "check": true
+        },
+        {
+          "value": "5",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rvBefreiungWunsch",
+                "equals": "ja"
+              },
+              {
+                "not": {
+                  "field": "agUnterlagen",
+                  "contains": "rvBefreiung"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohnt",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo"
+            ]
+          },
+          "reason": "Minijob, Befreiung von der Rentenversicherungspflicht gewünscht: Pauschalbeitrag des Arbeitgebers (§ 6 Abs. 1b, § 172 Abs. 3 SGB VI). Der unterschriebene Antrag liegt dem Arbeitgeber noch nicht vor: 5 gilt ab Beginn nur, wenn er noch im Monat des Beschäftigungsbeginns eingeht; bis zum Eingangsmonat ist die Person rentenversicherungspflichtig, dann 1 (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1)."
         },
         {
           "value": "5",

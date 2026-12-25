@@ -326,12 +326,14 @@ export interface PayReading {
   read: Reading;
   /** German, for a list of what a proposal leaves out. */
   adds: string;
+  /** The tests do count this pay, only another way. */
+  counted?: true;
   note: (value: string) => string;
 }
 
 /** What a proposal says that only several such readings together change (audit 2026-12-25). */
 export const TOGETHER_NOTE = (readings: readonly PayReading[], value: string) =>
-  `Nicht mitgerechnet sind ${readings.map(({ adds }) => adds).join(' und ')}; erst zusammen führen sie zu „${value}“ – bitte prüfen.`;
+  `${readings.some(({ counted }) => counted) ? 'Nicht oder anders gerechnet sind hier' : 'Nicht mitgerechnet sind'} ${readings.map(({ adds }) => adds).join(' und ')}; erst zusammen führen sie zu „${value}“ – bitte prüfen.`;
 
 /**
  * The arguments of a pay test with every unstated subsidy of "beides" read the other way: the
@@ -644,7 +646,8 @@ export function shorterThanAYear(
         ? args.map((value, i) => (i === at ? oneOff.map(spread) : value))
         : args;
     },
-    adds: `die Einmalzahlungen mit Anspruch, verteilt auf die Dauer der Beschäftigung (${months} ${months === 1 ? 'Monat' : 'Monate'}, Geringfügigkeits-Richtlinien B 2.2.1)`,
+    adds: `die Einmalzahlungen mit Anspruch, zu verteilen auf die Dauer der Beschäftigung (${months} ${months === 1 ? 'Monat' : 'Monate'}, Geringfügigkeits-Richtlinien B 2.2.1) statt auf zwölf Monate`,
+    counted: true,
     note: (value) =>
       `Die Einmalzahlungen mit Anspruch sind hier über zwölf Monate gerechnet; auf die Monate der Beschäftigung verteilt (${months} ${months === 1 ? 'Monat' : 'Monate'}, Geringfügigkeits-Richtlinien B 2.2.1) ergibt sich „${value}“ – bitte prüfen.`,
   };

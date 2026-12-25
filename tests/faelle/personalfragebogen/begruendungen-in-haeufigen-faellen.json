@@ -75,6 +75,34 @@
         "agRahmenvereinbarung": false,
         "agBefristetBis": "2026-04-30"
       }
+    },
+    "Rentnerin mit Altersvollrente": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1957-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "rentenart": "altersvoll",
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
     }
   },
   "faelle": [
@@ -159,6 +187,88 @@
         "hinweise": {
           "arbeitslosengeld": {
             "nennt": ["Darunter ", "auf Verlangen ", "Nebeneinkommensbescheinigung"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BHF-04",
+      "titel": "Rentnerin mit Altersvollrente nach der Regelaltersgrenze, 1.500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI, § 28 Abs. 1 Nr. 1 SGB III"
+      },
+      "sachverhalt": "Die Vorschläge sind sicher. Der Hinweis erklärt die Versicherungsfreiheit und verlangt keine Prüfung.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": false,
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "vollrenteOderPension": {
+            "nennt": ["fallen die Arbeitgeberanteile weiter an"],
+            "nenntNicht": ["prüfen"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BHF-05",
+      "titel": "Neue feste Stelle mit 6.450,01 € über der Jahresarbeitsentgeltgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, § 257 SGB V"
+      },
+      "sachverhalt": "Der Vorschlag 9 ist sicher. Der Hinweis nennt den Beitragszuschuss und verlangt keine Prüfung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6450.01",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler",
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": false,
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "jaeg": {
+            "nennt": ["mit Beitragszuschuss des Arbeitgebers"],
+            "nenntNicht": ["prüfen"]
           }
         }
       }
