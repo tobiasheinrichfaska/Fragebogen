@@ -220,6 +220,9 @@ export default defineConfig(({ mode }) => ({
     // fails with "Linked modules must use the same context" (2026-10-30).
     pool: 'forks',
     globals: true,
+    // A test that asserts nothing, or a table without rows, is red instead of green unseen.
+    expect: { requireAssertions: true },
+    setupFiles: ['tests/support/strictTests.ts'],
     // `npm run test:coverage` (the CI; it needs more memory). The UI is left out: it is
     // run mainly by the end-to-end tests, in the built file, where nothing is measured; a few unit
     // tests (tests/static/, tests/io/) render single components or call its helpers.

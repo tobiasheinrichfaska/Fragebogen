@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T13:12",
+  "revised": "2026-12-25T15:00",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -4730,6 +4730,7 @@
           "type": "number",
           "label": "Arbeitstage der Aushilfe",
           "question": "An wie vielen Arbeitstagen wird die Person insgesamt arbeiten?",
+          "help": "Zählen Sie alle Tage mit, die bezahlt werden, auch bezahlten Urlaub und bezahlte Feiertage. Ein Nachtdienst über zwei Kalendertage ist ein Arbeitstag.",
           "required": true,
           "purpose": "Personengruppe und Beitragsgruppen in den Meldungen; Prüfung der Versicherungsfreiheit (§ 8 SGB IV)",
           "showIf": {
@@ -12913,14 +12914,22 @@
               },
               {
                 "not": {
-                  "all": [
+                  "any": [
                     {
                       "field": "status",
-                      "equals": "schueler"
+                      "equals": "student"
                     },
                     {
-                      "field": "schulart",
-                      "equals": "allgemein"
+                      "all": [
+                        {
+                          "field": "status",
+                          "equals": "schueler"
+                        },
+                        {
+                          "field": "schulart",
+                          "in": ["allgemein", "beruflich"]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -12968,7 +12977,7 @@
           "elternzeitAnderswo"
         ]
       },
-      "message": "Auf weniger als eine Woche befristete versicherungspflichtige Beschäftigung (unständig Beschäftigte, Personengruppen 117, 118).",
+      "message": "Auf weniger als eine Woche befristete versicherungspflichtige Beschäftigung (unständig Beschäftigte, Personengruppen 117, 118). Ist es eine kurzfristige Aushilfe, bitte diese Art der Beschäftigung wählen.",
       "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118"
     },
     {
@@ -13162,7 +13171,7 @@
                 },
                 {
                   "field": "schulart",
-                  "equals": "allgemein"
+                  "in": ["allgemein", "beruflich"]
                 }
               ]
             }

@@ -198,15 +198,15 @@ describe('every variant keeps the rules of the SV proposals', () => {
   it.each(cases)('%s: Beitragsgruppen allowed for the Personengruppe (DEÜV Anlage 16)', (_l, v) => {
     const gruppe = v.pgr?.value ?? '';
     const digits = v.bgr?.value ?? '';
-    if (gruppe === 'prüfen' || digits.includes('?')) return;
-    const allowed = ANLAGE_16[gruppe];
+    // An open Personengruppe allows nothing to be compared; an open digit is left out.
+    const allowed = gruppe === 'prüfen' ? [] : ANLAGE_16[gruppe];
     expect(allowed, `Personengruppe ${gruppe} not in the table`).toBeDefined();
-    [...digits].forEach((digit, i) => {
-      expect(
-        allowed?.[i],
-        `${['KV', 'RV', 'AV', 'PV'][i] ?? ''} ${digit} with ${gruppe}`,
-      ).toContain(digit);
-    });
+    const wrong = [...digits].flatMap((digit, i) =>
+      allowed?.length === 0 || digit === '?' || allowed?.[i]?.includes(digit)
+        ? []
+        : [`${['KV', 'RV', 'AV', 'PV'][i] ?? ''} ${digit} with ${gruppe}`],
+    );
+    expect(wrong).toEqual([]);
   });
 
   it('breaks the rules to discuss only in the known findings', () => {
@@ -214,8 +214,11 @@ describe('every variant keeps the rules of the SV proposals', () => {
   });
 
   it.each(cases)('%s: Übergangsbereich only for an employment that can have it', (_label, v) => {
-    if (v.uebergang?.value !== '1') return;
-    expect(['102', '105', '109', '110', '121', '190']).not.toContain(v.pgr?.value);
+    const without = ['102', '105', '109', '110', '121', '190'].includes(v.pgr?.value ?? '');
+    expect({ pgr: v.pgr?.value, inside: without && v.uebergang?.value === '1' }).toEqual({
+      pgr: v.pgr?.value,
+      inside: false,
+    });
   });
 
   it('sets the Übergangsbereich for 1.500 € in an ordinary job', () => {

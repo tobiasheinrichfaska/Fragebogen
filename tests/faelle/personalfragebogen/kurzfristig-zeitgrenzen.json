@@ -135,7 +135,7 @@
     {
       "id": "PF-ZG-01",
       "titel": "Drei Monate nach einer Aushilfe, zwei Tage je Woche",
-      "sachverhalt": "Die Zeitgrenze von drei Monaten ist mit der Aushilfe im Januar überschritten. Mit rund 46 Arbeitstagen zusammen bleiben die 70 Arbeitstage aber eingehalten; der Job kann kurzfristig sein.",
+      "sachverhalt": "Die Zeitgrenze von drei Monaten ist mit der Aushilfe im Januar überschritten. Mit rund 46 Arbeitstagen zusammen bleiben die 70 Arbeitstage aber eingehalten; der Job kann kurzfristig sein. Auch die Fassung 1.3.0 fragt seit dem 25.12.2026 nach den Arbeitstagen.",
       "antworten": {
         "person": {
           "wie": "Studentin mit Aushilfe im Januar"
@@ -157,35 +157,10 @@
           },
           "uebergangsbereich": {
             "wert": "1",
-            "pruefen": false
+            "pruefen": true
           }
         }
-      },
-      "frueher": [
-        {
-          "fassungen": {
-            "ab": "1.3.0",
-            "bis": "1.3.0"
-          },
-          "fehler": "Kein Hinweis auf die 70 Arbeitstage: 106 stand ohne „prüfen“ da.",
-          "erwartet": {
-            "vorschlaege": {
-              "personengruppe": {
-                "wert": "106",
-                "pruefen": false
-              },
-              "beitragsgruppen": {
-                "wert": "0100",
-                "pruefen": false
-              },
-              "uebergangsbereich": {
-                "wert": "1",
-                "pruefen": false
-              }
-            }
-          }
-        }
-      ]
+      }
     },
     {
       "id": "PF-ZG-02",
@@ -215,7 +190,7 @@
           },
           "uebergangsbereich": {
             "wert": "1",
-            "pruefen": false
+            "pruefen": true
           }
         }
       }

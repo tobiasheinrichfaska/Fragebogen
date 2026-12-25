@@ -98,4 +98,4 @@ Nur, worum es im Fall geht – mindestens eines:
 
 `frueher` am Fall hält fest, was eine ältere, eingefrorene Fassung falsch macht: `fassungen`, `fehler`
 (ein Satz) und `erwartet`. Namen von Masken und Feldern des Lohnprogramms stehen nur in Dateien
-`*.local.json`; sie kommen nie in dieses Repository.
+mit der Endung „.local.json“; sie kommen nie in dieses Repository.

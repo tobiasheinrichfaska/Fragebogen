@@ -102,7 +102,12 @@ describe('the collection', () => {
   });
 });
 
-for (const { file, form, faelle } of SETS) describe(file, () => testsOf(faelle, form));
+describe.each(SETS.map(({ file, form, faelle }) => [file, form, faelle] as const))(
+  '%s',
+  (_file, form, faelle) => {
+    testsOf(faelle, form);
+  },
+);
 
 describe('tests/fixtures/sv-vorgaben: the published examples', () => {
   testsOf(PUBLISHED, 'personalfragebogen');

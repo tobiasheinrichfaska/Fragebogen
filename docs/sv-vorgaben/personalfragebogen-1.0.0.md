@@ -80,7 +80,7 @@
 | ST-01 | RS Studenten, Bsp. 1 | Student 25 Std./Woche unbefristet | 101 · 1111 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 101 · 1111 · ÜB 1 | gleich |
 | ST-02A | RS Studenten, Bsp. 2 | Werkstudentenjob 18 Std. neben Minijob 7 Std.: zusammen über 20 Std. | 101 · 1111 · ÜB 1 | S A, PGR A, BGR A, ÜB A | 101 · 1111 · ÜB 1 (p) | gleich |
 | ST-02B | RS Studenten, Bsp. 2 | Student, Minijob 300 € neben (versicherungspflichtig gewordener) Beschäftigung | 109 · 6100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 109 (p) · 6100 (p) · ÜB 0 | gleich |
-| ST-04 | RS Studenten, Bsp. 4 | Student 25 Std. befristet, mit Vorbeschäftigungen | 101 · 3111 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 101 · 3111 (p) · ÜB 1 | gleich |
+| ST-04 | RS Studenten, Bsp. 4 | Student 25 Std. befristet, mit Vorbeschäftigungen | 101 · 3111 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 101 (p) · 3111 (p) · ÜB 1 (p) | gleich |
 | ST-SF | RS Studenten, A 1.2.4 b | Student, Einsätze nur in der vorlesungsfreien Zeit | 106 · 0100 | S O, PGR A, BGR A | 106 · 0100 · ÜB 1 | gleich |
 | ST-KF | RS Studenten, C 1 | Student, Ferienjob zwei Monate Vollzeit: kurzfristig | 110 · 0000 · ÜB 0 | S O, PGR O, BGR A, ÜB A | 110 · 0000 · ÜB 0 | gleich |
 | ST-WS | RS Studenten, A 1.2.4 a | Werkstudent 15 Std./Woche | 106 · 0100 | S O, PGR O, BGR A | 106 · 0100 · ÜB 1 | gleich |
@@ -170,7 +170,7 @@
 | KK-BARMER-08 | BARMER Schüler/Studierende 2026 | Student 22 Std./Woche unbefristet, 1.350 € | 101 · 1111 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 101 · 1111 · ÜB 1 | gleich |
 | KK-BARMER-09 | BARMER Schüler/Studierende 2026 | Studentin 19 Std./Woche, in den Semesterferien 38 Std. | 106 · 0100; UEBERGANGSBEREICH unsicher | S O, PGR A, BGR A, ÜB A | 106 · 0100 · ÜB 1 | gleich |
 | KK-BARMER-10 | BARMER Schüler/Studierende 2026 | Minijob 245 € (4 Std.) neben Studentenjob 17 Std.: zusammen über 20 Std. | 109 · 6100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 109 (p) · 6100 (p) · ÜB 0 | gleich |
-| KK-BARMER-11 | BARMER Schüler/Studierende 2026 | Befristete Studentenbeschäftigung 25 Std., Vorbeschäftigungen zusammen 180 Kalendertage über 20 Std. | 106 · 0100 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 106 (p) · 0100 (p) · ÜB 1 | gleich |
+| KK-BARMER-11 | BARMER Schüler/Studierende 2026 | Befristete Studentenbeschäftigung 25 Std., Vorbeschäftigungen zusammen 180 Kalendertage über 20 Std. | 106 · 0100 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 106 (p) · 0100 (p) · ÜB 1 (p) | gleich |
 | KK-BARMER-12 | BARMER Schüler/Studierende 2026 | Vorgeschriebenes Zwischenpraktikum 25 Std., 1.550 € | 190 · 0000 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 190 · 0000 · ÜB 0 | gleich |
 | KK-BARMER-13 | BARMER Schüler/Studierende 2026 | Vorgeschriebenes Vorpraktikum mit 300 €: Geringverdiener | 121 · 1111 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 121 · 1111 · ÜB 0 | gleich |
 | KK-BARMER-14 | BARMER Schüler/Studierende 2026 | Vorgeschriebenes Nachpraktikum ohne Vergütung, 30 Std. | 105 · 0110 · ÜB 0 | S O, PGR A, BGR O, ÜB A | 105 · 0110 · ÜB 0 | gleich |
@@ -228,7 +228,7 @@
 | VL-30 | Haufe Studentenjobs, Kap. 5 | Student unbefristet, 24 Stunden mit Wochenendarbeit | 101 · 1111 · ÜB 1 | S O, PGR O, BGR O, ÜB A | 101 · 1111 · ÜB 1 | gleich |
 | VL-31 | Haufe Studentenjobs, Kap. 6 | Werkstudent 20 Stunden, später befristet Wochenendstunden dazu | 106 · 0100 · ÜB 1 | S O, PGR O, BGR O, ÜB A | 106 · 0100 · ÜB 1 | gleich |
 | VL-32 | Haufe Studentenjobs, Kap. 7 | Werkstudent 20 Stunden, in den Semesterferien 40 Stunden | 106 · 0100 | S O, PGR A, BGR O | 106 · 0100 · ÜB 1 | gleich |
-| VL-33 | Haufe Studentenjobs, Kap. 8 | Zweite Ferienbeschäftigung nach einer kurzfristigen, 40 Stunden | 106 · 0100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 106 · 0100 (p) · ÜB 0 | gleich |
+| VL-33 | Haufe Studentenjobs, Kap. 8 | Zweite Ferienbeschäftigung nach einer kurzfristigen, 40 Stunden | 106 · 0100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 106 (p) · 0100 (p) · ÜB 0 | gleich |
 | VL-34 | Haufe Kurzfristige Beschäftigung, Kap. 1 | Urlaubsvertretung nach zwei Vorbeschäftigungen: Zeitgrenze überschritten | 101 · 3111 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 101 (p) · 3111 (p) · ÜB 1 | gleich |
 | VL-35 | Haufe Kurzfristige Beschäftigung, Kap. 5 | Arbeitsuchender, Wochenendaushilfe 100 € | 110 · 0000 · ÜB 0 | S O, PGR O, BGR O, ÜB A | 110 · 0000 · ÜB 0 | gleich |
 | VL-36 | Haufe Mehrfachbeschäftigung, Kap. 1 | Kurzfristige Aushilfe im Einzelhandel, 2.000 € (Sechs-Tage-Woche) | 110 · 0000 · ÜB 0 | S O, PGR O, BGR O, ÜB A | 110 · 0000 · ÜB 0 | gleich |

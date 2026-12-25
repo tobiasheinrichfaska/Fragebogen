@@ -75,7 +75,8 @@
             "vbArbeitgeber": "Muster GmbH",
             "vbVon": "2026-01-01",
             "vbBis": "2026-03-31",
-            "vbArt": "mehr"
+            "vbArt": "mehr",
+            "vbArbeitstage": "60"
           }
         ],
         "renteSeit": "2026-04-01",
@@ -608,6 +609,49 @@
         },
         "begruendung": {
           "nenntNicht": ["110"]
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-22",
+      "titel": "Aushilfe im Mai und Juni, Altersvollrente seit 2025, Arbeitstage der früheren Beschäftigung fehlen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Wie PF-ABM-14, aber ohne die Arbeitstage von Januar bis März. Waren es wenige, ist der Job kurzfristig (110): „prüfen“ nennt das.",
+      "antworten": {
+        "person": {
+          "wie": "Ruhestand, Beschäftigung von Januar bis März",
+          "antworten": {
+            "renteSeit": "2025-04-01",
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Muster GmbH",
+                "vbVon": "2026-01-01",
+                "vbBis": "2026-03-31",
+                "vbArt": "mehr",
+                "vbArbeitstage": null
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Mai und Juni, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": ["110"]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
         }
       }
     },

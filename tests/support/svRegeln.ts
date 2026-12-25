@@ -94,3 +94,26 @@ export const withBoth = (p: Answers, a: Answers, of: typeof form) => {
   }
   return q;
 };
+
+export const vorruhestand = (more: Answers = {}): Answers => ({
+  agAnlass: 'neueinstellung',
+  agBeschaeftigungsbeginn: '2026-03-01',
+  agEntgeltArt: 'keines',
+  agUeberJaeg: false,
+  agBeschaeftigungsart: 'vorruhestand',
+  agVorruhestandBetrag: '3000.00',
+  ...more,
+});
+
+export function shortTerm(more: Answers = {}): Answers {
+  return employer({
+    agBeschaeftigungsart: 'kurzfristig',
+    agMonatsentgelt: '1200.00',
+    agKurzfristigBis: '2026-07-31',
+    agKurzfristigArbeitstage: '90',
+    agRahmenvereinbarung: false,
+    agBefristet: true,
+    agBefristetBis: '2026-07-31',
+    ...more,
+  });
+}

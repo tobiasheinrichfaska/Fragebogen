@@ -60,6 +60,7 @@ test.describe('with the addresses of the local configuration', () => {
   });
 
   test('the help pages of both uploaded builds link them on every page', () => {
+    expect(HELP_PAGES.length).toBeGreaterThan(0);
     for (const dir of ['dist', 'dist-test']) {
       for (const file of HELP_PAGES) {
         const html = built(dir, file);

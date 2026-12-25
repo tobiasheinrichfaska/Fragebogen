@@ -13,6 +13,9 @@ import { canonicalize } from './jcs';
 import {
   berufsmaessigNachVorbeschaeftigungen,
   entgeltImSelbenMonat,
+  KURZFRISTIG_ARBEITSTAGE,
+  KURZFRISTIG_ARBEITSTAGE_LANDWIRTSCHAFT,
+  wenigsteArbeitstage,
   regelmaessig,
   addDays,
   endOfMonths,
@@ -626,6 +629,141 @@ export function shorterThanAYear(
     note: (value) =>
       `Die Einmalzahlungen mit Anspruch sind hier über zwölf Monate gerechnet; auf die Monate der Beschäftigung verteilt (${months} ${months === 1 ? 'Monat' : 'Monate'}, Geringfügigkeits-Richtlinien B 2.2.1) ergibt sich „${value}“ – bitte prüfen.`,
   };
+}
+
+/** A reading of the short-term tests only, and what a value that differs under it says. */
+type DaysReading = Pick<PayReading, 'read' | 'note'>;
+
+/** What the readings of the working days change among the arguments of a short-term test. */
+interface OtherDays {
+  until?: IsoDate;
+  days?: number | undefined;
+  /** An earlier job, by its row. */
+  earlier?: (row: EarlierRow) => Partial<EarlierRow>;
+}
+interface EarlierRow {
+  art: FieldValue;
+  from: IsoDate;
+  until: IsoDate;
+  days: number | undefined;
+}
+
+const daysReading = (
+  note: (value: string) => string,
+  other: (job: {
+    from: IsoDate;
+    until: IsoDate;
+    stated: number | undefined;
+    limits: { until: IsoDate; days: number };
+  }) => OtherDays,
+): DaysReading => ({
+  note,
+  read: (types, args) => {
+    const [from, until] = args.slice(0, 2).map(isoOrUndefined);
+    if (!readsShortTerm(types) || from === undefined || until === undefined || until < from) {
+      return args;
+    }
+    const farm = args[KURZFRISTIG_LANDWIRTSCHAFT] === true;
+    const stated = numberOrUndefined(args[KURZFRISTIG_TAGE]);
+    const limits = {
+      until: letzterTagDerZeitgrenze(from, farm),
+      days: farm ? KURZFRISTIG_ARBEITSTAGE_LANDWIRTSCHAFT : KURZFRISTIG_ARBEITSTAGE,
+    };
+    const changed = other({ from, until, stated, limits });
+    const read = [...args];
+    if (changed.until !== undefined) read[1] = changed.until;
+    if (changed.days !== undefined) read[KURZFRISTIG_TAGE] = String(changed.days);
+    const [arts, starts, ends, days] = [KURZFRISTIG_VB_ART, 6, 7, KURZFRISTIG_VB_TAGE].map((at) => [
+      ...column(args[at]),
+    ]) as [FieldValue[], FieldValue[], FieldValue[], FieldValue[]];
+    arts.forEach((art, i) => {
+      const [first, last] = [isoOrUndefined(starts[i]), isoOrUndefined(ends[i])];
+      if (first === undefined || last === undefined || last < first) return;
+      const row = { art, from: first, until: last, days: numberOrUndefined(days[i]) };
+      const next = { ...row, ...changed.earlier?.(row) };
+      starts[i] = next.from;
+      days[i] = next.days === undefined ? null : String(next.days);
+    });
+    read[6] = starts;
+    read[KURZFRISTIG_VB_TAGE] = days;
+    return JSON.stringify(read) === JSON.stringify(args) ? args : read;
+  },
+});
+
+/**
+ * The short-term tests with other working days (audit 2026-12-25): those of the agreed working time where the
+ * employer states others or none; few and many for an earlier job entered without them, as the form
+ * asks for a continuous one; and all of them in the year of the start for a job across the turn of
+ * the year. The stated days keep deciding; a proposal that differs under one of these readings
+ * names it. Only the readings that change something here.
+ */
+export function otherWorkingDays(
+  definition: FormDefinition,
+  values: Values,
+): readonly DaysReading[] {
+  const agreed = (from: IsoDate, until: IsoDate) => values.agreedDays(from, until)?.days;
+  const length = (from: IsoDate, until: IsoDate) => dayNumber(until) - dayNumber(from) + 1;
+  const UNKNOWN = 'Die Arbeitstage dieser oder einer früheren Beschäftigung sind nicht bekannt';
+  const readings = [
+    daysReading(
+      (value) =>
+        `Nach der vereinbarten Arbeitszeit sind es andere Arbeitstage als angegeben; mit ihnen ergibt sich „${value}“. Es zählen alle Tage mit Anspruch auf Arbeitsentgelt, auch bezahlter Urlaub (Geringfügigkeits-Richtlinien B 2.3) – bitte die Zahl der Arbeitstage klären.`,
+      ({ from, until, stated }) => ({
+        days: stated === undefined ? undefined : agreed(from, until),
+      }),
+    ),
+    daysReading(
+      (value) =>
+        `Die Arbeitstage sind nur nach der vereinbarten Arbeitszeit geschätzt; mit ihnen ergibt sich „${value}“ – bitte prüfen.`,
+      ({ from, until, stated }) => ({ days: stated ?? agreed(from, until) }),
+    ),
+    daysReading(
+      (value) => `${UNKNOWN}; sind es wenige, ergibt sich „${value}“ – bitte klären.`,
+      ({ from, until, stated }) => ({
+        days: stated ?? agreed(from, until) ?? wenigsteArbeitstage('', length(from, until)),
+        earlier: ({ art, days, ...row }) => ({
+          days: days ?? wenigsteArbeitstage(art, length(row.from, row.until)),
+        }),
+      }),
+    ),
+    daysReading(
+      (value) => `${UNKNOWN}; sind es viele, ergibt sich „${value}“ – bitte klären.`,
+      ({ from, until, stated }) => ({
+        days: stated ?? agreed(from, until) ?? length(from, until),
+        earlier: ({ days, ...row }) => ({ days: days ?? length(row.from, row.until) }),
+      }),
+    ),
+    daysReading(
+      (value) =>
+        `Eine Beschäftigung geht über den Jahreswechsel; fallen ihre Arbeitstage überwiegend in das Kalenderjahr des Beginns, ergibt sich „${value}“ – bitte klären.`,
+      ({ from, until, stated, limits }) => {
+        const [first, last] = ['01-01', '12-31'].map((day) => `${from.slice(0, 4)}-${day}`) as [
+          IsoDate,
+          IsoDate,
+        ];
+        const crosses = until > last && (until <= limits.until || (stated ?? 366) <= limits.days);
+        const inside =
+          stated === undefined ? agreed(from, last) : Math.min(stated, length(from, last));
+        return {
+          ...(crosses ? { until: last, days: inside } : {}),
+          earlier: (row) =>
+            row.from < first && row.until >= first && row.days !== undefined
+              ? { from: first, days: Math.min(row.days, length(first, row.until)) }
+              : {},
+        };
+      },
+    ),
+  ];
+  const tests = new Map<string, { types: readonly FieldType[]; args: readonly FieldValue[] }>();
+  for (const { test } of (definition.derivations ?? []).flatMap((d) => d.rules ?? [])) {
+    const types = test && HINT_TESTS[test.fn]?.args;
+    if (test === undefined || types === undefined || !readsShortTerm(types)) continue;
+    const key = test.args.join();
+    if (!tests.has(key)) tests.set(key, { types, args: testArguments(test, values) });
+  }
+  return readings.filter(({ read }) =>
+    [...tests.values()].some(({ types, args }) => read(types, args) !== args),
+  );
 }
 
 /**
@@ -1661,6 +1799,10 @@ const readsShortTerm = (args: readonly FieldType[] | undefined) =>
   args === KURZFRISTIG_ARGS || args === KURZFRISTIG_DATUM_ARGS;
 /** Where these eight begin among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_LATER = KURZFRISTIG_ARGS.length - KURZFRISTIG_OPTIONAL;
+/** Where the working days of the job, the kinds and the working days of the earlier ones stand among `KURZFRISTIG_ARGS`. */
+const KURZFRISTIG_TAGE = 2;
+const KURZFRISTIG_VB_ART = 5;
+const KURZFRISTIG_VB_TAGE = 8;
 /** Where the agricultural business stands among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_LANDWIRTSCHAFT = KURZFRISTIG_LATER - 4;
 /** Where the one-off amounts stand among `KURZFRISTIG_ARGS`. */
@@ -1871,7 +2013,7 @@ const nichtImVorausBefristet = (job: ShortTermJob) =>
  * job with a fixed term of at most three months, in an agricultural business 15 weeks (B 2.3.4), is
  * also short-term and then reported as 110 (Rundschreiben Studenten und Praktikanten Tz. C 1); one that
  * only changes has run since its first entry (B 2.4, B 3.2; audit 2026-12-25); the
- * working days are not asked there, so only that time counts. `werkstudentBisGrenze`: the same for a
+ * working days are not asked there, so only that time counts, and with earlier jobs its fixed weekdays. `werkstudentBisGrenze`: the same for a
  * person berufsmäßig by status.
  */
 function kurzfristigkeit(
@@ -1965,7 +2107,11 @@ function kurzfristigkeit(
         if (payOver && readsStatus && nebenHaupttaetigkeit(values, job.beginn)) {
           uncertain = true;
           detail.push(HAUPTBERUF_LAEUFT_NOTE);
-        } else if (payOver) berufsmaessig = true;
+        } else if (payOver) {
+          // The pay alone settles it, whatever the days are.
+          berufsmaessig = true;
+          uncertain = false;
+        }
         if (own === undefined) uncertain = true;
       }
       if (berufsmaessig && total !== undefined) {
@@ -2030,12 +2176,28 @@ function arbeitstageLautArbeitszeit(
 
 const ARBEITSTAGE_UNBEKANNT_NOTE =
   'Wie viele Arbeitstage es werden, geht aus der vereinbarten Arbeitszeit nicht hervor.';
+const FRUEHERE_ARBEITSTAGE_NOTE =
+  'Die Arbeitstage einer früheren Beschäftigung des Jahres fehlen; hier ist mit den wenigsten möglichen gerechnet – bitte klären.';
+/** The arguments of a short-term test with the fewest working days of the earlier jobs entered without them. */
+function withFewEarlierDays(job: readonly FieldValue[]): FieldValue[] {
+  const [arts, starts, ends, days] = [KURZFRISTIG_VB_ART, 6, 7, KURZFRISTIG_VB_TAGE].map((at) =>
+    column(job[at]),
+  ) as [readonly FieldValue[], readonly FieldValue[], readonly FieldValue[], readonly FieldValue[]];
+  const least = arts.map((art, i) => {
+    const [from, until] = [isoOrUndefined(starts[i]), isoOrUndefined(ends[i])];
+    return numberOrUndefined(days[i]) !== undefined || from === undefined || until === undefined
+      ? (days[i] ?? null)
+      : String(wenigsteArbeitstage(art, dayNumber(until) - dayNumber(from) + 1));
+  });
+  return job.map((value, i) => (i === KURZFRISTIG_VB_TAGE ? least : value));
+}
+
 /**
  * A job nobody chose as an Aushilfe, fixed to at most a year, is short-term with at most 70 (in an
  * agricultural business 90) working days, whatever its calendar days (GfR 2026 B 2.3.1, B 2.3.4). They
  * are not asked there, so the agreed working time gives them: only for a doubt, never for a key (audit
- * 2026-12-25). Up to three months (15 weeks) `kurzfristigBefristetBisDreiMonate` decides; only where it
- * finds the job berufsmäßig from earlier jobs, for want of the working days by the calendar days alone,
+ * 2026-12-25) — except fixed weekdays within three months, which can be counted. Up to three months
+ * (15 weeks) `kurzfristigBefristetBisDreiMonate` decides; only where it finds the job berufsmäßig from earlier jobs, for want of the working days by the calendar days alone,
  * the same doubt remains, there also with an unknown number. Over a year the job is regular (B 2.3).
  * The end given is one fixed in advance, whatever „befristet“ says. Arguments: fixed weekdays, days a
  * week, days and weeks of a shift cycle, days a year, then those of the short-term tests.
@@ -2053,6 +2215,8 @@ const kurzfristigNachArbeitstagen: HintTest = {
     if (from === undefined || until === undefined) return undefined;
     const farm = job[KURZFRISTIG_LANDWIRTSCHAFT] === true;
     const inTime = until <= letzterTagDerZeitgrenze(from, farm);
+    // There the short-term rules count the fixed weekdays themselves (`testArguments`).
+    if (inTime && column(values[0]).length > 0) return { holds: false, detail: [] };
     const shortTerm = (days: FieldValue) =>
       kurzfristigkeit('gegeben').run(job.map((value, i) => (i === 2 ? days : value)));
     if (until > endOfMonths(from, 12) || (inTime && shortTerm(null)?.holds !== false)) {
@@ -2065,7 +2229,18 @@ const kurzfristigNachArbeitstagen: HintTest = {
         ? { holds: true, detail: [ARBEITSTAGE_UNBEKANNT_NOTE] }
         : undefined;
     }
-    const outcome = shortTerm(String(days));
+    const judged = shortTerm(String(days));
+    // Without the working days of an earlier job the short-term rules judge by the calendar days: perhaps
+    // there are few of them (audit 2026-12-25).
+    const few =
+      judged?.holds === false
+        ? kurzfristigkeit('gegeben').run(
+            withFewEarlierDays(job).map((value, i) => (i === 2 ? String(days) : value)),
+          )
+        : undefined;
+    const outcome = few?.holds
+      ? { ...few, detail: [FRUEHERE_ARBEITSTAGE_NOTE, ...few.detail] }
+      : judged;
     return (
       outcome && {
         ...outcome,
@@ -3969,6 +4144,11 @@ export interface Values {
   notAtStart: () => { ended: IsoDate[]; later: IsoDate[] };
   /** The first entry with this employer, where an existing job only changes on its start day. */
   takenUp: () => IsoDate | undefined;
+  /**
+   * The working days between two days after the agreed working time, `fixed` where its weekdays are; undefined
+   * where it does not tell, or the form names no such fields.
+   */
+  agreedDays: (from: IsoDate, until: IsoDate) => { days: number; fixed: boolean } | undefined;
 }
 
 /** Which of the other jobs that do not run on the first day of this one the tests still get. */
@@ -3995,6 +4175,13 @@ function jobColumns(definition: FormDefinition) {
     ? undefined
     : { start, art, seit, bis, ersteintritt, anlass, leave, ruht };
 }
+
+/** The fields of the agreed working time, as the form hands them to `kurzfristigNachArbeitstagen`. */
+const workingTimeOf = (definition: FormDefinition) =>
+  (definition.derivations ?? [])
+    .flatMap((derivation) => derivation.rules ?? [])
+    .find(({ test }) => test?.fn === 'kurzfristigNachArbeitstagen')
+    ?.test?.args.slice(0, -KURZFRISTIG_ARGS.length);
 
 /**
  * Values of the current parts (drafts included); hidden fields count as unanswered. Only jobs held at
@@ -4082,7 +4269,13 @@ export function valuesOf(
     const entry = isoOrUndefined(valueOf(jobs.ersteintritt ?? ''));
     return entry !== undefined && first !== undefined && entry < first ? entry : undefined;
   };
-  return { valueOf, argumentOf, notAtStart, takenUp };
+  const workingTime = workingTimeOf(definition);
+  const agreedDays = (from: IsoDate, until: IsoDate) => {
+    const answers = workingTime?.map((id) => argumentOf(id));
+    const days = answers && arbeitstageLautArbeitszeit(from, until, answers);
+    return days === undefined ? undefined : { days, fixed: column(answers?.[0]).length > 0 };
+  };
+  return { valueOf, argumentOf, notAtStart, takenUp, agreedDays };
 }
 
 /** A hint still names a job that starts later: the JAEG hints say from when it counts. */
@@ -4091,7 +4284,22 @@ export const IN_HINTS: JobsKept = { ended: false, later: true };
 /** The arguments of a named test, a table column as the list of its cells. */
 const testArguments = (test: NonNullable<CheckHint['test']>, values: Values) => {
   const shortTerm = readsShortTerm(HINT_TESTS[test.fn]?.args);
-  return test.args.map((id) => values.argumentOf(id, shortTerm));
+  const args = test.args.map((id) => values.argumentOf(id, shortTerm));
+  if (!shortTerm || args[KURZFRISTIG_TAGE] !== null) return args;
+  const [from, until] = args.slice(0, 2).map(isoOrUndefined);
+  // Fixed weekdays within the three months (15 weeks) settle the working days of a job that is not asked for
+  // them (audit 2026-12-25); of a longer one they are an estimate only (`kurzfristigNachArbeitstagen`).
+  if (
+    from === undefined ||
+    until === undefined ||
+    until > letzterTagDerZeitgrenze(from, args[KURZFRISTIG_LANDWIRTSCHAFT] === true)
+  ) {
+    return args;
+  }
+  const agreed = values.agreedDays(from, until);
+  return agreed?.fixed === true
+    ? args.map((value, i) => (i === KURZFRISTIG_TAGE ? String(agreed.days) : value))
+    : args;
 };
 
 /**

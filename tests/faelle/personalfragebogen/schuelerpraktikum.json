@@ -39,6 +39,22 @@
         "agPraktikumArt": "pflichtVorNach",
         "agPraktikumBis": "2026-06-05"
       }
+    },
+    "Studentin mit vorgeschriebenem Praktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "praktikumArt": "pflicht",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
     }
   },
   "faelle": [
@@ -68,7 +84,7 @@
     {
       "id": "PF-SP-02",
       "titel": "Berufliche Schule: Vorpraktikum unter einer Woche",
-      "sachverhalt": "An einer beruflichen Schule bleibt eine Beschäftigung von weniger als einer Woche als unständig ausgeschlossen.",
+      "sachverhalt": "An einer beruflichen Schule ist ein solches Praktikum in der Regel ein Zwischenpraktikum (190). Es ist nicht ausgeschlossen; „prüfen“ nennt 190 · 0000.",
       "antworten": {
         "person": {
           "wie": "Schülerin einer allgemeinbildenden Schule",
@@ -81,8 +97,15 @@
         }
       },
       "erwartet": {
-        "ausschluesse": {
-          "unstaendig": true
+        "ausschluesse": {},
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["190 · 0000"]
         }
       }
     },
@@ -115,7 +138,7 @@
     {
       "id": "PF-SP-04",
       "titel": "Berufliche Schule: Studienpraktikum unter einer Woche",
-      "sachverhalt": "Wie PF-SP-02 bei „während des Studiums vorgeschrieben“: ausgeschlossen mit eigenem Hinweis.",
+      "sachverhalt": "Wie PF-SP-02 bei „während des Studiums vorgeschrieben“: 190 mit „prüfen“, kein Ausschluss.",
       "antworten": {
         "person": {
           "wie": "Schülerin einer allgemeinbildenden Schule",
@@ -131,8 +154,55 @@
         }
       },
       "erwartet": {
+        "ausschluesse": {},
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["190 · 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-SP-05",
+      "titel": "Kolleg: Vorpraktikum unter einer Woche",
+      "sachverhalt": "Am Kolleg ist es kein Schülerpraktikum: unter einer Woche bleibt es als unständig ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin einer allgemeinbildenden Schule",
+          "antworten": {
+            "schulart": "kolleg"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes Praktikum von Montag bis Freitag"
+        }
+      },
+      "erwartet": {
         "ausschluesse": {
-          "unstaendigPflichtpraktikum": true
+          "unstaendig": true
+        }
+      }
+    },
+    {
+      "id": "PF-SP-06",
+      "titel": "Eingeschriebene Studentin: Vor- oder Nachpraktikum unter einer Woche",
+      "sachverhalt": "Wer eingeschrieben ist, macht meist ein Zwischenpraktikum: kein Ausschluss, die Begründung nennt 190 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit vorgeschriebenem Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes Praktikum von Montag bis Freitag"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "begruendung": {
+          "nennt": ["190 · 0000"]
         }
       }
     }
