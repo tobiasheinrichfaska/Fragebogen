@@ -2001,14 +2001,13 @@ _Where the work is:_ branch `claude/eager-einstein-yvotx2` in both repositories,
 [Fragebogen-privat pull request 8](https://github.com/tobiasheinrichfaska/Fragebogen-privat/pull/8) into `main`.
 Neither is merged; test zone and live app are unchanged. Continue on that branch.
 
-_State of the small audits (stage 1):_
+_State of the full audits (stage 2; the small ones, stage 1, ended on 2026-12-25):_
 
-| Area                                               | Last result                                                                                              |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| S1, S2; F3, F4, F5; K1–K11                         | last audit of each area without a confirmed defect (F3, F4 on 2026-12-25)                                |
-| F1 (SV proposals of the draft 1.4.0)               | 2026-12-25: 7 low findings fixed, no wrong key in a common case; list of common cases tuned by the owner |
-| F2 (rest of the Personalfragebogen, Sofortmeldung) | 2026-12-25: last audit without a finding                                                                 |
-| F6 (user interface)                                | 2026-12-25: 3 low findings fixed                                                                         |
+| Pass           | Read state                         | Result                                                                |
+| -------------- | ---------------------------------- | --------------------------------------------------------------------- |
+| 1 (2026-12-25) | in waves, fixes in between         | 37 defects fixed (2 medium); clean: S1, S2, F2, F4, K4, K5, K9, K10   |
+| 2 (2026-12-25) | every area on one state, `c82703e` | 46 defects fixed (3 medium, all in F1); clean: S2, K1, K2, K4, K6, K7 |
+| 3 and later    | every area on one state            | see `settled/` in Fragebogen-privat („Vollaudit 3“ and later)         |
 
 - Rounds 2 and 3 together fixed 131 and 237 confirmed defects, stage 1 before them 285. F1 did not
   converge (ever rarer combinations), hence the stop rule above.
@@ -2025,7 +2024,7 @@ _Next steps:_
 
 1. Both repositories in the session; copy the private files into the checkout (see „Every cloud session
    checks for the private files first“).
-2. Full audits of all areas (stage 2), in waves, with `teilbereich-audits.js`; first round started 2026-12-25.
+2. Further full audits of all areas on one state with `teilbereich-audits.js` (it fixes only after the last audit).
 3. After each round: typecheck, lint, format, unit tests, push, CI green. Fixers write new end-to-end tests
    that sometimes pass only with the local config: such a test needs `openHosted` (`tests/e2e/app.ts`).
    A changed `config/export.local.json` goes to Fragebogen-privat.
