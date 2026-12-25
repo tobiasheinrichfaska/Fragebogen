@@ -529,7 +529,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   _nicht gefunden_; der Vorschlag folgt dem Gesetz und verlangt die Klärung mit der Einzugsstelle.
 - **Berufsmäßigkeit** (nur über der Geringfügigkeitsgrenze, Geringfügigkeits-Richtlinien 2026 B 2.3.3):
   arbeit- oder ausbildungsuchend gemeldet (B 2.3.3.5), Elternzeit oder unbezahlter Urlaub, gleich bei
-  welchem Arbeitgeber (B 2.3.3.4), zwischen Schule und _betrieblicher_ Ausbildung, dualem Studium oder Dienst (B 2.3.3.2)
+  welchem Arbeitgeber (B 2.3.3.4) – auch einer Ausbildung, denn Auszubildende haben Anspruch auf Elternzeit
+  (§ 20 Abs. 1 S. 1 BEEG) –, zwischen Schule und _betrieblicher_ Ausbildung, dualem Studium oder Dienst (B 2.3.3.2)
   → auch ein nicht vorgeschriebenes Praktikum bis drei Monate ist dann nicht kurzfristig (B 2.4) → 101.
   Vor einem Studium oder einer Fachschulausbildung ist die Aushilfe nicht berufsmäßig (B 2.3.3.2) → eigene Antwort
   „Schulische Ausbildung … oder eine andere Schule“; für den Wechsel an eine andere allgemeinbildende Schule nennen die
@@ -542,6 +543,12 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   die Aushilfe berufsmäßig (B 2.3.3.2); eine Wartezeit bis zum Studienbeginn nennen die Richtlinien nicht. Wer sich
   Arbeitnehmer nennt, aber keine andere Beschäftigung angibt, hat keine Hauptbeschäftigung, neben der die Aushilfe
   nicht berufsmäßig wäre (B 2.3.3.1); ob sie es ist, hängt von ihrer wirtschaftlichen Bedeutung ab (B 2.3.3) → 110, prüfen.
+- **Zweckbefristung** (B 2.3, Beispiel 38): kurzfristig nur, wenn das Ende innerhalb der Zeitgrenze von Anfang an
+  absehbar ist (Urlaubsvertretung); ist es ungewiss (Krankheitsvertretung auf unbestimmte Zeit), auch dann nicht, wenn
+  die Beschäftigung früher endet → 110, prüfen, mit diesem Umstand.
+- **Ende des Studiums:** mit Ablauf des Monats, in dem die Person vom Gesamtergebnis der Prüfungen offiziell
+  schriftlich unterrichtet worden ist (Rundschreiben Studenten und Praktikanten vom 23.11.2016, Tz. A 1.2.2 a) → liegt
+  der erwartete Abschluss vor dem Monat des Beginns, ein Prüfhinweis; die Vorschläge rechnen weiter mit dem Studium.
 - **Vermögenswirksame Leistungen:** Der Arbeitgeberanteil ist Arbeitsentgelt (§ 2 Abs. 6 5. VermBG) und zählt für die
   Minijob-Grenze, den Übergangsbereich und die JAEG. Die Vorschläge rechnen ohne ihn und verlangen eine Prüfung, wo er
   den Wert ändert.

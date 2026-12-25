@@ -240,7 +240,8 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `regelaltersgrenzeNachMonatsende` (Geburtsdatum, Stichtag; die letzten drei: der Stichtag liegt bis zum
   Ende des Monats, in dem die Grenze erreicht wird, genau in ihm oder danach – die Versicherungsfreiheit
   beginnt erst mit dem Folgemonat); `spaeterAls` (Datum, Datum: das
-  erste liegt nach dem zweiten, nennt beide) und das Gegenteil `nichtSpaeterAls`; `abMitteDesZeitraums` (Datum,
+  erste liegt nach dem zweiten, nennt beide) und das Gegenteil `nichtSpaeterAls`; `nachDemMonat` (Datum, Monat: das Datum liegt in
+  einem späteren Kalendermonat als der genannte, nennt beide); `abMitteDesZeitraums` (Datum,
   Datum, Datum: das erste liegt in der zweiten Hälfte der Zeit vom zweiten bis zum dritten, nennt ihren Beginn – für
   die Freistellungsphase im Blockmodell der Altersteilzeit); `inSpaeteremMonat` (Datum, Datum: das erste liegt in einem späteren
   Kalendermonat; nennt den Monatsersten, ab dem es wirkt – für die Rentenversicherung);

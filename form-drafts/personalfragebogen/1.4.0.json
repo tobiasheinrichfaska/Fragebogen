@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T05:34",
+  "revised": "2026-12-25T06:04",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -606,7 +606,7 @@
           "type": "choice",
           "label": "Status zu Beginn der Beschäftigung",
           "question": "Was machen Sie hauptsächlich, wenn diese Beschäftigung beginnt?",
-          "help": "Wählen Sie das, was am meisten zutrifft. Sind Sie in Elternzeit oder unbezahltem Urlaub, wählen Sie das Arbeits- oder Dienstverhältnis, das ruht. Sind Sie Berufssoldatin, Berufssoldat oder Soldatin oder Soldat auf Zeit, wählen Sie „Beamtin oder Beamter, …“, nicht „Freiwilligendienst oder Wehrdienst“. Beziehen Sie eine Pension, wählen Sie „im Ruhestand“, auch wenn Sie weiter arbeiten; nur dann fragen wir nach ihr. Eine Rente oder Grundsicherungsgeld fragen wir gleich danach gesondert.",
+          "help": "Wählen Sie das, was am meisten zutrifft. Sind Sie in Elternzeit oder unbezahltem Urlaub, wählen Sie das Arbeits-, Ausbildungs- oder Dienstverhältnis, das ruht. Sind Sie Berufssoldatin, Berufssoldat oder Soldatin oder Soldat auf Zeit, wählen Sie „Beamtin oder Beamter, …“, nicht „Freiwilligendienst oder Wehrdienst“. Beziehen Sie eine Pension, wählen Sie „im Ruhestand“, auch wenn Sie weiter arbeiten; nur dann fragen wir nach ihr. Eine Rente oder Grundsicherungsgeld fragen wir gleich danach gesondert.",
           "required": true,
           "purpose": "Beurteilung der Versicherungspflicht und der Personengruppe (§§ 5 ff. SGB V, §§ 5 f. SGB VI, §§ 25 ff. SGB III, § 8 SGB IV); Prüfung einer kurzfristigen oder geringfügigen Beschäftigung (§ 8 SGB IV, Geringfügigkeits-Richtlinien)",
           "options": [
@@ -741,6 +741,7 @@
             "in": [
               "arbeitnehmer",
               "schulende",
+              "studienbewerber",
               "ausbildungAnderswo",
               "selbstaendig",
               "haushalt",
@@ -748,7 +749,7 @@
               "sonstiges"
             ]
           },
-          "because": "Grundsicherungsgeld macht eine kurzfristige Beschäftigung berufsmäßig (Geringfügigkeits-Richtlinien). Bei Schülerinnen, Schülern, Studierenden, Studienbewerbern, im Freiwilligen- oder Wehrdienst, bei Beamten und im Ruhestand ändert es die Beurteilung nicht oder kommt nicht vor.",
+          "because": "Grundsicherungsgeld macht eine kurzfristige Beschäftigung berufsmäßig (Geringfügigkeits-Richtlinien). Bei Schülerinnen, Schülern, Studierenden, im Freiwilligen- oder Wehrdienst, bei Beamten und im Ruhestand ändert es die Beurteilung nicht oder kommt nicht vor.",
           "purpose": "Berufsmäßigkeit einer kurzfristigen Beschäftigung (§ 8 Abs. 1 Nr. 2 SGB IV, Geringfügigkeits-Richtlinien); Anrechnung von Einkommen"
         },
         {
@@ -761,9 +762,9 @@
           "required": true,
           "showIf": {
             "field": "status",
-            "in": ["arbeitnehmer", "beamter"]
+            "in": ["arbeitnehmer", "ausbildungAnderswo", "beamter"]
           },
-          "because": "Elternzeit gibt es nur aus einem bestehenden Arbeits- oder Dienstverhältnis.",
+          "because": "Elternzeit gibt es nur aus einem bestehenden Arbeits-, Ausbildungs- oder Dienstverhältnis.",
           "purpose": "Berufsmäßigkeit einer kurzfristigen Beschäftigung; Zustimmung des Arbeitgebers zur Teilzeit in der Elternzeit (§ 15 Abs. 4 BEEG)"
         },
         {
@@ -1665,7 +1666,7 @@
             "all": [
               {
                 "field": "status",
-                "in": ["arbeitnehmer", "beamter"]
+                "in": ["arbeitnehmer", "ausbildungAnderswo", "beamter"]
               },
               {
                 "field": "elternzeitAnderswo",
@@ -5039,7 +5040,7 @@
             "field": "agBefristet",
             "equals": true
           },
-          "because": "Nur bei einer Befristung kommt es darauf an, ob sie an ein Datum oder an einen Zweck geknüpft ist (§ 3 Abs. 1, § 15 TzBfG).",
+          "because": "Nur bei einer Befristung kommt es darauf an, ob sie an ein Datum oder an einen Zweck geknüpft ist (§ 3 Abs. 1, § 15 TzBfG). Bei einem Zweck ist die Beschäftigung nur kurzfristig, wenn ihr Ende von Anfang an absehbar ist (Geringfügigkeits-Richtlinien, Beispiel 38).",
           "purpose": "Ende des Arbeitsverhältnisses (§ 15 Abs. 1, 2 TzBfG)",
           "options": [
             {
@@ -7427,8 +7428,34 @@
                     ]
                   },
                   {
-                    "field": "urlaubssemester",
-                    "equals": true
+                    "any": [
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "field": "planNachSchule",
+                        "equals": "offen"
+                      },
+                      {
+                        "field": "status",
+                        "equals": "sonstiges"
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "status",
+                            "equals": "arbeitnehmer"
+                          },
+                          {
+                            "not": {
+                              "field": "weitereBeschaeftigung",
+                              "equals": true
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -7440,7 +7467,7 @@
         "fn": "kuerzerAlsEineWoche",
         "args": ["agBeschaeftigungsbeginn", "agBefristetBis"]
       },
-      "message": "Auf weniger als eine Woche befristet: Übersteigt das Entgelt die Geringfügigkeitsgrenze und wird die Beschäftigung berufsmäßig ausgeübt, ist sie weder ein Minijob noch kurzfristig, sondern unständig (Personengruppen 117, 118). Dafür macht der Fragebogen keinen Vorschlag – bitte selbst beurteilen.",
+      "message": "Auf weniger als eine Woche befristet: Übersteigt das Entgelt die Geringfügigkeitsgrenze und wird die Beschäftigung berufsmäßig ausgeübt, ist sie weder ein Minijob noch kurzfristig, sondern unständig (Personengruppen 117, 118 statt 101). Dafür macht der Fragebogen keinen Vorschlag – bitte selbst beurteilen.",
       "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118; Geringfügigkeits-Richtlinien 2026 B 2.3"
     },
     {
@@ -7694,6 +7721,19 @@
       },
       "message": "Die angegebene Elternzeit bei einem anderen Arbeitgeber endet vor dem Beginn dieser Beschäftigung. Sie macht dann eine Aushilfe oder ein Praktikum nicht berufsmäßig, und die andere Beschäftigung ruht nicht mehr. Die Vorschläge zur Sozialversicherung rechnen aber mit einer laufenden Elternzeit: Bitte die Angabe zur Elternzeit in „Nein“ ändern lassen und die Vorschläge danach ansehen.",
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.2.2.4, B 2.3.3.4"
+    },
+    {
+      "id": "studiumVorBeginnBeendet",
+      "when": {
+        "field": "status",
+        "equals": "student"
+      },
+      "test": {
+        "fn": "nachDemMonat",
+        "args": ["agBeschaeftigungsbeginn", "studienendeErwartet"]
+      },
+      "message": "Der voraussichtliche Studienabschluss liegt vor dem Monat, in dem diese Beschäftigung beginnt. Für die Sozialversicherung endet das Studium mit Ablauf des Monats, in dem die Person vom Gesamtergebnis der Prüfungen offiziell schriftlich unterrichtet wird, auch wenn sie noch eingeschrieben ist; danach gelten die Regeln für Werkstudenten und Praktika nicht mehr. Die Vorschläge zur Sozialversicherung rechnen aber mit einem laufenden Studium: Bitte den Monat klären, gegebenenfalls den Status ändern lassen und die Vorschläge danach ansehen.",
+      "source": "Rundschreiben Studenten und Praktikanten Tz. A 1.2.2 a; § 6 Abs. 1 Nr. 3 SGB V"
     },
     {
       "id": "dienstVorBeginnBeendet",
@@ -13661,6 +13701,180 @@
           "reason": "Altersteilzeit laut Arbeitszeitmodell; die Voraussetzungen nach dem Altersteilzeitgesetz bitte prüfen."
         },
         {
+          "reason": "Zweckbefristet: Kurzfristig ist die Beschäftigung nur, wenn von Anfang an absehbar ist, dass der Zweck innerhalb der Zeitgrenze erreicht wird – drei Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage –, etwa bei einer Urlaubsvertretung. Ist das Ende ungewiss, zum Beispiel bei einer Krankheitsvertretung auf unbestimmte Zeit, ist sie es nicht, auch wenn sie früher endet: Dann ist sie bis zur Geringfügigkeitsgrenze ein Minijob (109), darüber versicherungspflichtig (101) (Geringfügigkeits-Richtlinien B 2.3, Beispiel 38).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "field": "agBefristungsart",
+                "equals": "zweck"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegeben",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Zweckbefristet: Kurzfristig ist die Beschäftigung nur, wenn von Anfang an absehbar ist, dass der Zweck innerhalb der Zeitgrenze erreicht wird – drei Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage –, etwa bei einer Urlaubsvertretung. Ist das Ende ungewiss, zum Beispiel bei einer Krankheitsvertretung auf unbestimmte Zeit, ist sie es nicht, auch wenn sie früher endet: Dann ist sie bis zur Geringfügigkeitsgrenze ein Minijob (109), darüber versicherungspflichtig (101) (Geringfügigkeits-Richtlinien B 2.3, Beispiel 38).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "field": "agBefristungsart",
+                "equals": "zweck"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "110",
           "when": {
             "all": [
@@ -14431,6 +14645,20 @@
               {
                 "field": "status",
                 "in": ["ausbildungAnderswo", "dienst"]
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "equals": "elternzeitHier"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -14937,7 +15165,7 @@
           "reason": "Als versicherungspflichtig vorgesehen, aber das Entgelt liegt im Jahr nicht über der Geringfügigkeitsgrenze: neben den weiteren Beschäftigungen ein Minijob (§ 8 Abs. 1 Nr. 1, Abs. 2 SGB IV)."
         },
         {
-          "reason": "Auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet und kein Anzeichen für Berufsmäßigkeit: Dann ist die Beschäftigung unabhängig vom Verdienst kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien B 2.3, Beispiel 39) –, wenn sie nicht regelmäßig ist und die Zeitgrenze auch mit den früheren Beschäftigungen im Kalenderjahr eingehalten wird. Nach diesen fragen, auch nach Arbeitslosigkeit in dem Jahr: Sie können sie auch berufsmäßig machen (B 2.3.3.3).",
+          "reason": "Auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet und kein Anzeichen für Berufsmäßigkeit: Dann ist die Beschäftigung unabhängig vom Verdienst kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien B 2.3, Beispiel 39) –, wenn sie nicht regelmäßig ist, ihr Ende bei einer Zweckbefristung von Anfang an absehbar ist und die Zeitgrenze auch mit den früheren Beschäftigungen im Kalenderjahr eingehalten wird. Nach diesen fragen, auch nach Arbeitslosigkeit in dem Jahr: Sie können sie auch berufsmäßig machen (B 2.3.3.3).",
           "when": {
             "all": [
               {
@@ -15049,7 +15277,7 @@
           "check": true
         },
         {
-          "reason": "Auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet und mit einem Entgelt bis zur Geringfügigkeitsgrenze: Dann kommt es auf die Berufsmäßigkeit nicht an, und die Beschäftigung ist kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien B 2.3.3) –, wenn sie nicht regelmäßig ist und die Zeitgrenze auch mit den früheren Beschäftigungen im Kalenderjahr eingehalten wird. Nach diesen fragen; das Entgelt einer anderen Aushilfe im selben Monat zählt für die Geringfügigkeitsgrenze mit.",
+          "reason": "Auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet und mit einem Entgelt bis zur Geringfügigkeitsgrenze: Dann kommt es auf die Berufsmäßigkeit nicht an, und die Beschäftigung ist kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien B 2.3.3) –, wenn sie nicht regelmäßig ist, ihr Ende bei einer Zweckbefristung von Anfang an absehbar ist und die Zeitgrenze auch mit den früheren Beschäftigungen im Kalenderjahr eingehalten wird. Nach diesen fragen; das Entgelt einer anderen Aushilfe im selben Monat zählt für die Geringfügigkeitsgrenze mit.",
           "when": {
             "all": [
               {
@@ -15589,6 +15817,180 @@
           "check": true
         },
         {
+          "reason": "Zweckbefristet: Kurzfristig ist die Beschäftigung nur, wenn von Anfang an absehbar ist, dass der Zweck innerhalb der Zeitgrenze erreicht wird – drei Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage –, etwa bei einer Urlaubsvertretung. Ist das Ende ungewiss, zum Beispiel bei einer Krankheitsvertretung auf unbestimmte Zeit, ist sie es nicht, auch wenn sie früher endet: Dann ist sie bis zur Geringfügigkeitsgrenze ein Minijob (109), darüber gelten die Regeln für Werkstudenten (106) oder die Versicherungspflicht (101) (Geringfügigkeits-Richtlinien B 2.3, Beispiel 38).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
+              {
+                "field": "agBefristungsart",
+                "equals": "zweck"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigBefristetBisDreiMonate",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Zweckbefristet: Kurzfristig ist die Beschäftigung nur, wenn von Anfang an absehbar ist, dass der Zweck innerhalb der Zeitgrenze erreicht wird – drei Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage –, etwa bei einer Urlaubsvertretung. Ist das Ende ungewiss, zum Beispiel bei einer Krankheitsvertretung auf unbestimmte Zeit, ist sie es nicht, auch wenn sie früher endet: Dann ist sie bis zur Geringfügigkeitsgrenze ein Minijob (109), darüber gelten die Regeln für Werkstudenten (106) oder die Versicherungspflicht (101) (Geringfügigkeits-Richtlinien B 2.3, Beispiel 38).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
+              {
+                "field": "agBefristungsart",
+                "equals": "zweck"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "110",
           "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
           "when": {
@@ -15964,6 +16366,188 @@
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
+          "check": true
+        },
+        {
+          "reason": "Zweckbefristet: Kurzfristig ist die Beschäftigung nur, wenn von Anfang an absehbar ist, dass der Zweck innerhalb der Zeitgrenze erreicht wird – drei Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage –, etwa bei einer Urlaubsvertretung. Ist das Ende ungewiss, zum Beispiel bei einer Krankheitsvertretung auf unbestimmte Zeit, ist sie es nicht, auch wenn sie früher endet: Dann ist sie bis zur Geringfügigkeitsgrenze ein Minijob (109), darüber gelten die Regeln für Werkstudenten (106) oder die Versicherungspflicht (101) (Geringfügigkeits-Richtlinien B 2.3, Beispiel 38).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "field": "agBefristungsart",
+                "equals": "zweck"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigBefristetBisDreiMonate",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agPraktikumBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Zweckbefristet: Kurzfristig ist die Beschäftigung nur, wenn von Anfang an absehbar ist, dass der Zweck innerhalb der Zeitgrenze erreicht wird – drei Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage –, etwa bei einer Urlaubsvertretung. Ist das Ende ungewiss, zum Beispiel bei einer Krankheitsvertretung auf unbestimmte Zeit, ist sie es nicht, auch wenn sie früher endet: Dann ist sie bis zur Geringfügigkeitsgrenze ein Minijob (109), darüber gelten die Regeln für Werkstudenten (106) oder die Versicherungspflicht (101) (Geringfügigkeits-Richtlinien B 2.3, Beispiel 38).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "field": "agBefristungsart",
+                "equals": "zweck"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agPraktikumBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
           "check": true
         },
         {
@@ -16371,6 +16955,20 @@
               {
                 "field": "status",
                 "in": ["ausbildungAnderswo", "dienst"]
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "equals": "elternzeitHier"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -22428,6 +23026,180 @@
           "reason": "Schülerin oder Schüler einer allgemeinbildenden Schule: Aus einem Schülerpraktikum fällt kein Beitrag an, und es ist nichts zu melden (siehe Personengruppe)."
         },
         {
+          "reason": "Zweckbefristet: kurzfristig und beitragsfrei nur, wenn das Ende innerhalb der Zeitgrenze von Anfang an absehbar ist (siehe Personengruppe).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "field": "agBefristungsart",
+                "equals": "zweck"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegeben",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Zweckbefristet: kurzfristig und beitragsfrei nur, wenn das Ende innerhalb der Zeitgrenze von Anfang an absehbar ist (siehe Personengruppe).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "field": "agBefristungsart",
+                "equals": "zweck"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "0",
           "when": {
             "all": [
@@ -23342,6 +24114,180 @@
           "check": true
         },
         {
+          "reason": "Zweckbefristet: kurzfristig und beitragsfrei nur, wenn das Ende innerhalb der Zeitgrenze von Anfang an absehbar ist (siehe Personengruppe).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
+              {
+                "field": "agBefristungsart",
+                "equals": "zweck"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigBefristetBisDreiMonate",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Zweckbefristet: kurzfristig und beitragsfrei nur, wenn das Ende innerhalb der Zeitgrenze von Anfang an absehbar ist (siehe Personengruppe).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
+              {
+                "field": "agBefristungsart",
+                "equals": "zweck"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "0",
           "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1).",
           "when": {
@@ -23717,6 +24663,188 @@
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
+          "check": true
+        },
+        {
+          "reason": "Zweckbefristet: kurzfristig und beitragsfrei nur, wenn das Ende innerhalb der Zeitgrenze von Anfang an absehbar ist (siehe Personengruppe).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "field": "agBefristungsart",
+                "equals": "zweck"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigBefristetBisDreiMonate",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agPraktikumBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Zweckbefristet: kurzfristig und beitragsfrei nur, wenn das Ende innerhalb der Zeitgrenze von Anfang an absehbar ist (siehe Personengruppe).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "field": "agBefristungsart",
+                "equals": "zweck"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitslos"
+                  },
+                  {
+                    "field": "grundsicherung",
+                    "equals": true
+                  },
+                  {
+                    "field": "leistungArbeitslos",
+                    "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                  },
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                  },
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agPraktikumBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
           "check": true
         },
         {
@@ -24682,6 +25810,20 @@
               {
                 "field": "status",
                 "in": ["ausbildungAnderswo", "dienst"]
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "equals": "elternzeitHier"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -35092,6 +36234,20 @@
                     ]
                   }
                 ]
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -40323,6 +41479,47 @@
             "field": "agBeschaeftigungsart",
             "equals": "freiwilligendienst"
           }
+        },
+        {
+          "reason": "Die Ausbildung ruht (Elternzeit oder unbezahlter Urlaub): Ob sie die Regeln des Übergangsbereichs auch dann ausschließt (Rundschreiben Übergangsbereich, Tz. 4.3.6.1), ist offen. Wenn nicht, gelten sie für diese Beschäftigung (1).",
+          "when": {
+            "all": [
+              {
+                "field": "status",
+                "equals": "ausbildungAnderswo"
+              },
+              {
+                "any": [
+                  {
+                    "field": "elternzeitAnderswo",
+                    "equals": true
+                  },
+                  {
+                    "field": "ruhendeBeschaeftigung",
+                    "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "imUebergangsbereich",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
         },
         {
           "value": "0",

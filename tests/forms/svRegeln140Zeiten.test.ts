@@ -940,11 +940,20 @@ describe('an Aushilfe of less than a week that is none', () => {
     expect(exclusions({}, woche())).toEqual([]);
   });
 
-  it('only points to it in a Minijob and in the Urlaubssemester', () => {
+  it('only points to it in a Minijob and where Berufsmäßigkeit is open', () => {
     const urlaub = student({ urlaubssemester: true, artLautVereinbarung: 'aushilfe' });
     expect(exclusions(urlaub, woche())).toEqual([]);
     expect(hints(urlaub, woche())).toContain('unstaendigMoeglich');
-    expect(hints(aushilfe(), woche())).not.toContain('unstaendigMoeglich');
+    // No other job, an open plan after school and "sonstiges" leave it open too (audit 2026-12-25).
+    expect(hints(aushilfe(), woche())).toContain('unstaendigMoeglich');
+    for (const status of ['schulende', 'sonstiges']) {
+      const offen = aushilfe({ status, planNachSchule: 'offen' });
+      expect(exclusions(offen, woche()), status).toEqual([]);
+      expect(hints(offen, woche()), status).toContain('unstaendigMoeglich');
+    }
+    for (const klar of [{ status: 'haushalt' }, daneben(job(1, 'svpflichtig', '3000.00'))]) {
+      expect(hints(aushilfe(klar), woche())).not.toContain('unstaendigMoeglich');
+    }
     const kurz = { agBefristet: true, agBefristetBis: '2026-03-05', agMonatsentgelt: '900.00' };
     expect(exclusions(person(arbeitslos), minijob(kurz))).toEqual([]);
     expect(hints(person(arbeitslos), minijob(kurz))).toContain('unstaendigMoeglich');

@@ -302,6 +302,7 @@ describe('check hints — definition rules', () => {
       'minijobNebenRuhenderHauptbeschaeftigung',
       'minijobStattKurzfristig',
       'monatserster',
+      'nachDemMonat',
       'nichtGeringfuegigEntlohnt',
       'nichtHoechstensVierWochen',
       'nichtImUebergangsbereich',

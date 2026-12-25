@@ -3201,6 +3201,24 @@ const spaeterAls: HintTest = {
 };
 
 /**
+ * A day after the end of a month: the studies count as ended with the month in which the person is told
+ * the overall result officially in writing (RS Studenten und Praktikanten Tz. A 1.2.2 a, audit 2026-12-25).
+ */
+const nachDemMonat: HintTest = {
+  args: ['date', 'month'],
+  describe: ([day = '', month = '']) => `„${day}“ nach dem Monat aus „${month}“ liegt`,
+  run: ([day, month]) => {
+    if (typeof day !== 'string' || !isIsoDate(day)) return undefined;
+    if (typeof month !== 'string' || !isIsoDate(`${month}-01`)) return undefined;
+    const holds = day.slice(0, 7) > month;
+    return {
+      holds,
+      detail: holds ? [`${formatGermanDate(day)} liegt nach dem Monat ${germanMonth(month)}.`] : [],
+    };
+  },
+};
+
+/**
  * On or after the middle of a period: in a Blockmodell of the Altersteilzeit the Freistellungsphase
  * usually begins there (audit 2026-12-25). Counted in whole months from the first day.
  */
@@ -3580,6 +3598,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   },
   spaeterAls,
   nichtSpaeterAls: negated(spaeterAls),
+  nachDemMonat,
   abMitteDesZeitraums,
   ueberBeitragsbemessungsgrenze,
   ueberBeitragsbemessungsgrenzeOhneKurzfristige,
