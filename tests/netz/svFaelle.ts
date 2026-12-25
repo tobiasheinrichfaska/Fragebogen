@@ -175,6 +175,12 @@ export function employerOf(c: Case): Answers {
     agAnlass: c.change ? 'aenderung' : 'neueinstellung',
     agErsteintritt: c.change ? '2022-04-01' : undefined,
     agBeschaeftigungsbeginn: c.start,
+    ...(c.contractBefore === undefined
+      ? {}
+      : {
+          agVertragsbeginnAbweichend: true,
+          agVertragsbeginn: addMonths(c.start, 0, -c.contractBefore),
+        }),
     ...payOf(c),
     agEinmalzahlungen:
       c.oneOffs.length === 0
@@ -508,7 +514,7 @@ export function drawCase(family: Family, seed: number): Case {
       : undefined;
   const paper = isMini && !free && chance(exemption === 'ja' ? 0.8 : 0.05);
 
-  return {
+  const drawn: Case = {
     ...term,
     days,
     hours: Number(hours.toFixed(2)),
@@ -561,6 +567,8 @@ export function drawCase(family: Family, seed: number): Case {
     ...(paper ? { exemptionPaper: addMonths(start, chance(0.15) ? 1 : 0, 10) } : {}),
     ...(chance(0.02) ? { versorgungswerk: true } : {}),
   };
+  // Only a new job is asked whether its contract begins before the first working day.
+  return !drawn.change && chance(0.15) ? { ...drawn, contractBefore: pick([1, 2, 14]) } : drawn;
 }
 
 // ---- shrinking ----
@@ -590,6 +598,7 @@ export const SIMPLER: readonly ((c: Case) => Case)[] = [
       'vwl',
       'more',
       'end',
+      'contractBefore',
       'exemptionPaper',
       'waiverPaper',
       'versorgungswerk',

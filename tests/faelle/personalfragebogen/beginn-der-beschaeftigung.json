@@ -297,6 +297,57 @@
           "vertragsbeginnAnderesJahr"
         ]
       }
+    },
+    {
+      "id": "PF-BEG-13",
+      "titel": "Vertrag ab 31. Oktober, Regelaltersgrenze im Oktober erreicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; § 28 Abs. 1 Nr. 1 SGB III"
+      },
+      "fassungen": {
+        "ab": "1.4.0"
+      },
+      "sachverhalt": "Altersvollrente, geboren am 15.06.1960, erster Arbeitstag am 2. November: Versicherungsfrei ist die Person erst nach dem Oktober. Der Vorschlag rechnet ab dem ersten Arbeitstag, der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "geburtsdatum": "1960-06-15",
+            "status": "ruhestand",
+            "ragErreicht": "ja",
+            "bezugRente": true,
+            "rentenart": "altersvoll",
+            "renteSeit": "2026-06-01",
+            "rvVerzicht": "nein",
+            "krankenversicherung": "gesetzlich"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vertrag ab 4.1.2027, erster Arbeitstag 5.1.2027, Monatsentgelt",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agVertragsbeginn": "2026-10-31",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBefristet": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          },
+          "svBeginn": {
+            "wert": "2026-10-31",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "vertragsbeginnWeichtAb": {
+            "nennt": ["Regelaltersgrenze"]
+          }
+        }
+      }
     }
   ]
 }

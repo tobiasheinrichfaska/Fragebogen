@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T19:06",
+  "revised": "2026-12-25T19:17",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -12756,8 +12756,8 @@
         "field": "agVertragsbeginnAbweichend",
         "equals": true
       },
-      "message": "Vertragsbeginn und erster Arbeitstag weichen ab. Bitte Teilmonat und Beitragstage, die Nachweisfristen und bei Sofortmeldepflicht den Zeitpunkt der Meldung prüfen. Die Grenzen, die ab dem Beginn zählen – drei Monate oder 90 Kalendertage einer kurzfristigen Beschäftigung, zehn Wochen für den ermäßigten Beitrag zur Krankenversicherung –, rechnet der Vorschlag ab dem ersten Arbeitstag: Gilt der Vertragsbeginn, bitte nachrechnen.",
-      "source": "§ 7, § 8 Abs. 1 Nr. 2 und § 28a Abs. 4 SGB IV; § 44 Abs. 2 SGB V; § 2 NachwG"
+      "message": "Vertragsbeginn und erster Arbeitstag weichen ab. Bitte Teilmonat und Beitragstage, die Nachweisfristen und bei Sofortmeldepflicht den Zeitpunkt der Meldung prüfen. Die Grenzen, die ab dem Beginn zählen – drei Monate oder 90 Kalendertage einer kurzfristigen Beschäftigung, zehn Wochen für den ermäßigten Beitrag zur Krankenversicherung –, rechnet der Vorschlag ab dem ersten Arbeitstag, ebenso, ob die Regelaltersgrenze vor dem Monat des Beginns erreicht ist und ob der Antrag auf Befreiung von der Rentenversicherung im Minijob rechtzeitig einging: Gilt der Vertragsbeginn, bitte nachrechnen. Kam der Antrag erst in einem späteren Monat als dem des Vertragsbeginns, wirkt er ab Beginn des Eingangsmonats; davor RV 1.",
+      "source": "§ 7, § 8 Abs. 1 Nr. 2 und § 28a Abs. 4 SGB IV; § 44 Abs. 2 SGB V; § 5 Abs. 4 und § 6 Abs. 4 SGB VI; § 2 NachwG"
     },
     {
       "id": "monatsentgeltErstAbArbeit",

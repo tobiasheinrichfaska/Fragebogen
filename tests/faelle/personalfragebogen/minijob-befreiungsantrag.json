@@ -863,6 +863,88 @@
           }
         }
       }
+    },
+    {
+      "id": "PF-BA-25",
+      "titel": "Vertrag ab 15. März, erster Arbeitstag und Antrag am 1. April",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 7 Abs. 1 SGB IV; § 6 Abs. 1b, Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien 2026, B 2.2.4.1"
+      },
+      "sachverhalt": "Bezahlt wird ab Vertragsbeginn, der Antrag wirkt erst ab April: Im März gilt noch RV 1. Der Vorschlag rechnet ab dem ersten Arbeitstag, der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "minijob",
+            "agBeschaeftigungsbeginn": "2026-04-01",
+            "agVertragsbeginnAbweichend": true,
+            "agVertragsbeginn": "2026-03-15",
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-04-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "2026-03-15",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "vertragsbeginnWeichtAb": {
+            "nennt": ["Befreiung von der Rentenversicherung", "davor RV 1"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BA-26",
+      "titel": "Vertrag ab 31. Oktober, erster Arbeitstag und Antrag am 2. November",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 7 Abs. 1 SGB IV; § 6 Abs. 1b, Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien 2026, B 2.2.4.1"
+      },
+      "sachverhalt": "Schon ein einziger Tag im Monat davor genügt: Für den 31. Oktober gilt noch RV 1, der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "wie": "Person mit Befreiungswunsch",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Stelle mit 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "minijob",
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agVertragsbeginnAbweichend": true,
+            "agVertragsbeginn": "2026-10-31",
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-11-02"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "svBeginn": {
+            "wert": "2026-10-31",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "vertragsbeginnWeichtAb": {
+            "nennt": ["Befreiung von der Rentenversicherung", "davor RV 1"]
+          }
+        }
+      }
     }
   ]
 }

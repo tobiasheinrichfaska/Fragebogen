@@ -53,7 +53,10 @@ export type Benefit =
   | 'sonstige';
 
 export interface Case {
+  /** The first working day. */
   start: string;
+  /** Days the contract begins before it. */
+  contractBefore?: number;
   /** Last day of a fixed term. */
   end?: string;
   /** Working days a week. */
@@ -524,6 +527,22 @@ function falseHintsFor(c: Case, pays: Pay[]): string[] {
   ];
 }
 
+/**
+ * A fixed pay runs from the start of the contract (§ 7 Abs. 1 SGB IV). The app reckons from the first working
+ * day; where the contract begins in an earlier month and the month decides, a hint has to say so.
+ */
+function toldOfContract(c: Case): RegExp[] {
+  if (c.contractBefore === undefined || c.wage !== undefined || c.flat !== undefined) return [];
+  const earlier = { ...c, start: addMonths(c.start, 0, -c.contractBefore) };
+  const exempt = (one: Case) => c.kind === 'minijob' && miniRv(one).join() === '5';
+  return [
+    ...(exempt(c) && !exempt(earlier) && !reached(c)
+      ? [/Vertragsbeginn.*Befreiung von der Rentenversicherung/]
+      : []),
+    ...(reached(c) !== reached(earlier) ? [/Vertragsbeginn.*Regelaltersgrenze/] : []),
+  ];
+}
+
 export function judge(c: Case): Verdict {
   const readings = new Set(lawfulPays(c).flatMap((pay) => keysAt(c, pay)));
   if (contradicts(c)) {
@@ -539,11 +558,13 @@ export function judge(c: Case): Verdict {
     common: why.length > 0 ? false : open || contradicts(c) ? undefined : true,
     why,
     // „sozialversicherungspflichtig“ with the pay of a Minijob: perhaps it is one, and both count together.
-    toldAs:
-      c.kind === 'minijob' &&
+    toldAs: [
+      ...toldOfContract(c),
+      ...(c.kind === 'minijob' &&
       running(c).some((job) => job.kind === 'svpflichtig' && job.pay <= valuesOfYear(c).mini)
         ? [/Minijobs zusammengerechnet.*Art.* der anderen Beschäftigungen/]
-        : [],
+        : []),
+    ],
     falseHints: falseHintsFor(c, thinkable),
     settled: any.size === 1 && !contradicts(c) && !misfits(c, thinkable),
   };
