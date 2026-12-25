@@ -1087,7 +1087,13 @@ function linkedFormRaw(raw: Record<string, unknown>): Record<string, unknown> {
 
 describe('interview texts and order', () => {
   it('accepts question and help texts and decodes them unchanged', () => {
-    expect(checkFormDefinition(chainForm().definition)).toEqual([]);
+    const { definition: decoded } = chainForm();
+    expect(checkFormDefinition(decoded)).toEqual([]);
+    const nachname = decoded.sections[0]?.fields.find((f) => f.id === 'nachname');
+    expect(nachname).toMatchObject({
+      question: 'Wie lautet Ihr Nachname?',
+      help: 'Wie im Ausweis.',
+    });
   });
 
   it.each<[string, readonly (string | number)[], unknown, string, string]>([
