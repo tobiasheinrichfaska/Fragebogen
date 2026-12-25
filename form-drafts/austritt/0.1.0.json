@@ -1,7 +1,7 @@
 {
   "id": "austritt",
   "version": "0.1.0",
-  "revised": "2026-12-25T12:54",
+  "revised": "2026-12-25T16:36",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht.",
@@ -1651,6 +1651,20 @@
       "source": "§ 130 Abs. 1 BGB"
     },
     {
+      "id": "fristlosMitSpaeteremEnde",
+      "when": {
+        "field": "agKuendigungArt",
+        "equals": "fristlos"
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agEndeArbeitsverhaeltnis", "agKuendigungZugang"]
+      },
+      "message": "Als Art der Kündigung ist „Fristlos“ angegeben, das Arbeitsverhältnis endet aber erst nach dem Zugang der Kündigung. Eine fristlose Kündigung beendet es mit dem Zugang. Bitte klären: Mit einem späteren Ende ist es eine außerordentliche Kündigung mit Auslauffrist oder eine ordentliche. Die Arbeitsbescheinigung und die Abmeldung brauchen das richtige Ende.",
+      "source": "§ 626 Abs. 1, § 130 Abs. 1 BGB; § 312 SGB III",
+      "showWhileFilling": true
+    },
+    {
       "id": "aufhebungNachEnde",
       "test": { "fn": "spaeterAls", "args": ["agAufhebungsvertragAm", "agEndeArbeitsverhaeltnis"] },
       "message": "Der Aufhebungsvertrag wurde erst nach dem angegebenen Ende des Arbeitsverhältnisses geschlossen. Daten prüfen."
@@ -1722,6 +1736,26 @@
       },
       "message": "Eine Abfindung ist vereinbart, ihre Höhe fehlt noch. Die Arbeitsbescheinigung braucht den Bruttobetrag: nachfordern; ändert er sich später, ist eine übermittelte Arbeitsbescheinigung zu ersetzen.",
       "source": "§ 312 Abs. 1 SGB III; BEA-Datensatz, Datenbaustein DBKE (Fehler DBKE307)"
+    },
+    {
+      "id": "abfindung1aOhneAngebot",
+      "when": {
+        "all": [
+          {
+            "field": "agAbfindungGrundlage",
+            "equals": "kschg1a"
+          },
+          {
+            "not": {
+              "field": "agAbfindungsangebot1a",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "message": "Als Grundlage der Abfindung ist das Angebot im Kündigungsschreiben (§ 1a KSchG) angegeben, ein solches Angebot aber nicht: Die Frage danach ist mit „Nein“ beantwortet oder war nicht zu stellen, weil es keine betriebsbedingte Kündigung durch den Arbeitgeber ist. Bitte die Grundlage der Abfindung klären; die Arbeitsbescheinigung fragt danach, und davon kann eine Sperrzeit der Person abhängen.",
+      "source": "§ 1a KSchG; § 159 SGB III",
+      "showWhileFilling": true
     },
     {
       "id": "abfindungRuhen",

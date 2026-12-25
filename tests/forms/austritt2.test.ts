@@ -278,3 +278,36 @@ it.each(['endeNachBefristung', 'endeNachBefristungVerlaengert'])(
     expect(hint?.source).toBe('§ 15 Abs. 6 TzBfG');
   },
 );
+
+// December 2026: two pairs of answers that cannot both be true.
+describe('fristlos with a later end, § 1a KSchG without its offer', () => {
+  const fristlos = (end: string) =>
+    draftWith({
+      ...KUENDIGUNG,
+      agEndeArbeitsverhaeltnis: end,
+      agKuendigungArt: 'fristlos',
+      agKuendigungZugang: '15.12.2026',
+    });
+  it('asks about an end after the day of receipt only', () => {
+    expect(hintIds(fristlos('16.12.2026'))).toContain('fristlosMitSpaeteremEnde');
+    expect(hintIds(fristlos('15.12.2026'))).not.toContain('fristlosMitSpaeteremEnde');
+  });
+
+  const operational = {
+    ...KUENDIGUNG,
+    agKuendigungArt: 'ordentlich',
+    agKuendigungZugang: '30.11.2026',
+    agKuendigungsgrund: 'betriebsbedingt',
+    agAbfindung: 'ja',
+    agAbfindungGrundlage: 'kschg1a',
+  };
+  it('asks where the offer was denied or could not be made', () => {
+    const offered = (yes: boolean) =>
+      hintIds(draftWith({ ...operational, agAbfindungsangebot1a: yes }));
+    expect(offered(false)).toContain('abfindung1aOhneAngebot');
+    expect(offered(true)).not.toContain('abfindung1aOhneAngebot');
+    expect(
+      hintIds(draftWith({ ...operational, agKuendigungsgrund: 'verhaltensbedingt' })),
+    ).toContain('abfindung1aOhneAngebot');
+  });
+});
