@@ -139,6 +139,27 @@ const FOUND: { form: string; steps: Action[]; reaches: Event }[] = [
     // Its seeds must still lead there; merge.test.ts holds the same case without a walk.
     reaches: 'choice still holds',
   },
+  // Two results with different choices about one role: only that role is asked about again. The book
+  // took the other role, which was never in question, for asked again as well (audit 2026-12-25).
+  {
+    form: 'sepa-mandat 1.3.0',
+    steps: [
+      { kind: 'complete', r: 0 },
+      { kind: 'fork', r: 2 },
+      { kind: 'complete', r: 0 },
+      { kind: 'kanzlei', r: 5 },
+    ],
+    reaches: 'choices contradict',
+  },
+  {
+    form: 'sofortmeldung 1.2.0',
+    steps: [
+      { kind: 'finish', r: 0 },
+      { kind: 'fork', r: 1 },
+      { kind: 'fork', r: 5 },
+    ],
+    reaches: 'choices contradict',
+  },
 ];
 
 /**

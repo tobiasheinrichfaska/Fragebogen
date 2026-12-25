@@ -126,6 +126,7 @@ export type Event =
   | 'merged'
   | 'version chosen'
   | 'choice still holds'
+  | 'choices contradict'
   | 'taken over'
   | 'resumed'
   | 'hint while filling'
@@ -2182,14 +2183,25 @@ export class Walk {
     const among = [result, ...files];
     const inbox = this.inboxOf(among.map((file, i) => ({ file, name: `Datei ${i}.pdf` })));
     const [group] = mergeInbox(inbox, registryOf([this.world.form])).groups;
-    for (const [role, { head }] of settled) {
+    // An older merged file with another choice is among them: the rule then asks (`expected`), and as
+    // long as one role is asked about, the group has no merged questionnaire to compare the others with.
+    const contested = [...settled.keys()].filter((role) => {
       const made = among.flatMap((f) => (f.carries?.choices ?? []).filter((c) => c.role === role));
-      // An older merged file with another choice is among them: the rule then asks (`expected`).
-      if (new Set(made.map((c) => c.contentHash)).size > 1) continue;
-      const { holds } = this.expected(among, role, this.versionsAmong(among, role));
+      return new Set(made.map((c) => c.contentHash)).size > 1;
+    });
+    for (const [role, { head }] of settled) {
+      const { ask, holds } = this.expected(among, role, this.versionsAmong(among, role));
+      const clash = group?.conflicts.find((c) => c.role === role);
+      if (contested.includes(role)) {
+        const asked = (clash?.candidates ?? []).map((c) => c.contentHash).sort();
+        if (canon(asked) !== canon([...ask].sort()))
+          this.fail('Fassungen verwechselt', role, `noch einmal gelesen: zur Wahl ${asked}`);
+        this.count('choices contradict');
+        continue;
+      }
       if (holds !== head.hash) throw new Error(`the book forgets its own choice for ${role}`);
       const now = group?.questionnaire && book.sealedOf(group.questionnaire, role);
-      if (now?.seal?.contentHash !== head.hash)
+      if (clash || (contested.length === 0 && now?.seal?.contentHash !== head.hash))
         this.fail(
           'schon Entschiedenes wird wieder gefragt',
           role,
