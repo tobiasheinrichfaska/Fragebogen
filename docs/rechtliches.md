@@ -705,6 +705,13 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
     neben einer rentenversicherungspflichtigen Beschäftigung (C 3.2.1); der Hilfetext nennt das.
   - Zeiten mit über 20 Wochenstunden (Tz. A 1.2.4 d): mit Tagen und Stunden angegeben zählt die App sie; zusammen bis
     182 Kalendertage bleibt nichts zu prüfen.
+  - Werkstudentenregel im Teilzeit-, berufsbegleitenden oder dualen Studium oder mit mehr als 25 Fachsemestern (Tz. A 1.2.2 g,
+    1.2.4 e, 1.4) in einer als versicherungspflichtig oder Minijob vorgesehenen Beschäftigung bis 20 Wochenstunden → 101,
+    prüfen, mit 106 · 0100 in der Begründung.
+  - Beihilfe oder Heilfürsorge macht auch in einer weiteren Beschäftigung krankenversicherungsfrei (§ 6 Abs. 1 Nr. 2,
+    Abs. 3 SGB V). Steht das Dienstverhältnis nur bei den anderen Beschäftigungen → KV und PV prüfen.
+  - 190 setzt voraus, dass in keinem Zweig ein Beitrag anfällt. Nach dem Monat der Regelaltersgrenze zahlt der Arbeitgeber
+    seinen Anteil zur Arbeitslosenversicherung (§ 346 Abs. 3 SGB III) → 101 · 0020.
   - Nur ein Minijob neben einer Hauptbeschäftigung bleibt frei (B 2.2.2.2) → 109 · 6100 ohne „prüfen“. Eine
     Ausbildung oder ein Dienst, nur als Status genannt, neben einem weiteren Minijob → prüfen.
   - Ohne jeden Beitrag gilt 190 (D 1; DEÜV Anlage 2) und Kennzeichen Übergangsbereich 0, im Minijob auch neben einer

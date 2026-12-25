@@ -1147,25 +1147,60 @@ const mitBefreiungVerspaetet = (test: HintTest, args: readonly FieldType[]) =>
 
 /**
  * A Minijob next to a main employment: free in the unemployment insurance even when it is added to
- * the main employment in the other branches (§ 27 Abs. 2 SGB III).
+ * the main employment in the other branches (§ 27 Abs. 2 SGB III). A main job resting in parental
+ * leave is none.
  */
 const minijobNebenHauptbeschaeftigung: HintTest = {
-  args: MINIJOB_ARGS,
-  describe: ([fixed = '', expected = '', , , on = '', art = '']) =>
-    `„${fixed}“ bzw. „${expected}“ höchstens bei der Geringfügigkeitsgrenze des Jahres von „${on}“ liegt und laut „${art}“ eine Hauptbeschäftigung besteht`,
-  run: ([fixed, expected, oneOff, entitled, on, arts, pays, starts, kind, beitrag, zuschuss]) => {
+  args: MINIJOB_LEAVE_ARGS,
+  optional: 1,
+  describe: ([fixed = '', expected = '', , , on = '', art = '', , , , , , leave]) =>
+    `„${fixed}“ bzw. „${expected}“ höchstens bei der Geringfügigkeitsgrenze des Jahres von „${on}“ liegt und laut „${art}“ eine Hauptbeschäftigung besteht${leaveText(leave)}`,
+  run: ([
+    fixed,
+    expected,
+    oneOff,
+    entitled,
+    on,
+    arts,
+    pays,
+    starts,
+    kind,
+    beitrag,
+    zuschuss,
+    leave,
+  ]) => {
     const own = geringfuegigkeit(true).run(
       [fixed, expected, oneOff, entitled, on, kind, beitrag, zuschuss].map(
         (value) => value ?? null,
       ),
     );
     if (!own) return undefined;
-    const { haupt } = otherJobs(arts ?? null, pays ?? null, starts ?? null);
+    const rest = withoutResting(arts, pays, leave);
+    const { haupt } = otherJobs(rest.arts, pays ?? null, starts ?? null);
     return {
       holds: own.holds && haupt,
-      ...(own.uncertain ? { uncertain: true } : {}),
-      detail: own.detail,
+      ...(own.uncertain || rest.uncertain ? { uncertain: true } : {}),
+      detail: [...own.detail, ...rest.notes],
     };
+  },
+};
+
+/** Next to the only main job, resting in parental leave, but with pay: the person may work there. */
+const minijobNebenRuhenderHauptbeschaeftigung: HintTest = {
+  args: MINIJOB_ARGS,
+  describe: (labels) =>
+    `${minijobNebenHauptbeschaeftigung.describe(labels)}, die in Elternzeit ruht, für die aber ein Entgelt angegeben ist`,
+  run: (values) => {
+    const running = minijobNebenHauptbeschaeftigung.run(values);
+    const resting = minijobNebenHauptbeschaeftigung.run([...values, true]);
+    const { uncertain } = withoutResting(values[5], values[6], true);
+    return (
+      running &&
+      resting && {
+        holds: running.holds && !resting.holds && uncertain,
+        detail: [],
+      }
+    );
   },
 };
 
@@ -1286,6 +1321,21 @@ function uebergangsbereichTest(onlyWithOthers: boolean): HintTest {
         0,
       );
       const together = monthly + shortTerm;
+      const reaches = (value: number) =>
+        value > limit && value <= UEBERGANGSBEREICH_OBERGRENZE_CENT;
+      // Of several main jobs in parental leave one may be counted that rests: without it the pay may
+      // come back into the range (audit 2026-12-25).
+      const withoutOneAtRest =
+        rest.uncertain &&
+        monthly > UEBERGANGSBEREICH_OBERGRENZE_CENT &&
+        jobs.rows.some((row, at) => {
+          if (!HAUPTBESCHAEFTIGUNG.has(row.art)) return false;
+          const running = jobs.rows.map((other, i) =>
+            i === at ? { ...other, art: RUHEND } : other,
+          );
+          const counted = insuredOtherPay(own, limit, { rows: running, haupt: true }).cents;
+          return reaches(yearlyPay(mine + counted, oneOff ?? null, entitled ?? null).yearly / 12);
+        });
       if (monthly <= limit && together > limit && together <= UEBERGANGSBEREICH_OBERGRENZE_CENT) {
         return {
           holds: true,
@@ -1298,10 +1348,11 @@ function uebergangsbereichTest(onlyWithOthers: boolean): HintTest {
         };
       }
       return {
-        holds: monthly > limit && monthly <= UEBERGANGSBEREICH_OBERGRENZE_CENT,
+        holds: reaches(monthly),
         // Above 2.000 € nothing left out could bring the pay back into it.
-        ...((others.uncertain || pay.uncertain || rest.uncertain) &&
-        monthly <= UEBERGANGSBEREICH_OBERGRENZE_CENT
+        ...(((others.uncertain || pay.uncertain || rest.uncertain) &&
+          monthly <= UEBERGANGSBEREICH_OBERGRENZE_CENT) ||
+        withoutOneAtRest
           ? { uncertain: true }
           : {}),
         detail: [
@@ -1625,6 +1676,21 @@ function kurzfristigkeit(
 }
 
 /**
+ * Short-term by its end, its working days and the earlier jobs, only the answer „befristet: Nein“
+ * speaks against it: the two contradict each other (audit 2026-12-25).
+ */
+const kurzfristigBisAufBefristung: HintTest = {
+  args: KURZFRISTIG_ARGS,
+  optional: KURZFRISTIG_OPTIONAL,
+  describe: (labels) =>
+    `„${labels[4] ?? ''}“ mit „nein“ beantwortet ist, sonst aber ${kurzfristigkeit('gegeben').describe(labels)}`,
+  run: (values) =>
+    values[4] === false
+      ? kurzfristigkeit('gegeben').run(values.map((value, i) => (i === 4 ? true : value)))
+      : { holds: false, detail: [] },
+};
+
+/**
  * The opposite of a test, with the same facts — e.g. why a job chosen as short-term is none, so a
  * 101 proposal names the limit that failed (Tobias 2026-11-08). Undecided stays undecided.
  */
@@ -1919,6 +1985,19 @@ const werkstudentenprivilegNachArbeitszeit: HintTest = {
         (value) => value ?? null,
       ),
     );
+  },
+};
+
+/** The same, also where the hours of this job are not known and the others leave room: it may apply. */
+const werkstudentenprivilegNachArbeitszeitMoeglich: HintTest = {
+  ...werkstudentenprivilegNachArbeitszeit,
+  describe: (labels) =>
+    `${werkstudentenprivilegNachArbeitszeit.describe(labels)} oder die Wochenstunden nicht bekannt sind`,
+  run: (values) => {
+    const known = werkstudentenprivilegNachArbeitszeit.run(values);
+    if (known) return known;
+    const others = werkstudentenprivileg.run([false, '0', false, ...values.slice(12, 17)]);
+    return { holds: others?.holds === true, detail: [] };
   },
 };
 
@@ -2532,7 +2611,7 @@ const jaegDieserBeschaeftigung: HintTest = {
 
 /**
  * Another job is of this kind: a vocational training or a Freiwilligendienst (Rundschreiben
- * Übergangsbereich Tz. 4.3.6.1).
+ * Übergangsbereich Tz. 4.3.6.1), a civil servant's (§ 6 Abs. 3 SGB V).
  */
 const andereBeschaeftigung = (kind: string, name: string): HintTest => ({
   args: ['choice'],
@@ -2820,12 +2899,32 @@ const bisRegelaltersgrenze = (birth: FieldValue, on: FieldValue) =>
 const bisRagText = (birth: string, on: string) =>
   `laut „${birth}“ am „${on}“ der Monat, in dem die Regelaltersgrenze erreicht wird, noch nicht abgelaufen ist`;
 
+// Training or a prescribed internship without pay (DEÜV Anlage 2: 102/105; Rundschreiben
+// Studenten und Praktikanten, Teil C: 0-1-1-0). No form hands over the bAV: pay converted
+// completely keeps the proposal and asks for a check (`withBav`, see ALL_CONVERTED_NOTE).
+const keinArbeitsentgelt: HintTest = {
+  args: ['money', 'money', 'date', ...UMWANDLUNG_ARGS],
+  optional: 1 + UMWANDLUNG_ARGS.length,
+  describe: ([fixed = '', expected = '']) =>
+    `„${fixed}“ bzw. „${expected}“ (bei einer Tabelle die erste Zeile) 0 € beträgt`,
+  run: ([fixed, expected, on, kind, beitrag, zuschuss]) => {
+    const gross = firstAmount(fixed) ?? firstAmount(expected);
+    if (gross === undefined) return undefined;
+    const amount = Math.max(0, gross - umwandlung(kind, beitrag, zuschuss, on).cents);
+    return { holds: amount === 0, detail: amount === 0 ? ['Kein Arbeitsentgelt.'] : [] };
+  },
+};
+
 export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   viertelAnsatz,
   pluginHalberAnsatz,
   anderesKalenderjahr,
   andereBeschaeftigungAusland: andereBeschaeftigung('ausland', 'im Ausland'),
   andereBeschaeftigungAusbildung: andereBeschaeftigung('ausbildung', 'eine Ausbildung'),
+  andereBeschaeftigungBeamtenverhaeltnis: andereBeschaeftigung(
+    'beamter',
+    'ein Beamten-, Richter- oder Soldatenverhältnis',
+  ),
   andereBeschaeftigungFreiwilligendienst,
   keineAndereBeschaeftigungFreiwilligendienst: negated(andereBeschaeftigungFreiwilligendienst),
   versicherungsnummerWeichtAb,
@@ -2834,6 +2933,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   werkstudentenprivileg,
   werkstudentenprivilegMitZeiten,
   werkstudentenprivilegNachArbeitszeit,
+  werkstudentenprivilegNachArbeitszeitMoeglich,
   werkstudentenprivilegOhneGeringfuegige: weitergehendeBeschaeftigung(
     werkstudentenprivileg,
     'werkstudent',
@@ -2902,11 +3002,13 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
     kurzfristigkeit('werkstudentBisGrenze'),
   kurzfristigGegeben: kurzfristigkeit('gegeben'),
   kurzfristigGegebenBisGeringfuegigkeitsgrenze: kurzfristigkeit('bisGrenze'),
+  kurzfristigBisAufBefristung,
   nichtKurzfristigGegeben: negated(kurzfristigkeit('gegeben')),
   nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze: negated(kurzfristigkeit('bisGrenze')),
   unstaendigStattKurzfristig: unstaendigStattKurzfristig('gegeben'),
   unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze: unstaendigStattKurzfristig('bisGrenze'),
   minijobNebenHauptbeschaeftigung,
+  minijobNebenRuhenderHauptbeschaeftigung,
   hoechstensGeringfuegigkeitsgrenze: geringfuegigkeit(true),
   ueberGeringfuegigkeitsgrenze: geringfuegigkeit(false),
   imUebergangsbereich: uebergangsbereich,
@@ -2994,21 +3096,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
       };
     },
   },
-  // Training or a prescribed internship without pay (DEÜV Anlage 2: 102/105; Rundschreiben
-  // Studenten und Praktikanten, Teil C: 0-1-1-0). No form hands over the bAV: pay converted
-  // completely keeps the proposal and asks for a check (`withBav`, see ALL_CONVERTED_NOTE).
-  keinArbeitsentgelt: {
-    args: ['money', 'money', 'date', ...UMWANDLUNG_ARGS],
-    optional: 1 + UMWANDLUNG_ARGS.length,
-    describe: ([fixed = '', expected = '']) =>
-      `„${fixed}“ bzw. „${expected}“ (bei einer Tabelle die erste Zeile) 0 € beträgt`,
-    run: ([fixed, expected, on, kind, beitrag, zuschuss]) => {
-      const gross = firstAmount(fixed) ?? firstAmount(expected);
-      if (gross === undefined) return undefined;
-      const amount = Math.max(0, gross - umwandlung(kind, beitrag, zuschuss, on).cents);
-      return { holds: amount === 0, detail: amount === 0 ? ['Kein Arbeitsentgelt.'] : [] };
-    },
-  },
+  keinArbeitsentgelt,
   // The same for a table of the pay per training year: the row valid on the start day counts.
   keineAusbildungsverguetung: {
     args: ['money', 'date', 'date', ...UMWANDLUNG_ARGS],
@@ -3022,6 +3110,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
       return { holds: amount === 0, detail: amount === 0 ? ['Kein Arbeitsentgelt.'] : [] };
     },
   },
+  arbeitsentgeltVorhanden: negated(keinArbeitsentgelt),
   hoechstensDreiMonate,
   nichtHoechstensDreiMonate: negated(hoechstensDreiMonate),
   // A job called insured whose pay makes it a Minijob is not unständig (audit 2026-12-25).
