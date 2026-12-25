@@ -60,7 +60,7 @@ import {
 } from '../logic/session';
 import { Banner, Card, type BannerMessage } from './common';
 import { DoneScreen } from './DoneScreen';
-import { focusHeading, focusIsLost, useReplacedFocus } from './focus';
+import { focusHeading, focusIsLost, showAboveButtons, useReplacedFocus } from './focus';
 import { InterviewScreen } from './InterviewScreen';
 import { KanzleiScreen } from './KanzleiScreen';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
@@ -406,6 +406,9 @@ function Workspace({
     // A screen that replaced the pressed button begins at its heading, as the steps of the interview
     // do (which has taken the focus itself by now); never on opening the app (2026-12-23).
     if (focusIsLost()) focusHeading(shownScreen.current);
+    // On a phone the title and a message about the last answer fill the screen: the page then begins
+    // just far enough down for its heading above the button row (audit 2026-12-25).
+    showAboveButtons(shownScreen.current?.querySelector<HTMLElement>('.card h2'));
   }, [page]);
   // The access notice and the offer of an interrupted questionnaire are no pages of their own.
   useReplacedFocus(`${accessOpen}|${offer !== undefined}`);
