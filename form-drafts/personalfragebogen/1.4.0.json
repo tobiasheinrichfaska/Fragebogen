@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T01:48",
+  "revised": "2026-12-25T02:09",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -7550,7 +7550,7 @@
           }
         ]
       },
-      "message": "Minijob neben weiteren Beschäftigungen: Zusammenrechnung prüfen – nur ein Minijob neben einer Hauptbeschäftigung bleibt frei.",
+      "message": "Minijob neben weiteren Beschäftigungen: Neben einer Hauptbeschäftigung bleibt nur der zuerst aufgenommene Minijob frei, ohne sie werden alle Minijobs zusammengerechnet. Bitte Art, Beginn und Verdienst der anderen Beschäftigungen abgleichen.",
       "source": "§ 8 Abs. 2 SGB IV"
     },
     {
@@ -7562,8 +7562,50 @@
             "equals": "dienst"
           },
           {
-            "field": "agBeschaeftigungsart",
-            "equals": "minijob"
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "praktikum"
+                          },
+                          {
+                            "field": "agPraktikumArt",
+                            "in": ["orientierung", "begleitend", "freiwillig"]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "any": [
+                        {
+                          "field": "agMonatsentgelt",
+                          "greaterThan": "633"
+                        },
+                        {
+                          "field": "agErwartetMonat",
+                          "greaterThan": "633"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
           },
           {
             "field": "weitereBeschaeftigung",
@@ -7772,10 +7814,6 @@
                   {
                     "field": "studienArt",
                     "in": ["teilzeit", "dual", "promotion"]
-                  },
-                  {
-                    "field": "ueber20hJahr",
-                    "equals": true
                   }
                 ]
               }
@@ -7807,7 +7845,7 @@
           }
         ]
       },
-      "message": "Werkstudentenregel fraglich: kein Studium angegeben, Urlaubssemester, Teilzeit-, berufsbegleitendes, duales oder Promotionsstudium, mehr als 25 Fachsemester oder Zeiten über 20 Wochenstunden.",
+      "message": "Werkstudentenregel fraglich: kein Studium angegeben, Urlaubssemester, Teilzeit-, berufsbegleitendes, duales oder Promotionsstudium oder mehr als 25 Fachsemester.",
       "source": "§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III"
     },
     {
@@ -8138,6 +8176,23 @@
             "field": "agBeschaeftigungsart",
             "equals": "minijob"
           }
+        ]
+      },
+      "test": {
+        "fn": "geringfuegigEntlohnt",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "elternzeitAnderswo"
         ]
       },
       "message": "Regelaltersgrenze erreicht und Minijob: Die Aktivrente gilt nicht im Minijob.",
@@ -9165,6 +9220,8 @@
           "agBeschaeftigungsbeginn",
           "jobArt",
           "elternzeitAnderswo",
+          "agBeschaeftigungsart",
+          "agPraktikumArt",
           "agBeschaeftigungsbeginn",
           "agKurzfristigBis",
           "agKurzfristigArbeitstage",
@@ -9199,7 +9256,7 @@
           "status"
         ]
       },
-      "message": "Mehrere Beschäftigungen zusammen über der Beitragsbemessungsgrenze: Die Beiträge werden im Verhältnis der Entgelte verteilt; die Krankenkasse ermittelt nach den Entgeltmeldungen das Gesamtentgelt und übermittelt es den Arbeitgebern. Ist die Person in der Kranken- und Pflegeversicherung frei (zum Beispiel privat versichert), gilt das nur über der Grenze der Renten- und Arbeitslosenversicherung. Minijobs und kurzfristige Beschäftigungen zählen dabei grundsätzlich nicht mit – bitte prüfen.",
+      "message": "Mehrere Beschäftigungen zusammen über der Beitragsbemessungsgrenze: Die Beiträge werden im Verhältnis der Entgelte verteilt; die Krankenkasse ermittelt nach den Entgeltmeldungen das Gesamtentgelt und übermittelt es den Arbeitgebern. Ist die Person in der Kranken- und Pflegeversicherung frei (zum Beispiel privat versichert), gilt das nur über der Grenze der Renten- und Arbeitslosenversicherung. Kurzfristige Beschäftigungen und der zuerst aufgenommene Minijob neben einer Hauptbeschäftigung sind nicht mitgezählt.",
       "source": "§ 22 Abs. 2, § 26 Abs. 4 SGB IV"
     },
     {
@@ -9216,6 +9273,8 @@
           "agBeschaeftigungsbeginn",
           "jobArt",
           "elternzeitAnderswo",
+          "agBeschaeftigungsart",
+          "agPraktikumArt",
           "agBeschaeftigungsbeginn",
           "agKurzfristigBis",
           "agKurzfristigArbeitstage",
@@ -9250,7 +9309,7 @@
           "status"
         ]
       },
-      "message": "Mehrere Beschäftigungen zusammen voraussichtlich über der Beitragsbemessungsgrenze: Die Beiträge werden im Verhältnis der Entgelte verteilt; die Krankenkasse ermittelt nach den Entgeltmeldungen das Gesamtentgelt und übermittelt es den Arbeitgebern. Ist die Person in der Kranken- und Pflegeversicherung frei (zum Beispiel privat versichert), gilt das nur über der Grenze der Renten- und Arbeitslosenversicherung. Minijobs und kurzfristige Beschäftigungen zählen dabei grundsätzlich nicht mit – bitte prüfen.",
+      "message": "Mehrere Beschäftigungen zusammen voraussichtlich über der Beitragsbemessungsgrenze: Die Beiträge werden im Verhältnis der Entgelte verteilt; die Krankenkasse ermittelt nach den Entgeltmeldungen das Gesamtentgelt und übermittelt es den Arbeitgebern. Ist die Person in der Kranken- und Pflegeversicherung frei (zum Beispiel privat versichert), gilt das nur über der Grenze der Renten- und Arbeitslosenversicherung. Kurzfristige Beschäftigungen und der zuerst aufgenommene Minijob neben einer Hauptbeschäftigung sind nicht mitgezählt.",
       "source": "§ 22 Abs. 2, § 26 Abs. 4 SGB IV"
     },
     {
@@ -10143,7 +10202,7 @@
         ]
       },
       "test": {
-        "fn": "geringfuegigNebenKurzfristigen",
+        "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenzeOderGeringfuegig",
         "args": [
           "agBeschaeftigungsbeginn",
           "agKurzfristigBis",
@@ -11456,6 +11515,42 @@
           "reason": "Vorgeschriebenes Zwischenpraktikum während des Studiums: nur in der Unfallversicherung versichert."
         },
         {
+          "reason": "Der Arbeitgeber nennt ein vorgeschriebenes Vor- oder Nachpraktikum, die Person ist aber eingeschrieben. Während des Studiums oder der Fachschule ist es in der Regel ein Zwischenpraktikum: 190 · 0000, auch im Urlaubssemester (§ 5 Abs. 3 SGB VI; Rundschreiben Studenten und Praktikanten vom 23.11.2016, Tz. 3.3). 105 oder 121 gelten vor der Einschreibung, nach dem Ende des Studiums und für ein Vorpraktikum, das höchstens zwei Wochen in das Studium hineinreicht (Tz. 3.4.1) – bitte klären.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtVorNach"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "student"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "schueler"
+                      },
+                      {
+                        "field": "schulart",
+                        "equals": "beruflich"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "121",
           "when": {
             "all": [
@@ -12017,6 +12112,75 @@
         },
         {
           "value": "190",
+          "reason": "Minijob ohne Pauschalbeitrag zur Krankenversicherung (nicht gesetzlich versichert) und ohne Rentenversicherungsbeitrag (befreit zugunsten des Versorgungswerks): nur in der Unfallversicherung versichert – Personengruppe 190, Beitragsgruppe 0000 (Geringfügigkeits-Richtlinien D 1; DEÜV Anlage 2). Ab dem Monat nach der Regelaltersgrenze ist die Person wegen der Vollrente rentenversicherungsfrei, der Arbeitgeber zahlt dann den Pauschalbeitrag: 109 · 0500 (§ 5 Abs. 4 S. 1 Nr. 1, § 172 Abs. 3 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigNebenKurzfristigenBisRegelaltersgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "geburtsdatum"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "190",
           "reason": "Minijob ohne Pauschalbeitrag zur Krankenversicherung (nicht gesetzlich versichert) und ohne Rentenversicherungsbeitrag (befreit zugunsten des Versorgungswerks): nur in der Unfallversicherung versichert – Personengruppe 190, Beitragsgruppe 0000 (Geringfügigkeits-Richtlinien D 1; DEÜV Anlage 2).",
           "when": {
             "all": [
@@ -12146,23 +12310,128 @@
           "check": true
         },
         {
+          "reason": "Als Status nennt die Person eine Ausbildung oder einen Dienst, bei den anderen Beschäftigungen aber nur Minijobs. Eine Ausbildung und ein Freiwilligendienst sind eine Hauptbeschäftigung: Daneben bleibt nur der zuerst aufgenommene Minijob frei; begann ein anderer früher, gilt für diesen 101 · 1101 (§ 8 Abs. 2 SGB IV, § 27 Abs. 2 SGB III; Geringfügigkeits-Richtlinien B 2.2.2.2).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
+              },
+              {
+                "field": "status",
+                "in": ["ausbildungAnderswo", "dienst"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntNurNebenMinijobs",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Altersrente des Versorgungswerks vor der Regelaltersgrenze und für diese Beschäftigung befreit: Solange die Altersgrenze des Versorgungswerks nicht erreicht ist, fällt auch kein Rentenversicherungsbeitrag an; ein Minijob ohne gesetzliche Krankenversicherung ist dann 190 · 0000 statt 109 (Geringfügigkeits-Richtlinien D 1).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
+              },
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "field": "rentenart",
+                "equals": "versorgungswerkAlter"
+              },
+              {
+                "not": {
+                  "field": "rvVerzicht",
+                  "equals": "ja"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNichtErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
+          "value": "190",
+          "reason": "Minijob ohne Pauschalbeitrag zur Krankenversicherung (nicht gesetzlich versichert) und ohne Rentenversicherungsbeitrag (befreit zugunsten des Versorgungswerks): nur in der Unfallversicherung versichert – Personengruppe 190, Beitragsgruppe 0000 (Geringfügigkeits-Richtlinien D 1; DEÜV Anlage 2). Ab dem Monat nach der Regelaltersgrenze ist die Person wegen der Vollrente rentenversicherungsfrei, der Arbeitgeber zahlt dann den Pauschalbeitrag: 109 · 0500 (§ 5 Abs. 4 S. 1 Nr. 1, § 172 Abs. 3 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
+              },
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntBisRegelaltersgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo",
+              "geburtsdatum"
+            ]
+          }
+        },
+        {
           "value": "190",
           "reason": "Minijob ohne Pauschalbeitrag zur Krankenversicherung (nicht gesetzlich versichert) und ohne Rentenversicherungsbeitrag (befreit zugunsten des Versorgungswerks): nur in der Unfallversicherung versichert – Personengruppe 190, Beitragsgruppe 0000 (Geringfügigkeits-Richtlinien D 1; DEÜV Anlage 2).",
           "when": {
             "all": [
               {
-                "all": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "field": "krankenversicherung",
@@ -12221,18 +12490,8 @@
         {
           "value": "109",
           "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "minijob"
-              },
-              {
-                "not": {
-                  "field": "weitereBeschaeftigung",
-                  "equals": true
-                }
-              }
-            ]
+            "field": "agBeschaeftigungsart",
+            "equals": "minijob"
           },
           "test": {
             "fn": "geringfuegigEntlohnt",
@@ -12252,6 +12511,65 @@
             ]
           },
           "reason": "Minijob: festes Monatsentgelt bis zur Geringfügigkeitsgrenze."
+        },
+        {
+          "value": "190",
+          "reason": "Minijob ohne Pauschalbeitrag zur Krankenversicherung (nicht gesetzlich versichert) und ohne Rentenversicherungsbeitrag (befreit zugunsten des Versorgungswerks): nur in der Unfallversicherung versichert – Personengruppe 190, Beitragsgruppe 0000 (Geringfügigkeits-Richtlinien D 1; DEÜV Anlage 2). Ab dem Monat nach der Regelaltersgrenze ist die Person wegen der Vollrente rentenversicherungsfrei, der Arbeitgeber zahlt dann den Pauschalbeitrag: 109 · 0500 (§ 5 Abs. 4 S. 1 Nr. 1, § 172 Abs. 3 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "svpflichtig"
+                  },
+                  {
+                    "not": {
+                      "field": "agArbeitszeitmodell",
+                      "equals": "altersteilzeit"
+                    }
+                  }
+                ]
+              },
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntBisRegelaltersgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo",
+              "geburtsdatum"
+            ]
+          },
+          "check": true
         },
         {
           "value": "190",
@@ -12383,24 +12701,16 @@
               {
                 "all": [
                   {
-                    "any": [
+                    "all": [
                       {
                         "field": "agBeschaeftigungsart",
-                        "equals": "minijob"
+                        "equals": "svpflichtig"
                       },
                       {
-                        "all": [
-                          {
-                            "field": "agBeschaeftigungsart",
-                            "equals": "svpflichtig"
-                          },
-                          {
-                            "not": {
-                              "field": "agArbeitszeitmodell",
-                              "equals": "altersteilzeit"
-                            }
-                          }
-                        ]
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
                       }
                     ]
                   },
@@ -12470,24 +12780,16 @@
           "when": {
             "all": [
               {
-                "any": [
+                "all": [
                   {
                     "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
+                    "equals": "svpflichtig"
                   },
                   {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "not": {
-                          "field": "agArbeitszeitmodell",
-                          "equals": "altersteilzeit"
-                        }
-                      }
-                    ]
+                    "not": {
+                      "field": "agArbeitszeitmodell",
+                      "equals": "altersteilzeit"
+                    }
                   }
                 ]
               },
@@ -12515,7 +12817,7 @@
               "elternzeitAnderswo"
             ]
           },
-          "reason": "Minijob bis zur Geringfügigkeitsgrenze; wegen weiterer Beschäftigungen die Zusammenrechnung prüfen (§ 8 Abs. 2 SGB IV)."
+          "reason": "Als versicherungspflichtig vorgesehen, aber das Entgelt liegt im Jahr nicht über der Geringfügigkeitsgrenze: neben den weiteren Beschäftigungen ein Minijob (§ 8 Abs. 1 Nr. 1, Abs. 2 SGB IV)."
         },
         {
           "reason": "Auf höchstens drei Monate befristet und kein Anzeichen für Berufsmäßigkeit: Dann ist die Beschäftigung unabhängig vom Verdienst kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien B 2.3, Beispiel 39) –, wenn sie nicht regelmäßig ist und die Zeitgrenze auch mit den früheren Beschäftigungen im Kalenderjahr eingehalten wird. Nach diesen fragen, auch nach Arbeitslosigkeit in dem Jahr: Sie können sie auch berufsmäßig machen (B 2.3.3.3).",
@@ -13395,6 +13697,169 @@
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
+        },
+        {
+          "reason": "Als Status nennt die Person eine Ausbildung oder einen Dienst, bei den anderen Beschäftigungen aber nur Minijobs. Eine Ausbildung und ein Freiwilligendienst sind eine Hauptbeschäftigung: Daneben bleibt nur der zuerst aufgenommene Minijob frei; begann ein anderer früher, gilt für diesen 101 · 1101 (§ 8 Abs. 2 SGB IV, § 27 Abs. 2 SGB III; Geringfügigkeits-Richtlinien B 2.2.2.2).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "status",
+                "in": ["ausbildungAnderswo", "dienst"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntNurNebenMinijobs",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Altersrente des Versorgungswerks vor der Regelaltersgrenze und für diese Beschäftigung befreit: Solange die Altersgrenze des Versorgungswerks nicht erreicht ist, fällt auch kein Rentenversicherungsbeitrag an; ein Minijob ohne gesetzliche Krankenversicherung ist dann 190 · 0000 statt 109 (Geringfügigkeits-Richtlinien D 1).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "field": "rentenart",
+                "equals": "versorgungswerkAlter"
+              },
+              {
+                "not": {
+                  "field": "rvVerzicht",
+                  "equals": "ja"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNichtErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
+          "value": "190",
+          "reason": "Minijob ohne Pauschalbeitrag zur Krankenversicherung (nicht gesetzlich versichert) und ohne Rentenversicherungsbeitrag (befreit zugunsten des Versorgungswerks): nur in der Unfallversicherung versichert – Personengruppe 190, Beitragsgruppe 0000 (Geringfügigkeits-Richtlinien D 1; DEÜV Anlage 2). Ab dem Monat nach der Regelaltersgrenze ist die Person wegen der Vollrente rentenversicherungsfrei, der Arbeitgeber zahlt dann den Pauschalbeitrag: 109 · 0500 (§ 5 Abs. 4 S. 1 Nr. 1, § 172 Abs. 3 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntBisRegelaltersgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo",
+              "geburtsdatum"
+            ]
+          }
         },
         {
           "value": "190",
@@ -14704,6 +15169,46 @@
           "check": true
         },
         {
+          "reason": "Vorgezogene volle Altersrente und zugunsten des Versorgungswerks befreit: Gilt daneben die Werkstudentenregel, fällt bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird, in keinem Zweig ein Beitrag an – dann 190 · 0000 statt 106, Kennzeichen Übergangsbereich 0.",
+          "when": {
+            "all": [
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["werkstudent", "praktikum", "svpflichtig", "minijob"]
+              },
+              {
+                "not": {
+                  "field": "agPraktikumArt",
+                  "in": ["pflichtStudium", "pflichtVorNach"]
+                }
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeBisMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
           "value": "190",
           "reason": "Werkstudentenregel (versicherungsfrei in KV, PV und AV) und für diese Beschäftigung zugunsten des Versorgungswerks von der Rentenversicherung befreit: nur in der Unfallversicherung versichert – Personengruppe 190 (DEÜV Anlage 2). Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
           "when": {
@@ -14771,7 +15276,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -14780,7 +15285,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           },
           "check": true
@@ -14849,7 +15357,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -14858,7 +15366,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           },
           "check": true
@@ -14912,7 +15423,7 @@
           "check": true,
           "reason": "Nicht vorgeschriebenes Praktikum während des Studiums: Es gilt die Werkstudentenregel (höchstens 20 Wochenstunden oder in den Semesterferien) – bitte die Arbeitszeit prüfen. Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -14921,7 +15432,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
         },
@@ -14970,7 +15484,7 @@
           "check": true,
           "reason": "Nicht vorgeschriebenes Praktikum während des Studiums: Es gilt die Werkstudentenregel (höchstens 20 Wochenstunden oder in den Semesterferien) – bitte die Arbeitszeit prüfen.",
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -14979,7 +15493,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
         },
@@ -15047,7 +15564,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -15056,7 +15573,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           },
           "check": true
@@ -15121,7 +15641,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -15130,7 +15650,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
         },
@@ -15182,7 +15705,7 @@
           },
           "reason": "Werkstudent(in), nur in der vorlesungsfreien Zeit beschäftigt. Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -15191,7 +15714,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           },
           "check": true
@@ -15240,7 +15766,7 @@
           },
           "reason": "Werkstudent(in), nur in der vorlesungsfreien Zeit beschäftigt.",
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -15249,7 +15775,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
         },
@@ -15309,7 +15838,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -15318,7 +15847,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           },
           "check": true
@@ -15375,7 +15907,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -15384,7 +15916,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
         },
@@ -15428,7 +15963,7 @@
           },
           "reason": "Werkstudent(in) mit höchstens 20 Wochenstunden in der Vorlesungszeit (oder darüber am Wochenende, abends oder nachts, höchstens 26 Wochen): versicherungsfrei in KV, PV und AV, rentenversicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4). Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -15437,7 +15972,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           },
           "check": true
@@ -15478,7 +16016,7 @@
           },
           "reason": "Werkstudent(in) mit höchstens 20 Wochenstunden in der Vorlesungszeit (oder darüber am Wochenende, abends oder nachts, höchstens 26 Wochen): versicherungsfrei in KV, PV und AV, rentenversicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4).",
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -15487,7 +16025,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
         },
@@ -18057,6 +18598,373 @@
           "check": true
         },
         {
+          "value": "190",
+          "reason": "Nach den Angaben fällt in keinem Zweig ein Beitrag an: krankenversicherungsfrei oder befreit, zugunsten des Versorgungswerks von der Rentenversicherung befreit und arbeitslosenversicherungsfrei – nur in der Unfallversicherung versichert (DEÜV Anlage 2). Gilt einer der Gründe nicht, 101.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "status",
+                            "equals": "beamter"
+                          },
+                          {
+                            "field": "bezugPension",
+                            "equals": true
+                          }
+                        ]
+                      },
+                      {
+                        "field": "beamtBeihilfe",
+                        "equals": true
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "selbstaendig"
+                      },
+                      {
+                        "field": "selbstHauptberuf",
+                        "equals": true
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "krankenversicherung",
+                        "in": ["privat", "anderweitig"]
+                      },
+                      {
+                        "field": "kvBefreiung",
+                        "equals": "ja"
+                      },
+                      {
+                        "not": {
+                          "field": "kvBefreiungGrund",
+                          "equals": "studium"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "equals": "emVoll"
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "equals": "emVoll"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "schueler"
+                      },
+                      {
+                        "field": "schulart",
+                        "in": ["allgemein", "kolleg"]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "leistungArbeitslos",
+                        "equals": "arbeitslosengeld"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitform",
+                          "equals": "vollzeit"
+                        }
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "in": [
+                            "festeTage",
+                            "wechselnd",
+                            "gleitzeit",
+                            "vertrauen",
+                            "abruf",
+                            "monatsstunden",
+                            "jahresarbeitszeit",
+                            "schicht"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "any": [
+                        {
+                          "field": "rentenart",
+                          "equals": "altersvoll"
+                        },
+                        {
+                          "field": "pensionArt",
+                          "equals": "alter"
+                        },
+                        {
+                          "field": "rentenart",
+                          "equals": "versorgungswerkAlter"
+                        }
+                      ]
+                    },
+                    {
+                      "field": "rvNieVersichert",
+                      "in": ["nieVersichert", "erstattung"]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "190",
+          "reason": "Nach den Angaben fällt in keinem Zweig ein Beitrag an: krankenversicherungsfrei oder befreit, zugunsten des Versorgungswerks von der Rentenversicherung befreit und arbeitslosenversicherungsfrei – nur in der Unfallversicherung versichert (DEÜV Anlage 2). Gilt einer der Gründe nicht, 101.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "status",
+                            "equals": "beamter"
+                          },
+                          {
+                            "field": "bezugPension",
+                            "equals": true
+                          }
+                        ]
+                      },
+                      {
+                        "field": "beamtBeihilfe",
+                        "equals": true
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "selbstaendig"
+                      },
+                      {
+                        "field": "selbstHauptberuf",
+                        "equals": true
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "krankenversicherung",
+                        "in": ["privat", "anderweitig"]
+                      },
+                      {
+                        "field": "kvBefreiung",
+                        "equals": "ja"
+                      },
+                      {
+                        "not": {
+                          "field": "kvBefreiungGrund",
+                          "equals": "studium"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "leistungArbeitslos",
+                "equals": "arbeitslosengeld"
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "any": [
+                        {
+                          "field": "rentenart",
+                          "equals": "altersvoll"
+                        },
+                        {
+                          "field": "pensionArt",
+                          "equals": "alter"
+                        },
+                        {
+                          "field": "rentenart",
+                          "equals": "versorgungswerkAlter"
+                        }
+                      ]
+                    },
+                    {
+                      "field": "rvNieVersichert",
+                      "in": ["nieVersichert", "erstattung"]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "wenigerAls15Wochenstunden",
+            "args": [
+              "agArbeitszeitmodell",
+              "agWochenstunden",
+              "agStdMo",
+              "agStdDi",
+              "agStdMi",
+              "agStdDo",
+              "agStdFr",
+              "agStdSa",
+              "agStdSo",
+              "agAbrufWochenstunden",
+              "agMonatsstunden",
+              "agJahresstunden",
+              "jobStundenWoche",
+              "agStundenZyklus",
+              "agZyklusWochen"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "190",
+          "reason": "Nach den Angaben fällt in keinem Zweig ein Beitrag an: krankenversicherungsfrei oder befreit, zugunsten des Versorgungswerks von der Rentenversicherung befreit und arbeitslosenversicherungsfrei – nur in der Unfallversicherung versichert (DEÜV Anlage 2). Gilt einer der Gründe nicht, 101.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig"]
+              },
+              {
+                "field": "gkvLetzte5Jahre",
+                "equals": "nein"
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "equals": "emVoll"
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "equals": "emVoll"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "schueler"
+                      },
+                      {
+                        "field": "schulart",
+                        "in": ["allgemein", "kolleg"]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "leistungArbeitslos",
+                        "equals": "arbeitslosengeld"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitform",
+                          "equals": "vollzeit"
+                        }
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "in": [
+                            "festeTage",
+                            "wechselnd",
+                            "gleitzeit",
+                            "vertrauen",
+                            "abruf",
+                            "monatsstunden",
+                            "jahresarbeitszeit",
+                            "schicht"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "any": [
+                        {
+                          "field": "rentenart",
+                          "equals": "altersvoll"
+                        },
+                        {
+                          "field": "pensionArt",
+                          "equals": "alter"
+                        },
+                        {
+                          "field": "rentenart",
+                          "equals": "versorgungswerkAlter"
+                        }
+                      ]
+                    },
+                    {
+                      "field": "rvNieVersichert",
+                      "in": ["nieVersichert", "erstattung"]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "ab55Jahren",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
           "value": "101",
           "when": {
             "all": [
@@ -18609,6 +19517,42 @@
           },
           "check": true,
           "reason": "Die Art der Beschäftigung ist noch offen."
+        },
+        {
+          "reason": "Vorgeschriebenes Praktikum, die Person ist eingeschrieben: Als Zwischenpraktikum fällt kein Beitrag an, 0 (siehe Personengruppe).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtVorNach"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "student"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "schueler"
+                      },
+                      {
+                        "field": "schulart",
+                        "equals": "beruflich"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "check": true
         },
         {
           "value": "0",
@@ -20211,7 +21155,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -20220,7 +21164,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           },
           "check": true
@@ -20263,7 +21210,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -20272,7 +21219,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
         },
@@ -20330,7 +21280,7 @@
           },
           "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III). Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -20339,7 +21289,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           },
           "check": true
@@ -20394,7 +21347,7 @@
           },
           "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III).",
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -20403,33 +21356,61 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
+        },
+        {
+          "reason": "Als Status nennt die Person eine Ausbildung oder einen Dienst, bei den anderen Beschäftigungen aber nur Minijobs: Ob dieser Minijob frei bleibt, ist offen (siehe Personengruppe).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
+              },
+              {
+                "field": "status",
+                "in": ["ausbildungAnderswo", "dienst"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntNurNebenMinijobs",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
         },
         {
           "value": "6",
           "when": {
             "all": [
               {
-                "any": [
+                "all": [
                   {
                     "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
+                    "equals": "svpflichtig"
                   },
                   {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "not": {
-                          "field": "agArbeitszeitmodell",
-                          "equals": "altersteilzeit"
-                        }
-                      }
-                    ]
+                    "not": {
+                      "field": "agArbeitszeitmodell",
+                      "equals": "altersteilzeit"
+                    }
                   }
                 ]
               },
@@ -20845,6 +21826,28 @@
                     ]
                   }
                 ]
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "any": [
+                        {
+                          "field": "status",
+                          "equals": "beamter"
+                        },
+                        {
+                          "field": "bezugPension",
+                          "equals": true
+                        }
+                      ]
+                    },
+                    {
+                      "field": "beamtBeihilfe",
+                      "equals": true
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -20929,6 +21932,28 @@
                 "not": {
                   "field": "elternzeitAnderswo",
                   "equals": true
+                }
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "any": [
+                        {
+                          "field": "status",
+                          "equals": "beamter"
+                        },
+                        {
+                          "field": "bezugPension",
+                          "equals": true
+                        }
+                      ]
+                    },
+                    {
+                      "field": "beamtBeihilfe",
+                      "equals": true
+                    }
+                  ]
                 }
               }
             ]
@@ -22058,6 +23083,65 @@
           "check": true
         },
         {
+          "reason": "Ob die Person von der Krankenversicherungspflicht befreit ist (§ 8 SGB V) oder in den letzten fünf Jahren gesetzlich versichert war, ist nicht angegeben: Wer einen Minijob oder eine Aushilfe vereinbart hat, wird danach nicht gefragt. Mit einer Befreiung, die für diese Beschäftigung gilt, 0; ab 55 Jahren kann auch § 6 Abs. 3a SGB V versicherungsfrei machen, dann ebenfalls 0 – bitte nachfragen.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig"]
+              },
+              {
+                "not": {
+                  "field": "kvBefreiung",
+                  "answered": true
+                }
+              },
+              {
+                "not": {
+                  "field": "gkvLetzte5Jahre",
+                  "answered": true
+                }
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Laut Arbeitgeber liegt der Verdienst über der Jahresarbeitsentgeltgrenze, laut den Verdienstangaben darunter: Der Vorschlag folgt den Verdienstangaben. Zählen regelmäßige Bezüge mit, die nur als Text angegeben sind, und liegt der Verdienst damit darüber, ist die Beschäftigung krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V), dann 0.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "agUeberJaeg",
+                "equals": true
+              }
+            ]
+          },
+          "test": {
+            "fn": "nichtUeberMassgeblicheJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
+        },
+        {
           "reason": "Von der Krankenversicherungspflicht befreit, aber wegen eines Studiums: Eine Befreiung als Studentin oder Student (§ 8 Abs. 1 Nr. 5 SGB V) gilt nur für die Versicherungspflicht als Studierende, nicht für eine Beschäftigung (§ 5 Abs. 1 Nr. 1 SGB V; Rundschreiben Krankenversicherung der Studenten vom 06.12.2017).",
           "when": {
             "field": "kvBefreiungGrund",
@@ -22236,7 +23320,7 @@
         },
         {
           "value": "3",
-          "reason": "Privat oder anderweitig versichert, aber kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Neben einer Altersvollrente, ab 2027 auch einer Teilrente von mehr als zwei Dritteln, einer Rente wegen voller Erwerbsminderung, einer ihr entsprechenden Rente eines Versorgungswerks oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 44 Abs. 2 S. 1 Nr. 4, § 50 Abs. 1, § 243 SGB V).",
+          "reason": "Privat oder anderweitig versichert; aus den Angaben ergibt sich kein Grund für Versicherungsfreiheit: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Neben einer Altersvollrente, ab 2027 auch einer Teilrente von mehr als zwei Dritteln, einer Rente wegen voller Erwerbsminderung, einer ihr entsprechenden Rente eines Versorgungswerks oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 44 Abs. 2 S. 1 Nr. 4, § 50 Abs. 1, § 243 SGB V).",
           "when": {
             "all": [
               {
@@ -22390,7 +23474,7 @@
         },
         {
           "value": "3",
-          "reason": "Nicht gesetzlich versichert und kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Im Voraus auf weniger als zehn Wochen befristet; die ruhende Hauptbeschäftigung zahlt bei Krankheit kein Entgelt fort: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
+          "reason": "Nicht gesetzlich versichert; aus den Angaben ergibt sich kein Grund für Versicherungsfreiheit: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Im Voraus auf weniger als zehn Wochen befristet; die ruhende Hauptbeschäftigung zahlt bei Krankheit kein Entgelt fort: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
           "when": {
             "all": [
               {
@@ -22420,7 +23504,7 @@
         },
         {
           "value": "3",
-          "reason": "Nicht gesetzlich versichert und kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Im Voraus auf weniger als zehn Wochen befristet und keine Hauptbeschäftigung daneben: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
+          "reason": "Nicht gesetzlich versichert; aus den Angaben ergibt sich kein Grund für Versicherungsfreiheit: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Im Voraus auf weniger als zehn Wochen befristet und keine Hauptbeschäftigung daneben: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
           "when": {
             "all": [
               {
@@ -22441,7 +23525,7 @@
         },
         {
           "value": "3",
-          "reason": "Das Praktikum endet laut Angabe an einem festen Tag, auch wenn der Arbeitgeber das Arbeitsverhältnis nicht als befristet bezeichnet. Nicht gesetzlich versichert und kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Im Voraus auf weniger als zehn Wochen befristet; die ruhende Hauptbeschäftigung zahlt bei Krankheit kein Entgelt fort: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
+          "reason": "Das Praktikum endet laut Angabe an einem festen Tag, auch wenn der Arbeitgeber das Arbeitsverhältnis nicht als befristet bezeichnet. Nicht gesetzlich versichert; aus den Angaben ergibt sich kein Grund für Versicherungsfreiheit: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Im Voraus auf weniger als zehn Wochen befristet; die ruhende Hauptbeschäftigung zahlt bei Krankheit kein Entgelt fort: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
           "when": {
             "all": [
               {
@@ -22471,7 +23555,7 @@
         },
         {
           "value": "3",
-          "reason": "Das Praktikum endet laut Angabe an einem festen Tag, auch wenn der Arbeitgeber das Arbeitsverhältnis nicht als befristet bezeichnet. Nicht gesetzlich versichert und kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Im Voraus auf weniger als zehn Wochen befristet und keine Hauptbeschäftigung daneben: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
+          "reason": "Das Praktikum endet laut Angabe an einem festen Tag, auch wenn der Arbeitgeber das Arbeitsverhältnis nicht als befristet bezeichnet. Nicht gesetzlich versichert; aus den Angaben ergibt sich kein Grund für Versicherungsfreiheit: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen. Im Voraus auf weniger als zehn Wochen befristet und keine Hauptbeschäftigung daneben: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert.",
           "when": {
             "all": [
               {
@@ -22509,7 +23593,7 @@
         },
         {
           "value": "1",
-          "reason": "Privat oder anderweitig versichert, aber kein Grund für Versicherungsfreiheit erkennbar: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen.",
+          "reason": "Privat oder anderweitig versichert; aus den Angaben ergibt sich kein Grund für Versicherungsfreiheit: versicherungspflichtig (§ 5 Abs. 1 Nr. 1 SGB V) – Krankenkasse wählen lassen.",
           "when": {
             "field": "krankenversicherung",
             "in": ["privat", "anderweitig"]
@@ -23019,6 +24103,42 @@
           },
           "check": true,
           "reason": "Die Art der Beschäftigung ist noch offen."
+        },
+        {
+          "reason": "Vorgeschriebenes Praktikum, die Person ist eingeschrieben: Als Zwischenpraktikum fällt kein Beitrag an, 0 (siehe Personengruppe).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtVorNach"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "student"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "schueler"
+                      },
+                      {
+                        "field": "schulart",
+                        "equals": "beruflich"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "check": true
         },
         {
           "value": "0",
@@ -23996,37 +25116,6 @@
                 "equals": "befreit"
               },
               {
-                "field": "krankenversicherung",
-                "in": ["privat", "anderweitig", "keine"]
-              },
-              {
-                "not": {
-                  "field": "pensionArt",
-                  "equals": "alter"
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "regelaltersgrenzeBisMonatsende",
-            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
-          },
-          "reason": "Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird, und zugunsten des Versorgungswerks befreit (§ 6 Abs. 1 S. 1 Nr. 1 SGB VI): kein Beitrag zur Rentenversicherung. Ab dem Folgemonat 3, im Minijob 5. Im Minijob ohne gesetzliche Krankenversicherung dann Personengruppe 190 · 0000 – prüfen.",
-          "check": true
-        },
-        {
-          "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "rentenart",
-                "equals": "altersvoll"
-              },
-              {
-                "field": "versorgungswerk",
-                "equals": "befreit"
-              },
-              {
                 "not": {
                   "field": "pensionArt",
                   "equals": "alter"
@@ -24970,6 +26059,218 @@
             ]
           },
           "reason": "Minijob. Die Person gibt an, in einem anderen Minijob schon befreit zu sein, nennt aber keinen laufenden: Die Befreiung endet mit dem letzten befreiten Minijob (Geringfügigkeits-Richtlinien B 2.2.4.1, 2.2.4.4), ohne neuen Antrag also rentenversicherungspflichtig. Bestand der frühere Minijob bei diesem Arbeitgeber und liegt sein Ende weniger als zwei Monate zurück, gilt sie weiter, dann 5.",
+          "check": true
+        },
+        {
+          "reason": "Die Person gibt an, in einem anderen Minijob schon befreit zu sein; bei dem genannten laufenden Minijob steht das aber nicht (nein, weiß nicht oder keine Angabe). Ohne eine Befreiung dort ist sie auch hier rentenversicherungspflichtig, bis sie einen Antrag stellt: dann 1 (§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.4) – bitte klären.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rvBefreiungWunsch",
+                "equals": "schonBefreit"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "all": [
+                        {
+                          "any": [
+                            {
+                              "field": "rentenart",
+                              "equals": "altersvoll"
+                            },
+                            {
+                              "field": "pensionArt",
+                              "equals": "alter"
+                            },
+                            {
+                              "field": "rentenart",
+                              "equals": "versorgungswerkAlter"
+                            }
+                          ]
+                        },
+                        {
+                          "not": {
+                            "field": "rvVerzicht",
+                            "equals": "ja"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "all": [
+                        {
+                          "field": "rvNieVersichert",
+                          "in": ["nieVersichert", "erstattung"]
+                        },
+                        {
+                          "not": {
+                            "field": "rvVerzicht",
+                            "equals": "ja"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohnt",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Die Person gibt an, in einem anderen Minijob schon befreit zu sein; bei dem genannten laufenden Minijob steht das aber nicht (nein, weiß nicht oder keine Angabe). Ohne eine Befreiung dort ist sie auch hier rentenversicherungspflichtig, bis sie einen Antrag stellt: dann 1 (§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.4) – bitte klären.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "field": "rvBefreiungWunsch",
+                "equals": "schonBefreit"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "all": [
+                        {
+                          "any": [
+                            {
+                              "field": "rentenart",
+                              "equals": "altersvoll"
+                            },
+                            {
+                              "field": "pensionArt",
+                              "equals": "alter"
+                            },
+                            {
+                              "field": "rentenart",
+                              "equals": "versorgungswerkAlter"
+                            }
+                          ]
+                        },
+                        {
+                          "not": {
+                            "field": "rvVerzicht",
+                            "equals": "ja"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "all": [
+                        {
+                          "field": "rvNieVersichert",
+                          "in": ["nieVersichert", "erstattung"]
+                        },
+                        {
+                          "not": {
+                            "field": "rvVerzicht",
+                            "equals": "ja"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigNebenKurzfristigen",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
           "check": true
         },
         {
@@ -26586,6 +27887,42 @@
           "reason": "Die Art der Beschäftigung ist noch offen."
         },
         {
+          "reason": "Vorgeschriebenes Praktikum, die Person ist eingeschrieben: Als Zwischenpraktikum fällt kein Beitrag an, 0 (siehe Personengruppe).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtVorNach"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "student"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "schueler"
+                      },
+                      {
+                        "field": "schulart",
+                        "equals": "beruflich"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "0",
           "when": {
             "all": [
@@ -27961,7 +29298,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -27970,7 +29307,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           },
           "check": true
@@ -28013,7 +29353,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -28022,7 +29362,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
         },
@@ -28080,7 +29423,7 @@
           },
           "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III). Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -28089,7 +29432,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           },
           "check": true
@@ -28144,7 +29490,7 @@
           },
           "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III).",
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -28153,7 +29499,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
         },
@@ -28602,6 +29951,106 @@
           }
         },
         {
+          "value": "0",
+          "check": true,
+          "reason": "Weiterer Minijob neben einer Ausbildung bei einem anderen Arbeitgeber: Die Ausbildung ist die Hauptbeschäftigung, daneben bleibt er in der Arbeitslosenversicherung frei (§ 27 Abs. 2 SGB III; Geringfügigkeits-Richtlinien B 2.2.2.2). Die Person nennt die Ausbildung nur als Status, nicht bei den anderen Beschäftigungen: bitte klären, ob sie bezahlt ist und noch läuft.",
+          "when": {
+            "all": [
+              {
+                "field": "status",
+                "equals": "ausbildungAnderswo"
+              },
+              {
+                "field": "weitereBeschaeftigung",
+                "equals": true
+              },
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "in": ["minijob", "svpflichtig", "kurzfristig", "werkstudent"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "hoechstensGeringfuegigkeitsgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss"
+            ]
+          }
+        },
+        {
+          "value": "1",
+          "check": true,
+          "reason": "Die Minijobs zusammen über der Geringfügigkeitsgrenze: neben dem freiwilligen Wehrdienst voller Beitrag (Geringfügigkeits-Richtlinien B 2.2.2.3). FSJ, FÖJ und Bundesfreiwilligendienst sind aber eine Hauptbeschäftigung, neben der ein Minijob in der Arbeitslosenversicherung frei bleibt (B 2.2.2.2; § 27 Abs. 2 SGB III): dann 0, zusammen 1101. Bitte klären, welcher Dienst es ist.",
+          "when": {
+            "all": [
+              {
+                "field": "status",
+                "equals": "dienst"
+              },
+              {
+                "field": "weitereBeschaeftigung",
+                "equals": true
+              },
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "in": ["minijob", "svpflichtig", "kurzfristig", "werkstudent"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "hoechstensGeringfuegigkeitsgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss"
+            ]
+          }
+        },
+        {
           "value": "1",
           "reason": "Ob die Werkstudentenregel gilt, ist offen (siehe Personengruppe) – gilt sie, 0; sonst voller Beitrag.",
           "when": {
@@ -28738,74 +30187,6 @@
           "check": true
         },
         {
-          "value": "0",
-          "check": true,
-          "reason": "Weiterer Minijob neben einer Ausbildung bei einem anderen Arbeitgeber: Die Ausbildung ist die Hauptbeschäftigung, daneben bleibt er in der Arbeitslosenversicherung frei (§ 27 Abs. 2 SGB III; Geringfügigkeits-Richtlinien B 2.2.2.2). Die Person nennt die Ausbildung nur als Status, nicht bei den anderen Beschäftigungen: bitte klären, ob sie bezahlt ist und noch läuft.",
-          "when": {
-            "all": [
-              {
-                "field": "status",
-                "equals": "ausbildungAnderswo"
-              },
-              {
-                "field": "weitereBeschaeftigung",
-                "equals": true
-              },
-              {
-                "field": "agBeschaeftigungsart",
-                "in": ["minijob", "svpflichtig", "kurzfristig"]
-              }
-            ]
-          },
-          "test": {
-            "fn": "hoechstensGeringfuegigkeitsgrenze",
-            "args": [
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "agBeschaeftigungsbeginn",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss"
-            ]
-          }
-        },
-        {
-          "value": "1",
-          "check": true,
-          "reason": "Die Minijobs zusammen über der Geringfügigkeitsgrenze: neben dem freiwilligen Wehrdienst voller Beitrag (Geringfügigkeits-Richtlinien B 2.2.2.3). FSJ, FÖJ und Bundesfreiwilligendienst sind aber eine Hauptbeschäftigung, neben der ein Minijob in der Arbeitslosenversicherung frei bleibt (B 2.2.2.2; § 27 Abs. 2 SGB III): dann 0, zusammen 1101. Bitte klären, welcher Dienst es ist.",
-          "when": {
-            "all": [
-              {
-                "field": "status",
-                "equals": "dienst"
-              },
-              {
-                "field": "weitereBeschaeftigung",
-                "equals": true
-              },
-              {
-                "field": "agBeschaeftigungsart",
-                "in": ["minijob", "svpflichtig", "kurzfristig"]
-              }
-            ]
-          },
-          "test": {
-            "fn": "hoechstensGeringfuegigkeitsgrenze",
-            "args": [
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "agBeschaeftigungsbeginn",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss"
-            ]
-          }
-        },
-        {
           "value": "1",
           "when": {
             "all": [
@@ -28862,6 +30243,42 @@
           },
           "check": true,
           "reason": "Die Art der Beschäftigung ist noch offen."
+        },
+        {
+          "reason": "Vorgeschriebenes Praktikum, die Person ist eingeschrieben: Als Zwischenpraktikum fällt kein Beitrag an, 0 (siehe Personengruppe).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtVorNach"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "student"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "schueler"
+                      },
+                      {
+                        "field": "schulart",
+                        "equals": "beruflich"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "check": true
         },
         {
           "value": "0",
@@ -30158,7 +31575,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -30167,7 +31584,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           },
           "check": true
@@ -30210,7 +31630,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -30219,7 +31639,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
         },
@@ -30277,7 +31700,7 @@
           },
           "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III). Teilzeitstudium: Die Regel gilt nur, wenn das Studium mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmacht (Rundschreiben Studenten und Praktikanten Tz. A 1.4), sonst ist die Beschäftigung versicherungspflichtig (101 · 1111).",
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -30286,7 +31709,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           },
           "check": true
@@ -30341,7 +31767,7 @@
           },
           "reason": "Nicht vorgeschriebenes Praktikum einer Studentin oder eines Studenten: wie Werkstudenten frei, bei höchstens 20 Wochenstunden oder in den Semesterferien (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III).",
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -30350,7 +31776,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
         },
@@ -30938,6 +32367,65 @@
           "check": true
         },
         {
+          "reason": "Wie in der KV: Ob die Person von der Krankenversicherungspflicht befreit ist (§ 8 SGB V) oder in den letzten fünf Jahren gesetzlich versichert war, ist nicht angegeben: Wer einen Minijob oder eine Aushilfe vereinbart hat, wird danach nicht gefragt. Mit einer Befreiung, die für diese Beschäftigung gilt, 0; ab 55 Jahren kann auch § 6 Abs. 3a SGB V versicherungsfrei machen, dann ebenfalls 0 – bitte nachfragen.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig"]
+              },
+              {
+                "not": {
+                  "field": "kvBefreiung",
+                  "answered": true
+                }
+              },
+              {
+                "not": {
+                  "field": "gkvLetzte5Jahre",
+                  "answered": true
+                }
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Wie in der KV: Laut Arbeitgeber liegt der Verdienst über der Jahresarbeitsentgeltgrenze, laut den Verdienstangaben darunter: Der Vorschlag folgt den Verdienstangaben. Zählen regelmäßige Bezüge mit, die nur als Text angegeben sind, und liegt der Verdienst damit darüber, ist die Beschäftigung krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V), dann 0.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig", "keine"]
+              },
+              {
+                "field": "agUeberJaeg",
+                "equals": true
+              }
+            ]
+          },
+          "test": {
+            "fn": "nichtUeberMassgeblicheJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true
+        },
+        {
           "reason": "Wie in der KV: Von der Krankenversicherungspflicht befreit, aber wegen eines Studiums: Eine Befreiung als Studentin oder Student (§ 8 Abs. 1 Nr. 5 SGB V) gilt nur für die Versicherungspflicht als Studierende, nicht für eine Beschäftigung (§ 5 Abs. 1 Nr. 1 SGB V; Rundschreiben Krankenversicherung der Studenten vom 06.12.2017).",
           "when": {
             "field": "kvBefreiungGrund",
@@ -30997,7 +32485,7 @@
             "in": ["privat", "anderweitig"]
           },
           "check": true,
-          "reason": "Privat oder anderweitig versichert, aber kein Grund für Versicherungsfreiheit erkennbar: mit der gesetzlichen Krankenversicherung auch pflegeversichert (§ 20 Abs. 1 SGB XI) – prüfen. Dann auch die Elterneigenschaft und Zahl der Kinder unter 25 erfragen, soweit nicht angegeben (§ 55 Abs. 3, 3a SGB XI)."
+          "reason": "Privat oder anderweitig versichert; aus den Angaben ergibt sich kein Grund für Versicherungsfreiheit: mit der gesetzlichen Krankenversicherung auch pflegeversichert (§ 20 Abs. 1 SGB XI) – prüfen. Dann auch die Elterneigenschaft und Zahl der Kinder unter 25 erfragen, soweit nicht angegeben (§ 55 Abs. 3, 3a SGB XI)."
         },
         {
           "value": "0",
@@ -32103,7 +33591,7 @@
             ]
           },
           "test": {
-            "fn": "werkstudentenprivileg",
+            "fn": "werkstudentenprivilegMitZeiten",
             "args": [
               "agNurSemesterferien",
               "agVorlesungszeitStunden",
@@ -32112,7 +33600,10 @@
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
               "ueber20hJahr",
-              "jobStundenWoche"
+              "jobStundenWoche",
+              "ueber20hVon",
+              "ueber20hBis",
+              "ueber20hStunden"
             ]
           }
         },
@@ -32464,6 +33955,46 @@
           }
         },
         {
+          "reason": "Gilt die Werkstudentenregel, fällt neben der Befreiung zugunsten des Versorgungswerks kein Beitrag an: dann 0 (siehe Personengruppe).",
+          "when": {
+            "all": [
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["werkstudent", "praktikum", "svpflichtig", "minijob"]
+              },
+              {
+                "not": {
+                  "field": "agPraktikumArt",
+                  "in": ["pflichtStudium", "pflichtVorNach"]
+                }
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeBisMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
           "value": "0",
           "reason": "Zur Berufsausbildung Beschäftigte, auch in einem vorgeschriebenen Praktikum: keine Regeln des Übergangsbereichs (§ 20 Abs. 2a SGB IV, letzter Satz; Rundschreiben Übergangsbereich vom 20.12.2022, Tz. 4.3.6.1).",
           "when": {
@@ -32585,6 +34116,85 @@
           "reason": "Vorruhestandsgeld ohne gesetzliche Krankenversicherung, dazu eine Befreiung zugunsten des Versorgungswerks: keine Beiträge aus der Beschäftigung, kein Übergangsbereich."
         },
         {
+          "value": "0",
+          "reason": "Vorruhestandsgeld, hauptberuflich selbständig oder mit Anspruch auf Beihilfe, dazu eine Befreiung zugunsten des Versorgungswerks: keine Beiträge aus der Beschäftigung, kein Übergangsbereich. Ob die Selbständigkeit hauptberuflich ist, entscheidet die Krankenkasse.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "vorruhestand"
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "status",
+                            "equals": "beamter"
+                          },
+                          {
+                            "field": "bezugPension",
+                            "equals": true
+                          }
+                        ]
+                      },
+                      {
+                        "field": "beamtBeihilfe",
+                        "equals": true
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "selbstaendig"
+                      },
+                      {
+                        "field": "selbstHauptberuf",
+                        "equals": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "any": [
+                        {
+                          "field": "rentenart",
+                          "equals": "altersvoll"
+                        },
+                        {
+                          "field": "pensionArt",
+                          "equals": "alter"
+                        },
+                        {
+                          "field": "rentenart",
+                          "equals": "versorgungswerkAlter"
+                        }
+                      ]
+                    },
+                    {
+                      "field": "rvNieVersichert",
+                      "in": ["nieVersichert", "erstattung"]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "1",
           "reason": "Vorruhestandsgeld im Übergangsbereich: die Regeln gelten auch hierfür (Rundschreiben Übergangsbereich, Tz. 4.3.6.3; BSG vom 15.08.2018).",
           "when": {
@@ -32616,6 +34226,373 @@
             "field": "agBeschaeftigungsart",
             "equals": "vorruhestand"
           }
+        },
+        {
+          "value": "0",
+          "reason": "Nach den Angaben fällt in keinem Zweig ein Beitrag an (siehe Beitragsgruppen): kein Übergangsbereich. Gilt einer der Gründe nicht, bei einem Entgelt im Übergangsbereich 1.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "status",
+                            "equals": "beamter"
+                          },
+                          {
+                            "field": "bezugPension",
+                            "equals": true
+                          }
+                        ]
+                      },
+                      {
+                        "field": "beamtBeihilfe",
+                        "equals": true
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "selbstaendig"
+                      },
+                      {
+                        "field": "selbstHauptberuf",
+                        "equals": true
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "krankenversicherung",
+                        "in": ["privat", "anderweitig"]
+                      },
+                      {
+                        "field": "kvBefreiung",
+                        "equals": "ja"
+                      },
+                      {
+                        "not": {
+                          "field": "kvBefreiungGrund",
+                          "equals": "studium"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "equals": "emVoll"
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "equals": "emVoll"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "schueler"
+                      },
+                      {
+                        "field": "schulart",
+                        "in": ["allgemein", "kolleg"]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "leistungArbeitslos",
+                        "equals": "arbeitslosengeld"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitform",
+                          "equals": "vollzeit"
+                        }
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "in": [
+                            "festeTage",
+                            "wechselnd",
+                            "gleitzeit",
+                            "vertrauen",
+                            "abruf",
+                            "monatsstunden",
+                            "jahresarbeitszeit",
+                            "schicht"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "any": [
+                        {
+                          "field": "rentenart",
+                          "equals": "altersvoll"
+                        },
+                        {
+                          "field": "pensionArt",
+                          "equals": "alter"
+                        },
+                        {
+                          "field": "rentenart",
+                          "equals": "versorgungswerkAlter"
+                        }
+                      ]
+                    },
+                    {
+                      "field": "rvNieVersichert",
+                      "in": ["nieVersichert", "erstattung"]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "0",
+          "reason": "Nach den Angaben fällt in keinem Zweig ein Beitrag an (siehe Beitragsgruppen): kein Übergangsbereich. Gilt einer der Gründe nicht, bei einem Entgelt im Übergangsbereich 1.",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "field": "status",
+                            "equals": "beamter"
+                          },
+                          {
+                            "field": "bezugPension",
+                            "equals": true
+                          }
+                        ]
+                      },
+                      {
+                        "field": "beamtBeihilfe",
+                        "equals": true
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "selbstaendig"
+                      },
+                      {
+                        "field": "selbstHauptberuf",
+                        "equals": true
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "krankenversicherung",
+                        "in": ["privat", "anderweitig"]
+                      },
+                      {
+                        "field": "kvBefreiung",
+                        "equals": "ja"
+                      },
+                      {
+                        "not": {
+                          "field": "kvBefreiungGrund",
+                          "equals": "studium"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "leistungArbeitslos",
+                "equals": "arbeitslosengeld"
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "any": [
+                        {
+                          "field": "rentenart",
+                          "equals": "altersvoll"
+                        },
+                        {
+                          "field": "pensionArt",
+                          "equals": "alter"
+                        },
+                        {
+                          "field": "rentenart",
+                          "equals": "versorgungswerkAlter"
+                        }
+                      ]
+                    },
+                    {
+                      "field": "rvNieVersichert",
+                      "in": ["nieVersichert", "erstattung"]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "wenigerAls15Wochenstunden",
+            "args": [
+              "agArbeitszeitmodell",
+              "agWochenstunden",
+              "agStdMo",
+              "agStdDi",
+              "agStdMi",
+              "agStdDo",
+              "agStdFr",
+              "agStdSa",
+              "agStdSo",
+              "agAbrufWochenstunden",
+              "agMonatsstunden",
+              "agJahresstunden",
+              "jobStundenWoche",
+              "agStundenZyklus",
+              "agZyklusWochen"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "0",
+          "reason": "Nach den Angaben fällt in keinem Zweig ein Beitrag an (siehe Beitragsgruppen): kein Übergangsbereich. Gilt einer der Gründe nicht, bei einem Entgelt im Übergangsbereich 1.",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "in": ["privat", "anderweitig"]
+              },
+              {
+                "field": "gkvLetzte5Jahre",
+                "equals": "nein"
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "equals": "emVoll"
+                  },
+                  {
+                    "field": "auslandsrenteArt",
+                    "equals": "emVoll"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "schueler"
+                      },
+                      {
+                        "field": "schulart",
+                        "in": ["allgemein", "kolleg"]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "leistungArbeitslos",
+                        "equals": "arbeitslosengeld"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitform",
+                          "equals": "vollzeit"
+                        }
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "in": [
+                            "festeTage",
+                            "wechselnd",
+                            "gleitzeit",
+                            "vertrauen",
+                            "abruf",
+                            "monatsstunden",
+                            "jahresarbeitszeit",
+                            "schicht"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "any": [
+                        {
+                          "field": "rentenart",
+                          "equals": "altersvoll"
+                        },
+                        {
+                          "field": "pensionArt",
+                          "equals": "alter"
+                        },
+                        {
+                          "field": "rentenart",
+                          "equals": "versorgungswerkAlter"
+                        }
+                      ]
+                    },
+                    {
+                      "field": "rvNieVersichert",
+                      "in": ["nieVersichert", "erstattung"]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "ab55Jahren",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
         },
         {
           "value": "1",

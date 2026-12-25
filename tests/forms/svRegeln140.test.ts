@@ -793,7 +793,7 @@ const CASES: Record<string, Row[]> = {
       over20('2025-12-01', '2025-12-31'),
       holidays(),
       '106 · 0100 (p)',
-      '106 (p) · 0100 (p)',
+      '106 · 0100',
     ],
     ['Ferien ohne frühere Zeiten, unverändert', student(), holidays(), '106 · 0100', '106 · 0100'],
   ],

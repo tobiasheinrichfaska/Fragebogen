@@ -998,6 +998,26 @@ const andererMinijob = (arts: FieldValue | undefined, exempt?: FieldValue) =>
   );
 
 /**
+ * A Minijob next to other Minijobs, without a main job among them: only added up (GfR 2026
+ * B 2.2.2.3). A training or a Dienst named as the main status alone would change it (B 2.2.2.2).
+ */
+const geringfuegigEntlohntNurNebenMinijobs: HintTest = {
+  args: MINIJOB_LEAVE_ARGS,
+  optional: 1,
+  describe: (labels) =>
+    `${geringfuegigEntlohnt.describe(labels)} und laut „${labels[MINIJOB_ARGS.indexOf('choice')] ?? ''}“ ein anderer Minijob, aber keine Hauptbeschäftigung besteht`,
+  run: (values, takenUp) => {
+    const outcome = geringfuegigEntlohnt.run(values, takenUp);
+    if (!outcome?.holds) return outcome;
+    const arts = values[MINIJOB_ARGS.indexOf('choice')];
+    const holds =
+      andererMinijob(arts) &&
+      !column(arts).some((art) => typeof art === 'string' && HAUPTBESCHAEFTIGUNG.has(art));
+    return holds ? outcome : { holds: false, detail: [] };
+  },
+};
+
+/**
  * A Minijob test with the exemption from the RV in the other Minijobs: `nebenBefreitem` — one of them
  * is exempt, which works for every Minijob taken up later; `ohneAnderen` — there is none, so an
  * exemption of an earlier one has ended (GfR 2026 B 2.2.4.1, 2.2.4.4). `artAt`, `befreitAt`: where
@@ -1711,6 +1731,86 @@ const werkstudentenprivileg: HintTest = {
 };
 
 /**
+ * The days above 20 hours a week in the year up to `end`: this job from `start` on and the earlier
+ * periods (columns), overlaps once. `complete`: every period has its days and hours.
+ */
+function daysAbove20(
+  von: FieldValue | undefined,
+  bis: FieldValue | undefined,
+  stunden: FieldValue | undefined,
+  start: IsoDate,
+  end: IsoDate,
+): { days: number; complete: boolean } {
+  const last = dayNumber(end);
+  // The same day a year earlier no longer lies in the year.
+  const first = last - 364;
+  const untils = column(bis);
+  const rates = column(stunden);
+  const periods = column(von).map((value, i) => ({
+    from: isoOrUndefined(value),
+    until: isoOrUndefined(untils[i]),
+    rate: numberOrUndefined(rates[i]),
+  }));
+  const spans = periods
+    .flatMap(({ from, until, rate }) =>
+      from === undefined ||
+      until === undefined ||
+      (rate !== undefined && rate <= WERKSTUDENT_STUNDEN)
+        ? []
+        : [[dayNumber(from), dayNumber(until)] as const],
+    )
+    .concat([[dayNumber(start), last]])
+    .sort(([a], [b]) => a - b);
+  let days = 0;
+  let counted = first - 1;
+  for (const [from, until] of spans) {
+    const begin = Math.max(from, counted + 1);
+    const stop = Math.min(until, last);
+    if (stop < begin) continue;
+    days += stop - begin + 1;
+    counted = stop;
+  }
+  return {
+    days,
+    complete:
+      periods.length > 0 &&
+      periods.every((p) => p.from !== undefined && p.until !== undefined && p.rate !== undefined),
+  };
+}
+
+/**
+ * The Werkstudentenprivileg with the earlier periods above 20 hours a week counted (Tz. A 1.2.4 d):
+ * within 26 weeks together with this job they leave nothing to check. This job counts with all its
+ * days, whatever its hours; without its end or with a gap in the periods the check stays (audit of
+ * December 2026). Arguments: those of `werkstudentenprivileg`, then start, end and weekly hours of the
+ * periods (columns).
+ */
+const werkstudentenprivilegMitZeiten: HintTest = {
+  args: [...werkstudentenprivileg.args, 'date', 'date', 'number'],
+  describe: (labels) =>
+    `${werkstudentenprivileg.describe(labels)}; die Zeiten mit über 20 Wochenstunden von „${labels[8] ?? ''}“ bis „${labels[9] ?? ''}“ dürfen mit dieser Beschäftigung im Jahr bis zu ihrem Ende 26 Wochen nicht überschreiten`,
+  run: (values) => {
+    const base = values.slice(0, werkstudentenprivileg.args.length);
+    const checked = werkstudentenprivileg.run(base);
+    const plain = werkstudentenprivileg.run(base.map((value, i) => (i === 6 ? false : value)));
+    const [von, bis, stunden] = values.slice(werkstudentenprivileg.args.length);
+    const start = isoOrUndefined(base[4]);
+    const end = isoOrUndefined(base[5]);
+    if (!plain || checked?.detail[0] === plain.detail[0]) return checked;
+    if (start === undefined || end === undefined || end < start) return checked;
+    const { days, complete } = daysAbove20(von, bis, stunden, start, end);
+    if (!complete || days > WERKSTUDENT_TAGE) return checked;
+    return {
+      ...plain,
+      detail: [
+        ...plain.detail,
+        `Zeiten mit über 20 Wochenstunden im Jahr bis ${formatGermanDate(end)}, diese Beschäftigung ganz mitgezählt: zusammen ${days} Kalendertage, erlaubt sind ${WERKSTUDENT_TAGE} (Tz. A 1.2.4 d).`,
+      ],
+    };
+  },
+};
+
+/**
  * More than 26 weeks (182 days) above 20 hours a week within a year, counted back from the end of
  * this job, which counts with its own days (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d,
  * example 3): then no Werkstudentenprivileg, not even in the semester breaks. Only for a job itself
@@ -1730,33 +1830,7 @@ const mehrAls26WochenUeber20Stunden: HintTest = {
     const own = numberOrUndefined(eigene);
     const over = own === undefined ? form === 'vollzeit' : own > WERKSTUDENT_STUNDEN;
     if (!over) return { holds: false, detail: [] };
-    const last = dayNumber(end);
-    // The same day a year earlier no longer lies in the year.
-    const first = last - 364;
-    const untils = column(bis);
-    const rates = column(stunden);
-    const spans = column(von)
-      .flatMap((value, i) => {
-        const from = isoOrUndefined(value);
-        const until = isoOrUndefined(untils[i]);
-        const rate = numberOrUndefined(rates[i]);
-        return from === undefined ||
-          until === undefined ||
-          (rate !== undefined && rate <= WERKSTUDENT_STUNDEN)
-          ? []
-          : [[dayNumber(from), dayNumber(until)] as const];
-      })
-      .concat([[dayNumber(start), last]])
-      .sort(([a], [b]) => a - b);
-    let days = 0;
-    let counted = first - 1;
-    for (const [from, until] of spans) {
-      const begin = Math.max(from, counted + 1);
-      const stop = Math.min(until, last);
-      if (stop < begin) continue;
-      days += stop - begin + 1;
-      counted = stop;
-    }
+    const { days } = daysAbove20(von, bis, stunden, start, end);
     return {
       holds: days > WERKSTUDENT_TAGE,
       uncertain: true,
@@ -1975,16 +2049,19 @@ function unstaendigStattKurzfristig(mode: 'gegeben' | 'bisGrenze'): HintTest {
 }
 
 /** A job chosen as short-term that is one or, instead, a Minijob: both know the household scheme. */
-const kurzfristigGegebenOderGeringfuegig: HintTest = {
-  args: KURZFRISTIG_ARGS,
-  optional: KURZFRISTIG_OPTIONAL,
-  describe: (labels) =>
-    `${kurzfristigkeit('gegeben').describe(labels)}, oder ${geringfuegigNebenKurzfristigen.describe(labels)}`,
-  run: (values, takenUp) => {
-    const shortTerm = kurzfristigkeit('gegeben').run(values);
-    return shortTerm?.holds ? shortTerm : geringfuegigNebenKurzfristigen.run(values, takenUp);
-  },
-};
+function kurzfristigOderGeringfuegig(mode: 'gegeben' | 'bisGrenze'): HintTest {
+  const kurzfristig = kurzfristigkeit(mode);
+  return {
+    args: KURZFRISTIG_ARGS,
+    optional: KURZFRISTIG_OPTIONAL,
+    describe: (labels) =>
+      `${kurzfristig.describe(labels)}, oder ${geringfuegigNebenKurzfristigen.describe(labels)}`,
+    run: (values, takenUp) => {
+      const shortTerm = kurzfristig.run(values);
+      return shortTerm?.holds ? shortTerm : geringfuegigNebenKurzfristigen.run(values, takenUp);
+    },
+  };
+}
 
 /**
  * A test of the Werkstudentenregel only where it decides: not for a Minijob or a short-term job, which
@@ -2272,6 +2349,13 @@ const JAEG_2002 = 5;
 const NIE_MINIJOB = new Set(['ausbildung', 'dualesStudium', 'freiwilligendienst', 'vorruhestand']);
 /** Prescribed internships: part of a training, not a Minijob (Rundschreiben Studenten Tz. B). */
 const PFLICHTPRAKTIKUM = new Set(['pflichtStudium', 'pflichtVorNach']);
+/** Whether this kind of job can be a Minijob, if its pay is small enough. */
+const minijobMoeglich = (art: FieldValue | undefined, praktikumArt: FieldValue | undefined) =>
+  !NIE_MINIJOB.has(typeof art === 'string' ? art : '') &&
+  !(
+    art === 'praktikum' &&
+    PFLICHTPRAKTIKUM.has(typeof praktikumArt === 'string' ? praktikumArt : '')
+  );
 
 /**
  * The JAEG as the employer of this job reads it (audit 2026-11-16): `massgeblicheJaeg` always adds
@@ -2317,13 +2401,7 @@ const jaegDieserBeschaeftigung: HintTest = {
     if (mine === undefined || year === undefined) return undefined;
     const limitValue = RECHENGROESSEN[year]?.geringfuegigkeitsgrenzeMonat;
     const { value: jaeg, label, special } = jaegFor(year, y2002, y2026);
-    const minijobKind =
-      !NIE_MINIJOB.has(typeof art === 'string' ? art : '') &&
-      modell !== 'altersteilzeit' &&
-      !(
-        art === 'praktikum' &&
-        PFLICHTPRAKTIKUM.has(typeof praktikumArt === 'string' ? praktikumArt : '')
-      );
+    const minijobKind = minijobMoeglich(art, praktikumArt) && modell !== 'altersteilzeit';
     if (limitValue === undefined || jaeg === undefined || !minijobKind) {
       return massgeblicheJaeg.run(base);
     }
@@ -2655,23 +2733,49 @@ const ueberBeitragsbemessungsgrenze = overLimit(
 );
 
 /**
- * The same only where contributions are due from this job: not for an Aushilfe that is short-term
- * (audit 2026-12-25). Arguments: those of the test, then those of the short-term tests with the end
- * of the Aushilfe, so that no other kind of job counts as one.
+ * The same only where contributions are due from this job: not for an Aushilfe that is short-term nor
+ * for a Minijob, and without the Minijob taken up first next to a main job (§ 8 Abs. 2 SGB IV; audits
+ * of December 2026). Arguments: those of the test, the kind of this job and of an internship, then
+ * those of the short-term tests with the end of the Aushilfe, so that no other kind of job counts as
+ * one.
  */
 const ueberBeitragsbemessungsgrenzeOhneKurzfristige: HintTest = {
-  args: [...ueberBeitragsbemessungsgrenze.args, ...KURZFRISTIG_ARGS],
+  args: [...ueberBeitragsbemessungsgrenze.args, 'choice', 'choice', ...KURZFRISTIG_ARGS],
   optional: KURZFRISTIG_OPTIONAL,
   describe: (labels) =>
-    `${ueberBeitragsbemessungsgrenze.describe(labels.slice(0, ueberBeitragsbemessungsgrenze.args.length))} und diese Beschäftigung nicht kurzfristig ist`,
-  run: (values) => {
+    `${ueberBeitragsbemessungsgrenze.describe(labels.slice(0, ueberBeitragsbemessungsgrenze.args.length))} – ohne den zuerst aufgenommenen Minijob neben einer Hauptbeschäftigung – und diese Beschäftigung weder kurzfristig noch ein Minijob ist`,
+  run: (values, takenUp) => {
     const at = ueberBeitragsbemessungsgrenze.args.length;
-    const shortTerm = kurzfristigkeit('gegeben').run(values.slice(at));
-    return shortTerm?.holds && !shortTerm.uncertain
-      ? { holds: false, detail: [] }
-      : ueberBeitragsbemessungsgrenze.run(values.slice(0, at));
+    const [art, praktikumArt, ...job] = values.slice(at);
+    const shortTerm = kurzfristigkeit('gegeben').run(job);
+    if (shortTerm?.holds && !shortTerm.uncertain) return { holds: false, detail: [] };
+    const base = values.slice(0, at);
+    const minijob =
+      minijobMoeglich(art, praktikumArt) && geringfuegigNebenKurzfristigen.run(job, takenUp);
+    if (minijob && minijob.holds && !minijob.uncertain) return { holds: false, detail: [] };
+    // Together above the limit there is always a main job, this one or another.
+    const [, others, , arts] = base;
+    const { rows } = otherJobs(arts ?? null, others ?? null, job[KURZFRISTIG_JOB_ART + 2] ?? null);
+    const first = rows
+      .filter((row) => row.art === 'minijob')
+      .sort((a, b) => (a.seit ?? '').localeCompare(b.seit ?? ''))[0];
+    const counted = column(others).filter((_pay, i) => rows[i] !== first);
+    const kinds = column(arts).filter((_art, i) => rows[i] !== first);
+    return ueberBeitragsbemessungsgrenze.run([
+      base[0] ?? null,
+      counted as FieldValue,
+      base[2] ?? null,
+      kinds as FieldValue,
+      base[4] ?? null,
+    ]);
   },
 };
+
+/** Up to the end of the month of the Regelaltersgrenze (audit of December 2026). */
+const bisRegelaltersgrenze = (birth: FieldValue, on: FieldValue) =>
+  HINT_TESTS.regelaltersgrenzeBisMonatsende?.run([birth, on])?.holds === true;
+const bisRagText = (birth: string, on: string) =>
+  `laut „${birth}“ am „${on}“ der Monat, in dem die Regelaltersgrenze erreicht wird, noch nicht abgelaufen ist`;
 
 export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   viertelAnsatz,
@@ -2685,6 +2789,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   bicPasstNichtZurIban,
   plzAuslandFormat,
   werkstudentenprivileg,
+  werkstudentenprivilegMitZeiten,
   werkstudentenprivilegNachArbeitszeit,
   werkstudentenprivilegOhneGeringfuegige: weitergehendeBeschaeftigung(
     werkstudentenprivileg,
@@ -2700,6 +2805,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   geringfuegigEntlohnt,
   nurZusammenKeinMinijob,
   nichtGeringfuegigEntlohnt: negated(geringfuegigEntlohnt),
+  geringfuegigEntlohntNurNebenMinijobs,
   geringfuegigEntlohntNebenBefreitemMinijob: minijobMitAnderem('nebenBefreitem'),
   geringfuegigEntlohntOhneAnderenMinijob: minijobMitAnderem('ohneAnderen'),
   // Free of the RV from the start: the request not received in a later month (inSpaeteremMonat), or
@@ -2722,6 +2828,11 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
     (birth, on) =>
       `laut „${birth}“ am „${on}“ der Monat, in dem die Regelaltersgrenze erreicht wurde, abgelaufen ist`,
   ),
+  geringfuegigEntlohntBisRegelaltersgrenze: minijobMitDatum(bisRegelaltersgrenze, bisRagText),
+  geringfuegigNebenKurzfristigenBisRegelaltersgrenze: {
+    ...mitDatum(geringfuegigNebenKurzfristigen, KURZFRISTIG_ARGS, bisRegelaltersgrenze, bisRagText),
+    args: KURZFRISTIG_DATUM_ARGS,
+  },
   verzichtNachBeginn,
   geringfuegigEntlohntVerzichtNachBeginn: mitVerzichtNachBeginn(
     geringfuegigEntlohnt,
@@ -2733,7 +2844,9 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   },
   geringfuegigNebenKurzfristigen,
   minijobStattKurzfristig,
-  kurzfristigGegebenOderGeringfuegig,
+  kurzfristigGegebenOderGeringfuegig: kurzfristigOderGeringfuegig('gegeben'),
+  kurzfristigGegebenBisGeringfuegigkeitsgrenzeOderGeringfuegig:
+    kurzfristigOderGeringfuegig('bisGrenze'),
   geringfuegigNebenKurzfristigenUndBefreitemMinijob:
     kurzfristigAlsMinijobMitAnderem('nebenBefreitem'),
   geringfuegigNebenKurzfristigenOhneAnderenMinijob: kurzfristigAlsMinijobMitAnderem('ohneAnderen'),

@@ -688,6 +688,17 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
     beschäftigt (§ 8 Abs. 2a SGB IV); für Saisonkräfte (§ 15a BeschV) und EU-Bürger gilt das nicht → Prüfhinweis.
   - In der Landwirtschaft gelten 15 Wochen oder 90 Arbeitstage statt drei Monate oder 70 Arbeitstage (§ 8 Abs. 1 Nr. 2
     SGB IV); die Texte nennen beides.
+  - Vorgeschriebenes Vor- oder Nachpraktikum einer eingeschriebenen Person: Während des Studiums oder der Fachschule
+    ist es in der Regel ein Zwischenpraktikum, 190 · 0000, auch im Urlaubssemester (Rundschreiben Studenten und
+    Praktikanten vom 23.11.2016, Tz. 3.3.1, 3.3.2; § 5 Abs. 3 SGB VI). 105 oder 121 gelten vor der Einschreibung,
+    nach dem Ende des Studiums und für ein Vorpraktikum, das höchstens zwei Wochen in das Studium hineinreicht
+    (Tz. 3.4.1) → Vorschlag bleibt, prüfen.
+  - Zeiten mit über 20 Wochenstunden (Tz. A 1.2.4 d): mit Tagen und Stunden angegeben zählt die App sie; zusammen bis
+    182 Kalendertage bleibt nichts zu prüfen.
+  - Nur ein Minijob neben einer Hauptbeschäftigung bleibt frei (B 2.2.2.2) → 109 · 6100 ohne „prüfen“. Eine
+    Ausbildung oder ein Dienst, nur als Status genannt, neben einem weiteren Minijob → prüfen.
+  - Ohne jeden Beitrag gilt 190 (D 1; DEÜV Anlage 2) und Kennzeichen Übergangsbereich 0, im Minijob auch neben einer
+    vorgezogenen Altersvollrente bis zum Monat der Regelaltersgrenze.
 
 ## Quellen
 

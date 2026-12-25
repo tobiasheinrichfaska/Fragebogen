@@ -361,7 +361,7 @@ const CASES: Record<string, Row[]> = {
       }),
       minijob({ agMonatsentgelt: '200.00' }),
       '101 (p) · 1101 (p)',
-      '109 (p) · 6100 (p)',
+      '109 · 6100',
     ],
     [
       '300 € und 200 €, Hauptbeschäftigung mit 3.000 € eingetragen',
@@ -456,7 +456,7 @@ const CASES: Record<string, Row[]> = {
       }),
       minijob(),
       '109 (p) · 6100 (p)',
-      '109 (p) · 6500 (p)',
+      '109 · 6500',
     ],
     [
       'im anderen Minijob nicht befreit',
@@ -467,7 +467,7 @@ const CASES: Record<string, Row[]> = {
       }),
       minijob(),
       '109 (p) · 6100 (p)',
-      '109 (p) · 6100 (p)',
+      '109 · 6100',
     ],
     [
       '„schon befreit“ ohne anderen Minijob',
@@ -485,7 +485,7 @@ const CASES: Record<string, Row[]> = {
       }),
       minijob(),
       '109 (p) · 6500 (p)',
-      '109 (p) · 6500 (p)',
+      '109 · 6500',
     ],
   ],
   'Arbeitslosenversicherung: der Minijob bleibt frei (§ 27 Abs. 2 SGB III)': [
@@ -648,7 +648,7 @@ const CASES: Record<string, Row[]> = {
       }),
       minijob(),
       '109 (p) · 6100 (p)',
-      '109 (p) · 6500 (p)',
+      '109 · 6500',
     ],
     [
       'gesetzliche Vollrente vor der Regelaltersgrenze, Befreiung beantragt',
@@ -1006,7 +1006,7 @@ describe('a second Minijob during a service', () => {
       expect(proposals(answers, hier), other).toBe('101 (p) · 1101 (p)');
       expect(hints(answers, hier)).not.toContain('dienstNebenMinijob');
     }
-    expect(proposals(dienst(fsj), hier)).toBe('109 (p) · 6100 (p)');
+    expect(proposals(dienst(fsj), hier)).toBe('109 · 6100');
   });
 
   it('asks for a check where the person names the service only as the status', () => {

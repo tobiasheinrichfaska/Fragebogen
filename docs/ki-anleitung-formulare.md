@@ -248,7 +248,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `werkstudentenprivileg` (Ja/Nein, Zahl, Ja/Nein, Ja/Nein, Datum, Datum, Ja/Nein,
   Zahl-Spalte: nur Semesterferien, Wochenstunden der Vorlesungszeit, Stunden über 20 am Wochenende/abends/nachts,
   befristet, Beginn, befristet bis, über 20 Stunden in den letzten 12 Monaten, Stunden der weiteren
-  Beschäftigungen – das Werkstudentenprivileg gilt); `werkstudentenprivilegNachArbeitszeit` (Auswahl
+  Beschäftigungen – das Werkstudentenprivileg gilt); `werkstudentenprivilegMitZeiten` (dieselben Felder, dahinter
+  die Spalten von, bis und Wochenstunden der früheren Zeiten: ebenso, und liegen sie alle vor und mit dieser
+  Beschäftigung zusammen höchstens 182 Tage im Jahr, bleibt nichts zu prüfen);
+  `werkstudentenprivilegNachArbeitszeit` (Auswahl
   Arbeitszeitmodell, Wochenstunden, Stunden Montag bis Sonntag, Wochenstunden auf Abruf, Monats- und
   Jahresstunden, befristet, Beginn, befristet bis, über 20 Stunden in den letzten 12 Monaten, Stunden der
   weiteren Beschäftigungen: dasselbe mit den Wochenstunden laut Arbeitszeit, für Studierende in einer als
@@ -285,12 +288,15 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   32 Felder: ebenso, und ein anderer laufender Minijob ist befreit bzw. es gibt keinen);
   `geringfuegigNebenKurzfristigenVerzichtNachBeginn` und `geringfuegigNebenKurzfristigenBefreiungVerspaetet`
   (alle 32 Felder und ein Datum: ebenso ein Minijob, und die Verzichtserklärung ging nach dem Beginn ein bzw. der
-  Befreiungsantrag erst in einem späteren Kalendermonat); `nichtKurzfristigGegeben` und
+  Befreiungsantrag erst in einem späteren Kalendermonat); `geringfuegigNebenKurzfristigenBisRegelaltersgrenze`
+  (alle 32 Felder und das Geburtsdatum: ebenso ein Minijob, und der Monat der Regelaltersgrenze ist am Beginn noch
+  nicht abgelaufen); `nichtKurzfristigGegeben` und
   `nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze` (dieselben 25 Felder: das Gegenteil der beiden
   Aushilfe-Tests mit denselben Fakten, damit ein Vorschlag 101 den Grund nennt); `unstaendigStattKurzfristig` und
   `unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze` (dieselben 25 Felder: auf weniger als eine Woche befristet und
   dabei weder kurzfristig noch ein Minijob, die zweite für berufsmäßig Beschäftigte);
-  `kurzfristigGegebenOderGeringfuegig` (alle 32 Felder: kurzfristig oder stattdessen ein Minijob); `minijobStattKurzfristig`
+  `kurzfristigGegebenOderGeringfuegig` (alle 32 Felder: kurzfristig oder stattdessen ein Minijob);
+  `kurzfristigGegebenBisGeringfuegigkeitsgrenzeOderGeringfuegig` (ebenso für berufsmäßig Beschäftigte); `minijobStattKurzfristig`
   (Datum, Datum: Ende des Praktikums und Befristung, dahinter alle 32 Felder: ein Minijob und nicht kurzfristig; ohne Ende
   der Aushilfe zählen die beiden Daten, kurzfristig sind dann höchstens drei Monate); `hoechstensDreiMonate`
   und `nichtHoechstensDreiMonate` (Datum, Datum, Datum: Beginn, befristet bis, Praktikum bis – eines der beiden Enden
@@ -300,7 +306,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Ja/Nein, Datum: festes Monatsentgelt, erwarteter Monatsverdienst – es zählt der beantwortete –,
   Spalte der Einmalzahlungen und Spalte „Anspruch“ derselben Tabelle, Stichtag; zwölf Monate plus
   Einmalzahlungen mit Anspruch höchstens bzw. mehr als das Zwölffache der Minijob-Grenze des
-  Jahres); `geringfuegigEntlohnt` (wie `hoechstensGeringfuegigkeitsgrenze`, dazu die Spalten Art, Monatsentgelt und Beginn der weiteren Beschäftigungen: neben einer Hauptbeschäftigung bleibt nur der zuerst aufgenommene Minijob frei, ohne sie zählen alle Minijobs zusammen, § 8 Abs. 2 SGB IV; dahinter, wenn gewünscht, Ja/Nein „in Elternzeit“: Die ruhende Hauptbeschäftigung zählt dann nicht); `geringfuegigEntlohntNebenBefreitemMinijob` und `geringfuegigEntlohntOhneAnderenMinijob` (dieselben Felder mit der Elternzeit und der Spalte „von der Rentenversicherung befreit“: ein Minijob, und ein anderer laufender ist befreit bzw. es gibt keinen anderen, § 6 Abs. 1b SGB VI); `geringfuegigEntlohntBefreiungRechtzeitig` und `geringfuegigEntlohntNachRegelaltersgrenze` (dieselben Felder mit der Elternzeit und ein Datum: ein Minijob, und der Eingang des Befreiungsantrags liegt nicht in einem späteren Kalendermonat als der Beginn bzw. laut Geburtsdatum ist der Monat der Regelaltersgrenze am Beginn abgelaufen); `geringfuegigEntlohntVerzichtNachBeginn` (dieselben Felder: ein Minijob, und die Verzichtserklärung ging nach dem Beginn ein, wie `verzichtNachBeginn`); `geringfuegigEntlohntBefreiungVerspaetet` (dieselben Felder: ein Minijob, und der Befreiungsantrag ging erst in einem späteren Kalendermonat ein, wie `inSpaeteremMonat`); `nurZusammenKeinMinijob` (die Felder von `geringfuegigEntlohnt`: allein bis zur Grenze, mit den anderen Beschäftigungen aber kein Minijob); `nichtGeringfuegigEntlohnt` (das Gegenteil von `geringfuegigEntlohnt`: allein oder mit den anderen Beschäftigungen kein Minijob); `minijobNebenHauptbeschaeftigung` (die 11 Felder von `geringfuegigEntlohnt` – mit denen der Entgeltumwandlung, aber ohne die Elternzeit, auch nicht wahlweise –: Entgelt bis zur Grenze und eine Hauptbeschäftigung – arbeitslosenversicherungsfrei auch als zweiter Minijob); `hoechstensGeringverdienergrenze` (Betrag, dazu Beginn der Beschäftigung, Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge; ohne diese vier rechnet der Test ohne sie und der Vorschlag verlangt eine Prüfung, wo sie entscheiden: über 0 € und bis 325 €, bei einer Tabellenspalte die
+  Jahres); `geringfuegigEntlohnt` (wie `hoechstensGeringfuegigkeitsgrenze`, dazu die Spalten Art, Monatsentgelt und Beginn der weiteren Beschäftigungen: neben einer Hauptbeschäftigung bleibt nur der zuerst aufgenommene Minijob frei, ohne sie zählen alle Minijobs zusammen, § 8 Abs. 2 SGB IV; dahinter, wenn gewünscht, Ja/Nein „in Elternzeit“: Die ruhende Hauptbeschäftigung zählt dann nicht); `geringfuegigEntlohntNebenBefreitemMinijob` und `geringfuegigEntlohntOhneAnderenMinijob` (dieselben Felder mit der Elternzeit und der Spalte „von der Rentenversicherung befreit“: ein Minijob, und ein anderer laufender ist befreit bzw. es gibt keinen anderen, § 6 Abs. 1b SGB VI); `geringfuegigEntlohntBefreiungRechtzeitig` und `geringfuegigEntlohntNachRegelaltersgrenze` (dieselben Felder mit der Elternzeit und ein Datum: ein Minijob, und der Eingang des Befreiungsantrags liegt nicht in einem späteren Kalendermonat als der Beginn bzw. laut Geburtsdatum ist der Monat der Regelaltersgrenze am Beginn abgelaufen); `geringfuegigEntlohntBisRegelaltersgrenze` (ebenso, aber dieser Monat ist noch nicht abgelaufen); `geringfuegigEntlohntNurNebenMinijobs` (die Felder von `geringfuegigEntlohnt`: ein Minijob neben anderen Minijobs, ohne eine Hauptbeschäftigung unter den weiteren Beschäftigungen); `geringfuegigEntlohntVerzichtNachBeginn` (dieselben Felder: ein Minijob, und die Verzichtserklärung ging nach dem Beginn ein, wie `verzichtNachBeginn`); `geringfuegigEntlohntBefreiungVerspaetet` (dieselben Felder: ein Minijob, und der Befreiungsantrag ging erst in einem späteren Kalendermonat ein, wie `inSpaeteremMonat`); `nurZusammenKeinMinijob` (die Felder von `geringfuegigEntlohnt`: allein bis zur Grenze, mit den anderen Beschäftigungen aber kein Minijob); `nichtGeringfuegigEntlohnt` (das Gegenteil von `geringfuegigEntlohnt`: allein oder mit den anderen Beschäftigungen kein Minijob); `minijobNebenHauptbeschaeftigung` (die 11 Felder von `geringfuegigEntlohnt` – mit denen der Entgeltumwandlung, aber ohne die Elternzeit, auch nicht wahlweise –: Entgelt bis zur Grenze und eine Hauptbeschäftigung – arbeitslosenversicherungsfrei auch als zweiter Minijob); `hoechstensGeringverdienergrenze` (Betrag, dazu Beginn der Beschäftigung, Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge; ohne diese vier rechnet der Test ohne sie und der Vorschlag verlangt eine Prüfung, wo sie entscheiden: über 0 € und bis 325 €, bei einer Tabellenspalte die
   erste Zeile oder, mit der Datumsspalte „gültig ab“ als letztem Feld, die am Beginn gültige, vor der ersten die früheste); `keinArbeitsentgelt` (Betrag, Betrag, dazu, wenn gewünscht, Beginn der Beschäftigung, Art der betrieblichen
   Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge: der erste beantwortete Betrag ist 0 €, mit diesen
   vier auch nach Abzug der Entgeltumwandlung; die mitgelieferten Formulare lassen die vier bewusst weg, weil
@@ -311,7 +317,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   dessen Jahr die Rechengrößen bestimmt, dazu, wenn gewünscht, die Spalte Art der weiteren
   Beschäftigungen – Beamtenbezüge und kurzfristige Beschäftigungen zählen dann nicht mit – und die Elternzeit:
   Die ruhende Hauptbeschäftigung zählt dann nicht); `ueberBeitragsbemessungsgrenzeOhneKurzfristige` (alle fünf Felder,
-  dahinter die 32 von `kurzfristigGegeben`: ebenso, aber nicht in einer Aushilfe, die kurzfristig ist);
+  dahinter Art der Beschäftigung und Art des Praktikums und die 32 von `kurzfristigGegeben`: ebenso, aber nicht in
+  einer Aushilfe, die kurzfristig ist, und nicht in einem Minijob; der zuerst aufgenommene Minijob neben einer
+  Hauptbeschäftigung zählt nicht);
   `ueberMassgeblicheJahresarbeitsentgeltgrenze` (Betrag,
   Betrag, Betrag, Betrag, Ja/Nein, Auswahl, Datum, Auswahl, Datum: festes bzw. erwartetes Monatsentgelt,
   Entgelte weiterer Beschäftigungen, Einmalzahlungen mit Anspruch, Stichtag, dazu Art und Beginn der
