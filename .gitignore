@@ -36,5 +36,7 @@ desktop.ini
 config/*.local.*
 # SV cases from a licensed commercial specialist portal — Kanzlei-internal, local only (2026-11-03)
 tests/fixtures/sv-vorgaben-lokal/
+# Example cases that name fields of the payroll program (tests/faelle/README.md)
+tests/faelle/**/*.local.json
 # Former SFTP upload: old tester list (hashes only), generated .htaccess/.htpasswd — local only
 deploy/.local/

@@ -1,0 +1,178 @@
+{
+  "titel": "Vereinbarte Stunden, deren Lohn genau an einer Verdienstgrenze liegt",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 8 Abs. 1 Nr. 1, § 20 Abs. 2, § 22 Abs. 1 SGB IV"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle, 100 Stunden zu 20 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "stundenlohn",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "monatsstunden",
+        "agBav": "keine",
+        "agStundenlohn": "20.00",
+        "agErwartetMonat": "2000.00",
+        "agMonatsstunden": "100.00"
+      }
+    },
+    "Minijob, 40,2 Stunden zu 15 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "stundenlohn",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "monatsstunden",
+        "agBav": "keine",
+        "agStundenlohn": "15.00",
+        "agErwartetMonat": "603.00",
+        "agMonatsstunden": "40.20"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-SL-01",
+      "titel": "100 Stunden zu 20 €: genau 2.000 €",
+      "sachverhalt": "Der Anspruch aus den vereinbarten Stunden liegt genau auf der Grenze, nicht darüber: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 100 Stunden zu 20 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["entgeltAnspruchUeberUebergangsbereich"]
+      }
+    },
+    {
+      "id": "PF-SL-02",
+      "titel": "100,5 Stunden zu 20 €: 2.010 €",
+      "sachverhalt": "Die vereinbarten Stunden ergeben mehr als die erwarteten 2.000 €; der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 100 Stunden zu 20 €",
+          "antworten": {
+            "agMonatsstunden": "100.50"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "entgeltAnspruchUeberUebergangsbereich": true
+        }
+      }
+    },
+    {
+      "id": "PF-SL-03",
+      "titel": "Minijob mit 40,2 Stunden zu 15 €: genau 603 €",
+      "sachverhalt": "Genau die Geringfügigkeitsgrenze: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 40,2 Stunden zu 15 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-SL-04",
+      "titel": "Minijob mit 43,07 Stunden zu 14 €: 602,98 €",
+      "sachverhalt": "Knapp unter der Geringfügigkeitsgrenze: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 40,2 Stunden zu 15 €",
+          "antworten": {
+            "agStundenlohn": "14.00",
+            "agErwartetMonat": "602.98",
+            "agMonatsstunden": "43.07"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-SL-05",
+      "titel": "Minijob mit 482,4 Stunden im Jahr zu 15 €: genau 603 € im Monat",
+      "sachverhalt": "Ein Zwölftel der Jahresstunden ergibt genau die Geringfügigkeitsgrenze: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 40,2 Stunden zu 15 €",
+          "antworten": {
+            "agArbeitszeitmodell": "jahresarbeitszeit",
+            "agJahresstunden": "482.40"
+          },
+          "ohne": ["agMonatsstunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobAnspruchUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-SL-06",
+      "titel": "Minijob mit 40,5 Stunden zu 15 €: 607,50 €",
+      "sachverhalt": "Die vereinbarten Stunden ergeben mehr als 603 €; der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 40,2 Stunden zu 15 €",
+          "antworten": {
+            "agMonatsstunden": "40.50"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true
+        }
+      }
+    }
+  ]
+}

@@ -23,6 +23,7 @@ import mappingsRaw from '../fixtures/export/beispiel.json';
 import { formVersion, readJson } from '../support/formFiles';
 import { note, QUESTIONNAIRE_ID } from '../support/sample';
 import type { Answers } from '../support/svCase';
+import { EXAMPLES } from '../support/svExamples';
 import {
   allowance,
   employer,
@@ -686,9 +687,7 @@ describe('how many are marked', () => {
     const asked = (answers: Answers) =>
       Object.fromEntries(Object.entries(answers).filter(([id]) => known.has(id)));
     const count = (name: string) => {
-      const { faelle } = readJson(join(__dirname, '../fixtures/sv-vorgaben', `${name}.json`)) as {
-        faelle: { person: Answers; arbeitgeber: Answers }[];
-      };
+      const faelle = EXAMPLES.filter((c) => c.file === `${name}.json`);
       const marked = faelle.filter((c) => rare(asked(c.person), asked(c.arbeitgeber)));
       return `${name}: ${marked.length} of ${faelle.length}`;
     };

@@ -1,22 +1,10 @@
 // Personalfragebogen 1.4.0: the SV proposals corrected after the audit of December 2026. Each case
 // names what 1.3.0 (published, frozen) proposes and what 1.4.0 must propose; the reasons stand in
 // docs/rechtliches.md. "(p)" = "bitte prüfen". Fictitious persons. Not legal advice.
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { visibleFields } from '../../src/logic/form';
 import { HINT_TESTS } from '../../src/logic/hints';
 import { ANLAGE_16 } from '../support/anlage16';
-import { readJson } from '../support/formFiles';
-import {
-  actual,
-  assess,
-  masked,
-  shownValue,
-  wanted,
-  type Answers,
-  type Expected,
-} from '../support/svCase';
+import { assess, shownValue, type Answers } from '../support/svCase';
 import {
   allowance,
   before,
@@ -1748,35 +1736,5 @@ describe('mehrAls26WochenUeber20Stunden', () => {
     const long: [string, string, string][] = [['2025-08-01', '2026-06-30', '25']];
     expect(run(long, '2026-07-01', '2026-07-31', ['teilzeit', null])?.holds).toBe(false);
     expect(run(long, '2026-07-01', '2026-07-31', ['vollzeit', '20'])?.holds).toBe(false);
-  });
-});
-
-// Every official and published example that 1.0.0 is tested with stays right in 1.4.0.
-const FIXTURES = fileURLToPath(new URL('../fixtures/sv-vorgaben/', import.meta.url));
-interface Example {
-  id: string;
-  erwartet: Expected;
-  person: Answers;
-  arbeitgeber: Answers;
-  nichtAbbildbar?: string;
-}
-const EXAMPLES = readdirSync(FIXTURES)
-  .filter((name) => name.endsWith('.json'))
-  .flatMap((name) => (readJson(join(FIXTURES, name)) as { faelle: Example[] }).faelle)
-  .filter((c) => c.nichtAbbildbar === undefined);
-
-describe('the examples of tests/fixtures/sv-vorgaben in 1.4.0', () => {
-  it.each(EXAMPLES.map((c) => [c.id, c] as const))('%s', (_id, c) => {
-    // The start of the studies is no longer asked: nothing used it (audit 2026-12-25).
-    const answers = Object.fromEntries(
-      Object.entries(c.person).filter(([id]) => id !== 'studienbeginnGeplant'),
-    );
-    const app = actual(assess(answers, c.arbeitgeber, form));
-    const expected = wanted(c.erwartet);
-    expect({
-      pgr: app.pgr,
-      bgr: masked(app.bgr, expected.bgr ?? ''),
-      ...(expected.uebergang === undefined ? {} : { uebergang: app.uebergang }),
-    }).toEqual(expected);
   });
 });

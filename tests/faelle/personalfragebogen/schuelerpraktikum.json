@@ -1,0 +1,140 @@
+{
+  "titel": "Schülerpraktikum von weniger als einer Woche",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Schülerin einer allgemeinbildenden Schule": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2011-03-03",
+        "status": "schueler",
+        "schulart": "allgemein",
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "praktikumArt": "pflicht",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "unbezahltes Praktikum von Montag bis Freitag": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-06-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "0.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtVorNach",
+        "agPraktikumBis": "2026-06-05"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-SP-01",
+      "titel": "Schulpraktikum von Montag bis Freitag, als Vorpraktikum angegeben",
+      "sachverhalt": "Das Praktikum einer allgemeinbildenden Schule dauert weniger als eine Woche. Es ist deshalb nicht als unständig ausgeschlossen; der Vorschlag nennt das Schülerpraktikum.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin einer allgemeinbildenden Schule"
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes Praktikum von Montag bis Freitag"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": true,
+            "nennt": ["Schülerpraktikum"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SP-02",
+      "titel": "Berufliche Schule: Vorpraktikum unter einer Woche",
+      "sachverhalt": "An einer beruflichen Schule bleibt eine Beschäftigung von weniger als einer Woche als unständig ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin einer allgemeinbildenden Schule",
+          "antworten": {
+            "schulart": "beruflich"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes Praktikum von Montag bis Freitag"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendig": true
+        }
+      }
+    },
+    {
+      "id": "PF-SP-03",
+      "titel": "Schulpraktikum von Montag bis Freitag, als Studienpraktikum angegeben",
+      "sachverhalt": "Wie PF-SP-01, der Arbeitgeber wählt „während des Studiums vorgeschrieben“: 190 mit „prüfen“, kein Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin einer allgemeinbildenden Schule"
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes Praktikum von Montag bis Freitag",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true,
+            "nennt": ["Schülerpraktikum"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SP-04",
+      "titel": "Berufliche Schule: Studienpraktikum unter einer Woche",
+      "sachverhalt": "Wie PF-SP-02 bei „während des Studiums vorgeschrieben“: ausgeschlossen mit eigenem Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin einer allgemeinbildenden Schule",
+          "antworten": {
+            "schulart": "beruflich"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes Praktikum von Montag bis Freitag",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendigPflichtpraktikum": true
+        }
+      }
+    }
+  ]
+}

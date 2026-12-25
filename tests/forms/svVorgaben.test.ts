@@ -4,7 +4,8 @@
 // und möglichst viele Tests"). Five parts:
 // 1. the cases of tests/fixtures/sv-vorgaben/*.json (Geringfügigkeits-Richtlinien, Rundschreiben,
 //    DEÜV, further sources) — each with source, facts, expected Personengruppe, Beitragsgruppen and
-//    Übergangsbereich — checked in themselves and through the engine;
+//    Übergangsbereich — checked in themselves; whether the app agrees is checked case by case in every
+//    form version by the case collection (tests/faelle/), here as a whole;
 // 2. variations of the official cases whose outcome the law fixes (RV exemption, private KV) or that
 //    must not change anything (hourly wage with the same expected month);
 // 3. limits of 2026 to the cent;
@@ -14,9 +15,7 @@
 //    above the JAEG, voluntary internship without pay);
 // 5. docs/sv-vorgaben/: every case with its source, expectation and the app's proposal.
 // Fictitious persons. Not legal advice.
-import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { ANLAGE_16 } from '../support/anlage16';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { FORMS_DIR, formVersion, readJson, registeredFrom } from '../support/formFiles';
@@ -34,32 +33,18 @@ import {
   type Assessment,
   type Expected,
 } from '../support/svCase';
+import {
+  DEVIATION_GROUPS,
+  EXAMPLE_FILES,
+  EXAMPLES,
+  KNOWN_DEVIATIONS,
+  type Example,
+} from '../support/svExamples';
 
-const FIXTURE_DIR = fileURLToPath(new URL('../fixtures/sv-vorgaben/', import.meta.url));
 const PROOF = ['am Original geprüft', 'abgeleitet', 'nicht verifiziert'] as const;
 
-interface Case {
-  file: string;
-  id: string;
-  titel: string;
-  quelle: { dokument: string; fundstelle: string; kurz: string; url?: string };
-  sachverhalt: string;
-  pruefstatus: Record<string, string>;
-  erwartet: Expected;
-  person: Answers;
-  arbeitgeber: Answers;
-  nichtAbbildbar?: string;
-  angepasst?: string;
-  hinweis?: string;
-}
-
-const FILES = readdirSync(FIXTURE_DIR)
-  .filter((name) => name.endsWith('.json'))
-  .sort();
-const CASES: Case[] = FILES.flatMap((file) => {
-  const raw = readJson(join(FIXTURE_DIR, file)) as { faelle: Omit<Case, 'file'>[] };
-  return raw.faelle.map((c) => ({ ...c, file }));
-});
+type Case = Example;
+const CASES = EXAMPLES;
 const MAPPABLE = CASES.filter((c) => c.nichtAbbildbar === undefined);
 const RESULTS = new Map(CASES.map((c) => [c.id, assess(c.person, c.arbeitgeber)] as const));
 const resultOf = (c: Case): Assessment => {
@@ -67,20 +52,6 @@ const resultOf = (c: Case): Assessment => {
   if (!found) throw new Error(c.id);
   return found;
 };
-
-interface Deviation {
-  /** What the app proposes today. */
-  app: Partial<Record<Aspect, string>>;
-  /** A key of GROUPS. */
-  gruppe: string;
-}
-
-// Causes why the app differs from an official example, by letter, and the cases concerned. Both are
-// empty: every deviation found so far is fixed (CLAUDE.md, „Official examples as tests“). A new one is
-// listed here until it is decided; a fix of the definition makes the test fail until its entry is removed.
-const GROUPS: Record<string, string> = {};
-
-const KNOWN_DEVIATIONS: Record<string, Deviation> = {};
 
 /** The aspects in which the app differs from the expectation, with the app's value. */
 function deviationsOf(c: Case): Partial<Record<Aspect, string>> {
@@ -97,7 +68,7 @@ function deviationsOf(c: Case): Partial<Record<Aspect, string>> {
 
 describe('the official cases themselves', () => {
   it('come from at least one file and have unique ids', () => {
-    expect(FILES.length).toBeGreaterThan(0);
+    expect(EXAMPLE_FILES.length).toBeGreaterThan(0);
     const ids = CASES.map((c) => c.id);
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
@@ -154,7 +125,7 @@ describe('the official cases themselves', () => {
     const ids = new Set(MAPPABLE.map((c) => c.id));
     expect(Object.keys(KNOWN_DEVIATIONS).filter((id) => !ids.has(id))).toEqual([]);
     const causes = Object.values(KNOWN_DEVIATIONS).map((d) => d.gruppe);
-    expect(causes.filter((gruppe) => !(gruppe in GROUPS))).toEqual([]);
+    expect(causes.filter((gruppe) => !(gruppe in DEVIATION_GROUPS))).toEqual([]);
   });
 
   // A household Minijob (GFR-29) and an unständige Beschäftigung (BA-01) are excluded, not guessed.
@@ -168,38 +139,6 @@ describe('the official cases themselves', () => {
 });
 
 describe('the app on the official cases', () => {
-  const cases = MAPPABLE.map((c) => [c.id, c.titel, c] as const);
-
-  it.each(cases)('%s (%s): proposes Personengruppe and Beitragsgruppen', (_id, _t, c) => {
-    const r = resultOf(c);
-    expect(r.pgr?.status, r.pgr?.reason).toBe('proposed');
-    expect(r.bgr?.status, r.bgr?.reason).toBe('proposed');
-  });
-
-  // An answer the form does not ask would silently leave the case incomplete.
-  it.each(cases)('%s (%s): the form asks every answer of the case', (_id, _t, c) => {
-    expect(resultOf(c).skipped).toEqual([]);
-  });
-
-  for (const [aspect, label] of [
-    ['pgr', 'Personengruppe'],
-    ['bgr', 'Beitragsgruppen'],
-    ['uebergang', 'Übergangsbereich'],
-  ] as const) {
-    const withAspect = cases.filter(([, , c]) => wanted(c.erwartet)[aspect] !== undefined);
-    it.each(withAspect)(`%s (%s): ${label} as in the source`, (id, _t, c) => {
-      const known = KNOWN_DEVIATIONS[id]?.app[aspect];
-      const app = actual(resultOf(c))[aspect];
-      if (known === undefined) {
-        const expected = wanted(c.erwartet)[aspect] ?? '';
-        expect(aspect === 'bgr' ? masked(app, expected) : app).toBe(expected);
-      } else {
-        // Known and open: the app must still say exactly this, so any change is noticed.
-        expect(app).toBe(known);
-      }
-    });
-  }
-
   it.each(CASES.map((c) => [c.id, c] as const))(
     '%s: the app proposes keys DEÜV Anlage 16 allows',
     (_id, c) => {
@@ -1435,7 +1374,7 @@ function report(): string {
   const mappable = MAPPABLE.length;
   const open = Object.keys(KNOWN_DEVIATIONS).length;
   lines.push(
-    `${CASES.length} Fälle aus ${FILES.length} Datei(en): ${mappable} abbildbar, ${CASES.length - mappable} nicht abbildbar; ` +
+    `${CASES.length} Fälle aus ${EXAMPLE_FILES.length} Datei(en): ${mappable} abbildbar, ${CASES.length - mappable} nicht abbildbar; ` +
       `${mappable - open} gleich, ${open} abweichend. ${VARIANTS.length} abgeleitete Varianten, ${LIMITS.length} Grenzfälle.`,
     '',
     '| ID | Quelle | Sachverhalt | Erwartet | Belegt | App | Ergebnis |',
@@ -1455,7 +1394,7 @@ function report(): string {
   }
   lines.push('', '## Abweichungen', '');
   if (open === 0) lines.push('Keine.');
-  for (const [gruppe, text] of Object.entries(GROUPS)) {
+  for (const [gruppe, text] of Object.entries(DEVIATION_GROUPS)) {
     const ids = Object.entries(KNOWN_DEVIATIONS).filter(([, d]) => d.gruppe === gruppe);
     if (ids.length === 0) continue;
     lines.push(`- **${gruppe} – ${text}:** ${ids.map(([id]) => id).join(', ')}`);
