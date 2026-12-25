@@ -2,10 +2,13 @@
 // the facts, people decide the status. A hint combines answers of any roles and named tests (pure
 // functions, e.g. the Regelaltersgrenze from the birth date). Informational only — hints never
 // block and are never sealed, so verification stays independent of other roles.
+import { calendarEntries, describeCalendar, entriesOutside, entryText } from './calendar';
 import { describeCondition, evaluateCondition, forEachLeaf } from './conditions';
-import { ageOn, dayNumber, formatGermanDate, isIsoDate, MONTH_NAMES } from './dates';
+import { ageOn, dayNumber, formatGermanDate, isIsoDate, isIsoMonth, MONTH_NAMES } from './dates';
 import { displayValue } from './display';
 import { fieldLabelIn, fieldsById, roleLabel, takenOverValue, visibility } from './form';
+import { tableRows } from './interview';
+import { firstNamed } from './issues';
 import { canonicalize } from './jcs';
 import {
   berufsmaessigNachVorbeschaeftigungen,
@@ -16,6 +19,7 @@ import {
   zeitgrenze,
   type ShortTermJob,
 } from './kurzfristig';
+import { columnShown } from './normalize';
 import { listCodesOf, optionsOf, validityByName, validityNote, validOn } from './options';
 import type {
   CheckHint,
@@ -3355,7 +3359,63 @@ export function fillingHints(
   const earlier = fromRoleHints(questionnaire, definition, values.valueOf)
     .filter((hint) => hint.role === role && hint.earlier)
     .map(({ id, message, detail, fields: ids }) => ({ id, message, detail, fields: ids }));
-  return [...defined, ...earlier];
+  return [...defined, ...earlier, ...calendarHints(definition, role, values.valueOf)];
+}
+
+/**
+ * Days marked in a calendar that shows another month by now: its month was changed afterwards, and
+ * the calendar, which offers to remove them, is not asked again (audit 2026-12-25).
+ */
+function calendarHints(
+  definition: FormDefinition,
+  role: RoleId,
+  valueOf: (id: FieldId) => FieldValue,
+): (HintResult & { fields: FieldId[] })[] {
+  const fields = fieldsById(definition);
+  return definition.sections
+    .flatMap((section) => section.fields)
+    .filter((field) => field.role === role)
+    .flatMap((field) => {
+      const rows = field.columns
+        ? tableRows(valueOf(field.id))
+        : [{ [field.id]: valueOf(field.id) }];
+      return (field.columns ?? [field]).flatMap((calendar) => {
+        const month = calendar.monthFrom === undefined ? null : valueOf(calendar.monthFrom);
+        if (calendar.monthFrom === undefined || typeof month !== 'string' || !isIsoMonth(month)) {
+          return [];
+        }
+        const detail = rows.flatMap((row, i) => {
+          if (field.columns && !columnShown(calendar, row)) return [];
+          const outside = entriesOutside(calendarEntries(row[calendar.id]), month);
+          if (outside.length === 0) return [];
+          const days = describeCalendar(outside.map(entryText), calendar.options ?? []);
+          return [
+            field.columns ? `${rowName(field, row) || `Zeile ${i + 1}`}: ${days}.` : `${days}.`,
+          ];
+        });
+        if (detail.length === 0) return [];
+        const monthLabel = fieldLabelIn(fields, calendar.monthFrom);
+        return [
+          {
+            id: `calendarOutside:${calendar.id}`,
+            message: `„${calendar.label}“: Es sind Tage außerhalb des angegebenen Monats markiert (${monthLabel}: ${germanMonth(month)}).`,
+            detail: firstNamed(detail),
+            fields: [field.id, calendar.monthFrom],
+          },
+        ];
+      });
+    });
+}
+
+/** What a row of a table is called: its `rowTitle` answers. */
+function rowName(table: FieldDefinition, row: Record<string, FieldValue>): string {
+  return (table.rowTitle ?? [])
+    .flatMap((id) => {
+      const column = table.columns?.find((candidate) => candidate.id === id);
+      const value = row[id] ?? null;
+      return column && value !== null ? [displayValue(column, value)] : [];
+    })
+    .join(' · ');
 }
 
 interface FromRoleHint extends HintResult {

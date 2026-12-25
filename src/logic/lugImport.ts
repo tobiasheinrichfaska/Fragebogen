@@ -76,12 +76,19 @@ export interface NeededInput {
   context: { label: string; value: string }[];
 }
 
+/** The text typed or picked in the box of an input with a list, and the value it was entered as. */
+export interface TypedInput {
+  text: string;
+  value: string;
+}
+
 /**
- * What the box of an input with a list shows: the typed text, else the value in use — a part read in
- * later may bring it or change it.
+ * What the box of an input with a list shows: the typed text while it still stands for the value in
+ * use, else that value — a part read in later may bring it, and questionnaires joined or taken apart
+ * have entries of their own.
  */
-export function inputText(needed: NeededInput, typed: string | undefined): string {
-  if (typed !== undefined) return typed;
+export function inputText(needed: NeededInput, typed: TypedInput | undefined): string {
+  if (typed?.value.trim() === needed.value) return typed.text;
   const chosen = needed.input.options?.find((option) => option.value === needed.value);
   return chosen ? `${chosen.value} – ${chosen.label}` : needed.value;
 }

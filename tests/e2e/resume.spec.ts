@@ -538,3 +538,46 @@ test('the own bookmark opened again fills the questionnaire continued', async ({
     'Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.',
   );
 });
+
+// Audit 2026-12-25: the same for a questionnaire opened from its file; only „Fortsetzen“ was guarded.
+test('a link of another firm does not fill a questionnaire opened from its file', async ({
+  page,
+}, testInfo) => {
+  await serve(page);
+  await startEmployer(page);
+  await page.getByRole('button', { name: /^Unterbrechen/ }).click();
+  const [saved] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Zwischenstand speichern' }).click(),
+  ]);
+  const file = testInfo.outputPath('beispiel.json');
+  await saved.saveAs(file);
+  await expect.poll(() => stored(page)).toBeNull();
+
+  await page.goto(
+    `${ORIGIN}/index.html#stammdaten=1&formular=sofortmeldung&firma=Zweite+Bau+GmbH&betriebsnummer=12345671`,
+  );
+  await page.getByRole('button', { name: 'Fragebogen schließen' }).click();
+  await page.locator('input[type=file]').first().setInputFiles(file);
+  await page.getByRole('button', { name: 'Weitermachen' }).click();
+  await expect(page.locator('main')).toContainText(
+    'Die Stammdaten aus Ihrem Lesezeichen wurden nicht übernommen, weil in diesem Fragebogen schon andere stehen.',
+  );
+  await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+  await expect(page.locator('main')).toContainText('Beispiel Bau GmbH');
+  await expect(page.locator('main')).not.toContainText('Zweite Bau GmbH');
+  await expect(page.locator('main')).not.toContainText('12345671');
+});
+
+// Audit 2026-12-25: the second click closed the message that had just moved up, unread.
+test('a double click on „Schließen“ closes one message, not the next one too', async ({ page }) => {
+  await serve(page);
+  await page.goto(`${ORIGIN}/`);
+  await page.evaluate(() => localStorage.setItem('fragebogen-angefangen', '{"x":1}'));
+  await page.goto(`${ORIGIN}/index.html#stammdaten=2&firma=X`);
+  const close = page.getByRole('button', { name: 'Meldung schließen' });
+  await expect(close).toHaveCount(2);
+  await close.first().dblclick();
+  await expect(close).toHaveCount(1);
+  await expect(page.locator('.banner')).toContainText('Stammdaten-Link:');
+});

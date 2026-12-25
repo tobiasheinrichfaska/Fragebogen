@@ -341,9 +341,9 @@ function Workspace({
   const [readInTurn] = useState(inTurn);
   // Whether the Kanzlei station holds files read in, kept nowhere else.
   const [inboxFilled, setInboxFilled] = useState(false);
-  // The questionnaire „Fortsetzen“ opened: the link that was opened meanwhile may be another firm's, so
-  // it fills this one only where nothing there contradicts it (audit 2026-12-25).
-  const [continued, setContinued] = useState<string | undefined>();
+  // The questionnaire opened from a file or with „Fortsetzen“: the link the app was opened with may be
+  // another firm's, so it fills this one only where nothing there contradicts it (audit 2026-12-25).
+  const [broughtIn, setBroughtIn] = useState<string | undefined>();
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   // The access notice of the local configuration, asked once per visit unless remembered.
   const [accessOpen, setAccessOpen] = useState(accessNeeded);
@@ -475,7 +475,7 @@ function Workspace({
     if (!filled.ok) return { session: next };
     // Asked only until the link has filled it: an answer changed since is no other firm's.
     const foreign =
-      next.questionnaire.questionnaireId === continued &&
+      next.questionnaire.questionnaireId === broughtIn &&
       next.masterData === undefined &&
       holdsOtherMasterData(next.questionnaire, next.form, remembered.data);
     if (filled.applied.length === 0 && filled.skipped.length === 0) {
@@ -586,6 +586,7 @@ function Workspace({
       });
     }
     setSession(opened.session);
+    setBroughtIn(opened.session.questionnaire.questionnaireId);
     setScreen({ kind: 'roles' });
     setBanner(opened.message);
   };
@@ -627,7 +628,7 @@ function Workspace({
   // (Chrome evaluation 2026-11-13, part 3 B26). The questionnaire it was made of marks it as made (B11).
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfMade, setPdfMade] = useState<
-    { questionnaire: Questionnaire; file: BannerMessage['file'] } & MadePdf
+    { questionnaire: Questionnaire; file: BannerMessage['file']; handedOver: boolean } & MadePdf
   >();
   const pdf = async (password?: string) => {
     if (!session || pdfBusy) return;
@@ -636,9 +637,18 @@ function Workspace({
     await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
     try {
       const result = await createPdf(session, { password });
-      report({ ...result.message, onDelivered: delivered(session) });
       const { tone, file } = result.message;
-      if (tone === 'success') setPdfMade({ questionnaire: session.questionnaire, password, file });
+      report({
+        ...result.message,
+        onDelivered: () => {
+          delivered(session)();
+          setPdfMade((now) => (now && now.file === file ? { ...now, handedOver: true } : now));
+        },
+      });
+      if (tone === 'success') {
+        const handedOver = file?.delivery.download === true;
+        setPdfMade({ questionnaire: session.questionnaire, password, file, handedOver });
+      }
       // Something done while the page stood still wins; the PDF shows the state it was made for.
       if (currentSession.current !== session) return;
       setSession(result.session);
@@ -646,7 +656,12 @@ function Workspace({
       setPdfBusy(false);
     }
   };
-  const madePdf = pdfMade?.questionnaire === session?.questionnaire ? pdfMade : undefined;
+  // On a phone nothing is downloaded: until it is shared or stored, the PDF is only in its message.
+  const madePdf =
+    pdfMade?.questionnaire === session?.questionnaire &&
+    (pdfMade?.handedOver === true || (banner !== undefined && banner.file === pdfMade?.file))
+      ? pdfMade
+      : undefined;
   // The message of a PDF that opens another way than chosen now goes: its „Teilen“ would hand it out.
   const onProtectionChosen = (password: string | undefined) =>
     setBanner((now) =>
@@ -751,7 +766,7 @@ function Workspace({
     }
     // Still saved nowhere else: kept in the browser until a PDF or an interim file exists.
     setSession({ ...opened.session, dirty: true });
-    setContinued(opened.session.questionnaire.questionnaireId);
+    setBroughtIn(opened.session.questionnaire.questionnaireId);
     setScreen({ kind: 'roles' });
     setBanner(opened.message);
   };

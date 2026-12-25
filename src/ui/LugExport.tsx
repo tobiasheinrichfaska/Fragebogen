@@ -17,6 +17,7 @@ import {
   neededInputs,
   type NeededInput,
   type SheetRow,
+  type TypedInput,
 } from '../logic/lugImport';
 import type { FormDefinition, Questionnaire } from '../logic/model';
 import { encodeWindows1252 } from '../logic/windows1252';
@@ -349,11 +350,11 @@ function InputPicker({
   onValue: (value: string) => void;
 }) {
   const options = needed.input.options ?? [];
-  const [typedText, setTypedText] = useState<string | undefined>();
+  const [typed, setTyped] = useState<TypedInput | undefined>();
   return (
     <SearchSelect
       options={options}
-      text={inputText(needed, typedText)}
+      text={inputText(needed, typed)}
       labelledBy={`input-${needed.input.id}`}
       show={(option) => `${option.value} – ${option.label}`}
       placeholder={
@@ -361,13 +362,13 @@ function InputPicker({
           ? 'Name suchen oder Nummer eintippen'
           : 'Tippen, um die Liste zu filtern'
       }
-      onText={(typed) => {
-        setTypedText(typed);
+      onText={(text) => {
+        setTyped({ text, value: text });
         // Text that is neither an entry nor a fitting number is named at the box and blocks the file.
-        onValue(typed);
+        onValue(text);
       }}
       onPick={(option) => {
-        setTypedText(`${option.value} – ${option.label}`);
+        setTyped({ text: `${option.value} – ${option.label}`, value: option.value });
         onValue(option.value);
       }}
     />

@@ -39,6 +39,16 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
   const [typed, setTyped] = useState('');
   const [message, setMessage] = useState<BannerMessage | undefined>();
   if (!role) return null;
+  /** The message is about the signature that was refused: it goes once that one changes. */
+  const changing =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      set(value);
+      setMessage(undefined);
+    };
+  const changeMethod = changing(setMethod);
+  const changeStrokes = changing(setStrokes);
+  const changeTyped = changing(setTyped);
   const definition = session.form.definition;
 
   const methods: { id: Method; label: string }[] = [
@@ -116,7 +126,7 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
           chosen={method}
           onChoose={(key) => {
             const chosen = methods.find((m) => m.id === key);
-            if (chosen) setMethod(chosen.id);
+            if (chosen) changeMethod(chosen.id);
           }}
           selectOnArrow
         />
@@ -124,8 +134,8 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
 
       {method === 'drawn' && (
         <div className="signature">
-          <SignaturePad strokes={strokes} onChange={setStrokes} />
-          <button type="button" className="link" onClick={() => setStrokes([])}>
+          <SignaturePad strokes={strokes} onChange={changeStrokes} />
+          <button type="button" className="link" onClick={() => changeStrokes([])}>
             Unterschrift löschen
           </button>
           {strokesFull(strokes) && (
@@ -144,7 +154,7 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
             maxLength={TYPED_NAME_MAX}
             autoComplete="off"
             spellCheck={false}
-            onChange={(e) => setTyped(e.target.value)}
+            onChange={(e) => changeTyped(e.target.value)}
           />
         </label>
       )}

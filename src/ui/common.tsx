@@ -7,6 +7,7 @@ import type { FormDefinition, Questionnaire } from '../logic/model';
 import { describeValidity } from '../logic/validity';
 import { keyedLines } from './fieldKinds';
 import { focusHeading } from './focus';
+import { contentMoved } from './strayClicks';
 
 /** Said next to the button that opened a file, while the file is read. */
 export const READING_TEXT = 'Wird gelesen … Bei einem Scan oder Foto kann das eine Weile dauern.';
@@ -43,8 +44,10 @@ export function Banner({ message, onClose }: { message: BannerMessage; onClose?:
     if (outcome !== 'cancelled') message.onDelivered?.();
   };
   // The button goes with the message: the focus goes to the heading of its card, a message above the
-  // cards leaves it to the first one (audit 2026-12-24).
+  // cards leaves it to the first one (audit 2026-12-24). The second click of a double click does not
+  // close the message that moves up.
   const close = () => {
+    contentMoved();
     const banner = ref.current;
     focusHeading(banner?.closest<HTMLElement>('.card') ?? banner?.parentElement ?? null);
     onClose?.();

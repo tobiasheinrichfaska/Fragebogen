@@ -8,7 +8,13 @@ import {
   requirementText,
   transmissionBlockers,
 } from '../logic/requirements';
-import { roleStates, takeOverOffered, type RoleState, type Session } from '../logic/session';
+import {
+  allPartsDone,
+  roleStates,
+  takeOverOffered,
+  type RoleState,
+  type Session,
+} from '../logic/session';
 import type { TransferOffer } from '../logic/transferLink';
 import { Banner, Card, FormScope, READING_TEXT } from './common';
 import { useProtection, type MadePdf } from './useProtection';
@@ -26,7 +32,7 @@ interface Props {
   takingOver: boolean;
   onPdf: (password: string | undefined) => void;
   pdfBusy: boolean;
-  /** The PDF of exactly this state, once it has been made. */
+  /** The PDF of exactly this state, once it has been made and while it is at hand. */
   madePdf: MadePdf | undefined;
   onProtectionChosen: (password: string | undefined) => void;
   onClose: () => void;
@@ -232,6 +238,7 @@ export function RolesScreen(props: Props) {
         </div>
         <TransferLinkSection
           transfer={transfer}
+          recipient={allPartsDone(session) ? session.form.definition.recipient.label : undefined}
           choice={protection.choice}
           onRequest={() => protection.withProtection(() => undefined)}
           onLinkCopied={onLinkCopied}

@@ -20,7 +20,7 @@ interface Props {
   onPdf: (password: string | undefined) => void;
   /** The PDF is being written (the page stands still for seconds). */
   pdfBusy: boolean;
-  /** The PDF of exactly this state, once it has been made. */
+  /** The PDF of exactly this state, once it has been made and while it is at hand. */
   madePdf: MadePdf | undefined;
   onProtectionChosen: (password: string | undefined) => void;
   transfer: TransferOffer;
@@ -117,6 +117,7 @@ export function DoneScreen({
       </div>
       <TransferLinkSection
         transfer={transfer}
+        recipient={done ? session.form.definition.recipient.label : undefined}
         choice={protection.choice}
         onRequest={() => protection.withProtection(() => undefined)}
         onLinkCopied={onLinkCopied}

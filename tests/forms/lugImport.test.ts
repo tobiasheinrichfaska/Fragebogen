@@ -1170,14 +1170,17 @@ describe('Windows-1252', () => {
 
 // Audit 2026-12-23: the box kept its first text while the sheet and the file used the new number.
 describe('the box of an input with a list', () => {
-  const insurer = (q: Questionnaire) => {
-    const found = neededInputs(q, definition, mapping(), {}).find((n) => n.input.id === 'kasse');
+  const insurer = (q: Questionnaire, entered: Record<string, string> = {}) => {
+    const found = neededInputs(q, definition, mapping(), entered).find(
+      (n) => n.input.id === 'kasse',
+    );
     if (!found) throw new Error('no insurer input');
     return found;
   };
-  const person = (krankenkasse: string) =>
+  const person = (krankenkasse: string, entered?: Record<string, string>) =>
     insurer(
       filled('person', { ...PERSON, krankenkasse }, createQuestionnaire(QUESTIONNAIRE_ID, form)),
+      entered,
     );
 
   it('shows the value in use until something is typed', () => {
@@ -1189,8 +1192,21 @@ describe('the box of an input with a list', () => {
   });
 
   it('keeps what was typed, an emptied box too', () => {
+    const typed = (text: string) =>
+      inputText(person('Techniker Krankenkasse', { kasse: text }), { text, value: text });
+    expect(typed('Beisp')).toBe('Beisp');
+    expect(typed(' Beisp ')).toBe(' Beisp ');
+    expect(typed('')).toBe('');
+  });
+
+  // Audit 2026-12-25: joined or taken apart, a questionnaire goes on with other entries; the box
+  // still named the insurer picked before, the import file another one.
+  it('shows the value in use once another entry takes the place of the picked one', () => {
+    const picked = { text: '87654321 – Beispiel-Kasse', value: '87654321' };
+    expect(inputText(person('Techniker Krankenkasse', { kasse: '87654321' }), picked)).toBe(
+      picked.text,
+    );
     const tk = person('Techniker Krankenkasse');
-    expect(inputText(tk, 'Beisp')).toBe('Beisp');
-    expect(inputText(tk, '')).toBe('');
+    expect(inputText(tk, picked)).toBe(tk.value);
   });
 });

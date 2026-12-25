@@ -20,6 +20,7 @@ import {
   press,
   protect,
   requestLink,
+  sign,
   TEST_APP,
   toOverview,
 } from '../app';
@@ -508,6 +509,29 @@ test('a refused signature says why where the button is', async ({ page }) => {
   await expect(
     app.getByRole('alert').filter({ hasText: 'Die gezeichnete Unterschrift ist zu kurz.' }),
   ).toBeInViewport({ ratio: 1 });
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: „zu kurz“ stayed above the button over a full signature and over „Namen tippen“.
+test('the message about a refused signature goes once the signature changes', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
+  await press(app, 'Weiter zum Abschluss');
+  await app.locator('label.confirm input').check();
+  const pad = app.locator('canvas.signature-pad');
+  const message = app.getByRole('alert').filter({ hasText: 'zu kurz' });
+  const refuse = async () => {
+    await pad.click();
+    await press(app, 'Unterschreiben und abschließen');
+    await expect(message).toBeVisible();
+  };
+  await refuse();
+  await sign(page);
+  await expect(message).toHaveCount(0);
+
+  await press(app, 'Unterschrift löschen');
+  await refuse();
+  await app.getByText('Namen tippen').click();
+  await expect(message).toHaveCount(0);
   await expectQuiet(page, found);
 });
 

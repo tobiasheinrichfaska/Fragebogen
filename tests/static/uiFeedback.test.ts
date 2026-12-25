@@ -6,13 +6,14 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { MasterDataEntry } from '../../src/logic/masterDataCatalog';
-import { currentPart } from '../../src/logic/questionnaire';
+import { createQuestionnaire, currentPart } from '../../src/logic/questionnaire';
 import { answer, enterRole, startSession, stepsFor, type Session } from '../../src/logic/session';
 import { copyFeedback, keyedLines, rowAfterRemoval, typedSince } from '../../src/ui/fieldKinds';
 import { InterviewScreen } from '../../src/ui/InterviewScreen';
 import { EntryInput } from '../../src/ui/MasterDataLinkForm';
 import { unreadableFile } from '../../src/ui/pdfActions';
 import { TableStep } from '../../src/ui/TableStep';
+import { TransferLinkSection } from '../../src/ui/TransferLinkSection';
 import { registeredFrom } from '../support/formFiles';
 import { QUESTIONNAIRE_ID, tableForm } from '../support/sample';
 
@@ -45,6 +46,32 @@ describe('copy feedback (finding 4)', () => {
     expect(link).toContain("setCopied({ text: url, outcome: 'ok' })");
     expect(link).toContain("setCopied({ text: url, outcome: 'manual' })");
     expect(link).not.toMatch(/copied === '/);
+  });
+});
+
+// Audit 2026-12-25: with every part done the link still went to „die Person, die als Nächstes ausfüllt“.
+describe('whom a link to pass on is for', () => {
+  const markup = (recipient: string | undefined) =>
+    renderToStaticMarkup(
+      createElement(TransferLinkSection, {
+        transfer: {
+          kind: 'link',
+          url: 'https://fragebogen.test/#x',
+          base: 'https://fragebogen.test/',
+          questionnaire: createQuestionnaire(QUESTIONNAIRE_ID, tableForm()),
+          interim: false,
+        },
+        recipient,
+        choice: undefined,
+        onRequest: noop,
+        onLinkCopied: noop,
+      }),
+    );
+
+  it('is the next person while someone fills in, then the recipient of the form', () => {
+    expect(markup(undefined)).toContain('nur an die Person, die als Nächstes ausfüllt.');
+    expect(markup('Lohnabrechnende Stelle')).toContain('nur an: Lohnabrechnende Stelle.');
+    expect(markup('Lohnabrechnende Stelle')).not.toContain('als Nächstes');
   });
 });
 
