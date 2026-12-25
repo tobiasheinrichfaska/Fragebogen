@@ -312,9 +312,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   (Auswahl, Datum, Datum: Art der Beschäftigung, Ende des Praktikums und Befristung, dahinter alle 33 Felder: ein Minijob
   und nicht kurzfristig; außer bei einer Aushilfe zählen die beiden Daten, kurzfristig sind dann höchstens drei Monate;
   ohne Entgelt nie); `hoechstensDreiMonate`
-  und `nichtHoechstensDreiMonate` (Datum, Datum, Datum: Beginn, befristet bis, Praktikum bis – eines der beiden Enden
-  liegt höchstens drei Monate nach dem Beginn bzw. keines; dahinter, wenn gewünscht, Ja/Nein „landwirtschaftlicher
-  Betrieb“: dann 15 Wochen); `kuerzerAlsEineWocheOhneMinijob` (Datum, dahinter die Felder von
+  (Datum, Datum, Datum: Beginn, befristet bis, Praktikum bis – eines der beiden Enden liegt höchstens drei Monate
+  nach dem Beginn; dahinter, wenn gewünscht, Ja/Nein „landwirtschaftlicher Betrieb“: dann 15 Wochen);
+  `nichtHoechstensVierWochen` (dieselben drei Daten: keines der beiden Enden liegt höchstens vier Wochen nach dem Beginn); `kuerzerAlsEineWocheOhneMinijob` (Datum, dahinter die Felder von
   `geringfuegigEntlohnt`: bis zu diesem Tag weniger als eine Woche und kein Minijob); `kuerzerAlsEineWoche` (Datum, Datum: vom ersten bis zum zweiten
   weniger als sieben Tage); `hoechstensGeringfuegigkeitsgrenze` und `ueberGeringfuegigkeitsgrenze` (Betrag, Betrag, Betrag,
   Ja/Nein, Datum: festes Monatsentgelt, erwarteter Monatsverdienst – es zählt der beantwortete –,

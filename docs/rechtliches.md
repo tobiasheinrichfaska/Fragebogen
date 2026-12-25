@@ -536,6 +536,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Richtlinien keinen eigenen Fall.
   Vor einer geplanten festen Arbeit und im Urlaubssemester nennt es nur die TK (Fachinformation, April
   2026); die Richtlinien nennen beides nicht → 101, prüfen. Vorhaben nach der Schule offen → 110, prüfen.
+  Ebenso beim Status „etwas anderes“, dessen Beschreibung keine Regel liest, zum Beispiel zwischen Studienabschluss und
+  erster Stelle (für diesen Fall _keine Stelle in den Richtlinien gefunden_); ein Prüfhinweis nennt die Beschreibung.
   Frühere Beschäftigungen zählen bei Personen, die aus dem Berufsleben ausgeschieden sind, erst danach (B
   2.3.3.3; die Altersvollrente steht dort nur als Beispiel): ebenso ab dem Beginn der Altersrente eines
   Versorgungswerks, einer Pension wegen Alters oder einer vollen Altersrente aus dem Ausland.
@@ -639,7 +641,10 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   der Land- und Forstwirtschaft, höchstens 180 Tage im Jahr, keine Fachkräfte (Abs. 3); 25 % und 5 %
   höchstens bei 19 € je Stunde (Abs. 4 Nr. 1). Der Fragebogen weist den Arbeitgeber auf einen unpassenden
   Satz hin und sperrt nicht: Einzelne Einsätze von je höchstens 18 Tagen, ein Forstbetrieb oder ein
-  Durchschnitt unter 19 € können passen.
+  Durchschnitt unter 19 € können passen. Für Werkstudenten und nicht vorgeschriebene Praktika fragt er keine
+  Arbeitstage; der Hinweis auf die 18 Tage kommt dort, wenn die Zeit nicht auf höchstens vier Wochen begrenzt ist.
+- **Erstes oder weiteres Dienstverhältnis:** Auch Ruhegelder sind Arbeitslohn (§ 19 Abs. 1 S. 1 Nr. 2 EStG); wer
+  daneben arbeitet, bezieht Arbeitslohn von mehreren Arbeitgebern (§ 38b Abs. 1 S. 2 Nr. 6 EStG). Der Hilfetext sagt es.
 - **Wohnsitz im Ausland und Lohnsteuer** (seit 1.4.0): Beschränkt Einkommensteuerpflichtige gehören in Steuerklasse I
   (§ 38b Abs. 1 S. 2 Nr. 1 Buchst. b EStG), III bis V setzen unbeschränkte Steuerpflicht beider Ehegatten voraus
   (Nr. 3 bis 5). Eine andere Klasse kann trotzdem stimmen: mit einer Wohnung in Deutschland oder auf Antrag

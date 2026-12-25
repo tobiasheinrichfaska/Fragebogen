@@ -296,7 +296,7 @@ describe('check hints — definition rules', () => {
       'minijobStattKurzfristig',
       'monatserster',
       'nichtGeringfuegigEntlohnt',
-      'nichtHoechstensDreiMonate',
+      'nichtHoechstensVierWochen',
       'nichtImUebergangsbereich',
       'nichtKurzfristigGegeben',
       'nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze',

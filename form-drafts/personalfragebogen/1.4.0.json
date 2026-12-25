@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T04:50",
+  "revised": "2026-12-25T04:55",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -2764,7 +2764,7 @@
           "type": "choice",
           "label": "Erstes oder weiteres Dienstverhältnis",
           "question": "Welches Dienstverhältnis ist diese Beschäftigung für die Lohnsteuer?",
-          "help": "Haben Sie nur diesen Arbeitgeber, ist es das erste. Arbeiten Sie gleichzeitig für mehrere Arbeitgeber, legen Sie fest, welches das erste ist; für jedes weitere gilt Steuerklasse VI. Ohne Angabe muss Ihr Arbeitgeber Steuerklasse VI anwenden.",
+          "help": "Haben Sie nur diesen Arbeitgeber und keine Pension oder Betriebsrente, von der Lohnsteuer abgezogen wird, ist es das erste. Arbeiten Sie gleichzeitig für mehrere Arbeitgeber, legen Sie fest, welches das erste ist; für jedes weitere gilt Steuerklasse VI. Eine solche Pension oder Betriebsrente zählt dabei wie ein weiterer Arbeitgeber. Ohne Angabe muss Ihr Arbeitgeber Steuerklasse VI anwenden.",
           "required": true,
           "showIf": {
             "not": {
@@ -5264,7 +5264,7 @@
           "type": "choice",
           "label": "Art der Lohnsteuer",
           "question": "Wie soll die Lohnsteuer erhoben werden?",
-          "help": "2 % gibt es nur im Minijob, für den Sie den Rentenbeitrag für Minijobs zahlen (15 %) oder, wenn die Person für diese Beschäftigung zugunsten eines berufsständischen Versorgungswerks befreit ist, Rentenbeiträge dorthin gehen; 20 % gibt es nur in einem Minijob ohne den Rentenbeitrag für Minijobs, zum Beispiel wenn mehrere Minijobs zusammengerechnet werden. 25 % sind nur für eine gelegentliche Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen möglich, die nicht regelmäßig wiederkehrt: höchstens 150 € je Arbeitstag (außer bei unvorhersehbarem, sofortigem Bedarf) und höchstens 19 € je Stunde. 5 % gelten nur für typische, nicht ganzjährig anfallende Arbeiten in der Land- und Forstwirtschaft: höchstens 180 Tage im Kalenderjahr und 19 € je Stunde. Sonst wählen Sie die Lohnsteuermerkmale. Bei einer Pauschalsteuer ohne Abruf der Lohnsteuermerkmale ist für die Kirchensteuer gegebenenfalls eine Erklärung der Person nach amtlichem Muster nötig (eigenes Formular).",
+          "help": "2 % gibt es nur im Minijob, für den Sie den Rentenbeitrag für Minijobs zahlen (15 %) oder, wenn die Person für diese Beschäftigung zugunsten eines berufsständischen Versorgungswerks befreit ist, Rentenbeiträge dorthin gehen; 20 % gibt es nur in einem Minijob ohne den Rentenbeitrag für Minijobs, zum Beispiel wenn mehrere Minijobs zusammengerechnet werden. 25 % sind nur für eine gelegentliche Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen möglich, die nicht regelmäßig wiederkehrt: höchstens 150 € je Arbeitstag (außer bei unvorhersehbarem, sofortigem Bedarf) und höchstens 19 € je Stunde. 5 % gelten nur für typische, nicht ganzjährig anfallende Arbeiten in der Land- und Forstwirtschaft: höchstens 180 Tage im Kalenderjahr und 19 € je Stunde, nicht für land- und forstwirtschaftliche Fachkräfte. Sonst wählen Sie die Lohnsteuermerkmale. Bei einer Pauschalsteuer ohne Abruf der Lohnsteuermerkmale ist für die Kirchensteuer gegebenenfalls eine Erklärung der Person nach amtlichem Muster nötig (eigenes Formular).",
           "required": true,
           "purpose": "Lohnsteuerabzug nach ELStAM oder Pauschalierung (§ 40a EStG)",
           "showIf": {
@@ -7367,6 +7367,15 @@
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2, 2.3.3.5"
     },
     {
+      "id": "situationSonstiges",
+      "when": {
+        "field": "status",
+        "equals": "sonstiges"
+      },
+      "message": "Die Person hat beim Status „etwas anderes“ gewählt und ihre Situation selbst beschrieben („Andere Situation“). Die Vorschläge werten diese Beschreibung nicht aus: bitte lesen und danach beurteilen. Eine Aushilfe, eine Werkstudententätigkeit oder ein Praktikum von höchstens drei Monaten kann über der Geringfügigkeitsgrenze berufsmäßig und dann versicherungspflichtig sein, zum Beispiel zwischen Studienabschluss und erster Stelle.",
+      "source": "§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+    },
+    {
       "id": "kurzfristigUrlaubssemester",
       "when": {
         "all": [
@@ -7507,6 +7516,10 @@
               {
                 "field": "planNachSchule",
                 "equals": "offen"
+              },
+              {
+                "field": "status",
+                "equals": "sonstiges"
               }
             ]
           }
@@ -7550,7 +7563,7 @@
           "ruhendeBeschaeftigung"
         ]
       },
-      "message": "Nicht vorgeschriebenes Praktikum bis drei Monate (in der Landwirtschaft 15 Wochen) bei einer Person, die berufsmäßig beschäftigt sein kann (arbeitslos gemeldet, Elternzeit oder unbezahlter Urlaub, nach der Schule, Urlaubssemester): über der Geringfügigkeitsgrenze nicht kurzfristig, sondern versicherungspflichtig.",
+      "message": "Nicht vorgeschriebenes Praktikum bis drei Monate (in der Landwirtschaft 15 Wochen) bei einer Person, die berufsmäßig beschäftigt sein kann (arbeitslos gemeldet, Elternzeit oder unbezahlter Urlaub, nach der Schule, Urlaubssemester, „etwas anderes“): über der Geringfügigkeitsgrenze nicht kurzfristig, sondern versicherungspflichtig.",
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.4"
     },
     {
@@ -8923,7 +8936,7 @@
           }
         ]
       },
-      "message": "Die Person möchte trotz Vollrente oder Pension Rentenbeiträge zahlen; die unterschriebene Verzichtserklärung auf Papier liegt noch nicht vor. Solange die Beschäftigung kurzfristig ist (Personengruppe 110), braucht es sie nicht: Dort fallen keine Rentenbeiträge an, der Verzicht wirkt nicht.",
+      "message": "Die Person ist im Alter rentenversicherungsfrei (Altersvollrente, Versorgung wegen Alters, bis zur Regelaltersgrenze nie versichert oder Beiträge erstattet) und möchte trotzdem Rentenbeiträge zahlen; die unterschriebene Verzichtserklärung auf Papier liegt noch nicht vor. Solange die Beschäftigung kurzfristig ist (Personengruppe 110), braucht es sie nicht: Dort fallen keine Rentenbeiträge an, der Verzicht wirkt nicht.",
       "source": "§ 5 Abs. 2, Abs. 4 Satz 2 SGB VI"
     },
     {
@@ -9244,6 +9257,10 @@
                 {
                   "field": "planNachSchule",
                   "equals": "offen"
+                },
+                {
+                  "field": "status",
+                  "equals": "sonstiges"
                 }
               ]
             }
@@ -9352,6 +9369,10 @@
               {
                 "field": "planNachSchule",
                 "equals": "offen"
+              },
+              {
+                "field": "status",
+                "equals": "sonstiges"
               }
             ]
           }
@@ -10298,7 +10319,7 @@
     },
     {
       "id": "pauschalsteuerLaufend",
-      "message": "Werkstudententätigkeit oder Praktikum mit pauschal 25 %, aber nicht auf höchstens drei Monate begrenzt: Diese Pauschalsteuer gibt es nur für eine gelegentliche, nicht regelmäßig wiederkehrende Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
+      "message": "Werkstudententätigkeit oder Praktikum mit pauschal 25 %, aber nicht auf höchstens vier Wochen begrenzt: Diese Pauschalsteuer gibt es nur für eine gelegentliche, nicht regelmäßig wiederkehrende Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen. In Frage kommt sie dann nur noch für einzelne, nicht regelmäßig wiederkehrende Einsätze von jeweils höchstens 18 Arbeitstagen. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung Dienstverhältnis, Steuerklasse und Kirchensteuer der Person; was davon hier fehlt, bitte erfragen.",
       "when": {
         "all": [
           {
@@ -10328,7 +10349,7 @@
         ]
       },
       "test": {
-        "fn": "nichtHoechstensDreiMonate",
+        "fn": "nichtHoechstensVierWochen",
         "args": ["agBeschaeftigungsbeginn", "agBefristetBis", "agPraktikumBis"]
       },
       "source": "§ 40a Abs. 1 EStG",
@@ -12867,6 +12888,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -12961,6 +12986,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               },
@@ -13055,6 +13084,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -13142,12 +13175,16 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
             ]
           },
-          "reason": "Kurzfristige Aushilfe: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Kurzfristige Aushilfe: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
           "test": {
             "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
             "args": [
@@ -13196,8 +13233,16 @@
                 "equals": "kurzfristig"
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -13245,7 +13290,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -14659,6 +14704,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -14749,6 +14798,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -14792,7 +14845,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "110",
@@ -14807,8 +14860,16 @@
                 "equals": true
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -14856,7 +14917,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -14906,6 +14967,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -14996,6 +15061,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -15039,7 +15108,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "110",
@@ -15054,8 +15123,16 @@
                 "in": ["orientierung", "begleitend", "freiwillig"]
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -15103,7 +15180,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -21213,6 +21290,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -21307,6 +21388,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               },
@@ -21401,6 +21486,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -21488,12 +21577,16 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
             ]
           },
-          "reason": "Kurzfristige Aushilfe: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Kurzfristige Aushilfe: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
           "test": {
             "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
             "args": [
@@ -21542,8 +21635,16 @@
                 "equals": "kurzfristig"
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -21591,7 +21692,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -21997,6 +22098,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -22087,6 +22192,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -22130,7 +22239,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -22145,8 +22254,16 @@
                 "equals": true
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -22194,7 +22311,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -22244,6 +22361,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -22334,6 +22455,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -22377,7 +22502,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -22392,8 +22517,16 @@
                 "in": ["orientierung", "begleitend", "freiwillig"]
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -22441,7 +22574,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -26388,6 +26521,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -26482,6 +26619,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               },
@@ -26576,6 +26717,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -26663,12 +26808,16 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
             ]
           },
-          "reason": "Kurzfristige Aushilfe: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Kurzfristige Aushilfe: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
           "test": {
             "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
             "args": [
@@ -26717,8 +26866,16 @@
                 "equals": "kurzfristig"
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -26766,7 +26923,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -26873,6 +27030,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -26963,6 +27124,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -27006,7 +27171,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -27021,8 +27186,16 @@
                 "equals": true
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -27070,7 +27243,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -27120,6 +27293,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -27210,6 +27387,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -27253,7 +27434,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -27268,8 +27449,16 @@
                 "in": ["orientierung", "begleitend", "freiwillig"]
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -27317,7 +27506,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -30431,6 +30620,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -30525,6 +30718,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               },
@@ -30619,6 +30816,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -30706,12 +30907,16 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
             ]
           },
-          "reason": "Kurzfristige Aushilfe: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Kurzfristige Aushilfe: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
           "test": {
             "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
             "args": [
@@ -30760,8 +30965,16 @@
                 "equals": "kurzfristig"
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -30809,7 +31022,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -30996,6 +31209,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -31086,6 +31303,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -31129,7 +31350,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -31144,8 +31365,16 @@
                 "equals": true
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -31193,7 +31422,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -31243,6 +31472,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -31333,6 +31566,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -31376,7 +31613,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -31391,8 +31628,16 @@
                 "in": ["orientierung", "begleitend", "freiwillig"]
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -31440,7 +31685,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -33108,6 +33353,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -33202,6 +33451,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               },
@@ -33296,6 +33549,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -33383,12 +33640,16 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
             ]
           },
-          "reason": "Kurzfristige Aushilfe: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Kurzfristige Aushilfe: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
           "test": {
             "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
             "args": [
@@ -33437,8 +33698,16 @@
                 "equals": "kurzfristig"
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -33486,7 +33755,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -33745,6 +34014,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -33835,6 +34108,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -33878,7 +34155,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -33893,8 +34170,16 @@
                 "equals": true
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -33942,7 +34227,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -33992,6 +34277,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -34082,6 +34371,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -34125,7 +34418,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -34140,8 +34433,16 @@
                 "in": ["orientierung", "begleitend", "freiwillig"]
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -34189,7 +34490,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -35930,6 +36231,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -36054,6 +36359,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -36144,6 +36453,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -36187,7 +36500,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -36202,8 +36515,16 @@
                 "equals": true
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -36251,7 +36572,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -36301,6 +36622,10 @@
                     {
                       "field": "planNachSchule",
                       "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
                     }
                   ]
                 }
@@ -36391,6 +36716,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -36434,7 +36763,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
         },
         {
           "value": "0",
@@ -36449,8 +36778,16 @@
                 "in": ["orientierung", "begleitend", "freiwillig"]
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -36498,7 +36835,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -36665,7 +37002,7 @@
         },
         {
           "value": "0",
-          "reason": "Kurzfristige Aushilfe: berufsmäßig oder das Vorhaben nach der Schule noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Kurzfristige Aushilfe: berufsmäßig oder das weitere Vorhaben der Person noch offen, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
           "when": {
             "all": [
               {
@@ -36705,6 +37042,10 @@
                   {
                     "field": "planNachSchule",
                     "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
                   }
                 ]
               }
@@ -36758,8 +37099,16 @@
                 "equals": "kurzfristig"
               },
               {
-                "field": "planNachSchule",
-                "equals": "offen"
+                "any": [
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  }
+                ]
               },
               {
                 "not": {
@@ -36807,7 +37156,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {

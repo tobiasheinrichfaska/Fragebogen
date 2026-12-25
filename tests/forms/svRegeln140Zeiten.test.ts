@@ -55,6 +55,12 @@ const schulende = (planNachSchule: string): Answers => ({
   planNachSchule,
 });
 const arbeitslos = { status: 'arbeitslos', leistungArbeitslos: 'keine' };
+/** No other status fits: the description is free text, which no rule reads. */
+const absolvent = {
+  geburtsdatum: '2001-05-17',
+  status: 'sonstiges',
+  situationSonstiges: 'Studium abgeschlossen, suche meine erste Stelle',
+};
 const job = (n: number, jobArt: string, betrag: string, more: Answers = {}) => ({
   rowId: `r${String(n)}`,
   jobArbeitgeber: `Betrieb ${String(n)}`,
@@ -164,6 +170,13 @@ const CASES: Record<string, Row[]> = {
       '110 (p) · 0000 (p)',
     ],
     [
+      'Status „etwas anderes“: Berufsmäßigkeit offen',
+      praktikant(absolvent),
+      drei(),
+      '110 · 0000',
+      '110 (p) · 0000 (p)',
+    ],
+    [
       'arbeitslos gemeldet, 500 €: Berufsmäßigkeit ohne Bedeutung',
       praktikant(arbeitslos),
       drei({ agMonatsentgelt: '500.00' }),
@@ -213,6 +226,21 @@ const CASES: Record<string, Row[]> = {
       sommer({ agMonatsentgelt: '500.00' }),
       '110 · 0000',
       '110 · 0000',
+    ],
+    ['Status „etwas anderes“', aushilfe(absolvent), sommer(), '110 · 0000', '110 (p) · 0000 (p)'],
+    [
+      'Status „etwas anderes“, 500 €',
+      aushilfe(absolvent),
+      sommer({ agMonatsentgelt: '500.00' }),
+      '110 · 0000',
+      '110 · 0000',
+    ],
+    [
+      'Status „etwas anderes“ mit Grundsicherungsgeld',
+      aushilfe({ ...absolvent, grundsicherung: true, leistungArbeitslos: 'grundsicherungsgeld' }),
+      sommer(),
+      '101 (p) · 3111 (p)',
+      '101 (p) · 3111 (p)',
     ],
     [
       'Schule beendet, dann Studium',
@@ -811,6 +839,17 @@ describe('check hints of 1.4.0 on these questions', () => {
     expect(hints(aushilfe({ ruhendeBeschaeftigung: 'nein' }), sommer())).not.toContain(
       'kurzfristigElternzeit',
     );
+  });
+
+  // Audit 2026-12-25: the free text of „etwas anderes“ was named to nobody.
+  it('sends the Kanzlei to the description of a status of its own, whatever the job', () => {
+    for (const a of [sommer(), drei(), employer(), minijob()]) {
+      expect(hints(aushilfe(absolvent), a)).toContain('situationSonstiges');
+      expect(hints(aushilfe(), a)).not.toContain('situationSonstiges');
+    }
+    expect(hints(praktikant(absolvent), drei())).toContain('praktikumBerufsmaessig');
+    const { reason } = assess(aushilfe(absolvent), sommer(), form).pgr ?? {};
+    expect(reason).toMatch(/„etwas anderes“/);
   });
 
   // GfR 2026 B 2.3.3.2: berufsmäßig is only the time before a betriebliche Berufsbildung.

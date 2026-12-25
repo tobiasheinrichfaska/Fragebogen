@@ -457,8 +457,23 @@ describe('a flat-rate wage tax for a Werkstudent or an internship nobody prescri
     const exempt = { ...intern, rvBefreiungWunsch: 'ja' };
     expect(told(exempt, praktikum(taxed('pauschal20')))).toEqual([]);
     expect(told(intern, praktikum(taxed('pauschal20')))).toHaveLength(1);
-    expect(told(intern, praktikum(taxed('pauschal25', short)))).toEqual([]);
-    expect(told(student(), werkstudent(taxed('pauschal25', until('2026-04-30'))))).toEqual([]);
+  });
+
+  // § 40a Abs. 1 S. 2 EStG: at most 18 consecutive working days; two months were let pass (audit
+  // 2026-12-25).
+  it('of 25 % is named from more than four weeks on', () => {
+    const of = (end: string) => [
+      told(intern, praktikum(taxed('pauschal25', { agPraktikumBis: end }))),
+      told(student(), werkstudent(taxed('pauschal25', until(end)))),
+    ];
+    for (const end of ['2026-03-18', '2026-03-28']) expect(of(end), end).toEqual([[], []]);
+    for (const end of ['2026-03-29', '2026-04-30', '2026-05-31', '2026-12-31']) {
+      expect(of(end), end).toEqual([['pauschalsteuerLaufend'], ['pauschalsteuerLaufend']]);
+    }
+    const twoMonths = praktikum(taxed('pauschal25', short));
+    expect(hintText(intern, twoMonths, 'pauschalsteuerLaufend')).toMatch(
+      /nicht auf höchstens vier Wochen begrenzt.*Einsätze von jeweils höchstens 18 Arbeitstagen/,
+    );
   });
 });
 

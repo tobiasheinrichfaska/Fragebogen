@@ -2324,6 +2324,23 @@ const hoechstensDreiMonate: HintTest = {
   },
 };
 
+/**
+ * For the 25 % flat tax of a Werkstudent job or internship (§ 40a Abs. 1 S. 2 EStG): four weeks from
+ * the start already hold the 18 consecutive working days it allows, whatever the working week.
+ */
+const nichtHoechstensVierWochen: HintTest = {
+  args: ['date', 'date', 'date'],
+  describe: ([from = '', until = '', internship = '']) =>
+    `weder „${until}“ noch „${internship}“ höchstens vier Wochen nach „${from}“ liegt`,
+  run: ([from, until, internship]) => {
+    const start = isoOrUndefined(from);
+    if (start === undefined) return undefined;
+    const last = addDays(start, 4 * 7 - 1);
+    const within = (end: FieldValue | undefined) => (isoOrUndefined(end) ?? '9999-12-31') <= last;
+    return { holds: !within(until) && !within(internship), detail: [] };
+  },
+};
+
 const underAWeek = (from: IsoDate, until: IsoDate) => dayNumber(until) - dayNumber(from) + 1 < 7;
 
 /**
@@ -3374,7 +3391,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   },
   arbeitsentgeltVorhanden: negated(keinArbeitsentgelt),
   hoechstensDreiMonate,
-  nichtHoechstensDreiMonate: negated(hoechstensDreiMonate),
+  nichtHoechstensVierWochen,
   // A job called insured whose pay makes it a Minijob is not unständig (audit 2026-12-25).
   kuerzerAlsEineWocheOhneMinijob: {
     args: ['date', ...MINIJOB_LEAVE_ARGS],

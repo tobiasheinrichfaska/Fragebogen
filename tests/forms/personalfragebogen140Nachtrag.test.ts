@@ -417,3 +417,30 @@ it('names the time limits of a farm next to the general ones', () => {
     /in der Landwirtschaft 15 Wochen oder 90 Arbeitstage/,
   );
 });
+
+// Audit 2026-12-25: three texts that were wrong for some of the people they reach.
+describe('texts for a Pension, for skilled workers on a farm and for a waiver without a pension', () => {
+  it('counts a taxed Pension or Betriebsrente like another employer (§ 38b Abs. 1 S. 2 Nr. 6 EStG)', () => {
+    const help = fieldOf('dienstverhaeltnis').help;
+    expect(help).toMatch(/nur diesen Arbeitgeber und keine Pension oder Betriebsrente/);
+    expect(help).toMatch(/zählt dabei wie ein weiterer Arbeitgeber/);
+  });
+
+  it('names the Fachkräfte the 5 % are not for (§ 40a Abs. 3 S. 3 EStG)', () => {
+    expect(fieldOf('agBesteuerung').help).toMatch(
+      /5 % gelten nur .*nicht für land- und forstwirtschaftliche Fachkräfte/,
+    );
+  });
+
+  it('claims no pension for someone never insured before the Regelaltersgrenze', () => {
+    const never = person({
+      geburtsdatum: '1955-05-17',
+      status: 'haushalt',
+      rvNieVersichert: 'nieVersichert',
+      rvVerzicht: 'ja',
+    });
+    const text = hintText('verzichtFehlt', never, employer());
+    expect(text).toMatch(/Altersvollrente, .* nie versichert oder Beiträge erstattet/);
+    expect(text).not.toMatch(/trotz Vollrente oder Pension/);
+  });
+});
