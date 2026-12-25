@@ -5,10 +5,10 @@
 import { calendarEntries, describeCalendar, entriesOutside, entryText, weekday } from './calendar';
 import { describeCondition, evaluateCondition, forEachLeaf } from './conditions';
 import { ageOn, dayNumber, formatGermanDate, isIsoDate, isIsoMonth, MONTH_NAMES } from './dates';
-import { displayValue } from './display';
+import { quotedValue, rowName, titleColumns } from './display';
 import { fieldLabelIn, fieldsById, roleLabel, takenOverValue, visibility } from './form';
 import { tableRows } from './interview';
-import { firstNamed } from './issues';
+import { firstNamed, shortLabel } from './issues';
 import { canonicalize } from './jcs';
 import {
   berufsmaessigNachVorbeschaeftigungen,
@@ -4172,12 +4172,10 @@ export function checkHints(questionnaire: Questionnaire, definition: FormDefinit
   );
   return [
     ...results,
-    ...fromRoleHints(questionnaire, definition, valueOf).map(({ id, message, detail }) => ({
-      id,
-      message,
-      detail,
-    })),
-    ...prefilledLaterHints(questionnaire, definition),
+    ...[
+      ...written('fromRoleMore', fromRoleHints(questionnaire, definition, valueOf)),
+      ...written('prefilledLaterMore', prefilledLaterHints(questionnaire, definition)),
+    ].map(({ id, message, detail }) => ({ id, message, detail })),
   ];
 }
 
@@ -4211,9 +4209,12 @@ export function fillingHints(
   );
   // What another role decided or proposed earlier and the role still holds: the role sees it
   // before it signs, not only the Kanzlei (audit 2026-11-14).
-  const earlier = fromRoleHints(questionnaire, definition, values.valueOf)
-    .filter((hint) => hint.role === role && hint.earlier)
-    .map(({ id, message, detail, fields: ids }) => ({ id, message, detail, fields: ids }));
+  const earlier = written(
+    'fromRoleMore',
+    fromRoleHints(questionnaire, definition, values.valueOf).filter(
+      (hint) => hint.role === role && hint.earlier,
+    ),
+  );
   return [...defined, ...earlier, ...calendarHints(definition, role, values.valueOf)];
 }
 
@@ -4234,6 +4235,14 @@ function calendarHints(
       const rows = field.columns
         ? tableRows(valueOf(field.id))
         : [{ [field.id]: valueOf(field.id) }];
+      const naming = titleColumns(field);
+      // Named once, however many calendars the table has.
+      const names = new Map<number, string>();
+      const nameOf = (row: Record<string, FieldValue>, i: number): string => {
+        const name = names.get(i) ?? (shortLabel(rowName(naming, row)) || `Zeile ${i + 1}`);
+        names.set(i, name);
+        return name;
+      };
       return (field.columns ?? [field]).flatMap((calendar) => {
         const month = calendar.monthFrom === undefined ? null : valueOf(calendar.monthFrom);
         if (calendar.monthFrom === undefined || typeof month !== 'string' || !isIsoMonth(month)) {
@@ -4244,16 +4253,14 @@ function calendarHints(
           const outside = entriesOutside(calendarEntries(row[calendar.id]), month);
           if (outside.length === 0) return [];
           const days = describeCalendar(outside.map(entryText), calendar.options ?? []);
-          return [
-            field.columns ? `${rowName(field, row) || `Zeile ${i + 1}`}: ${days}.` : `${days}.`,
-          ];
+          return [field.columns ? `${nameOf(row, i)}: ${days}.` : `${days}.`];
         });
         if (detail.length === 0) return [];
-        const monthLabel = fieldLabelIn(fields, calendar.monthFrom);
+        const monthLabel = shortLabel(fieldLabelIn(fields, calendar.monthFrom));
         return [
           {
             id: `calendarOutside:${calendar.id}`,
-            message: `„${calendar.label}“: Es sind Tage außerhalb des angegebenen Monats markiert (${monthLabel}: ${germanMonth(month)}).`,
+            message: `„${shortLabel(calendar.label)}“: Es sind Tage außerhalb des angegebenen Monats markiert (${monthLabel}: ${germanMonth(month)}).`,
             detail: firstNamed(detail),
             fields: [field.id, calendar.monthFrom],
           },
@@ -4262,21 +4269,50 @@ function calendarHints(
     });
 }
 
-/** What a row of a table is called: its `rowTitle` answers. */
-function rowName(table: FieldDefinition, row: Record<string, FieldValue>): string {
-  return (table.rowTitle ?? [])
-    .flatMap((id) => {
-      const column = table.columns?.find((candidate) => candidate.id === id);
-      const value = row[id] ?? null;
-      return column && value !== null ? [displayValue(column, value)] : [];
-    })
-    .join(' · ');
+/** A hint found for one field, its text not written yet. */
+interface FieldHint {
+  id: string;
+  field: FieldId;
+  text: () => Pick<HintResult, 'message' | 'detail'>;
 }
 
-interface FromRoleHint extends HintResult {
-  /** The role whose answer the hint is about, and that answer's field. */
+/** How many hints of one kind are written out; the published forms have at most 18 such fields. */
+const MAX_FIELD_HINTS = 20;
+
+/**
+ * The first hints of a kind written out, then one that counts the rest: a crafted form brings
+ * thousands of fields, each repeating the same answer (audit 2026-12-25).
+ */
+function written(
+  moreId: string,
+  hints: readonly FieldHint[],
+): (HintResult & { fields: FieldId[] })[] {
+  const more = hints.slice(MAX_FIELD_HINTS);
+  return [
+    ...hints
+      .slice(0, MAX_FIELD_HINTS)
+      .map(({ id, field, text }) => ({ id, ...text(), fields: [field] })),
+    ...(more.length === 0
+      ? []
+      : [
+          {
+            id: moreId,
+            message: `Weitere Prüfhinweise dieser Art, hier nicht einzeln genannt: ${more.length}.`,
+            detail: [],
+            fields: more.map((hint) => hint.field),
+          },
+        ]),
+  ];
+}
+
+const sameValue = (a: FieldValue, b: FieldValue): boolean =>
+  a === b ||
+  // Only lists need comparing by content: the same long text comes with every field.
+  (typeof a === 'object' && typeof b === 'object' && canonicalize(a) === canonicalize(b));
+
+interface FromRoleHint extends FieldHint {
+  /** The role whose answer the hint is about. */
   role: RoleId;
-  fields: FieldId[];
   /** The role still holds what the other role decided or proposed before (shown to the role too). */
   earlier: boolean;
 }
@@ -4290,7 +4326,6 @@ interface FromRoleHint extends HintResult {
  * a decision its newest sealed version no longer makes, while the role still holds the earlier
  * one; a proposal it changed, while the role still holds the earlier one.
  */
-
 function fromRoleHints(
   questionnaire: Questionnaire,
   definition: FormDefinition,
@@ -4298,7 +4333,6 @@ function fromRoleHints(
 ): FromRoleHint[] {
   const fields = fieldsById(definition);
   const results: FromRoleHint[] = [];
-  const same = (a: FieldValue, b: FieldValue) => canonicalize(a) === canonicalize(b);
   for (const field of fields.values()) {
     const from = field.fromRole;
     const source = from && fields.get(from.field);
@@ -4316,8 +4350,9 @@ function fromRoleHints(
       };
       if (cameAt(field.role) < cameAt(from.role)) continue;
     }
-    const ownRole = roleLabel(definition, field.role);
-    const fromRole = roleLabel(definition, from.role);
+    const label = shortLabel(field.label);
+    const ownRole = shortLabel(roleLabel(definition, field.role));
+    const fromRole = shortLabel(roleLabel(definition, from.role));
     // The history is read from sealed versions only: the newest sealed one decides (hidden values
     // are dropped at sealing), an open draft of a new one does not count yet (loop 3 of the audit).
     const sealed = (questionnaire.parts[from.role] ?? []).filter((part) => part.seal);
@@ -4326,14 +4361,18 @@ function fromRoleHints(
     const translated = (value: FieldValue | undefined) => takenOverValue(from, value) ?? null;
     const decidedSealed = newest ? translated(newest.data[from.field]) : undefined;
     const earlier = sealed.slice(0, -1).map((part) => translated(part.data[from.field]));
-    const heldEarlier = earlier.some((value) => value !== null && same(value, own));
-    const hint = { role: field.role, fields: [field.id], detail: [] };
+    const heldEarlier = earlier.some((value) => value !== null && sameValue(value, own));
+    const hint = { role: field.role, field: field.id };
+    const held = () => quotedValue(field, own);
     if (from.changeable !== true && decidedSealed === null && heldEarlier) {
       results.push({
         ...hint,
         earlier: true,
         id: `fromRoleWithdrawn:${field.id}`,
-        message: `„${field.label}“ war im Teil „${fromRole}“ festgelegt; dessen neue Fassung legt das nicht mehr fest. Im Teil „${ownRole}“ steht noch „${displayValue(field, own)}“ – bitte prüfen.`,
+        text: () => ({
+          message: `„${label}“ war im Teil „${fromRole}“ festgelegt; dessen neue Fassung legt das nicht mehr fest. Im Teil „${ownRole}“ steht noch „${held()}“ – bitte prüfen.`,
+          detail: [],
+        }),
       });
       continue;
     }
@@ -4342,7 +4381,7 @@ function fromRoleHints(
     // (loop 4 of the audit: it hid the hint and made the Kanzlei's read „geändert“).
     const decidedNow = decidedSealed === undefined ? translated(decided) : decidedSealed;
     if (decidedNow === null) continue;
-    if (same(own, decidedNow)) continue;
+    if (sameValue(own, decidedNow)) continue;
     // An own extra answer such as „Weiß ich nicht.“ contradicts nothing.
     const comparable =
       from.map === undefined
@@ -4355,16 +4394,20 @@ function fromRoleHints(
     // A proposal the role was free to change is news for the other role, not a contradiction —
     // unless the role still holds what the other role proposed before.
     const newProposal = from.changeable === true && heldEarlier;
+    const given = () => quotedValue(source, decidedRaw);
     results.push({
       ...hint,
       earlier: newProposal,
       id: `fromRole:${field.id}`,
-      message:
-        from.changeable === true
-          ? newProposal
-            ? `Im Teil „${fromRole}“ steht für „${field.label}“ jetzt der Vorschlag „${displayValue(source, decidedRaw)}“; im Teil „${ownRole}“ steht noch der frühere Vorschlag „${displayValue(field, own)}“ – bitte prüfen.`
-            : `„${field.label}“ geändert: ${fromRole} hatte „${displayValue(source, decidedRaw)}“ vorbelegt, im Teil „${ownRole}“ steht jetzt „${displayValue(field, own)}“.`
-          : `„${field.label}“ weicht ab: ${fromRole} gibt „${displayValue(source, decidedRaw)}“ an, im Teil „${ownRole}“ steht „${displayValue(field, own)}“. Davon hängen Fragen an „${ownRole}“ ab; bitte klären und gegebenenfalls neu unterschreiben lassen.`,
+      text: () => ({
+        message:
+          from.changeable === true
+            ? newProposal
+              ? `Im Teil „${fromRole}“ steht für „${label}“ jetzt der Vorschlag „${given()}“; im Teil „${ownRole}“ steht noch der frühere Vorschlag „${held()}“ – bitte prüfen.`
+              : `„${label}“ geändert: ${fromRole} hatte „${given()}“ vorbelegt, im Teil „${ownRole}“ steht jetzt „${held()}“.`
+            : `„${label}“ weicht ab: ${fromRole} gibt „${given()}“ an, im Teil „${ownRole}“ steht „${held()}“. Davon hängen Fragen an „${ownRole}“ ab; bitte klären und gegebenenfalls neu unterschreiben lassen.`,
+        detail: [],
+      }),
     });
   }
   return results;
@@ -4380,7 +4423,7 @@ function fromRoleHints(
 function prefilledLaterHints(
   questionnaire: Questionnaire,
   definition: FormDefinition,
-): HintResult[] {
+): FieldHint[] {
   const fields = [...fieldsById(definition).values()];
   const taken = new Set(fields.map((field) => field.fromRole?.field));
   const newestSealed = (role: RoleId) =>
@@ -4388,7 +4431,7 @@ function prefilledLaterHints(
   const signed = definition.roles
     .filter((role) => role.prefills !== true)
     .flatMap((role) => newestSealed(role.id) ?? []);
-  const results: HintResult[] = [];
+  const results: FieldHint[] = [];
   for (const role of definition.roles.filter((r) => r.prefills === true)) {
     const newest = newestSealed(role.id);
     if (!newest) continue;
@@ -4404,21 +4447,24 @@ function prefilledLaterHints(
         // Signed over a version that is not at hand: the verification says so.
         if (received && !seen) return [];
         const text = seen?.data[field.id] ?? null;
-        return canonicalize(text) === canonicalize(now) ? [] : [{ role: part.role, text }];
+        return sameValue(text, now) ? [] : [{ role: part.role, text }];
       });
       if (others.length === 0) continue;
       const shown = (text: FieldValue) =>
-        text === null ? 'nichts' : `„${displayValue(field, text)}“`;
+        text === null ? 'nichts' : `„${quotedValue(field, text)}“`;
       results.push({
         id: `prefilledLater:${field.id}`,
-        message:
-          `„${field.label}“ im Teil „${role.label}“ ` +
-          (now === null ? 'ist jetzt leer' : `lautet jetzt ${shown(now)}`) +
-          '. Wer schon unterschrieben hat, sah das nicht – bitte klären und gegebenenfalls neu unterschreiben lassen.',
-        detail: others.map(
-          (other) =>
-            `Beim Unterschreiben des Teils „${roleLabel(definition, other.role)}“ stand dort ${shown(other.text)}.`,
-        ),
+        field: field.id,
+        text: () => ({
+          message:
+            `„${shortLabel(field.label)}“ im Teil „${shortLabel(role.label)}“ ` +
+            (now === null ? 'ist jetzt leer' : `lautet jetzt ${shown(now)}`) +
+            '. Wer schon unterschrieben hat, sah das nicht – bitte klären und gegebenenfalls neu unterschreiben lassen.',
+          detail: others.map(
+            (other) =>
+              `Beim Unterschreiben des Teils „${shortLabel(roleLabel(definition, other.role))}“ stand dort ${shown(other.text)}.`,
+          ),
+        }),
       });
     }
   }

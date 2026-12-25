@@ -206,6 +206,10 @@ export function shortened(text: string, max: number): string {
   return start.length <= max ? text : `${start.slice(0, max).join('')}…`;
 }
 
+/** How much of a label a message repeats; those of the published forms are shorter. */
+const MAX_LABEL_LENGTH = 200;
+export const shortLabel = (label: string): string => shortened(label, MAX_LABEL_LENGTH);
+
 /** A message with its details in brackets, as people read it: „Text (a, b)“; none, no brackets. */
 export function withDetail(text: string, detail: readonly string[]): string {
   return detail.length > 0 ? `${text} (${detail.join(', ')})` : text;

@@ -5,7 +5,7 @@ import { describeCondition } from './conditions';
 import { dateOrderProblems, type DateOrderProblem } from './dateOrder';
 import { canonicalize } from './jcs';
 import { Decoder } from './decode';
-import { displayValue } from './display';
+import { quotedValue } from './display';
 import {
   activeInfoBlocks,
   fieldStates,
@@ -505,7 +505,7 @@ export function adoptionNotes(
       note(
         id,
         (field) =>
-          `Aus dem abgeschlossenen Teil der anderen Station übernommen: „${field.label}“ ist jetzt „${displayValue(field, adopted[id] ?? null)}“.`,
+          `Aus dem abgeschlossenen Teil der anderen Station übernommen: „${field.label}“ ist jetzt „${quotedValue(field, adopted[id] ?? null)}“.`,
       ),
     ),
     ...adoption.withdrawn.flatMap((id) =>

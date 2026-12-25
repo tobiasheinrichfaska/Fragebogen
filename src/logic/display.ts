@@ -2,6 +2,7 @@
 // (canon 1); this only formats them by German conventions and never changes data.
 import { describeCalendar } from './calendar';
 import { formatGermanDate, isIsoDate, isIsoMonth, MONTH_NAMES } from './dates';
+import { shortened } from './issues';
 import type { FieldDefinition, FieldType, FieldValue, InputType } from './model';
 import { columnShown } from './normalize';
 import { optionLabelsOf } from './options';
@@ -87,6 +88,44 @@ function optionLabel(field: FieldDefinition, id: string): string {
   return optionLabelsOf(field).get(id) ?? id;
 }
 
+/**
+ * How long the text of a table may get before the rows left are only counted. A full table of a
+ * real form stays far below; in a crafted one a long column label comes once per row and exceeded
+ * the longest string there is, which left the page empty (audit 2026-12-25).
+ */
+const MAX_TABLE_TEXT = 1_000_000;
+
+function tableText(rows: readonly FieldValue[], field: FieldDefinition): string {
+  const lines: string[] = [];
+  let length = 0;
+  for (const [i, row] of rows.entries()) {
+    if (length > MAX_TABLE_TEXT) {
+      lines.push(`… weitere Zeilen: ${rows.length - i}`);
+      break;
+    }
+    const line = `${i + 1}. ${rowText(row, field)}`;
+    lines.push(line);
+    length += line.length;
+  }
+  return lines.join('\n');
+}
+
+function rowText(row: FieldValue, field: FieldDefinition): string {
+  const cells = typeof row === 'object' && row !== null && !Array.isArray(row) ? row : {};
+  return (field.columns ?? [])
+    .filter((column) => columnShown(column, cells))
+    .map((column) => {
+      const shown = `${column.label}: ${displayValue(column, cells[column.id])}`;
+      // A previous month's value (carryFrom) says whether this month's answer differs.
+      const current = column.carryFrom === undefined ? null : cells[column.carryFrom];
+      const previous = cells[column.id] ?? null;
+      const changed =
+        previous !== null && current !== null && current !== undefined && current !== previous;
+      return changed ? `${shown} (geändert)` : shown;
+    })
+    .join('; ');
+}
+
 const FORMATTERS: Readonly<
   Record<FieldType, (value: FieldValue, field: FieldDefinition) => string>
 > = {
@@ -110,29 +149,7 @@ const FORMATTERS: Readonly<
   taxId: (value) => (typeof value === 'string' ? groupedText('taxId', value) : String(value)),
   svNumber: (value) => (typeof value === 'string' ? groupedText('svNumber', value) : String(value)),
   betriebsnummer: (value) => String(value),
-  repeatGroup: (value, field) =>
-    Array.isArray(value)
-      ? value
-          .map((row, i) => {
-            const cells = typeof row === 'object' && row !== null && !Array.isArray(row) ? row : {};
-            const parts = (field.columns ?? [])
-              .filter((column) => columnShown(column, cells))
-              .map((column) => {
-                const shown = `${column.label}: ${displayValue(column, cells[column.id])}`;
-                // A previous month's value (carryFrom) says whether this month's answer differs.
-                const current = column.carryFrom === undefined ? null : cells[column.carryFrom];
-                const previous = cells[column.id] ?? null;
-                const changed =
-                  previous !== null &&
-                  current !== null &&
-                  current !== undefined &&
-                  current !== previous;
-                return changed ? `${shown} (geändert)` : shown;
-              });
-            return `${i + 1}. ${parts.join('; ')}`;
-          })
-          .join('\n')
-      : String(value),
+  repeatGroup: (value, field) => (Array.isArray(value) ? tableText(value, field) : String(value)),
   file: () => '(Datei – Anzeige folgt)',
   number: (value, field) =>
     typeof value === 'string'
@@ -194,6 +211,34 @@ export function suggestedText(
 export function displayValue(field: FieldDefinition, value: FieldValue | undefined): string {
   if (value === undefined || value === null) return EMPTY_VALUE;
   return FORMATTERS[field.type](value, field);
+}
+
+/** How much of an answer a message repeats; the longest text a published form lets a role take over. */
+const MAX_QUOTED_LENGTH = 1000;
+
+/**
+ * An answer as a message quotes it: many messages may repeat the same one, so a crafted answer of
+ * any length is cut (audit 2026-12-25).
+ */
+export function quotedValue(field: FieldDefinition, value: FieldValue | undefined): string {
+  return shortened(displayValue(field, value), MAX_QUOTED_LENGTH);
+}
+
+/** The columns whose answers name a row of the table (`rowTitle`), in that order. */
+export function titleColumns(table: FieldDefinition): FieldDefinition[] {
+  const columns = new Map(table.columns?.map((column) => [column.id, column]));
+  return (table.rowTitle ?? []).flatMap((id) => columns.get(id) ?? []);
+}
+
+/** What a row is called: its answers in the title columns; '' while all of them are empty. */
+export function rowName(
+  columns: readonly FieldDefinition[],
+  row: Readonly<Record<string, FieldValue>>,
+): string {
+  return columns
+    .filter((column) => (row[column.id] ?? null) !== null)
+    .map((column) => displayValue(column, row[column.id]))
+    .join(' · ');
 }
 
 /** Text for an input box: what the person would type to get this stored value back. */

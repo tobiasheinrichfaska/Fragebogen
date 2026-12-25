@@ -1050,8 +1050,12 @@ function tablePages(field: FieldDefinition, path: string, report: CheckContext['
     return;
   }
   const columns = new Set((field.columns ?? []).map((column) => column.id));
+  const title = new Set<string>();
   field.rowTitle?.forEach((id, i) => {
-    if (!columns.has(id)) report(`${path}.rowTitle[${i}]`, `"${id}" is not a column of this table`);
+    const at = `${path}.rowTitle[${i}]`;
+    if (!columns.has(id)) report(at, `"${id}" is not a column of this table`);
+    if (title.has(id)) report(at, `"${id}" is named twice`);
+    title.add(id);
   });
   const onPage = new Map<string, string>();
   const pageIds = new Set<string>();
@@ -1063,7 +1067,7 @@ function tablePages(field: FieldDefinition, path: string, report: CheckContext['
       if (!columns.has(id)) report(`${at}.columns[${c}]`, `"${id}" is not a column of this table`);
       else if (onPage.has(id)) {
         report(`${at}.columns[${c}]`, `"${id}" is already on page "${onPage.get(id) ?? ''}"`);
-      } else if (field.rowTitle?.includes(id)) {
+      } else if (title.has(id)) {
         report(`${at}.columns[${c}]`, `"${id}" names the row and belongs on the first page`);
       }
       onPage.set(id, page.id);

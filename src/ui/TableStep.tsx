@@ -5,7 +5,7 @@
 // of the first page and adds or removes none; a column whose row condition does not hold is not
 // shown, and last month's value (carryFrom) is shown, never typed.
 import { useEffect, useRef, useState } from 'react';
-import { displayValue, editValue } from '../logic/display';
+import { displayValue, editValue, rowName, titleColumns } from '../logic/display';
 import { pageColumns, type InterviewStep } from '../logic/interview';
 import { issueMessage } from '../logic/issues';
 import type { FieldDefinition, FieldValue } from '../logic/model';
@@ -214,15 +214,8 @@ export function TableStep({
   };
   const choice = nextChoice(session, steps);
 
-  const titleOf = (row: Row) => {
-    const stored = storedCells(field, row);
-    const parts = (field.rowTitle ?? []).flatMap((id) => {
-      const column = field.columns?.find((candidate) => candidate.id === id);
-      const value = stored[id] ?? null;
-      return column && value !== null ? [displayValue(column, value)] : [];
-    });
-    return parts.join(' · ');
-  };
+  const naming = titleColumns(field);
+  const titleOf = (row: Row) => rowName(naming, storedCells(field, row));
 
   const first = steps[0]?.key === session.stepKey;
   const headingId = `field-${field.id}-${step.page ?? 'main'}-label`;

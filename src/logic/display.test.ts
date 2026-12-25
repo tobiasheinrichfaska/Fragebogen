@@ -93,6 +93,29 @@ describe('displayValue', () => {
     expect(shown.startsWith('L0, L1, x0, x1, ')).toBe(true);
   });
 
+  // Audit 2026-12-25: the column label once per row, so a crafted sealed table exceeded the longest
+  // string there is; the screen went blank and the Kanzlei lost its inbox.
+  it('ends a crafted endless table with the number of rows left out', () => {
+    const columns = [field('text', { id: 'spalte', label: 'L'.repeat(600_000) })];
+    const rows = Array.from({ length: 300_000 }, () => ({}));
+    const shown = displayValue(field('repeatGroup', { columns }), rows);
+    expect(shown.length).toBeLessThan(2_000_000);
+    expect(shown).toMatch(/^1\. L+: –\n2\. L+: –\n… weitere Zeilen: 299998$/);
+  });
+
+  it('shows every row of a full table with long answers', () => {
+    const columns = Array.from({ length: 20 }, (_, i) =>
+      field('text', { id: `c${i}`, label: `Spalte ${i}` }),
+    );
+    const row = Object.fromEntries(columns.map(({ id }) => [id, 'x'.repeat(200)]));
+    const lines = displayValue(
+      field('repeatGroup', { columns }),
+      Array.from({ length: 100 }, () => row),
+    ).split('\n');
+    expect(lines).toHaveLength(100);
+    expect(lines.at(-1)).toMatch(/^100\. Spalte 0: x/);
+  });
+
   it('shows unanswered fields as a dash', () => {
     expect(displayValue(field('text'), null)).toBe(EMPTY_VALUE);
     expect(displayValue(field('text'), undefined)).toBe(EMPTY_VALUE);

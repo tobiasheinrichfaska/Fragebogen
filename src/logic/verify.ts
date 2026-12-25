@@ -3,7 +3,7 @@
 // Level 2 "bestätigt": an independent record — another role's seal or a station's receipt — names
 // the same contentHash. Hashes reveal changes; they do not prove who sealed, because anyone can
 // produce a fresh, self-consistent seal.
-import { firstNamed, shortened, withDetail } from './issues';
+import { firstNamed, shortened, shortLabel, withDetail } from './issues';
 import { canonicalize } from './jcs';
 import {
   activeInfoBlocks,
@@ -420,11 +420,8 @@ function checkAgainstDefinition(
 
 type Fields = ReturnType<typeof fieldsById>;
 
-const MAX_LABEL_LENGTH = 200;
-
 /** The field's label, its id where the form is not known; a crafted form may have one of any length. */
-const fieldName = (fields: Fields, id: FieldId): string =>
-  shortened(fieldLabelIn(fields, id), MAX_LABEL_LENGTH);
+const fieldName = (fields: Fields, id: FieldId): string => shortLabel(fieldLabelIn(fields, id));
 
 function describeDiff(diff: FieldDiff, fields: Fields): string[] {
   return firstNamed([

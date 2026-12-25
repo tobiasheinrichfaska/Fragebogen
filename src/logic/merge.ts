@@ -18,7 +18,7 @@ import { fieldLabelIn, fieldsById, roleLabel } from './form';
 import type { FormRegistry } from './formRegistry';
 import { derive, isRareCase, type DerivationResult } from './derivations';
 import { checkHints, type HintResult } from './hints';
-import { firstNamed, shortened } from './issues';
+import { firstNamed, shortLabel } from './issues';
 import { canonicalize } from './jcs';
 import { linkedQuestionnaireIds, mergeHashOf } from './mergeRecord';
 import type {
@@ -238,9 +238,6 @@ export function mergeSources(sources: readonly MergeSource[], options: MergeOpti
 
 /** How many notes of one kind a role gets; a crafted file carries hundreds of versions. */
 const MAX_NOTES_PER_ROLE = 20;
-/** How much of a role's or field's label a note repeats; those of the published forms are shorter. */
-const MAX_LABEL_LENGTH = 200;
-const shortLabel = (label: string) => shortened(label, MAX_LABEL_LENGTH);
 
 /**
  * Per kind and role only the last notes — of a chain the newest versions —, led by one that says how

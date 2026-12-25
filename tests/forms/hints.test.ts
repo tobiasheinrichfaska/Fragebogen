@@ -9,6 +9,7 @@ import {
   activeExclusions,
   checkHints,
   describeHint,
+  hintLine,
   HINT_TESTS,
   OTHER_READINGS,
 } from '../../src/logic/hints';
@@ -1486,4 +1487,56 @@ it('compares two long answers once, however many rules name them', () => {
   const found = contradictions(sealedLike, large);
   expect(performance.now() - started).toBeLessThan(1000);
   expect(found.map((c) => c.message)).toEqual(['f0 f2', 'f2 f1']);
+});
+
+describe('hints on answers another role decides, in a crafted file (audit 2026-12-25)', () => {
+  // One long answer proposed to a thousand fields: each hint repeated it in full, and the Kanzlei
+  // station stood still for over a minute.
+  const crafted = (count: number, length: number) => {
+    const { definition } = form;
+    const [section] = definition.sections;
+    if (!section) throw new Error('no section');
+    const text = { type: 'text' as const, label: 'F'.repeat(500), required: false, purpose: 'F' };
+    const large: FormDefinition = {
+      ...definition,
+      sections: [
+        {
+          ...section,
+          fields: [
+            { ...text, id: 'quelle', role: 'arbeitgeber' },
+            ...Array.from({ length: count }, (_, i) => ({
+              ...text,
+              id: `f${i}`,
+              role: 'person',
+              fromRole: { role: 'arbeitgeber', field: 'quelle', changeable: true as const },
+            })),
+          ],
+        },
+      ],
+      checkHints: [],
+      exclusions: [],
+    };
+    const q = answers({}, {});
+    const [person] = q.parts.person ?? [];
+    const [employer] = q.parts.arbeitgeber ?? [];
+    if (!person || !employer) throw new Error('no parts');
+    person.data = Object.fromEntries(Array.from({ length: count }, (_, i) => [`f${i}`, 'y']));
+    employer.data = { quelle: 'x'.repeat(length) };
+    return checkHints(q, large);
+  };
+
+  it('are cut and counted', () => {
+    const hints = crafted(1000, 200_000);
+    expect(hints).toHaveLength(21);
+    expect(hints.at(-1)?.message).toBe(
+      'Weitere Prüfhinweise dieser Art, hier nicht einzeln genannt: 980.',
+    );
+    expect(hints.map(hintLine).join('').length).toBeLessThan(100_000);
+  });
+
+  it('name every field and the whole answer within the usual size', () => {
+    const hints = crafted(18, 1000);
+    expect(hints).toHaveLength(18);
+    expect(hints.every((hint) => hint.message.includes('x'.repeat(1000)))).toBe(true);
+  });
 });

@@ -154,6 +154,29 @@ describe.each(VERSIONS)('Zustimmung %s: restrictions the signer never saw', (ver
   });
 });
 
+// Audit 2026-12-25: a crafted file names a long text once per signer and field; both are limited.
+it('cuts and counts the texts of a crafted form', () => {
+  const form = formVersion('steuerfreigabe', '1.2.0');
+  const start = station(startSession(form, QUESTIONNAIRE_ID), 'kanzlei', 1, RETURNS);
+  const signed = station(start, 'mandant', 2, signedBy('Erika Musterfrau'), 'Erika');
+  const { questionnaire } = station(signed, 'kanzlei', 3, {});
+  const [section] = form.definition.sections;
+  const template = form.definition.sections
+    .flatMap((candidate) => candidate.fields)
+    .find((field) => field.id === 'einschraenkungenKanzlei');
+  const newest = questionnaire.parts.kanzlei?.at(-1);
+  if (!section || !template || !newest) throw new Error('no part');
+  const fields = Array.from({ length: 300 }, (_, i) => ({ ...template, id: `f${i}` }));
+  newest.data = Object.fromEntries(fields.map(({ id }) => [id, 'x'.repeat(5000)]));
+  const large = { ...form.definition, sections: [{ ...section, fields }], checkHints: [] };
+  const hints = checkHints(questionnaire, large);
+  expect(hints).toHaveLength(21);
+  expect(hints.at(-1)?.message).toBe(
+    'Weitere Prüfhinweise dieser Art, hier nicht einzeln genannt: 280.',
+  );
+  expect(hints.map(hintLine).join('').length).toBeLessThan(50_000);
+});
+
 // Agreed (Tobias 2026-11-05): the SEPA-Mandat is complete with or without the Mandatsreferenz, which the
 // Kanzlei may add later; the creditor's address is no message to the account holder either.
 describe('SEPA-Mandat: data the Kanzlei adds later is no such text', () => {
