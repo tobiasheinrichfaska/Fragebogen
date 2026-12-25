@@ -1,7 +1,7 @@
 // Pick list with search: what is typed filters the list (every word must appear), arrow keys and
 // Enter choose, a click chooses. Same behaviour in every browser (a <datalist> filters differently
 // per engine and barely works on iOS). Filtering is pure (filterOptions in the logic layer).
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { filterOptions } from '../logic/options';
 import { contentMoved } from './strayClicks';
 
@@ -44,6 +44,7 @@ export function SearchSelect({
 }: Props) {
   const own = useId();
   const listId = `${id ?? own}-list`;
+  const list = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
   // The entry the arrow keys marked since the last typing; before, the first match is marked — none in
   // an empty box, so Enter passes a question nobody answered (audit 2026-12-25).
@@ -93,6 +94,8 @@ export function SearchSelect({
           onText(event.target.value);
           setMoved(undefined);
           setOpen(true);
+          // The new first match is marked: a list scrolled by hand hid it (audit 2026-12-25).
+          if (list.current) list.current.scrollTop = 0;
         }}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown') {
@@ -117,6 +120,7 @@ export function SearchSelect({
       />
       {open && (
         <ul
+          ref={list}
           id={listId}
           role="listbox"
           className="search-list"

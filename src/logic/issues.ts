@@ -68,6 +68,7 @@ export type IssueCode =
   | 'rows.unknownColumn'
   | 'calendar.format'
   | 'calendar.duplicate'
+  | 'calendar.tooMany'
   | 'signature.nameMismatch';
 
 export const ISSUE_MESSAGES: Readonly<Record<IssueCode, string>> = {
@@ -154,6 +155,8 @@ export const ISSUE_MESSAGES: Readonly<Record<IssueCode, string>> = {
   'rows.unknownColumn': 'Eine Tabellenzeile enthält eine unbekannte Spalte.',
   'calendar.format': 'Ein Kalendertag ist fehlerhaft eingetragen.',
   'calendar.duplicate': 'Ein Kalendertag ist doppelt eingetragen.',
+  'calendar.tooMany':
+    'Es sind mehr Tage markiert, als ein Monat hat. Bitte die Tage außerhalb dieses Monats entfernen.',
   'signature.nameMismatch': 'Der getippte Name weicht vom angegebenen Namen ab. Bitte prüfen.',
 };
 

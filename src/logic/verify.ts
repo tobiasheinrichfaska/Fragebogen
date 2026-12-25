@@ -202,6 +202,7 @@ export function verifyQuestionnaire(
   const global: Finding[] = [];
   const definition = resolveDefinition(questionnaire, options.registry, global);
   const fields: Fields = definition ? fieldsById(definition) : new Map();
+  const roleName = roleNames(definition);
   const linked = linkedQuestionnaireIds(questionnaire);
   if (
     (questionnaire.mergeRecord !== undefined || questionnaire.mergeHash !== undefined) &&
@@ -215,7 +216,9 @@ export function verifyQuestionnaire(
   for (const [role, versions] of Object.entries(questionnaire.parts)) {
     const unchecked = versions.length - MAX_VERSIONS_AGAINST_FORM;
     if (definition && unchecked > 0) {
-      global.push(finding('olderVersionsUnchecked', [`${role}: ${unchecked} ältere`], role));
+      global.push(
+        finding('olderVersionsUnchecked', [`${roleName(role)}: ${unchecked} ältere`], role),
+      );
     }
     const verdicts = versions.map((part, position) =>
       checkPart(
@@ -240,8 +243,8 @@ export function verifyQuestionnaire(
     parts.push(...verdicts);
   }
 
-  confirmByOtherSeals(sealedParts, tolerance);
-  confirmByReceipts(questionnaire, sealedParts, global, tolerance, maxAge);
+  confirmByOtherSeals(sealedParts, roleName, tolerance);
+  confirmByReceipts(questionnaire, sealedParts, roleName, global, tolerance, maxAge);
 
   for (const verdict of parts) {
     if (hasErrors(verdict.findings)) verdict.level = 'invalid';
@@ -423,6 +426,17 @@ type Fields = ReturnType<typeof fieldsById>;
 /** The field's label, its id where the form is not known; a crafted form may have one of any length. */
 const fieldName = (fields: Fields, id: FieldId): string => shortLabel(fieldLabelIn(fields, id));
 
+type RoleName = (role: RoleId) => string;
+
+/**
+ * The role's label, its id where the form or the role is not known. Looked up once: a crafted file may
+ * name thousands of received parts.
+ */
+function roleNames(definition: FormDefinition | undefined): RoleName {
+  const labels = new Map(definition?.roles.map((role) => [role.id, shortLabel(role.label)]));
+  return (role) => labels.get(role) ?? role;
+}
+
 function describeDiff(diff: FieldDiff, fields: Fields): string[] {
   return firstNamed([
     ...diff.changed.map((id) => `geändert: ${fieldName(fields, id)}`),
@@ -476,12 +490,16 @@ function findSealed(
 }
 
 /** Level 2 by the hash chain: a valid seal of another role lists the part it had received. */
-function confirmByOtherSeals(sealedParts: ReadonlyMap<PartVerdict, Part>, tolerance: number): void {
+function confirmByOtherSeals(
+  sealedParts: ReadonlyMap<PartVerdict, Part>,
+  roleName: RoleName,
+  tolerance: number,
+): void {
   for (const [receiver, part] of sealedParts) {
     if (hasErrors(receiver.findings) || !part.seal) continue;
     const ownSignedAt = signedAt(part);
     for (const received of part.seal.payload.receivedParts) {
-      const label = `${received.role} ${received.contentHash.slice(0, 12)}`;
+      const label = `${roleName(received.role)} ${received.contentHash.slice(0, 12)}`;
       const add = (code: FindingCode, detail: readonly string[]) => {
         receiver.findings.push(finding(code, detail, receiver.role, receiver.version));
       };
@@ -509,7 +527,9 @@ function confirmByOtherSeals(sealedParts: ReadonlyMap<PartVerdict, Part>, tolera
       if (!hasErrors(target.findings))
         target.confirmations.push({ kind: 'seal', role: receiver.role });
       if (!target.current)
-        add('referencesOtherVersion', [`${received.role} Fassung ${target.version ?? '?'}`]);
+        add('referencesOtherVersion', [
+          `${roleName(received.role)}, Fassung ${target.version ?? '?'}`,
+        ]);
       const targetPart = sealedParts.get(target);
       const targetSignedAt = targetPart && signedAt(targetPart);
       if (
@@ -532,6 +552,7 @@ const shortStation = (station: string) => shortened(station, MAX_STATION_LENGTH)
 function confirmByReceipts(
   questionnaire: Questionnaire,
   sealedParts: ReadonlyMap<PartVerdict, Part>,
+  roleName: RoleName,
   global: Finding[],
   tolerance: number,
   maxAge: number,
@@ -544,7 +565,7 @@ function confirmByReceipts(
     }
     const receivedAt = utcMillis(receipt.receivedAtUtc);
     for (const ref of receipt.parts) {
-      const label = `${station}: ${ref.role} ${ref.contentHash.slice(0, 12)}`;
+      const label = `${station}: ${roleName(ref.role)} ${ref.contentHash.slice(0, 12)}`;
       const target = findSealed(sealedParts, ref.role, ref.contentHash);
       if (!target) {
         global.push(finding('referencesUnknownPart', [label]));

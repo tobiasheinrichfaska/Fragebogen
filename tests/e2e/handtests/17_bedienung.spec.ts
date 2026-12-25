@@ -378,6 +378,12 @@ test('search list: the entry marked with the arrow keys stays in sight', async (
   await expect.poll(inSight).toBe(true);
   for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowUp');
   await expect.poll(inSight).toBe(true);
+  // Typing on in a list scrolled by hand left its best matches out of sight (audit 2026-12-25).
+  await app.getByRole('combobox').fill('a');
+  await app.locator('.search-list').evaluate((list) => (list.scrollTop = list.scrollHeight));
+  await page.keyboard.type('r');
+  await expect(active).toHaveText('Argentinien');
+  await expect.poll(inSight).toBe(true);
   await expectQuiet(page, found);
 });
 
@@ -2200,6 +2206,36 @@ test.describe('on the narrowest phone', () => {
     await answerUntil(app, fields, answers, 'pkvLetzteKrankenkasse');
     await expect(app.locator('.help')).toContainText('Arbeitslosenversicherungsbeiträge');
     expect(await sticksOut(app)).toEqual([]);
+    await expectQuiet(page, found);
+  });
+
+  // Audit 2026-12-25: „Zurück zur Zusammenfassung“ ran out of the card and off the left screen edge.
+  test('the buttons at the bottom stay in the card', async ({ page }) => {
+    const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
+    const back = app.locator('.nav').getByRole('button', { name: 'Zurück zur Zusammenfassung' });
+    const fit = async () => {
+      await expect(back).toBeVisible();
+      for (const width of [320, 360, 390]) {
+        await page.setViewportSize({ width, height: 640 });
+        const past = await app.locator('.card > .nav').evaluate((row) => {
+          const { left, right } = row.getBoundingClientRect();
+          return [...row.children]
+            .filter((button) => {
+              const box = button.getBoundingClientRect();
+              const within = box.left >= left - 1 && box.right <= right + 1;
+              return !within || button.scrollWidth > button.clientWidth;
+            })
+            .map((button) => button.textContent);
+        });
+        expect({ width, past }).toEqual({ width, past: [] });
+      }
+    };
+    await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+    await press(app, 'Weiter zum Abschluss');
+    await fit();
+    await back.click();
+    await app.getByRole('button', { name: 'ändern' }).first().click();
+    await fit();
     await expectQuiet(page, found);
   });
 

@@ -285,13 +285,21 @@ textarea {
 @media (max-width: 600px) {
   .nav {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 0.5rem;
   }
 
   .nav > * {
     grid-column: 1 / -1;
     width: 100%;
+  }
+
+  /* „Zurück zur Zusammenfassung“ ran off the left screen edge (audit 2026-12-25): a long word wraps. */
+  .nav > .back,
+  .nav > .primary {
+    padding-inline: 0.5rem;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
   .nav > .back {
@@ -320,7 +328,7 @@ textarea {
      move the page under the pointer. */
   .interview .field-error,
   .interview .card :focus-visible:not(.nav > *) {
-    scroll-margin-bottom: 12rem;
+    scroll-margin-bottom: 15rem;
   }
 }
 

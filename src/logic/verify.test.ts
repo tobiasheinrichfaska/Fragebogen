@@ -125,6 +125,13 @@ describe('verifyQuestionnaire — clean scenarios', () => {
       'arbeitgeber#0': 'consistent',
     });
     expect(codes(verdict)).toEqual(['referencesOtherVersion@arbeitgeber']);
+    // The label, not the form's internal id „person“ (audit 2026-12-25); the id without the form.
+    expect(findingLines(verdict)).toEqual([
+      'Der Verweis gilt einer älteren Fassung. (Beschäftigte Person, Fassung 1)',
+    ]);
+    expect(findingLines(verifyQuestionnaire(newVersion()))).toEqual([
+      'Der Verweis gilt einer älteren Fassung. (person, Fassung 1)',
+    ]);
     expect(verdict.parts.find((p) => p.role === 'person' && p.position === 1)?.current).toBe(true);
   });
 
@@ -502,7 +509,7 @@ describe('verifyQuestionnaire — versions and chain', () => {
         code: 'olderVersionsUnchecked',
         severity: 'warning',
         role: 'person',
-        detail: ['person: 1 ältere'],
+        detail: ['Beschäftigte Person: 1 ältere'],
       },
     ]);
     expect(against(manyNotices(1, 20).questionnaire).findings).toEqual([]);
@@ -600,7 +607,8 @@ describe('findingLines', () => {
     expect(findingLines(verdict)).toEqual(
       Array.from(
         { length: 2 },
-        () => `${FINDING_MESSAGES.referencesUnknownPart} (Kanzlei (app): person cccccccccccc)`,
+        () =>
+          `${FINDING_MESSAGES.referencesUnknownPart} (Kanzlei (app): Beschäftigte Person cccccccccccc)`,
       ),
     );
   });
