@@ -382,7 +382,7 @@ begrenzt schon das Eingabefeld; die Prüfung lehnt Längeres zusätzlich ab.
   steht, wird nie abgelehnt.
 - **Versicherungsnummer** gegen Geburtsdatum, Geburtsname und Geschlecht (Gemeinsames Rundschreiben
   Meldeverfahren 17.06.2026 Tz. 3.1.1.2–3.1.1.4): Stellen 3–8 Geburtsdatum (Tag und Monat 00 oder
-  der Tag + 32 sind möglich), Stelle 9 Anfangsbuchstabe des Geburtsnamens im Zeitpunkt der Vergabe
+  der Tag + 32 sind möglich; bei Monat 00 zählt der Tag nur die Vergaben, dann vergleicht die App nur das Jahr), Stelle 9 Anfangsbuchstabe des Geburtsnamens im Zeitpunkt der Vergabe
   (Umlaute umgesetzt), Seriennummer 00–49 Männer, 50–99 Frauen, divers und unbestimmt. **Nur ein
   Hinweis** (Tobias 03.11.2026): Die Nummer bleibt nach einer Namensänderung oder einer späteren
   Korrektur gleich. Die Prüfziffer bleibt ein Fehler.
@@ -456,7 +456,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Studenten und Praktikanten vom 23.11.2016, Teil C). Bei einer Vergütung je Ausbildungsjahr zählt die Zeile,
   die am Beginn der Beschäftigung oder am Tag der Änderung gilt.
 - **Werkstudentenregel** (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 S. 1 Nr. 2 SGB III; Rundschreiben Teil A):
-  nicht bei Promotion (Tz. 1.2.2 d) und im Urlaubssemester (Tz. 1.3) → 101. Berufsbegleitend oder dual:
+  nicht bei Promotion nach dem Hochschulabschluss (Tz. 1.2.2 d) und regelmäßig nicht im Urlaubssemester (Tz. 1.3)
+  → 101, prüfen. Berufsbegleitend oder dual:
   nicht, wenn Studium und Beschäftigung prägend zusammenhängen (Tz. 1.4, 2.4), sonst möglich (Tz.
   1.2.4 e) → 101, prüfen. Teilzeitstudium: nur, wenn es mehr als die Hälfte eines Vollzeitstudiums
   ausmacht (Tz. 1.4) → 106, prüfen. Mehr als 26 Wochen (182 Kalendertage) mit über 20 Stunden im Jahr,
@@ -591,7 +592,7 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   2.3.2); bei einer Verlängerung die ganze Zeit (B 3.2). Zeigt der Ersteintritt eine Zeit, die bei den
   früheren Beschäftigungen fehlt → 110, prüfen.
 - **Minijobs in der Elternzeit:** Die ruhende Hauptbeschäftigung zählt nicht mit, die Minijobs werden
-  zusammengerechnet (B 2.2.2.4). Hat sie ein Entgelt, heißt es „prüfen“: Dann läuft sie vielleicht weiter.
+  zusammengerechnet (B 2.2.2.4), immer mit „prüfen“: Arbeitet die Person dort in Teilzeit weiter, zählt sie doch.
 - **Befreiung im Minijob** (§ 6 Abs. 1b SGB VI; B 2.2.4.1, 2.2.4.4): gilt für alle laufenden und später
   aufgenommenen Minijobs und endet mit dem letzten → RV 5, wenn ein anderer laufender Minijob befreit ist;
   „schon befreit“ ohne anderen Minijob → RV 1, prüfen (Ausnahme: derselbe Arbeitgeber, unter zwei
@@ -634,8 +635,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   versicherungspflichtig vorgesehen ist → Sonderfall, gesperrt. Versicherungspflichtige Beschäftigungen bleiben möglich.
 - **Tätigkeitsschlüssel, Stelle 9** (Bundesagentur für Arbeit, Schlüsselverzeichnis, Stand März 2024, 3.5):
   Ausbildung befristet; Altersteilzeit im Blockmodell durchgehend Vollzeit, außer es war vorher Teilzeit,
-  im Teilzeitmodell Teilzeit. Ob die früheren Stunden Vollzeit waren, richtet sich nach dem Betrieb: ab 40
-  Stunden angenommen, darunter prüfen. Praktikum mit festem Ende: befristet nach der Definition dort.
+  im Teilzeitmodell Teilzeit. Ob die früheren Stunden Vollzeit waren, richtet sich nach dem Betrieb: ab 35
+  Stunden angenommen, immer prüfen. Praktikum mit festem Ende: befristet nach der Definition dort.
 - **Fragen nach Kindern** (seit 1.4.0): Den Zuschlag für Kinderlose ab 23 und die Abschläge ab dem zweiten
   Kind unter 25 gibt es nur, wo Beiträge zur gesetzlichen Pflegeversicherung anfallen (§ 55 Abs. 3, 3a
   SGB XI). Gefragt werden deshalb auch zurzeit nicht oder im Ausland Versicherte, weil sie mit der
@@ -780,8 +781,9 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
     Rundschreiben selbst wurde dazu nicht gelesen) → Prüfhinweis `entgeltAnspruchUeberUebergangsbereich`.
   - Statuskennzeichen: nur Ehegatte, Lebenspartner, Abkömmling und geschäftsführender GmbH-Gesellschafter (§ 28a Abs. 3
     S. 2 Nr. 1 Buchst. d, e SGB IV) → andere Verwandte sind „Nein“.
-  - Unvollständige Geburtsdaten von Ausländern und Staatenlosen: fehlende Angaben mit Nullen melden (DEÜV-Rundschreiben
-    vom 17.06.2026, Tz. 3.1); ein unbekannter Geburtsort heißt „unbekannt“ (DSME, DBGB140). Ein „+“ ist in genau einem der
+  - Unvollständige Geburtsdaten von Ausländern und Staatenlosen: fehlende Angaben mit Nullen melden, ohne Monat auch
+    den Tag (DEÜV-Rundschreiben vom 17.06.2026, Tz. 3.1; DSME, DBGB102) → im Fragebogen 01 eintragen, Prüfhinweis
+    `geburtsdatumUnvollstaendig`; für Deutsche ist immer ein vollständiges Datum anzugeben (Tz. 3.1); ein unbekannter Geburtsort heißt „unbekannt“ (DSME, DBGB140). Ein „+“ ist in genau einem der
     Felder Familienname und Vorname zulässig (DBNA021, DBNA037, DBNA039).
   - Über 20 Wochenstunden erst mit einer anderen Beschäftigung: Die Ausnahme für Wochenende, abends und nachts ist für eine
     Beschäftigung beschrieben (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a) → Vorschlag bleibt, prüfen.

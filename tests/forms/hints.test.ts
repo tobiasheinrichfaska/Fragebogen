@@ -1249,6 +1249,11 @@ describe('the Versicherungsnummer against the person (Tobias 2026-11-03: only a 
     // No day or month in the passport.
     expect(run('65000590M520', '1990-05-17', null, 'Muster', 'weiblich')?.holds).toBe(false);
     expect(run('65000090M520', '1990-05-17', null, 'Muster', 'weiblich')?.holds).toBe(false);
+    // Neither day nor month: the day is that of the allocation, if need be raised by 32 or 64.
+    for (const number of ['65230090M520', '65950090M520']) {
+      expect(run(number, '1990-01-01', null, 'Muster', 'weiblich')?.holds).toBe(false);
+      expect(run(number, '1991-01-01', null, 'Muster', 'weiblich')?.holds).toBe(true);
+    }
   });
 
   it('takes the Geburtsname, else the Familienname, with umlauts resolved', () => {

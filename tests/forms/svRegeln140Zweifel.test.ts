@@ -190,7 +190,7 @@ describe('two main jobs or one with pay in parental leave', () => {
   it.each<[string, Answers, Answers, string]>([
     ['two', leave(['svpflichtig', '0.00'], ['svpflichtig', '1000.00'], earlier), {}, '1101 (p)'],
     ['one with pay', leave(['svpflichtig', '1500.00'], earlier), {}, '1111 (p)'],
-    ['one without pay', leave(['svpflichtig', '0.00'], earlier), {}, '1111'],
+    ['one without pay', leave(['svpflichtig', '0.00'], earlier), {}, '1111 (p)'],
     ['none in leave', person(others(['svpflichtig', '1000.00'], earlier)), {}, '1101 (p)'],
   ])('a further Minijob is free in the AV next to a main job that runs: %s', (_c, p, a, bgr) => {
     expect(proposals(p, minijob({ ...pay('500.00'), ...a })).split(' · ')[1]).toBe(bgr);

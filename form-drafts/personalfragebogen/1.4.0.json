@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T08:23",
+  "revised": "2026-12-25T08:44",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -207,7 +207,7 @@
           "maxDate": "today",
           "label": "Geburtsdatum",
           "question": "Wann sind Sie geboren?",
-          "help": "Zum Beispiel 17.05.1990. Fehlt in Ihren Papieren der Tag oder der Tag und der Monat, tragen Sie dafür den Ersten ein, zum Beispiel 01.01.1990, und sagen Sie es Ihrem Arbeitgeber.",
+          "help": "Zum Beispiel 17.05.1990. Fehlt im Ausweis Tag oder Monat, tragen Sie dafür 01 ein, zum Beispiel 01.01.1990, und sagen Sie es Ihrem Arbeitgeber.",
           "required": true,
           "purpose": "Abruf der Lohnsteuerabzugsmerkmale (§ 39e Abs. 4 EStG); Meldungen zur Sozialversicherung; Prüfung, ob die gesetzliche Vertretung mitunterschreiben muss"
         },
@@ -606,7 +606,7 @@
           "type": "choice",
           "label": "Status zu Beginn der Beschäftigung",
           "question": "Was machen Sie hauptsächlich, wenn diese Beschäftigung beginnt?",
-          "help": "Wählen Sie das, was am meisten zutrifft. Sind Sie in Elternzeit oder unbezahltem Urlaub, wählen Sie das Arbeits-, Ausbildungs- oder Dienstverhältnis, das ruht. Sind Sie Berufssoldatin, Berufssoldat oder Soldatin oder Soldat auf Zeit, wählen Sie „Beamtin oder Beamter, …“, nicht „Freiwilligendienst oder Wehrdienst“. Beziehen Sie eine Pension, wählen Sie „im Ruhestand“, auch wenn Sie weiter arbeiten; nur dann fragen wir nach ihr. Eine Rente oder Grundsicherungsgeld fragen wir gleich danach gesondert.",
+          "help": "Wählen Sie das, was am meisten zutrifft. Sind Sie in Elternzeit oder unbezahltem Urlaub, wählen Sie das Arbeits-, Ausbildungs- oder Dienstverhältnis, das ruht. Sind Sie Berufssoldatin, Berufssoldat oder Soldatin oder Soldat auf Zeit, wählen Sie „Beamtin oder Beamter, …“, nicht „Freiwilligendienst oder Wehrdienst“. Eine Rente, eine Pension oder Grundsicherungsgeld fragen wir gleich danach gesondert.",
           "required": true,
           "purpose": "Beurteilung der Versicherungspflicht und der Personengruppe (§§ 5 ff. SGB V, §§ 5 f. SGB VI, §§ 25 ff. SGB III, § 8 SGB IV); Prüfung einer kurzfristigen oder geringfügigen Beschäftigung (§ 8 SGB IV, Geringfügigkeits-Richtlinien)",
           "options": [
@@ -683,11 +683,7 @@
           "question": "Beziehen Sie, wenn diese Beschäftigung beginnt, eine Pension (Ruhegehalt aus einem früheren Dienstverhältnis, zum Beispiel als Beamter, Richterin oder Berufssoldat)?",
           "help": "Es zählt der Beginn dieser Beschäftigung, nicht der heutige Tag: Endet Ihre Pension vorher oder beginnt sie erst später, wählen Sie „Nein“.",
           "required": true,
-          "showIf": {
-            "field": "status",
-            "equals": "ruhestand"
-          },
-          "because": "Wer eine Pension bezieht, wählt bei der Hauptfrage „im Ruhestand“, auch neben einer Arbeit; wer Versorgung nach beamtenrechtlichen Grundsätzen wegen Alters bezieht, ist rentenversicherungsfrei (§ 5 Abs. 4 SGB VI).",
+          "initial": false,
           "purpose": "Versicherungsfreiheit bei Versorgung nach beamtenrechtlichen Grundsätzen (§ 5 Abs. 4 SGB VI, § 6 Abs. 1 SGB V)"
         },
         {
@@ -3103,6 +3099,12 @@
                               {
                                 "field": "status",
                                 "equals": "arbeitnehmer"
+                              },
+                              {
+                                "not": {
+                                  "field": "pensionArt",
+                                  "equals": "alter"
+                                }
                               },
                               {
                                 "not": {
@@ -7451,6 +7453,12 @@
                       },
                       {
                         "not": {
+                          "field": "pensionArt",
+                          "equals": "alter"
+                        }
+                      },
+                      {
+                        "not": {
                           "field": "weitereBeschaeftigung",
                           "equals": true
                         }
@@ -7489,6 +7497,12 @@
           {
             "field": "status",
             "equals": "arbeitnehmer"
+          },
+          {
+            "not": {
+              "field": "pensionArt",
+              "equals": "alter"
+            }
           },
           {
             "field": "weitereBeschaeftigung",
@@ -7655,8 +7669,18 @@
                 "equals": "sonstiges"
               },
               {
-                "field": "status",
-                "equals": "arbeitnehmer"
+                "all": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitnehmer"
+                  },
+                  {
+                    "not": {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -7736,6 +7760,12 @@
           {
             "field": "status",
             "equals": "arbeitnehmer"
+          },
+          {
+            "not": {
+              "field": "pensionArt",
+              "equals": "alter"
+            }
           },
           {
             "not": {
@@ -8130,6 +8160,12 @@
                           },
                           {
                             "not": {
+                              "field": "pensionArt",
+                              "equals": "alter"
+                            }
+                          },
+                          {
+                            "not": {
                               "field": "weitereBeschaeftigung",
                               "equals": true
                             }
@@ -8261,6 +8297,12 @@
                     {
                       "field": "status",
                       "equals": "arbeitnehmer"
+                    },
+                    {
+                      "not": {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      }
                     },
                     {
                       "not": {
@@ -8456,6 +8498,12 @@
                           },
                           {
                             "not": {
+                              "field": "pensionArt",
+                              "equals": "alter"
+                            }
+                          },
+                          {
+                            "not": {
                               "field": "weitereBeschaeftigung",
                               "equals": true
                             }
@@ -8569,6 +8617,12 @@
                     {
                       "field": "status",
                       "equals": "arbeitnehmer"
+                    },
+                    {
+                      "not": {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      }
                     },
                     {
                       "not": {
@@ -9900,8 +9954,18 @@
                   "equals": "sonstiges"
                 },
                 {
-                  "field": "status",
-                  "equals": "arbeitnehmer"
+                  "all": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitnehmer"
+                    },
+                    {
+                      "not": {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -9996,8 +10060,18 @@
                 "equals": "sonstiges"
               },
               {
-                "field": "status",
-                "equals": "arbeitnehmer"
+                "all": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitnehmer"
+                  },
+                  {
+                    "not": {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -10201,8 +10275,18 @@
                   "equals": "sonstiges"
                 },
                 {
-                  "field": "status",
-                  "equals": "arbeitnehmer"
+                  "all": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitnehmer"
+                    },
+                    {
+                      "not": {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -10317,8 +10401,18 @@
                 "equals": "sonstiges"
               },
               {
-                "field": "status",
-                "equals": "arbeitnehmer"
+                "all": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitnehmer"
+                  },
+                  {
+                    "not": {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -11148,8 +11242,8 @@
         "fn": "monatserster",
         "args": ["geburtsdatum"]
       },
-      "message": "Ohne deutsche Staatsangehörigkeit und am Ersten eines Monats geboren: Fehlt im Pass der Tag oder der Tag und der Monat der Geburt, trägt die Person dafür den Ersten ein. Bitte mit den Papieren vergleichen; in den Meldungen zur Sozialversicherung stehen für die fehlenden Angaben Nullen.",
-      "source": "DEÜV-Rundschreiben 2026 Tz. 3.1"
+      "message": "Ohne deutsche Staatsangehörigkeit und am Ersten eines Monats geboren: Fehlt im Ausweis Tag oder Monat der Geburt, trägt die Person dafür 01 ein. Bitte mit dem Ausweis vergleichen. In den Meldungen zur Sozialversicherung steht für unbekannte Teile 00 statt 01 (fehlt der Monat, auch für den Tag). Das Alter ist dann unsicher, zum Beispiel für die Volljährigkeit und die Regelaltersgrenze.",
+      "source": "Gemeinsames Rundschreiben Meldeverfahren Tz. 3.1, 3.1.1.2; DSME, Datenbaustein DBGB"
     },
     {
       "id": "bicPasstNichtZurIban",
@@ -17677,7 +17771,7 @@
         },
         {
           "value": "101",
-          "reason": "Urlaubssemester: Die Person nimmt nicht am Studienbetrieb teil, daher keine Werkstudentenregel – versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.3).",
+          "reason": "Urlaubssemester: In der Regel nimmt die Person nicht am Studienbetrieb teil, daher keine Werkstudentenregel – versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.3). Bitte klären, ob sie während der Beschäftigung wirklich beurlaubt ist und nicht studiert; sonst kann 106 gelten.",
           "when": {
             "all": [
               {
@@ -17723,11 +17817,12 @@
                 }
               }
             ]
-          }
+          },
+          "check": true
         },
         {
           "value": "101",
-          "reason": "Promotionsstudium: Doktorandinnen und Doktoranden gehören nicht zu den ordentlichen Studierenden, daher keine Werkstudentenregel – versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.2 d).",
+          "reason": "Promotionsstudium: Doktorandinnen und Doktoranden gehören nach ihrem Hochschulabschluss nicht zu den ordentlichen Studierenden, daher keine Werkstudentenregel – versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.2 d). Bitte klären, ob die Person den Abschluss schon hat; promoviert sie noch während des Studiums, zum Beispiel in der Medizin, kann 106 gelten.",
           "when": {
             "all": [
               {
@@ -17773,7 +17868,8 @@
                 }
               }
             ]
-          }
+          },
+          "check": true
         },
         {
           "value": "101",
@@ -28328,6 +28424,60 @@
                   {
                     "all": [
                       {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "field": "urlaubssemester",
+                            "equals": true
+                          },
+                          {
+                            "field": "studienArt",
+                            "equals": "promotion"
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "rentenart",
+                              "in": ["altersvoll", "versorgungswerkAlter"]
+                            },
+                            {
+                              "field": "pensionArt",
+                              "equals": "alter"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
                         "field": "agBeschaeftigungsart",
                         "equals": "werkstudent"
                       },
@@ -35385,6 +35535,60 @@
               {
                 "all": [
                   {
+                    "any": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "werkstudent"
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "praktikum"
+                          },
+                          {
+                            "field": "agPraktikumArt",
+                            "in": ["orientierung", "begleitend", "freiwillig"]
+                          },
+                          {
+                            "field": "status",
+                            "equals": "student"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "field": "urlaubssemester",
+                        "equals": true
+                      },
+                      {
+                        "field": "studienArt",
+                        "equals": "promotion"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "any": [
+                        {
+                          "field": "rentenart",
+                          "in": ["altersvoll", "versorgungswerkAlter"]
+                        },
+                        {
+                          "field": "pensionArt",
+                          "equals": "alter"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
                     "field": "agBeschaeftigungsart",
                     "equals": "werkstudent"
                   },
@@ -38393,6 +38597,60 @@
                   {
                     "all": [
                       {
+                        "any": [
+                          {
+                            "field": "agBeschaeftigungsart",
+                            "equals": "werkstudent"
+                          },
+                          {
+                            "all": [
+                              {
+                                "field": "agBeschaeftigungsart",
+                                "equals": "praktikum"
+                              },
+                              {
+                                "field": "agPraktikumArt",
+                                "in": ["orientierung", "begleitend", "freiwillig"]
+                              },
+                              {
+                                "field": "status",
+                                "equals": "student"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "field": "urlaubssemester",
+                            "equals": true
+                          },
+                          {
+                            "field": "studienArt",
+                            "equals": "promotion"
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "any": [
+                            {
+                              "field": "rentenart",
+                              "in": ["altersvoll", "versorgungswerkAlter"]
+                            },
+                            {
+                              "field": "pensionArt",
+                              "equals": "alter"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
                         "field": "agBeschaeftigungsart",
                         "equals": "werkstudent"
                       },
@@ -40850,7 +41108,8 @@
               }
             ]
           },
-          "reason": "Altersteilzeit im Blockmodell: Eine frühere Vollzeitbeschäftigung bleibt durchgehend Vollzeit, eine frühere Teilzeitbeschäftigung Teilzeit (BA Schlüsselverzeichnis zum Tätigkeitsschlüssel, 3.5); sie gilt als unbefristet (Anlage 5)."
+          "check": true,
+          "reason": "Altersteilzeit im Blockmodell: Eine frühere Vollzeitbeschäftigung bleibt durchgehend Vollzeit, eine frühere Teilzeitbeschäftigung Teilzeit (BA Schlüsselverzeichnis zum Tätigkeitsschlüssel, 3.5); sie gilt als unbefristet (Anlage 5). Ab 40 Wochenstunden vorher ist Vollzeit angenommen: prüfen, ob das im Betrieb die volle Arbeitszeit war; sonst 2."
         },
         {
           "value": "1",

@@ -96,7 +96,9 @@ describe('papers with one name only, an incomplete birth date or an address with
   });
 
   it('says what to enter when the day or the month of birth is missing, and tells the Kanzlei', () => {
-    expect(fieldOf('geburtsdatum').help).toMatch(/01\.01\.1990/);
+    expect(fieldOf('geburtsdatum').help).toContain(
+      'Fehlt im Ausweis Tag oder Monat, tragen Sie dafür 01 ein',
+    );
     expect(fieldOf('geburtsort').help).toContain('„unbekannt“');
     const foreigner = (geburtsdatum: string) =>
       person({
@@ -105,7 +107,7 @@ describe('papers with one name only, an incomplete birth date or an address with
         andereStaatsangehoerigkeit: 'afghanisch',
       });
     expect(hintText('geburtsdatumUnvollstaendig', foreigner('1990-01-01'), employer())).toMatch(
-      /Nullen/,
+      /00 statt 01.*Alter ist dann unsicher/,
     );
     expect(hints(foreigner('1990-05-01'), employer())).toContain('geburtsdatumUnvollstaendig');
     expect(hints(foreigner('1990-05-17'), employer())).not.toContain('geburtsdatumUnvollstaendig');

@@ -1030,7 +1030,8 @@ const inLeave = (leave: FieldValue | undefined) => leave === true || RUHT.has(le
 /**
  * The kinds of the other jobs with the main one at rest left out: in parental leave there is no main
  * employment a Minijob could stand beside (GfR 2026 B 2.2.2.4). The person may still work there, so
- * pay in that row asks for a check; with two main jobs it is open which one rests: both stay. In
+ * pay in that row asks for a check; for Minijobs added up it is always asked, whatever the pay
+ * (`pays` null, Tobias 2026-12-25); with two main jobs it is open which one rests: both stay. In
  * unpaid leave the main job still counts for up to a month (§ 7 Abs. 3 S. 1 SGB IV); the form does not
  * ask how long it lasts, so that always asks for a check (audit 2026-12-25).
  */
@@ -1169,7 +1170,7 @@ const geringfuegigEntlohnt: HintTest = {
     const limitValue = RECHENGROESSEN[yearOf(on) ?? '']?.geringfuegigkeitsgrenzeMonat;
     if (!own?.holds || limitValue === undefined || amount === 0) return own;
     const open = own.uncertain === true;
-    const rest = withoutResting(arts, pays, leave);
+    const rest = withoutResting(arts, null, leave);
     const jobs = otherJobs(rest.arts, pays ?? null, starts ?? null);
     const minijobs = jobs.rows.filter((row) => row.art === 'minijob');
     if (minijobs.length === 0) return own;
@@ -1412,15 +1413,15 @@ const minijobNebenHauptbeschaeftigung: HintTest = {
   },
 };
 
-/** Next to the only main job, resting in parental leave, but with pay: the person may work there. */
+/** Next to the only main job, resting in parental leave: the person may still work there. */
 const minijobNebenRuhenderHauptbeschaeftigung: HintTest = {
   args: MINIJOB_ARGS,
   describe: (labels) =>
-    `${minijobNebenHauptbeschaeftigung.describe(labels)}, die in Elternzeit ruht, für die aber ein Entgelt angegeben ist`,
+    `${minijobNebenHauptbeschaeftigung.describe(labels)}, die in Elternzeit ruht`,
   run: (values) => {
     const running = minijobNebenHauptbeschaeftigung.run(values);
     const resting = minijobNebenHauptbeschaeftigung.run([...values, true]);
-    const { uncertain } = withoutResting(values[5], values[6], true);
+    const { uncertain } = withoutResting(values[5], null, true);
     return (
       running &&
       resting && {
@@ -1536,9 +1537,10 @@ function uebergangsbereichTest(onlyWithOthers: boolean): HintTest {
         };
       }
       const limit = cents(lower) ?? 0;
-      const rest = withoutResting(arts, pays, leave);
-      const jobs = otherJobs(rest.arts, pays ?? null, starts ?? null);
       const own = yearlyPay(mine, oneOff ?? null, entitled ?? null).yearly / 12;
+      const addedUp = own <= limit && andererMinijob(arts);
+      const rest = withoutResting(arts, addedUp ? null : pays, leave);
+      const jobs = otherJobs(rest.arts, pays ?? null, starts ?? null);
       const others = insuredOtherPay(own, limit, jobs);
       if (onlyWithOthers && others.cents === 0) return { holds: false, detail: [] };
       const { yearly, facts } = yearlyPay(mine + others.cents, oneOff ?? null, entitled ?? null);
@@ -1931,6 +1933,8 @@ function kurzfristigkeit(
         if (earlier.uncertain && payOver) uncertain = true;
         if (
           values[KURZFRISTIG_LATER + 6] === ARBEITNEHMER &&
+          // Retired with a Pension wegen Alters, whatever the status says (Tobias 2026-12-25).
+          isoOrUndefined(values[KURZFRISTIG_LATER + 5]) === undefined &&
           (payOver || own === undefined) &&
           !berufsmaessig &&
           !notShortTerm &&
@@ -2996,7 +3000,8 @@ const jaegDieserBeschaeftigung: HintTest = {
     if (own.yearly > limit * 12) return massgeblicheJaeg.run(base);
 
     // This job is a Minijob on its own.
-    const rest = withoutResting(values[JAEG_ART], others, leave);
+    const kinds = values[JAEG_ART];
+    const rest = withoutResting(kinds, andererMinijob(kinds) ? null : others, leave);
     const jobs = otherJobs(rest.arts, others ?? null, starts ?? null);
     const mains = jobs.rows.filter((row) => HAUPTBESCHAEFTIGUNG.has(row.art));
     const minijobs = [...jobs.rows.filter((row) => row.art === 'minijob')].sort((a, b) =>
@@ -3124,8 +3129,9 @@ const initials = (name: string) => {
 /**
  * The Versicherungsnummer against birth date, Geburtsname and gender (Gemeinsames Rundschreiben
  * Meldeverfahren 17.06.2026 Tz. 3.1.1.2–3.1.1.4). The number is given once and kept, so only a
- * hint. Allowed without a hint: day or month 00 (no birth date in the passport), the day raised by
- * 32 or 64 (serial numbers used up), the initial of a later part of the name (a Vorsatzwort such as
+ * hint. Allowed without a hint: day 00 or month 00 (no birth date in the passport; next to month 00
+ * the day is that of the allocation, 01 to 95, so only the year is compared), the day raised by 32 or
+ * 64 (serial numbers used up), the initial of a later part of the name (a Vorsatzwort such as
  * „von“ or „d'“ comes first), a name with a first letter that is not a Latin one.
  */
 const versicherungsnummerWeichtAb: HintTest = {
@@ -3139,8 +3145,8 @@ const versicherungsnummerWeichtAb: HintTest = {
       const [day, month, year] = [number.slice(2, 4), number.slice(4, 6), number.slice(6, 8)];
       const born = Number(birth.slice(8, 10));
       const dayFits = day === '00' || [0, 32, 64].some((plus) => Number(day) === born + plus);
-      const monthFits = month === '00' || month === birth.slice(5, 7);
-      if (!dayFits || !monthFits || year !== birth.slice(2, 4)) {
+      const dateFits = month === '00' || (dayFits && month === birth.slice(5, 7));
+      if (!dateFits || year !== birth.slice(2, 4)) {
         detail.push(
           `Geburtsdatum in der Versicherungsnummer: ${day}.${month}.${year}; angegeben: ${formatGermanDate(birth)}.`,
         );

@@ -1363,6 +1363,7 @@ test('MT-87: one main status brings its own questions; the birth date decides ab
   const school = await walk(app, { schulart: 'allgemein' }, { stopAt: 'artLautVereinbarung' });
   expect(school).toEqual([
     question('bezugRente'),
+    question('bezugPension'),
     question('schulart'),
     question('selbstLandwirtschaft'),
   ]);
@@ -1370,12 +1371,8 @@ test('MT-87: one main status brings its own questions; the birth date decides ab
   const neverAsked = [question('grundsicherung'), question('elternzeitAnderswo')];
   await toSummary(app);
   await change(app, 'Status zu Beginn der Beschäftigung');
-  const retired = await walk(app, {
-    status: 'ruhestand',
-    bezugPension: 'Nein',
-    felegBezug: 'Nein',
-  });
-  expect(retired).toContain(question('bezugPension'));
+  const retired = await walk(app, { status: 'ruhestand', felegBezug: 'Nein' });
+  expect(retired).toContain(question('felegBezug'));
   for (const text of neverAsked) expect(retired).not.toContain(text);
 
   const answers = {

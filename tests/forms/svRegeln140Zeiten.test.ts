@@ -188,7 +188,7 @@ const CASES: Record<string, Row[]> = {
       student({ urlaubssemester: true, artLautVereinbarung: 'praktikum' }),
       drei({ agPraktikumArt: 'freiwillig', agVorlesungszeitStunden: '38.00', agRandzeiten: false }),
       '110 · 0000',
-      '101 (p) · 1111',
+      '101 (p) · 1111 (p)',
     ],
     [
       'Werkstudent im Urlaubssemester, zwei Monate',
@@ -389,7 +389,7 @@ const CASES: Record<string, Row[]> = {
       }),
       minijob({ agMonatsentgelt: '200.00' }),
       '101 (p) · 1101 (p)',
-      '109 · 6100',
+      '109 (p) · 6100 (p)',
     ],
     [
       '300 € und 200 €, Hauptbeschäftigung mit 3.000 € eingetragen',
@@ -409,7 +409,7 @@ const CASES: Record<string, Row[]> = {
       }),
       minijob({ agMonatsentgelt: '400.00' }),
       '101 (p) · 1101 (p)',
-      '101 (p) · 1111',
+      '101 (p) · 1111 (p)',
     ],
     [
       'ohne Elternzeit, unverändert',
@@ -764,7 +764,7 @@ describe('ninth digit of the Tätigkeitsschlüssel', () => {
       agArbeitszeitform: 'teilzeit',
     });
     expect(digit(block, before)).toBe('2');
-    expect(digit(block)).toBe('1');
+    expect(digit(block)).toBe('1 (p)');
     expect(digit({ ...block, agAtzVorherStunden: '38' })).toBe('1 (p)');
     expect(digit({ ...block, agAtzVorherStunden: '20' })).toBe('2 (p)');
     const teilzeit = atz({
@@ -1147,13 +1147,13 @@ describe('named tests of 1.4.0', () => {
   it('leaves the main job at rest out, unless there are two', () => {
     const arts = ['svpflichtig', 'minijob'];
     expect(run('geringfuegigEntlohnt', arts, ['0.00', '100.00'])).toMatchObject({ holds: false });
-    const resting = run('geringfuegigEntlohnt', arts, ['0.00', '100.00'], true);
-    expect(resting).toMatchObject({ holds: true });
-    expect(resting?.uncertain).not.toBe(true);
-    expect(run('geringfuegigEntlohnt', arts, ['3000.00', '100.00'], true)).toMatchObject({
-      holds: true,
-      uncertain: true,
-    });
+    // Whether it really rests, only the person knows: always a check (Tobias 2026-12-25).
+    for (const pay of ['0.00', '3000.00']) {
+      expect(run('geringfuegigEntlohnt', arts, [pay, '100.00'], true)).toMatchObject({
+        holds: true,
+        uncertain: true,
+      });
+    }
     expect(
       run('geringfuegigEntlohnt', ['svpflichtig', ...arts], ['0.00', '900.00', '100.00'], true),
     ).toMatchObject({ holds: false, uncertain: true });

@@ -556,11 +556,12 @@ describe('texts that no longer contradict the questions', () => {
   });
 
   // Audit 2026-12-24: a working pensioner chose „Arbeitnehmer“ and was never asked about the pension.
-  it('sends whoever draws a Pension to „im Ruhestand“, also when working', () => {
-    expect(fieldOf('status').help).toMatch(/Pension[^.]*„im Ruhestand“[^.]*arbeiten/);
+  // Since 2026-12-25 (Tobias) everyone is, so nobody is sent to „im Ruhestand“ any more.
+  it.each(['arbeitnehmer', 'ruhestand'])('takes a Pension with the status „%s“', (status) => {
+    expect(fieldOf('status').help).not.toMatch(/„im Ruhestand“/);
     const pensioner = person({
       geburtsdatum: '1965-05-17',
-      status: 'ruhestand',
+      status,
       bezugPension: true,
       pensionArt: 'alter',
       beamtBeihilfe: true,
