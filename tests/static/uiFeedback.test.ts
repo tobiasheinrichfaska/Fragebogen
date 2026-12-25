@@ -5,10 +5,13 @@
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import type { FieldDefinition } from '../../src/logic/model';
 import type { MasterDataEntry } from '../../src/logic/masterDataCatalog';
+import { normalizeRows } from '../../src/logic/normalize';
 import { createQuestionnaire, currentPart } from '../../src/logic/questionnaire';
 import { answer, enterRole, startSession, stepsFor, type Session } from '../../src/logic/session';
 import { copyFeedback, keyedLines, rowAfterRemoval, typedSince } from '../../src/ui/fieldKinds';
+import { FieldInput } from '../../src/ui/FieldInput';
 import { InterviewScreen } from '../../src/ui/InterviewScreen';
 import { EntryInput } from '../../src/ui/MasterDataLinkForm';
 import { unreadableFile } from '../../src/ui/pdfActions';
@@ -284,6 +287,70 @@ describe('a calendar as a question of its own', () => {
       '2026-11-03:urlaub',
       '2026-11-04:urlaub',
     ]);
+  });
+});
+
+// Audit 2026-12-25: the browser cut a text at the field's maximum without a word, so half a first name
+// or half a list of restrictions was signed.
+describe('a text longer than its field takes', () => {
+  const NAMES = 'Maximilian Alexander Friedrich Wilhelm';
+  const NOTE = 'Zu lang: höchstens 30 Zeichen, bitte um 8 kürzen.';
+  const name: FieldDefinition = {
+    id: 'vorname',
+    role: 'person',
+    type: 'text',
+    label: 'Vornamen',
+    required: true,
+    purpose: 'Test',
+    maxLength: 30,
+  };
+  const input = (field: FieldDefinition, text: string, errorId?: string) =>
+    renderToStaticMarkup(
+      createElement(FieldInput, {
+        field,
+        id: 'field-vorname',
+        value: undefined,
+        text,
+        onText: noop,
+        onChoose: noop,
+        onSubmit: noop,
+        ...(errorId === undefined ? {} : { errorId }),
+      }),
+    );
+
+  it('stays whole in the box, and a line says so at once', () => {
+    for (const field of [name, { ...name, multiline: true }]) {
+      expect(input(field, NAMES)).toContain(NAMES);
+      expect(input(field, NAMES)).toContain(NOTE);
+      expect(input(field, NAMES).toLowerCase()).not.toContain('maxlength');
+      expect(input(field, 'Maximilian')).not.toContain('Zu lang');
+    }
+    expect(source('SignatureScreen.tsx')).not.toContain('maxLength');
+  });
+
+  it('is named once: the message of „Weiter“ takes the place of the line', () => {
+    expect(input(name, NAMES, 'field-vorname-error')).not.toContain('Zu lang');
+  });
+
+  // The table and the Stammdaten-Link form show their entries with the same component.
+  it('is refused in a table cell too', () => {
+    const table: FieldDefinition = {
+      id: 'kinder',
+      role: 'person',
+      type: 'repeatGroup',
+      label: 'Kinder',
+      required: false,
+      purpose: 'Test',
+      columns: [name],
+    };
+    expect(normalizeRows(table, [{ rowId: 'r1', vorname: NAMES }])).toEqual({
+      ok: false,
+      issue: 'text.tooLong',
+      row: 0,
+      column: 'vorname',
+    });
+    for (const file of ['TableStep.tsx', 'MasterDataLinkForm.tsx'])
+      expect(source(file)).toContain('<FieldInput');
   });
 });
 

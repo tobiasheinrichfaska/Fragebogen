@@ -836,8 +836,9 @@ Key design decisions (details in `docs/plan.md`):
   the person (date part, initial, serial vs gender) is only a check hint
   (`versicherungsnummerWeichtAb`).
 - **Lengths in the input AND in the check** ("über die Eingabefelder enforced … und zusätzlich
-  kontrolliert"): `maxLength` sets HTML `maxlength` (also in table cells) and `normalize` refuses
-  longer stored text (`text.tooLong`). DEÜV lengths (DBNA/DBGB/DBAN), Kontoinhaber 70 (SEPA).
+  kontrolliert"): `normalize` refuses a text longer than `maxLength` (`text.tooLong`), and the input says at
+  once by how many characters it is too long (`excessLength`, also in table cells and the Stammdaten-Link form;
+  2026-12-25: until then the HTML `maxlength` cut it off without a word, so half a name could be signed). DEÜV lengths (DBNA/DBGB/DBAN), Kontoinhaber 70 (SEPA).
 - **DEÜV character rules only as hints** (`deuevRule`, `deuevZeichen.ts`): a name as in the passport
   is never refused; only the forms that feed SV reports (Personalfragebogen, Sofortmeldung) carry
   them.
@@ -1524,8 +1525,9 @@ Key design decisions (details in `docs/plan.md`):
 
 - **Field limits** (2026-11-03): a device with a wrong clock moves the birth-date bound (`today`)
   with it. DEÜV character rules approximate „Buchstaben“ by the Latin script; postcode formats exist
-  only for the 27 states of Anlage 18. HTML `maxlength` counts UTF-16 units, the check counts
-  characters, so a character outside the BMP may stop the input one character early. Values from
+  only for the 27 states of Anlage 18. First names longer than the 30 characters of the report are refused with a
+  message, but no help text says which to leave out: that needs new versions of the Personalfragebogen and the
+  Sofortmeldung. Values from
   older questionnaires or links are checked by the rules of the version that reads them.
 - **Start links in the test area** (2026-11-03): built for the Sofortmeldung chain, the SV cases and the
   Kanzlei cases (station opened with prepared inputs; MT-41–45, 68–70, 88); since 2026-11-07 every test

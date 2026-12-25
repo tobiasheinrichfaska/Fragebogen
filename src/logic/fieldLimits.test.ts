@@ -11,7 +11,7 @@ import {
   type FieldType,
   type TextFormat,
 } from './model';
-import { normalizeFieldValue } from './normalize';
+import { excessLength, normalizeFieldValue } from './normalize';
 
 const field = (type: FieldType, extra: Partial<FieldDefinition> = {}): FieldDefinition => ({
   id: 'f',
@@ -47,6 +47,21 @@ describe('maxLength', () => {
     const digits = field('text', { maxLength: 5, textFormat: 'ziffern' });
     expect(normalizeFieldValue(digits, '12345a')).toEqual(refused('text.tooLong'));
     expect(normalizeFieldValue(digits, '1234a')).toEqual(refused('ziffern.format'));
+  });
+});
+
+describe('excessLength', () => {
+  const of = (typed: string, more: Partial<FieldDefinition> = {}) =>
+    excessLength({ ...field('text'), maxLength: 5, ...more }, typed);
+
+  it('counts what is refused: characters after normalisation, not UTF-16 units', () => {
+    expect([of('abcde'), of('abcdef'), of('  abc  de  ')]).toEqual([0, 1, 1]);
+    expect(of('\u{1F600}'.repeat(5))).toBe(0);
+    expect(of('a\nb\n\nc', { multiline: true })).toBe(1);
+  });
+
+  it('is 0 without a limit', () => {
+    expect(excessLength(field('text'), 'a'.repeat(5000))).toBe(0);
   });
 });
 

@@ -107,6 +107,14 @@ const FILE =
   'Personalfragebogen_Schmidt_Mueller_Luedenscheidt_Annegret_Eintritt_2026_11_01_Endfassung_neu';
 const LONG_WORD =
   'Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft';
+/** How long an entry of the Stammdaten-Link form may be, by the id of its box. */
+const LIMITS = new Map<string, number>();
+for (const field of NEWEST.flatMap((f) => f.definition.sections.flatMap((s) => s.fields))) {
+  const { maxLength } = field;
+  if (maxLength === undefined) continue;
+  for (const key of [field.masterData, ...(field.masterDataCases ?? []).map((c) => c.key)])
+    if (key !== undefined) LIMITS.set(`master-${key}`, maxLength);
+}
 const json = (name: string, text: string) => ({
   name: `${name}.json`,
   mimeType: 'application/json',
@@ -465,10 +473,16 @@ for (const screen of SCREENS) {
           await answer.click();
         }
         // Long and mostly wrong: the texts, the messages at the boxes and the link are all there.
-        for (const box of await app.locator('.master-entry input[id]:not(#master-paste)').all()) {
-          if (['checkbox', 'date'].includes((await box.getAttribute('type')) ?? '')) continue;
-          await box.fill(LONG_WORD.slice(0, Number((await box.getAttribute('maxlength')) ?? 80)));
-        }
+        const boxes = await app.locator('.master-entry input[id]:not(#master-paste)').all();
+        const fill = async (text: (limit: number) => string) => {
+          for (const box of boxes) {
+            if (['checkbox', 'date'].includes((await box.getAttribute('type')) ?? '')) continue;
+            await box.fill(text(LIMITS.get((await box.getAttribute('id')) ?? '') ?? 80));
+          }
+        };
+        await fill(() => LONG_WORD);
+        await net.look(`Stammdaten-Link ${choice}, zu lang`);
+        await fill((limit) => LONG_WORD.slice(0, limit));
         await net.look(`Stammdaten-Link ${choice}`);
       }
       net.none();

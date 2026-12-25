@@ -376,6 +376,13 @@ function fromText(
   };
 }
 
+/** How many characters a typed text has more than its field takes, counted as `normalizeFieldValue` does. */
+export function excessLength(field: FieldDefinition, typed: string): number {
+  if (field.type !== 'text' || field.maxLength === undefined) return 0;
+  const text = normalizeText(typed, field.multiline === true);
+  return Math.max(0, [...(text.ok ? text.value : typed)].length - field.maxLength);
+}
+
 const FIELD_NORMALIZERS: Readonly<Record<FieldType, FieldNormalizer>> = {
   text: fromText((text, field) => {
     if (field.maxLength !== undefined && [...text].length > field.maxLength) {

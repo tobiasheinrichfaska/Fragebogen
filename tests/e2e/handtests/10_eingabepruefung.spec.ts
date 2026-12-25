@@ -95,21 +95,31 @@ async function signAndReadInAtKanzlei(page: Page, app: Locator, path: string): P
   await expect(app).toContainText('Vollständig');
 }
 
-test('MT-104: the input field takes no more characters than the report allows', async ({
+test('MT-104: a text longer than the report allows stays whole, is named at once and refused', async ({
   page,
 }) => {
   const app = await newPerson(page);
   const name = input(app);
-  await expect(name).toHaveAttribute('maxlength', '30');
+  // Until 2026-12-25 the browser cut it after 30 characters without a word.
+  const tooLong = (limit: number, by: number) =>
+    `Zu lang: höchstens ${limit} Zeichen, bitte um ${by} kürzen.`;
+  const line = app.locator('.question .warning-text');
   await name.pressSequentially('AbcdefghijAbcdefghijAbcdefghij');
   await expect(name).toHaveValue('AbcdefghijAbcdefghijAbcdefghij');
+  await expect(line).toHaveCount(0);
   await name.pressSequentially('Klmno');
-  await expect(name).toHaveValue('AbcdefghijAbcdefghijAbcdefghij');
-  // Inserted text (as pasted) is cut after 30 characters by the browser, without a message.
+  await expect(name).toHaveValue('AbcdefghijAbcdefghijAbcdefghijKlmno');
+  await expect(line).toHaveText(tooLong(30, 5));
+  // The same for inserted text (as pasted); „Weiter“ refuses it.
   await name.fill('');
+  await expect(line).toHaveCount(0);
   await name.focus();
   await page.keyboard.insertText('AbcdefghijAbcdefghijAbcdefghijKlmno');
-  await expect(name).toHaveValue('AbcdefghijAbcdefghijAbcdefghij');
+  await expect(name).toHaveValue('AbcdefghijAbcdefghijAbcdefghijKlmno');
+  await expect(line).toHaveText(tooLong(30, 5));
+  await press(app, 'Weiter');
+  await expect(app.locator('.question .field-error')).toContainText('Höchstens 30 Zeichen.');
+  await name.fill('AbcdefghijAbcdefghijAbcdefghij');
   await next(app);
 
   // The limits of the other fields, on a way that asks each of them.
@@ -145,7 +155,11 @@ test('MT-104: the input field takes no more characters than the report allows', 
       await pick(app, 'Niederl', 'Niederlande');
       continue;
     }
-    await expect(input(app)).toHaveAttribute('maxlength', String(limit));
+    await input(app).fill('A'.repeat(limit + 1));
+    await expect(line).toHaveText(tooLong(limit, 1));
+    await input(app).fill('A'.repeat(limit));
+    await expect(line).toHaveCount(0);
+    await input(app).fill('');
     const value = (answers as Record<string, string>)[id] ?? '';
     if (value === '') await next(app);
     else await type(app, value);
