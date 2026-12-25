@@ -1,0 +1,125 @@
+{
+  "titel": "Angekreuzte Unterlagen, gegen die andere Antworten sprechen",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 8 Abs. 2 BVV"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Rentnerin mit Altersvollrente": {
+      "rolle": "person",
+      "wie": "Arbeitnehmerin, gesetzlich versichert",
+      "antworten": {
+        "bezugRente": true,
+        "rentenart": "altersvoll",
+        "renteSeit": "2050-05-17"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-UL-01",
+      "titel": "Rentenbescheid und Schulbescheinigung bei einer Arbeitnehmerin ohne Rente und Schule",
+      "sachverhalt": "Zwei Unterlagen passen nicht zu den anderen Antworten. Ein einziger Hinweis nennt beide, die Steuer-ID nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agUnterlagen": ["rentenbescheid", "schulbescheinigung", "steuerId"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "notOffered:agUnterlagen": {
+            "nennt": ["Angekreuzt: „Schulbescheinigung“, „Rentenbescheid“."]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-UL-02",
+      "titel": "Rentenbescheid bei einer Rentnerin",
+      "sachverhalt": "Alle angekreuzten Unterlagen passen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agUnterlagen": ["rentenbescheid", "steuerId"]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["notOffered:agUnterlagen"]
+      }
+    },
+    {
+      "id": "PF-UL-03",
+      "titel": "Verzichtserklärung einer Rentnerin, die keinen Verzicht will",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 2, 3 SGB VI"
+      },
+      "sachverhalt": "Dafür gibt es einen eigenen Hinweis; der allgemeine kommt nicht noch dazu.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "geburtsdatum": "1955-05-17",
+            "rvVerzicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agUnterlagen": ["rvVerzicht"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "verzichtOhneWunsch": true
+        },
+        "keineHinweise": ["notOffered:agUnterlagen"]
+      }
+    }
+  ]
+}

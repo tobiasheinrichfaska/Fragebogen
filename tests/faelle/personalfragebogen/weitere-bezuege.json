@@ -74,6 +74,14 @@
         "agVwl": true,
         "agVwlArbeitgeber": "6.65"
       }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "wie": "feste Stelle in Teilzeit, 1.900 €",
+      "antworten": {
+        "agMonatsentgelt": "500.00",
+        "agBeschaeftigungsart": "minijob"
+      }
     }
   },
   "faelle": [
@@ -365,6 +373,85 @@
             "pruefen": true
           }
         }
+      }
+    },
+    {
+      "id": "PF-WB-11",
+      "titel": "Minijob mit 580 € und 10 % Schichtzuschlag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 14 SGB IV; Geringfügigkeits-Richtlinien 2026, B 2.2.1"
+      },
+      "sachverhalt": "Ein regelmäßiger Zuschlag zählt für die Minijob-Grenze, der Vorschlag rechnet ihn aber nicht mit: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "580.00",
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "schicht",
+                "zuSatz": "10 %"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeImMinijob": true
+        }
+      }
+    },
+    {
+      "id": "PF-WB-12",
+      "titel": "1.900 € und 10 % Schichtzuschlag",
+      "sachverhalt": "Mit dem Zuschlag liegt der Verdienst über 2.000 €, der Vorschlag rechnet ihn aber nicht mit: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 1.900 €",
+          "antworten": {
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "schicht",
+                "zuSatz": "10 %"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeImUebergangsbereich": true
+        }
+      }
+    },
+    {
+      "id": "PF-WB-13",
+      "titel": "Minijob mit 500 € ohne Zuschläge",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 14 SGB IV; Geringfügigkeits-Richtlinien 2026, B 2.2.1"
+      },
+      "sachverhalt": "Nichts weiter vereinbart: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeImMinijob"]
       }
     }
   ]

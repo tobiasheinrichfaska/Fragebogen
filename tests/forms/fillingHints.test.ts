@@ -16,6 +16,7 @@ import {
 } from '../../src/logic/session';
 import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { QUESTIONNAIRE_ID } from '../support/sample';
+import { employer, form, person as employee, withBoth } from '../support/svRegeln';
 
 const sofort = registeredFrom(readJson(join(FORMS_DIR, 'sofortmeldung', '1.1.0.json')));
 const personal = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.0.0.json')));
@@ -229,5 +230,15 @@ describe('days marked outside the month of their calendar (draft Monatsmeldung)'
       { rowId: 'r1', maName: 'Muster, Mia', maFehltage: ['2026-12-01:krank'] },
     ]);
     expect(hintsOf(cleared)).toEqual([]);
+  });
+});
+
+describe('answers of the person that contradict each other (Personalfragebogen 1.4.0)', () => {
+  it('are named before the person signs', () => {
+    const answers = employee({ dienstverhaeltnis: 'erstes', steuerklasse: '2', kinder: false });
+    const q = withBoth(answers, employer(), form);
+    expect(fillingHints(q, form.definition, 'person').map((h) => h.id)).toContain(
+      'kinderFreibetragOhneKinder',
+    );
   });
 });

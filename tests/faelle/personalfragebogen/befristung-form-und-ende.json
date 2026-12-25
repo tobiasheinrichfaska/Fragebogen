@@ -104,6 +104,23 @@
         "agBefristungSchriftlich": "ja",
         "agBefristungSchriftlichAm": "2025-02-20"
       }
+    },
+    "Ausbildung vom 1.3.2026 bis 28.2.2029": {
+      "rolle": "arbeitgeber",
+      "wie": "feste Stelle, ohne Sachgrund befristet, nach Beginn unterschrieben",
+      "antworten": {
+        "agBeschaeftigungsart": "ausbildung",
+        "agArbeitszeitform": "vollzeit",
+        "agWochenstunden": "40.00",
+        "agAusserbetrieblich": false,
+        "agAusbildungEnde": "2029-02-28"
+      },
+      "ohne": [
+        "agBefristungsart",
+        "agBefristungsgrund",
+        "agBefristungSchriftlich",
+        "agBefristungSchriftlichAm"
+      ]
     }
   },
   "faelle": [
@@ -811,6 +828,79 @@
           "befristungNichtSchriftlichAenderung",
           "befristungNachBeginn"
         ]
+      }
+    },
+    {
+      "id": "PF-BFR-22",
+      "titel": "Ausbildung: Vertrag endet einen Tag vor der Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 21 Abs. 1, 2 BBiG"
+      },
+      "sachverhalt": "Eine eigene Befristung vor dem Ende der Ausbildung gibt es nicht: Hinweis, das Ende zu klären.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung vom 1.3.2026 bis 28.2.2029",
+          "antworten": {
+            "agBefristetBis": "2029-02-27"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "befristungKuerzerAlsAusbildung": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-BFR-23",
+      "titel": "Ausbildung: Vertrag und Ausbildung enden am selben Tag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 21 Abs. 1, 2 BBiG"
+      },
+      "sachverhalt": "Beide Daten passen zusammen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung vom 1.3.2026 bis 28.2.2029"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["befristungKuerzerAlsAusbildung", "befristungLaengerAlsAusbildung"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-BFR-24",
+      "titel": "Ausbildung: Vertrag endet einen Tag nach der Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 21 Abs. 1, 2, § 24 BBiG; § 12 DEÜV"
+      },
+      "sachverhalt": "Nach der Ausbildung beginnt eine neue Beschäftigung mit anderem Personengruppenschlüssel: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung vom 1.3.2026 bis 28.2.2029",
+          "antworten": {
+            "agBefristetBis": "2029-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "befristungLaengerAlsAusbildung": true
+        },
+        "ausschluesse": {}
       }
     }
   ]

@@ -1,0 +1,150 @@
+{
+  "titel": "Vollzeit oder Teilzeit passt nicht zu den Wochenstunden",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "DEÜV Anlage 5; § 2 Abs. 1 TzBfG"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-VT-01",
+      "titel": "Vollzeit mit 34,5 Wochenstunden",
+      "sachverhalt": "Das passt nur, wenn es die volle Arbeitszeit im Betrieb ist. Der Tätigkeitsschlüssel unterscheidet Vollzeit und Teilzeit: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "34.50"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "vollzeitWenigStunden": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-VT-02",
+      "titel": "Vollzeit mit 35 Wochenstunden",
+      "sachverhalt": "In manchen Tarifverträgen ist das Vollzeit: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "35.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["vollzeitWenigStunden"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-VT-03",
+      "titel": "Teilzeit mit 10 Wochenstunden",
+      "sachverhalt": "Alles passt zusammen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agWochenstunden": "10.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["vollzeitWenigStunden"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-VT-04",
+      "titel": "Teilzeit mit 40 Wochenstunden",
+      "sachverhalt": "Das passt nur, wenn die volle Arbeitszeit im Betrieb noch länger ist: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "teilzeitVieleStunden": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-VT-05",
+      "titel": "Teilzeit mit 39 Wochenstunden",
+      "sachverhalt": "Noch möglich: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agWochenstunden": "39.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["teilzeitVieleStunden"],
+        "ausschluesse": {}
+      }
+    }
+  ]
+}

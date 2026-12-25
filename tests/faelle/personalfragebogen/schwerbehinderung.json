@@ -353,6 +353,60 @@
       "erwartet": {
         "fehlend": ["agGdb"]
       }
+    },
+    {
+      "id": "PF-GDB-12",
+      "titel": "Ausweis am Tag vor dem Beginn abgelaufen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 151 Abs. 2, § 152 Abs. 5 SGB IX"
+      },
+      "sachverhalt": "Schwerbehindert mit Grad 60, der Nachweis galt bis 28.2.2026, Beginn 1.3.2026: Hinweis, einen gültigen Nachweis zeigen zu lassen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agSchwerbehinderung": "schwerbehindert",
+            "agGdb": "60",
+            "agSbGueltigBis": "2026-02-28"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "schwerbehinderungAbgelaufen": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-GDB-13",
+      "titel": "Ausweis gilt bis zum ersten Tag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 151 Abs. 2, § 152 Abs. 5 SGB IX"
+      },
+      "sachverhalt": "Am ersten Tag gilt der Nachweis noch: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agSchwerbehinderung": "schwerbehindert",
+            "agGdb": "60",
+            "agSbGueltigBis": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["schwerbehinderungAbgelaufen"],
+        "ausschluesse": {}
+      }
     }
   ]
 }

@@ -1,0 +1,321 @@
+{
+  "titel": "Einmalzahlung in einem Monat, in dem die Beschäftigung nicht besteht",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 23a SGB IV; Geringfügigkeits-Richtlinien 2026, B 2.2.1"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Studentin": {
+      "rolle": "person",
+      "wie": "Arbeitnehmerin, gesetzlich versichert",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      },
+      "ohne": ["grundsicherung", "elternzeitAnderswo"]
+    },
+    "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1980.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agBefristungsart": "kalender",
+        "agBefristetBis": "2026-09-30",
+        "agEinmalzahlungen": [
+          {
+            "rowId": "r1",
+            "ezArt": "weihnachtsgeld",
+            "ezBetrag": "600.00",
+            "ezMonat": "12",
+            "ezAnspruch": true
+          }
+        ]
+      }
+    },
+    "feste Stelle, 2.500 €, Weihnachtsgeld im Dezember": {
+      "rolle": "arbeitgeber",
+      "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+      "antworten": {
+        "agMonatsentgelt": "2500.00",
+        "agBefristet": false
+      },
+      "ohne": ["agBefristungsart", "agBefristetBis"]
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-EZA-01",
+      "titel": "Beschäftigung bis September, Weihnachtsgeld im Dezember",
+      "sachverhalt": "Der Vorschlag rechnet die 600 € mit und kommt über 2.000 €. Ob sie wirklich gezahlt werden, fragt der Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "einmalzahlungAusserhalb": {
+            "nennt": ["Zahlung im Dezember; Beschäftigung vom 01.03.2026 bis zum 30.09.2026."]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-EZA-02",
+      "titel": "Beschäftigung ab März, Zahlung im Februar",
+      "sachverhalt": "Auch vor dem Beginn besteht die Beschäftigung nicht: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "600.00",
+                "ezMonat": "02",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "einmalzahlungAusserhalb": true
+        }
+      }
+    },
+    {
+      "id": "PF-EZA-03",
+      "titel": "Zahlung im letzten Monat",
+      "sachverhalt": "Im September besteht die Beschäftigung noch: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "600.00",
+                "ezMonat": "09",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["einmalzahlungAusserhalb"]
+      }
+    },
+    {
+      "id": "PF-EZA-04",
+      "titel": "Zahlung im ersten Monat",
+      "sachverhalt": "Im März besteht die Beschäftigung schon: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "600.00",
+                "ezMonat": "03",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["einmalzahlungAusserhalb"]
+      }
+    },
+    {
+      "id": "PF-EZA-05",
+      "titel": "Zahlung im Dezember ohne Anspruch",
+      "sachverhalt": "Ohne Anspruch zählt die Zahlung nicht zum regelmäßigen Verdienst: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "600.00",
+                "ezMonat": "12",
+                "ezAnspruch": false
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["einmalzahlungAusserhalb"]
+      }
+    },
+    {
+      "id": "PF-EZA-06",
+      "titel": "Unbefristete Stelle, Zahlung im Dezember",
+      "sachverhalt": "Die Beschäftigung hat kein Ende: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €, Weihnachtsgeld im Dezember"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["einmalzahlungAusserhalb"]
+      }
+    },
+    {
+      "id": "PF-EZA-07",
+      "titel": "Ein Jahr bis 28.2.2027, Zahlung im Dezember",
+      "sachverhalt": "Der Dezember 2026 liegt in der Beschäftigung: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agMonatsentgelt": "2500.00",
+            "agBefristetBis": "2027-02-28"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["einmalzahlungAusserhalb"]
+      }
+    },
+    {
+      "id": "PF-EZA-08",
+      "titel": "Beschäftigung von November bis Juni, Zahlung im Juni",
+      "sachverhalt": "Der Juni des nächsten Jahres liegt in der Beschäftigung: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-01",
+            "agMonatsentgelt": "2500.00",
+            "agBefristetBis": "2027-06-30",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "600.00",
+                "ezMonat": "06",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["einmalzahlungAusserhalb"]
+      }
+    },
+    {
+      "id": "PF-EZA-09",
+      "titel": "Freiwilliges Praktikum bis August, Zahlung im November",
+      "sachverhalt": "Beim Praktikum zählt dessen Ende: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "praktikum",
+            "agVorlesungszeitStunden": "18.00",
+            "agPraktikumArt": "freiwillig",
+            "agPraktikumBis": "2026-08-31",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "600.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "einmalzahlungAusserhalb": true
+        }
+      }
+    }
+  ]
+}

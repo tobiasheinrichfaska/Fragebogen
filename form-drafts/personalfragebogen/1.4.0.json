@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T17:08",
+  "revised": "2026-12-25T17:28",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -14813,20 +14813,6 @@
                   "field": "versorgungswerk",
                   "equals": "befreit"
                 }
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "geburtsdatum",
-                      "onOrBefore": "1959-11-02"
-                    },
-                    {
-                      "field": "ragErreicht",
-                      "equals": "ja"
-                    }
-                  ]
-                }
               }
             ]
           },
@@ -14883,20 +14869,6 @@
                   "field": "versorgungswerk",
                   "equals": "befreit"
                 }
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "geburtsdatum",
-                      "onOrBefore": "1959-11-02"
-                    },
-                    {
-                      "field": "ragErreicht",
-                      "equals": "ja"
-                    }
-                  ]
-                }
               }
             ]
           },
@@ -14951,20 +14923,6 @@
                 "not": {
                   "field": "versorgungswerk",
                   "equals": "befreit"
-                }
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "geburtsdatum",
-                      "onOrBefore": "1959-11-02"
-                    },
-                    {
-                      "field": "ragErreicht",
-                      "equals": "ja"
-                    }
-                  ]
                 }
               }
             ]

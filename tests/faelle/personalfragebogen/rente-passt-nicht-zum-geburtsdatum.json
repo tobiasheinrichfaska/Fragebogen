@@ -1,0 +1,249 @@
+{
+  "titel": "Rente oder Pension passt nicht zum Geburtsdatum",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§§ 35 bis 38, 40, 236 bis 238 SGB VI"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Rentnerin, geboren am 17.5.1990, Altersrente ab dem 60. Geburtstag": {
+      "rolle": "person",
+      "wie": "Arbeitnehmerin, gesetzlich versichert",
+      "antworten": {
+        "bezugRente": true,
+        "rentenart": "altersvoll",
+        "renteSeit": "2050-05-17"
+      }
+    },
+    "Pensionärin wegen Alters mit 32 Jahren": {
+      "rolle": "person",
+      "wie": "Arbeitnehmerin, gesetzlich versichert",
+      "antworten": {
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "pensionSeit": "2022-08-01"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RGB-01",
+      "titel": "Altersvollrente beginnt am Tag vor dem 60. Geburtstag",
+      "sachverhalt": "Keine Altersrente beginnt vor dem 60. Geburtstag. Der Hinweis bittet, Geburtsdatum, Art und Beginn der Rente zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, geboren am 17.5.1990, Altersrente ab dem 60. Geburtstag",
+          "antworten": {
+            "renteSeit": "2050-05-16"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "altersrenteVorDem60": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-RGB-02",
+      "titel": "Altersvollrente beginnt am 60. Geburtstag",
+      "sachverhalt": "Ab diesem Tag kommt kein Hinweis mehr.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, geboren am 17.5.1990, Altersrente ab dem 60. Geburtstag"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["altersrenteVorDem60"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-RGB-03",
+      "titel": "Altersvollrente beginnt vor der Geburt",
+      "sachverhalt": "Geboren am 17.5.1990, Rente seit 1.1.1989: eines der beiden Daten stimmt nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, geboren am 17.5.1990, Altersrente ab dem 60. Geburtstag",
+          "antworten": {
+            "renteSeit": "1989-01-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "altersrenteVorDem60": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-RGB-04",
+      "titel": "Rente wegen voller Erwerbsminderung mit 33 Jahren",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 43 SGB VI"
+      },
+      "sachverhalt": "Diese Rente gibt es in jedem Alter: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, geboren am 17.5.1990, Altersrente ab dem 60. Geburtstag",
+          "antworten": {
+            "rentenart": "emVoll",
+            "renteSeit": "2024-01-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["altersrenteVorDem60"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-RGB-05",
+      "titel": "Hinterbliebenenrente beginnt vor der Geburt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 48 SGB VI"
+      },
+      "sachverhalt": "Eine Waise kann die Rente ab der Geburt erhalten, vorher nicht: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, geboren am 17.5.1990, Altersrente ab dem 60. Geburtstag",
+          "antworten": {
+            "rentenart": "hinterbliebene",
+            "renteSeit": "1989-01-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "renteVorGeburt": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-RGB-06",
+      "titel": "Hinterbliebenenrente beginnt am Tag der Geburt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 48 SGB VI"
+      },
+      "sachverhalt": "Möglich, wenn ein Elternteil vor der Geburt gestorben ist: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, geboren am 17.5.1990, Altersrente ab dem 60. Geburtstag",
+          "antworten": {
+            "rentenart": "hinterbliebene",
+            "renteSeit": "1990-05-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["renteVorGeburt"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-RGB-07",
+      "titel": "Pension wegen Alters mit 32 Jahren",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Das gibt es nur in wenigen Laufbahnen. Von der Art der Pension hängen die Beiträge zur Rentenversicherung ab: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin wegen Alters mit 32 Jahren"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pensionVorDem60": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-RGB-08",
+      "titel": "Pension wegen Dienstunfähigkeit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Sie gibt es in jedem Alter: kein Hinweis, und nach dem Beginn wird nicht gefragt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "bezugPension": true,
+            "pensionArt": "dienstunfaehigkeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["pensionVorDem60"],
+        "ausschluesse": {},
+        "nichtGefragt": ["pensionSeit"]
+      }
+    }
+  ]
+}
