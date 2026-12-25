@@ -33,6 +33,7 @@
         "weitereBeschaeftigung": false,
         "krankenversicherung": "gesetzlich",
         "krankenkasse": "Techniker Krankenkasse",
+        "kinder": false,
         "versorgungswerk": "nein",
         "steuerId": "86095742719",
         "dienstverhaeltnis": "erstes",
