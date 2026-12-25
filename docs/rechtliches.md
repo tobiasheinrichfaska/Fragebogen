@@ -182,7 +182,13 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
   den Entgeltmeldungen von Amts wegen das Gesamtentgelt und übermittelt es den Arbeitgebern
   (§ 26 Abs. 4 SGB IV; Grundsätze Mehrfachbeschäftigung vom 12.11.2014, am Original geprüft). Der
   Fragebogen erfasst die Entgelte aller Beschäftigungen und weist auf die Grenzen hin (Rechengrößen
-  2026 aus der SVBezGrV 2026: JAEG 77.400 €, BBG KV/PV 5.812,50 €, BBG RV 8.450 € im Monat).
+  2026 aus der SVBezGrV 2026: JAEG 77.400 €, BBG KV/PV 5.812,50 €, BBG RV 8.450 € im Monat;
+  2027 aus der SVBezGrV 2027 vom 18.12.2026, BGBl. 2026 I Nr. 387, am Wortlaut geprüft: JAEG
+  84.150 €, nach § 6 Abs. 7 SGB V 72.900 €, nach Abs. 8 80.550 €, BBG KV 6.375 €, BBG RV 8.850 € im
+  Monat). Die BBG PV 2027 nennt die Verordnung nicht; nach § 55 Abs. 2 SGB XI in der Fassung des
+  Pflegeneuordnungsgesetzes (Art. 1 Nr. 47 Buchst. b, in Kraft ab 01.01.2027) gleicht sie der BBG KV:
+  6.375 €. Das Gesetz hat am 18.12.2026 den Bundesrat passiert (BR-Drs. 727/26 und 727/26
+  (Beschluss)); im Bundesgesetzblatt war es am 25.12.2026 noch nicht zu finden.
 - **Statuskennzeichen:** Die Anmeldung enthält die Angabe, ob der Beschäftigte Ehegatte,
   Lebenspartner oder Abkömmling des Arbeitgebers oder geschäftsführender GmbH-Gesellschafter ist
   (§ 28a Abs. 3 S. 2 Nr. 1 Buchst. d, e SGB IV); dann beantragt die Einzugsstelle die

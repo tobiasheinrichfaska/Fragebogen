@@ -532,13 +532,28 @@ describe('several jobs over the Beitragsbemessungsgrenze in 2027', () => {
     return checkHints(q, form110.definition).find((h) => h.id === 'mehrfachUeberBbgMonatsentgelt');
   };
 
-  // § 55 Abs. 2 SGB XI: the BBG of the Pflegeversicherung is 1/12 of the JAEG of § 6 Abs. 7 SGB V
-  // (6.075 € in 2027); the BBG of the Krankenversicherung is 6.375 € (§ 223 Abs. 4 SGB V).
-  it('counts the lower limit of the Pflegeversicherung and names both', () => {
-    expect(hintFor('2027-03-01', '3100.00', '3000.00')?.detail).toEqual([
-      'Zusammen 6.100,00 € im Monat (davon diese Beschäftigung 3.100,00 €); Beitragsbemessungsgrenze Pflegeversicherung (Krankenversicherung: 6.375,00 €; Renten- und Arbeitslosenversicherung: 8.850,00 €) 2027: 6.075,00 € im Monat.',
+  // § 55 Abs. 2 SGB XI as of the Pflegeneuordnungsgesetz (BR-Drs. 727/26): from 2027 the BBG of the
+  // Pflegeversicherung is the one of the Krankenversicherung (§ 223 Abs. 4 SGB V), 6.375 €; before
+  // that law it would have been 6.075 € (Tobias 2026-12-25).
+  it('counts one limit for both in 2027, to the cent', () => {
+    expect(hintFor('2027-03-01', '3375.01', '3000.00')?.detail).toEqual([
+      'Zusammen 6.375,01 € im Monat (davon diese Beschäftigung 3.375,01 €); Beitragsbemessungsgrenze Kranken- und Pflegeversicherung (Renten- und Arbeitslosenversicherung: 8.850,00 €) 2027: 6.375,00 € im Monat.',
     ]);
-    expect(hintFor('2027-03-01', '3000.00', '3000.00')).toBeUndefined();
+    expect(hintFor('2027-03-01', '3375.00', '3000.00')).toBeUndefined();
+  });
+
+  it('counts the lower limit of the Pflegeversicherung and names both, should they differ', () => {
+    const values = RECHENGROESSEN['2027'] as { bbgPvMonat: string };
+    const { bbgPvMonat } = values;
+    try {
+      values.bbgPvMonat = '6075.00';
+      expect(hintFor('2027-03-01', '3100.00', '3000.00')?.detail).toEqual([
+        'Zusammen 6.100,00 € im Monat (davon diese Beschäftigung 3.100,00 €); Beitragsbemessungsgrenze Pflegeversicherung (Krankenversicherung: 6.375,00 €; Renten- und Arbeitslosenversicherung: 8.850,00 €) 2027: 6.075,00 € im Monat.',
+      ]);
+      expect(hintFor('2027-03-01', '3000.00', '3000.00')).toBeUndefined();
+    } finally {
+      values.bbgPvMonat = bbgPvMonat;
+    }
   });
 
   it('keeps the text of 2026, where both limits are equal', () => {

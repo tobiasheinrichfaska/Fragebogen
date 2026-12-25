@@ -3345,8 +3345,8 @@ const abMitteDesZeitraums: HintTest = {
   },
 };
 
-// From 2027 the BBG of the Pflegeversicherung (§ 55 Abs. 2 SGB XI) lies below the one of the
-// Krankenversicherung (§ 223 Abs. 4 SGB V): the lower one counts, both are named.
+// The BBG of the Pflegeversicherung (§ 55 Abs. 2 SGB XI) equals the one of the Krankenversicherung
+// (§ 223 SGB V). Should a year set them apart, the lower one counts and both are named.
 const ueberBeitragsbemessungsgrenze = overLimit(
   (year) => {
     const kv = rechengroesse(year, 'bbgKvMonat');

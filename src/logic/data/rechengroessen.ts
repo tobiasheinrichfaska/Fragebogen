@@ -13,7 +13,7 @@ export interface Rechengroessen {
   jaegBestand2026Jahr?: string;
   /** Beitragsbemessungsgrenze Krankenversicherung (§ 223 Abs. 3, from 2027 Abs. 4 SGB V), per month. */
   bbgKvMonat: string;
-  /** Beitragsbemessungsgrenze Pflegeversicherung (§ 55 Abs. 2 SGB XI), per month. */
+  /** Beitragsbemessungsgrenze Pflegeversicherung (§ 55 Abs. 2 SGB XI, from 2027 the one of the KV), per month. */
   bbgPvMonat: string;
   /** Beitragsbemessungsgrenze allgemeine Rentenversicherung (§ 159 SGB VI), per month. */
   bbgRvMonat: string;
@@ -40,17 +40,19 @@ export const RECHENGROESSEN: Readonly<Record<string, Rechengroessen>> = {
     geringfuegigkeitsgrenzeMonat: '603.00',
     mindestlohnStunde: '13.90',
   },
-  // SVBezGrV 2027 §§ 2, 3, 5 as adopted by the Bundesregierung on 07.10.2026 (BR-Drs. 576/26; the
-  // Bundesrat's consent and the promulgation are outstanding — compare before publishing a form
-  // version that uses them). BBG PV = 1/12 of the JAEG of § 6 Abs. 7 SGB V (§ 55 Abs. 2 SGB XI in
-  // force; the Pflegeneuordnungsgesetz, BT-Drs. 21/8869, would tie it to the BBG KV instead).
+  // SVBezGrV 2027 of 18.12.2026 (BGBl. 2026 I Nr. 387; in force on 01.01.2027), §§ 2, 3, 5: compared
+  // with the text of the Bundesgesetzblatt on 25.12.2026. The regulation names no BBG PV: from 2027 it
+  // equals the BBG KV (§ 55 Abs. 2 SGB XI as of the Pflegeneuordnungsgesetz, Art. 1 Nr. 47 b, in force on
+  // 01.01.2027; BR-Drs. 727/26, passed the Bundesrat on 18.12.2026) instead of 1/12 of the JAEG of
+  // § 6 Abs. 7 SGB V (6.075 €). Its promulgation was not found in the BGBl. on 25.12.2026 (up to
+  // Nr. 426 of 23.12.2026).
   // Geringfügigkeitsgrenze: BMAS notice of 07.11.2025, BAnz AT 20.11.2025 B1 (MiLoV5: 14,60 €).
   '2027': {
     jaegJahr: '84150.00',
     jaegBesondersJahr: '72900.00',
     jaegBestand2026Jahr: '80550.00',
     bbgKvMonat: '6375.00',
-    bbgPvMonat: '6075.00',
+    bbgPvMonat: '6375.00',
     bbgRvMonat: '8850.00',
     geringfuegigkeitsgrenzeMonat: '633.00',
     mindestlohnStunde: '14.60',
