@@ -453,7 +453,10 @@ describe('a flat-rate wage tax for a Werkstudent or an internship nobody prescri
 
   it('that fits is not', () => {
     expect(told(student(), werkstudent(taxed('pauschal2')))).toEqual([]);
-    expect(told(intern, praktikum(taxed('pauschal20')))).toEqual([]);
+    // 20 % only without the employer's pension contribution: exempt students (GfR 2026 C 3.3.2).
+    const exempt = { ...intern, rvBefreiungWunsch: 'ja' };
+    expect(told(exempt, praktikum(taxed('pauschal20')))).toEqual([]);
+    expect(told(intern, praktikum(taxed('pauschal20')))).toHaveLength(1);
     expect(told(intern, praktikum(taxed('pauschal25', short)))).toEqual([]);
     expect(told(student(), werkstudent(taxed('pauschal25', until('2026-04-30'))))).toEqual([]);
   });

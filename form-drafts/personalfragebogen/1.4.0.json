@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T02:26",
+  "revised": "2026-12-25T02:39",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -7932,6 +7932,7 @@
           "agBefristetBis",
           "ueber20hJahr",
           "jobStundenWoche",
+          "agBeschaeftigungsart",
           "agPraktikumBis",
           "agBeschaeftigungsbeginn",
           "agBefristetBis",
@@ -8042,6 +8043,7 @@
           "jobStundenWoche",
           "agStundenZyklus",
           "agZyklusWochen",
+          "agBeschaeftigungsart",
           "agKurzfristigBis",
           "agBeschaeftigungsbeginn",
           "agKurzfristigBis",
@@ -8126,8 +8128,8 @@
           }
         ]
       },
-      "message": "Die Person gibt „Schülerin oder Schüler“ an, die Beschäftigung ist aber eine Ausbildung, ein duales Studium, ein Freiwilligendienst, ein vorgeschriebenes Vor- oder Nachpraktikum oder in Vollzeit: klären, ob die Schule bei Beginn beendet ist. Dann ist die Beschäftigung in der Arbeitslosenversicherung versicherungspflichtig.",
-      "source": "§ 25, § 27 Abs. 4 Satz 1 Nr. 1 SGB III"
+      "message": "Die Person gibt „Schülerin oder Schüler“ an, die Beschäftigung ist aber eine Ausbildung, ein duales Studium, ein Freiwilligendienst, ein vorgeschriebenes Vor- oder Nachpraktikum oder in Vollzeit: klären, ob die Schule bei Beginn beendet ist. Dann ist die Beschäftigung in der Arbeitslosenversicherung versicherungspflichtig. Ein Praktikum, das eine allgemeinbildende Schule vorschreibt (Schülerpraktikum), ist dagegen in der Regel keine Beschäftigung: Dann ist nichts zu melden.",
+      "source": "§ 25, § 27 Abs. 4 Satz 1 Nr. 1 SGB III; Rundschreiben Studenten und Praktikanten vom 23.11.2016, Tz. A 4.1"
     },
     {
       "id": "regelaltersgrenzeNichtAngegeben",
@@ -8477,6 +8479,7 @@
       "test": {
         "fn": "minijobStattKurzfristig",
         "args": [
+          "agBeschaeftigungsart",
           "agPraktikumBis",
           "agBefristetBis",
           "agBeschaeftigungsbeginn",
@@ -9309,8 +9312,42 @@
     {
       "id": "mehrfachUeberBbgMonatsentgelt",
       "when": {
-        "field": "weitereBeschaeftigung",
-        "equals": true
+        "all": [
+          {
+            "field": "weitereBeschaeftigung",
+            "equals": true
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "field": "agBeschaeftigungsart",
+                  "equals": "praktikum"
+                },
+                {
+                  "field": "agPraktikumArt",
+                  "equals": "pflichtStudium"
+                },
+                {
+                  "field": "status",
+                  "equals": "student"
+                },
+                {
+                  "not": {
+                    "field": "studienArt",
+                    "in": ["teilzeit", "dual", "promotion"]
+                  }
+                },
+                {
+                  "not": {
+                    "field": "fachsemester",
+                    "greaterThan": "25"
+                  }
+                }
+              ]
+            }
+          }
+        ]
       },
       "test": {
         "fn": "ueberBeitragsbemessungsgrenzeOhneKurzfristige",
@@ -9322,6 +9359,8 @@
           "elternzeitAnderswo",
           "agBeschaeftigungsart",
           "agPraktikumArt",
+          "agPraktikumBis",
+          "agBefristetBis",
           "agBeschaeftigungsbeginn",
           "agKurzfristigBis",
           "agKurzfristigArbeitstage",
@@ -9362,8 +9401,42 @@
     {
       "id": "mehrfachUeberBbgErwartet",
       "when": {
-        "field": "weitereBeschaeftigung",
-        "equals": true
+        "all": [
+          {
+            "field": "weitereBeschaeftigung",
+            "equals": true
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "field": "agBeschaeftigungsart",
+                  "equals": "praktikum"
+                },
+                {
+                  "field": "agPraktikumArt",
+                  "equals": "pflichtStudium"
+                },
+                {
+                  "field": "status",
+                  "equals": "student"
+                },
+                {
+                  "not": {
+                    "field": "studienArt",
+                    "in": ["teilzeit", "dual", "promotion"]
+                  }
+                },
+                {
+                  "not": {
+                    "field": "fachsemester",
+                    "greaterThan": "25"
+                  }
+                }
+              ]
+            }
+          }
+        ]
       },
       "test": {
         "fn": "ueberBeitragsbemessungsgrenzeOhneKurzfristige",
@@ -9375,6 +9448,8 @@
           "elternzeitAnderswo",
           "agBeschaeftigungsart",
           "agPraktikumArt",
+          "agPraktikumBis",
+          "agBefristetBis",
           "agBeschaeftigungsbeginn",
           "agKurzfristigBis",
           "agKurzfristigArbeitstage",
@@ -9435,17 +9510,83 @@
           "agPraktikumArt",
           "agBefristet",
           "agRahmenvereinbarung",
-          "elternzeitAnderswo"
+          "elternzeitAnderswo",
+          "agBefristetBis",
+          "agPraktikumBis"
         ]
       },
-      "message": "Das regelmäßige Jahresarbeitsentgelt – mit den Beschäftigungen, die mit dieser zusammengerechnet werden, und Einmalzahlungen mit Anspruch – übersteigt die maßgebliche Jahresarbeitsentgeltgrenze (bei am 31.12.2002 privat Versicherten die besondere; 2027 bei Personen, die am 31.12.2026 wegen ihres Verdiensts versicherungsfrei und privat versichert waren, die nach § 6 Abs. 8 SGB V): Versicherungsfreiheit in der Krankenversicherung prüfen; dann freiwillige oder private Versicherung mit Beitragszuschuss des Arbeitgebers, bei mehreren Arbeitgebern anteilig. Ein Minijob zählt nur, wo er zusammengerechnet wird; liegt keine Beschäftigung allein über der Grenze und hebt erst eine zweite versicherungspflichtige Beschäftigung oder ein weiterer Minijob die Summe darüber, bleibt die Person bis zum Ende des Kalenderjahres versicherungspflichtig, wenn sie nicht schon vorher frei war. Eine im Voraus befristete kurzfristige Aushilfe zählt nicht.",
-      "source": "§ 6 Abs. 1 Nr. 1, Abs. 4, Abs. 6 bis 8, § 7 Abs. 1, § 257 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8"
+      "message": "Das regelmäßige Jahresarbeitsentgelt – mit den Beschäftigungen, die mit dieser zusammengerechnet werden, und Einmalzahlungen mit Anspruch – übersteigt die maßgebliche Jahresarbeitsentgeltgrenze (bei am 31.12.2002 privat Versicherten die besondere; 2027 bei Personen, die am 31.12.2026 wegen ihres Verdiensts versicherungsfrei und privat versichert waren, die nach § 6 Abs. 8 SGB V): Versicherungsfreiheit in der Krankenversicherung prüfen; dann freiwillige oder private Versicherung mit Beitragszuschuss des Arbeitgebers, bei mehreren Arbeitgebern anteilig. Ein Minijob zählt nur, wo er zusammengerechnet wird; liegt keine Beschäftigung allein über der Grenze und hebt erst eine zweite versicherungspflichtige Beschäftigung oder ein weiterer Minijob die Summe darüber, bleibt die Person bis zum Ende des Kalenderjahres versicherungspflichtig, wenn sie nicht schon vorher frei war. Eine im Voraus befristete kurzfristige Aushilfe zählt nicht, ebenso wenig eine Werkstudententätigkeit oder ein nicht vorgeschriebenes Praktikum bis höchstens drei Monate.",
+      "source": "§ 6 Abs. 1 Nr. 1, Abs. 4, Abs. 6 bis 8, § 7 Abs. 1, § 257 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "praktikum"
+            },
+            {
+              "field": "agPraktikumArt",
+              "equals": "pflichtStudium"
+            },
+            {
+              "field": "status",
+              "equals": "student"
+            },
+            {
+              "not": {
+                "field": "studienArt",
+                "in": ["teilzeit", "dual", "promotion"]
+              }
+            },
+            {
+              "not": {
+                "field": "fachsemester",
+                "greaterThan": "25"
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "jaegNichtAngegeben",
       "when": {
-        "field": "agUeberJaeg",
-        "equals": false
+        "all": [
+          {
+            "field": "agUeberJaeg",
+            "equals": false
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "field": "agBeschaeftigungsart",
+                  "equals": "praktikum"
+                },
+                {
+                  "field": "agPraktikumArt",
+                  "equals": "pflichtStudium"
+                },
+                {
+                  "field": "status",
+                  "equals": "student"
+                },
+                {
+                  "not": {
+                    "field": "studienArt",
+                    "in": ["teilzeit", "dual", "promotion"]
+                  }
+                },
+                {
+                  "not": {
+                    "field": "fachsemester",
+                    "greaterThan": "25"
+                  }
+                }
+              ]
+            }
+          }
+        ]
       },
       "test": {
         "fn": "ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung",
@@ -9468,7 +9609,9 @@
           "agPraktikumArt",
           "agBefristet",
           "agRahmenvereinbarung",
-          "elternzeitAnderswo"
+          "elternzeitAnderswo",
+          "agBefristetBis",
+          "agPraktikumBis"
         ]
       },
       "message": "Laut den Verdienstangaben – mit weiteren Beschäftigungen und Einmalzahlungen mit Anspruch – liegt das regelmäßige Jahresarbeitsentgelt über der maßgeblichen Jahresarbeitsentgeltgrenze, der Arbeitgeber hat „nicht über der Grenze“ angegeben: klären; bei freiwilliger Versicherung Firmen- oder Selbstzahler erfragen (liegt erst die Summe mehrerer Beschäftigungen über der Grenze, erst ab dem nächsten Kalenderjahr).",
@@ -9529,6 +9672,36 @@
               "field": "agFirmenzahler",
               "in": ["firmenzahler", "selbstzahler"]
             }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "field": "agBeschaeftigungsart",
+                  "equals": "praktikum"
+                },
+                {
+                  "field": "agPraktikumArt",
+                  "equals": "pflichtStudium"
+                },
+                {
+                  "field": "status",
+                  "equals": "student"
+                },
+                {
+                  "not": {
+                    "field": "studienArt",
+                    "in": ["teilzeit", "dual", "promotion"]
+                  }
+                },
+                {
+                  "not": {
+                    "field": "fachsemester",
+                    "greaterThan": "25"
+                  }
+                }
+              ]
+            }
           }
         ]
       },
@@ -9553,7 +9726,9 @@
           "agPraktikumArt",
           "agBefristet",
           "agRahmenvereinbarung",
-          "elternzeitAnderswo"
+          "elternzeitAnderswo",
+          "agBefristetBis",
+          "agPraktikumBis"
         ]
       },
       "message": "Übersteigt der Verdienst die Jahresarbeitsentgeltgrenze erst durch diese Änderung, bleibt die Person bis zum Ablauf des Kalenderjahres krankenversicherungspflichtig. Zum Jahreswechsel prüfen, ob der Verdienst auch die Grenze des neuen Jahres übersteigt.",
@@ -9888,6 +10063,298 @@
       },
       "message": "Pauschal 20 %, aber nach den Angaben ein Minijob, für den der Arbeitgeber den Rentenbeitrag für Minijobs (15 %) zahlt, auch wenn die Person befreit ist: 20 % scheiden dann aus. In Frage kommen pauschal 2 % oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
       "source": "§ 40a Abs. 2, 2a EStG; Geringfügigkeits-Richtlinien 2026 I 2.1, I 2.2"
+    },
+    {
+      "id": "pauschalsteuer20MitRentenbeitragBefristet",
+      "when": {
+        "all": [
+          {
+            "field": "agBesteuerung",
+            "equals": "pauschal20"
+          },
+          {
+            "not": {
+              "field": "versorgungswerk",
+              "equals": "befreit"
+            }
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "field": "agBefristet",
+                    "equals": true
+                  }
+                ]
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              }
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "field": "agPraktikumArt",
+                  "in": ["orientierung", "begleitend", "freiwillig"]
+                },
+                {
+                  "field": "status",
+                  "equals": "student"
+                },
+                {
+                  "not": {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  }
+                },
+                {
+                  "not": {
+                    "field": "fachsemester",
+                    "greaterThan": "25"
+                  }
+                },
+                {
+                  "field": "studienArt",
+                  "in": ["vollzeit", "teilzeit", "dual"]
+                },
+                {
+                  "any": [
+                    {
+                      "field": "rvBefreiungWunsch",
+                      "in": ["ja", "schonBefreit"]
+                    },
+                    {
+                      "all": [
+                        {
+                          "any": [
+                            {
+                              "field": "rentenart",
+                              "equals": "altersvoll"
+                            },
+                            {
+                              "field": "pensionArt",
+                              "equals": "alter"
+                            },
+                            {
+                              "field": "rentenart",
+                              "equals": "versorgungswerkAlter"
+                            }
+                          ]
+                        },
+                        {
+                          "not": {
+                            "field": "rvVerzicht",
+                            "equals": "ja"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "all": [
+                        {
+                          "field": "rvNieVersichert",
+                          "in": ["nieVersichert", "erstattung"]
+                        },
+                        {
+                          "not": {
+                            "field": "rvVerzicht",
+                            "equals": "ja"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "minijobStattKurzfristig",
+        "args": [
+          "agBeschaeftigungsart",
+          "agPraktikumBis",
+          "agBefristetBis",
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status"
+        ]
+      },
+      "message": "Pauschal 20 %, aber nach den Angaben kommt ein Minijob in Betracht. Ist die Beschäftigung einer und nicht kurzfristig, zahlt der Arbeitgeber den Rentenbeitrag für Minijobs (15 %), auch wenn die Person befreit ist: 20 % scheiden dann aus. Ausgenommen sind nur nicht vorgeschriebene Praktika ordentlich Studierender, die in der Rentenversicherung befreit oder frei sind. In Frage kommen pauschal 2 % oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "source": "§ 40a Abs. 2, 2a EStG; Geringfügigkeits-Richtlinien 2026 I 2.1, I 2.2"
+    },
+    {
+      "id": "pauschalsteuer2OhneRentenbeitrag",
+      "when": {
+        "all": [
+          {
+            "field": "agBesteuerung",
+            "equals": "pauschal2"
+          },
+          {
+            "not": {
+              "field": "versorgungswerk",
+              "equals": "befreit"
+            }
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "praktikum"
+          },
+          {
+            "field": "agPraktikumArt",
+            "in": ["orientierung", "begleitend", "freiwillig"]
+          },
+          {
+            "field": "status",
+            "equals": "student"
+          },
+          {
+            "not": {
+              "field": "urlaubssemester",
+              "equals": true
+            }
+          },
+          {
+            "not": {
+              "field": "fachsemester",
+              "greaterThan": "25"
+            }
+          },
+          {
+            "field": "studienArt",
+            "in": ["vollzeit", "teilzeit", "dual"]
+          },
+          {
+            "any": [
+              {
+                "field": "rvBefreiungWunsch",
+                "in": ["ja", "schonBefreit"]
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      },
+                      {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "versorgungswerkAlter"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "field": "rvVerzicht",
+                      "equals": "ja"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "field": "rvNieVersichert",
+                    "in": ["nieVersichert", "erstattung"]
+                  },
+                  {
+                    "not": {
+                      "field": "rvVerzicht",
+                      "equals": "ja"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "minijobStattKurzfristig",
+        "args": [
+          "agBeschaeftigungsart",
+          "agPraktikumBis",
+          "agBefristetBis",
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status"
+        ]
+      },
+      "message": "Pauschal 2 %, aber für ordentlich Studierende, die in der Rentenversicherung befreit oder frei sind, zahlt der Arbeitgeber in einem nicht vorgeschriebenen Praktikum als Minijob keinen Rentenbeitrag: 2 % scheiden dann aus. In Frage kommen pauschal 20 % oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "source": "§ 40a Abs. 2, 2a EStG; § 172 Abs. 3 Satz 2 SGB VI; Geringfügigkeits-Richtlinien 2026 I 2.1, I 2.2, C 3.3.2"
     },
     {
       "id": "pauschalsteuerKurzfristig",
@@ -11478,6 +11945,30 @@
             "equals": "freiwilligendienst"
           },
           "reason": "Freiwilligendienst (FSJ, FÖJ oder Bundesfreiwilligendienst)."
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["pflichtVorNach", "pflichtStudium"]
+              },
+              {
+                "field": "status",
+                "equals": "schueler"
+              },
+              {
+                "field": "schulart",
+                "equals": "allgemein"
+              }
+            ]
+          },
+          "check": true,
+          "reason": "Schülerin oder Schüler einer allgemeinbildenden Schule: Schreibt die Schule das Praktikum vor (Schülerpraktikum, Betriebspraktikum), ist es in der Regel keine Beschäftigung – dann ist nichts zu melden, und es fallen keine Beiträge an (Rundschreiben Studenten und Praktikanten vom 23.11.2016, Tz. A 4.1). 105 (bis 325 € im Monat 121) kommt nur für ein vorgeschriebenes Vorpraktikum in Betracht, das nach dem Ende der Schule beginnt: bitte klären."
         },
         {
           "value": "190",
@@ -19686,6 +20177,30 @@
           "check": true
         },
         {
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["pflichtVorNach", "pflichtStudium"]
+              },
+              {
+                "field": "status",
+                "equals": "schueler"
+              },
+              {
+                "field": "schulart",
+                "equals": "allgemein"
+              }
+            ]
+          },
+          "check": true,
+          "reason": "Schülerin oder Schüler einer allgemeinbildenden Schule: Aus einem Schülerpraktikum fällt kein Beitrag an, und es ist nichts zu melden (siehe Personengruppe)."
+        },
+        {
           "value": "0",
           "when": {
             "all": [
@@ -24272,6 +24787,30 @@
           "check": true
         },
         {
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["pflichtVorNach", "pflichtStudium"]
+              },
+              {
+                "field": "status",
+                "equals": "schueler"
+              },
+              {
+                "field": "schulart",
+                "equals": "allgemein"
+              }
+            ]
+          },
+          "check": true,
+          "reason": "Schülerin oder Schüler einer allgemeinbildenden Schule: Aus einem Schülerpraktikum fällt kein Beitrag an, und es ist nichts zu melden (siehe Personengruppe)."
+        },
+        {
           "value": "0",
           "when": {
             "all": [
@@ -28054,6 +28593,30 @@
           "check": true
         },
         {
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["pflichtVorNach", "pflichtStudium"]
+              },
+              {
+                "field": "status",
+                "equals": "schueler"
+              },
+              {
+                "field": "schulart",
+                "equals": "allgemein"
+              }
+            ]
+          },
+          "check": true,
+          "reason": "Schülerin oder Schüler einer allgemeinbildenden Schule: Aus einem Schülerpraktikum fällt kein Beitrag an, und es ist nichts zu melden (siehe Personengruppe)."
+        },
+        {
           "value": "0",
           "when": {
             "all": [
@@ -30410,6 +30973,30 @@
             ]
           },
           "check": true
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["pflichtVorNach", "pflichtStudium"]
+              },
+              {
+                "field": "status",
+                "equals": "schueler"
+              },
+              {
+                "field": "schulart",
+                "equals": "allgemein"
+              }
+            ]
+          },
+          "check": true,
+          "reason": "Schülerin oder Schüler einer allgemeinbildenden Schule: Aus einem Schülerpraktikum fällt kein Beitrag an, und es ist nichts zu melden (siehe Personengruppe)."
         },
         {
           "value": "0",
@@ -34324,6 +34911,159 @@
             ]
           },
           "check": true
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "vorruhestand"
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "field": "krankenversicherung",
+                      "equals": "gesetzlich"
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "any": [
+                              {
+                                "field": "status",
+                                "equals": "beamter"
+                              },
+                              {
+                                "field": "bezugPension",
+                                "equals": true
+                              }
+                            ]
+                          },
+                          {
+                            "field": "beamtBeihilfe",
+                            "equals": true
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "status",
+                            "equals": "selbstaendig"
+                          },
+                          {
+                            "field": "selbstHauptberuf",
+                            "equals": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "field": "rentenart",
+                "equals": "versorgungswerkAlter"
+              },
+              {
+                "not": {
+                  "field": "rvVerzicht",
+                  "equals": "ja"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNichtErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Vorruhestandsgeld ohne Beitrag zur Krankenversicherung, dazu eine Befreiung zugunsten des Versorgungswerks: kein Beitrag aus der Beschäftigung, kein Übergangsbereich – nur vor der Altersgrenze des Versorgungswerks. Ist sie erreicht, zahlt der Arbeitgeber den Rentenbeitrag (RV 3), im Übergangsbereich dann 1.",
+          "check": true
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "vorruhestand"
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "field": "krankenversicherung",
+                      "equals": "gesetzlich"
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "any": [
+                              {
+                                "field": "status",
+                                "equals": "beamter"
+                              },
+                              {
+                                "field": "bezugPension",
+                                "equals": true
+                              }
+                            ]
+                          },
+                          {
+                            "field": "beamtBeihilfe",
+                            "equals": true
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "status",
+                            "equals": "selbstaendig"
+                          },
+                          {
+                            "field": "selbstHauptberuf",
+                            "equals": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeBisMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Vorruhestandsgeld ohne Beitrag zur Krankenversicherung, dazu eine Vollrente wegen Alters und eine Befreiung zugunsten des Versorgungswerks: bis zum Ablauf des Monats der Regelaltersgrenze kein Beitrag aus der Beschäftigung, kein Übergangsbereich."
         },
         {
           "value": "1",

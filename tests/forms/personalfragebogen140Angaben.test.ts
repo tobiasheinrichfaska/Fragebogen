@@ -266,7 +266,7 @@ describe('the kind of flat-rate wage tax (§ 40a EStG)', () => {
     const flat = (form.definition.checkHints ?? []).filter((h) =>
       h.id.startsWith('pauschalsteuer'),
     );
-    expect(flat).toHaveLength(9);
+    expect(flat).toHaveLength(11);
     for (const hint of flat) expect(hint.message).toMatch(/Steuerklasse und Kirchensteuer/);
   });
 });

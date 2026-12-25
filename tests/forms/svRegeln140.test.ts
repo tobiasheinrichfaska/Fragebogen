@@ -670,7 +670,7 @@ const CASES: Record<string, Row[]> = {
       pupil(),
       praktikum({ agPraktikumArt: 'pflichtVorNach', agMonatsentgelt: '900.00' }),
       '105 · 1101',
-      '105 · 1101 (p)',
+      '105 (p) · 1101 (p)',
     ],
     [
       'neben der Schule, unverändert',

@@ -440,10 +440,17 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
       );
       expect(jaeg.length).toBeGreaterThanOrEqual(13);
       for (const call of jaeg) {
-        const leave = HINT_TESTS[call.fn]?.args.at(-1) === 'boolean' && call.fn in LATER;
-        const all = HINT_TESTS[call.fn]?.args.length ?? 0;
-        expect(call.args, call.fn).toHaveLength(leave && !leaveToo ? all - 1 : all);
-        if (leave && leaveToo) expect(call.args.at(-1), call.fn).toBe('elternzeitAnderswo');
+        // The two ends behind parental leave are optional too and came with 1.4.0.
+        const args = HINT_TESTS[call.fn]?.args ?? [];
+        const ends = call.fn === 'ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung' ? 2 : 0;
+        const all = args.length - ends;
+        const leave = args[all - 1] === 'boolean' && call.fn in LATER;
+        const given = call.args.slice(0, all);
+        expect(call.args.slice(all), call.fn).toEqual(
+          leaveToo && ends > 0 ? ['agBefristetBis', 'agPraktikumBis'] : [],
+        );
+        expect(given, call.fn).toHaveLength(leave && !leaveToo ? all - 1 : all);
+        if (leave && leaveToo) expect(given.at(-1), call.fn).toBe('elternzeitAnderswo');
         expect(call.args.at(LATER[call.fn] ?? -1), call.fn).toBe('pkvBestand2026');
       }
     },

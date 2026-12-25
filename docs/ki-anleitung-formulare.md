@@ -258,7 +258,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Minijob oder versicherungspflichtig gewählten Beschäftigung; ohne Stunden kein Ergebnis; dahinter, wenn
   gewünscht, Stunden und Wochen eines Schichtzyklus: ihr Durchschnitt zählt dann bei Schichtarbeit);
   `werkstudentenprivilegOhneGeringfuegige` und `werkstudentenprivilegNachArbeitszeitOhneGeringfuegige` (die Felder des
-  jeweiligen Tests, dann Praktikum bis und die 32 Felder der Aushilfe-Tests: ebenso, aber nicht bei einem Minijob oder
+  jeweiligen Tests, dann Art der Beschäftigung, Praktikum bis und die 32 Felder der Aushilfe-Tests: ebenso, aber nicht bei einem Minijob oder
   einer sicher kurzfristigen Beschäftigung – für Hinweise, die nur dann zählen);
   `mehrAls26WochenUeber20Stunden` (die Spalten von, bis und Wochenstunden früherer Zeiten, dann Beginn,
   befristet bis, Vollzeit oder Teilzeit und Wochenstunden der Vorlesungszeit dieser Beschäftigung: ist sie
@@ -277,7 +277,8 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   weiteren Beschäftigungen; Art, Beitrag und Zuschuss der betrieblichen Altersversorgung;
   landwirtschaftlicher Betrieb; Rentenart und Rentenbeginn; nicht mehr berufstätig seit: Zeitgrenze,
   Regelmäßigkeit und Berufsmäßigkeit einer kurzfristigen Beschäftigung – frühere Beschäftigungen vor
-  dem Ausscheiden aus dem Berufsleben zählen nicht –, sonst Minijob; dahinter, wenn gewünscht, sieben weitere:
+  dem Ausscheiden aus dem Berufsleben zählen nicht –, sonst Minijob; ohne Entgelt verlangt der Vorschlag eine Prüfung,
+  ob überhaupt etwas zu melden ist; dahinter, wenn gewünscht, sieben weitere:
   Ersteintritt bei diesem Arbeitgeber und Anlass – fehlt die frühere Zeit bei den früheren Beschäftigungen, verlangt der
   Vorschlag eine Prüfung –, Elternzeit, Spalte „im anderen Minijob von der Rentenversicherung befreit“,
   Art der Rente aus dem Ausland und Beginn der Pension wegen Alters – beide für das Ausscheiden –, Status der
@@ -297,8 +298,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   dabei weder kurzfristig noch ein Minijob, die zweite für berufsmäßig Beschäftigte);
   `kurzfristigGegebenOderGeringfuegig` (alle 32 Felder: kurzfristig oder stattdessen ein Minijob);
   `kurzfristigGegebenBisGeringfuegigkeitsgrenzeOderGeringfuegig` (ebenso für berufsmäßig Beschäftigte); `minijobStattKurzfristig`
-  (Datum, Datum: Ende des Praktikums und Befristung, dahinter alle 32 Felder: ein Minijob und nicht kurzfristig; ohne Ende
-  der Aushilfe zählen die beiden Daten, kurzfristig sind dann höchstens drei Monate); `hoechstensDreiMonate`
+  (Auswahl, Datum, Datum: Art der Beschäftigung, Ende des Praktikums und Befristung, dahinter alle 32 Felder: ein Minijob
+  und nicht kurzfristig; außer bei einer Aushilfe zählen die beiden Daten, kurzfristig sind dann höchstens drei Monate;
+  ohne Entgelt nie); `hoechstensDreiMonate`
   und `nichtHoechstensDreiMonate` (Datum, Datum, Datum: Beginn, befristet bis, Praktikum bis – eines der beiden Enden
   liegt höchstens drei Monate nach dem Beginn bzw. keines); `kuerzerAlsEineWocheOhneMinijob` (Datum, dahinter die Felder von
   `geringfuegigEntlohnt`: bis zu diesem Tag weniger als eine Woche und kein Minijob); `kuerzerAlsEineWoche` (Datum, Datum: vom ersten bis zum zweiten
@@ -317,8 +319,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   dessen Jahr die Rechengrößen bestimmt, dazu, wenn gewünscht, die Spalte Art der weiteren
   Beschäftigungen – Beamtenbezüge und kurzfristige Beschäftigungen zählen dann nicht mit – und die Elternzeit:
   Die ruhende Hauptbeschäftigung zählt dann nicht); `ueberBeitragsbemessungsgrenzeOhneKurzfristige` (alle fünf Felder,
-  dahinter Art der Beschäftigung und Art des Praktikums und die 32 von `kurzfristigGegeben`: ebenso, aber nicht in
-  einer Aushilfe, die kurzfristig ist, und nicht in einem Minijob; der zuerst aufgenommene Minijob neben einer
+  dahinter Art der Beschäftigung, Art des Praktikums, Praktikum bis, befristet bis und die 32 von `kurzfristigGegeben`:
+  ebenso, aber nicht in einer kurzfristigen Beschäftigung – Aushilfe, Werkstudententätigkeit oder nicht vorgeschriebenes
+  Praktikum –, nicht in einem Minijob und nicht ohne Entgelt; der zuerst aufgenommene Minijob neben einer
   Hauptbeschäftigung zählt nicht);
   `ueberMassgeblicheJahresarbeitsentgeltgrenze` (Betrag,
   Betrag, Betrag, Betrag, Ja/Nein, Auswahl, Datum, Auswahl, Datum: festes bzw. erwartetes Monatsentgelt,
@@ -343,9 +346,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Vorschlag, der an diesem Punkt nicht umschlagen darf); `ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung` (die Felder von
   `ueberMassgeblicheJahresarbeitsentgeltgrenze` ohne die Elternzeit – alle 13, die Auswahl zum 31.12.2026 ist hier
   Pflicht –, danach Art der Beschäftigung, Arbeitszeitmodell, Art des Praktikums, befristet, Rahmenvereinbarung,
-  zusammen 18 Felder, und, wenn gewünscht, die Elternzeit: wie dort, aber ein Minijob zählt nur, wo er zusammengerechnet
+  zusammen 18 Felder, und, wenn gewünscht, die Elternzeit, befristet bis und Praktikum bis: wie dort, aber ein Minijob zählt nur, wo er zusammengerechnet
   wird – mit Einmalzahlungen in der Jahresbetrachtung, ein später aufgenommener Minijob erst ab seinem
-  Beginn –, und eine im Voraus befristete kurzfristige Aushilfe gar nicht; für Hinweise an den Arbeitgeber
+  Beginn –, und eine im Voraus befristete kurzfristige Aushilfe gar nicht, mit den beiden Enden auch keine
+  Werkstudententätigkeit und kein nicht vorgeschriebenes Praktikum bis höchstens drei Monate; für Hinweise an den Arbeitgeber
   dieser Beschäftigung); `imUebergangsbereich` (dieselben Felder wie `geringfuegigEntlohnt`: eigenes Entgelt mit
   Einmalzahlungen und nur die Entgelte versicherungspflichtiger weiterer Beschäftigungen – ohne Beamtenbezüge,
   kurzfristige Beschäftigungen und den zuerst aufgenommenen Minijob neben einer Hauptbeschäftigung – im Monat

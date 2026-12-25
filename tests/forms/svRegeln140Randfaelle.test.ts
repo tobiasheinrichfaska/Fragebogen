@@ -382,3 +382,201 @@ describe('a household, an exemption elsewhere, the Aktivrente', () => {
     );
   });
 });
+
+describe('a job without any pay (Rundschreiben Studenten Tz. A 3.6)', () => {
+  const zwei = { ...pay('0.00'), agPraktikumBis: '2026-04-30' };
+
+  it('asks whether there is anything to report, also up to three months', () => {
+    for (const agPraktikumArt of ['orientierung', 'begleitend', 'freiwillig']) {
+      const a = praktikum({ ...zwei, agPraktikumArt });
+      for (const p of [
+        person({ artLautVereinbarung: 'praktikum', praktikumArt: 'freiwillig' }),
+        student(),
+        person({ status: 'arbeitslos', leistungArbeitslos: 'arbeitslosengeld' }),
+      ]) {
+        expect(all(p, a)).toBe('110 (p) · 0000 (p) · 0 (p)');
+        expect(text(p, a)).toContain('ob überhaupt eine Meldung nötig ist');
+      }
+    }
+    const lang = praktikum(pay('0.00'));
+    expect(all(person(), lang)).toBe('109 (p) · 6100 (p) · 0 (p)');
+    const helfer = shortTerm({
+      ...pay('0.00'),
+      agKurzfristigBis: '2026-04-30',
+      agBefristetBis: '2026-04-30',
+      agKurzfristigArbeitstage: '40',
+    });
+    expect(all(person({ vorbeschJahr: false, artLautVereinbarung: 'aushilfe' }), helfer)).toBe(
+      '110 (p) · 0000 (p) · 0 (p)',
+    );
+    const bezahlt = praktikum({ ...zwei, ...pay('400.00') });
+    expect(all(person(), bezahlt)).toBe('110 · 0000 · 0');
+  });
+
+  it('gives no hint on a request for exemption, on self-employment or on the BBG', () => {
+    const p = student({
+      artLautVereinbarung: 'praktikum',
+      praktikumArt: 'freiwillig',
+      rvBefreiungWunsch: 'ja',
+      ...others(['svpflichtig', '4500.00'], ['svpflichtig', '4500.00']),
+    });
+    for (const a of [praktikum(zwei), praktikum(pay('0.00'))]) {
+      const told = hints(p, a).filter((id) =>
+        /^(befreiungsantragFehlt|studierendeSelb|mehrfach)/.test(id),
+      );
+      expect(told).toEqual([]);
+    }
+  });
+});
+
+describe('a school internship (Rundschreiben Studenten Tz. A 4.1)', () => {
+  const schueler = person({
+    geburtsdatum: '2010-05-17',
+    status: 'schueler',
+    schulart: 'allgemein',
+    artLautVereinbarung: 'praktikum',
+    praktikumArt: 'pflicht',
+  });
+  const zweiWochen = { agPraktikumBis: '2026-03-14' };
+
+  it('is as a rule no employment', () => {
+    for (const [agPraktikumArt, amount, now] of [
+      ['pflichtVorNach', '0.00', '105 (p) · 0100 (p) · 0'],
+      ['pflichtVorNach', '200.00', '121 (p) · 3101 (p) · 0'],
+      ['pflichtStudium', '0.00', '190 (p) · 0000 (p) · 0'],
+    ] as const) {
+      const a = praktikum({ ...zweiWochen, agPraktikumArt, ...pay(amount) });
+      expect(all(schueler, a), `${agPraktikumArt} ${amount}`).toBe(now);
+      const { pgr, bgr } = assess(schueler, a, form);
+      expect(pgr?.detail.join(' ')).toMatch(/Schülerpraktikum.*nichts zu melden/);
+      const digits = bgr?.detail.filter((line) => /^(KV|RV|AV|PV) \d: .*\(prüfen\)$/.test(line));
+      expect(digits).toHaveLength(4);
+    }
+    const hint = checkHints(
+      withBoth(schueler, praktikum({ ...zweiWochen, agPraktikumArt: 'pflichtVorNach' }), form),
+      form.definition,
+    ).find((h) => h.id === 'schuelerNebenVollzeit');
+    expect(hint?.message).toContain('Schülerpraktikum');
+  });
+
+  it('is none of a person who has left school', () => {
+    const p = { ...schueler, status: 'studienbewerber', schulart: null };
+    const a = praktikum({ agPraktikumArt: 'pflichtVorNach', ...pay('0.00') });
+    expect(proposals(p, a)).toBe('105 · 0110');
+  });
+});
+
+describe('Vorruhestandsgeld next to an early old-age pension', () => {
+  it('has no Übergangsbereich where no contribution is due', () => {
+    const geld = vorruhestand({ agVorruhestandBetrag: '1500.00' });
+    const rente = person({
+      ...full,
+      ...befreit,
+      geburtsdatum: '1963-05-05',
+      renteSeit: '2025-06-01',
+      rentenart: 'versorgungswerkAlter',
+      rvVerzicht: 'nein',
+    });
+    for (const kv of [privat, { krankenversicherung: 'keine' }]) {
+      expect(all({ ...rente, ...kv }, geld)).toBe('108 · 0000 (p) · 0 (p)');
+      expect(text({ ...rente, ...kv }, geld)).toMatch(/Übergangsbereich: 0 .*Altersgrenze/);
+      expect(all({ ...rente, ...kv, rentenart: 'altersvoll' }, geld)).toBe('108 · 0000 (p) · 0');
+    }
+    // With a waiver, statutory insurance or after the Regelaltersgrenze a contribution is due.
+    expect(all({ ...rente, ...privat, rvVerzicht: 'ja' }, geld)).toMatch(/ · 1$/);
+    expect(all(rente, geld)).toMatch(/^108 · 3001 \(p\) · 1$/);
+    expect(all({ ...rente, ...privat, geburtsdatum: '1956-01-10' }, geld)).toMatch(/ · 1$/);
+  });
+});
+
+describe('hints on the BBG and the JAEG for a job that owes no contributions', () => {
+  const bis = { agPraktikumBis: '2026-04-30' };
+  const befristet = { agBefristet: true, agBefristetBis: '2026-04-30' };
+  const main = others(['svpflichtig', '5500.00']);
+  const told = (p: Answers, a: Answers) =>
+    hints(p, a).filter((id) => /^(mehrfachUeberBbg|jaeg)/.test(id));
+  const three = ['mehrfachUeberBbgMonatsentgelt', 'jaeg', 'jaegNichtAngegeben'];
+
+  it('not where the proposal is 110 or 190 without a check', () => {
+    for (const [p, a, now] of [
+      [person(main), praktikum({ ...bis, ...pay('2000.00') }), '110 · 0000'],
+      [student(main), werkstudent({ ...befristet, ...pay('2000.00') }), '110 · 0000'],
+      [
+        student(main),
+        praktikum({ ...bis, ...pay('1500.00'), agPraktikumArt: 'pflichtStudium' }),
+        '190 · 0000',
+      ],
+      [
+        student(main),
+        praktikum({ ...pay('1500.00'), agPraktikumArt: 'pflichtStudium' }),
+        '190 · 0000',
+      ],
+    ] as const) {
+      expect(proposals(p, a)).toBe(now);
+      expect(told(p, a)).toEqual([]);
+    }
+  });
+
+  it('but where it is insured, may be, or lasts longer', () => {
+    for (const [p, a] of [
+      [person(main), praktikum(pay('2000.00'))],
+      [student(main), werkstudent({ ...pay('2000.00'), agVorlesungszeitStunden: '30.00' })],
+      [person(main), praktikum({ ...bis, ...pay('2000.00'), agPraktikumArt: 'pflichtVorNach' })],
+      [person(main), praktikum({ ...pay('1500.00'), agPraktikumArt: 'pflichtStudium' })],
+      [
+        student({ ...main, studienArt: 'promotion' }),
+        praktikum({ ...pay('1500.00'), agPraktikumArt: 'pflichtStudium' }),
+      ],
+    ] as const) {
+      expect(told(p, a), proposals(p, a)).toEqual(three);
+    }
+  });
+
+  it('not for a Minijob next to an Aushilfe elsewhere, as its proposal says', () => {
+    const aushilfe = { jobSeit: '2026-02-01', jobBefristetBis: '2026-04-15' };
+    const p = person(others(['svpflichtig', '5300.00'], ['kurzfristig', '1000.00', aushilfe]));
+    const arbeitszeit = student(others(['kurzfristig', '1000.00', aushilfe]));
+    for (const a of [minijob(pay('600.00')), praktikum(pay('600.00'))]) {
+      expect(proposals(p, a)).toBe('109 · 6100');
+      expect(told(p, a)).toEqual([]);
+      expect(proposals(arbeitszeit, a)).toBe('109 · 6100');
+      expect(hints(arbeitszeit, a).filter((id) => id.startsWith('studierendeSelb'))).toEqual([]);
+    }
+    // An Aushilfe that is not short-term is added up with the other one (GfR B 2.3.3, example 4d).
+    const helfer = { ...pay('600.00'), agWochenstunden: '12.00' };
+    expect(hints(arbeitszeit, shortTerm(helfer))).toContain('studierendeSelbstaendigArbeitszeit');
+  });
+});
+
+describe('a flat-rate tax for a Werkstudent job or an internship that is a Minijob', () => {
+  const told = (p: Answers, a: Answers) =>
+    hints(p, a).filter((id) => id.startsWith('pauschalsteuer'));
+  const zwanzig = { ...pay('500.00'), agBesteuerung: 'pauschal20' };
+  const zwei = { ...pay('500.00'), agBesteuerung: 'pauschal2' };
+  const praktikant = { artLautVereinbarung: 'praktikum', praktikumArt: 'freiwillig' };
+  const bis = { agPraktikumBis: '2026-08-31' };
+  const fest = { agBefristet: true, agBefristetBis: '2026-08-31' };
+  const minijob20 = ['pauschalsteuer20MitRentenbeitragBefristet'];
+
+  it('rules out 20 % where the employer pays the 15 % (GfR 2026 I 2.2)', () => {
+    expect(told(student(), werkstudent({ ...zwanzig, ...fest }))).toEqual(minijob20);
+    for (const p of [person(praktikant), student(praktikant)]) {
+      expect(told(p, praktikum({ ...zwanzig, ...bis }))).toEqual(minijob20);
+      expect(told(p, praktikum({ ...zwanzig, agPraktikumBis: '2026-04-30' }))).toEqual([
+        'pauschalsteuerKurzfristig',
+      ]);
+      expect(told({ ...p, ...befreit }, praktikum({ ...zwanzig, ...bis }))).toEqual([]);
+      expect(told(p, praktikum({ ...zwei, ...bis }))).toEqual([]);
+    }
+  });
+
+  it('rules out 2 % where no pension contribution is due (§ 172 Abs. 3 S. 2 SGB VI)', () => {
+    const p = student({ ...praktikant, rvBefreiungWunsch: 'ja' });
+    expect(proposals(p, praktikum(pay('500.00')))).toMatch(/^109 · 6000/);
+    expect(told(p, praktikum({ ...zwei, ...bis }))).toEqual(['pauschalsteuer2OhneRentenbeitrag']);
+    expect(told(p, praktikum({ ...zwanzig, ...bis }))).toEqual([]);
+    const angestellt = person({ ...praktikant, rvBefreiungWunsch: 'ja' });
+    expect(told(angestellt, praktikum({ ...zwei, ...bis }))).toEqual([]);
+    expect(told(angestellt, praktikum({ ...zwanzig, ...bis }))).toEqual(minijob20);
+  });
+});

@@ -291,11 +291,11 @@ const ALL_CONVERTED_NOTE =
   'Das Entgelt ist vollständig umgewandelt. Ist die Umwandlung wirksam, spricht mehr für „ohne Arbeitsentgelt“: dann 102 (Ausbildung, duales Studium) bzw. 105 (Praktikum) und Beitragsgruppen 0110 statt 121 und 1111. Bitte mit der Krankenkasse klären.';
 
 /**
- * What a Minijob proposal says for a job without any pay: insurance as an employee needs pay
- * (Rundschreiben Studenten und Praktikanten 23.11.2016, Tz. A 3.6 and overview 4).
+ * What the proposals of a Minijob or a short-term job say for one without any pay: insurance as an
+ * employee needs pay (Rundschreiben Studenten und Praktikanten 23.11.2016, Tz. A 3.6 and overview 4).
  */
 const UNPAID_NOTE =
-  'Kein Arbeitsentgelt: Ohne Entgelt entsteht keine Versicherungspflicht als Arbeitnehmer, und es gibt keinen Minijob zu melden – bitte prüfen, ob überhaupt eine Meldung nötig ist.';
+  'Kein Arbeitsentgelt: Ohne Entgelt entsteht keine Versicherungspflicht als Arbeitnehmer, und es gibt weder einen Minijob noch eine kurzfristige Beschäftigung zu melden – bitte prüfen, ob überhaupt eine Meldung nötig ist.';
 
 /** Where the answers about the bAV start among the arguments of a pay test; -1 without them. */
 const umwandlungAt = (
@@ -1536,7 +1536,7 @@ function nebenHaupttaetigkeit(values: readonly FieldValue[], start: IsoDate): bo
  * `gegeben`: for a person who is not berufsmäßig by status — berufsmäßig only from earlier jobs
  * (B 2.3.3.3), and not next to a main occupation (B 2.3.3.1). `bisGrenze`: for a person berufsmäßig
  * by status — only within the pay limit. Open facts: holds, uncertain (the employer's choice stands,
- * with a check). `werkstudent`: a Werkstudent
+ * with a check); so does a job without any pay (audit 2026-12-25). `werkstudent`: a Werkstudent
  * job with a fixed term of at most three months is also short-term and then reported as 110
  * (Rundschreiben Studenten und Praktikanten Tz. C 1); the working days are not asked there, so only
  * the three months count. `werkstudentBisGrenze`: the same for a person berufsmäßig by status.
@@ -1614,6 +1614,10 @@ function kurzfristigkeit(
         detail.push(
           `Berufsmäßig und mit ${euro(total)} im Monat über der Geringfügigkeitsgrenze von ${euro(limit)}: keine kurzfristige Beschäftigung (Geringfügigkeits-Richtlinien B 2.3.3).`,
         );
+      }
+      if (own === 0 && !notShortTerm) {
+        uncertain = true;
+        detail.push(UNPAID_NOTE);
       }
       return { holds: !notShortTerm, ...(uncertain ? { uncertain: true } : {}), detail };
     },
@@ -1955,6 +1959,20 @@ const wenigerAls15Wochenstunden: HintTest = {
   },
 };
 
+/** `geringfuegigEntlohnt` with the arguments of the short-term tests. */
+const geringfuegigEntlohntLaut = (values: readonly FieldValue[], takenUp?: IsoDate) => {
+  const [on] = values;
+  const [fixed, expected, oneOff, entitled, arts, pays, starts, , kind, beitrag, zuschuss] =
+    values.slice(10);
+  const leave = values[KURZFRISTIG_LATER + 2];
+  return geringfuegigEntlohnt.run(
+    [fixed, expected, oneOff, entitled, on, arts, pays, starts, kind, beitrag, zuschuss, leave].map(
+      (value) => value ?? null,
+    ),
+    takenUp,
+  );
+};
+
 /**
  * A job chosen as short-term that is not one, but a Minijob: its pay with the other short-term
  * jobs running at the same time within the limit (B 2.3.3, example 4d) and a Minijob next to the
@@ -1968,20 +1986,6 @@ const geringfuegigNebenKurzfristigen: HintTest = {
   run: (values, takenUp) => {
     const facts = shortTermFacts(values);
     if (facts === undefined || facts === 'noYear' || facts.own === undefined) return undefined;
-    const [beginn] = values;
-    const [
-      fixed,
-      expected,
-      oneOff,
-      entitled,
-      jobArt,
-      jobEntgelt,
-      jobSeit,
-      ,
-      kind,
-      beitrag,
-      zuschuss,
-    ] = values.slice(10);
     if (facts.own + facts.parallel > facts.limit) {
       return {
         holds: false,
@@ -1990,25 +1994,19 @@ const geringfuegigNebenKurzfristigen: HintTest = {
         ],
       };
     }
-    return geringfuegigEntlohnt.run(
-      [
-        fixed,
-        expected,
-        oneOff,
-        entitled,
-        beginn,
-        jobArt,
-        jobEntgelt,
-        jobSeit,
-        kind,
-        beitrag,
-        zuschuss,
-        values[KURZFRISTIG_LATER + 2],
-      ].map((value) => value ?? null),
-      takenUp,
-    );
+    return geringfuegigEntlohntLaut(values, takenUp);
   },
 };
+
+/**
+ * A Minijob as the proposals read it: the pay of other short-term jobs running at the same time counts
+ * for an Aushilfe only (B 2.3.3, example 4d; audit 2026-12-25). `job`: the arguments of the short-term
+ * tests.
+ */
+const minijobNachArt = (art: FieldValue, job: readonly FieldValue[], takenUp?: IsoDate) =>
+  art === 'kurzfristig' || art === 'pruefen'
+    ? geringfuegigNebenKurzfristigen.run(job, takenUp)
+    : geringfuegigEntlohntLaut(job, takenUp);
 
 /** Limited in advance to three months from the start, by the fixed term or the end of an internship. */
 const hoechstensDreiMonate: HintTest = {
@@ -2069,22 +2067,24 @@ function kurzfristigOderGeringfuegig(mode: 'gegeben' | 'bisGrenze'): HintTest {
 
 /**
  * A test of the Werkstudentenregel only where it decides: not for a Minijob or a short-term job, which
- * go first (Rundschreiben Studenten und Praktikanten Tz. C 1). Arguments: those of the test, the end
- * of an internship (instead of the fixed term, where given), then those of the short-term tests.
+ * go first (Rundschreiben Studenten und Praktikanten Tz. C 1). Arguments: those of the test, the kind of
+ * this job, the end of an internship (instead of the fixed term, where given), then those of the
+ * short-term tests.
  */
 function weitergehendeBeschaeftigung(test: HintTest, mode: 'gegeben' | 'werkstudent'): HintTest {
   const at = test.args.length;
   return {
-    args: [...test.args, 'date', ...KURZFRISTIG_ARGS],
+    args: [...test.args, 'choice', 'date', ...KURZFRISTIG_ARGS],
     optional: KURZFRISTIG_OPTIONAL,
     describe: (labels) =>
       `${test.describe(labels.slice(0, at))} und die Beschäftigung weder ein Minijob noch kurzfristig ist`,
     run: (values, takenUp) => {
-      const [internshipEnd = null, start = null, end = null, ...rest] = values.slice(at);
+      const [art = null, internshipEnd = null, start = null, end = null, ...rest] =
+        values.slice(at);
       const shortTerm = [start, internshipEnd ?? end, ...rest];
       const decided = kurzfristigkeit(mode).run(shortTerm);
       return (decided?.holds && !decided.uncertain) ||
-        geringfuegigNebenKurzfristigen.run(shortTerm, takenUp)?.holds
+        minijobNachArt(art, shortTerm, takenUp)?.holds
         ? { holds: false, detail: [] }
         : test.run(values.slice(0, at), takenUp);
     },
@@ -2092,25 +2092,28 @@ function weitergehendeBeschaeftigung(test: HintTest, mode: 'gegeben' | 'werkstud
 }
 
 /**
- * A Minijob that is not short-term, so that an exemption from the RV can matter (§ 6 Abs. 1b SGB VI;
- * audit 2026-12-25). An open time limit does not rule it out. Arguments: the end of an internship and
- * the fixed term, read for a job without an end of its own as Aushilfe — a Werkstudent job or an
- * internship nobody prescribes, short-term up to three months —, then those of the short-term tests.
+ * A Minijob that is not short-term, so that an exemption from the RV or a flat-rate wage tax can matter
+ * (§ 6 Abs. 1b SGB VI, § 40a Abs. 2, 2a EStG; audit 2026-12-25). An open time limit does not rule it
+ * out, a job without any pay does. Arguments: the kind of the job, the end of an internship and the
+ * fixed term, read for a job that is no Aushilfe — a Werkstudent job or an internship nobody
+ * prescribes, short-term up to three months —, then those of the short-term tests.
  */
 const minijobStattKurzfristig: HintTest = {
-  args: ['date', 'date', ...KURZFRISTIG_ARGS],
+  args: ['choice', 'date', 'date', ...KURZFRISTIG_ARGS],
   optional: KURZFRISTIG_OPTIONAL,
-  describe: ([internship = '', until = '', ...labels]) =>
-    `${geringfuegigNebenKurzfristigen.describe(labels)}, aber nicht kurzfristig (Ende laut „${labels[1] ?? ''}“, „${internship}“ oder „${until}“)`,
-  run: ([internship = null, until = null, ...values], takenUp) => {
-    const [start = null, end = null, ...rest] = values;
+  describe: ([, internship = '', until = '', ...labels]) =>
+    `${geringfuegigNebenKurzfristigen.describe(labels)}, aber nicht kurzfristig (Ende laut „${labels[1] ?? ''}“, „${internship}“ oder „${until}“; gleichzeitige Aushilfen zählen nur bei einer Aushilfe mit)`,
+  run: ([art = null, internship = null, until = null, ...values], takenUp) => {
+    const [start = null, , ...rest] = values;
     const shortTerm =
-      end === null
-        ? kurzfristigkeit('werkstudent').run([start, internship ?? until, ...rest])
-        : kurzfristigkeit('gegeben').run(values);
-    return shortTerm?.holds && !shortTerm.uncertain
+      art === 'kurzfristig'
+        ? kurzfristigkeit('gegeben').run(values)
+        : kurzfristigkeit('werkstudent').run([start, internship ?? until, ...rest]);
+    const facts = shortTermFacts(values);
+    const unpaid = facts !== undefined && facts !== 'noYear' && facts.own === 0;
+    return unpaid || (shortTerm?.holds && !shortTerm.uncertain)
       ? { holds: false, detail: [] }
-      : geringfuegigNebenKurzfristigen.run([start, end ?? internship ?? until, ...rest], takenUp);
+      : minijobNachArt(art, values, takenUp);
   },
 };
 
@@ -2361,6 +2364,12 @@ const minijobMoeglich = (art: FieldValue | undefined, praktikumArt: FieldValue |
     PFLICHTPRAKTIKUM.has(typeof praktikumArt === 'string' ? praktikumArt : '')
   );
 
+/** A Werkstudent job or an internship nobody prescribes: short-term up to three months (Tz. C 1). */
+const werkstudentOderPraktikum = (
+  art: FieldValue | undefined,
+  praktikumArt: FieldValue | undefined,
+) => art === 'werkstudent' || (art === 'praktikum' && minijobMoeglich(art, praktikumArt));
+
 /**
  * The JAEG as the employer of this job reads it (audit 2026-11-16): `massgeblicheJaeg` always adds
  * this job's own pay — right for a main job, wrong where this job is a Minijob in the KV. A Minijob
@@ -2371,9 +2380,12 @@ const minijobMoeglich = (art: FieldValue | undefined, praktikumArt: FieldValue |
  * Minijobs together exceed the limit (then none is a Minijob, each employer pays its share of the
  * subsidy, § 257 Abs. 1 Satz 3). The first Minijob next to a main job subject to KV never counts. A
  * short-term job fixed in advance is left out (free; whether it is one, the Personengruppe decides);
- * one not fixed in advance is none (GfR B 2.3) and is read by its pay. Arguments: those of
+ * one not fixed in advance is none (GfR B 2.3) and is read by its pay. Left out in the same way, where
+ * their ends are given: a Werkstudent job and an internship nobody prescribes of up to three months
+ * (Rundschreiben Studenten und Praktikanten Tz. C 1; audit 2026-12-25). Arguments: those of
  * `massgeblicheJaeg`, then the employer's kind of employment, working-time model, kind of internship,
- * fixed term and framework agreement, and optionally parental leave.
+ * fixed term and framework agreement, and optionally parental leave, the fixed term's end and the end
+ * of the internship.
  */
 const jaegDieserBeschaeftigung: HintTest = {
   args: [
@@ -2384,19 +2396,29 @@ const jaegDieserBeschaeftigung: HintTest = {
     'boolean',
     'boolean',
     'boolean',
+    'date',
+    'date',
   ],
-  optional: 1,
+  optional: 3,
   describe: (labels) => {
-    const [art = '', modell = '', praktikum = '', befristet = '', rahmen = '', leave] =
+    const [art = '', modell = '', praktikum = '', befristet = '', rahmen = '', leave, until, end] =
       labels.slice(JAEG_OWN);
-    return `${massgeblicheJaeg.describe([...labels.slice(0, JAEG_OWN), ...(leave === undefined ? [] : [leave])])}; ist diese Beschäftigung laut „${art}“, „${modell}“ und „${praktikum}“ ein Minijob, zählt sie nur, wo sie zusammengerechnet wird (ein weiterer Minijob neben einer krankenversicherungspflichtigen Hauptbeschäftigung, sonst wenn die Minijobs zusammen die Geringfügigkeitsgrenze übersteigen); eine kurzfristige Aushilfe, die laut „${befristet}“ und „${rahmen}“ im Voraus befristet ist, zählt nicht`;
+    return `${massgeblicheJaeg.describe([...labels.slice(0, JAEG_OWN), ...(leave === undefined ? [] : [leave])])}; ist diese Beschäftigung laut „${art}“, „${modell}“ und „${praktikum}“ ein Minijob, zählt sie nur, wo sie zusammengerechnet wird (ein weiterer Minijob neben einer krankenversicherungspflichtigen Hauptbeschäftigung, sonst wenn die Minijobs zusammen die Geringfügigkeitsgrenze übersteigen); eine kurzfristige Aushilfe, die laut „${befristet}“ und „${rahmen}“ im Voraus befristet ist, zählt nicht${until === undefined || end === undefined ? '' : `, ebenso wenig eine Tätigkeit als Werkstudent oder ein nicht vorgeschriebenes Praktikum bis höchstens drei Monate (laut „${until}“ und „${end}“)`}`;
   },
   run: (values, takenUp) => {
     const [, , others, oneOff, entitled, y2002, on, , starts, , , , y2026] = values;
     const [fixed, expected, , , , , , , , kind, beitrag, zuschuss] = values;
-    const [art, modell, praktikumArt, befristet, rahmen, leave = null] = values.slice(JAEG_OWN);
+    const [art, modell, praktikumArt, befristet, rahmen, leave = null, until, internshipEnd] =
+      values.slice(JAEG_OWN);
     const base = [...values.slice(0, JAEG_OWN), leave];
     if (art === 'kurzfristig' && !(befristet === false && rahmen !== true)) {
+      return { holds: false, detail: [] };
+    }
+    const end = art === 'werkstudent' ? until : internshipEnd;
+    if (
+      werkstudentOderPraktikum(art, praktikumArt) &&
+      hoechstensDreiMonate.run([on ?? null, end ?? null, null])?.holds
+    ) {
       return { holds: false, detail: [] };
     }
     const pay = payOf(fixed, expected, kind, beitrag, zuschuss, on);
@@ -2737,25 +2759,36 @@ const ueberBeitragsbemessungsgrenze = overLimit(
 );
 
 /**
- * The same only where contributions are due from this job: not for an Aushilfe that is short-term nor
- * for a Minijob, and without the Minijob taken up first next to a main job (§ 8 Abs. 2 SGB IV; audits
- * of December 2026). Arguments: those of the test, the kind of this job and of an internship, then
- * those of the short-term tests with the end of the Aushilfe, so that no other kind of job counts as
- * one.
+ * The same only where contributions are due from this job: not for a short-term job — an Aushilfe, a
+ * Werkstudent job or an internship nobody prescribes —, for a Minijob or without any pay, and without the
+ * Minijob taken up first next to a main job (§ 8 Abs. 2 SGB IV; audits of December 2026). Arguments:
+ * those of the test, the kind of this job and of an internship, the end of the internship and of the
+ * fixed term, then those of the short-term tests with the end of the Aushilfe, so that no other kind of
+ * job counts as one.
  */
 const ueberBeitragsbemessungsgrenzeOhneKurzfristige: HintTest = {
-  args: [...ueberBeitragsbemessungsgrenze.args, 'choice', 'choice', ...KURZFRISTIG_ARGS],
+  args: [
+    ...ueberBeitragsbemessungsgrenze.args,
+    'choice',
+    'choice',
+    'date',
+    'date',
+    ...KURZFRISTIG_ARGS,
+  ],
   optional: KURZFRISTIG_OPTIONAL,
   describe: (labels) =>
     `${ueberBeitragsbemessungsgrenze.describe(labels.slice(0, ueberBeitragsbemessungsgrenze.args.length))} – ohne den zuerst aufgenommenen Minijob neben einer Hauptbeschäftigung – und diese Beschäftigung weder kurzfristig noch ein Minijob ist`,
   run: (values, takenUp) => {
     const at = ueberBeitragsbemessungsgrenze.args.length;
-    const [art, praktikumArt, ...job] = values.slice(at);
-    const shortTerm = kurzfristigkeit('gegeben').run(job);
+    const [art = null, praktikumArt, internshipEnd = null, until = null, ...job] = values.slice(at);
+    const [start = null, , ...rest] = job;
+    const shortTerm = werkstudentOderPraktikum(art, praktikumArt)
+      ? kurzfristigkeit('werkstudent').run([start, internshipEnd ?? until, ...rest])
+      : kurzfristigkeit('gegeben').run(job);
     if (shortTerm?.holds && !shortTerm.uncertain) return { holds: false, detail: [] };
     const base = values.slice(0, at);
-    const minijob =
-      minijobMoeglich(art, praktikumArt) && geringfuegigNebenKurzfristigen.run(job, takenUp);
+    if (cents(base[0] ?? null) === 0) return { holds: false, detail: [] };
+    const minijob = minijobMoeglich(art, praktikumArt) && minijobNachArt(art, job, takenUp);
     if (minijob && minijob.holds && !minijob.uncertain) return { holds: false, detail: [] };
     // Together above the limit there is always a main job, this one or another.
     const [, others, , arts] = base;
