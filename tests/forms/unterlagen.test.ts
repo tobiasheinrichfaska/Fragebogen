@@ -81,6 +81,16 @@ describe('Personalfragebogen 1.1.0: the documents the employer has', () => {
     expect(offered({ agBeschaeftigungsart: 'werkstudent' }, {})).toContain('immatrikulation');
     expect(offered({}, { deutscheStaatsangehoerigkeit: false })).toContain('aufenthaltstitel');
   });
+
+  // Audit 2026-12-25: hidden, a ticked document could not be taken out any more.
+  it('keeps offering a document the question was opened with', () => {
+    const employer = { agVwl: false, agUnterlagen: ['vwlVertrag'] };
+    const ids = (held?: string[]) =>
+      availableOptions(definition, field, employer, () => undefined, held).map((o) => o.id);
+    expect(ids(['vwlVertrag'])).toContain('vwlVertrag');
+    expect(ids([])).not.toContain('vwlVertrag');
+    expect(ids()).not.toContain('vwlVertrag');
+  });
 });
 
 // Audit 2026-12-23: offered in a Minijob only, so the signed waiver of a pensioner in a normal job

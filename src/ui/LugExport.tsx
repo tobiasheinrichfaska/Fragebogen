@@ -89,6 +89,9 @@ export function LugExport({
     question.current?.querySelector('button')?.focus();
   }, [asking]);
   const endQuestion = () => {
+    // The page gets shorter: at its end „Erfassungsblatt als PDF“ slipped under the pointer (audit
+    // 2026-12-25).
+    contentMoved();
     fileButton.current?.focus();
     setAskedFor(undefined);
   };

@@ -122,7 +122,7 @@ function decodePart(d: Decoder, raw: unknown, path: string): Part | undefined {
   if (!o) return undefined;
   const role = d.string(o.role, `${path}.role`, ID);
   const status = d.literal(o.status, `${path}.status`, PART_STATUSES);
-  const data = d.record(o.data, `${path}.data`, ID, (v, p) => decodeFieldValue(d, v, p, 0));
+  const data = d.record(o.data, `${path}.data`, ID, (v, p) => decodeFieldValue(d, v, p));
   const signatureStrokes =
     o.signatureStrokes === undefined
       ? undefined
@@ -176,11 +176,11 @@ function decodePart(d: Decoder, raw: unknown, path: string): Part | undefined {
 }
 
 /** Field values never contain numbers: strings, booleans, null, arrays and objects of those. */
-function decodeFieldValue(
+export function decodeFieldValue(
   d: Decoder,
   raw: unknown,
   path: string,
-  depth: number,
+  depth = 0,
 ): FieldValue | undefined {
   if (raw === null || typeof raw === 'boolean') return raw;
   if (typeof raw === 'string') {

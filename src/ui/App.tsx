@@ -37,6 +37,7 @@ import {
   resumeAction,
   resumeAllowed,
   resumeArrivals,
+  resumeMasterData,
   resumePackageText,
   resumeRecord,
   type ResumeRead,
@@ -425,6 +426,7 @@ function Workspace({
         definitionHash: session.form.definitionHash,
         questionnaire: session.questionnaire,
         arrivals: session.arrivals,
+        masterData: session.masterData,
         ...(carried ? {} : { definition: session.form.definition }),
         savedAt: new Date().toISOString(),
       }),
@@ -478,14 +480,16 @@ function Workspace({
 
   /** Fills the link's master data into the role just entered; later answers fill the rest. */
   const withLink = (next: Session): { session: Session; info?: BannerMessage } => {
-    if (!remembered.ok || !remembered.data) return { session: next };
-    const filled = fillMasterData(next, remembered.data);
+    // Without a link of this visit the one kept with the questionnaire continued.
+    const data = (remembered.ok ? remembered.data : undefined) ?? next.masterData?.record;
+    if (!data) return { session: next };
+    const filled = fillMasterData(next, data);
     if (!filled.ok) return { session: next };
     // Asked only until the link has filled it: an answer changed since is no other firm's.
     const foreign =
       next.questionnaire.questionnaireId === broughtIn &&
       next.masterData === undefined &&
-      holdsOtherMasterData(next.questionnaire, next.form, remembered.data);
+      holdsOtherMasterData(next.questionnaire, next.form, data);
     if (filled.applied.length === 0 && filled.skipped.length === 0) {
       return { session: foreign ? next : filled.session };
     }
@@ -787,8 +791,10 @@ function Workspace({
       setBanner(opened.message);
       return;
     }
+    // The link it was begun with, which the reload took away; a link of this visit goes first.
+    const kept = remembered.ok && remembered.data ? undefined : resumeMasterData(offer);
     // Still saved nowhere else: kept in the browser until a PDF or an interim file exists.
-    setSession({ ...opened.session, dirty: true });
+    setSession({ ...opened.session, dirty: true, ...(kept ? { masterData: kept } : {}) });
     setBroughtIn(opened.session.questionnaire.questionnaireId);
     setScreen({ kind: 'roles' });
     setBanner(opened.message);

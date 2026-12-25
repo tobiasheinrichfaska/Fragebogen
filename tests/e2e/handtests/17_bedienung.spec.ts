@@ -1911,6 +1911,18 @@ test.describe('on a phone, a double tap on „Zwischenstand speichern“', () =>
   }
 });
 
+/** Fills the numbers of the hand-over and asks for the import file; the safety question it opens. */
+async function askForImportFile(app: Locator): Promise<Locator> {
+  const exp = app.locator('.export');
+  await exp.locator('.export-numbers input').first().fill('10001');
+  await exp.locator('.export-numbers input').last().fill('43');
+  await exp.getByRole('radio', { name: 'neu anlegen' }).check();
+  await exp.getByRole('button', { name: 'Importdatei herunterladen' }).click();
+  const question = exp.getByRole('alertdialog', { name: 'Sicherheitsfrage' });
+  await expect(question).toBeVisible();
+  return question;
+}
+
 test.describe('on the narrowest phone', () => {
   test.use({ viewport: { width: 320, height: 640 }, hasTouch: true });
 
@@ -1929,6 +1941,53 @@ test.describe('on the narrowest phone', () => {
     const answer = await longest.boundingBox();
     if (!card || !answer) throw new Error('no answer');
     expect(answer.x + answer.width).toBeLessThanOrEqual(card.x + card.width);
+    await expectQuiet(page, found);
+  });
+
+  // Audit 2026-12-25: the box showed 7 of the 14 characters, and the password is read out.
+  test('the proposed password is shown in full', async ({ page }) => {
+    const { app, quiet } = await openHosted(page, APP);
+    await press(app, SOFORT);
+    await app.getByRole('button', { name: 'Link erstellen', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Mit Kennwort schützen' }).click();
+    const shownInFull = async (password: Locator) => {
+      for (const width of [320, 360, 390]) {
+        await page.setViewportSize({ width, height: 640 });
+        const { text, room, card } = await password.evaluate((input: HTMLInputElement) => ({
+          text: input.scrollWidth,
+          room: input.clientWidth,
+          card: input.closest('.card, dialog')?.scrollWidth ?? 0,
+        }));
+        expect({ width, full: text <= room, fits: card <= width }).toEqual({
+          width,
+          full: true,
+          fits: true,
+        });
+      }
+    };
+    await shownInFull(dialog.getByLabel('Kennwort', { exact: true }));
+    await dialog.getByRole('button', { name: 'Mit diesem Kennwort weiter' }).click();
+    await expect(dialog).toHaveCount(0);
+    await shownInFull(app.getByLabel('Kennwort', { exact: true }));
+    await quiet();
+  });
+
+  // Audit 2026-12-25: its buttons ran out of the box and off the screen.
+  test('hand-over: the safety question fits', async ({ page }) => {
+    test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+    const { found, app } = await openTestApp(page, 'kanzlei-personalfragebogen-vollstaendig');
+    const question = await askForImportFile(app);
+    for (const width of [320, 360, 390, 700]) {
+      await page.setViewportSize({ width, height: 640 });
+      const sticksOut = await question.evaluate((box) => {
+        const right = box.getBoundingClientRect().right;
+        return [...box.querySelectorAll('*')]
+          .filter((part) => part.getBoundingClientRect().right > right)
+          .map((part) => part.textContent);
+      });
+      expect({ width, sticksOut }).toEqual({ width, sticksOut: [] });
+    }
     await expectQuiet(page, found);
   });
 });
@@ -2026,5 +2085,79 @@ test('hand-over: the import file leaves the sheet not handed out yet', async ({ 
   ]);
   await expect(exp.getByRole('alertdialog')).toHaveCount(0);
   await expect(message.getByRole('button', { name: 'Speichern' })).toBeVisible();
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: at the end of the page the closed question let „Erfassungsblatt als PDF“ slip under
+// the pointer, so the second click wrote a file nobody asked for.
+test('hand-over: a double click on the safety question writes the import file only', async ({
+  page,
+}) => {
+  test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+  const { found, app } = await openTestApp(page, 'kanzlei-personalfragebogen-vollstaendig');
+  const files: string[] = [];
+  page.on('download', (file) => files.push(file.suggestedFilename()));
+  const question = await askForImportFile(app);
+  // The question itself, just opened, drops the second click of a double click.
+  await page.waitForTimeout(700);
+  await page.evaluate(() => {
+    for (const box of document.querySelectorAll('*')) box.scrollTop = box.scrollHeight;
+  });
+  await question
+    .getByRole('button', { name: 'Ja, geprüft – Datei herunterladen' })
+    .dblclick({ delay: 40 });
+  await expect(question).toHaveCount(0);
+  await expect.poll(() => files).toHaveLength(1);
+  // The sheet takes a moment to write.
+  await page.waitForTimeout(3000);
+  expect(files).toEqual([expect.stringMatching(/\.txt$/)]);
+  await expect(app.locator('.export .banner').filter({ hasText: 'Erfassungsblatt „' })).toHaveCount(
+    0,
+  );
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: the question hid a ticked document whose condition no longer held; the summary
+// showed it, it was sealed, and nothing could take it out.
+test('a chosen answer whose condition no longer holds can be taken out', async ({ page }) => {
+  const { found, app } = await openApp(page);
+  await app
+    .locator('.form-list button')
+    .filter({ hasText: 'Angaben für die Lohnabrechnung' })
+    .click();
+  await app.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
+  await app.getByRole('button', { name: SUMMARY_LINK }).click();
+  const change = async (label: string) => {
+    await app
+      .locator('.summary-row')
+      .filter({ has: page.getByText(label, { exact: true }) })
+      .getByRole('button', { name: 'ändern' })
+      .click();
+  };
+  const contract = app.getByRole('checkbox', {
+    name: 'Vertrag über vermögenswirksame Leistungen',
+  });
+  const papers = 'Arbeitspapiere, die vorliegen';
+  await change('Vermögenswirksame Leistungen');
+  await app.getByRole('radio', { name: 'Ja' }).click();
+  await app.getByRole('button', { name: SUMMARY_LINK }).click();
+  await change(papers);
+  await contract.check();
+  await app.getByRole('button', { name: 'Zurück zur Zusammenfassung' }).click();
+  await change('Vermögenswirksame Leistungen');
+  await app.getByRole('radio', { name: 'Nein' }).click();
+
+  await change(papers);
+  await expect(contract).toBeChecked();
+  await contract.uncheck();
+  // Stays in its place until the question is left, so nothing slips under the pointer.
+  await expect(contract).toBeFocused();
+  await app.getByRole('button', { name: 'Zurück zur Zusammenfassung' }).click();
+  await expect(app.locator('.summary-row').filter({ hasText: papers })).not.toContainText(
+    'Vertrag über',
+  );
+  await change(papers);
+  await expect(app.getByRole('checkbox').first()).toBeVisible();
+  await expect(contract).toHaveCount(0);
   await expectQuiet(page, found);
 });

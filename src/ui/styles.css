@@ -836,6 +836,14 @@ textarea {
   border-radius: 6px;
 }
 
+/* Beside the question its buttons ran off a phone (audit 2026-12-25). */
+@media (max-width: 600px) {
+  .safety-question {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 /* Count in half steps: − input + */
 .stepper {
   display: flex;
@@ -980,6 +988,13 @@ table.sheet tr.sheet-mask th {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-size: 1.1rem;
   letter-spacing: 0.05em;
+  /* All 14 characters of a proposed password, the padding and the border; on a phone the button goes
+     below it (audit 2026-12-25). */
+  min-width: calc(14 * (1ch + 0.05em) + 1.5rem + 2px);
+}
+
+.password-field .master-link {
+  flex-wrap: wrap;
 }
 
 .password-option {

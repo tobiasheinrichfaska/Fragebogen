@@ -2,7 +2,7 @@
 // anzeigen, was sinnvoll ist“). An option's `showIf` may name fields of its own role — read from the
 // draft — and of other roles — read from their sealed part. While such a part is missing the option
 // stays offered: only what surely does not fit is hidden. Hiding is for the person filling in; an
-// answer chosen before stays stored.
+// answer chosen before stays stored, and stays offered so it can be taken out (audit 2026-12-25).
 import { evaluateCondition, forEachLeaf } from './conditions';
 import { fieldsById, visibility, type PartData } from './form';
 import type {
@@ -21,6 +21,8 @@ export function availableOptions(
   ownData: PartData,
   /** The latest sealed data of another role, undefined while it has none. */
   sealedOf: (role: RoleId) => PartData | undefined,
+  /** The answer the question was opened with: what it holds is offered in any case. */
+  held: FieldValue = null,
 ): ChoiceOption[] {
   const fields = fieldsById(definition);
   const own = visibility(definition, field.role, ownData);
@@ -33,7 +35,9 @@ export function availableOptions(
     return made;
   };
   return optionsOf(field).filter((option) => {
-    if (!option.showIf) return true;
+    if (!option.showIf || (Array.isArray(held) ? held.includes(option.id) : held === option.id)) {
+      return true;
+    }
     let unknown = false;
     forEachLeaf(option.showIf, '$', (leaf) => {
       const owner = fields.get(leaf.field)?.role;

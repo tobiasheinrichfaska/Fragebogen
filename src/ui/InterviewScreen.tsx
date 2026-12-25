@@ -323,6 +323,8 @@ function QuestionStep({
       : { text: '', suggested: false },
   );
   const [text, setText] = useState(first.text);
+  // Kept while the question is open: an answer taken out does not vanish under the pointer.
+  const [held] = useState(value);
   const [error, setError] = useState<{ text: string } | undefined>();
   const keepFocus = useCardFocus();
   // Before the early return, like every hook: the links of the screen take the typed text over; an
@@ -475,6 +477,7 @@ function QuestionStep({
             field,
             part?.data ?? {},
             (other) => latestSealed(session.questionnaire, other)?.data,
+            held,
           )}
         />
         {clearable && (

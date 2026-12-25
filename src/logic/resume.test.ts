@@ -5,6 +5,7 @@ import {
   resumeAction,
   resumeAllowed,
   resumeArrivals,
+  resumeMasterData,
   resumePackageText,
   resumeRecord,
   RESUME_MAX_DAYS,
@@ -101,6 +102,48 @@ describe('the record', () => {
     const older = sealed({ format, version, savedAt, title, definitionHash, questionnaireText });
     expect(readResume(JSON.stringify(older), SAVED)).toEqual({ kind: 'found', record: older });
     expect(resumeArrivals(older)).toEqual({});
+  });
+
+  it('keeps the master-data link and what it did, a value the person emptied included', () => {
+    const masterData = {
+      record: { firma: 'Beispiel Bau GmbH', lohnsteuerMinijob: 'pauschal2' },
+      fills: {
+        arbeitgeber: {
+          agFirma: { key: 'firma', value: null, state: 'released' as const },
+          agSozialkassen: { key: 'sozialkassen', value: ['sokaBau'], state: 'filled' as const },
+        },
+      },
+    };
+    const kept = resumeRecord({
+      title: 'x',
+      definitionHash: 'cd'.repeat(32),
+      questionnaire: QUESTIONNAIRE,
+      arrivals: {},
+      masterData,
+      savedAt: SAVED,
+    });
+    expect(readResume(JSON.stringify(kept), SAVED)).toEqual({ kind: 'found', record: kept });
+    expect(resumeMasterData(kept)).toEqual(masterData);
+    expect(resumeMasterData(record)).toBeUndefined();
+  });
+
+  it.each([
+    ['no JSON', '{'],
+    ['no fills', canonicalize({ record: {} })],
+    ['a number', '{"record":{"firma":1},"fills":{}}'],
+    [
+      'an unknown state',
+      canonicalize({
+        record: {},
+        fills: { arbeitgeber: { agFirma: { key: 'firma', value: null, state: 'x' } } },
+      }),
+    ],
+  ])('gives the questionnaire back without a link that is unreadable (%s)', (_name, text) => {
+    const { format, version, savedAt, title, definitionHash, questionnaireText } = record;
+    const body = { format, version, savedAt, title, definitionHash, questionnaireText };
+    const odd = sealed({ ...body, masterDataText: text });
+    expect(readResume(JSON.stringify(odd), SAVED)).toEqual({ kind: 'found', record: odd });
+    expect(resumeMasterData(odd)).toBeUndefined();
   });
 
   it('opens as a data package with the carried form, else with the stored one', () => {

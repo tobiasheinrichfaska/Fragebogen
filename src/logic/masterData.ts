@@ -1,8 +1,8 @@
 // Master data of a station (e.g. company name, Betriebsnummer), reused in every form that names the
 // same key (`FieldDefinition.masterData`, or one key per case in `masterDataCases`). They travel in
-// the station's bookmark link (masterDataLink.ts); the app stores them nowhere. A record from a link is
-// untrusted and goes through setValue exactly like typed input; every value that cannot be used is
-// reported with its reason, never dropped silently.
+// the station's bookmark link (masterDataLink.ts); the app stores them nowhere but with an interrupted
+// questionnaire (resume.ts). A record from a link is untrusted and goes through setValue exactly like
+// typed input; every value that cannot be used is reported with its reason, never dropped silently.
 //
 // A link value is a preselection (Tobias 2026-11-03): it fills a question as soon as the question
 // is available — a conditional one once its condition holds — and follows the case while nobody
@@ -190,19 +190,22 @@ export function mergedMasterData(
   return { ...(remembered ?? {}), ...masterDataOf(definition, role, data) };
 }
 
+export const MASTER_DATA_FILL_STATES = ['filled', 'released', 'refused'] as const;
+
 /**
  * What the link did with a field in this session: `filled` (the value is the link's), `released`
  * (the field holds an answer — given, changed or cleared by a person — and is never touched
  * again), `refused` (the form did not accept the value; tried again only for another key).
  * These decide what applyMasterData fills, so pass them on: they keep a link value the person
  * emptied from coming back and a refused one from being tried again, and let each field be reported
- * once. They last only while the questionnaire is open; whether a present value is the link's is
- * marked in the draft itself (Part.preset), so that holds after an interim file, too.
+ * once. They last only while the questionnaire is open, an interruption included (resume.ts); whether
+ * a present value is the link's is marked in the draft itself (Part.preset), so that holds after an
+ * interim file, too.
  */
 export interface MasterDataFill {
   key: string;
   value: FieldValue;
-  state: 'filled' | 'released' | 'refused';
+  state: (typeof MASTER_DATA_FILL_STATES)[number];
 }
 export type MasterDataFills = Readonly<Record<FieldId, MasterDataFill>>;
 

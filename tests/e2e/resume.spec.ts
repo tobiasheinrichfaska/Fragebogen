@@ -570,6 +570,29 @@ test('the own bookmark opened again fills the questionnaire continued', async ({
   );
 });
 
+// Audit 2026-12-25: the link has left the address bar, so a reload took its other data away: questions
+// opened later stayed empty, and the link for next time lost the keys of other forms and cases.
+test('a reload keeps the link’s master data for the questionnaire continued', async ({ page }) => {
+  await serve(page);
+  await page.goto(
+    `${ORIGIN}/#stammdaten=1&formular=personalfragebogen&firma=Erste+Bau+GmbH&lohnsteuerMinijob=pauschal2&spaeter=x`,
+  );
+  await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
+  await expect.poll(() => stored(page)).not.toBeNull();
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Fortsetzen' }).click();
+  await page.getByRole('button', { name: 'Weitermachen' }).click();
+  await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+  const nextTime = page.getByLabel('Stammdaten-Link');
+  await expect(nextTime).toHaveValue(/lohnsteuerMinijob=pauschal2.*spaeter=x/);
+  const row = (label: string) => page.locator('.summary-row').filter({ hasText: label });
+  await row('Vorgesehene Art der Beschäftigung').getByRole('button', { name: 'ändern' }).click();
+  await page.getByRole('radio', { name: /^Minijob/ }).click();
+  await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+  await expect(row('Art der Lohnsteuer')).toContainText('vorbelegt aus Ihrem Stammdaten-Link');
+});
+
 // Audit 2026-12-25: the same for a questionnaire opened from its file; only „Fortsetzen“ was guarded.
 test('a link of another firm does not fill a questionnaire opened from its file', async ({
   page,

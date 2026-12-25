@@ -118,7 +118,7 @@ export interface Session {
   onlyInLink?: boolean;
   /** Origin of the drafts begun or reopened on this device, per role (never saved). */
   drafts?: Readonly<Record<RoleId, DraftOrigin>>;
-  /** The master-data link of this visit and what it filled per role (never saved). */
+  /** The master-data link of this visit and what it filled per role (in no file, only resume.ts). */
   masterData?: {
     record: MasterData;
     fills: Readonly<Record<RoleId, MasterDataFills>>;
