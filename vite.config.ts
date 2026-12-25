@@ -232,8 +232,12 @@ export default defineConfig(({ mode }) => ({
       include: ['src/logic/**/*.ts', 'src/io/**/*.ts', 'src/build/**/*.ts', 'deploy/**/*.ts'],
       exclude: ['**/*.test.ts'],
       reporter: ['text', 'text-summary'],
-      // Just below the first measurement in the CI (2026-12-23: 93.46, 88.49, 95.78, 95.68).
-      thresholds: { statements: 93, branches: 88, functions: 95, lines: 95 },
+      // Just below the first measurement in the CI (2026-12-23: 93.46, 88.49, 95.78, 95.68). One part
+      // of the tests (`--shard`, the CI since 2026-12-25) measures only its share: the bounds hold
+      // for the result put together from all parts (`--merge-reports`).
+      thresholds: process.argv.some((argument) => argument.startsWith('--shard'))
+        ? {}
+        : { statements: 93, branches: 88, functions: 95, lines: 95 },
     },
   },
 }));
