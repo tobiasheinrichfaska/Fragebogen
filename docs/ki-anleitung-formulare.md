@@ -347,7 +347,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   dessen Jahr die Rechengrößen bestimmt, dazu, wenn gewünscht, die Spalte Art der weiteren
   Beschäftigungen – Beamtenbezüge und kurzfristige Beschäftigungen zählen dann nicht mit – und die Elternzeit:
   Die ruhende Hauptbeschäftigung zählt dann nicht); `ueberBeitragsbemessungsgrenzeOhneKurzfristige` (alle fünf Felder,
-  dahinter Art der Beschäftigung, Art des Praktikums, Praktikum bis, befristet bis und die 32 von `kurzfristigGegeben`:
+  dahinter Art der Beschäftigung, Art des Praktikums, Praktikum bis, befristet bis und die 33 von `kurzfristigGegeben`:
   ebenso, aber nicht in einer kurzfristigen Beschäftigung – Aushilfe, Werkstudententätigkeit oder nicht vorgeschriebenes
   Praktikum –, nicht in einem Minijob und nicht ohne Entgelt; der zuerst aufgenommene Minijob neben einer
   Hauptbeschäftigung zählt nicht);

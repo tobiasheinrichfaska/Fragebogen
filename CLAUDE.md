@@ -468,8 +468,9 @@ Key design decisions (details in `docs/plan.md`):
   `applyMasterData` are pure, a loaded record is untrusted and every refused value is reported.
   **Storage = bookmark link (Tobias 2026-10-29, option C):** `masterDataLink.ts` writes the keys
   into the URL fragment (`#stammdaten=1&betriebsnummer=…&firma=…`), the employer bookmarks it
-  (or the Kanzlei sends one per Mandant). The browser stores nothing, so "store nothing" holds
-  without exception. Master data are single values only (definition rule); a multiple choice
+  (or the Kanzlei sends one per Mandant). A downloaded copy stores nothing in the browser; the
+  hosted app keeps the link's data only with an interrupted questionnaire (see „Browser memory“ under
+  Known Limitations). Master data are single values only (definition rule); a multiple choice
   counts as one: it travels as its option ids joined by commas (Tobias 2026-11-26).
 - **Master-data link screen and late filling (Tobias 2026-11-03):** "Stammdaten-Link erstellen oder
   ändern" (start page, fold-out in the Kanzlei station) lists every key of the app's forms once — no
@@ -627,7 +628,7 @@ Key design decisions (details in `docs/plan.md`):
   Sofortmeldung 0.2.0 drafts).
 - **Official DEÜV lists** (Tobias 2026-10-30: "Vorsatzwort und Namenszusatz gegen die amtlichen Listen
   prüfen"; nationality and countries with DEÜV keys): a `choice` field may take its options from a
-  compiled reference list (`optionsFrom`); it is asked as a search field (`<datalist>`), a typed
+  compiled reference list (`optionsFrom`); it is asked as a search field (`SearchSelect`), a typed
   label maps to the entry, anything else is refused (`choice.notInList`). Nationality stores the
   Destatis key (`000` = deutsch), states store the official name (key and Länderkennzeichen follow
   from the list). Street and house number are separate (DBAN STRASSE 33 / HAUS-NR 9). New ids in
@@ -653,7 +654,8 @@ Key design decisions (details in `docs/plan.md`):
   `manual_tests/*.md` read at build (one source; a test page always matches the manual tests) plus
   `config/tests.local.md` (`L-…`, names DATEV's fields, gitignored). The run (results, times, failed
   steps — no questionnaire data, since 2026-11-15 no name or text) is kept in the browser storage of
-  the test page (`testrahmen:fragebogen`); the questionnaire app itself still stores nothing. Every other
+  the test page (`testrahmen:fragebogen`); the questionnaire app keeps its own records
+  under other keys (hosted copies only, see „Browser memory“ under Known Limitations). Every other
   build has no test page (E2E guard). The start page links to it ("Testbereich (für Tester)") when
   the local config sets `testAddress` (a plain relative path like `test/` or https — Tobias: "reicht
   nicht ein relativer Pfad?") and the app runs over https. Hosted from 2026-11-01 to 2026-11-15 in
@@ -847,8 +849,9 @@ Key design decisions (details in `docs/plan.md`):
   `formular=<form id>` (reserved key `MASTER_DATA_FORM_KEY`, never a master-data key, test-guarded):
   opened, the app begins a new questionnaire of that form's NEWEST version at "Wer füllt jetzt aus?";
   the employer's fields fill as before when that role is entered. Never a version in the link, so it
-  survives new versions. The generator asks "Was soll der Link öffnen?" (default: the link's own
-  form, else the first form = Sofortmeldung; "die Startseite" keeps the old behaviour); the
+  survives new versions. The generator asks "Was soll der Link öffnen?" (default: the form of
+  the link read in, "die Startseite" where that link names none; without a link nothing is preselected,
+  "Bitte wählen …"); the
   "Stammdaten für das nächste Mal" link opens the form just filled. Old links without a form work
   unchanged; a form the app does not carry gives a warning and the start page.
 
@@ -1003,8 +1006,9 @@ Key design decisions (details in `docs/plan.md`):
 ## Known Limitations
 
 - **Publishing from the workflow (2026-12-19, in use since 2026-12-20):** nothing is ever deleted
-  from a zone (a file left over is only named in the log). The `actions/*` of the three check jobs
-  are pinned to a major tag only, those of the publishing jobs and of „Zweigregel“ to a commit.
+  from a zone (a file left over is only named in the log). The `actions/*` of the
+  publishing jobs (`package`, `publish`) and of „Zweigregel“ are pinned to a commit, those of all other
+  jobs to a major tag only.
   Freigabe's schedule for the Fragebogen test zone is off and must stay off (one writer only).
 - **„Zweigregel“ and its own workflow file (audit 2026-12-23):** the rule script comes from the
   base commit, but GitHub reads `.github/workflows/zweigregel.yml` itself from the pull request
@@ -1308,8 +1312,8 @@ Key design decisions (details in `docs/plan.md`):
     clear up, also a proper extension: the end of the former term is not asked.
   - The privacy notice names Art. 9 DSGVO for the church membership without the ground of Art. 9 Abs. 2 (no
     source found); § 151 Abs. 4 SGB IX (trainees without a Grad der Behinderung) was confirmed by search results only.
-  - Its payroll mapping is a copy of 1.3.0 (local `config/export.local.json`; the private repo needs the
-    same entry); the kind of a pension from abroad is not exported.
+  - Its payroll mapping is a copy of 1.3.0 (local `config/export.local.json`; in the private repo on the
+    branch of its pull request 8); the kind of a pension from abroad is not exported.
 - **Personalfragebogen 1.3.0 (published 2026-12-24):** the proposal „Beginn der
   Beschäftigung für die Anmeldung“ rests on secondary sources (the Gemeinsame Rundschreiben were not
   read) and is marked „prüfen“ whenever contract start and first working day differ. The payroll
@@ -1465,8 +1469,7 @@ Key design decisions (details in `docs/plan.md`):
   (`suggestedText`): Mandatsreferenz = Mandantennummer + `0000001` (a second mandate of the same client
   must count on by hand), place from the holder's Ort, date = today when the question opens. The
   link of the Stammdaten screen carries only the chosen form's keys; other forms' values are named and
-  left out. The „Angaben aus einer anderen Datei übernehmen“ text on „Wer füllt jetzt aus?“ still
-  names the Sofortmeldung as example (the holder does not see that screen any more).
+  left out.
 
 - **2026-11-04:** frozen versions (Sofortmeldung ≤ 1.0.0) carry no `revised`, so they show no
   „zuletzt überarbeitet“. „Teilen“ needs a browser that shares files (Web Share API); an interim
@@ -1537,8 +1540,8 @@ Key design decisions (details in `docs/plan.md`):
   cannot tell.
 - **iPhone test report** (2026-11-01, previous version): the numeric keypad of iOS has no dot, so
   no date could be typed — dates accept `17051990` and `17,05,1990`, months `032026` and `3,2026`;
-  date fields open the keypad with a separator (`INPUT_MODE`, `src/ui/fieldKinds.ts`). MT-02 needs
-  a PC (F12), MT-01 the downloaded file.
+  date fields open the keypad with a separator (`INPUT_MODE`, `src/ui/fieldKinds.ts`). MT-01
+  needs the downloaded file.
 - **iPhone test report** (2026-11-04: "auf dem iPhone immer noch keine Punkte im Datum"; Tobias:
   "der Nutzer weiß ja nicht, dass das so ist"): the German iOS decimal keypad offers digits and a
   comma only, and a web page cannot ask for a keypad with a dot. Now the field shows the grey mask
@@ -1555,7 +1558,8 @@ Key design decisions (details in `docs/plan.md`):
     measurement showed no movement — not reproduced.
 - **Entry of every manual test** (Tobias 2026-11-01: "sollte die Anleitung beginnen mit: Sie starten
   einen neuen Fragebogen …"): a `**Einstieg:**` line right under the heading names the questionnaire
-  to start (all forms are offered in the test area) or the test it builds on; guarded by a test.
+  to start (all forms are offered in the test area) or its start point, never another test; guarded by a
+  test.
 - **Second test report** (2026-11-01, archived `import/archiv/2026-11-01/…_1424.pdf`): a notice
   still to confirm is reachable from the summary ("ansehen und bestätigen"); catching up from the
   summary offers "Zur nächsten fehlenden Angabe" (wherever it is) and stays a summary edit;
@@ -1651,18 +1655,18 @@ Key design decisions (details in `docs/plan.md`):
 - **Payroll mapping, factor and lengths (audit 2026-12-24):** the engine knows `format: "factor"` and
   `maxLength`, but they act only where the local mapping sets them (the factor; contract number and
   institute of the VL and the e-mail address, lengths from the program's field description), in all
-  four Personalfragebogen mappings. They also carry a note for a parent without children under 25
+  five Personalfragebogen mappings (1.0.0 to 1.4.0). They also carry a note for a parent without children under 25
   (the child count 0 alone hides that there are children; whether parenthood is proven, the Kanzlei
   enters itself). `spelling` gives three DEÜV name prefixes the program's spelling („dos Santos“;
   whether an import would refuse the other one was not tried), in the Sofortmeldung mappings too.
   Tax class V is written with 0 child allowances, which the form does not ask then (§ 38b Abs. 2
-  EStG). `config/export.local.json` of Fragebogen-privat needs the same changes, but only
-  once this code is on the branch that is published — an older build refuses the unknown keys. Until
-  then a factor typed with a point and texts that are too long go into the file as typed, the note
+  EStG). In Fragebogen-privat these changes to `config/export.local.json` are on the branch of its pull
+  request 8, to be merged together with pull request 57 here — an older build refuses the unknown
+  keys. With the old mapping of its `main` a factor typed with a point and texts that are too long go into the file as typed, the note
   is missing, pay and working-time models without a target and the VL savings rate are not named,
   the shifting of a 20 % tax goes into the field of the 2 % tax, a flat tax with the kind of
   employment left to the Kanzlei is not named, and
-  `tests/forms/exportLocal.test.ts` fails with a copy of the old mapping. The
+  `tests/forms/exportLocal.test.ts` fails. The
   published form versions keep the factor as free text.
 - **Records the program selects by a month, year or date (audit 2026-12-24):** the regular working
   hours go into the history record with their valid-from month (before: the record of single
@@ -1671,8 +1675,8 @@ Key design decisions (details in `docs/plan.md`):
   entitlement of the current year has to be worked out (a start during the year) stands as a note at
   the value; the app does not convert it. A disability without the valid-from date is left out and
   named. Still written without a selecting field: Bezüge/Abzüge (see above) and the running number
-  of the VL contract, which the program assigns itself. Untried like the whole file, and again only
-  in the local mapping of this checkout: Fragebogen-privat needs the same change (`sum`, `note`).
+  of the VL contract, which the program assigns itself. Untried like the whole file, and again in
+  Fragebogen-privat only on the branch of its pull request 8 (`sum`, `note`).
 - **Insurer and flat tax where the proposal differs from the chosen kind (audit 2026-12-24):** if the
   proposed Personengruppe does not go with the employer's choice (Minijob with 650 € → 101, but also
   an internship or Werkstudent job → 109/110, where nothing is wrong), the import file leaves out the
@@ -1730,10 +1734,9 @@ Key design decisions (details in `docs/plan.md`):
   questionnaire and stays in the link for next time; another link of the visit adds its data, or
   takes its place where it contradicts it (`joinedMasterData`). A new questionnaire begun after a
   reload is not filled from it.
-  Since 2026-11-13 each folder of the site keeps its own record (`logic/storageKeys.ts`): the test
-  folder at `/test/` shares the origin with the public app but no longer offers or deletes its
-  questionnaire. A test-folder questionnaire saved before that change still sits under the public
-  key and may be offered once in the public app.
+  Since 2026-11-13 each folder of the site keeps its own record (`logic/storageKeys.ts`): until the
+  move on 2026-11-15 the test folder at `/test/` shared the origin with the public app; the test zone
+  now has an address, and so a browser storage, of its own.
 - **Date order between two fields (2026-11-13, Tobias „1“):** `notBefore`/`notAfter` (`logic/dateOrder.ts`)
   bind a date to an earlier asked date of the same role; the later one is refused on the wrong side,
   moving the earlier one later lists the pair in the summary and blocks sealing. Only in new versions:
@@ -1751,13 +1754,12 @@ Key design decisions (details in `docs/plan.md`):
   it can be taken out, 2026-12-25), and a sealed value is not checked against the condition. The person's part decides only once sealed — an employer filling in
   first sees every document that depends on the person. Age (Jugendarbeitsschutz) is not expressible
   as a condition, so that document stays offered.
-- **Three apps share one origin (Chrome evaluation 2026-11-13, B31; Tobias: later, harmless for now):**
-  Arbeitszeitplaner (`NebenprojektArbeitszeitplaner/`) and Sportabzeichen (`NebenprojektSportabzeichen/`)
-  are uploaded to the same subdomain, so all three share localStorage and could read each other's
-  browser data. Since 2026-11-13 the own project `public/E-Rechnung-Pruefer` is hosted there too
-  (`NebenprojektERechnung/`, for the time being); it stores nothing in the browser. It was briefly a
-  sub-project `e-rechnung/` of this repo (commits adbe465 … 76828a3) and moved out the same day. Only the office uses all three on one device. Own subdomains per app later. The old
-  test-area reset (before f6246a7) removed their keys too; now it removes only its own.
+- **Other apps on the same origin, until the move on 2026-11-15 (Chrome evaluation 2026-11-13, B31):**
+  Arbeitszeitplaner, Sportabzeichen and the E-Rechnungs-Prüfer (briefly a sub-project `e-rechnung/` of
+  this repo, commits adbe465 … 76828a3) lay in folders of the same subdomain and so shared its
+  localStorage. The workflow uploads only the Fragebogen's own files. Should another app ever share the
+  origin again: the storage keys are kept per folder, and the test area's reset removes only its own,
+  but every app there could read the others' data.
 - **Claude-in-Chrome evaluation 2026-11-13 (all three parts in, `docs/prompts/chrome-evaluierung-fragebogen.md`):**
   70 findings; fixed in the app (7d2f828, c0596c5 and the commit after: grouping, option order,
   role status, PDF message and busy state, links keeping typed input, buttons in place, file names
@@ -1831,8 +1833,8 @@ Key design decisions (details in `docs/plan.md`):
   review is pending (Tobias, 2026-10-29).
 - **Published for real use (2026-11-01, Tobias: "öffentlich, auch echte Daten"):** Sofortmeldung
   0.2.0 (test version, marked in the app). The Personalfragebogen 0.1.0 was published the same day
-  and withdrawn again a few hours later (Tobias: "auf test reicht der"); it is a draft in the test
-  folder only; Sofortmeldung 0.1.0 withdrawn
+  and withdrawn again a few hours later (Tobias: "auf test reicht der"); its content has been in
+  production as 1.0.0 since 2026-11-12; Sofortmeldung 0.1.0 withdrawn
   (kept only as test fixture `tests/fixtures/forms/sofortmeldung/0.1.0.json`). **Retention
   (Tobias):** finished questionnaires are filed as PDF in DATEV, so a version stays frozen only while
   questionnaires with it circulate and may then be removed; every file carries its definition, an
@@ -1925,8 +1927,8 @@ npm run test:e2e:alle  # the same, every test in Chromium, Firefox and WebKit (a
 
 **CI (2026-11-14):** `.github/workflows/tests.yml` runs the same checks and `npm run test:e2e` in all
 three engines on every push to main or test and every pull request (plus „Zweigregel“ in `zweigregel.yml` for pull
-requests; publishing after a green push, see „Division of work“) — the cloud sessions have only Chromium,
-so a green CI run replaces the full local run before an upload, except the tests that need the local
+requests; publishing after a green push, see „Division of work“) — a cloud session has all three engines only
+where the setup script of the Default environment ran; a green CI run replaces the full local run before an upload, except the tests that need the local
 files (they skip there).
 
 Report only results observed in the same session (workspace test-integrity rule). Manual tests:
