@@ -5,7 +5,8 @@
 // the merge at the Kanzlei. After every step lauf.ts compares the session with its own book. A walk
 // that fails is shrunk to its shortest form and printed as the steps a person would take.
 // `NETZ=weit` walks many more; `NETZ_FORM` (part of "id version"), `NETZ_AB` (first seed) and
-// `NETZ_ZAHL` (walks per form) choose a part of it.
+// `NETZ_ZAHL` (walks per form) choose a part of it. `NETZ_ZAHL=200` alone is about five times faster
+// than `NETZ=weit`, which also watches every list (tests/support/strictTests.ts).
 import { registryOf, type RegisteredForm } from '../../src/logic/formRegistry';
 import {
   definitionFiles,
@@ -14,7 +15,17 @@ import {
   readJson,
   registeredFrom,
 } from '../support/formFiles';
-import { ACTIONS, newestOf, walk, type Action, type Kind, type World } from './lauf';
+import { apart, stationsApart } from './getrennt';
+import {
+  ACTIONS,
+  Breach,
+  newestOf,
+  walk,
+  type Action,
+  type Event,
+  type Kind,
+  type World,
+} from './lauf';
 import { dice, shrink } from './zufall';
 
 const WIDE = process.env.NETZ === 'weit';
@@ -27,12 +38,19 @@ const FORMS: RegisteredForm[] = [FORMS_DIR, DRAFTS_DIR]
   .map((f) => registeredFrom(readJson(f.path)));
 const nameOf = ({ definition }: RegisteredForm) => `${definition.id} ${definition.version}`;
 
-/** The walks a form gets: the newest version most, the others fewer, the largest ones cost most. */
+const PUBLISHED = FORMS.slice(
+  0,
+  definitionFiles(FORMS_DIR).filter((f) => f.file.endsWith('.json')).length,
+);
+
+/** The newest published version is what people use, the newest one of all what comes next. */
+const isCurrent = (form: RegisteredForm) =>
+  [FORMS, PUBLISHED].some((forms) => newestOf(forms, form.definition.id) === form);
+const isLarge = ({ definition }: RegisteredForm) => definition.id === 'personalfragebogen';
+
+/** The walks a form gets: the current versions most, older ones fewer, the largest ones cost most. */
 function countFor(form: RegisteredForm): number {
-  const newest = newestOf(FORMS, form.definition.id) === form;
-  const { id } = form.definition;
-  const large = id === 'personalfragebogen';
-  const usual = large ? (newest ? 6 : 1) : newest ? 20 : 4;
+  const usual = isLarge(form) ? (isCurrent(form) ? 6 : 1) : isCurrent(form) ? 20 : 4;
   return Number(process.env.NETZ_ZAHL ?? (WIDE ? usual * 25 : usual));
 }
 
@@ -64,11 +82,36 @@ function actionsFor(seed: number, form: RegisteredForm): Action[] {
   return [...some, { kind: 'finish', r: 1 + d.int(1e9) }];
 }
 
+/** What happens every day, walked with every current form whatever the seeds above lead to. */
+const EVERYDAY: Action[][] = [1, 2, 3, 4].map((r) => [
+  { kind: 'firm', r },
+  { kind: 'finish', r },
+  { kind: 'resume', r },
+  { kind: 'fork', r },
+  { kind: 'kanzlei', r },
+  { kind: 'finish', r },
+]);
+
+/** What the walks of a current form must have done at least; so none passes by doing nothing. */
+function floorsOf({ definition }: RegisteredForm): Partial<Record<Event, number>> {
+  const linked = JSON.stringify(definition.sections).includes('"masterData');
+  return {
+    sealed: 30,
+    finished: 10,
+    merged: 6,
+    'version chosen': 3,
+    'choice still holds': 1,
+    'taken over': 1,
+    resumed: 4,
+    ...(linked ? { 'filled by the link': 1 } : {}),
+  };
+}
+
 /**
  * Walks the wide grid found, shrunk: they run every time, so a defect stays in sight until it is
  * fixed and does not come back (their own seeds, so a change of the weights above moves nothing).
  */
-const FOUND: { form: string; steps: Action[] }[] = [
+const FOUND: { form: string; steps: Action[]; reaches: Event }[] = [
   {
     // Two files continued from a merged one, a choice between them, one of them read in once more.
     form: 'sofortmeldung 1.2.0',
@@ -79,6 +122,8 @@ const FOUND: { form: string; steps: Action[] }[] = [
       { kind: 'fork', r: 1 },
       { kind: 'kanzlei', r: 4 },
     ],
+    // Its seeds must still lead there; merge.test.ts holds the same case without a walk.
+    reaches: 'choice still holds',
   },
 ];
 
@@ -91,7 +136,9 @@ function filledIn(form: RegisteredForm): World['donors'] {
   const known = madeOf.get(form);
   if (known) return known;
   const build = (steps: Action[], n: number) => {
-    const { questionnaire } = walk({ ...world(form), donors: [] }, steps).walk.session;
+    const { walk: made, breach } = walk({ ...world(form), donors: [] }, steps);
+    if (breach) throw new Error(`${nameOf(form)}, zum Übernehmen: ${breach.rule} – ${breach.text}`);
+    const { questionnaire } = made.session;
     const answers = Object.values(questionnaire.parts)
       .flatMap((versions) => Object.values(versions.at(-1)?.data ?? {}))
       .filter((value) => value !== null).length;
@@ -141,7 +188,7 @@ function report(w: World, actions: readonly Action[], seed: number, rule: string
   const shortest = shrink(actions, simplest, fails, WIDE ? 250 : 60);
   const { log, breach } = walk(w, shortest);
   return [
-    `${nameOf(w.form)}, ${seed < 0 ? 'früher gefunden' : `Lauf ${seed}`}: ${breach?.rule ?? rule} – ${breach?.text ?? ''}`,
+    `${nameOf(w.form)}, ${seed < 0 ? 'fester Lauf' : `Lauf ${seed}`}: ${breach?.rule ?? rule} – ${breach?.text ?? ''}`,
     `  Schritte: ${shortest.map((a) => `${a.kind}(${a.r})`).join(' ')}`,
     ...log.slice(-40).map((line) => `    ${line}`),
   ].join('\n');
@@ -162,21 +209,70 @@ describe('random walks through the session keep every promise', () => {
     { timeout: 900_000 },
     (_, form) => {
       expect(registryOf(FORMS).byHash(form.definitionHash)).toBeDefined();
+      const counts = new Map<Event, number>();
       const w: World = { ...world(form), donors: donors(form) };
+      const counted: World = { ...w, counts };
       const found = new Map<string, string>();
       const count = countFor(form);
       const seeds = Array.from({ length: count }, (_, i) => FROM + i);
       const walks = [
         ...FOUND.filter((f) => f.form === nameOf(form)).map((f, i) => [-1 - i, f.steps] as const),
+        ...(isCurrent(form) ? EVERYDAY.map((steps, i) => [-100 - i, steps] as const) : []),
         ...seeds.map((seed) => [seed, actionsFor(seed, form)] as const),
       ];
       for (const [seed, actions] of walks) {
-        const { breach } = walk(w, actions);
+        const { breach } = walk(counted, actions);
         if (!breach) continue;
         const key = `${breach.rule} ${breach.about}`;
         if (!found.has(key)) found.set(key, report(w, actions, seed, breach.rule));
       }
       expect([...found.values()].join('\n\n')).toBe('');
+      if (isCurrent(form) && process.env.NETZ_ZAHL === undefined)
+        for (const [event, least] of Object.entries(floorsOf(form)))
+          expect(counts.get(event as Event) ?? 0, event).toBeGreaterThanOrEqual(least);
     },
   );
 });
+
+const wanted = FOUND.filter(({ form }) => form.includes(ONLY));
+// A part chosen by NETZ_FORM may have none of them.
+(wanted.length > 0 || ONLY === '' ? it : it.skip).each(wanted.length > 0 ? wanted : FOUND)(
+  'the walk found with $form still reaches what it was found for',
+  ({ form: name, steps, reaches }) => {
+    const form = FORMS.find((f) => nameOf(f) === name);
+    if (!form) throw new Error(`${name} is gone: move its walks to the version after it`);
+    const counts = new Map<Event, number>();
+    expect(walk({ ...world(form), donors: [], counts }, steps).breach).toBeUndefined();
+    expect(counts.get(reaches) ?? 0).toBeGreaterThan(0);
+  },
+);
+
+const separate = FORMS.filter((form) => stationsApart(form));
+const pairs = separate.filter((form) => nameOf(form).includes(ONLY));
+describe.skipIf(ONLY !== '' && pairs.length === 0)(
+  'person and firm each began a questionnaire of their own',
+  () => {
+    const chosen = pairs.length > 0 ? pairs : separate;
+    it.each(chosen.map((form) => [nameOf(form), form] as const))(
+      '%s',
+      { timeout: 900_000 },
+      (_, form) => {
+        const usual = isCurrent(form) ? (isLarge(form) ? 3 : 8) : 1;
+        const count = Number(process.env.NETZ_ZAHL ?? (WIDE ? usual * 25 : usual));
+        let joined = 0;
+        const broken = Array.from({ length: count }, (_, i) => FROM + i).flatMap((seed) => {
+          try {
+            if (apart({ ...world(form), donors: [] }, seed)) joined += 1;
+            return [];
+          } catch (error) {
+            if (!(error instanceof Breach)) throw error;
+            return [`Lauf ${seed}: ${error.rule} – ${error.about}: ${error.message}`];
+          }
+        });
+        expect(broken).toEqual([]);
+        // A special case the form is not made for ends a walk early, but never most of them.
+        expect(joined).toBeGreaterThan(count / 2);
+      },
+    );
+  },
+);
