@@ -1889,9 +1889,58 @@ as `__APP_VERSION__`. Workflow: bump `package.json` → `chore: bump version to 
 
 ## Status / next step
 
-**START HERE — hand-over of the cloud session of 2026-11-26 (Tobias asked for it because he could no
-longer read the chat; everything below this block is older history).** Tobias writes German; answer
-short and plain.
+**START HERE — hand-over of the cloud session of 2026-12-25 (Tobias: „bereite … die Übergabe an einen
+neuen Chat … vor und halte dann die Arbeiten an“). Everything below this block is older history.**
+Tobias writes German; answer short and plain. Nothing runs any more: no agent, no scheduled check-in of
+that session. **Do not continue the audits until he says so in the new chat.**
+
+_The task (Tobias, 2026-12-24):_ audits before the takeover into the live app in three areas — Sicherheit,
+Fachebene, Klarheit der Kommentierung und des Codes. His order: findings go to a refuter, then the fix,
+then the re-audit of that area; once the small audits find nothing more, full audits follow. An area is
+finished when two complete audits in a row on the same code state confirm no defect; taste is no defect.
+Keep the main chat lean, fitting agents and models.
+
+_Where the work is:_ branch `claude/eager-einstein-yvotx2` in both repositories, open as
+[pull request 57](https://github.com/tobiasheinrichfaska/Fragebogen/pull/57) into `test` and
+[Fragebogen-privat pull request 8](https://github.com/tobiasheinrichfaska/Fragebogen-privat/pull/8) into `main`.
+Neither is merged; test zone and live app are unchanged. Continue on that branch.
+
+_State of the small audits (stage 1):_
+
+| Area                                               | Last result                                                       |
+| -------------------------------------------------- | ----------------------------------------------------------------- |
+| S1, S2; F3, F4, F5; K1–K11                         | last audit of each area without a confirmed defect                |
+| F1 (SV proposals of the draft 1.4.0)               | open: 9 findings of round 9 not yet checked by a refuter          |
+| F2 (rest of the Personalfragebogen, Sofortmeldung) | round 10 fixed (5 findings), not audited again since              |
+| F6 (user interface)                                | round 9 fixed; round 10 broken off with 1 finding not yet checked |
+
+- Rounds 2 and 3 together fixed 131 and 237 confirmed defects, stage 1 before them 285. F1 did not
+  converge: each round still finds a few ever rarer combinations, some without „prüfen“. If that goes on,
+  ask Tobias for a stop rule instead of looping without end.
+- Shared code changed after most areas had passed, so their results do not count as one of the two final
+  audits.
+- Drafts that came out of it: Personalfragebogen 1.4.0 and Dienstwagen 1.3.0 (`form-drafts/`). Published
+  only on his instruction.
+
+_Material:_ `Fragebogen-privat/recherche/audit-2026-12/` (README there): files per area, what is settled,
+the 10 unchecked findings (`offen/runde3-ungeprueft.md`), **the decisions for Tobias**
+(`offen/entscheidungen-tobias.md`, not laid before him yet), and the workflow script for the next round.
+
+_Next steps, once he says go:_
+
+1. Both repositories in the session; copy the private files into the checkout (see „Every cloud session
+   checks for the private files first“).
+2. Next round for F1, F2, F6 with `teilbereich-audits.js`; then the full audits of all areas.
+3. After each round: typecheck, lint, format, unit tests, push, CI green. Fixers write new end-to-end tests
+   that sometimes pass only with the local config: such a test needs `openHosted` (`tests/e2e/app.ts`).
+   A changed `config/export.local.json` goes to Fragebogen-privat.
+4. At the end: report in `reports/`, the decisions laid before Tobias, then both pull requests merged
+   together (app builds older than this branch refuse the mapping's new key `spelling`), and the publication
+   of the test zone checked.
+5. `test` → `main` (live app) only on his explicit instruction. The signature pad on a real phone waits for
+   him. The weekly „Wochenprüfung“ of 2026-12-20 ended with an error (seen in the task list, not looked into).
+
+**Hand-over of the cloud session of 2026-11-26 (older).**
 
 **Audit 2026-12-23 (refine cycle 3, branch `refine/2026-12-22`):** behoben: in Tabellenzellen
 wählen die Pfeiltasten aus; ein Fehler im Kalender ist mit ihm verknüpft; der erste Schritt eines
