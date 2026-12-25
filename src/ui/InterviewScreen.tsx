@@ -49,7 +49,7 @@ import { outsideValidityAdviceFor } from '../logic/validity';
 import { Banner, Card, Explainer, NoticeText, type BannerMessage } from './common';
 import { MasterDataLink } from './MasterDataLink';
 import { isTextLike, takesStepFocus, typedSince } from './fieldKinds';
-import { focusHeading, focusIsLost, useCardFocus } from './focus';
+import { focusHeading, focusIsLost, showAboveButtons, useCardFocus } from './focus';
 import { FieldInput } from './FieldInput';
 import { TableStep } from './TableStep';
 import { usePendingCommit, usePendingRef, useTyped, type PendingRef } from './pendingCommit';
@@ -348,9 +348,12 @@ function QuestionStep({
   useTyped(onTyped, field !== undefined && isTextLike(field) && typedSince(first.text, text));
   // The message stands below the options, on a phone behind the button row: a refused answer looked
   // like a dead button. A new object each time, so the same message is shown again (audit 2026-12-25).
+  // The question first: it stays in sight wherever both fit on the screen.
   const message = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    if (error !== undefined) message.current?.scrollIntoView({ block: 'nearest' });
+    if (error === undefined) return;
+    showAboveButtons(message.current?.closest('.card')?.querySelector('h2'));
+    showAboveButtons(message.current);
   }, [error]);
   if (!field) return null;
   const proposer = proposedBy(session, field.id);

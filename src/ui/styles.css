@@ -99,6 +99,7 @@ h2,
 h3,
 .help,
 .confirm,
+.skipped li > span,
 .table-row legend {
   overflow-wrap: anywhere;
   hyphens: auto;
@@ -151,6 +152,11 @@ h3 {
 /* A file name is one long word: it wraps, so the buttons stay in the box on a phone. */
 .banner > div {
   min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The decisions of the Kanzlei name files too (audit 2026-12-25). */
+.decisions li {
   overflow-wrap: anywhere;
 }
 
@@ -323,10 +329,9 @@ textarea {
     background: var(--surface);
   }
 
-  /* Brought into sight above that row, which has up to three lines of buttons: the message of a refused
-     answer, and what the keyboard focuses. Not every focus: a click on a control near the row would
-     move the page under the pointer. */
-  .interview .field-error,
+  /* What the keyboard focuses is brought into sight above that row, which has up to three lines of
+     buttons (a heading or message: showAboveButtons in focus.ts). Not every focus: a click on a
+     control near the row would move the page under the pointer. */
   .interview .card :focus-visible:not(.nav > *) {
     scroll-margin-bottom: 15rem;
   }

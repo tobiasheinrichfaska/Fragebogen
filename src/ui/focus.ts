@@ -15,6 +15,20 @@ export function focusHeading(container: HTMLElement | null): void {
 }
 
 /**
+ * Scrolls no further than needed to show the element above the row of buttons, which stays at the
+ * bottom of a phone's screen in the interview and has one to three lines (audit 2026-12-25).
+ */
+export function showAboveButtons(element: HTMLElement | null | undefined): void {
+  if (!element) return;
+  const row = element.closest('.card')?.querySelector<HTMLElement>('.nav');
+  // One more for the rounding of the scroll position.
+  const sticky = row && getComputedStyle(row).position === 'sticky';
+  const covered = sticky ? Math.ceil(row.getBoundingClientRect().height) + 1 : 0;
+  element.style.scrollMarginBottom = `${covered}px`;
+  element.scrollIntoView?.({ block: 'nearest' });
+}
+
+/**
  * For what stands before or above the app's pages and goes with the button pressed in it (access
  * notice, password of a link, offer of an interrupted questionnaire): once `shown` changes, a lost
  * focus goes to the first heading there is; never on opening the app (audit 2026-12-24).
