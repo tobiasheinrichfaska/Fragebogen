@@ -79,7 +79,12 @@ import {
 } from './pdfActions';
 import { linkMayLeaveAddressBar } from '../logic/linkArrival';
 import { ResumeOffer } from './ResumeOffer';
-import { holdsOtherMasterData, masterDataForRole, masterDataRolesText } from '../logic/masterData';
+import {
+  holdsOtherMasterData,
+  joinedMasterData,
+  masterDataForRole,
+  masterDataRolesText,
+} from '../logic/masterData';
 import { parseTransferFragment, transferOffer } from '../logic/transferLink';
 import type { MadePdf } from './useProtection';
 import { UnlockLinkScreen } from './UnlockLinkScreen';
@@ -480,8 +485,8 @@ function Workspace({
 
   /** Fills the link's master data into the role just entered; later answers fill the rest. */
   const withLink = (next: Session): { session: Session; info?: BannerMessage } => {
-    // Without a link of this visit the one kept with the questionnaire continued.
-    const data = (remembered.ok ? remembered.data : undefined) ?? next.masterData?.record;
+    // The data this questionnaire is filled from already, also those kept with one continued.
+    const data = next.masterData?.record ?? (remembered.ok ? remembered.data : undefined);
     if (!data) return { session: next };
     const filled = fillMasterData(next, data);
     if (!filled.ok) return { session: next };
@@ -593,8 +598,10 @@ function Workspace({
         if (!use(opened)) return;
       } else if (wanted()) {
         const { message } = opened;
-        const here = currentScreen.current.kind === chosenOn;
-        report(here ? message : { ...message, text: `„${file.name}“: ${message.text}` });
+        const name = `„${file.name}“`;
+        // A message may name the file itself (a protected PDF without its password).
+        const named = currentScreen.current.kind === chosenOn || message.text.startsWith(name);
+        report(named ? message : { ...message, text: `${name}: ${message.text}` });
       }
       collected.current = opened.collected ?? collected.current;
     });
@@ -805,10 +812,15 @@ function Workspace({
       setBanner(opened.message);
       return;
     }
-    // The link it was begun with, which the reload took away; another link of this visit goes first.
-    const kept = resumeMasterData(offer, remembered.ok ? remembered.data : undefined);
+    // The link it was begun with, which the reload took away; one of this visit that contradicts it
+    // goes first (withLink).
+    const kept = resumeMasterData(offer);
+    const visit = (remembered.ok ? remembered.data : undefined) ?? {};
+    const { questionnaire, form } = opened.session;
+    const record = kept && joinedMasterData(kept.record, visit, questionnaire, form);
+    const masterData = kept && record ? { masterData: { ...kept, record } } : {};
     // Still saved nowhere else: kept in the browser until a PDF or an interim file exists.
-    setSession({ ...opened.session, dirty: true, ...(kept ? { masterData: kept } : {}) });
+    setSession({ ...opened.session, dirty: true, ...masterData });
     setBroughtIn(opened.session.questionnaire.questionnaireId);
     setScreen({ kind: 'roles' });
     setBanner(opened.message);

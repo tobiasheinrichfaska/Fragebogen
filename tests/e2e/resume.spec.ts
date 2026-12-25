@@ -626,6 +626,35 @@ for (const [what, firm] of [
   });
 }
 
+// Audit 2026-12-25: another link that contradicts nothing took the kept one's place without a word, so a
+// question opened later stayed empty.
+for (const [what, visit] of [
+  ['that only opens a form', ''],
+  ['of the same firm', '&firma=Erste+Bau+GmbH&betriebsnummer=12345671'],
+] as const) {
+  test(`a link ${what} leaves the link of the questionnaire continued in place`, async ({
+    page,
+  }) => {
+    await serve(page);
+    await page.goto(
+      `${ORIGIN}/#stammdaten=1&formular=personalfragebogen&firma=Erste+Bau+GmbH&lohnsteuerMinijob=pauschal2`,
+    );
+    await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
+    await expect.poll(() => stored(page)).toContain('pauschal2');
+
+    await page.goto(`${ORIGIN}/index.html#stammdaten=1&formular=sofortmeldung${visit}`);
+    await page.getByRole('button', { name: 'Fortsetzen' }).click();
+    await page.getByRole('button', { name: 'Weitermachen' }).click();
+    await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+    const row = (label: string) => page.locator('.summary-row').filter({ hasText: label });
+    if (visit) await expect(row('Betriebsnummer')).toContainText('12345671');
+    await row('Vorgesehene Art der Beschäftigung').getByRole('button', { name: 'ändern' }).click();
+    await page.getByRole('radio', { name: /^Minijob/ }).click();
+    await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+    await expect(row('Art der Lohnsteuer')).toContainText('vorbelegt aus Ihrem Stammdaten-Link');
+  });
+}
+
 // Audit 2026-12-25: the same for a questionnaire opened from its file; only „Fortsetzen“ was guarded.
 test('a link of another firm does not fill a questionnaire opened from its file', async ({
   page,

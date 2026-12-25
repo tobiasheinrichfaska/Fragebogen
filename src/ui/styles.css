@@ -94,6 +94,13 @@ body {
   color: var(--accent);
 }
 
+/* Long words of a form's headings („Schwarzarbeitsbekämpfungsgesetz“) stay in the card on a phone. */
+h2,
+h3 {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
 h2 {
   margin: 0 0 0.75rem;
   font-size: 1.2rem;

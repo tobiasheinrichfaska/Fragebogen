@@ -2,6 +2,7 @@ import { QUESTIONNAIRE_ID, fill, linkedForm, ok } from '../../tests/support/samp
 import {
   applyMasterData,
   holdsOtherMasterData,
+  joinedMasterData,
   masterDataForRole,
   masterDataOf,
   masterDataRoleLabels,
@@ -183,6 +184,32 @@ describe('holdsOtherMasterData', () => {
     expect(holdsOtherMasterData(q, form, { firma: 42 as never })).toBe(false);
     const preset = markPreset(q, 'arbeitgeber', 'agFirma', 'initial');
     expect(holdsOtherMasterData(preset, form, record)).toBe(false);
+  });
+});
+
+// Audit 2026-12-25: „Fortsetzen“ after opening another link of the same firm, or one that only opens a
+// form, dropped the link the questionnaire was begun with without a word.
+describe('joinedMasterData', () => {
+  const kept = { firma: 'Beispiel GmbH', lohnsteuerMinijob: 'pauschal2' };
+  const begun = createQuestionnaire(QUESTIONNAIRE_ID, form);
+  const changed = employerDraft({ agFirma: 'Andere GmbH' });
+
+  it('goes on with the kept link and adds what the link of this visit brings', () => {
+    expect(joinedMasterData(kept, {}, begun, form)).toEqual(kept);
+    expect(joinedMasterData(kept, { firma: 'Beispiel GmbH' }, begun, form)).toEqual(kept);
+    const more = { firma: 'Beispiel GmbH', kostenstelle: '4711' };
+    expect(joinedMasterData(kept, more, begun, form)).toEqual({ ...kept, ...more });
+  });
+
+  it('does not mind an answer the person changed after the kept link had filled it', () => {
+    expect(joinedMasterData(kept, { firma: 'Beispiel GmbH' }, changed, form)).toEqual(kept);
+  });
+
+  it('joins nothing when the links or an answer the kept link knows nothing of contradict', () => {
+    expect(joinedMasterData(kept, { firma: 'Andere GmbH' }, begun, form)).toBeUndefined();
+    const { lohnsteuerMinijob } = kept;
+    const link = { firma: 'Beispiel GmbH' };
+    expect(joinedMasterData({ lohnsteuerMinijob }, link, changed, form)).toBeUndefined();
   });
 });
 

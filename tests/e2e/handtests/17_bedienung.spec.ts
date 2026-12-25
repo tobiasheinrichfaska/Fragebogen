@@ -168,6 +168,28 @@ test('a damaged file read slowly says nothing in another questionnaire, or which
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-25: „„p.pdf“: „p.pdf“ ist mit einem Kennwort geschützt …“.
+test('a protected PDF not opened is named once, also after something else was begun', async ({
+  page,
+}, testInfo) => {
+  await slowReading(page);
+  const { found, app } = await openTestApp(page, 'sofortmeldung-arbeitgeber-abgeschlossen');
+  const written = page.waitForEvent('download');
+  await press(app, 'PDF erstellen');
+  await protect(page, 'Mit Kennwort schützen');
+  const file = testInfo.outputPath('geschuetzt.pdf');
+  await (await written).saveAs(file);
+  await press(app, 'Fragebogen schließen');
+
+  await app.locator('input[type=file]').setInputFiles(file);
+  await press(app, SOFORT);
+  await press(page.getByRole('dialog', { name: 'Geschützte PDF' }), 'Abbrechen');
+  await expect(app.getByText('Ohne das Kennwort lässt sich die PDF nicht öffnen.')).toHaveText(
+    '„geschuetzt.pdf“ ist mit einem Kennwort geschützt. Ohne das Kennwort lässt sich die PDF nicht öffnen.',
+  );
+  await expectQuiet(page, found);
+});
+
 test('a file read slowly never replaces the Kanzlei inbox opened meanwhile', async ({
   page,
 }, testInfo) => {
@@ -1028,6 +1050,21 @@ test.describe('on a narrow phone', () => {
     await app.locator('summary', { hasText: 'Stammdaten-Link' }).click();
     await expect(app.getByLabel('Was soll der Link öffnen?')).toBeVisible();
     expect(await width()).toBeLessThanOrEqual(360);
+    await expectQuiet(page, found);
+  });
+
+  // Audit 2026-12-25: „Schwarzarbeitsbekämpfungsgesetz“ in a heading ran off the screen.
+  test('a long word in a heading stays in its card', async ({ page }) => {
+    const { found, app } = await openApp(page);
+    await press(app, SOFORT);
+    await press(app, 'Ich bin: Beschäftigte Person');
+    await app.locator('.card input[type=checkbox]').check();
+    await press(app, 'Weiter');
+    const title = app.locator('.card h2').first();
+    await expect(title).toContainText('Schwarzarbeitsbekämpfungsgesetz');
+    const past = await title.evaluate((element) => element.scrollWidth - element.clientWidth);
+    expect(past).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     await expectQuiet(page, found);
   });
 });

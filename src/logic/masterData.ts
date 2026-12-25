@@ -189,6 +189,25 @@ export function holdsOtherMasterData(
 }
 
 /**
+ * The master data of a questionnaire continued: those of the link it was begun with (`kept`) with
+ * what the link opened now (`visit`) adds. Undefined where the two contradict each other, or the
+ * questionnaire holds other values for what `visit` adds: then they may be another firm's.
+ */
+export function joinedMasterData(
+  kept: MasterData,
+  visit: MasterData,
+  questionnaire: Questionnaire,
+  form: RegisteredForm,
+): MasterData | undefined {
+  const added: MasterData = {};
+  for (const [key, value] of Object.entries(visit)) {
+    if (!Object.hasOwn(kept, key)) added[key] = value;
+    else if (!same(value, kept[key] ?? null)) return undefined;
+  }
+  return holdsOtherMasterData(questionnaire, form, added) ? undefined : { ...kept, ...added };
+}
+
+/**
  * The link for next time: the loaded record with this part's master data on top — keys of other
  * forms stay, the current answers win, an unanswered field keeps the remembered value.
  */

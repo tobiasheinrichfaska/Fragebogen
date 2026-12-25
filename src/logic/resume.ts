@@ -12,7 +12,7 @@ import { canonicalHash, SHA256_HEX } from './hash';
 import { PACKAGE_FORMAT, PACKAGE_FORMAT_VERSION } from './dataPackage';
 import { Decoder } from './decode';
 import { ID } from './formDefinition';
-import { MASTER_DATA_FILL_STATES, type MasterData, type MasterDataFill } from './masterData';
+import { MASTER_DATA_FILL_STATES, type MasterDataFill } from './masterData';
 import { RECEIVED_SOURCES, type FormDefinition, type Sha256Hex } from './model';
 import { decodeFieldValue } from './questionnaireFile';
 import type { Arrival, Session } from './session';
@@ -163,10 +163,9 @@ export function resumeArrivals(record: ResumeRecord): Arrivals {
 
 /**
  * The master-data link a kept questionnaire was filled from; undefined without one. One that cannot
- * be read is left out: the questionnaire itself does not depend on it. So is one other than the link
- * the app was opened with now (`visit`); the same link opened again goes on like after a reload.
+ * be read is left out: the questionnaire itself does not depend on it.
  */
-export function resumeMasterData(record: ResumeRecord, visit?: MasterData): LinkData | undefined {
+export function resumeMasterData(record: ResumeRecord): LinkData | undefined {
   if (record.masterDataText === undefined) return undefined;
   let raw: unknown;
   try {
@@ -190,7 +189,6 @@ export function resumeMasterData(record: ResumeRecord, visit?: MasterData): Link
     }),
   );
   if (d.issues.length > 0 || link === undefined || fills === undefined) return undefined;
-  if (visit !== undefined && canonicalize(visit) !== canonicalize(link)) return undefined;
   return { record: link, fills };
 }
 
