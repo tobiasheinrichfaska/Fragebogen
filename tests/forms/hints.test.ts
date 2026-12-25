@@ -299,6 +299,7 @@ describe('check hints — definition rules', () => {
       'kurzfristigGegebenBisGeringfuegigkeitsgrenze',
       'kurzfristigGegebenBisGeringfuegigkeitsgrenzeOderGeringfuegig',
       'kurzfristigGegebenOderGeringfuegig',
+      'kurzfristigNachArbeitstagen',
       'listeneintragNichtGueltig',
       'mehrAls26WochenUeber20Stunden',
       'mindestens15Wochenstunden',

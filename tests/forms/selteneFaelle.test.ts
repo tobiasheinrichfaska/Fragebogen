@@ -95,6 +95,11 @@ const change = { agAnlass: 'aenderung', agErsteintritt: '2024-01-01' };
 /** The one Minijob a person has next to the job of this questionnaire. */
 const ownMinijob = (more: Answers = {}) =>
   job({ jobArt: 'minijob', jobEntgeltMonat: '300.00', jobRvBefreit: 'nein', ...more });
+const LATE_REQUEST = { agUnterlagen: ['rvBefreiung'], agRvBefreiungEingang: '2026-04-10' };
+const IN_TIME = { agUnterlagen: ['rvBefreiung'], agRvBefreiungEingang: '2026-03-10' };
+/** Past the Regelaltersgrenze since 28.02.2026 by the birth date. */
+const RAG_NEIN = { geburtsdatum: '1959-12-31', ragErreicht: 'nein' };
+const JULI = { agBeschaeftigungsbeginn: '2026-07-01' };
 const INTERN = { artLautVereinbarung: 'praktikum', praktikumArt: 'pflicht' };
 const WIDOW = { bezugRente: true, rentenart: 'hinterbliebene' };
 
@@ -150,6 +155,16 @@ describe('common cases', () => {
       training({ agMonatsentgelt: '900.00' }),
     ],
     ['ein Werkstudent', student(STUDENT_JOB), werkstudent()],
+    [
+      'ein Werkstudent mit dem Entgelt eines Minijobs, rechtzeitig befreit',
+      student({ ...STUDENT_JOB, rvBefreiungWunsch: 'ja' }),
+      werkstudent({ agMonatsentgelt: '600.00', ...IN_TIME }),
+    ],
+    [
+      'eine feste Stelle kurz vor der Regelaltersgrenze',
+      person({ geburtsdatum: '1960-08-01', ragErreicht: 'nein' }),
+      employer(),
+    ],
     [
       'ein Werkstudent nur in den Semesterferien',
       student(STUDENT_JOB),
@@ -359,6 +374,26 @@ describe('rare cases', () => {
         ],
       ];
     }),
+    ...[
+      ['ein Minijob', person({ ...MINI, rvBefreiungWunsch: 'ja' }), minijob(LATE_REQUEST)],
+      [
+        'ein Werkstudent mit dem Entgelt eines Minijobs',
+        student({ ...STUDENT_JOB, rvBefreiungWunsch: 'ja' }),
+        werkstudent({ agMonatsentgelt: '600.00', ...LATE_REQUEST }),
+      ],
+    ].map(([name, p, a]): [string, Answers, Answers] => [
+      `${name as string}, Befreiungsantrag erst im nächsten Monat eingegangen`,
+      p as Answers,
+      a as Answers,
+    ]),
+    ...[
+      ['eine feste Stelle', person(RAG_NEIN), employer(JULI)],
+      ['ein Minijob', person({ ...MINI, ...RAG_NEIN }), minijob(JULI)],
+    ].map(([name, p, a]): [string, Answers, Answers] => [
+      `${name as string} nach der Regelaltersgrenze laut Geburtsdatum, die Person verneint sie`,
+      p as Answers,
+      a as Answers,
+    ]),
     [
       'eine noch offene Art der Beschäftigung',
       person(),

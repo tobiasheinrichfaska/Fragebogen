@@ -2,7 +2,7 @@
 // the facts, people decide the status. A hint combines answers of any roles and named tests (pure
 // functions, e.g. the Regelaltersgrenze from the birth date). Informational only — hints never
 // block and are never sealed, so verification stays independent of other roles.
-import { calendarEntries, describeCalendar, entriesOutside, entryText } from './calendar';
+import { calendarEntries, describeCalendar, entriesOutside, entryText, weekday } from './calendar';
 import { describeCondition, evaluateCondition, forEachLeaf } from './conditions';
 import { ageOn, dayNumber, formatGermanDate, isIsoDate, isIsoMonth, MONTH_NAMES } from './dates';
 import { displayValue } from './display';
@@ -1651,6 +1651,8 @@ const readsShortTerm = (args: readonly FieldType[] | undefined) =>
   args === KURZFRISTIG_ARGS || args === KURZFRISTIG_DATUM_ARGS;
 /** Where these eight begin among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_LATER = KURZFRISTIG_ARGS.length - KURZFRISTIG_OPTIONAL;
+/** Where the agricultural business stands among `KURZFRISTIG_ARGS`. */
+const KURZFRISTIG_LANDWIRTSCHAFT = KURZFRISTIG_LATER - 4;
 /** Where the one-off amounts stand among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_ONE_OFF = 12;
 /** Where the kinds of the other current jobs stand among `KURZFRISTIG_ARGS`. */
@@ -1984,6 +1986,76 @@ const kurzfristigBisAufBefristung: HintTest = {
     values[4] === false
       ? kurzfristigkeit('gegeben').run(values.map((value, i) => (i === 4 ? true : value)))
       : { holds: false, detail: [] },
+};
+
+/** The days of the week as the form names them, Monday first. */
+const WOCHENTAGE = ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'];
+
+/**
+ * The working days from one day to another after the agreed working time: the fixed weekdays counted, or
+ * the days a week, in a shift cycle or a year spread over it. Paid leave counts (GfR B 2.3). Undefined
+ * where the working time names no days (hours on call, another model).
+ */
+function arbeitstageLautArbeitszeit(
+  from: IsoDate,
+  until: IsoDate,
+  [fest, proWoche, imZyklus, zyklusWochen, imJahr]: readonly (FieldValue | undefined)[],
+): number | undefined {
+  const total = dayNumber(until) - dayNumber(from) + 1;
+  const weekdays = column(fest);
+  if (weekdays.length > 0) {
+    const first = weekday(from);
+    return Array.from({ length: total }, (_, i) => WOCHENTAGE[(first + i) % 7] ?? '').filter(
+      (day) => weekdays.includes(day),
+    ).length;
+  }
+  const cycle = numberOrUndefined(imZyklus);
+  const weeks = numberOrUndefined(zyklusWochen);
+  const year = numberOrUndefined(imJahr);
+  const perWeek =
+    numberOrUndefined(proWoche) ??
+    (cycle !== undefined && weeks ? cycle / weeks : year === undefined ? undefined : year / 52);
+  return perWeek === undefined ? undefined : Math.round((total * perWeek) / 7);
+}
+
+/**
+ * A job nobody chose as an Aushilfe, fixed to more than three months (in an agricultural business 15
+ * weeks) but at most a year, is short-term too with at most 70 (90) working days (GfR 2026 B 2.3.1, B
+ * 2.3.4). They are not asked there, so the agreed working time gives them: only for a doubt, never for
+ * a key (audit 2026-12-25). Up to three months `kurzfristigBefristetBisDreiMonate` decides; over a year
+ * the job is regular (B 2.3). Arguments: fixed weekdays, days a week, days and weeks of a shift cycle,
+ * days a year, then those of the short-term tests.
+ */
+const kurzfristigNachArbeitstagen: HintTest = {
+  args: ['multiChoice', 'number', 'number', 'number', 'number', ...KURZFRISTIG_ARGS],
+  optional: KURZFRISTIG_OPTIONAL,
+  describe: ([fest = '', proWoche = '', imZyklus = '', , imJahr = '', ...labels]) =>
+    `von „${labels[0] ?? ''}“ bis „${labels[1] ?? ''}“ mehr als drei Monate, aber höchstens ein Jahr liegt, nach „${fest}“, „${proWoche}“, „${imZyklus}“ oder „${imJahr}“ höchstens 70 Arbeitstage hineinfallen (bei „${labels[KURZFRISTIG_LANDWIRTSCHAFT] ?? ''}“ mehr als 15 Wochen und höchstens 90 Arbeitstage) und die Beschäftigung auch mit den früheren und laufenden Aushilfen kurzfristig wäre`,
+  run: (values) => {
+    const at = kurzfristigNachArbeitstagen.args.length - KURZFRISTIG_ARGS.length;
+    const job = values.slice(at);
+    const from = isoOrUndefined(job[0]);
+    const until = isoOrUndefined(job[1]);
+    if (from === undefined || until === undefined) return undefined;
+    const farm = job[KURZFRISTIG_LANDWIRTSCHAFT] === true;
+    if (until <= letzterTagDerZeitgrenze(from, farm) || until > endOfMonths(from, 12)) {
+      return { holds: false, detail: [] };
+    }
+    const days = arbeitstageLautArbeitszeit(from, until, values.slice(0, at));
+    if (days === undefined) return undefined;
+    const outcome = kurzfristigkeit('gegeben').run(
+      job.map((value, i) => (i === 2 ? String(days) : value)),
+    );
+    return (
+      outcome && {
+        ...outcome,
+        detail: [
+          `Rund ${days} Arbeitstage bis zum ${formatGermanDate(until)} nach der vereinbarten Arbeitszeit.`,
+          ...outcome.detail,
+        ],
+      }
+    );
+  },
 };
 
 /**
@@ -3613,6 +3685,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   kurzfristigGegeben: kurzfristigkeit('gegeben'),
   kurzfristigGegebenBisGeringfuegigkeitsgrenze: kurzfristigkeit('bisGrenze'),
   kurzfristigBisAufBefristung,
+  kurzfristigNachArbeitstagen,
   nichtKurzfristigGegeben: negated(kurzfristigkeit('gegeben')),
   nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze: negated(kurzfristigkeit('bisGrenze')),
   unstaendigStattKurzfristig: unstaendigStattKurzfristig('gegeben'),

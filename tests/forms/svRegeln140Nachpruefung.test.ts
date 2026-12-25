@@ -407,3 +407,101 @@ describe('less than a week by the end of the internship or Aushilfe, not „befr
     expect(hints(aushilfe(offen), aushilfeWoche())).toContain('unstaendigMoeglich');
   });
 });
+
+describe('fixed to more than three months, but to at most 70 working days (GfR B 2.3.1)', () => {
+  const FEW = /Rund 3[45] Arbeitstage bis zum 31\.07\.2026.*höchstens 70 Arbeitstage/s;
+  const fewDays: Answers = {
+    agBeschaeftigungsbeginn: '2026-04-01',
+    agBefristet: true,
+    agBefristetBis: '2026-07-31',
+    agMonatsentgelt: '1000.00',
+    agArbeitszeitmodell: 'festeTage',
+    agArbeitstageFest: ['mo', 'di'],
+    agStdMo: '8.00',
+    agStdDi: '8.00',
+    agVorlesungszeitStunden: '16.00',
+  };
+  const studentin = (more: Answers = {}) =>
+    student({ artLautVereinbarung: 'werkstudent', vorbeschJahr: false, ...more });
+  const haushalt = person({ status: 'haushalt' });
+
+  it.each<[string, Answers]>([
+    ['fixed weekdays', {}],
+    ['days a week', { agArbeitszeitmodell: 'wechselnd', agArbeitstageProWoche: '2.0' }],
+    [
+      'a shift cycle',
+      { agArbeitszeitmodell: 'schicht', agZyklusWochen: '4', agArbeitstageZyklus: '8' },
+    ],
+    ['days a year', { agArbeitszeitmodell: 'jahresarbeitszeit', agArbeitstageJahr: '104' }],
+  ])('asks for a check of a Werkstudent job by %s', (_name, more) => {
+    expect(proposals(studentin(), werkstudent({ ...fewDays, ...more }))).toBe('106 (p) · 0100 (p)');
+    expect(text(studentin(), werkstudent({ ...fewDays, ...more }))).toMatch(FEW);
+  });
+
+  it('asks for it with the pay of a Minijob and in a feste Stelle too', () => {
+    const mini = werkstudent({ ...fewDays, agMonatsentgelt: '500.00' });
+    expect(proposals(studentin({ rvBefreiungWunsch: 'nein' }), mini)).toBe('109 (p) · 6100 (p)');
+    expect(proposals(haushalt, employer(fewDays))).toBe('101 (p) · 1111 (p)');
+    expect(text(haushalt, employer(fewDays))).toMatch(FEW);
+  });
+
+  it.each<[string, Answers, Answers]>([
+    ['without a fixed term', studentin(), { agBefristet: false, agBefristetBis: null }],
+    [
+      'with three days a week for six months',
+      studentin(),
+      {
+        agArbeitstageFest: ['mo', 'di', 'mi'],
+        agStdMi: '4.00',
+        agBefristetBis: '2026-09-30',
+      },
+    ],
+    [
+      'for more than a year',
+      studentin(),
+      {
+        agArbeitstageFest: ['mo'],
+        agStdDi: null,
+        agBefristetBis: '2027-04-01',
+      },
+    ],
+    [
+      'with earlier Aushilfen that use up the 70 days',
+      studentin({
+        vorbeschJahr: true,
+        vorbeschaeftigungen: [
+          {
+            rowId: 'r1',
+            vbArbeitgeber: 'Früher GmbH',
+            vbArt: 'kurzfristig',
+            vbVon: '2026-01-01',
+            vbBis: '2026-02-28',
+            vbArbeitstage: '40',
+            vbEntgeltMonat: '1000.00',
+          },
+        ],
+      }),
+      {},
+    ],
+  ])('says nothing %s', (_name, p, more) => {
+    expect(proposals(p, werkstudent({ ...fewDays, ...more }))).toBe('106 · 0100');
+  });
+
+  it('leaves a job of at most three months to its own rules', () => {
+    const short = werkstudent({ ...fewDays, agBefristetBis: '2026-06-30' });
+    expect(proposals(studentin(), short)).toBe('110 · 0000');
+    expect(text(studentin(), short)).not.toMatch(/Rund \d/);
+  });
+
+  it('counts up to 90 working days in an agricultural business', () => {
+    const farm = {
+      ...fewDays,
+      agBefristetBis: '2026-09-30',
+      agArbeitstageFest: ['mo', 'di', 'mi'],
+      agStdMi: '4.00',
+    };
+    expect(proposals(studentin(), werkstudent({ ...farm, agLandwirtschaft: true }))).toBe(
+      '106 (p) · 0100 (p)',
+    );
+  });
+});

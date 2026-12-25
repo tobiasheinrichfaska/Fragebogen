@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T10:57",
+  "revised": "2026-12-25T11:44",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -15706,6 +15706,123 @@
           "reason": "Minijob: regelmäßiges Arbeitsentgelt bis zur Geringfügigkeitsgrenze."
         },
         {
+          "reason": "Auf mehr als drei Monate (in der Landwirtschaft 15 Wochen) befristet, nach der vereinbarten Arbeitszeit aber voraussichtlich auf höchstens 70 Arbeitstage (in der Landwirtschaft 90), und kein Anzeichen für Berufsmäßigkeit: Beide Zeitgrenzen gelten gleichwertig (Geringfügigkeits-Richtlinien B 2.3.1, B 2.3.4). Steht das im Voraus fest, ist die Beschäftigung unabhängig vom Verdienst kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV) –, auch vor der Werkstudentenregel (Rundschreiben Studenten und Praktikanten Tz. C 1). Bitte die Arbeitstage klären, bezahlte Urlaubstage zählen mit, und nach früheren Beschäftigungen im Kalenderjahr fragen, wenn hier keine stehen: Sie zählen für die Zeitgrenze mit und können die Beschäftigung berufsmäßig machen (B 2.3.2, B 2.3.3.3).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "agBefristet",
+                "equals": true
+              },
+              {
+                "not": {
+                  "field": "agAnlass",
+                  "equals": "aenderung"
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigNachArbeitstagen",
+            "args": [
+              "agArbeitstageFest",
+              "agArbeitstageProWoche",
+              "agArbeitstageZyklus",
+              "agZyklusWochen",
+              "agArbeitstageJahr",
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "190",
           "reason": "Minijob ohne Pauschalbeitrag zur Krankenversicherung (nicht gesetzlich versichert) und ohne Rentenversicherungsbeitrag (befreit zugunsten des Versorgungswerks): nur in der Unfallversicherung versichert – Personengruppe 190, Beitragsgruppe 0000 (Geringfügigkeits-Richtlinien D 1; DEÜV Anlage 2). Ab dem Monat nach der Regelaltersgrenze ist die Person wegen der Vollrente rentenversicherungsfrei, der Arbeitgeber zahlt dann den Pauschalbeitrag: 109 · 0500 (§ 5 Abs. 4 S. 1 Nr. 1, § 172 Abs. 3 SGB VI).",
           "when": {
@@ -24654,6 +24771,123 @@
                 "field": "agEntgeltArt",
                 "equals": "keines"
               }
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Nach der vereinbarten Arbeitszeit voraussichtlich auf höchstens 70 Arbeitstage (in der Landwirtschaft 90) befristet: Ist die Beschäftigung kurzfristig (Personengruppe 110, siehe dort), fallen keine Beiträge an, Beitragsgruppen 0000 (Geringfügigkeits-Richtlinien B 2.3.1).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "agBefristet",
+                "equals": true
+              },
+              {
+                "not": {
+                  "field": "agAnlass",
+                  "equals": "aenderung"
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigNachArbeitstagen",
+            "args": [
+              "agArbeitstageFest",
+              "agArbeitstageProWoche",
+              "agArbeitstageZyklus",
+              "agZyklusWochen",
+              "agArbeitstageJahr",
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
             ]
           },
           "check": true
@@ -43267,6 +43501,28 @@
         }
       },
       {
+        "id": "altersgrenzeVerneint",
+        "label": "Regelaltersgrenze laut Geburtsdatum erreicht, die Person verneint es, und keine Altersvollrente",
+        "when": {
+          "all": [
+            {
+              "field": "ragErreicht",
+              "equals": "nein"
+            },
+            {
+              "not": {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            }
+          ]
+        },
+        "test": {
+          "fn": "regelaltersgrenzeErreicht",
+          "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+        }
+      },
+      {
         "id": "altersgrenzeUnbekannt",
         "label": "die Person weiß nicht, ob sie die Regelaltersgrenze erreicht hat",
         "when": {
@@ -43688,7 +43944,7 @@
         "label": "Befreiungsantrag erst nach dem Monat des Beginns eingegangen",
         "when": {
           "field": "agBeschaeftigungsart",
-          "equals": "minijob"
+          "in": ["minijob", "werkstudent"]
         },
         "test": {
           "fn": "geringfuegigEntlohntBefreiungVerspaetet",
