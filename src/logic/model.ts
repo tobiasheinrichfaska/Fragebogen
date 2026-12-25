@@ -694,7 +694,10 @@ export type MergeDecision =
   | { kind: 'chooseVersion'; questionnaireId: string; role: RoleId; contentHash: Sha256Hex };
 
 export interface MergeRecord {
-  /** The original files (a merged file contributes its own sources, not itself). */
+  /**
+   * The original files. A merged file contributes its own sources, and itself only where a station
+   * continued it: a version choice settles the versions of the files named here.
+   */
   sources: { fileSha256: Sha256Hex; questionnaireId: string }[];
   decisions: MergeDecision[];
 }

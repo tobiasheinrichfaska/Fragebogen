@@ -326,6 +326,68 @@ describe('mergeSources — one questionnaire', () => {
       expect(q.mergeRecord?.decisions).toEqual([choose(hashOf(higher))]);
     });
 
+    // Safety net of December 2026: a station continued a merged file on two devices. The record of the
+    // choice named only the old sources, so the version decided against was asked about again — and
+    // the file that brought it stood nowhere.
+    it('keeps a choice between continuations of one merged file', () => {
+      /** As the Kanzlei saves it: every version received (withKanzleiReceipts). */
+      const received = (group: MergeGroup, digit: string): MergeSource => {
+        const q = merged(group);
+        return { questionnaire: ok(addReceipt(q, kanzleiReceipt(q))), fileSha256: sha(digit) };
+      };
+      const base = received(
+        only(
+          merge([
+            { questionnaire: personSigned(), fileSha256: sha('1') },
+            { questionnaire: withEmployer(personSigned()), fileSha256: sha('2') },
+          ]),
+        ),
+        '3',
+      );
+      const continued = (nachname: string, digit: string): MergeSource => {
+        const draft = ok(startPart(base.questionnaire, form, 'person'));
+        const q = ok(setValue(draft, form, 'person', 'nachname', nachname));
+        const input = personSealInput({ nonce: digit.repeat(32) });
+        return { questionnaire: ok(sealPart(q, form, 'person', input)), fileSha256: sha(digit) };
+      };
+      const sourcesOf = ({ questionnaire }: MergeSource) =>
+        questionnaire.mergeRecord?.sources.map((s) => s.fileSha256);
+      const [phone, pc, late] = [
+        continued('Am Handy', '5'),
+        continued('Am PC', '6'),
+        continued('Später', '7'),
+      ];
+      expect(only(merge([phone, pc])).conflicts.map((c) => c.code)).toEqual(['versionConflict']);
+
+      const choice = choose(hashOf(phone.questionnaire));
+      const chosen = received(only(merge([phone, pc], [choice])), '8');
+      expect(sourcesOf(chosen)).toEqual(['1', '2', '5', '6'].map(sha));
+      for (const files of [[pc], [pc, phone]]) {
+        const again = only(merge([chosen, ...files]));
+        expect(again.conflicts).toEqual([]);
+        expect(hashOf(merged(again))).toBe(hashOf(phone.questionnaire));
+        expect(noteCodes(again)).toContain('versionChosen@person');
+        expect(merged(again).mergeRecord).toEqual(chosen.questionnaire.mergeRecord);
+      }
+      // A version that arrives later is still a conflict, and may win.
+      expect(only(merge([chosen, pc, late])).conflicts.map((c) => c.code)).toEqual([
+        'versionConflict',
+      ]);
+      // A version that first went into the merged file and was decided against later stays settled.
+      const other = choose(hashOf(late.questionnaire));
+      const changed = received(only(merge([chosen, late], [other])), '9');
+      const last = only(merge([changed, phone, pc]));
+      expect(last.conflicts).toEqual([]);
+      expect(hashOf(merged(last))).toBe(hashOf(late.questionnaire));
+      // So does one that a merged file brings along: the record names the files that one was made of.
+      const before = received(only(merge([pc, base])), 'a');
+      const after = received(only(merge([before, phone], [choice])), 'b');
+      expect(sourcesOf(after)).not.toContain(before.fileSha256);
+      const both = only(merge([after, before]));
+      expect(both.conflicts).toEqual([]);
+      expect(hashOf(merged(both))).toBe(hashOf(phone.questionnaire));
+    });
+
     it('shows opposite choices of two merged files as a conflict instead of picking one', () => {
       const group = only(
         merge([

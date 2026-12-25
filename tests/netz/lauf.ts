@@ -18,13 +18,8 @@ import {
   withKanzleiReceipts,
   type Inbox,
 } from '../../src/logic/kanzlei';
-import {
-  holdsOtherMasterData,
-  joinedMasterData,
-  linkValue,
-  storedValue,
-  type MasterData,
-} from '../../src/logic/masterData';
+import type { MergeGroup } from '../../src/logic/merge';
+import { joinedMasterData, linkValue, type MasterData } from '../../src/logic/masterData';
 import { masterDataFragment, parseMasterDataFragment } from '../../src/logic/masterDataLink';
 import type { InterviewStep } from '../../src/logic/interview';
 import type {
@@ -37,12 +32,7 @@ import { normalizeFieldValue } from '../../src/logic/normalize';
 import { availableOptions } from '../../src/logic/optionConditions';
 import { TRANSITION_MESSAGES } from '../../src/logic/questionnaire';
 import { decodeQuestionnaire } from '../../src/logic/questionnaireFile';
-import {
-  blockerLine,
-  completenessGaps,
-  roleRequirement,
-  transmissionBlockers,
-} from '../../src/logic/requirements';
+import { blockerLine, completenessGaps, transmissionBlockers } from '../../src/logic/requirements';
 import {
   readResume,
   resumeArrivals,
@@ -122,25 +112,61 @@ export interface World {
   donors: readonly { questionnaire: Questionnaire; form: RegisteredForm; name: string }[];
   /** Sets the device clock (ms). */
   setClock: (ms: number) => void;
+  /** How often each thing really happened, so a run that does nothing does not pass. */
+  counts?: Map<Event, number>;
+  /** Another questionnaire of the same form: its id, and answers its people give there too. */
+  other?: { id: string; answers: Data };
 }
+
+/** What a run has to have done; see the floors in zufallslauf.test.ts. */
+export type Event =
+  | 'finished'
+  | 'special case'
+  | 'sealed'
+  | 'merged'
+  | 'version chosen'
+  | 'choice still holds'
+  | 'taken over'
+  | 'resumed'
+  | 'filled by the link'
+  | 'joined';
 
 const START = Date.parse('2026-11-13T10:00:00.000Z');
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
-const ID = '3f2b8c1e-5d4a-4b6f-9a1c-2e7d8f9a0b1c';
+export const FIRST_ID = '3f2b8c1e-5d4a-4b6f-9a1c-2e7d8f9a0b1c';
 /** A date proposed as today, like the day of signing: asked anew every time (model.ts). */
 const isToday = (field: FieldDefinition) =>
   field.type === 'date' && [field.suggestedText].flat().includes('today');
-const canon = (value: unknown) => canonicalize(value ?? null);
+export const canon = (value: unknown) => canonicalize(value ?? null);
 const CODE_OF = new Map(Object.entries(TRANSITION_MESSAGES).map(([code, text]) => [text, code]));
 
-interface File {
+export interface File {
   questionnaire: Questionnaire;
   text: string;
   at: number;
   /** The confirmed notices of the open drafts when it was saved. */
   confirmed: ReadonlyMap<string, ReadonlySet<string>>;
   answers: ReadonlyMap<string, ReadonlySet<string>>;
+  carries?: Carried | undefined;
+  /** Saved by the Kanzlei from the files of `carries`, so it holds nothing they did not have. */
+  result?: boolean;
+}
+/** What a merge at the Kanzlei left in a file: its choices and the files it was made from. */
+interface Carried {
+  choices: readonly { role: string; contentHash: string }[];
+  sources: ReadonlySet<string>;
+}
+const shaOf = (file: File) => sha256Hex(file.text);
+
+/** One version of a role among the files the Kanzlei reads. */
+interface Version {
+  hash: string;
+  number: number;
+  supersedes: string | undefined;
+  signed: string;
+  data: Data;
+  files: Set<string>;
 }
 
 export class Walk {
@@ -161,8 +187,8 @@ export class Walk {
   /** Per role the notices the person confirmed. */
   private confirmed = new Map<string, Set<string>>();
   private readonly files: File[] = [];
-  /** Which version the Kanzlei chose, and the ones it chose against. */
-  private readonly choices: { contentHash: string; others: string[] }[] = [];
+  /** What the questionnaire at the device brought from a merge. */
+  private carries: Carried | undefined;
   /** How many files lie on the device that made the link, not on this one. */
   private savedSince = 0;
   /** Every state a file holds, and the empty questionnaire: going back to one loses nothing. */
@@ -173,6 +199,8 @@ export class Walk {
   private brought: string | undefined;
   /** The master-data link of the visit (App `remembered`). */
   private firm: MasterData | undefined;
+  /** The master data that fill this questionnaire: the first link to do so, or the one continued. */
+  private filling: MasterData | undefined;
   /** Master data the app said it could not take, by field label. */
   private refusedFirm = new Set<string>();
   /** The link says nothing to a questionnaire of another firm (App `foreign`). */
@@ -191,7 +219,7 @@ export class Walk {
     this.def = world.form.definition;
     this.fields = new Map(this.def.sections.flatMap((s) => s.fields.map((f) => [f.id, f])));
     world.setClock(this.now);
-    this.session = device.startSession(world.form, ID);
+    this.session = device.startSession(world.form, world.other?.id ?? FIRST_ID);
     this.saved.add(canon(this.session.questionnaire));
   }
 
@@ -228,11 +256,15 @@ export class Walk {
     const local = new Date(this.now + 60 * MINUTE).toISOString().replace('Z', '+01:00');
     return { local, utc: new Date(this.now).toISOString() };
   }
-  private say(text: string) {
+  say(text: string) {
     this.log.push(text);
   }
-  private fail(rule: string, about: string, text: string): never {
+  fail(rule: string, about: string, text: string): never {
     throw new Breach(rule, about, text);
+  }
+
+  count(event: Event) {
+    this.world.counts?.set(event, (this.world.counts.get(event) ?? 0) + 1);
   }
 
   /** Texts people read: German, complete and without the form's internal ids. */
@@ -247,7 +279,7 @@ export class Walk {
   }
 
   private readonly names = (lines: readonly string[], id: string) =>
-    lines.some((line) => line.includes(this.label(id)));
+    lines.some((line) => book.mentions(line, this.label(id)));
 
   /**
    * Takes the session a step led to and compares it with the one before: every change must be the
@@ -308,7 +340,9 @@ export class Walk {
         }
         if (answers.has(id)) {
           const changeable = this.field(id).fromRole?.changeable === true;
-          if (changeable || !this.names(said, id))
+          // That an answer was kept says nothing about one that changed.
+          const lost = said.filter((line) => !line.includes('vorhandene behalten'));
+          if (changeable || !this.names(lost, id))
             this.fail(
               'Angabe geht unbemerkt verloren',
               id,
@@ -348,8 +382,13 @@ export class Walk {
       if (stale !== undefined)
         this.fail('beantwortet, aber „übersprungen“', stale, `${what}: „${this.label(stale)}“`);
     }
+    this.specialCases(what);
     if (s.role === undefined) return;
     const data = this.data();
+    // A voluntary question near the end of a long form is seldom reached by its own step.
+    const visible = book.visibleIds(this.def, s.role, data);
+    for (const field of book.fieldsOf(this.def, s.role))
+      if (visible.has(field.id) && field.options?.some((o) => o.showIf)) this.offered(field, data);
     const seen = this.checked;
     const same = seen?.questionnaire === s.questionnaire && seen.role === s.role;
     const steps = same ? seen.steps : device.stepsFor(s);
@@ -374,6 +413,26 @@ export class Walk {
     if (!same) this.firmData(what);
     this.shown?.add(s.stepKey ?? '');
     this.change?.shown.add(s.stepKey ?? '');
+  }
+
+  private judged: { questionnaire: Questionnaire; there: boolean } | undefined;
+  /** Whether the form is not made for this case; the app must see each one the answers alone decide. */
+  private specialCases(what: string): boolean {
+    const { q } = this;
+    if (this.judged?.questionnaire === q) return this.judged.there;
+    const { certain, possible } = book.specialCases(q, this.def);
+    const told = activeExclusions(q, this.def).map((x) => x.id);
+    const wrong =
+      certain.find((id) => !told.includes(id)) ??
+      told.find((id) => !certain.includes(id) && !possible.includes(id));
+    if (wrong !== undefined)
+      this.fail(
+        'Sonderfall falsch erkannt',
+        wrong,
+        `${what}: ${wrong} ${told.includes(wrong) ? 'gemeldet, liegt aber nicht vor' : 'liegt vor, die App meldet ihn nicht'}`,
+      );
+    this.judged = { questionnaire: q, there: told.length > 0 };
+    return told.length > 0;
   }
 
   /** Whether closing now loses nothing: a file holds this state, or every part a link brought. */
@@ -418,7 +477,9 @@ export class Walk {
 
   /** The link's value stands in every open question of its key, unless the person says otherwise. */
   private firmData(what: string) {
-    const record = this.session.masterData?.record;
+    const record = this.filling;
+    if (canon(this.session.masterData?.record) !== canon(record))
+      this.fail('Stammdaten fehlen', 'record', `${what}: der Stammdaten-Link gilt nicht mehr`);
     if (record === undefined) return;
     const role = this.role;
     const draft = book.draftOf(this.q, role);
@@ -426,29 +487,26 @@ export class Walk {
     const read = book.reader(this.def, role, this.data());
     for (const field of book.fieldsOf(this.def, role)) {
       if (!shown.has(field.id) || this.isFixed(field)) continue;
-      const fits = field.masterDataCases?.find((c) => book.holds(c.when, read));
-      const key = field.masterData ?? fits?.key;
-      if (key === undefined || !Object.hasOwn(record, key)) continue;
+      const key = book.linkKey(field, read);
+      if (key === undefined || !Object.hasOwn(record, key.key)) continue;
       const value = this.data()[field.id] ?? null;
       const answered = Walk.of(this.answers, role).has(field.id);
       const left = Walk.of(this.emptied, role).has(field.id);
       if (answered || left) continue;
-      const wanted = normalizeFieldValue(field, storedValue(field, record[key]));
-      if (this.refusedFirm.has(field.label)) {
+      const wanted = book.linkAnswer(field, key, record);
+      if (wanted === undefined) {
+        if (!this.refusedFirm.has(field.label))
+          this.fail('Stammdaten verschwiegen', field.id, `${what}: „${field.label}“ passt nicht`);
         // Refused and said so; the value of another case must not stand in its place.
         if (value !== null && draft?.preset?.[field.id] === 'link')
           this.fail('Stammdaten eines anderen Falls', field.id, `${what}: ${canon(value)}`);
         continue;
       }
-      if (
-        !wanted.ok ||
-        canon(wanted.value) !== canon(value) ||
-        draft?.preset?.[field.id] !== 'link'
-      )
+      if (canon(wanted) !== canon(value) || draft?.preset?.[field.id] !== 'link')
         this.fail(
           'Stammdaten fehlen',
           field.id,
-          `${what}: „${field.label}“ ist ${canon(value)}, im Link steht ${canon(record[key])}`,
+          `${what}: „${field.label}“ ist ${canon(value)}, im Link steht ${canon(record[key.key])}`,
         );
     }
   }
@@ -509,18 +567,25 @@ export class Walk {
 
   // --- answering ---------------------------------------------------------------------------------
 
+  /** The answers a choice offers, the same in the app as by the form. */
+  private offered(field: FieldDefinition, data: Data) {
+    const options = book.offered(this.q, this.def, field, data);
+    const sealedData = (role: string) => book.sealedOf(this.q, role)?.data;
+    const held = data[field.id] ?? null;
+    const shown = availableOptions(this.def, field, data, sealedData, held).map((o) => o.id);
+    if (canon(shown) !== canon(options.map((o) => o.id)))
+      this.fail(
+        'falsche Auswahl',
+        field.id,
+        `„${field.label}“ bietet ${shown}, gehören dazu: ${options.map((o) => o.id)}`,
+      );
+    return options;
+  }
+
   private asked(field: FieldDefinition, page?: string, inPeriod = false): Asked {
     const data = this.data();
     const isChoice = field.type === 'choice' || field.type === 'multiChoice';
-    const options = isChoice
-      ? availableOptions(
-          this.def,
-          field,
-          data,
-          (role) => book.sealedOf(this.q, role)?.data,
-          data[field.id] ?? null,
-        )
-      : undefined;
+    const options = isChoice ? this.offered(field, data) : undefined;
     return {
       definition: this.def,
       field,
@@ -577,7 +642,11 @@ export class Walk {
   /** A good answer for the field, tried until the form takes one; false when it takes none. */
   private fill(field: FieldDefinition, d: Dice, page?: string, inPeriod = false): boolean {
     let last = '';
-    for (const entry of goodEntries(this.asked(field, page, inPeriod), d).slice(0, 8)) {
+    const own = this.world.other?.answers[field.id];
+    const usual = goodEntries(this.asked(field, page, inPeriod), d).slice(0, 8);
+    const entries: Entry[] =
+      own === undefined || own === null ? usual : [{ raw: own, good: 'yes' }, ...usual];
+    for (const entry of entries) {
       const what = `„${field.label}“ (${field.id}) = ${canon(entry.raw)}`;
       this.say(what);
       if (!this.enterAnswer(field, entry, what)) {
@@ -585,13 +654,11 @@ export class Walk {
         continue;
       }
       // A person who meets „nicht gedacht“ mostly made a mistake and corrects it.
-      if (activeExclusions(this.q, this.def).length > 0 && !d.chance(4)) continue;
+      if (this.specialCases(what) && !d.chance(4)) continue;
       return true;
     }
     this.say(`   keine Antwort bleibt für „${field.label}“ ${last}`);
-    return (
-      activeExclusions(this.q, this.def).length === 0 && (this.data()[field.id] ?? null) !== null
-    );
+    return !this.specialCases('Antwort') && (this.data()[field.id] ?? null) !== null;
   }
 
   private step() {
@@ -747,7 +814,7 @@ export class Walk {
       ],
       ['dateOrder', () => book.wrongOrder(def, role, data).length > 0],
       ['outsideValidity', () => book.outsidePeriod(def, role, data)],
-      ['outOfScope', () => activeExclusions(this.q, def).length > 0],
+      ['outOfScope', () => this.specialCases('Abschluss')],
     ];
     return checks.flatMap(([code, there]) => (there() ? [code] : []));
   }
@@ -1185,23 +1252,27 @@ export class Walk {
     if (!result.ok) return this.result(result, what, {});
     const next = result.session;
     this.fixedTaken(next, role, what);
-    const data = next.masterData?.record ?? this.firm;
+    const data = this.filling ?? this.firm;
     this.take(next, what, {
       versionsOf: role,
       said: result.warnings,
       linkFollows: data !== undefined,
     });
     if (!data) return true;
-    const filled = device.fillMasterData(next, data);
-    if (!filled.ok) return true;
-    const foreign =
+    // Asked before the link fills it, as the app does (App `withLink`).
+    if (
       this.broughtIn &&
-      next.masterData === undefined &&
-      holdsOtherMasterData(next.questionnaire, next.form, data);
-    if (foreign) {
+      this.filling === undefined &&
+      book.otherFirm(next.questionnaire, this.def, data)
+    ) {
       this.say('   Stammdaten eines anderen Fragebogens: nicht übernommen (gesagt)');
       return true;
     }
+    const filled = device.fillMasterData(next, data);
+    if (!filled.ok)
+      return this.fail('Stammdaten fehlen', role, `${what}: der Link füllt den Teil nicht`);
+    this.filling = data;
+    if (filled.applied.length > 0) this.count('filled by the link');
     filled.skipped.forEach((line) => this.noteRefused(line));
     this.take(filled.session, 'Stammdaten-Link', { said: filled.skipped });
     // What an earlier link filled stays when this one lacks its key (CLAUDE.md, late filling).
@@ -1324,7 +1395,7 @@ export class Walk {
       const bound = [field.notBefore, field.notAfter].filter((id) => id !== undefined);
       const stuck = bound.length > 0 && goodEntries(this.asked(field), d).length === 0;
       if (stuck) this.say(`   kein Tag passt zu ${bound.map(this.label).join(' und ')}`);
-      if (stuck || (!filled && activeExclusions(this.q, this.def).length > 0)) {
+      if (stuck || (!filled && this.specialCases('Antwort'))) {
         this.excluded = true;
         return false;
       }
@@ -1383,9 +1454,7 @@ export class Walk {
         : {}),
       now: { local, utc },
     });
-    const trigger = definition?.requiredIf
-      ? roleRequirement(this.def, this.q, definition).triggerRole
-      : undefined;
+    const trigger = definition?.requiredIf ? book.triggerOf(this.def, role) : undefined;
     const unbound = trigger !== undefined && !book.sealedOf(this.q, trigger);
     if (!result.ok) {
       this.say(`   abgelehnt: ${[result.message, ...result.detail].join(' · ')}`);
@@ -1431,6 +1500,7 @@ export class Walk {
         this.fail('Eingang falsch vermerkt', other.id, `${canon(received)} statt ${canon(came)}`);
     }
     this.result(result, 'Abschließen', { versionsOf: role });
+    this.count('sealed');
     this.signedAnswers(role);
     if (this.session.role !== undefined)
       this.fail('nach dem Abschluss', role, 'Rolle noch am Gerät');
@@ -1442,54 +1512,54 @@ export class Walk {
     this.say('— fertigstellen —');
     if (this.session.role !== undefined) this.leave();
     this.excluded = false;
-    const { form } = this.world;
     for (let left = 24; left > 0; left--) {
-      if (device.allPartsDone(this.session)) return;
-      const states = device.roleStates(this.session);
-      const idle = states.find(
-        (s) =>
-          s.state === 'draft' &&
-          s.role.requiredIf &&
-          !s.requirement.required &&
-          s.requirement.reason !== 'pending',
-      );
-      if (idle) {
-        this.drop(idle.role.id);
+      const [next] = this.stillOpen();
+      if (next === undefined) return;
+      const { role, why } = next;
+      if (why === 'unnecessary') {
+        this.drop(role);
         continue;
-      }
-      const gaps = completenessGaps(this.q, form);
-      this.read([...gaps, ...transmissionBlockers(this.q, form)].map(blockerLine), 'Übersicht');
-      // In the order of the roles: a part another one hangs on goes first.
-      const open = states.find(
-        (s) =>
-          s.requirement.required &&
-          (s.state === 'draft' || (s.state === 'missing' && s.role.prefills !== true)),
-      );
-      const stale = gaps.find((gap) => gap.role !== undefined && gap.code !== 'outOfScope');
-      const linked = gaps.find((gap) => gap.code === 'partsNotLinked');
-      const last = this.def.partLinks?.[0]?.[1];
-      const role = open?.role.id ?? stale?.role ?? (linked ? last : undefined);
-      if (role === undefined) {
-        if (gaps.some((gap) => gap.code === 'outOfScope')) return;
-        this.fail(
-          'nicht fertigzustellen',
-          String(gaps[0]?.code),
-          gaps.map(blockerLine).join(' | '),
-        );
       }
       if (!this.open(role))
         this.fail('nicht fertigzustellen', role, 'Teil lässt sich nicht öffnen');
       if (!this.complete(d)) {
-        if (this.excluded) return;
+        if (this.excluded) return this.count('special case');
         this.fail('nicht fertigzustellen', role, this.log.at(-1) ?? '');
       }
     }
-    if (!device.allPartsDone(this.session))
+    const open = this.stillOpen().map(({ role, why }) => `${role} ${why}`);
+    if (open.length > 0) this.fail('nicht fertigzustellen', 'Ende', open.join(', '));
+  }
+
+  /** What is left to do by the book; the overview must say the same, and „Vollständig“ only then. */
+  private stillOpen(): book.Open[] {
+    const { form } = this.world;
+    const open = book.unfinished(this.q, this.def);
+    const special = this.specialCases('Übersicht');
+    const lines = [...completenessGaps(this.q, form), ...transmissionBlockers(this.q, form)].map(
+      blockerLine,
+    );
+    this.read(lines, 'Übersicht');
+    const complete = open.length === 0 && !special;
+    if (device.allPartsDone(this.session) !== complete)
       this.fail(
-        'nicht fertigzustellen',
-        'Ende',
-        completenessGaps(this.q, form).map(blockerLine).join(' | '),
+        'vollständig oder nicht',
+        open[0] ? `${open[0].role} ${open[0].why}` : special ? 'Sonderfall' : 'nichts',
+        `Übersicht vollständig: ${!complete}, offen ist: ${open.map((x) => `${x.role} ${x.why}`).join(', ') || (special ? 'der Sonderfall' : 'nichts')}`,
       );
+    const unsaid = open.find(({ role }) => {
+      const label = this.def.roles.find((r) => r.id === role)?.label ?? role;
+      return !lines.some((line) => line.includes(label));
+    });
+    if (unsaid)
+      this.fail(
+        'Übersicht nennt den Teil nicht',
+        unsaid.role,
+        `${unsaid.why}: ${lines.join(' | ')}`,
+      );
+    if (complete) this.count('finished');
+    else if (open.length === 0) this.count('special case');
+    return open;
   }
 
   // --- files, links, browser memory ----------------------------------------------------------------------
@@ -1509,6 +1579,7 @@ export class Walk {
       at: this.now,
       confirmed: open(this.confirmed),
       answers: open(this.answers),
+      carries: this.carries,
     };
     this.files.push(file);
     this.say(`Zwischenstand gespeichert (Datei ${this.files.length})`);
@@ -1519,7 +1590,7 @@ export class Walk {
   }
 
   /** A questionnaire nobody tampered with verifies without an error. */
-  private genuine(q: Questionnaire, what: string) {
+  genuine(q: Questionnaire, what: string) {
     const verdict = verifyQuestionnaire(q, { registry: registryOf([this.world.form]) });
     const lines = findingLines(verdict);
     if (verdict.level === 'invalid')
@@ -1561,6 +1632,8 @@ export class Walk {
     this.read([opened.message.text], what);
     this.same(opened.session.questionnaire, file.questionnaire, what);
     this.refusedFirm = new Set();
+    this.filling = undefined;
+    this.carries = file.carries;
     this.saved.add(canon(file.questionnaire));
     this.opened(opened.session, file, what);
   }
@@ -1608,6 +1681,7 @@ export class Walk {
     this.brought = this.inLink;
     this.anotherVisit(d);
     this.refusedFirm = new Set();
+    this.filling = undefined;
     this.opened(
       { ...next, onlyInLink: true },
       { confirmed: open(this.confirmed), answers: open(this.answers) },
@@ -1648,8 +1722,14 @@ export class Walk {
     if (canon(kept ?? null) !== canon(masterData ?? null))
       this.fail('Stammdaten fehlen', 'resume', 'Fortsetzen vergisst den Stammdaten-Link');
     this.anotherVisit(d);
-    const visit = this.firm ?? {};
-    const joined = kept && joinedMasterData(kept.record, visit, questionnaire, form);
+    // What App `continueResumed` asks the app for, and the book beside it.
+    const joined =
+      kept && joinedMasterData(kept.record, this.firm ?? {}, opened.session.questionnaire, form);
+    this.filling =
+      this.filling && book.joined(questionnaire, this.def, this.filling, this.firm ?? {});
+    if (canon(joined) !== canon(this.filling))
+      this.fail('Stammdaten fehlen', 'resume', `„Fortsetzen“ füllt aus ${canon(joined)}`);
+    this.count('resumed');
     const next: Session = {
       ...opened.session,
       dirty: true,
@@ -1741,8 +1821,8 @@ export class Walk {
       const draft = book.draftOf(result.session.questionnaire, role);
       if (draft && !book.draftOf(before, role)) {
         // A part nobody has to fill in would block the PDF (CLAUDE.md, taking answers over).
-        const definition = this.def.roles.find((r) => r.id === role);
-        if (definition?.requiredIf && !roleRequirement(this.def, before, definition).required)
+        const conditional = this.def.roles.find((r) => r.id === role)?.requiredIf !== undefined;
+        if (conditional && book.needed(before, this.def, role) !== 'yes')
           this.fail('Teil ohne Bedarf begonnen', role, `Übernahme beginnt ${role}`);
         this.fresh(role);
         for (const id of Object.keys(draft.data)) {
@@ -1755,6 +1835,7 @@ export class Walk {
       notices.forEach((id) => confirmed.add(id));
       this.named(donor, result.session.questionnaire, before, role, result.lines);
     }
+    if (result.applied > 0) this.count('taken over');
     this.take(result.session, 'Übernehmen', { takenOver: true, said: result.lines });
   }
 
@@ -1783,6 +1864,7 @@ export class Walk {
     const theirs = new Map(
       donor.form.definition.sections.flatMap((s) => s.fields.map((f) => [f.id, f])),
     );
+    this.rightValues(donor.questionnaire, theirs, source, after, before, role);
     for (const field of book.fieldsOf(this.def, role)) {
       const origin = theirs.get(field.id);
       const value = source.data[field.id] ?? null;
@@ -1795,7 +1877,7 @@ export class Walk {
           this.fail('altes Datum der Unterschrift', field.id, `Übernahme: „${field.label}“`);
         continue;
       }
-      if (field.carryRowsIf !== undefined) continue;
+      if (book.carried(field, origin, value) === null) continue;
       const here = target?.data[field.id] ?? null;
       const refused = own.filter((l) => l.includes(`„${field.label}“ nicht übernommen`));
       if (refused.length > 0) {
@@ -1809,7 +1891,7 @@ export class Walk {
           );
         continue;
       }
-      const silent = here === null && !own.some((l) => l.includes(field.label));
+      const silent = here === null && !this.names(own, field.id);
       if (silent)
         this.fail(
           'Übernahme verschweigt',
@@ -1819,25 +1901,122 @@ export class Walk {
     }
   }
 
+  /**
+   * What stands in the part now is the person's own answer from before, what another role decides, a
+   * preselection — or exactly the other file's answer, a month moved on where the form says so.
+   */
+  private rightValues(
+    donor: Questionnaire,
+    theirs: ReadonlyMap<string, FieldDefinition>,
+    source: { data: Data; preset?: unknown },
+    after: Questionnaire,
+    before: Questionnaire,
+    role: string,
+  ) {
+    const target = book.draftOf(after, role);
+    if (!target) return;
+    const was = book.draftOf(before, role);
+    const answers = was ? Walk.of(this.answers, role) : new Set<string>();
+    const answered = book.draftOf(donor, role)?.preset ?? {};
+    for (const field of book.fieldsOf(this.def, role)) {
+      const { id } = field;
+      const here = target.data[id] ?? null;
+      const old = was?.data[id] ?? null;
+      const given = field.fromRole ? book.given(after, field) : null;
+      const fixed = field.fromRole !== undefined && field.fromRole.changeable !== true;
+      if (fixed && given !== null) continue;
+      if (answers.has(id)) {
+        // What another role decides or withdraws may change it, and `take` asks for the word on it.
+        if (canon(here) !== canon(old) && (!field.fromRole || field.fromRole.changeable === true))
+          this.fail('Übernahme ändert eine Angabe', id, `„${field.label}“ war ${canon(old)}`);
+        continue;
+      }
+      if (target.preset?.[id] !== undefined || here === null) continue;
+      const origin = theirs.get(id);
+      const travels =
+        origin?.role === role &&
+        origin.type === field.type &&
+        field.carryOver !== false &&
+        !isToday(field) &&
+        (book.sealedOf(donor, role) !== undefined || answered[id] === undefined);
+      const wanted = travels ? book.carried(field, origin, source.data[id] ?? null) : null;
+      if (canon(here) === canon(wanted)) continue;
+      // Rows taken over answer the yes/no question that opens their table.
+      const opens = book
+        .fieldsOf(this.def, role)
+        .some(
+          (f) =>
+            f.type === 'repeatGroup' &&
+            canon(f.showIf) === canon({ field: id, equals: true }) &&
+            (target.data[f.id] ?? null) !== null,
+        );
+      if (here === true && wanted === null && opens) continue;
+      this.fail(
+        'falsch übernommen',
+        id,
+        `„${field.label}“ ist ${canon(here)}, in der anderen Datei steht ${canon(source.data[id])}, also ${canon(wanted)}`,
+      );
+    }
+  }
+
   // --- the Kanzlei -----------------------------------------------------------------------------------------
 
   /** A part is signed again from the same file on two devices, and both files reach the Kanzlei. */
   private fork(d: Dice) {
     if (this.session.role !== undefined) this.leave();
     const role = d.one(this.def.roles.filter((r) => book.sealedOf(this.q, r.id)))?.id;
-    if (role === undefined || book.draftOf(this.q, role)) return;
+    if (role !== undefined && this.competing(role, d)) this.kanzlei(d);
+  }
+
+  /** The part signed again from one file on two devices; undefined where that was not possible. */
+  competing(role: string, d: Dice): [File, File] | undefined {
+    if (book.draftOf(this.q, role)) return undefined;
     const common = this.save();
-    const again = (times: number): boolean => {
+    const again = (times: number): File | undefined => {
       for (let i = 0; i < times; i++) {
-        if (!this.begin('version', role) || !this.complete(d)) return false;
+        if (!this.begin('version', role) || !this.complete(d)) return undefined;
       }
-      this.save();
-      return true;
+      return this.save();
     };
-    if (!again(1 + d.int(2))) return;
+    const one = again(1 + d.int(2));
+    if (!one) return undefined;
     this.say('Dieselbe frühere Datei auf einem zweiten Gerät');
     this.fromFile(common, 'Datei öffnen');
-    if (again(1 + d.int(2))) this.kanzlei(d);
+    const two = again(1 + d.int(2));
+    return two && [one, two];
+  }
+
+  /** A file the Kanzlei saved of what it merged. */
+  kept(questionnaire: Questionnaire, carries?: Carried): File {
+    const file: File = {
+      questionnaire,
+      text: packageText(buildPackage(questionnaire, this.world.form)),
+      at: this.now,
+      confirmed: new Map(),
+      answers: new Map(),
+      carries,
+      result: carries !== undefined,
+    };
+    this.files.push(file);
+    return file;
+  }
+
+  inboxOf(list: readonly { file: File; name: string }[]): Inbox {
+    return list.reduce<Inbox>((inbox, { file, name }, i) => {
+      const at = this.now + i * 1000;
+      return addToInbox(inbox, {
+        name,
+        fileSha256: shaOf(file),
+        questionnaire: file.questionnaire,
+        form: this.world.form,
+        origin: 'published',
+        received: {
+          local: new Date(at + 60 * MINUTE).toISOString().replace('Z', '+01:00'),
+          utc: new Date(at).toISOString(),
+          timeZone: 'Europe/Berlin',
+        },
+      }).inbox;
+    }, EMPTY_INBOX);
   }
 
   /** The Kanzlei reads files of this questionnaire in, in any order, and merges them. */
@@ -1850,81 +2029,57 @@ export class Walk {
     const files = d.mixed([...older, last]);
     this.say(`Kanzlei liest ${files.map((f) => this.files.indexOf(f) + 1).join(', ')}`);
     const inboxOf = (list: readonly File[]) =>
-      list.reduce<Inbox>((inbox, file, i) => {
-        const at = this.now + i * 1000;
-        return addToInbox(inbox, {
-          name: `Datei ${this.files.indexOf(file) + 1}.pdf`,
-          fileSha256: sha256Hex(file.text),
-          questionnaire: file.questionnaire,
-          form: this.world.form,
-          origin: 'published',
-          received: {
-            local: new Date(at + 60 * MINUTE).toISOString().replace('Z', '+01:00'),
-            utc: new Date(at).toISOString(),
-            timeZone: 'Europe/Berlin',
-          },
-        }).inbox;
-      }, EMPTY_INBOX);
+      this.inboxOf(list.map((f) => ({ file: f, name: `Datei ${this.files.indexOf(f) + 1}.pdf` })));
     const registry = registryOf([this.world.form]);
     let inbox = inboxOf(files);
     const first = mergeInbox(inbox, registry).groups;
     let [group] = first;
     if (!group || first.length > 1)
       return this.fail('Zusammenführen', 'groups', 'ein Fragebogen, mehrere Gruppen');
-    const newest = new Map<string, string>();
+    const settled = new Map<string, { head: Version; versions: Map<string, Version> }>();
+    const choices: { role: string; contentHash: string }[] = [];
     for (const role of this.def.roles.map((r) => r.id)) {
-      const heads = this.heads(files, role);
+      const versions = this.versionsAmong(files, role);
+      const { ask, holds, chosen } = this.expected(files, role, versions);
       const clash = group.conflicts.find((c) => c.role === role);
-      if (heads.length > 1) {
-        const asked = clash?.candidates.map((c) => c.contentHash) ?? [];
-        // With a new version the whole choice is open again, also the ones decided against before.
-        const refused = this.choices.flatMap((c) => c.others);
-        const known = asked.every((hash) => heads.includes(hash) || refused.includes(hash));
-        if (clash?.code !== 'versionConflict' || !known || !heads.every((h) => asked.includes(h)))
-          return this.fail(
-            'Fassungen verwechselt',
-            role,
-            `zur Wahl ${asked}, neueste sind ${heads}`,
-          );
-        const contentHash = d.one(heads) ?? '';
-        newest.set(role, contentHash);
-        this.choices.push({ contentHash, others: asked.filter((h) => h !== contentHash) });
-        inbox = decide(
-          inbox,
-          { kind: 'chooseVersion', questionnaireId: ID, role, contentHash },
-          group.sourceIds,
-        );
-        this.say(`   ${role}: eine von ${heads.length} Fassungen gewählt`);
-      } else if (clash) {
-        // Files that carry different choices hold none (merge.ts `choiceFor`): asked again.
-        const carried = files.flatMap((f) =>
-          (f.questionnaire.mergeRecord?.decisions ?? []).flatMap((made) =>
-            made.kind === 'chooseVersion' && made.role === role ? [made.contentHash] : [],
-          ),
-        );
-        if (new Set(carried).size > 1) return;
-        // Every other version is one the Kanzlei decided against, in a merge whose file is here.
-        const refused = this.choices.flatMap((c) => c.others);
-        const again = clash.candidates.some((c) => refused.includes(c.contentHash));
+      const asked = clash?.candidates.map((c) => c.contentHash) ?? [];
+      const code = ask.length > 1 ? 'versionConflict' : undefined;
+      if (clash?.code !== code || canon([...asked].sort()) !== canon(code ? [...ask].sort() : []))
         return this.fail(
-          'Konflikt ohne Grund',
+          code ? 'Fassungen verwechselt' : 'Konflikt ohne Grund',
           role,
-          `${clash.code}: ${clash.detail.join(' | ')}${again ? ' – zwischen diesen Fassungen hat die Kanzlei schon gewählt' : ''}`,
+          `${clash?.code ?? 'kein Konflikt'}, zur Wahl ${asked}; offen sind ${code ? ask : 'keine'}${chosen === undefined ? '' : ', eine Wahl liegt vor'}`,
         );
-      } else if (heads[0] !== undefined) newest.set(role, heads[0]);
+      const picked = code ? d.one(ask) : holds;
+      const line = Walk.line(versions, picked ?? '').length;
+      if (!code && chosen !== undefined && line < versions.size) this.count('choice still holds');
+      if (code && picked !== undefined) {
+        const decision = {
+          kind: 'chooseVersion' as const,
+          questionnaireId: this.q.questionnaireId,
+          role,
+          contentHash: picked,
+        };
+        inbox = decide(inbox, decision, group.sourceIds);
+        this.say(`   ${role}: eine von ${ask.length} Fassungen gewählt`);
+        this.count('version chosen');
+      }
+      const head = versions.get(picked ?? '');
+      if (head) settled.set(role, { head, versions });
+      const kept = code ? picked : chosen;
+      if (kept !== undefined) choices.push({ role, contentHash: kept });
       const draft = files.some((f) => book.draftOf(f.questionnaire, role));
       if (draft && !group.notes.some((n) => n.code === 'draftIgnored' && n.role === role))
         return this.fail('Entwurf fehlt unbemerkt', role, 'kein Vermerk über den Entwurf');
     }
     [group] = mergeInbox(inbox, registry).groups;
     const merged = group?.questionnaire;
-    if (newest.size === 0) return;
+    if (settled.size === 0) return;
     if (!group || !merged)
       return this.fail('Zusammenführen', 'conflicts', canon(group?.conflicts.map((c) => c.code)));
-    for (const [role, hash] of newest) {
-      if (book.sealedOf(merged, role)?.seal?.contentHash !== hash)
-        this.fail('Fassungen verwechselt', role, 'es gilt nicht die neueste');
-    }
+    for (const [role, { head, versions }] of settled)
+      this.rightVersions(group, merged, role, head, versions);
+    this.count('merged');
     this.read(
       [...group.notes, ...group.gaps, ...group.conflicts].flatMap((n) => n.detail),
       'Zusammenführen',
@@ -1943,40 +2098,162 @@ export class Walk {
     this.genuine(done.questionnaire, 'Zusammenführen');
     const read = decodeQuestionnaire(JSON.parse(canon(done.questionnaire)));
     if (!read.ok) return this.fail('Datei nicht lesbar', 'merged', canon(read.issues));
-    if (d.chance(35)) {
-      this.say('   weiter mit der Datei der Kanzlei');
-      const file: File = {
-        questionnaire: done.questionnaire,
-        text: packageText(buildPackage(done.questionnaire, this.world.form)),
-        at: this.now,
-        confirmed: new Map(),
-        answers: new Map(),
-      };
-      this.files.push(file);
-      this.fromFile(file, 'Datei der Kanzlei');
+    const carried =
+      new Set(files.map(shaOf)).size > 1 || choices.length > 0 || files.some((f) => f.carries);
+    const sources = new Set(files.flatMap((f) => [shaOf(f), ...(f.carries?.sources ?? [])]));
+    const file = this.kept(done.questionnaire, carried ? { choices, sources } : undefined);
+    this.readAgain(file, files, settled);
+    for (const one of files) this.readAgain(file, [one], settled);
+    if (!d.chance(35)) return;
+    this.say('   weiter mit der Datei der Kanzlei');
+    this.fromFile(file, 'Datei der Kanzlei');
+  }
+
+  /** The result read in once more beside files it was made from: nothing is asked or decided anew. */
+  private readAgain(
+    result: File,
+    files: readonly File[],
+    settled: ReadonlyMap<string, { head: Version }>,
+  ) {
+    const among = [result, ...files];
+    const inbox = this.inboxOf(among.map((file, i) => ({ file, name: `Datei ${i}.pdf` })));
+    const [group] = mergeInbox(inbox, registryOf([this.world.form])).groups;
+    for (const [role, { head }] of settled) {
+      const made = among.flatMap((f) => (f.carries?.choices ?? []).filter((c) => c.role === role));
+      // An older merged file with another choice is among them: the rule then asks (`expected`).
+      if (new Set(made.map((c) => c.contentHash)).size > 1) continue;
+      const { holds } = this.expected(among, role, this.versionsAmong(among, role));
+      if (holds !== head.hash) throw new Error(`the book forgets its own choice for ${role}`);
+      const now = group?.questionnaire && book.sealedOf(group.questionnaire, role);
+      if (now?.seal?.contentHash !== head.hash)
+        this.fail(
+          'schon Entschiedenes wird wieder gefragt',
+          role,
+          `Ergebnis noch einmal gelesen: ${canon(group?.conflicts.map((c) => c.code))}`,
+        );
     }
   }
 
-  /** The newest versions of a role among the files: those no other version builds on. */
-  private heads(files: readonly File[], role: string): string[] {
-    const seals = new Map(
-      files
-        .flatMap((f) => book.versions(f.questionnaire, role))
-        .flatMap((p) => (p.seal ? [[p.seal.contentHash, p.seal.payload.supersedes] as const] : [])),
+  private versionsAmong(files: readonly File[], role: string): Map<string, Version> {
+    const versions = new Map<string, Version>();
+    for (const file of files) {
+      for (const { seal, data } of book.versions(file.questionnaire, role)) {
+        if (!seal) continue;
+        const { version, supersedes, systemNote } = seal.payload;
+        const known = versions.get(seal.contentHash) ?? {
+          hash: seal.contentHash,
+          number: version,
+          supersedes,
+          signed: systemNote.signedAtLocal,
+          data,
+          files: new Set<string>(),
+        };
+        known.files.add(shaOf(file));
+        versions.set(seal.contentHash, known);
+      }
+    }
+    return versions;
+  }
+
+  /** A version and all it builds on, the newest first. */
+  private static line(versions: ReadonlyMap<string, Version>, from: string): Version[] {
+    const line: Version[] = [];
+    for (let v = versions.get(from); v; v = versions.get(v.supersedes ?? '')) line.push(v);
+    return line;
+  }
+
+  /**
+   * The merge rule by the book (CLAUDE.md, „Merge rule“): the newer version wins along one line;
+   * competing ones are asked about — unless a file carries a choice between them. Such a choice
+   * settles the versions of the files it was made among; one that arrives by another file reopens it,
+   * and files that carry different choices hold none.
+   */
+  private expected(
+    files: readonly File[],
+    role: string,
+    versions: ReadonlyMap<string, Version>,
+  ): { ask: string[]; holds?: string | undefined; chosen?: string | undefined } {
+    const followed = new Set([...versions.values()].map((v) => v.supersedes));
+    const heads = [...versions.keys()].filter((hash) => !followed.has(hash));
+    const made = files.flatMap((f) =>
+      (f.carries?.choices ?? [])
+        .filter((c) => c.role === role)
+        .map((c) => [c.contentHash, f] as const),
     );
-    const followed = new Set([...seals.values()]);
-    // A choice travels in the merged file and still settles the versions it was made among.
-    const carried = new Set(
-      files.flatMap((f) =>
-        (f.questionnaire.mergeRecord?.decisions ?? []).flatMap((made) =>
-          made.kind === 'chooseVersion' ? [made.contentHash] : [],
-        ),
-      ),
-    );
-    const settled = new Set(
-      this.choices.filter((c) => carried.has(c.contentHash)).flatMap((c) => c.others),
-    );
-    return [...seals.keys()].filter((hash) => !followed.has(hash) && !settled.has(hash));
+    const [chosen, ...others] = new Set(made.map(([hash]) => hash));
+    if (chosen === undefined || others.length > 0 || !versions.has(chosen))
+      return heads.length > 1 ? { ask: heads } : { ask: [], holds: heads[0] };
+    const ends = heads.filter((h) => Walk.line(versions, h).some((v) => v.hash === chosen));
+    if (ends.length > 1) return { ask: ends, chosen };
+    const line = Walk.line(versions, ends[0] ?? '');
+    const against = [...versions.values()].filter((v) => !line.includes(v));
+    const known = new Set(made.flatMap(([, f]) => [...(f.carries?.sources ?? [])]));
+    for (const f of files) {
+      const { sources } = f.carries ?? {};
+      if (f.result && sources && [...sources].every((sha) => known.has(sha))) known.add(shaOf(f));
+    }
+    if (against.some((v) => ![...v.files].some((sha) => known.has(sha))))
+      return { ask: heads, chosen };
+    return { ask: [], holds: ends[0], chosen };
+  }
+
+  /** The merged part is the line of the version that holds, and a note names every other one. */
+  private rightVersions(
+    group: MergeGroup,
+    merged: Questionnaire,
+    role: string,
+    head: Version,
+    versions: ReadonlyMap<string, Version>,
+  ) {
+    const line = Walk.line(versions, head.hash);
+    const parts = book.versions(merged, role).map((p) => p.seal?.contentHash);
+    if (canon([...parts].reverse()) !== canon(line.map((v) => v.hash)))
+      this.fail('Fassungen verwechselt', role, `es gelten ${parts}, richtig ist ${head.hash}`);
+    const name = (v: Version) => {
+      const [year, month, day] = v.signed.slice(0, 10).split('-');
+      return `Fassung ${v.number} vom ${day}.${month}.${year}, ${v.signed.slice(11, 16)} Uhr`;
+    };
+    const notes = group.notes.filter((n) => n.role === role);
+    const noted = (code: string, ...texts: string[]) =>
+      notes.some((n) => n.code === code && texts.every((text) => n.detail.includes(text)));
+    const silent = (v: Version, why: string): never =>
+      this.fail('Fassung fällt unbemerkt weg', role, `${name(v)} ${why}: ${canon(notes)}`);
+    line.forEach((v, i) => {
+      const older = line[i + 1];
+      if (v.files.size > 1 && !noted('duplicateCollapsed', name(v), `aus ${v.files.size} Dateien`))
+        silent(v, 'kam mehrfach');
+      if (!older) return;
+      const changed = book
+        .fieldsOf(this.def, role)
+        .filter(({ id }) => canon(v.data[id]) !== canon(older.data[id]))
+        .map((f) => f.label);
+      const what = notes.find(
+        (n) =>
+          n.code === 'newerVersionWins' && n.detail.includes(`${name(v)} ersetzt ${name(older)}`),
+      );
+      if (!what) return silent(older, 'ersetzt');
+      const said = what.detail.at(-1) ?? '';
+      const unnamed = changed.find((label) => !book.mentions(said, label));
+      if (unnamed !== undefined || (changed.length === 0 && said !== 'keine Angabe geändert'))
+        this.fail('Änderung nicht genannt', role, `geändert ${changed}, genannt: ${said}`);
+    });
+    const against = [...versions.values()].filter((v) => !line.includes(v));
+    const missing = against.find((v) => !noted('versionChosen', `verworfen: ${name(v)}`));
+    // A note names ten of them, then how many more.
+    if (missing && against.length <= 10) silent(missing, 'verworfen');
+    if (against.length > 0 && !noted('versionChosen', `gilt: ${name(head)}`))
+      silent(head, 'gewählt');
+    if (notes.some((n) => n.code === 'invalidExcluded'))
+      this.fail('Prüfung meldet Veränderung', role, 'eine unveränderte Fassung gilt als verändert');
+  }
+
+  /** Another part of the same person or firm, begun as a questionnaire of its own. */
+  finishedPart(role: string, d: Dice): File | undefined {
+    for (let left = 4; left > 0; left--) {
+      if (this.open(role) && this.complete(d)) return this.save();
+      if (this.session.role !== undefined) this.leave();
+    }
+    return undefined;
   }
 }
 

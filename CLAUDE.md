@@ -427,7 +427,9 @@ Key design decisions (details in `docs/plan.md`):
   different versions of a role only as a `supersedes` chain (person re-signs at the employer) →
   the newer wins, with a note and the changed fields; anything else is a conflict, never picked
   automatically. A choice carried in a file that was read in settles only versions from the files
-  its merge record names; a version arriving later is a conflict again (2026-12-24). Fields covered
+  its merge record names — a merged file that a station continued is named itself, one that was not
+  counts as the files it was made of (2026-12-25); a version arriving later is a conflict again
+  (2026-12-24). Fields covered
   by different signing dates must be visible (footnotes, one signature line per covering version —
   `signatureLayout`, printed in step 8). Sources are verified first (altered versions, drafts and
   files with an altered merge record are left out, with a note); separate questionnaires are joined

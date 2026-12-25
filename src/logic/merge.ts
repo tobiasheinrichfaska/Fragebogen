@@ -308,6 +308,18 @@ function filesComparedFor(choice: VersionChoice, items: readonly Checked[]): Set
   return new Set(records.flatMap((record) => record.sources.map((s) => s.fileSha256)));
 }
 
+/** The files, and each merged file made only of them: it brings no version they did not have. */
+function withMergedFiles(
+  files: ReadonlySet<Sha256Hex>,
+  items: readonly Checked[],
+): ReadonlySet<Sha256Hex> {
+  const madeOfThem = items.filter(({ source: { questionnaire }, trusted }) => {
+    const sources = trusted && !isContinued(questionnaire) && questionnaire.mergeRecord?.sources;
+    return sources && sources.every((s) => files.has(s.fileSha256));
+  });
+  return new Set([...files, ...madeOfThem.map((item) => item.source.fileSha256)]);
+}
+
 function mergeGroup(
   groupId: string,
   items: readonly Checked[],
@@ -380,10 +392,11 @@ function mergeGroup(
     const carried = choice !== undefined && !isFresh(choice);
     let resolved = resolveChain(entries, choice?.contentHash);
     const compared = choice && comparedFor(choice, items);
+    const known = compared && withMergedFiles(compared, items);
     const unknown =
-      compared !== undefined &&
+      known !== undefined &&
       'chain' in resolved &&
-      resolved.dropped.some((entry) => ![...entry.sources].some((sha) => compared.has(sha)));
+      resolved.dropped.some((entry) => ![...entry.sources].some((sha) => known.has(sha)));
     if (unknown) resolved = resolveChain(entries, undefined);
     if ('conflict' in resolved) {
       conflicts.push({
@@ -409,13 +422,15 @@ function mergeGroup(
   const receipts = uniqueSorted(trusted.flatMap((item) => item.source.questionnaire.receipts)).sort(
     (a, b) => byText(a.receivedAtUtc, b.receivedAtUtc),
   );
+  // A merged file stands for its own sources — unless a station continued it: then it is an original
+  // file of the versions signed since (December 2026: a choice against one of them was asked again).
   const recordSources = uniqueSorted(
-    trusted.flatMap(
-      ({ source }) =>
-        source.questionnaire.mergeRecord?.sources ?? [
-          { fileSha256: source.fileSha256, questionnaireId: source.questionnaire.questionnaireId },
-        ],
-    ),
+    trusted.flatMap(({ source: { questionnaire, fileSha256 } }) => {
+      const itself = { fileSha256, questionnaireId: questionnaire.questionnaireId };
+      const { mergeRecord } = questionnaire;
+      if (!mergeRecord) return [itself];
+      return isContinued(questionnaire) ? [...mergeRecord.sources, itself] : mergeRecord.sources;
+    }),
   );
   const withRecord = recordSources.length > 1 || groupDecisions.length > 0;
   const merged: Questionnaire = {
@@ -438,6 +453,15 @@ function mergeGroup(
     group.gaps = completenessGaps(group.questionnaire, registered);
   }
   return group;
+}
+
+/** The Kanzlei's receipts name every version of a merged file; one they lack was signed later. */
+function isContinued({ parts, receipts }: Questionnaire): boolean {
+  if (receipts.length === 0) return false;
+  const received = new Set(receipts.flatMap((r) => r.parts.map((part) => part.contentHash)));
+  return Object.values(parts).some((versions) =>
+    versions.some(({ seal }) => seal !== undefined && !received.has(seal.contentHash)),
+  );
 }
 
 function collectVersions(
