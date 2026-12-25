@@ -847,7 +847,11 @@ const CASES: Record<string, Row[]> = {
           },
         ],
       }),
-      orientation({ agBeschaeftigungsbeginn: '2026-07-01', agPraktikumBis: '2026-09-25' }),
+      orientation({
+        agBeschaeftigungsbeginn: '2026-07-01',
+        agPraktikumBis: '2026-09-25',
+        agArbeitstageProWoche: '5.0',
+      }),
       '110 · 0000',
       '106 (p) · 0100',
     ],

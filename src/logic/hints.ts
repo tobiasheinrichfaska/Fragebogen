@@ -317,6 +317,18 @@ export type Reading = (
   args: readonly FieldValue[],
 ) => readonly FieldValue[];
 
+/** A reading with more pay than the tests get: what it adds, and what a differing value says. */
+export interface PayReading {
+  read: Reading;
+  /** German, for a list of what a proposal leaves out. */
+  adds: string;
+  note: (value: string) => string;
+}
+
+/** What a proposal says that only several such readings together change (audit 2026-12-25). */
+export const TOGETHER_NOTE = (readings: readonly PayReading[], value: string) =>
+  `Nicht mitgerechnet sind ${readings.map(({ adds }) => adds).join(' und ')}; erst zusammen führen sie zu „${value}“ – bitte prüfen.`;
+
 /**
  * The arguments of a pay test with every unstated subsidy of "beides" read the other way: the
  * employer pays the whole contract. Other tests and other kinds of bAV: unchanged.
@@ -497,10 +509,7 @@ const EIGENE_GRENZE: ReadonlySet<FieldValue> = new Set<FieldValue>([
  * converted part is no longer deducted and the employer's is added. Undefined for the first one, and
  * where the form does not ask (flat-rate tax) without a main job beside it.
  */
-export function taxedBav(
-  definition: FormDefinition,
-  values: Values,
-): { read: Reading; note: (value: string) => string } | undefined {
+export function taxedBav(definition: FormDefinition, values: Values): PayReading | undefined {
   const answerOf = (option: string): FieldValue => {
     const id = offering(definition, option);
     return id === undefined ? null : values.argumentOf(id);
@@ -535,6 +544,7 @@ export function taxedBav(
         return Array.isArray(value) ? (value.map(more) as FieldValue) : more(value);
       });
     },
+    adds: 'die Beiträge zur Direktversicherung, zur Pensionskasse oder zum Pensionsfonds als Arbeitsentgelt in einem weiteren Dienstverhältnis (§ 1 Abs. 1 S. 1 Nr. 9 SvEV)',
     note: (value) =>
       `Die Beiträge zur Direktversicherung, Pensionskasse oder zum Pensionsfonds sind hier bis 4 % der Beitragsbemessungsgrenze kein Arbeitsentgelt. Das gilt nur, soweit sie nach § 3 Nr. 63 EStG steuerfrei sind (§ 1 Abs. 1 S. 1 Nr. 9 SvEV), also im ersten Dienstverhältnis. In einem weiteren (Steuerklasse VI) sind sie Arbeitsentgelt, und es ergibt sich „${value}“ – bitte prüfen.`,
   };
@@ -550,9 +560,7 @@ const VWL_ARBEITGEBER = 'agVwlArbeitgeber';
  * The pay tests with the employer's monthly share of the vermögenswirksame Leistungen: it is
  * Arbeitsentgelt (§ 2 Abs. 6 5. VermBG), but no test gets it (audit 2026-12-25). Undefined without one.
  */
-export function vwlAsPay(
-  values: Values,
-): { read: Reading; note: (value: string) => string } | undefined {
+export function vwlAsPay(values: Values): PayReading | undefined {
   const share = cents(values.argumentOf(VWL_ARBEITGEBER)) ?? 0;
   if (share === 0) return undefined;
   const more = (pay: FieldValue) => {
@@ -567,6 +575,7 @@ export function vwlAsPay(
         !isPay(i) ? value : Array.isArray(value) ? (value.map(more) as FieldValue) : more(value),
       );
     },
+    adds: `der Arbeitgeberanteil der vermögenswirksamen Leistungen (${euro(share)} im Monat; § 2 Abs. 6 5. VermBG)`,
     note: (value) =>
       `Der Arbeitgeberanteil der vermögenswirksamen Leistungen (${euro(share)} im Monat) ist Arbeitsentgelt (§ 2 Abs. 6 5. VermBG), hier aber nicht mitgerechnet; mit ihm ergibt sich „${value}“ – bitte prüfen.`,
   };
@@ -583,7 +592,7 @@ export function vwlAsPay(
 export function shorterThanAYear(
   definition: FormDefinition,
   values: Values,
-): { read: Reading; note: (value: string) => string } | undefined {
+): PayReading | undefined {
   const ends: IsoDate[] = [];
   let start: IsoDate | undefined;
   for (const { test } of (definition.derivations ?? []).flatMap((d) => d.rules ?? [])) {
@@ -613,6 +622,7 @@ export function shorterThanAYear(
         ? args.map((value, i) => (i === at ? oneOff.map(spread) : value))
         : args;
     },
+    adds: `die Einmalzahlungen mit Anspruch, verteilt auf die Dauer der Beschäftigung (${months} ${months === 1 ? 'Monat' : 'Monate'}, Geringfügigkeits-Richtlinien B 2.2.1)`,
     note: (value) =>
       `Die Einmalzahlungen mit Anspruch sind hier über zwölf Monate gerechnet; auf die Monate der Beschäftigung verteilt (${months} ${months === 1 ? 'Monat' : 'Monate'}, Geringfügigkeits-Richtlinien B 2.2.1) ergibt sich „${value}“ – bitte prüfen.`,
   };
@@ -2018,34 +2028,44 @@ function arbeitstageLautArbeitszeit(
   return perWeek === undefined ? undefined : Math.round((total * perWeek) / 7);
 }
 
+const ARBEITSTAGE_UNBEKANNT_NOTE =
+  'Wie viele Arbeitstage es werden, geht aus der vereinbarten Arbeitszeit nicht hervor.';
 /**
- * A job nobody chose as an Aushilfe, fixed to more than three months (in an agricultural business 15
- * weeks) but at most a year, is short-term too with at most 70 (90) working days (GfR 2026 B 2.3.1, B
- * 2.3.4). They are not asked there, so the agreed working time gives them: only for a doubt, never for
- * a key (audit 2026-12-25). Up to three months `kurzfristigBefristetBisDreiMonate` decides; over a year
- * the job is regular (B 2.3). Arguments: fixed weekdays, days a week, days and weeks of a shift cycle,
- * days a year, then those of the short-term tests.
+ * A job nobody chose as an Aushilfe, fixed to at most a year, is short-term with at most 70 (in an
+ * agricultural business 90) working days, whatever its calendar days (GfR 2026 B 2.3.1, B 2.3.4). They
+ * are not asked there, so the agreed working time gives them: only for a doubt, never for a key (audit
+ * 2026-12-25). Up to three months (15 weeks) `kurzfristigBefristetBisDreiMonate` decides; only where it
+ * finds the job berufsmäßig from earlier jobs, for want of the working days by the calendar days alone,
+ * the same doubt remains, there also with an unknown number. Over a year the job is regular (B 2.3).
+ * The end given is one fixed in advance, whatever „befristet“ says. Arguments: fixed weekdays, days a
+ * week, days and weeks of a shift cycle, days a year, then those of the short-term tests.
  */
 const kurzfristigNachArbeitstagen: HintTest = {
   args: ['multiChoice', 'number', 'number', 'number', 'number', ...KURZFRISTIG_ARGS],
   optional: KURZFRISTIG_OPTIONAL,
   describe: ([fest = '', proWoche = '', imZyklus = '', , imJahr = '', ...labels]) =>
-    `von „${labels[0] ?? ''}“ bis „${labels[1] ?? ''}“ mehr als drei Monate, aber höchstens ein Jahr liegt, nach „${fest}“, „${proWoche}“, „${imZyklus}“ oder „${imJahr}“ höchstens 70 Arbeitstage hineinfallen (bei „${labels[KURZFRISTIG_LANDWIRTSCHAFT] ?? ''}“ mehr als 15 Wochen und höchstens 90 Arbeitstage) und die Beschäftigung auch mit den früheren und laufenden Aushilfen kurzfristig wäre`,
+    `von „${labels[0] ?? ''}“ bis „${labels[1] ?? ''}“ mehr als drei Monate, aber höchstens ein Jahr liegt, nach „${fest}“, „${proWoche}“, „${imZyklus}“ oder „${imJahr}“ höchstens 70 Arbeitstage hineinfallen (bei „${labels[KURZFRISTIG_LANDWIRTSCHAFT] ?? ''}“ mehr als 15 Wochen und höchstens 90 Arbeitstage) und die Beschäftigung auch mit den früheren und laufenden Aushilfen kurzfristig wäre; bis zu drei Monaten (15 Wochen) nur, wenn sie allein nach den Kalendertagen früherer Beschäftigungen berufsmäßig ist (dort auch, wenn die Arbeitstage nicht bekannt sind)`,
   run: (values) => {
     const at = kurzfristigNachArbeitstagen.args.length - KURZFRISTIG_ARGS.length;
-    const job = values.slice(at);
+    const job = values.slice(at).map((value, i) => (i === 4 ? true : value));
     const from = isoOrUndefined(job[0]);
     const until = isoOrUndefined(job[1]);
     if (from === undefined || until === undefined) return undefined;
     const farm = job[KURZFRISTIG_LANDWIRTSCHAFT] === true;
-    if (until <= letzterTagDerZeitgrenze(from, farm) || until > endOfMonths(from, 12)) {
+    const inTime = until <= letzterTagDerZeitgrenze(from, farm);
+    const shortTerm = (days: FieldValue) =>
+      kurzfristigkeit('gegeben').run(job.map((value, i) => (i === 2 ? days : value)));
+    if (until > endOfMonths(from, 12) || (inTime && shortTerm(null)?.holds !== false)) {
       return { holds: false, detail: [] };
     }
     const days = arbeitstageLautArbeitszeit(from, until, values.slice(0, at));
-    if (days === undefined) return undefined;
-    const outcome = kurzfristigkeit('gegeben').run(
-      job.map((value, i) => (i === 2 ? String(days) : value)),
-    );
+    if (days === undefined) {
+      // Read as none: the known days of the earlier jobs may be more than 70 by themselves.
+      return inTime && shortTerm('0')?.holds
+        ? { holds: true, detail: [ARBEITSTAGE_UNBEKANNT_NOTE] }
+        : undefined;
+    }
+    const outcome = shortTerm(String(days));
     return (
       outcome && {
         ...outcome,
@@ -2292,16 +2312,17 @@ const mehrAls26WochenUeber20Stunden: HintTest = {
 
 const WOCHEN_JE_MONAT = 52 / 12;
 
-/** Weekly hours of this job from the working-time answers; undefined where the model gives none. */
-function weeklyHours(
+/**
+ * Weekly hours of this job from the working-time answers, unrounded; undefined where the model gives
+ * none.
+ */
+function exactWeeklyHours(
   model: FieldValue | undefined,
   values: readonly FieldValue[],
   shifts: readonly (FieldValue | undefined)[] = [],
 ) {
   const [woche, mo, di, mi, don, fr, sa, so, abruf, monat, jahr] = values.map(numberOrUndefined);
   const [zyklus, wochen] = shifts.map(numberOrUndefined);
-  const rounded = (value: number | undefined) =>
-    value === undefined ? undefined : Math.round(value * 100) / 100;
   switch (model) {
     case 'wechselnd':
     case 'gleitzeit':
@@ -2311,20 +2332,27 @@ function weeklyHours(
       const days = [mo, di, mi, don, fr, sa, so];
       return days.every((day) => day === undefined)
         ? undefined
-        : rounded(days.reduce<number>((sum, day) => sum + (day ?? 0), 0));
+        : days.reduce<number>((sum, day) => sum + (day ?? 0), 0);
     }
     case 'abruf':
       return abruf;
     case 'monatsstunden':
-      return rounded(monat === undefined ? undefined : monat / WOCHEN_JE_MONAT);
+      return monat === undefined ? undefined : monat / WOCHEN_JE_MONAT;
     case 'jahresarbeitszeit':
-      return rounded(jahr === undefined ? undefined : jahr / 52);
+      return jahr === undefined ? undefined : jahr / 52;
     // The average over a shift cycle, for a form that hands over its hours and weeks.
     case 'schicht':
-      return rounded(zyklus === undefined || !wochen ? undefined : zyklus / wochen);
+      return zyklus === undefined || !wochen ? undefined : zyklus / wochen;
     default:
       return undefined;
   }
+}
+
+const twoDecimals = (value: number) => Math.round(value * 100) / 100;
+/** The same with two decimals, as the hour limits compare them and the texts name them. */
+function weeklyHours(...answers: Parameters<typeof exactWeeklyHours>) {
+  const exact = exactWeeklyHours(...answers);
+  return exact === undefined ? undefined : twoDecimals(exact);
 }
 
 /**
@@ -2431,7 +2459,8 @@ function rechtsanspruchUeber(bound: 'minijob' | 'uebergangsbereich'): HintTest {
     describe: ([modell = '', ...rest]) =>
       `die Wochenstunden laut „${modell}“ mit „${rest[13] ?? ''}“ oder dem Mindestlohn einen Anspruch über der ${name} ergeben, das angegebene Entgelt („${rest[14] ?? ''}“ bzw. „${rest[15] ?? ''}“) aber ${bound === 'minijob' ? '' : 'über der Geringfügigkeitsgrenze und '}nicht darüber liegt`,
     run: ([modell, ...rest]) => {
-      const own = weeklyHours(modell, rest.slice(0, 11), rest.slice(11, 13));
+      // Unrounded: hours a month at exactly the limit must not exceed it (audit 2026-12-25).
+      const own = exactWeeklyHours(modell, rest.slice(0, 11), rest.slice(11, 13));
       const [wage, ...stated] = rest.slice(13);
       const [fixed, expected, oneOff = null, entitled = null, on, kind, beitrag, zuschuss] = stated;
       const values = RECHENGROESSEN[yearOf(on) ?? ''];
@@ -2451,7 +2480,7 @@ function rechtsanspruchUeber(bound: 'minijob' | 'uebergangsbereich'): HintTest {
       return {
         holds: paid <= limit && (bound === 'minijob' || paid > lower) && monthly(claim) > limit,
         detail: [
-          `Angegeben: ${euro(gross)} im Monat. ${hours(own)} Wochenstunden × ${euro(rate)}${rate === minimum ? ' (gesetzlicher Mindestlohn)' : ''} × 13 : 3 = ${euro(claim)} im Monat${counted === claim ? '' : `, mit Einmalzahlungen und betrieblicher Altersversorgung gerechnet ${euro(counted)}`}; ${name}: ${euro(limit)}.`,
+          `Angegeben: ${euro(gross)} im Monat. ${hours(twoDecimals(own))} Wochenstunden × ${euro(rate)}${rate === minimum ? ' (gesetzlicher Mindestlohn)' : ''} × 13 : 3 = ${euro(claim)} im Monat${counted === claim ? '' : `, mit Einmalzahlungen und betrieblicher Altersversorgung gerechnet ${euro(counted)}`}; ${name}: ${euro(limit)}.`,
         ],
       };
     },

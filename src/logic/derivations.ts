@@ -14,11 +14,13 @@ import {
   ruleHolds,
   shorterThanAYear,
   taxedBav,
+  TOGETHER_NOTE,
   valuesOf,
   vwlAsPay,
   withBav,
   WITHOUT_BAV_NOTE,
   type JobsKept,
+  type PayReading,
   type Reading,
 } from './hints';
 import type { Derivation, DerivationRule, FormDefinition, Questionnaire } from './model';
@@ -101,6 +103,7 @@ export function derive(
   const term = shorterThanAYear(definition, values);
   const taxed = taxedBav(definition, values);
   const vwl = vwlAsPay(values);
+  const morePay = [term, taxed, vwl].flatMap((reading) => reading ?? []);
   const evaluate = (derivation: Derivation): DerivationResult => {
     if (excluded.length > 0) {
       return result(derivation, 'excluded', 'Sonderfall – bitte selbst beurteilen.', {
@@ -149,6 +152,16 @@ export function derive(
     const withTaxed =
       taxed && first((types, args) => taxed.read(types, filled(types, args)))?.value;
     const withVwl = vwl && first((types, args) => vwl.read(types, filled(types, args)))?.value;
+    // Each may stay within a limit that they exceed together (audit 2026-12-25).
+    const allOf = (readings: readonly PayReading[]) =>
+      first((types, args) =>
+        readings.reduce((read, more) => more.read(types, read), filled(types, args)),
+      )?.value;
+    const together = morePay.length < 2 ? undefined : allOf(morePay);
+    const needed = () => {
+      const some = morePay.filter((one) => allOf(morePay.filter((r) => r !== one)) !== together);
+      return some.length > 0 ? some : morePay;
+    };
     const jobsKept = (kept: JobsKept, dates: readonly string[]) =>
       dates.length === 0
         ? undefined
@@ -170,6 +183,9 @@ export function derive(
       ...(vwl === undefined || withVwl === undefined || withVwl === complete
         ? []
         : [vwl.note(shownValue(withVwl))]),
+      ...(together === undefined || [complete, inTerm, withTaxed, withVwl].includes(together)
+        ? []
+        : [TOGETHER_NOTE(needed(), shownValue(together))]),
       ...(withLater === undefined || withLater === value
         ? []
         : [LATER_JOBS_NOTE(later, shownValue(withLater))]),

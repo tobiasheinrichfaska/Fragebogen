@@ -160,13 +160,15 @@ function inYear(von: IsoDate, bis: IsoDate, year: number): Period | undefined {
 
 export type Zeitgrenze = 'eingehalten' | 'ueberschritten' | 'offen';
 
-/** At least and at most so many working days. */
+/** At least and at most so many working days; without an upper bound where some are not known. */
 type Range = readonly [min: number, max: number];
 
 interface Sum {
   tage: number;
-  arbeitstage: Range | undefined;
+  arbeitstage: Range;
 }
+
+const unbekannt = ({ arbeitstage }: Sum) => arbeitstage[1] === Infinity;
 
 /**
  * The working days of a period that fall into one calendar year. The form asks for one number, so
@@ -177,8 +179,8 @@ function workingDaysInYear(
   arbeitstage: number | undefined,
   [von, bis]: Period,
   [from, to]: Period,
-): Range | undefined {
-  if (arbeitstage === undefined) return undefined;
+): Range {
+  if (arbeitstage === undefined) return [0, Infinity];
   if (von === from && bis === to) return [arbeitstage, arbeitstage];
   const inside = between(from, to);
   const outside = between(von, bis) - inside;
@@ -201,7 +203,7 @@ function addedUp(job: ShortTermJob, rows: readonly EarlierJob[]): Sum | undefine
     if (!part) continue;
     tage += kalendertage(...part);
     const days = workingDaysInYear(row.arbeitstage, [row.von, row.bis], part);
-    arbeitstage = arbeitstage && days && [arbeitstage[0] + days[0], arbeitstage[1] + days[1]];
+    arbeitstage = [arbeitstage[0] + days[0], arbeitstage[1] + days[1]];
   }
   return { tage, arbeitstage };
 }
@@ -239,21 +241,28 @@ function currentRows(job: ShortTermJob): EarlierJob[] {
   });
 }
 
-/** Over both limits: more than 90 calendar days and more than 70 working days (B 2.3.1, 2.3.2). */
+/**
+ * Over both limits: more than 90 calendar days and more than 70 working days (B 2.3.1, 2.3.2). Known
+ * working days alone may exceed theirs, whatever the unknown ones are (audit 2026-12-25).
+ */
 function over(sum: Sum, limits: Limits): Zeitgrenze {
   if (sum.tage <= limits.tage) return 'eingehalten';
-  if (sum.arbeitstage === undefined) return 'offen';
   const [min, max] = sum.arbeitstage;
   if (min > limits.arbeitstage) return 'ueberschritten';
   return max <= limits.arbeitstage ? 'eingehalten' : 'offen';
 }
 
-const sumText = ({ tage, arbeitstage }: Sum) => {
-  if (arbeitstage === undefined) return `${tage} Kalendertage`;
+const sumText = (sum: Sum) => {
+  const { tage, arbeitstage } = sum;
   const [min, max] = arbeitstage;
+  if (unbekannt(sum)) {
+    return `${tage} Kalendertage${min === 0 ? '' : `, mindestens ${min} Arbeitstage`}`;
+  }
   return `${tage} Kalendertage, ${min === max ? '' : `${min} bis `}${max} Arbeitstage`;
 };
 
+const ARBEITSTAGE_FEHLEN = (limit: number) =>
+  `Die Arbeitstage dieser oder einer früheren Beschäftigung sind nicht bekannt; sind es zusammen mehr als ${limit}, ist sie nicht kurzfristig.`;
 const JAHRESWECHSEL =
   'Wie viele Arbeitstage bei einer Beschäftigung über den Jahreswechsel in dieses Kalenderjahr fallen, ist nicht bekannt';
 
@@ -315,7 +324,9 @@ function zeitgrenzeMitFrueheren(job: ShortTermJob): { status: Zeitgrenze; detail
     status,
     detail: [
       `Mit den früheren Aushilfen im Kalenderjahr zusammen ${sumText(sum)}; Grenze ${limits.text} (Geringfügigkeits-Richtlinien B 2.3.2).`,
-      ...(status === 'offen' && sum.arbeitstage ? [`${JAHRESWECHSEL}.`] : []),
+      ...(status === 'offen'
+        ? [unbekannt(sum) ? ARBEITSTAGE_FEHLEN(limits.arbeitstage) : `${JAHRESWECHSEL}.`]
+        : []),
     ],
   };
 }
@@ -334,7 +345,8 @@ export function regelmaessig(job: ShortTermJob): boolean {
  * Berufsmäßig from the earlier jobs (B 2.3.3.3): all jobs of the calendar year except Minijobs and
  * short-term jobs within the pay limit — jobs abroad included (B 2.3.3.6), and times registered as
  * looking for work or training without a job, an answer since the Personalfragebogen 1.4.0 —
- * together with this one more than 90 calendar days and 70 working days. Missing working days: judged by the days, open.
+ * together with this one more than 90 calendar days and 70 working days. Missing working days: judged by
+ * the days, open, unless the known ones alone are more than 70.
  * Where only their split at the turn of the year decides, it does not hold, open: the choice stands.
  */
 export function berufsmaessigNachVorbeschaeftigungen(
@@ -376,7 +388,7 @@ export function berufsmaessigNachVorbeschaeftigungen(
     };
   const status = over(sum, limitsOf(job));
   const counted = `früheren, nicht geringfügigen Beschäftigungen${rows.some((row) => row.art === 'arbeitsuchend') ? ' und den Zeiten als arbeit- oder ausbildungsuchend' : ''} im Kalenderjahr`;
-  if (status === 'offen' && sum.arbeitstage) {
+  if (status === 'offen' && !unbekannt(sum)) {
     return {
       holds: false,
       uncertain: true,

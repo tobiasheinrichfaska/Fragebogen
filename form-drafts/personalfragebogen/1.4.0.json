@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T12:56",
+  "revised": "2026-12-25T13:12",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -8421,6 +8421,70 @@
       "source": "§ 14 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.1"
     },
     {
+      "id": "weitereBezuegeImUebergangsbereich",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["minijob", "svpflichtig", "werkstudent", "pruefen"]
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "field": "agSachbezuege",
+                "answered": true
+              },
+              {
+                "field": "agWeitereBezuege",
+                "answered": true
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "field": "agSvAusland",
+                  "equals": true
+                },
+                {
+                  "field": "status",
+                  "equals": "ausbildungAnderswo"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "imUebergangsbereich",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "elternzeitAnderswo"
+        ]
+      },
+      "message": "Das angegebene Entgelt liegt, mit den anderen versicherungspflichtigen Beschäftigungen zusammen, im Übergangsbereich, vereinbart sind aber auch Sachbezüge oder weitere Bezüge. Was davon regelmäßiges, beitragspflichtiges Arbeitsentgelt ist, zählt mit (zum Beispiel feste Zulagen oder der geldwerte Vorteil eines Dienstwagens): Liegt das Entgelt damit über 2.000 € im Monat, gilt der Übergangsbereich nicht (Kennzeichen 0). Ein festes Monatsentgelt enthält sie nicht, der Vorschlag rechnet dann ohne sie: bitte nachrechnen. Im erwarteten Monatsverdienst (Stundenlohn, Leistungslohn, Pauschale) sollen sie schon stecken: bitte klären und nur nachrechnen, was fehlt. In einer kurzfristigen Beschäftigung (Personengruppe 110) spielt das keine Rolle.",
+      "source": "§ 14, § 20 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.1"
+    },
+    {
       "id": "entgeltAnspruchUeberUebergangsbereich",
       "when": {
         "all": [
@@ -9361,7 +9425,7 @@
           }
         ]
       },
-      "message": "Altersvollrente oder Pension wegen Alters: Versicherungsfreiheit wegen des Alters in der Renten- und Arbeitslosenversicherung prüfen. Mit einer Altersvollrente beginnt sie in beiden Zweigen erst mit dem Monat nach Erreichen der Regelaltersgrenze; mit einer Pension gilt das nur für die Arbeitslosenversicherung, in der Rentenversicherung schon vorher. Ab dann fallen die Arbeitgeberanteile weiter an (außer in einer kurzfristigen Beschäftigung), und ein Wunsch, auf die Freiheit in der Rentenversicherung zu verzichten, ist zu beachten.",
+      "message": "Altersvollrente oder Pension wegen Alters: Versicherungsfreiheit wegen des Alters in der Renten- und Arbeitslosenversicherung prüfen. Mit einer Altersvollrente beginnt sie in beiden Zweigen erst mit dem Monat nach Erreichen der Regelaltersgrenze; mit einer Pension gilt das nur für die Arbeitslosenversicherung, in der Rentenversicherung schon vorher. Ab dann fallen die Arbeitgeberanteile weiter an (außer in einer kurzfristigen Beschäftigung; im Minijob nur der Pauschalbeitrag zur Rentenversicherung, denn arbeitslosenversicherungsfrei ist er ohnehin), und ein Wunsch, auf die Freiheit in der Rentenversicherung zu verzichten, ist zu beachten.",
       "source": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI, § 28 Abs. 1 Nr. 1 SGB III"
     },
     {
@@ -9738,6 +9802,23 @@
       },
       "message": "Die Person ist im Alter rentenversicherungsfrei (Altersvollrente, Versorgung wegen Alters, bis zur Regelaltersgrenze nie versichert oder Beiträge erstattet) und möchte trotzdem Rentenbeiträge zahlen; die unterschriebene Verzichtserklärung auf Papier liegt noch nicht vor. Solange die Beschäftigung kurzfristig ist (Personengruppe 110), braucht es sie nicht: Dort fallen keine Rentenbeiträge an, der Verzicht wirkt nicht.",
       "source": "§ 5 Abs. 2, Abs. 4 Satz 2 SGB VI"
+    },
+    {
+      "id": "verzichtOhneWunsch",
+      "when": {
+        "all": [
+          {
+            "field": "agUnterlagen",
+            "contains": "rvVerzicht"
+          },
+          {
+            "field": "rvVerzicht",
+            "equals": "nein"
+          }
+        ]
+      },
+      "message": "Eine unterschriebene Verzichtserklärung liegt vor, die Person gibt im Fragebogen aber an, keine Rentenbeiträge zahlen zu wollen; der Vorschlag folgt dieser Angabe. Maßgeblich ist die Erklärung gegenüber dem Arbeitgeber; sie wirkt für die Zukunft und bindet für die Dauer der Beschäftigung: Dann gilt 120 statt 119 mit Rentenversicherung 1 statt 3, in einem Minijob 109 mit 1 statt 5. In einer kurzfristigen Beschäftigung (Personengruppe 110) wirkt der Verzicht nicht. Bitte klären.",
+      "source": "§ 5 Abs. 4 Satz 2, 3 SGB VI"
     },
     {
       "id": "kinderNachweise",
@@ -12825,8 +12906,26 @@
             "in": ["ausbildung", "dualesStudium", "freiwilligendienst"]
           },
           {
-            "field": "agPraktikumArt",
-            "equals": "pflichtVorNach"
+            "all": [
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtVorNach"
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "field": "status",
+                      "equals": "schueler"
+                    },
+                    {
+                      "field": "schulart",
+                      "equals": "allgemein"
+                    }
+                  ]
+                }
+              }
+            ]
           }
         ]
       },
@@ -13052,6 +13151,20 @@
             "not": {
               "field": "status",
               "equals": "student"
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "field": "status",
+                  "equals": "schueler"
+                },
+                {
+                  "field": "schulart",
+                  "equals": "allgemein"
+                }
+              ]
             }
           }
         ]
@@ -15706,7 +15819,7 @@
           "reason": "Minijob: regelmäßiges Arbeitsentgelt bis zur Geringfügigkeitsgrenze."
         },
         {
-          "reason": "Auf mehr als drei Monate (in der Landwirtschaft 15 Wochen) befristet, nach der vereinbarten Arbeitszeit aber voraussichtlich auf höchstens 70 Arbeitstage (in der Landwirtschaft 90), und kein Anzeichen für Berufsmäßigkeit: Beide Zeitgrenzen gelten gleichwertig (Geringfügigkeits-Richtlinien B 2.3.1, B 2.3.4). Steht das im Voraus fest, ist die Beschäftigung unabhängig vom Verdienst kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV) –, auch vor der Werkstudentenregel (Rundschreiben Studenten und Praktikanten Tz. C 1). Bitte die Arbeitstage klären, bezahlte Urlaubstage zählen mit, und nach früheren Beschäftigungen im Kalenderjahr fragen, wenn hier keine stehen: Sie zählen für die Zeitgrenze mit und können die Beschäftigung berufsmäßig machen (B 2.3.2, B 2.3.3.3).",
+          "reason": "Befristet, allein oder mit den früheren Beschäftigungen im Kalenderjahr über der Zeitgrenze von drei Monaten (in der Landwirtschaft 15 Wochen), nach der vereinbarten Arbeitszeit aber voraussichtlich oder möglicherweise auf zusammen höchstens 70 Arbeitstage (in der Landwirtschaft 90), und kein anderes Anzeichen für Berufsmäßigkeit: Beide Zeitgrenzen gelten gleichwertig (Geringfügigkeits-Richtlinien B 2.3.1, B 2.3.2, B 2.3.4). Steht das im Voraus fest, ist die Beschäftigung unabhängig vom Verdienst kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV) –, auch vor der Werkstudentenregel (Rundschreiben Studenten und Praktikanten Tz. C 1). Bitte die Arbeitstage klären, bezahlte Urlaubstage zählen mit, und nach früheren Beschäftigungen im Kalenderjahr fragen, wenn hier keine stehen: Sie zählen für die Zeitgrenze mit und können die Beschäftigung berufsmäßig machen (B 2.3.2, B 2.3.3.3).",
           "when": {
             "all": [
               {
@@ -15787,6 +15900,105 @@
               "agArbeitstageJahr",
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Befristet, allein oder mit den früheren Beschäftigungen im Kalenderjahr über der Zeitgrenze von drei Monaten (in der Landwirtschaft 15 Wochen), nach der vereinbarten Arbeitszeit aber voraussichtlich oder möglicherweise auf zusammen höchstens 70 Arbeitstage (in der Landwirtschaft 90), und kein anderes Anzeichen für Berufsmäßigkeit: Beide Zeitgrenzen gelten gleichwertig (Geringfügigkeits-Richtlinien B 2.3.1, B 2.3.2, B 2.3.4). Steht das im Voraus fest, ist die Beschäftigung unabhängig vom Verdienst kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV) –, auch vor der Werkstudentenregel (Rundschreiben Studenten und Praktikanten Tz. C 1). Bitte die Arbeitstage klären, bezahlte Urlaubstage zählen mit, und nach früheren Beschäftigungen im Kalenderjahr fragen, wenn hier keine stehen: Sie zählen für die Zeitgrenze mit und können die Beschäftigung berufsmäßig machen (B 2.3.2, B 2.3.3.3).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "not": {
+                  "field": "agAnlass",
+                  "equals": "aenderung"
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigNachArbeitstagen",
+            "args": [
+              "agArbeitstageFest",
+              "agArbeitstageProWoche",
+              "agArbeitstageZyklus",
+              "agZyklusWochen",
+              "agArbeitstageJahr",
+              "agBeschaeftigungsbeginn",
+              "agPraktikumBis",
               "agKurzfristigArbeitstage",
               "agRahmenvereinbarung",
               "agBefristet",
@@ -20344,42 +20556,53 @@
           "check": true
         },
         {
+          "check": true,
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "svpflichtig"
+              },
+              {
+                "field": "weitereBeschaeftigung",
+                "equals": true
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "in": ["altersvoll", "versorgungswerkAlter"]
+                  },
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "hoechstensGeringfuegigkeitsgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss"
+            ]
+          },
+          "reason": "Kein Minijob: Allein hält das Entgelt die Geringfügigkeitsgrenze ein, mit den anderen Beschäftigungen zusammengerechnet nicht (§ 8 Abs. 2 SGB IV)."
+        },
+        {
           "value": "101",
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "field": "rentenart",
@@ -20460,38 +20683,8 @@
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "field": "rentenart",
@@ -20770,38 +20963,8 @@
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "field": "rentenart",
@@ -21096,38 +21259,8 @@
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "any": [
@@ -21228,38 +21361,8 @@
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "any": [
@@ -21360,38 +21463,8 @@
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "field": "rentenart",
@@ -21726,38 +21799,8 @@
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "any": [
@@ -21850,38 +21893,8 @@
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "any": [
@@ -22154,38 +22167,8 @@
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "any": [
@@ -22225,38 +22208,8 @@
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "field": "rentenart",
@@ -22301,38 +22254,8 @@
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "field": "rentenart",
@@ -22581,38 +22504,8 @@
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      },
-                      {
-                        "not": {
-                          "any": [
-                            {
-                              "field": "agMonatsentgelt",
-                              "greaterThan": "633"
-                            },
-                            {
-                              "field": "agErwartetMonat",
-                              "greaterThan": "633"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
                 "field": "rentenart",
@@ -24776,7 +24669,7 @@
           "check": true
         },
         {
-          "reason": "Nach der vereinbarten Arbeitszeit voraussichtlich auf höchstens 70 Arbeitstage (in der Landwirtschaft 90) befristet: Ist die Beschäftigung kurzfristig (Personengruppe 110, siehe dort), fallen keine Beiträge an, Beitragsgruppen 0000 (Geringfügigkeits-Richtlinien B 2.3.1).",
+          "reason": "Nach der vereinbarten Arbeitszeit voraussichtlich oder möglicherweise auf höchstens 70 Arbeitstage (in der Landwirtschaft 90) befristet: Ist die Beschäftigung kurzfristig (Personengruppe 110, siehe dort), fallen keine Beiträge an, Beitragsgruppen 0000 (Geringfügigkeits-Richtlinien B 2.3.1).",
           "when": {
             "all": [
               {
@@ -24857,6 +24750,105 @@
               "agArbeitstageJahr",
               "agBeschaeftigungsbeginn",
               "agBefristetBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung"
+            ]
+          },
+          "check": true
+        },
+        {
+          "reason": "Nach der vereinbarten Arbeitszeit voraussichtlich oder möglicherweise auf höchstens 70 Arbeitstage (in der Landwirtschaft 90) befristet: Ist die Beschäftigung kurzfristig (Personengruppe 110, siehe dort), fallen keine Beiträge an, Beitragsgruppen 0000 (Geringfügigkeits-Richtlinien B 2.3.1).",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              },
+              {
+                "not": {
+                  "field": "agAnlass",
+                  "equals": "aenderung"
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigNachArbeitstagen",
+            "args": [
+              "agArbeitstageFest",
+              "agArbeitstageProWoche",
+              "agArbeitstageZyklus",
+              "agZyklusWochen",
+              "agArbeitstageJahr",
+              "agBeschaeftigungsbeginn",
+              "agPraktikumBis",
               "agKurzfristigArbeitstage",
               "agRahmenvereinbarung",
               "agBefristet",
@@ -43532,10 +43524,18 @@
       },
       {
         "id": "rvVerzicht",
-        "label": "Verzicht auf die Rentenversicherungsfreiheit gewünscht oder Beratung dazu",
+        "label": "Verzicht auf die Rentenversicherungsfreiheit gewünscht, Beratung dazu oder schon erklärt",
         "when": {
-          "field": "rvVerzicht",
-          "in": ["ja", "beratung"]
+          "any": [
+            {
+              "field": "rvVerzicht",
+              "in": ["ja", "beratung"]
+            },
+            {
+              "field": "agUnterlagen",
+              "contains": "rvVerzicht"
+            }
+          ]
         }
       },
       {

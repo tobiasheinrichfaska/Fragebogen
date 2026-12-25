@@ -310,6 +310,7 @@ const CASES: Record<string, Row[]> = {
         agBeschaeftigungsbeginn: '2026-07-01',
         agPraktikumArt: 'freiwillig',
         agPraktikumBis: '2026-09-30',
+        agArbeitstageProWoche: '5.0',
         agVorlesungszeitStunden: '40.00',
         agRandzeiten: false,
       }),
