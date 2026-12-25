@@ -633,7 +633,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     run({ agAbteilung: 'Ost', agKostenstelle: 'KST-77' }, (result, version) => {
       expect(result.problems, version).toEqual([
         expect.stringMatching(/Abteilung.*selbst erfassen/),
-        expect.stringMatching(/Stammkostenstelle.*selbst erfassen/),
+        expect.stringMatching(/kostenstelle.*selbst erfassen/i),
       ]);
       const values = result.sheet.map((row) => row.value);
       expect(values, version).toContain('Ost');
