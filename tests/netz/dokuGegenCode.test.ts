@@ -90,7 +90,7 @@ describe('versions the documents name', () => {
   });
 
   it('the row of form-drafts/ lists exactly the drafts', () => {
-    expect(drafts.size).toBeGreaterThan(3);
+    expect(drafts.size).toBeGreaterThan(0);
     expect(listedDrafts(row('form-drafts/')).sort()).toEqual(all(drafts));
   });
 
@@ -111,7 +111,7 @@ describe('versions the documents name', () => {
       ...[limits, ...others.map(read)].flatMap((text) => text.split(/\n\n|\n(?=[-|])/)),
     ];
     const found = paragraphs.map((text) => claims(text, published, drafts));
-    expect(found.reduce((sum, { read: n }) => sum + n, 0)).toBeGreaterThan(20);
+    expect(found.reduce((sum, { read: n }) => sum + n, 0)).toBeGreaterThan(10);
     expect(found.flatMap(({ wrong }) => wrong)).toEqual([]);
   });
 

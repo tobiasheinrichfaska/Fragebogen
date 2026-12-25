@@ -10,6 +10,7 @@ import {
   parseExportMappings,
   type ExportMapping,
 } from '../../src/logic/exportMapping';
+import { RARE_CASE } from '../../src/logic/derivations';
 import { fieldsById } from '../../src/logic/form';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import {
@@ -290,6 +291,10 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
       gleitzeit: { answers: { agWochenstunden: '33,25' }, value: '33,25' },
       vertrauen: { answers: { agWochenstunden: '33,25' }, value: '33,25' },
     };
+    /** The kind of employment that goes with the pay: another one is a contradiction to clear up first. */
+    const fitting: Record<string, Answers> = {
+      ausbildungsverguetung: { agBeschaeftigungsart: 'ausbildung' },
+    };
     const named = new Set<string>();
     for (const target of mappedForms().filter((f) => f.definition.id === 'personalfragebogen')) {
       const mapping = mappings.find((m) => mappingFor(m, target.definition)) as ExportMapping;
@@ -301,7 +306,11 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
         for (const { id: option, label } of options) {
           const own = written[option];
           let answered = q;
-          for (const [field, value] of Object.entries({ [id]: option, ...own?.answers })) {
+          for (const [field, value] of Object.entries({
+            ...fitting[option],
+            [id]: option,
+            ...own?.answers,
+          })) {
             answered = ok(setValue(answered, target, 'arbeitgeber', field, value));
           }
           const result = buildLugImport(answered, target.definition, mapping, {
@@ -316,7 +325,12 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
             expect(values, at).toContain(own.value);
           } else {
             named.add(option);
-            expect(result.problems, at).toEqual([expect.stringContaining(`„${label}“`)]);
+            // Without pay in an ordinary job, 1.4.0 leaves a proposal open until that is cleared up.
+            const open = option === 'keines' ? 'Vorschlag „?“ ist noch offen' : undefined;
+            expect(
+              result.problems.filter((p) => open === undefined || !p.endsWith(open)),
+              at,
+            ).toEqual([expect.stringContaining(`„${label}“`)]);
           }
         }
       }
@@ -445,7 +459,13 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
       expect(named(result, 'passt nicht zum Vorschlag „Personengruppe“ (101)'), version).toBe(2);
       expect(named(result, 'nach dem Vorschlag „Personengruppe“ (101) nötig'), version).toBe(1);
       expect(result.text ?? '', version).not.toContain(';11/2026;12345678');
-      expect(result.checks, version).toEqual([expect.stringMatching(/^Personengruppe: 101 /)]);
+      const rare = formVersion('personalfragebogen', version).definition.commonCases
+        ? [RARE_CASE]
+        : [];
+      expect(result.checks, version).toEqual([
+        ...rare,
+        expect.stringMatching(/^Personengruppe: 101 /),
+      ]);
     });
     // A privately insured person: the main insurer (pension insurance) is missing all the same.
     everyVersion(
@@ -576,7 +596,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     });
   }, 60_000);
 
-  // Audit 2026-12-25: draft 1.4.0 asks for the wage tax of a Werkstudent job and of an internship
+  // Audit 2026-12-25: 1.4.0 asks for the wage tax of a Werkstudent job and of an internship
   // nobody prescribes too; the mapping read it only for a Minijob, an Aushilfe or an open kind.
   it('names the flat tax and its shifting in a Werkstudent job and a voluntary internship', () => {
     const target = formVersion('personalfragebogen', '1.4.0');

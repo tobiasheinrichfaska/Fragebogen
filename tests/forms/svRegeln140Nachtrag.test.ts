@@ -1,4 +1,4 @@
-// Personalfragebogen draft 1.4.0: what the form itself says after the findings of 2026-12-25 — a rule
+// Personalfragebogen 1.4.0: what the form itself says after the findings of 2026-12-25 — a rule
 // text, the kinds of Pension offered, a limit. The cases with their proposals and hints lie in
 // tests/faelle/personalfragebogen/. Fictitious persons. Not legal advice.
 import type { FieldValue } from '../../src/logic/model';

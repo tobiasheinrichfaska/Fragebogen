@@ -1,4 +1,4 @@
-// Personalfragebogen draft 1.4.0 (audit 2026-12-25): the help on the kind of employment and derivation
+// Personalfragebogen 1.4.0 (audit 2026-12-25): the help on the kind of employment and derivation
 // rules that only ask for a check. The cases with their proposals and hints lie in
 // tests/faelle/personalfragebogen/.
 import { describeRule } from '../../src/logic/derivations';

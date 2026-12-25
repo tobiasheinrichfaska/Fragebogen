@@ -1,4 +1,4 @@
-// SEPA-Mandat draft 1.3.0 and Zustimmung draft 1.2.0 (Tobias 2026-12-25) against their published
+// SEPA-Mandat 1.3.0 and Zustimmung 1.2.0 (Tobias 2026-12-25) against their published
 // predecessors: the privacy notices name the right to data portability (Art. 13 Abs. 2 Buchst. b, Art.
 // 20 DSGVO) and when the browser memory is deleted; the Zustimmung says truthfully who sees the
 // restrictions of the Kanzlei (the check hint itself: vorlageNachUnterschrift.test.ts).

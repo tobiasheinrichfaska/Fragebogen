@@ -1,4 +1,4 @@
-// Personalfragebogen draft 1.4.0, decision of Tobias of 2026-12-25: everyone is asked about a Pension.
+// Personalfragebogen 1.4.0, decision of Tobias of 2026-12-25: everyone is asked about a Pension.
 // Here only how the answer comes over from an older file; the proposals and hints stand as cases in
 // tests/faelle/personalfragebogen/. Fictitious persons.
 import { prefillFrom } from '../../src/logic/prefill';

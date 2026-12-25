@@ -66,7 +66,7 @@ const PERSONALFRAGEBOGEN: ReadByPeople = {
 const UNTERLAGEN =
   'agUnterlagen[arbeitsvertrag,lstbVorarbeitgeber,steuerId,svAusweis,kvNachweis,pkvBescheinigung,schulbescheinigung,immatrikulation,rentenbescheid,pensionsbescheid,schwerbehindertenausweis,kinderNachweise,a1,aufenthaltstitel,jarbschg,vwlVertrag,bav,elternzeitZustimmung,kirchensteuer,versorgungswerkBefreiung,sozialkasse]';
 
-/** Per form; the drafts and the newest published versions must agree with it exactly. */
+/** Per form; the newest version, a draft included, must agree with it exactly. */
 export const READ_BY_PEOPLE: Readonly<Record<string, ReadByPeople>> = {
   personalfragebogen: {
     ...PERSONALFRAGEBOGEN,
@@ -594,8 +594,8 @@ export const GATES: Readonly<Record<string, ReadByPeople>> = {
   },
 };
 
-/** What only the newer draft reads: a published version is frozen, the way out is its successor. */
-export const PUBLISHED_UNREAD: Readonly<Record<string, readonly string[]>> = {
+/** What only the newest version reads: the one before is frozen, the way out is its successor. */
+export const PREVIOUS_UNREAD: Readonly<Record<string, readonly string[]>> = {
   'dienstwagen 1.2.0': ['agPauschal15'],
   'personalfragebogen 1.3.0': [
     'schulart[beruflich,abend]',
@@ -632,8 +632,8 @@ export const PUBLISHED_UNREAD: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-/** Contradictions a published version does not name; its draft does. Keyed like above. */
-export const PUBLISHED_SILENT: Readonly<Record<string, readonly string[]>> = {
+/** Contradictions the version before does not name; the newest does. Keyed like above. */
+export const PREVIOUS_SILENT: Readonly<Record<string, readonly string[]>> = {
   'dienstwagen 1.2.0': [
     'Fahrtenbuch against the proposed rate',
     'handed over before it was registered',
