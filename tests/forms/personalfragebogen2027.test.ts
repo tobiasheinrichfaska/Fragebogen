@@ -428,9 +428,9 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
           // Its optional arguments are the hours and weeks of a shift cycle (1.4.0).
           call.fn !== 'werkstudentenprivilegNachArbeitszeit' &&
           // Its optional arguments are the kind of the other jobs and parental leave (1.4.0).
-          call.fn !== 'ueberBeitragsbemessungsgrenze' &&
+          !/^ueberBeitragsbemessungsgrenze(OhneKurzfristige)?$/.test(call.fn) &&
           // Theirs are earlier time with this employer, parental leave, other Minijobs and pensions (1.4.0).
-          !/^(nichtK|k)urzfristigGegeben|^kurzfristigBefristet|^geringfuegig(Entlohnt|NebenKurz)|^unstaendigStattKurz/.test(
+          !/^(nichtK|k)urzfristigGegeben|^kurzfristigBefristet|^minijobStattKurz|^geringfuegig(Entlohnt|NebenKurz)|^unstaendigStattKurz/.test(
             call.fn,
           ) &&
           !/^(nichtI|i)mUebergangsbereich(MitAnderen|$)|^werkstudentenprivileg.*OhneGeringf|^kuerzerAlsEineWocheOhneMinijob$|^nurZusammenKeinMinijob$/.test(

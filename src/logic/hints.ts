@@ -2010,6 +2010,29 @@ function weitergehendeBeschaeftigung(test: HintTest, mode: 'gegeben' | 'werkstud
   };
 }
 
+/**
+ * A Minijob that is not short-term, so that an exemption from the RV can matter (§ 6 Abs. 1b SGB VI;
+ * audit 2026-12-25). An open time limit does not rule it out. Arguments: the end of an internship and
+ * the fixed term, read for a job without an end of its own as Aushilfe — a Werkstudent job or an
+ * internship nobody prescribes, short-term up to three months —, then those of the short-term tests.
+ */
+const minijobStattKurzfristig: HintTest = {
+  args: ['date', 'date', ...KURZFRISTIG_ARGS],
+  optional: KURZFRISTIG_OPTIONAL,
+  describe: ([internship = '', until = '', ...labels]) =>
+    `${geringfuegigNebenKurzfristigen.describe(labels)}, aber nicht kurzfristig (Ende laut „${labels[1] ?? ''}“, „${internship}“ oder „${until}“)`,
+  run: ([internship = null, until = null, ...values], takenUp) => {
+    const [start = null, end = null, ...rest] = values;
+    const shortTerm =
+      end === null
+        ? kurzfristigkeit('werkstudent').run([start, internship ?? until, ...rest])
+        : kurzfristigkeit('gegeben').run(values);
+    return shortTerm?.holds && !shortTerm.uncertain
+      ? { holds: false, detail: [] }
+      : geringfuegigNebenKurzfristigen.run([start, end ?? internship ?? until, ...rest], takenUp);
+  },
+};
+
 const kurzfristigAlsMinijobMitAnderem = (mode: 'nebenBefreitem' | 'ohneAnderen') =>
   mitAnderemMinijob(
     geringfuegigNebenKurzfristigen,
@@ -2591,6 +2614,53 @@ const pluginHalberAnsatz: HintTest = {
   },
 };
 
+// From 2027 the BBG of the Pflegeversicherung (§ 55 Abs. 2 SGB XI) lies below the one of the
+// Krankenversicherung (§ 223 Abs. 4 SGB V): the lower one counts, both are named.
+const ueberBeitragsbemessungsgrenze = overLimit(
+  (year) => {
+    const kv = rechengroesse(year, 'bbgKvMonat');
+    const pv = rechengroesse(year, 'bbgPvMonat');
+    const rv = rechengroesse(year, 'bbgRvMonat');
+    if (kv === undefined || pv === undefined || rv === undefined) return undefined;
+    const rest = `Renten- und Arbeitslosenversicherung: ${euro(rv)}`;
+    return kv === pv
+      ? {
+          monthly: kv,
+          label: `Beitragsbemessungsgrenze Kranken- und Pflegeversicherung (${rest})`,
+        }
+      : pv < kv
+        ? {
+            monthly: pv,
+            label: `Beitragsbemessungsgrenze Pflegeversicherung (Krankenversicherung: ${euro(kv)}; ${rest})`,
+          }
+        : {
+            monthly: kv,
+            label: `Beitragsbemessungsgrenze Krankenversicherung (Pflegeversicherung: ${euro(pv)}; ${rest})`,
+          };
+  },
+  ([own = '', others = '', on = '', art, leave]) =>
+    `„${own}“ und „${others}“${art === undefined ? '' : ` (ohne Bezüge als Beamtin oder Beamter und kurzfristige Beschäftigungen laut „${art}“)`}${leaveText(leave)} zusammen die Beitragsbemessungsgrenze der Kranken- oder Pflegeversicherung des Jahres von „${on}“ übersteigen`,
+);
+
+/**
+ * The same only where contributions are due from this job: not for an Aushilfe that is short-term
+ * (audit 2026-12-25). Arguments: those of the test, then those of the short-term tests with the end
+ * of the Aushilfe, so that no other kind of job counts as one.
+ */
+const ueberBeitragsbemessungsgrenzeOhneKurzfristige: HintTest = {
+  args: [...ueberBeitragsbemessungsgrenze.args, ...KURZFRISTIG_ARGS],
+  optional: KURZFRISTIG_OPTIONAL,
+  describe: (labels) =>
+    `${ueberBeitragsbemessungsgrenze.describe(labels.slice(0, ueberBeitragsbemessungsgrenze.args.length))} und diese Beschäftigung nicht kurzfristig ist`,
+  run: (values) => {
+    const at = ueberBeitragsbemessungsgrenze.args.length;
+    const shortTerm = kurzfristigkeit('gegeben').run(values.slice(at));
+    return shortTerm?.holds && !shortTerm.uncertain
+      ? { holds: false, detail: [] }
+      : ueberBeitragsbemessungsgrenze.run(values.slice(0, at));
+  },
+};
+
 export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   viertelAnsatz,
   pluginHalberAnsatz,
@@ -2649,6 +2719,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
     args: KURZFRISTIG_DATUM_ARGS,
   },
   geringfuegigNebenKurzfristigen,
+  minijobStattKurzfristig,
   kurzfristigGegebenOderGeringfuegig,
   geringfuegigNebenKurzfristigenUndBefreitemMinijob:
     kurzfristigAlsMinijobMitAnderem('nebenBefreitem'),
@@ -2839,33 +2910,8 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
         ? { holds: later > earlier, detail: [] }
         : undefined,
   },
-  // From 2027 the BBG of the Pflegeversicherung (§ 55 Abs. 2 SGB XI) lies below the one of the
-  // Krankenversicherung (§ 223 Abs. 4 SGB V): the lower one counts, both are named.
-  ueberBeitragsbemessungsgrenze: overLimit(
-    (year) => {
-      const kv = rechengroesse(year, 'bbgKvMonat');
-      const pv = rechengroesse(year, 'bbgPvMonat');
-      const rv = rechengroesse(year, 'bbgRvMonat');
-      if (kv === undefined || pv === undefined || rv === undefined) return undefined;
-      const rest = `Renten- und Arbeitslosenversicherung: ${euro(rv)}`;
-      return kv === pv
-        ? {
-            monthly: kv,
-            label: `Beitragsbemessungsgrenze Kranken- und Pflegeversicherung (${rest})`,
-          }
-        : pv < kv
-          ? {
-              monthly: pv,
-              label: `Beitragsbemessungsgrenze Pflegeversicherung (Krankenversicherung: ${euro(kv)}; ${rest})`,
-            }
-          : {
-              monthly: kv,
-              label: `Beitragsbemessungsgrenze Krankenversicherung (Pflegeversicherung: ${euro(pv)}; ${rest})`,
-            };
-    },
-    ([own = '', others = '', on = '', art, leave]) =>
-      `„${own}“ und „${others}“${art === undefined ? '' : ` (ohne Bezüge als Beamtin oder Beamter und kurzfristige Beschäftigungen laut „${art}“)`}${leaveText(leave)} zusammen die Beitragsbemessungsgrenze der Kranken- oder Pflegeversicherung des Jahres von „${on}“ übersteigen`,
-  ),
+  ueberBeitragsbemessungsgrenze,
+  ueberBeitragsbemessungsgrenzeOhneKurzfristige,
   regelaltersgrenzeErreicht: ragTest(
     (reached, on) => reached <= on,
     (birth, on) => `laut „${birth}“ die Regelaltersgrenze am „${on}“ erreicht ist`,

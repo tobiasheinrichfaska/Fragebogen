@@ -1107,6 +1107,9 @@ Key design decisions (details in `docs/plan.md`):
   - A waiver of the freedom from the RV received after the start gives the keys valid up to its receipt (119 with RV 3,
     in a Minijob RV 5), „prüfen“; the second report is only named. For a student over the 26 weeks the
     Personengruppe stays 120, its reason names 119.
+  - Several jobs above the BBG: the hint is left out for an Aushilfe that is short-term; for a short-term Werkstudent job
+    or internship and for a person free in the KV and PV (then only the RV/AV limit counts) its text says so.
+  - How long a fixed term without a Sachgrund lasts is not checked; the help names the limits (§ 14 Abs. 2, 2a, 3 TzBfG).
   - A place of work abroad gives a check hint only; the proposals still assume German law.
   - An Aushilfe, a Werkstudent job or an internship nobody prescribes of under a week that is neither short-term nor a
     Minijob is excluded as unständig (117, 118), a prescribed internship only without studies; in the

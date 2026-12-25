@@ -7,6 +7,7 @@ import { describeRule } from '../../src/logic/derivations';
 import { checkHints } from '../../src/logic/hints';
 import { assess, shownValue, type Answers } from '../support/svCase';
 import {
+  allowance,
   employer,
   exclusions,
   form,
@@ -17,6 +18,7 @@ import {
   proposals,
   shortTerm,
   student,
+  training,
   werkstudent,
   withBoth,
 } from '../support/svRegeln';
@@ -385,6 +387,8 @@ describe('students who are self-employed as well: only where the rule decides', 
 
   it('not for a short-term job', () => {
     expect(asked(student(), werkstudent(until('2026-04-30')))).toEqual([]);
+    const helper = { agKurzfristigBis: '2026-04-30', agKurzfristigArbeitstage: '40' };
+    expect(asked(student(), shortTerm({ ...helper, ...until('2026-04-30') }))).toEqual([]);
   });
 });
 
@@ -452,6 +456,118 @@ describe('a flat-rate wage tax for a Werkstudent or an internship nobody prescri
     expect(told(intern, praktikum(taxed('pauschal20')))).toEqual([]);
     expect(told(intern, praktikum(taxed('pauschal25', short)))).toEqual([]);
     expect(told(student(), werkstudent(taxed('pauschal25', until('2026-04-30'))))).toEqual([]);
+  });
+});
+
+// Audit 2026-12-25: a hint must not ask for something this job has no use for.
+describe('several jobs above the Beitragsbemessungsgrenze: only where contributions are due', () => {
+  const main = person({
+    artLautVereinbarung: 'aushilfe',
+    vorbeschJahr: false,
+    ...others(['svpflichtig', '4500.00']),
+  });
+  const two = {
+    agKurzfristigBis: '2026-04-30',
+    agBefristetBis: '2026-04-30',
+    agKurzfristigArbeitstage: '40',
+    agMonatsentgelt: '1500.00',
+  };
+  const told = (p: Answers, a: Answers) =>
+    hints(p, a).filter((id) => id.startsWith('mehrfachUeberBbg'));
+  const hourly = {
+    agEntgeltArt: 'stundenlohn',
+    agStundenlohn: '20.00',
+    agErwartetMonat: '1500.00',
+  };
+
+  it('not in a short-term job', () => {
+    expect(proposals(main, shortTerm(two))).toBe('110 · 0000');
+    expect(told(main, shortTerm(two))).toEqual([]);
+    expect(told(main, shortTerm({ ...two, ...hourly }))).toEqual([]);
+  });
+
+  it('in one beyond the time limits and in an insured one, fixed or not', () => {
+    const long = { agMonatsentgelt: '1500.00', agKurzfristigArbeitstage: '100' };
+    expect(proposals(main, shortTerm(long))).toMatch(/^101/);
+    for (const a of [
+      shortTerm(long),
+      employer({ agMonatsentgelt: '1500.00' }),
+      employer({ agMonatsentgelt: '1500.00', ...until('2026-04-30') }),
+    ]) {
+      expect(told(main, a)).toEqual(['mehrfachUeberBbgMonatsentgelt']);
+    }
+    expect(told(main, employer(hourly))).toEqual(['mehrfachUeberBbgErwartet']);
+  });
+
+  it('says which limit counts for a person free in the KV and PV', () => {
+    const privat = { ...person(others(['svpflichtig', '1000.00'])), krankenversicherung: 'privat' };
+    for (const pay of [{ agMonatsentgelt: '6600.00' }, { ...hourly, agErwartetMonat: '6600.00' }]) {
+      const [id = ''] = told(privat, employer(pay));
+      expect(hintText(privat, employer(pay), id)).toMatch(
+        /privat versichert.*Grenze der Renten- und Arbeitslosenversicherung/,
+      );
+    }
+  });
+});
+
+describe('a wished exemption from the RV without the request on paper', () => {
+  const wish = (artLautVereinbarung: string): Answers => ({
+    artLautVereinbarung,
+    rvBefreiungWunsch: 'ja',
+  });
+  const missing = (p: Answers, a: Answers) =>
+    hints(p, a).filter((id) => id.startsWith('befreiungsantragFehlt'));
+  const p = person(wish('unbekannt'));
+  const intern = student({ ...wish('praktikum'), praktikumArt: 'freiwillig' });
+  const worker = student(wish('werkstudent'));
+  const short = {
+    agKurzfristigBis: '2026-04-30',
+    agBefristetBis: '2026-04-30',
+    agKurzfristigArbeitstage: '40',
+    agMonatsentgelt: '500.00',
+  };
+  const low = { agMonatsentgelt: '500.00' };
+
+  it.each<[string, Answers, Answers, RegExp]>([
+    ['short-term', p, shortTerm(short), /^110/],
+    ['insured by its pay', p, employer(), /^101/],
+    ['Minijob above the limit', p, minijob({ agMonatsentgelt: '900.00' }), /^101/],
+    ['Werkstudent above the limit', worker, werkstudent(), /^106/],
+    ['Werkstudent of two months', worker, werkstudent({ ...low, ...until('2026-04-30') }), /^110/],
+    [
+      'internship of two months',
+      intern,
+      praktikum({ ...low, agPraktikumBis: '2026-04-30' }),
+      /^110/,
+    ],
+    [
+      'prescribed internship',
+      student(wish('unbekannt')),
+      praktikum({ ...low, agPraktikumArt: 'pflichtStudium' }),
+      /^190/,
+    ],
+    ['training', p, training({ ...allowance('500.00') }), /^102/],
+  ])('is not missing: %s', (_case, who, job, proposed) => {
+    expect(proposals(who, job)).toMatch(proposed);
+    expect(missing(who, job)).toEqual([]);
+  });
+
+  it.each<[string, Answers, Answers, RegExp]>([
+    ['Minijob', p, minijob(), /^109/],
+    ['kind still open', p, employer({ ...low, agBeschaeftigungsart: 'pruefen' }), /^prüfen/],
+    ['called insured', p, employer(low), /^109/],
+    ['called insured, two months', p, employer({ ...low, ...until('2026-04-30') }), /^109/],
+    [
+      'short-term beyond the time limits',
+      p,
+      shortTerm({ ...low, agKurzfristigArbeitstage: '100' }),
+      /^109/,
+    ],
+    ['Werkstudent', worker, werkstudent(low), /^109/],
+    ['internship', intern, praktikum(low), /^109/],
+  ])('is missing: %s', (_case, who, job, proposed) => {
+    expect(proposals(who, job)).toMatch(proposed);
+    expect(missing(who, job)).toHaveLength(1);
   });
 });
 

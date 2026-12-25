@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T01:09",
+  "revised": "2026-12-25T01:16",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -1624,12 +1624,12 @@
           "label": "Pflichtpraktikum",
           "question": "Ist das Praktikum vorgeschrieben?",
           "required": true,
-          "purpose": "Versicherungsfreiheit von Pflichtpraktika und Ausnahmen vom Mindestlohn (§ 22 MiLoG)",
+          "purpose": "Versicherungsfreiheit eines Pflichtpraktikums während des Studiums und Ausnahmen vom Mindestlohn (§ 22 MiLoG)",
           "showIf": {
             "field": "artLautVereinbarung",
             "equals": "praktikum"
           },
-          "because": "Nur bei einem Praktikum kommt es darauf an, ob es vorgeschrieben ist: Pflichtpraktika sind versicherungsfrei und vom Mindestlohn ausgenommen (§ 22 MiLoG). Welche Art von Praktikum es ist, gibt der Arbeitgeber an; liegt sein abgeschlossener Teil vor, wird daraus übernommen, ob es vorgeschrieben ist, und nicht mehr gefragt.",
+          "because": "Nur bei einem Praktikum kommt es darauf an, ob es vorgeschrieben ist: Ein Pflichtpraktikum während des Studiums ist versicherungsfrei, ein vorgeschriebenes Vor- oder Nachpraktikum nicht; beide sind vom Mindestlohn ausgenommen (§ 22 MiLoG). Welche Art von Praktikum es ist, gibt der Arbeitgeber an; liegt sein abgeschlossener Teil vor, wird daraus übernommen, ob es vorgeschrieben ist, und nicht mehr gefragt.",
           "options": [
             {
               "id": "pflicht",
@@ -2413,7 +2413,7 @@
           "type": "choice",
           "label": "Befreiung von der Krankenversicherungspflicht",
           "question": "Hat eine gesetzliche Krankenkasse Sie früher auf Antrag von der Versicherungspflicht befreit?",
-          "help": "Zum Beispiel, weil Ihr Verdienst die Grenze überschritten hatte, wegen Teilzeit, während der Elternzeit oder wegen eines Studiums. Sie haben darüber einen Bescheid bekommen.",
+          "help": "Zum Beispiel, weil die Verdienstgrenze erhöht wurde und Sie dadurch versicherungspflichtig geworden wären, wegen Teilzeit, während der Elternzeit oder wegen eines Studiums. Sie haben darüber einen Bescheid bekommen. Lag nur Ihr Verdienst über der Grenze, wählen Sie „Nein“.",
           "required": true,
           "purpose": "Befreiung von der Versicherungspflicht (§ 8 SGB V); befreite Personen bleiben versicherungsfrei (§ 6 Abs. 3 SGB V)",
           "showIf": {
@@ -4526,7 +4526,7 @@
             "field": "agUeberJaeg",
             "equals": true
           },
-          "because": "Nur wer wegen seines Verdiensts krankenversicherungsfrei ist, kann freiwillig gesetzlich versichert sein; nur dann kommt es auf Firmen- oder Selbstzahler an.",
+          "because": "In einer Beschäftigung ist vor allem freiwillig gesetzlich versichert, wer wegen seines Verdiensts krankenversicherungsfrei ist; dann kommt es auf Firmen- oder Selbstzahler an. Andere freiwillig Versicherte, zum Beispiel hauptberuflich Selbständige, können weniger verdienen; für sie wird hier nicht gefragt.",
           "options": [
             {
               "id": "firmenzahler",
@@ -4743,7 +4743,7 @@
           "type": "number",
           "label": "Wochenstunden in der Vorlesungszeit",
           "question": "Wie viele Stunden pro Woche arbeitet die Person in der Vorlesungszeit?",
-          "help": "Bis 20 Stunden bleiben Studierende in der Kranken-, Pflege- und Arbeitslosenversicherung frei; mehr nur, wenn die Stunden über 20 hinaus am Wochenende, abends oder nachts liegen und die Beschäftigung auf höchstens 26 Wochen befristet ist. Die Stunden weiterer Beschäftigungen gibt die Person selbst an, sie zählen mit.",
+          "help": "Bis 20 Stunden bleiben Studierende in der Kranken-, Pflege- und Arbeitslosenversicherung frei; mehr nur, wenn die Stunden über 20 hinaus am Wochenende, abends oder nachts liegen und die Beschäftigung auf höchstens 26 Wochen befristet ist. Die Stunden weiterer Beschäftigungen gibt die Person selbst an, sie zählen mit. Studiert die Person nicht, tragen Sie die vereinbarten Wochenstunden ein; die Angabe wirkt sich dann nicht aus.",
           "required": true,
           "purpose": "Werkstudentenregel: 20-Wochenstunden-Grenze (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III; Rundschreiben Studenten und Praktikanten Tz. A 1.2.4)",
           "showIf": {
@@ -5021,6 +5021,7 @@
           "type": "choice",
           "label": "Grund der Befristung",
           "question": "Aus welchem Grund ist das Arbeitsverhältnis befristet?",
+          "help": "Ohne Sachgrund darf ein Vertrag in der Regel höchstens zwei Jahre laufen. Länger geht es in den ersten vier Jahren nach der Gründung eines Unternehmens (bis zu vier Jahre), mit Personen ab 52 Jahren, die vorher mindestens vier Monate beschäftigungslos oder in einer geförderten Maßnahme waren (bis zu fünf Jahre), oder wenn ein Tarifvertrag es zulässt.",
           "required": true,
           "showIf": {
             "all": [
@@ -5042,12 +5043,12 @@
               }
             ]
           },
-          "because": "Nur eine Befristung braucht einen Sachgrund oder die Voraussetzungen einer Befristung ohne Sachgrund (§ 14 Abs. 1, 2 TzBfG). Ausbildung, duales Studium, Freiwilligendienst und vorgeschriebenes Praktikum sind ohnehin auf Zeit angelegt und keine Arbeitsverhältnisse in diesem Sinne; dort entfällt die Frage.",
-          "purpose": "Wirksamkeit der Befristung (§ 14 Abs. 1, 2 TzBfG)",
+          "because": "Nur eine Befristung braucht einen Sachgrund oder die Voraussetzungen einer Befristung ohne Sachgrund (§ 14 Abs. 1 bis 3 TzBfG). Ausbildung, duales Studium, Freiwilligendienst und vorgeschriebenes Praktikum sind ohnehin auf Zeit angelegt und keine Arbeitsverhältnisse in diesem Sinne; dort entfällt die Frage.",
+          "purpose": "Wirksamkeit der Befristung (§ 14 Abs. 1 bis 3 TzBfG)",
           "options": [
             {
               "id": "ohneSachgrund",
-              "label": "ohne Sachgrund (höchstens zwei Jahre)"
+              "label": "ohne Sachgrund (in der Regel höchstens zwei Jahre)"
             },
             {
               "id": "krankheit",
@@ -6841,8 +6842,8 @@
       "id": "datenschutz",
       "role": "person",
       "title": "Datenschutzhinweis",
-      "text": "Ihr Arbeitgeber verarbeitet diese Angaben, um Ihr Arbeitsverhältnis durchzuführen und abzurechnen: für die Lohnabrechnung, für den Abruf Ihrer elektronischen Lohnsteuerabzugsmerkmale beim Bundeszentralamt für Steuern (§ 39e EStG) und für die Meldungen zur Sozialversicherung (§ 28a SGB IV). Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. b und c DSGVO.\n\nDie meisten Angaben müssen Sie machen (§ 28o Abs. 1 SGB IV, § 39e Abs. 4 EStG); fehlen sie, kann Ihr Arbeitgeber Sie nicht richtig anmelden und abrechnen. Ihre Bankverbindung braucht er, um Ihnen das Entgelt zu überweisen. Telefonnummer und E-Mail-Adresse sind freiwillig; er nutzt sie nur für Rückfragen. Eine Schwerbehinderung oder Gleichstellung trägt Ihr Arbeitgeber nur ein, wenn Sie sie ihm freiwillig mitgeteilt und nachgewiesen haben; er verarbeitet sie, um Ihre Rechte als schwerbehinderter Mensch zu wahren und seine Pflichten nach dem SGB IX zu erfüllen (Art. 9 Abs. 2 Buchst. b DSGVO). Angaben zu Kindern verarbeitet er nur für den Beitrag zur Pflegeversicherung und, soweit es um Kinderfreibeträge geht, für den Lohnsteuerabzug (Solidaritätszuschlag und Kirchensteuer). Ob Sie einer Kirche oder Religionsgemeinschaft angehören, die Kirchensteuer erhebt, ist eine besonders geschützte Angabe (Art. 9 DSGVO); er verarbeitet sie nur für den Abzug der Kirchensteuer. Ihre Angabe hier gilt vorläufig, bis er Ihre Lohnsteuerabzugsmerkmale abgerufen hat (§ 39c Abs. 1 EStG). Eine Rente wegen Erwerbsminderung geben Sie nur an, damit er Ihre Beschäftigung in der Sozialversicherung richtig beurteilen und melden kann (Art. 9 Abs. 2 Buchst. b DSGVO).\n\nAngaben zu Tätigkeit, Arbeitszeit, Urlaub und Vergütung trägt Ihr Arbeitgeber im selben Fragebogen ein.\n\nVerantwortlich ist Ihr Arbeitgeber. Seine Kontaktdaten und gegebenenfalls die seines Datenschutzbeauftragten stehen in der Datenschutzinformation für Beschäftigte, die Sie von Ihrem Arbeitgeber erhalten. Empfänger sind die vom Arbeitgeber beauftragte lohnabrechnende Stelle, die Finanzverwaltung, die zuständige Krankenkasse als Einzugsstelle und die übrigen Träger der Sozialversicherung sowie die Banken, über die Ihr Entgelt überwiesen wird.\n\nDie Angaben werden aufbewahrt, solange gesetzliche Fristen es verlangen: Entgeltunterlagen bis zum Ablauf des Kalenderjahres nach der letzten Betriebsprüfung (§ 28f Abs. 1 SGB IV), das Lohnkonto bis zum Ablauf des sechsten Kalenderjahres nach der letzten Lohnzahlung (§ 41 Abs. 1 Satz 9 EStG).\n\nSie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung nach Art. 15 bis 18 DSGVO, soweit die Verarbeitung auf dem Arbeitsvertrag beruht, das Recht, die von Ihnen bereitgestellten Angaben in einem gängigen, maschinenlesbaren Format zu erhalten (Art. 20 DSGVO), und das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.\n\nDiese App versendet Ihre Angaben nicht; sie verlassen das Gerät nur als Datei oder als Link, die Sie selbst weitergeben. Damit eine versehentliche Unterbrechung nichts kostet, merkt sich die Online-Fassung einen angefangenen Fragebogen im Browser dieses Geräts – bis Sie eine PDF oder einen Zwischenstand speichern oder den Fragebogen schließen oder verwerfen, höchstens 7 Tage. Beim Aufruf der Seite verarbeitet der Webserver wie bei jeder Website technische Zugriffsdaten (siehe Datenschutzerklärung der Website).",
-      "asOf": "2026-12-24",
+      "text": "Ihr Arbeitgeber verarbeitet diese Angaben, um Ihr Arbeitsverhältnis durchzuführen und abzurechnen: für die Lohnabrechnung, für den Abruf Ihrer elektronischen Lohnsteuerabzugsmerkmale beim Bundeszentralamt für Steuern (§ 39e EStG) und für die Meldungen zur Sozialversicherung (§ 28a SGB IV). Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. b und c DSGVO.\n\nDie meisten Angaben müssen Sie machen (§ 28o Abs. 1 SGB IV, § 39e Abs. 4 EStG); fehlen sie, kann Ihr Arbeitgeber Sie nicht richtig anmelden und abrechnen. Ihre Bankverbindung braucht er, um Ihnen das Entgelt zu überweisen. Telefonnummer und E-Mail-Adresse sind freiwillig; er nutzt sie nur für Rückfragen. Eine Schwerbehinderung oder Gleichstellung trägt Ihr Arbeitgeber nur ein, wenn Sie sie ihm freiwillig mitgeteilt und nachgewiesen haben; er verarbeitet sie, um Ihre Rechte als schwerbehinderter Mensch zu wahren und seine Pflichten nach dem SGB IX zu erfüllen (Art. 9 Abs. 2 Buchst. b DSGVO). Angaben zu Kindern verarbeitet er nur für den Beitrag zur Pflegeversicherung und, soweit es um Kinderfreibeträge geht, für den Lohnsteuerabzug (Solidaritätszuschlag und Kirchensteuer). Ob Sie einer Kirche oder Religionsgemeinschaft angehören, die Kirchensteuer erhebt, ist eine besonders geschützte Angabe (Art. 9 DSGVO); er verarbeitet sie nur für den Abzug der Kirchensteuer. Ihre Angabe hier gilt vorläufig, bis er Ihre Lohnsteuerabzugsmerkmale abgerufen hat (§ 39c Abs. 1 EStG). Eine Rente wegen Erwerbsminderung geben Sie nur an, damit er Ihre Beschäftigung in der Sozialversicherung richtig beurteilen und melden kann (Art. 9 Abs. 2 Buchst. b DSGVO).\n\nAngaben zu Tätigkeit, Arbeitszeit, Urlaub und Vergütung trägt Ihr Arbeitgeber im selben Fragebogen ein.\n\nVerantwortlich ist Ihr Arbeitgeber. Seine Kontaktdaten und gegebenenfalls die seines Datenschutzbeauftragten stehen in der Datenschutzinformation für Beschäftigte, die Sie von Ihrem Arbeitgeber erhalten. Empfänger sind die vom Arbeitgeber beauftragte lohnabrechnende Stelle, die Finanzverwaltung, die zuständige Krankenkasse als Einzugsstelle und die übrigen Träger der Sozialversicherung, gegebenenfalls Ihr berufsständisches Versorgungswerk und die Sozialkasse Ihrer Branche sowie die Banken, über die Ihr Entgelt überwiesen wird.\n\nDie Angaben werden aufbewahrt, solange gesetzliche Fristen es verlangen: Entgeltunterlagen bis zum Ablauf des Kalenderjahres nach der letzten Betriebsprüfung (§ 28f Abs. 1 SGB IV), das Lohnkonto bis zum Ablauf des sechsten Kalenderjahres nach der letzten Lohnzahlung (§ 41 Abs. 1 Satz 9 EStG).\n\nSie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung nach Art. 15 bis 18 DSGVO, soweit die Verarbeitung auf dem Arbeitsvertrag beruht, das Recht, die von Ihnen bereitgestellten Angaben in einem gängigen, maschinenlesbaren Format zu erhalten (Art. 20 DSGVO), und das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.\n\nDiese App versendet Ihre Angaben nicht; sie verlassen das Gerät nur als Datei oder als Link, die Sie selbst weitergeben. Damit eine versehentliche Unterbrechung nichts kostet, merkt sich die Online-Fassung einen angefangenen Fragebogen im Browser dieses Geräts – bis Sie eine PDF oder einen Zwischenstand speichern oder den Fragebogen schließen oder verwerfen, höchstens 7 Tage. Beim Aufruf der Seite verarbeitet der Webserver wie bei jeder Website technische Zugriffsdaten (siehe Datenschutzerklärung der Website).",
+      "asOf": "2026-12-25",
       "acknowledgement": "read"
     }
   ],
@@ -8234,7 +8235,116 @@
               "field": "agUnterlagen",
               "contains": "rvBefreiung"
             }
+          },
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["minijob", "pruefen"]
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "svpflichtig"
+                  },
+                  {
+                    "not": {
+                      "field": "agArbeitszeitmodell",
+                      "equals": "altersteilzeit"
+                    }
+                  }
+                ]
+              }
+            ]
           }
+        ]
+      },
+      "test": {
+        "fn": "geringfuegigEntlohnt",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "elternzeitAnderswo"
+        ]
+      },
+      "message": "Die Person möchte sich im Minijob von der Rentenversicherungspflicht befreien lassen; der unterschriebene Befreiungsantrag auf Papier liegt noch nicht vor.",
+      "source": "§ 6 Abs. 1b SGB VI, § 8 Abs. 2 Nr. 4a BVV"
+    },
+    {
+      "id": "befreiungsantragFehltBefristet",
+      "when": {
+        "all": [
+          {
+            "field": "rvBefreiungWunsch",
+            "equals": "ja"
+          },
+          {
+            "not": {
+              "field": "agUnterlagen",
+              "contains": "rvBefreiung"
+            }
+          },
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["kurzfristig", "werkstudent"]
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "minijobStattKurzfristig",
+        "args": [
+          "agPraktikumBis",
+          "agBefristetBis",
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Die Person möchte sich im Minijob von der Rentenversicherungspflicht befreien lassen; der unterschriebene Befreiungsantrag auf Papier liegt noch nicht vor.",
@@ -8659,16 +8769,48 @@
         "equals": true
       },
       "test": {
-        "fn": "ueberBeitragsbemessungsgrenze",
+        "fn": "ueberBeitragsbemessungsgrenzeOhneKurzfristige",
         "args": [
           "agMonatsentgelt",
           "jobEntgeltMonat",
           "agBeschaeftigungsbeginn",
           "jobArt",
-          "elternzeitAnderswo"
+          "elternzeitAnderswo",
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status"
         ]
       },
-      "message": "Mehrere Beschäftigungen zusammen über der Beitragsbemessungsgrenze: Die Beiträge werden im Verhältnis der Entgelte verteilt; die Krankenkasse ermittelt nach den Entgeltmeldungen das Gesamtentgelt und übermittelt es den Arbeitgebern. Minijobs zählen dabei grundsätzlich nicht mit – bitte prüfen.",
+      "message": "Mehrere Beschäftigungen zusammen über der Beitragsbemessungsgrenze: Die Beiträge werden im Verhältnis der Entgelte verteilt; die Krankenkasse ermittelt nach den Entgeltmeldungen das Gesamtentgelt und übermittelt es den Arbeitgebern. Ist die Person in der Kranken- und Pflegeversicherung frei (zum Beispiel privat versichert), gilt das nur über der Grenze der Renten- und Arbeitslosenversicherung. Minijobs und kurzfristige Beschäftigungen zählen dabei grundsätzlich nicht mit – bitte prüfen.",
       "source": "§ 22 Abs. 2, § 26 Abs. 4 SGB IV"
     },
     {
@@ -8678,16 +8820,48 @@
         "equals": true
       },
       "test": {
-        "fn": "ueberBeitragsbemessungsgrenze",
+        "fn": "ueberBeitragsbemessungsgrenzeOhneKurzfristige",
         "args": [
           "agErwartetMonat",
           "jobEntgeltMonat",
           "agBeschaeftigungsbeginn",
           "jobArt",
-          "elternzeitAnderswo"
+          "elternzeitAnderswo",
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status"
         ]
       },
-      "message": "Mehrere Beschäftigungen zusammen voraussichtlich über der Beitragsbemessungsgrenze: Die Beiträge werden im Verhältnis der Entgelte verteilt; die Krankenkasse ermittelt nach den Entgeltmeldungen das Gesamtentgelt und übermittelt es den Arbeitgebern. Minijobs zählen dabei grundsätzlich nicht mit – bitte prüfen.",
+      "message": "Mehrere Beschäftigungen zusammen voraussichtlich über der Beitragsbemessungsgrenze: Die Beiträge werden im Verhältnis der Entgelte verteilt; die Krankenkasse ermittelt nach den Entgeltmeldungen das Gesamtentgelt und übermittelt es den Arbeitgebern. Ist die Person in der Kranken- und Pflegeversicherung frei (zum Beispiel privat versichert), gilt das nur über der Grenze der Renten- und Arbeitslosenversicherung. Minijobs und kurzfristige Beschäftigungen zählen dabei grundsätzlich nicht mit – bitte prüfen.",
       "source": "§ 22 Abs. 2, § 26 Abs. 4 SGB IV"
     },
     {

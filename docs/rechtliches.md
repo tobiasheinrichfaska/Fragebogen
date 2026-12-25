@@ -655,7 +655,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   375/10, zu § 14 Abs. 2 S. 2) und endet mit der Ausbildungsdauer (§ 21 Abs. 1 BBiG). Bei Ausbildung, dualem
   Studium, Freiwilligendienst und vorgeschriebenem Praktikum fragt der Fragebogen deshalb nicht nach Grund und Schriftform. Zu § 14
   Abs. 4 selbst wurde keine Entscheidung _gefunden_, für duales Studium und Freiwilligendienst keine
-  maßgebliche Quelle. Eine frühere Ausbildung beim selben Arbeitgeber hindert eine Befristung ohne Sachgrund nicht.
+  maßgebliche Quelle. Ohne Sachgrund sind zwei Jahre nur die Regel: vier Jahre nach einer Gründung (Abs. 2a), fünf ab dem vollendeten 52. Lebensjahr nach vier Monaten ohne Beschäftigung (Abs. 3), andere Grenzen im Tarifvertrag (Abs. 2 S. 3); das
+  sagt der Hilfetext, geprüft wird die Dauer nicht. Eine frühere Ausbildung beim selben Arbeitgeber hindert eine Befristung ohne Sachgrund nicht.
 - **Aktivrente** (§ 3 Nr. 21 EStG): nur, wenn der Arbeitgeber Rentenbeiträge nach § 168 Abs. 1 Nr. 1, 1d
   oder Abs. 3, § 172 Abs. 1 oder § 172a SGB VI zahlt, also nicht im Minijob und nicht in einer kurzfristigen
   Beschäftigung.

@@ -936,3 +936,38 @@ describe('impossible and missing answers', () => {
     expect(offered({ agArbeitsortBundesland: 'BY' })).toBe(false);
   });
 });
+
+// Audit 2026-12-25: texts that named the wrong case or left one out.
+describe('help, reasons and notices say what the law says', () => {
+  it('an exemption from the KV follows a raised limit, not a high pay (§ 8 Abs. 1 Nr. 1 SGB V)', () => {
+    const help = fieldOf('kvBefreiung').help ?? '';
+    expect(help).not.toContain('weil Ihr Verdienst die Grenze überschritten hatte');
+    expect(help).toMatch(/Verdienstgrenze erhöht wurde.*Bescheid.*nur Ihr Verdienst.*„Nein“/);
+  });
+
+  it('the privacy notice names every body the data are collected for', () => {
+    const text = form.definition.infoBlocks.find((block) => block.id === 'datenschutz')?.text ?? '';
+    const recipients = /Empfänger sind [^\n]*/.exec(text)?.[0] ?? '';
+    expect(recipients).toContain('Versorgungswerk');
+    expect(recipients).toContain('Sozialkasse');
+  });
+
+  it('tells the employer what to enter for an intern who does not study', () => {
+    expect(fieldOf('agVorlesungszeitStunden').help).toMatch(
+      /Studiert die Person nicht.*vereinbarten Wochenstunden/,
+    );
+  });
+
+  it('a fixed term without a Sachgrund may last longer than two years (§ 14 Abs. 2a, 3 TzBfG)', () => {
+    const field = fieldOf('agBefristungsgrund');
+    expect(field.options?.find((o) => o.id === 'ohneSachgrund')?.label).toContain('in der Regel');
+    expect(field.help).toMatch(/Gründung.*vier Jahre.*52.*fünf Jahre.*Tarifvertrag/);
+  });
+
+  it('only a prescribed internship during the studies is free; not only high pay is voluntary', () => {
+    expect(fieldOf('praktikumArt').because).toMatch(
+      /während des Studiums.*Vor- oder Nachpraktikum/,
+    );
+    expect(fieldOf('agFirmenzahler').because).toMatch(/hauptberuflich Selbständige/);
+  });
+});

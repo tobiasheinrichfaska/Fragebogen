@@ -290,7 +290,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Aushilfe-Tests mit denselben Fakten, damit ein Vorschlag 101 den Grund nennt); `unstaendigStattKurzfristig` und
   `unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze` (dieselben 25 Felder: auf weniger als eine Woche befristet und
   dabei weder kurzfristig noch ein Minijob, die zweite für berufsmäßig Beschäftigte);
-  `kurzfristigGegebenOderGeringfuegig` (alle 32 Felder: kurzfristig oder stattdessen ein Minijob); `hoechstensDreiMonate`
+  `kurzfristigGegebenOderGeringfuegig` (alle 32 Felder: kurzfristig oder stattdessen ein Minijob); `minijobStattKurzfristig`
+  (Datum, Datum: Ende des Praktikums und Befristung, dahinter alle 32 Felder: ein Minijob und nicht kurzfristig; ohne Ende
+  der Aushilfe zählen die beiden Daten, kurzfristig sind dann höchstens drei Monate); `hoechstensDreiMonate`
   und `nichtHoechstensDreiMonate` (Datum, Datum, Datum: Beginn, befristet bis, Praktikum bis – eines der beiden Enden
   liegt höchstens drei Monate nach dem Beginn bzw. keines); `kuerzerAlsEineWocheOhneMinijob` (Datum, dahinter die Felder von
   `geringfuegigEntlohnt`: bis zu diesem Tag weniger als eine Woche und kein Minijob); `kuerzerAlsEineWoche` (Datum, Datum: vom ersten bis zum zweiten
@@ -308,7 +310,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   weiterer Beschäftigungen – darf eine Tabellenspalte sein, sie wird summiert – und der Stichtag,
   dessen Jahr die Rechengrößen bestimmt, dazu, wenn gewünscht, die Spalte Art der weiteren
   Beschäftigungen – Beamtenbezüge und kurzfristige Beschäftigungen zählen dann nicht mit – und die Elternzeit:
-  Die ruhende Hauptbeschäftigung zählt dann nicht); `ueberMassgeblicheJahresarbeitsentgeltgrenze` (Betrag,
+  Die ruhende Hauptbeschäftigung zählt dann nicht); `ueberBeitragsbemessungsgrenzeOhneKurzfristige` (alle fünf Felder,
+  dahinter die 32 von `kurzfristigGegeben`: ebenso, aber nicht in einer Aushilfe, die kurzfristig ist);
+  `ueberMassgeblicheJahresarbeitsentgeltgrenze` (Betrag,
   Betrag, Betrag, Betrag, Ja/Nein, Auswahl, Datum, Auswahl, Datum: festes bzw. erwartetes Monatsentgelt,
   Entgelte weiterer Beschäftigungen, Einmalzahlungen mit Anspruch, Stichtag, dazu Art und Beginn der
   weiteren Beschäftigungen – der zuerst aufgenommene Minijob neben einer Hauptbeschäftigung zählt nicht;
