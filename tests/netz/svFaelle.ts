@@ -407,7 +407,7 @@ export function drawCase(family: Family, seed: number): Case {
   const per = pick(['woche', 'woche', 'woche', 'monat', 'jahr'] as const);
   // Just what the pay covers at this wage, or a usual part of a week below it.
   const covered = pay / (wage ?? least);
-  const usual = (pick(isMini ? [5, 8, 10, 12] : [15, 20, 30, 40]) * 13) / 3;
+  const usual = pick(isMini ? [5, 8, 10, 12] : [15, 20, 30, 35, 40]) * pick([13 / 3, 4.33]);
   // Now and then more hours than the pay covers.
   // Or, in a Minijob, to the cent what the limit allows.
   const aMonth =
@@ -514,7 +514,8 @@ export function drawCase(family: Family, seed: number): Case {
     hours: Number(hours.toFixed(2)),
     per,
     ...(model === undefined ? {} : { model }),
-    fullTime: (per === 'woche' ? hours : (hours * 3) / 13 / (per === 'jahr' ? 12 : 1)) >= 35,
+    // Hours a month mean the same week whether they come from 13 : 3 or from 4,33 weeks.
+    fullTime: (per === 'woche' ? hours : hours / 4.33 / (per === 'jahr' ? 12 : 1)) >= 34.999,
     change: chance(0.1),
     born: ragAsked(born) || ragAnswer === undefined ? born : COMMON_BIRTH,
     status: odd ?? status,

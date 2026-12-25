@@ -319,6 +319,120 @@
       "erwartet": {
         "keineHinweise": ["arbeitstageNichtBekannt"]
       }
+    },
+    {
+      "id": "PF-ANB-12",
+      "titel": "Vollzeit auf Abruf mit 39 Wochenstunden über zwölf Monate",
+      "sachverhalt": "Bei höchstens zehn Stunden am Tag (§ 3 ArbZG) sind das weit mehr als 70 Arbeitstage: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3500.00",
+            "agArbeitszeitform": "vollzeit",
+            "agBefristetBis": "2027-02-28",
+            "agAbrufWochenstunden": "39.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["arbeitstageNichtBekannt"]
+      }
+    },
+    {
+      "id": "PF-ANB-13",
+      "titel": "Vollzeit über zwölf Monate, Arbeitszeit „40 Stunden, 5 Tage“",
+      "sachverhalt": "Auch ohne Stundenzahl ergibt Vollzeit über ein Jahr nie höchstens 70 Arbeitstage: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "anderes",
+            "agMonatsentgelt": "3500.00",
+            "agBefristetBis": "2027-02-28",
+            "agArbeitszeitAnderes": "40 Stunden, 5 Tage"
+          },
+          "ohne": ["agAbrufWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["arbeitstageNichtBekannt"]
+      }
+    },
+    {
+      "id": "PF-ANB-14",
+      "titel": "Vollzeit über dreieinhalb Monate, Arbeitszeit „nach Bedarf“",
+      "sachverhalt": "In einer Viertagewoche sind es gut 60 Arbeitstage: Die Frage bleibt offen, Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "anderes",
+            "agMonatsentgelt": "3500.00",
+            "agBefristetBis": "2026-06-15",
+            "agArbeitszeitAnderes": "nach Bedarf"
+          },
+          "ohne": ["agAbrufWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitstageNichtBekannt": true
+        }
+      }
+    },
+    {
+      "id": "PF-ANB-15",
+      "titel": "Freiwilliges Praktikum in Vollzeit über sechs Monate, Arbeitszeit „nach Bedarf“",
+      "sachverhalt": "Auch beim Praktikum ergibt Vollzeit über ein halbes Jahr mehr als 70 Arbeitstage: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum auf Abruf bis 31.8.2026, 1.200 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "anderes",
+            "agArbeitszeitAnderes": "nach Bedarf"
+          },
+          "ohne": ["agAbrufWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["arbeitstageNichtBekanntPraktikum"]
+      }
     }
   ]
 }

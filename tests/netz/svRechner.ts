@@ -427,8 +427,8 @@ const fewDays = (c: Case) =>
   c.status !== 'schulende' &&
   c.end !== undefined &&
   c.end < addMonths(c.start, 12) &&
-  // On call nobody asked for the days.
-  (c.model === 'abruf' || ((daysBetween(c.start, c.end) + 1) / 7) * c.days <= 70);
+  // On call nobody asked for the days: at ten hours a day at most (§ 3 ArbZG) the hours need a number of them.
+  ((daysBetween(c.start, c.end) + 1) / 7) * (c.model === 'abruf' ? c.hours / 10 : c.days) <= 70;
 
 /** A job that only changes counts from its first entry, here years ago (GfR B 2.4). */
 const ruleOfThreeMonths = (c: Case) =>
@@ -519,6 +519,8 @@ function falseHintsFor(c: Case, pays: Pay[]): string[] {
     ...(low ? ['minijobUeberGrenze', 'minijobAnspruchUeberGrenze'] : []),
     ...(low || belowMidi ? ['entgeltAnspruchUeberUebergangsbereich'] : []),
     ...(high ? ['svpflichtigUnterGrenze', 'weitereBezuegeImMinijob'] : []),
+    ...(fewDays(c) ? [] : ['arbeitstageNichtBekannt']),
+    ...(c.fullTime ? ['vollzeitWenigStunden'] : ['teilzeitVieleStunden']),
   ];
 }
 

@@ -1813,9 +1813,11 @@ const KURZFRISTIG_ARGS: readonly FieldType[] = [
 const KURZFRISTIG_OPTIONAL = 8;
 /** The same with one more date behind them (`mitDatum`). */
 const KURZFRISTIG_DATUM_ARGS: readonly FieldType[] = [...KURZFRISTIG_ARGS, 'date'];
+/** The same with full or part time and the weekly hours on call behind them (`kurzfristigJeNachArbeitstagen`). */
+const KURZFRISTIG_STUNDEN_ARGS: readonly FieldType[] = [...KURZFRISTIG_ARGS, 'choice', 'number'];
 /** Whether a test names the job and the others like the short-term tests, at the same places. */
 const readsShortTerm = (args: readonly FieldType[] | undefined) =>
-  args === KURZFRISTIG_ARGS || args === KURZFRISTIG_DATUM_ARGS;
+  args === KURZFRISTIG_ARGS || args === KURZFRISTIG_DATUM_ARGS || args === KURZFRISTIG_STUNDEN_ARGS;
 /** Where these eight begin among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_LATER = KURZFRISTIG_ARGS.length - KURZFRISTIG_OPTIONAL;
 /** Where the working days of the job, the kinds and the working days of the earlier ones stand among `KURZFRISTIG_ARGS`. */
@@ -2272,24 +2274,36 @@ const kurzfristigNachArbeitstagen: HintTest = {
   },
 };
 
+/** Weekly hours from which a job counts as full time in the hints; what is usual in the business nobody asks. */
+const VOLLZEIT_STUNDEN = 35;
+/** The longest working day (§ 3 ArbZG). */
+const STUNDEN_JE_TAG = 10;
+
 /**
  * The same for a job on call or in „anderes Modell“, whose working days nobody asked for: it may be
- * short-term with few enough, however many weeks it lasts within a year (audit 2026-12-25). A form asks this
- * only for those models; elsewhere the days are known. Arguments: those of the short-term tests.
+ * short-term with few enough, if its hours fit into them (audit 2026-12-25). Hours that are not known count
+ * as 35 a week in full time, else as none. A form asks this only for those models; elsewhere the days are
+ * known. Arguments: those of the short-term tests, full or part time, the weekly hours on call.
  */
 const kurzfristigJeNachArbeitstagen: HintTest = {
-  args: KURZFRISTIG_ARGS,
-  optional: KURZFRISTIG_OPTIONAL,
+  args: KURZFRISTIG_STUNDEN_ARGS,
   describe: (labels) =>
-    `von „${labels[0] ?? ''}“ bis „${labels[1] ?? ''}“ mehr als drei Monate (bei „${labels[KURZFRISTIG_LANDWIRTSCHAFT] ?? ''}“ mehr als 15 Wochen), aber höchstens ein Jahr liegt und die Beschäftigung mit wenigen Arbeitstagen, auch mit den früheren und laufenden Aushilfen zusammen, kurzfristig wäre`,
-  run: (values) => {
+    `von „${labels[0] ?? ''}“ bis „${labels[1] ?? ''}“ mehr als drei Monate (bei „${labels[KURZFRISTIG_LANDWIRTSCHAFT] ?? ''}“ mehr als 15 Wochen), aber höchstens ein Jahr liegt und die Beschäftigung mit so wenigen Arbeitstagen, wie ihre Stunden laut „${labels[KURZFRISTIG_ARGS.length + 1] ?? ''}“ zulassen (höchstens zehn am Tag; ohne Angabe zählt „${labels[KURZFRISTIG_ARGS.length] ?? ''}“ Vollzeit mit 35 in der Woche), auch mit den früheren und laufenden Aushilfen zusammen, kurzfristig wäre`,
+  run: (all) => {
+    const values = all.slice(0, KURZFRISTIG_ARGS.length);
+    const [form, onCall] = all.slice(KURZFRISTIG_ARGS.length);
     const [from, until] = values.slice(0, 2).map(isoOrUndefined);
     if (from === undefined || until === undefined) return undefined;
     const farm = values[KURZFRISTIG_LANDWIRTSCHAFT] === true;
     if (until <= letzterTagDerZeitgrenze(from, farm) || until > endOfMonths(from, 12)) {
       return { holds: false, detail: [] };
     }
-    const fewest = values.map((value, i) => (i === 2 ? '0' : i === 4 ? true : value));
+    const weekly = numberOrUndefined(onCall) ?? (form === 'vollzeit' ? VOLLZEIT_STUNDEN : 0);
+    const weeks = (dayNumber(until) - dayNumber(from) + 1) / 7;
+    const days = String(Math.floor((weekly * weeks) / STUNDEN_JE_TAG));
+    const fewest = values.map((value, i) =>
+      i === KURZFRISTIG_TAGE ? days : i === 4 ? true : value,
+    );
     return { holds: kurzfristigkeit('gegeben').run(fewest)?.holds === true, detail: [] };
   },
 };
@@ -2659,19 +2673,21 @@ const wenigerAls15Wochenstunden: HintTest = {
 
 /**
  * The weekly hours of this job by its working-time answers, against what is usual for full or part
- * time (December 2026): for hints only, the usual full time of a business is not asked. Arguments: the
- * working-time model with its hours as in `werkstudentenprivilegNachArbeitszeit`, hours and weeks of a
- * shift cycle.
+ * time (December 2026): for hints only, the usual full time of a business is not asked. Hours a month or
+ * a year are rounded to a tenth of an hour a week: 151,55 a month (35 × 4,33) are a week of 35 hours. Arguments:
+ * the working-time model with its hours as in `werkstudentenprivilegNachArbeitszeit`, hours and weeks of
+ * a shift cycle.
  */
 function wochenstunden(bound: string, holds: (hours: number) => boolean): HintTest {
   return {
     args: ['choice', ...Array<FieldType>(13).fill('number')],
     describe: ([modell = '']) => `nach den Wochenstunden laut „${modell}“ ${bound} vorliegen`,
     run: ([modell, ...rest]) => {
-      const own = weeklyHours(modell, rest.slice(0, 11), rest.slice(11));
-      return own === undefined
-        ? undefined
-        : { holds: holds(own), detail: [`${hours(own)} Wochenstunden.`] };
+      const exact = exactWeeklyHours(modell, rest.slice(0, 11), rest.slice(11));
+      if (exact === undefined) return undefined;
+      const converted = modell === 'monatsstunden' || modell === 'jahresarbeitszeit';
+      const own = converted ? Math.round(exact * 10) / 10 : twoDecimals(exact);
+      return { holds: holds(own), detail: [`${hours(own)} Wochenstunden.`] };
     },
   };
 }
@@ -3608,13 +3624,14 @@ const jaegMitWeiterenBezuegen: HintTest = {
 /**
  * A one-off payment with entitlement in a calendar month the job does not reach (audit 2026-12-25): the
  * yearly view counts it, which is right only if it is paid all the same (after the end: § 23a Abs. 2 SGB
- * IV). Arguments: month and entitlement of the payments (columns), start of the job, its ends.
+ * IV). A job that only changes existed before; there the time from the change on is meant, and the fact
+ * says so. Arguments: month and entitlement of the payments (columns), start of the job, its ends.
  */
 const einmalzahlungAusserhalb: HintTest = {
   args: ['choice', 'boolean', 'date', 'date', 'date', 'date'],
   describe: ([monat = '', anspruch = '', von = '', ...bis]) =>
     `„${monat}“ bei „${anspruch}“ = Ja kein Kalendermonat von „${von}“ bis ${bis.map((label) => `„${label}“`).join(' oder ')} ist`,
-  run: ([months, claims, on, ...ends]) => {
+  run: ([months, claims, on, ...ends], takenUp) => {
     const start = isoOrUndefined(on);
     const end = ends.flatMap((day) => isoOrUndefined(day) ?? []).sort()[0];
     if (start === undefined) return undefined;
@@ -3633,7 +3650,11 @@ const einmalzahlungAusserhalb: HintTest = {
         outside.length === 0
           ? []
           : [
-              `Zahlung im ${names.join(' und im ')}; Beschäftigung vom ${formatGermanDate(start)} bis zum ${formatGermanDate(end)}.`,
+              `Zahlung im ${names.join(' und im ')}; ${
+                takenUp === undefined
+                  ? `Beschäftigung vom ${formatGermanDate(start)} bis zum ${formatGermanDate(end)}`
+                  : `die Änderung gilt ab dem ${formatGermanDate(start)}, die Beschäftigung endet am ${formatGermanDate(end)}`
+              }.`,
             ],
     };
   },
@@ -4072,7 +4093,10 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   mehrAls26WochenUeber20Stunden,
   wenigerAls15Wochenstunden,
   mindestens15Wochenstunden: negated(wenigerAls15Wochenstunden),
-  wenigerAls35Wochenstunden: wochenstunden('weniger als 35 Wochenstunden', (own) => own < 35),
+  wenigerAls35Wochenstunden: wochenstunden(
+    'weniger als 35 Wochenstunden',
+    (own) => own < VOLLZEIT_STUNDEN,
+  ),
   mindestens40Wochenstunden: wochenstunden('mindestens 40 Wochenstunden', (own) => own >= 40),
   mehrArbeitstageAlsKalendertage,
   rechtsanspruchUeberGeringfuegigkeitsgrenze: rechtsanspruchUeber('minijob'),

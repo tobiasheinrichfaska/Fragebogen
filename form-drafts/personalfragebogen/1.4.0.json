@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T17:28",
+  "revised": "2026-12-25T18:45",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -8127,7 +8127,9 @@
           "auslandsrenteArt",
           "pensionSeit",
           "status",
-          "ruhendeBeschaeftigung"
+          "ruhendeBeschaeftigung",
+          "agArbeitszeitform",
+          "agAbrufWochenstunden"
         ]
       },
       "message": "Die Beschäftigung ist auf mehr als drei Monate (in der Landwirtschaft 15 Wochen) und höchstens ein Jahr befristet, und wie viele Arbeitstage es werden, geht aus der vereinbarten Arbeitszeit nicht hervor. Steht im Voraus fest, dass es mit den früheren Aushilfen im Kalenderjahr höchstens 70 sind (in der Landwirtschaft 90), ist sie kurzfristig, solange sie nicht regelmäßig oder berufsmäßig ausgeübt wird: Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich. Bitte die Arbeitstage klären.",
@@ -8226,7 +8228,9 @@
           "auslandsrenteArt",
           "pensionSeit",
           "status",
-          "ruhendeBeschaeftigung"
+          "ruhendeBeschaeftigung",
+          "agArbeitszeitform",
+          "agAbrufWochenstunden"
         ]
       },
       "message": "Die Beschäftigung ist auf mehr als drei Monate (in der Landwirtschaft 15 Wochen) und höchstens ein Jahr befristet, und wie viele Arbeitstage es werden, geht aus der vereinbarten Arbeitszeit nicht hervor. Steht im Voraus fest, dass es mit den früheren Aushilfen im Kalenderjahr höchstens 70 sind (in der Landwirtschaft 90), ist sie kurzfristig, solange sie nicht regelmäßig oder berufsmäßig ausgeübt wird: Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich. Bitte die Arbeitstage klären.",
@@ -8760,7 +8764,7 @@
           "agPraktikumBis"
         ]
       },
-      "message": "Eine Einmalzahlung mit Anspruch ist für einen Monat angegeben, in dem die Beschäftigung nicht besteht. Der Vorschlag rechnet sie zum regelmäßigen Arbeitsentgelt. Das ist nur richtig, wenn sie wirklich gezahlt wird, etwa nachträglich; fällt sie weg, kann das regelmäßige Arbeitsentgelt unter die Minijob-Grenze, die 2.000 € des Übergangsbereichs oder die Jahresarbeitsentgeltgrenze sinken: bitte Monat und Anspruch klären.",
+      "message": "Eine Einmalzahlung mit Anspruch ist für einen Monat angegeben, in dem die Beschäftigung nicht besteht (bei einer Änderung: der zwischen dem Tag der Änderung und dem Ende nicht vorkommt). Der Vorschlag rechnet sie zum regelmäßigen Arbeitsentgelt. Das ist nur richtig, wenn sie wirklich gezahlt wird, etwa nachträglich; fällt sie weg, kann das regelmäßige Arbeitsentgelt unter die Minijob-Grenze, die 2.000 € des Übergangsbereichs oder die Jahresarbeitsentgeltgrenze sinken: bitte Monat und Anspruch klären.",
       "source": "§ 23a SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.1"
     },
     {

@@ -145,6 +145,79 @@
         "keineHinweise": ["teilzeitVieleStunden"],
         "ausschluesse": {}
       }
+    },
+    {
+      "id": "PF-VT-06",
+      "titel": "Vollzeit mit 151,55 Monatsstunden",
+      "sachverhalt": "Das ist die 35-Stunden-Woche, mit 4,33 Wochen im Monat umgerechnet: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "monatsstunden",
+            "agMonatsstunden": "151.55"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["vollzeitWenigStunden"]
+      }
+    },
+    {
+      "id": "PF-VT-07",
+      "titel": "Vollzeit mit 151 Monatsstunden",
+      "sachverhalt": "Das sind weniger als 35 Wochenstunden, wie immer umgerechnet wird: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "monatsstunden",
+            "agMonatsstunden": "151.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "vollzeitWenigStunden": {
+            "nennt": ["34,8 Wochenstunden"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VT-08",
+      "titel": "Teilzeit mit 173,20 Monatsstunden",
+      "sachverhalt": "Das ist die 40-Stunden-Woche, mit 4,33 Wochen im Monat umgerechnet: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "monatsstunden",
+            "agMonatsstunden": "173.20"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "teilzeitVieleStunden": {
+            "nennt": ["40 Wochenstunden"]
+          }
+        }
+      }
     }
   ]
 }

@@ -316,6 +316,80 @@
           "einmalzahlungAusserhalb": true
         }
       }
+    },
+    {
+      "id": "PF-EZA-10",
+      "titel": "Änderung ab Juli, Ende im Dezember, Urlaubsgeld im Juni",
+      "sachverhalt": "Die Beschäftigung bestand im Juni schon. Nach der Änderung wird das Urlaubsgeld aber bis zum Ende nicht mehr fällig: Der Hinweis fragt danach und spricht von der Änderung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2020-01-01",
+            "agAenderungWas": "Entgelt",
+            "agBeschaeftigungsbeginn": "2026-07-01",
+            "agMonatsentgelt": "2500.00",
+            "agBefristetBis": "2026-12-31",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "urlaubsgeld",
+                "ezBetrag": "600.00",
+                "ezMonat": "06",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "einmalzahlungAusserhalb": {
+            "nennt": [
+              "bei einer Änderung",
+              "Zahlung im Juni; die Änderung gilt ab dem 01.07.2026, die Beschäftigung endet am 31.12.2026."
+            ],
+            "nenntNicht": ["Beschäftigung vom 01.07.2026"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-EZA-11",
+      "titel": "Änderung ab Juli, Ende im Dezember, Zahlung im November",
+      "sachverhalt": "Die Zahlung liegt zwischen der Änderung und dem Ende: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2020-01-01",
+            "agAenderungWas": "Entgelt",
+            "agBeschaeftigungsbeginn": "2026-07-01",
+            "agMonatsentgelt": "2500.00",
+            "agBefristetBis": "2026-12-31",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "urlaubsgeld",
+                "ezBetrag": "600.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["einmalzahlungAusserhalb"]
+      }
     }
   ]
 }
