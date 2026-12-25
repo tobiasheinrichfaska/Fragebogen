@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T16:36",
+  "revised": "2026-12-25T17:08",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -8027,6 +8027,212 @@
       "source": "§ 8 Abs. 2a SGB IV; § 15d BeschV"
     },
     {
+      "id": "arbeitstageNichtBekannt",
+      "when": {
+        "all": [
+          {
+            "field": "agArbeitszeitmodell",
+            "in": ["abruf", "anderes"]
+          },
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "svpflichtig"
+              }
+            ]
+          },
+          {
+            "field": "agBefristet",
+            "equals": true
+          },
+          {
+            "not": {
+              "field": "agAnlass",
+              "equals": "aenderung"
+            }
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "field": "status",
+                  "equals": "arbeitslos"
+                },
+                {
+                  "field": "grundsicherung",
+                  "equals": true
+                },
+                {
+                  "field": "leistungArbeitslos",
+                  "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                },
+                {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                },
+                {
+                  "field": "ruhendeBeschaeftigung",
+                  "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                },
+                {
+                  "field": "planNachSchule",
+                  "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                },
+                {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "kurzfristigJeNachArbeitstagen",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agBefristetBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status",
+          "ruhendeBeschaeftigung"
+        ]
+      },
+      "message": "Die Beschäftigung ist auf mehr als drei Monate (in der Landwirtschaft 15 Wochen) und höchstens ein Jahr befristet, und wie viele Arbeitstage es werden, geht aus der vereinbarten Arbeitszeit nicht hervor. Steht im Voraus fest, dass es mit den früheren Aushilfen im Kalenderjahr höchstens 70 sind (in der Landwirtschaft 90), ist sie kurzfristig, solange sie nicht regelmäßig oder berufsmäßig ausgeübt wird: Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich. Bitte die Arbeitstage klären.",
+      "source": "§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.3.1, B 2.3.4"
+    },
+    {
+      "id": "arbeitstageNichtBekanntPraktikum",
+      "when": {
+        "all": [
+          {
+            "field": "agArbeitszeitmodell",
+            "in": ["abruf", "anderes"]
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "praktikum"
+          },
+          {
+            "field": "agPraktikumArt",
+            "in": ["orientierung", "begleitend", "freiwillig"]
+          },
+          {
+            "not": {
+              "field": "agAnlass",
+              "equals": "aenderung"
+            }
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "field": "status",
+                  "equals": "arbeitslos"
+                },
+                {
+                  "field": "grundsicherung",
+                  "equals": true
+                },
+                {
+                  "field": "leistungArbeitslos",
+                  "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                },
+                {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                },
+                {
+                  "field": "ruhendeBeschaeftigung",
+                  "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                },
+                {
+                  "field": "planNachSchule",
+                  "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                },
+                {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "kurzfristigJeNachArbeitstagen",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agPraktikumBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status",
+          "ruhendeBeschaeftigung"
+        ]
+      },
+      "message": "Die Beschäftigung ist auf mehr als drei Monate (in der Landwirtschaft 15 Wochen) und höchstens ein Jahr befristet, und wie viele Arbeitstage es werden, geht aus der vereinbarten Arbeitszeit nicht hervor. Steht im Voraus fest, dass es mit den früheren Aushilfen im Kalenderjahr höchstens 70 sind (in der Landwirtschaft 90), ist sie kurzfristig, solange sie nicht regelmäßig oder berufsmäßig ausgeübt wird: Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich. Bitte die Arbeitstage klären.",
+      "source": "§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.3.1, B 2.3.4"
+    },
+    {
       "id": "minijobNebenAnderen",
       "when": {
         "all": [
@@ -8442,6 +8648,10 @@
           {
             "any": [
               {
+                "field": "agZuschlaege",
+                "answered": true
+              },
+              {
                 "field": "agSachbezuege",
                 "answered": true
               },
@@ -8466,8 +8676,8 @@
           "bavZuschuss"
         ]
       },
-      "message": "Das angegebene Entgelt hält die Minijob-Grenze ein, vereinbart sind aber auch Sachbezüge oder weitere Bezüge. Was davon regelmäßiges, beitragspflichtiges Arbeitsentgelt ist, zählt für die Grenze (zum Beispiel feste Zulagen oder der geldwerte Vorteil eines Dienstwagens). Ein festes Monatsentgelt enthält sie nicht, der Vorschlag rechnet dann ohne sie: bitte nachrechnen. Im erwarteten Monatsverdienst (Stundenlohn, Leistungslohn, Pauschale) sollen sie schon stecken: bitte klären und nur nachrechnen, was fehlt.",
-      "source": "§ 14 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.1"
+      "message": "Das angegebene Entgelt hält die Minijob-Grenze ein, vereinbart sind aber auch Zuschläge, Sachbezüge oder weitere Bezüge. Was davon regelmäßiges, beitragspflichtiges Arbeitsentgelt ist, zählt für die Grenze (zum Beispiel Schicht- oder Erschwerniszuschläge, feste Zulagen oder der geldwerte Vorteil eines Dienstwagens; steuerfreie Zuschläge für Nacht-, Sonntags- und Feiertagsarbeit nicht). Ein festes Monatsentgelt enthält sie nicht, der Vorschlag rechnet dann ohne sie: bitte nachrechnen. Im erwarteten Monatsverdienst (Stundenlohn, Leistungslohn, Pauschale) sollen sie schon stecken: bitte klären und nur nachrechnen, was fehlt.",
+      "source": "§ 14 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.1, 2.2.1.5"
     },
     {
       "id": "weitereBezuegeImUebergangsbereich",
@@ -8487,6 +8697,10 @@
           },
           {
             "any": [
+              {
+                "field": "agZuschlaege",
+                "answered": true
+              },
               {
                 "field": "agSachbezuege",
                 "answered": true
@@ -8530,8 +8744,24 @@
           "elternzeitAnderswo"
         ]
       },
-      "message": "Das angegebene Entgelt liegt, mit den anderen versicherungspflichtigen Beschäftigungen zusammen, im Übergangsbereich, vereinbart sind aber auch Sachbezüge oder weitere Bezüge. Was davon regelmäßiges, beitragspflichtiges Arbeitsentgelt ist, zählt mit (zum Beispiel feste Zulagen oder der geldwerte Vorteil eines Dienstwagens): Liegt das Entgelt damit über 2.000 € im Monat, gilt der Übergangsbereich nicht (Kennzeichen 0). Ein festes Monatsentgelt enthält sie nicht, der Vorschlag rechnet dann ohne sie: bitte nachrechnen. Im erwarteten Monatsverdienst (Stundenlohn, Leistungslohn, Pauschale) sollen sie schon stecken: bitte klären und nur nachrechnen, was fehlt. In einer kurzfristigen Beschäftigung (Personengruppe 110) spielt das keine Rolle.",
-      "source": "§ 14, § 20 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.1"
+      "message": "Das angegebene Entgelt liegt, mit den anderen versicherungspflichtigen Beschäftigungen zusammen, im Übergangsbereich, vereinbart sind aber auch Zuschläge, Sachbezüge oder weitere Bezüge. Was davon regelmäßiges, beitragspflichtiges Arbeitsentgelt ist, zählt mit (zum Beispiel Schicht- oder Erschwerniszuschläge, feste Zulagen oder der geldwerte Vorteil eines Dienstwagens; steuerfreie Zuschläge für Nacht-, Sonntags- und Feiertagsarbeit nicht): Liegt das Entgelt damit über 2.000 € im Monat, gilt der Übergangsbereich nicht (Kennzeichen 0). Ein festes Monatsentgelt enthält sie nicht, der Vorschlag rechnet dann ohne sie: bitte nachrechnen. Im erwarteten Monatsverdienst (Stundenlohn, Leistungslohn, Pauschale) sollen sie schon stecken: bitte klären und nur nachrechnen, was fehlt. In einer kurzfristigen Beschäftigung (Personengruppe 110) spielt das keine Rolle.",
+      "source": "§ 14, § 20 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.1, 2.2.1.5"
+    },
+    {
+      "id": "einmalzahlungAusserhalb",
+      "test": {
+        "fn": "einmalzahlungAusserhalb",
+        "args": [
+          "ezMonat",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "agBefristetBis",
+          "agKurzfristigBis",
+          "agPraktikumBis"
+        ]
+      },
+      "message": "Eine Einmalzahlung mit Anspruch ist für einen Monat angegeben, in dem die Beschäftigung nicht besteht. Der Vorschlag rechnet sie zum regelmäßigen Arbeitsentgelt. Das ist nur richtig, wenn sie wirklich gezahlt wird, etwa nachträglich; fällt sie weg, kann das regelmäßige Arbeitsentgelt unter die Minijob-Grenze, die 2.000 € des Übergangsbereichs oder die Jahresarbeitsentgeltgrenze sinken: bitte Monat und Anspruch klären.",
+      "source": "§ 23a SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.1"
     },
     {
       "id": "entgeltAnspruchUeberUebergangsbereich",
@@ -11458,6 +11688,86 @@
       },
       "message": "Der Arbeitgeber gibt an, dass der Verdienst über der Jahresarbeitsentgeltgrenze liegt; nach den Verdienstangaben liegt er darunter. Regelmäßige Zulagen, die nur als Text angegeben sind, rechnet die App nicht mit: bitte klären.",
       "source": "§ 6 Abs. 1 Nr. 1 SGB V"
+    },
+    {
+      "id": "weitereBezuegeAnJaeg",
+      "when": {
+        "all": [
+          {
+            "not": {
+              "all": [
+                {
+                  "field": "agBeschaeftigungsart",
+                  "equals": "praktikum"
+                },
+                {
+                  "field": "agPraktikumArt",
+                  "equals": "pflichtStudium"
+                },
+                {
+                  "field": "status",
+                  "equals": "student"
+                },
+                {
+                  "not": {
+                    "field": "studienArt",
+                    "in": ["teilzeit", "dual", "promotion"]
+                  }
+                },
+                {
+                  "not": {
+                    "field": "fachsemester",
+                    "greaterThan": "25"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "field": "beamtBeihilfe",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "ueberJahresarbeitsentgeltgrenzeMitWeiterenBezuegen",
+        "args": [
+          "zuArt",
+          "zuSatz",
+          "sbArt",
+          "sbBetrag",
+          "agWeitereBezuege",
+          "agVwlArbeitgeber",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "jobEntgeltMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "pkvBestand2002",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "pkvBestand2026",
+          "agBeschaeftigungsart",
+          "agArbeitszeitmodell",
+          "agPraktikumArt",
+          "agBefristet",
+          "agRahmenvereinbarung",
+          "elternzeitAnderswo",
+          "agBefristetBis",
+          "agPraktikumBis",
+          "agLandwirtschaft",
+          "avBetrag",
+          "avGueltigAb"
+        ]
+      },
+      "message": "Das angegebene Entgelt überschreitet die Jahresarbeitsentgeltgrenze nicht, vereinbart sind aber auch Zuschläge, Sachbezüge oder weitere Bezüge. Was davon regelmäßiges, beitragspflichtiges Arbeitsentgelt ist, zählt mit (zum Beispiel Schicht- oder Erschwerniszuschläge, feste Zulagen oder der geldwerte Vorteil eines Dienstwagens). Nach Stunden bezahlte Überstunden, Zuschläge mit Rücksicht auf den Familienstand und steuerfreie Bezüge zählen nicht. Der Vorschlag rechnet ohne sie. Liegt das regelmäßige Jahresarbeitsentgelt mit ihnen über der Grenze, ist die Person in der Krankenversicherung versicherungsfrei (nach einer Änderung erst ab dem nächsten Kalenderjahr): bitte nachrechnen und die Beitragsgruppen prüfen. Im erwarteten Monatsverdienst (Stundenlohn, Leistungslohn, Pauschale) sollen sie schon stecken: dann nur nachrechnen, was fehlt.",
+      "source": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V; § 14 SGB IV; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 2.2 bis 2.4"
     },
     {
       "id": "jaegAenderung",

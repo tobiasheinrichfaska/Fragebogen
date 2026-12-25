@@ -29,14 +29,28 @@ export interface OneOff {
   month: number;
 }
 export interface Contract {
-  way: 'direktversicherung' | 'pensionskasse' | 'unterstuetzungskasse' | 'direktzusage';
+  way:
+    | 'direktversicherung'
+    | 'pensionskasse'
+    | 'pensionsfonds'
+    | 'unterstuetzungskasse'
+    | 'direktzusage';
   /** The whole contribution, the employer's share included. */
   sum: number;
   subsidy?: number;
 }
 export type Allowance =
-  'nacht' | 'sonntag' | 'ueberstunden' | 'schicht' | 'erschwernis' | 'sonstige';
-export type Benefit = 'dienstwagen' | 'ticket' | 'gutscheine' | 'essen' | 'kita' | 'sonstige';
+  'nacht' | 'sonntag' | 'feiertag' | 'ueberstunden' | 'schicht' | 'erschwernis' | 'sonstige';
+export type Benefit =
+  | 'dienstwagen'
+  | 'ticket'
+  | 'gutscheine'
+  | 'essen'
+  | 'dienstrad'
+  | 'kita'
+  | 'fahrtkosten'
+  | 'internet'
+  | 'sonstige';
 
 export interface Case {
   start: string;
@@ -47,17 +61,21 @@ export interface Case {
   /** Agreed hours a week, a month or a year. */
   hours: number;
   per: 'woche' | 'monat' | 'jahr';
+  /** How hours a week are agreed; none: the days change. */
+  model?: 'festeTage' | 'schicht' | 'abruf' | 'gleitzeit' | 'vertrauen';
   fullTime: boolean;
   change: boolean;
   born: string;
   status: string;
   arbeitslosengeld?: boolean;
-  /** What the employer calls the job; the law goes by pay and time. */
-  kind: 'svpflichtig' | 'minijob';
-  agreed: 'festeStelle' | 'minijob';
+  /** What the employer calls the job; the law goes by pay and time. „pruefen“: left to the Kanzlei. */
+  kind: 'svpflichtig' | 'minijob' | 'pruefen';
+  agreed: 'festeStelle' | 'minijob' | 'unbekannt';
   /** The fixed monthly pay, or with an hourly wage the pay expected on average (allowances included). */
   pay: number;
   wage?: number;
+  /** Paid by results or by a flat amount: `pay` is what is expected, as with an hourly wage. */
+  flat?: 'leistungslohn' | 'pauschale';
   oneOffs: OneOff[];
   /** Regular allowances in per cent of the pay. */
   allowances: { kind: Allowance; percent: number }[];
@@ -68,6 +86,8 @@ export interface Case {
   vwl?: number;
   bav: 'keine' | 'arbeitgeber' | 'umwandlung' | 'beides';
   contracts: Contract[];
+  /** Reckoned with one limit of 4 % for all contracts, as the app does and says; never drawn. */
+  oneCap?: true;
   others: OtherJob[];
   health: 'gesetzlich' | 'privat' | 'keine';
   /** Free and privately insured on 31.12.2026 (§ 6 Abs. 8 SGB V). */
@@ -148,6 +168,7 @@ const yearly = (pay: Pay) => pay.monthly * 12 + pay.once;
 
 const valuesOfYear = (c: Case) => YEARS[c.start.slice(0, 4) as keyof typeof YEARS];
 
+const OWN_CAP: ReadonlySet<Contract['way']> = new Set(['direktzusage', 'unterstuetzungskasse']);
 /**
  * What contributions to a bAV change: converted pay is no pay up to 4 % of the BBG (§ 14 Abs. 1 S. 2
  * SGB IV for Direktzusage and Unterstützungskasse, § 1 Abs. 1 S. 1 Nr. 9 SvEV with § 3 Nr. 63 EStG for the
@@ -156,11 +177,10 @@ const valuesOfYear = (c: Case) => YEARS[c.start.slice(0, 4) as keyof typeof YEAR
 function bavChange(
   c: Case,
   subsidyOf: (contract: Contract) => number,
-  { taxed = false, oneCap = false } = {},
+  { taxed = false, oneCap = c.oneCap === true } = {},
 ) {
   const cap = Math.round(valuesOfYear(c).bbgRv * 0.04);
-  const inside = (way: Contract['way']) =>
-    !oneCap && (way === 'direktzusage' || way === 'unterstuetzungskasse');
+  const inside = (way: Contract['way']) => !oneCap && OWN_CAP.has(way);
   const sum = (list: Contract[], of: (contract: Contract) => number) =>
     list.reduce((total, contract) => total + of(contract), 0);
   const converted = (contract: Contract) => contract.sum - subsidyOf(contract);
@@ -169,7 +189,18 @@ function bavChange(
     converted,
   );
   const external = c.contracts.filter(({ way }) => !inside(way));
-  const over = Math.max(0, sum(external, ({ sum: all }) => all) - (taxed ? 0 : cap));
+  // In a further Dienstverhältnis these are taxed and pay from the first euro; the other two ways are not.
+  const all = ({ sum: whole }: Contract) => whole;
+  const paidOut = taxed ? external.filter(({ way }) => !OWN_CAP.has(way)) : [];
+  const over =
+    sum(paidOut, all) +
+    Math.max(
+      0,
+      sum(
+        external.filter((contract) => !paidOut.includes(contract)),
+        all,
+      ) - cap,
+    );
   return -Math.min(internal, cap) - sum(external, converted) + over;
 }
 
@@ -196,11 +227,8 @@ function bavChanges(c: Case) {
 
 /** The most the allowances and benefits, whose nature the form does not ask, may add a month. */
 function possibleExtras(c: Case) {
-  // With an hourly wage the question about the expected pay asks to include them.
-  if (c.wage !== undefined) {
-    const more = c.allowances.length + c.benefits.length > 0 || c.more !== undefined;
-    return { law: 0, any: more ? c.pay : 0 };
-  }
+  // The question about the expected pay of an hourly wage asks to include them; whether the employer did
+  // nobody sees, so there as well both ends are possible.
   let law = c.more ?? 0;
   let any = law;
   for (const { kind, percent } of c.allowances) {
@@ -209,7 +237,7 @@ function possibleExtras(c: Case) {
     // Overtime is no regular pay (JAE 2.2); of nights and Sundays only what rests on more than 25 € an hour
     // counts (§ 1 Abs. 1 S. 1 Nr. 1 SvEV, GfR B 2.2.1.5).
     const hourly = c.pay / monthlyHours(c);
-    if (kind === 'nacht' || kind === 'sonntag') {
+    if (kind === 'nacht' || kind === 'sonntag' || kind === 'feiertag') {
       law += Math.round(amount * Math.max(0, 1 - 25_00 / hourly));
     } else if (kind !== 'ueberstunden') law += amount;
   }
@@ -217,6 +245,8 @@ function possibleExtras(c: Case) {
     // A company car is pay (§ 8 Abs. 2 S. 2 EStG); its amount is asked elsewhere.
     any += amount ?? 600_00;
     // Free: the ticket (§ 3 Nr. 15 EStG), the Kita (§ 3 Nr. 33), vouchers up to 50 € (§ 8 Abs. 2 S. 11).
+    // Taxed at a flat rate as well: drives to work and internet (§ 1 Abs. 1 S. 1 Nr. 3 SvEV). Whether they are,
+    // the form does not ask.
     if (kind === 'ticket' || kind === 'kita') continue;
     if (kind === 'gutscheine' && (amount ?? Infinity) <= 50_00) continue;
     law += amount ?? 600_00;
@@ -251,21 +281,33 @@ function between(c: Case, pay: Pay, extra: number): Pay[] {
 export const sumOf = (payments: OneOff[]) =>
   payments.reduce((total, { amount }) => total + amount, 0);
 
+/** Whether a payment falls into a calendar month the job touches. */
+const duringJob =
+  (c: Case) =>
+  ({ month }: OneOff) =>
+    c.end === undefined ||
+    Array.from({ length: monthsOf(c) }, (_, i) => ((parts(c.start)[1] - 1 + i) % 12) + 1).includes(
+      month,
+    );
+
 /** The pays the law may count: one where the answers settle it. */
 function lawfulPays(c: Case): Pay[] {
   // One-off payments count when they are sure to come (GfR B 2.2.1.1, JAE 2.2); the form asks for the claim.
-  // A month outside the job is a slip of the employer the app does not look for (CLAUDE.md, „One-off
-  // payments in a job of less than twelve months“), so it settles nothing here.
-  const once = sumOf(c.oneOffs.filter(({ claim: sure }) => sure));
+  // One in a month outside the job contradicts itself: a slip, or paid all the same after the end, which is
+  // counted (§ 23a Abs. 2 SGB IV). Both are possible.
+  const sure = c.oneOffs.filter(({ claim: entitled }) => entitled);
+  const payments = [...new Set([sumOf(sure), sumOf(sure.filter(duringJob(c)))])];
   const claim = claimOf(c);
   const agreed = claim > c.pay + 1 ? [c.pay, claim] : [c.pay];
   return agreed.flatMap((pay) =>
     bavChanges(c).flatMap((change) =>
-      between(
-        c,
-        // The employer's share of the vermögenswirksame Leistungen is pay (§ 14 Abs. 1 SGB IV).
-        { monthly: pay + (c.vwl ?? 0) + change, once, months: monthsOf(c) },
-        possibleExtras(c).law,
+      payments.flatMap((once) =>
+        between(
+          c,
+          // The employer's share of the vermögenswirksame Leistungen is pay (§ 14 Abs. 1 SGB IV).
+          { monthly: pay + (c.vwl ?? 0) + change, once, months: monthsOf(c) },
+          possibleExtras(c).law,
+        ),
       ),
     ),
   );
@@ -290,7 +332,12 @@ function thinkablePays(c: Case): Pay[] {
           -c.contracts.reduce((all, { sum, subsidy }) => all + sum - share * (subsidy ?? 0), 0),
       ),
     ].flatMap((change) =>
-      [0, sumOf(c.oneOffs.filter(({ claim: sure }) => sure)), sumOf(c.oneOffs)].flatMap((once) =>
+      [
+        0,
+        sumOf(c.oneOffs.filter(({ claim: sure }) => sure)),
+        sumOf(c.oneOffs.filter((one) => one.claim && duringJob(c)(one))),
+        sumOf(c.oneOffs),
+      ].flatMap((once) =>
         [12, monthsOf(c), Math.max(1, monthsOf(c) - 1)].flatMap((months) =>
           between(c, { monthly: pay + change, once, months }, extra + (c.vwl ?? 0)),
         ),
@@ -342,7 +389,9 @@ function keysAt(c: Case, pay: Pay): string[] {
   // § 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 S. 1 Nr. 2 SGB III: a student at most 20 hours a week.
   if (c.status === 'student' && weeklyHours(c) <= 20) return [`106 0100 ${midi}`];
   // § 27 Abs. 4 S. 1 Nr. 1 SGB III: pupils of an allgemeinbildende Schule are free in the AV.
-  const av = c.status === 'schueler' ? '0' : reached(c) ? '2' : '1';
+  // § 27 Abs. 5, § 138 Abs. 3 SGB III: under 15 hours a week next to Arbeitslosengeld.
+  const free = c.status === 'schueler' || (c.arbeitslosengeld === true && weeklyHours(c) < 15);
+  const av = free ? '0' : reached(c) ? '2' : '1';
   // § 6 Abs. 1 Nr. 1, Abs. 6, Abs. 8 SGB V; a further Minijob is not added (JAE 2.1).
   const limits =
     c.health !== 'privat' || c.stock === 'nein'
@@ -353,8 +402,12 @@ function keysAt(c: Case, pay: Pay): string[] {
   return limits.flatMap((limit) => {
     if (yearly(pay) + added * 12 <= limit) return [`101 11${av}1 ${midi}`];
     if (c.health === 'privat') return [`101 01${av}0 ${midi}`];
-    // A raise frees only from the next year on (§ 6 Abs. 4 S. 1 SGB V).
-    if (c.change) return [`101 11${av}1 ${midi}`];
+    // A raise frees only from the next year on (§ 6 Abs. 4 S. 1 SGB V). Whoever pays contributions as
+    // voluntarily insured is free already, as the question about it says, and so is whoever has another job
+    // above the limit.
+    const voluntary = c.payer === 'firmenzahler' || c.payer === 'selbstzahler';
+    const already = voluntary || main.some((job) => job.pay * 12 > limit);
+    if (c.change && !already) return [`101 11${av}1 ${midi}`];
     // Voluntarily insured: 9 when the employer pays the contributions, 0 when the person does; the PV stays
     // compulsory (§ 20 Abs. 3 SGB XI, GfR J example 26).
     const firm = `101 91${av}1 ${midi}`;
@@ -374,7 +427,8 @@ const fewDays = (c: Case) =>
   c.status !== 'schulende' &&
   c.end !== undefined &&
   c.end < addMonths(c.start, 12) &&
-  ((daysBetween(c.start, c.end) + 1) / 7) * c.days <= 70;
+  // On call nobody asked for the days.
+  (c.model === 'abruf' || ((daysBetween(c.start, c.end) + 1) / 7) * c.days <= 70);
 
 /** A job that only changes counts from its first entry, here years ago (GfR B 2.4). */
 const ruleOfThreeMonths = (c: Case) =>
@@ -384,6 +438,7 @@ const ruleOfThreeMonths = (c: Case) =>
 function rareFor(c: Case, pays: Pay[]): { why: string[]; open: boolean } {
   const { mini, jaeg, jaegStock } = valuesOfYear(c);
   const why: string[] = [];
+  if (c.kind === 'pruefen') why.push('the kind of job left open');
   const others = c.others.filter((job) => job.until === undefined || job.until >= c.start);
   const [other] = others;
   if (others.length > 0) {

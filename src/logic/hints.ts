@@ -346,6 +346,24 @@ const employerFinanced: Reading = (types, args) => {
 };
 
 /**
+ * `employerFinanced` among the pay the tests leave out: alone it has its note in `OTHER_READINGS`, here it
+ * is joined with the others (audit 2026-12-25). Undefined where every contract of "beides" names its subsidy.
+ */
+export function unstatedSubsidy(
+  definition: FormDefinition,
+  values: Values,
+): PayReading | undefined {
+  const types: readonly FieldType[] = ['date', ...UMWANDLUNG_ARGS];
+  const args = withBav(definition, values)(types, []);
+  if (JSON.stringify(employerFinanced(types, args)) === JSON.stringify(args)) return undefined;
+  return {
+    read: employerFinanced,
+    adds: 'der ganze Beitrag zur betrieblichen Altersversorgung als Leistung des Arbeitgebers, dessen Zuschuss nicht angegeben ist (dann wird nichts umgewandelt)',
+    note: () => UNSTATED_SUBSIDY_NOTE,
+  };
+}
+
+/**
  * The arguments of a pay test with the employer's part taken out of the limit, as for an
  * Unterstützungskasse or Direktzusage it pays: only converted pay counts against the 4 %. The forms
  * do not hand the Durchführungsweg to the tests (audit 2026-12-23).
@@ -2207,7 +2225,7 @@ const kurzfristigNachArbeitstagen: HintTest = {
   args: ['multiChoice', 'number', 'number', 'number', 'number', ...KURZFRISTIG_ARGS],
   optional: KURZFRISTIG_OPTIONAL,
   describe: ([fest = '', proWoche = '', imZyklus = '', , imJahr = '', ...labels]) =>
-    `von „${labels[0] ?? ''}“ bis „${labels[1] ?? ''}“ mehr als drei Monate, aber höchstens ein Jahr liegt, nach „${fest}“, „${proWoche}“, „${imZyklus}“ oder „${imJahr}“ höchstens 70 Arbeitstage hineinfallen (bei „${labels[KURZFRISTIG_LANDWIRTSCHAFT] ?? ''}“ mehr als 15 Wochen und höchstens 90 Arbeitstage) und die Beschäftigung auch mit den früheren und laufenden Aushilfen kurzfristig wäre; bis zu drei Monaten (15 Wochen) nur, wenn sie allein nach den Kalendertagen früherer Beschäftigungen berufsmäßig ist (dort auch, wenn die Arbeitstage nicht bekannt sind)`,
+    `von „${labels[0] ?? ''}“ bis „${labels[1] ?? ''}“ mehr als drei Monate, aber höchstens ein Jahr liegt, nach „${fest}“, „${proWoche}“, „${imZyklus}“ oder „${imJahr}“ höchstens 70 Arbeitstage hineinfallen (bei „${labels[KURZFRISTIG_LANDWIRTSCHAFT] ?? ''}“ mehr als 15 Wochen und höchstens 90 Arbeitstage) und die Beschäftigung auch mit den früheren und laufenden Aushilfen kurzfristig wäre; bis zu drei Monaten (15 Wochen) nur, wenn sie allein nach den Kalendertagen früherer Beschäftigungen berufsmäßig ist  (dort auch, wenn die Arbeitstage nicht bekannt sind)`,
   run: (values) => {
     const at = kurzfristigNachArbeitstagen.args.length - KURZFRISTIG_ARGS.length;
     const job = values.slice(at).map((value, i) => (i === 4 ? true : value));
@@ -2251,6 +2269,28 @@ const kurzfristigNachArbeitstagen: HintTest = {
         ],
       }
     );
+  },
+};
+
+/**
+ * The same for a job on call or in „anderes Modell“, whose working days nobody asked for: it may be
+ * short-term with few enough, however many weeks it lasts within a year (audit 2026-12-25). A form asks this
+ * only for those models; elsewhere the days are known. Arguments: those of the short-term tests.
+ */
+const kurzfristigJeNachArbeitstagen: HintTest = {
+  args: KURZFRISTIG_ARGS,
+  optional: KURZFRISTIG_OPTIONAL,
+  describe: (labels) =>
+    `von „${labels[0] ?? ''}“ bis „${labels[1] ?? ''}“ mehr als drei Monate (bei „${labels[KURZFRISTIG_LANDWIRTSCHAFT] ?? ''}“ mehr als 15 Wochen), aber höchstens ein Jahr liegt und die Beschäftigung mit wenigen Arbeitstagen, auch mit den früheren und laufenden Aushilfen zusammen, kurzfristig wäre`,
+  run: (values) => {
+    const [from, until] = values.slice(0, 2).map(isoOrUndefined);
+    if (from === undefined || until === undefined) return undefined;
+    const farm = values[KURZFRISTIG_LANDWIRTSCHAFT] === true;
+    if (until <= letzterTagDerZeitgrenze(from, farm) || until > endOfMonths(from, 12)) {
+      return { holds: false, detail: [] };
+    }
+    const fewest = values.map((value, i) => (i === 2 ? '0' : i === 4 ? true : value));
+    return { holds: kurzfristigkeit('gegeben').run(fewest)?.holds === true, detail: [] };
   },
 };
 
@@ -2673,6 +2713,24 @@ const mehrArbeitstageAlsKalendertage: HintTest = {
   },
 };
 
+/** Where the pay stands among the arguments of `rechtsanspruchUeber`, after the hourly wage. */
+const CLAIM_PAY = 15;
+
+/**
+ * The monthly pay the agreed hours give a claim to, at the hourly wage and at least the minimum wage, next to
+ * the stated one. Arguments as in `rechtsanspruchUeber`; undefined where they do not tell.
+ */
+function claimByHours([modell, ...rest]: readonly FieldValue[]) {
+  // Unrounded: hours a month at exactly the limit must not exceed it (audit 2026-12-25).
+  const own = exactWeeklyHours(modell, rest.slice(0, 11), rest.slice(11, 13));
+  const [wage, fixed, expected, , , on] = rest.slice(13);
+  const gross = ownPay(fixed, expected);
+  const minimum = cents(RECHENGROESSEN[yearOf(on) ?? '']?.mindestlohnStunde ?? null);
+  if (own === undefined || gross === undefined || minimum === undefined) return undefined;
+  const rate = Math.max(cents(wage ?? null) ?? 0, minimum);
+  return { own, rate, minimum, gross, claim: Math.round(own * rate * WOCHEN_JE_MONAT) };
+}
+
 /**
  * The agreed weekly hours give a claim above a limit of the monthly pay although the stated pay keeps
  * it: at least the pay the person is legally entitled to counts, not a lower one paid (Geringfügigkeits-
@@ -2690,23 +2748,18 @@ function rechtsanspruchUeber(bound: 'minijob' | 'uebergangsbereich'): HintTest {
     args: ['choice', ...Array<FieldType>(13).fill('number'), 'money', ...pay.args],
     describe: ([modell = '', ...rest]) =>
       `die Wochenstunden laut „${modell}“ mit „${rest[13] ?? ''}“ oder dem Mindestlohn einen Anspruch über der ${name} ergeben, das angegebene Entgelt („${rest[14] ?? ''}“ bzw. „${rest[15] ?? ''}“) aber ${bound === 'minijob' ? '' : 'über der Geringfügigkeitsgrenze und '}nicht darüber liegt`,
-    run: ([modell, ...rest]) => {
-      // Unrounded: hours a month at exactly the limit must not exceed it (audit 2026-12-25).
-      const own = exactWeeklyHours(modell, rest.slice(0, 11), rest.slice(11, 13));
-      const [wage, ...stated] = rest.slice(13);
-      const [fixed, expected, oneOff = null, entitled = null, on, kind, beitrag, zuschuss] = stated;
-      const values = RECHENGROESSEN[yearOf(on) ?? ''];
-      const gross = ownPay(fixed, expected);
-      const minimum = cents(values?.mindestlohnStunde ?? null);
-      const lower = cents(values?.geringfuegigkeitsgrenzeMonat ?? null);
-      if (own === undefined || gross === undefined) return undefined;
-      if (minimum === undefined || lower === undefined) return undefined;
+    run: (values) => {
+      const found = claimByHours(values);
+      if (!found) return undefined;
+      const { own, rate, minimum, claim, gross } = found;
+      const [, , oneOff = null, entitled = null, on, kind, beitrag, zuschuss] =
+        values.slice(CLAIM_PAY);
+      const lower = cents(RECHENGROESSEN[yearOf(on) ?? '']?.geringfuegigkeitsgrenzeMonat ?? null);
+      if (lower === undefined) return undefined;
       const limit = bound === 'minijob' ? lower : UEBERGANGSBEREICH_OBERGRENZE_CENT;
       const converted = umwandlung(kind, beitrag, zuschuss, on).cents;
       const monthly = (amount: number) =>
         yearlyPay(Math.max(0, amount - converted), oneOff, entitled).yearly / 12;
-      const rate = Math.max(cents(wage ?? null) ?? 0, minimum);
-      const claim = Math.round(own * rate * WOCHEN_JE_MONAT);
       const paid = monthly(gross);
       const counted = Math.round(monthly(claim));
       return {
@@ -2716,6 +2769,57 @@ function rechtsanspruchUeber(bound: 'minijob' | 'uebergangsbereich'): HintTest {
         ],
       };
     },
+  };
+}
+
+/** The hints on such a claim: their conditions say for which jobs it counts. */
+const CLAIM_TESTS: ReadonlySet<string> = new Set([
+  'rechtsanspruchUeberGeringfuegigkeitsgrenze',
+  'rechtsanspruchUeberUebergangsbereich',
+  'rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige',
+  'rechtsanspruchUeberUebergangsbereichOhneKurzfristige',
+]);
+
+/**
+ * The pay tests with the pay the agreed hours give a claim to, where more is due than stated (GfR 2026
+ * B 2.2.1; audit 2026-12-25). Alone, above the Minijob limit or 2.000 €, the form's hints name it
+ * (`told`); joined with other pay the tests leave out they do not. Undefined without such a claim and in
+ * a form without these hints.
+ */
+export function claimAsPay(
+  definition: FormDefinition,
+  values: Values,
+): (PayReading & { told: boolean }) | undefined {
+  const hint = (definition.checkHints ?? []).find(
+    ({ when, test }) =>
+      test !== undefined &&
+      CLAIM_TESTS.has(test.fn) &&
+      (when === undefined || evaluateCondition(when, values.valueOf)),
+  );
+  if (!hint?.test) return undefined;
+  const args = testArguments(hint.test, values);
+  const found = claimByHours(args);
+  if (!found || found.claim <= found.gross) return undefined;
+  const { claim } = found;
+  const atLeast = (pay: FieldValue) => {
+    const value = cents(pay);
+    return value === undefined || value >= claim ? pay : (claim / 100).toFixed(2);
+  };
+  return {
+    read: (types, given) => {
+      const at = payAt(types);
+      return given.map((value, i) =>
+        (i === at || i === at + 1) && types[i] === 'money' && !Array.isArray(value)
+          ? atLeast(value)
+          : value,
+      );
+    },
+    told: (['minijob', 'uebergangsbereich'] as const).some(
+      (bound) => rechtsanspruchUeber(bound).run(args)?.holds === true,
+    ),
+    adds: `das Entgelt, auf das die vereinbarten Stunden einen Anspruch geben (${euro(claim)} im Monat; Geringfügigkeits-Richtlinien B 2.2.1)`,
+    note: (value) =>
+      `Die vereinbarten Stunden ergeben in der Regel einen Anspruch auf ${euro(claim)} im Monat, mehr als angegeben; mindestens dieser zählt (Geringfügigkeits-Richtlinien B 2.2.1). Mit ihm ergibt sich „${value}“ – bitte Stunden und Verdienst klären.`,
   };
 }
 
@@ -3434,6 +3538,107 @@ const jaegDieserBeschaeftigung: HintTest = {
   },
 };
 
+/** A share of the pay as the table of the allowances names it: „25 %“; an amount an hour is no share. */
+const PERCENT = /^(\d{1,3}(?:[.,]\d+)?) ?(?:%|Prozent|v\. ?H\.)$/i;
+/** What an allowance, a benefit or another pay without a usable amount may add: a third of the pay. */
+const UNKNOWN_SHARE = 1 / 3;
+
+/**
+ * The JAEG kept by the stated pay but exceeded with the regular allowances, benefits in kind and other pay the
+ * tests leave out: all regular pay counts (§ 6 Abs. 1 Nr. 1 SGB V, § 14 Abs. 1 SGB IV; GKV-Spitzenverband,
+ * Grundsätzliche Hinweise 04.12.2026, Nr. 2.2; audit 2026-12-25), paid overtime does not. Allowances in per cent
+ * and stated benefits count with their amount, anything else with up to a third of the pay. The employer's
+ * share of the VL and an unstated subsidy to the bAV are read along. Not for a Minijob, whose limit has a
+ * hint of its own. Arguments: kind and height of the allowances, kind and amount of the benefits (columns),
+ * the other pay (text), the employer's share of the VL, then those of `jaegDieserBeschaeftigung`.
+ */
+const jaegMitWeiterenBezuegen: HintTest = {
+  args: ['choice', 'text', 'choice', 'money', 'text', 'money', ...jaegDieserBeschaeftigung.args],
+  ...(jaegDieserBeschaeftigung.optional === undefined
+    ? {}
+    : { optional: jaegDieserBeschaeftigung.optional }),
+  describe: ([art = '', satz = '', , betrag = '', weitere = '', vwl = '', ...job]) =>
+    `erst mit „${satz}“ (außer bei „${art}“ Überstunden), „${betrag}“, „${weitere}“ und „${vwl}“ – was davon weder in Prozent noch als Betrag feststeht, mit bis zu einem Drittel des Entgelts – zutrifft, dass ${jaegDieserBeschaeftigung.describe(job)}`,
+  run: ([arts, rates, benefitKinds, amounts, more, vwl, ...job], takenUp) => {
+    const [fixed, expected, , oneOff, entitled, , on, , , ...bav] = job;
+    const gross = ownPay(fixed, expected);
+    if (gross === undefined) return undefined;
+    const none = { holds: false, detail: [] };
+    const allowances = column(arts).flatMap((art, i) => {
+      if (art === 'ueberstunden') return [];
+      const rate = column(rates)[i];
+      const share = typeof rate === 'string' ? PERCENT.exec(rate.trim())?.[1] : undefined;
+      return [share === undefined ? undefined : (gross * Number(share.replace(',', '.'))) / 100];
+    });
+    const benefits = column(benefitKinds).map((_, i) => cents(column(amounts)[i] ?? null));
+    const extras = [
+      ...allowances,
+      ...benefits,
+      ...(typeof more === 'string' && more !== '' ? [undefined] : []),
+    ];
+    const small = geringfuegigkeit(true).run(
+      [fixed, expected, oneOff, entitled, on, ...bav.slice(0, 3)].map((value) => value ?? null),
+    );
+    if (extras.length === 0 || small?.holds || jaegDieserBeschaeftigung.run(job, takenUp)?.holds) {
+      return none;
+    }
+    const open = extras.includes(undefined);
+    const extra = Math.round(
+      extras.reduce<number>((sum, amount) => sum + (amount ?? 0), 0) +
+        (open ? gross * UNKNOWN_SHARE : 0),
+    );
+    const withExtras = gross + extra + (cents(vwl ?? null) ?? 0);
+    const raised = job.map((value, i) =>
+      i <= 1 && value !== null ? (withExtras / 100).toFixed(2) : value,
+    );
+    const outcome = [raised, [...employerFinanced(jaegDieserBeschaeftigung.args, raised)]]
+      .map((values) => jaegDieserBeschaeftigung.run(values, takenUp))
+      .find((read) => read?.holds);
+    return outcome
+      ? {
+          holds: true,
+          detail: [
+            `Angegeben sind ${euro(gross)} im Monat; gerechnet mit bis zu ${euro(extra)} im Monat an Zuschlägen, Sachbezügen und weiteren Bezügen${open ? ' (nicht jeder Betrag steht fest)' : ''}: ${outcome.detail[0] ?? ''}`,
+          ],
+        }
+      : none;
+  },
+};
+
+/**
+ * A one-off payment with entitlement in a calendar month the job does not reach (audit 2026-12-25): the
+ * yearly view counts it, which is right only if it is paid all the same (after the end: § 23a Abs. 2 SGB
+ * IV). Arguments: month and entitlement of the payments (columns), start of the job, its ends.
+ */
+const einmalzahlungAusserhalb: HintTest = {
+  args: ['choice', 'boolean', 'date', 'date', 'date', 'date'],
+  describe: ([monat = '', anspruch = '', von = '', ...bis]) =>
+    `„${monat}“ bei „${anspruch}“ = Ja kein Kalendermonat von „${von}“ bis ${bis.map((label) => `„${label}“`).join(' oder ')} ist`,
+  run: ([months, claims, on, ...ends]) => {
+    const start = isoOrUndefined(on);
+    const end = ends.flatMap((day) => isoOrUndefined(day) ?? []).sort()[0];
+    if (start === undefined) return undefined;
+    if (end === undefined || end < start) return { holds: false, detail: [] };
+    const first = Number(start.slice(5, 7));
+    const last =
+      (Number(end.slice(0, 4)) - Number(start.slice(0, 4))) * 12 + Number(end.slice(5, 7));
+    const outside = column(months).filter((month, i) => {
+      const at = Number(month);
+      return column(claims)[i] === true && at > 0 && (at < first ? at + 12 : at) > last;
+    });
+    const names = [...new Set(outside)].map((month) => MONTH_NAMES[Number(month) - 1] ?? '');
+    return {
+      holds: outside.length > 0,
+      detail:
+        outside.length === 0
+          ? []
+          : [
+              `Zahlung im ${names.join(' und im ')}; Beschäftigung vom ${formatGermanDate(start)} bis zum ${formatGermanDate(end)}.`,
+            ],
+    };
+  },
+};
+
 /**
  * Another job is of this kind: a vocational training or a Freiwilligendienst (Rundschreiben
  * Übergangsbereich Tz. 4.3.6.1), a civil servant's (§ 6 Abs. 3 SGB V).
@@ -3950,6 +4155,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   kurzfristigGegebenBisGeringfuegigkeitsgrenze: kurzfristigkeit('bisGrenze'),
   kurzfristigBisAufBefristung,
   kurzfristigNachArbeitstagen,
+  kurzfristigJeNachArbeitstagen,
   nichtKurzfristigGegeben: negated(kurzfristigkeit('gegeben')),
   nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze: negated(kurzfristigkeit('bisGrenze')),
   unstaendigStattKurzfristig: unstaendigStattKurzfristig('gegeben'),
@@ -3968,6 +4174,8 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze: jaegBeiMehreren('nurZusammen'),
   ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze: ruhendeBeschaeftigungUeberJaeg,
   ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung: jaegDieserBeschaeftigung,
+  ueberJahresarbeitsentgeltgrenzeMitWeiterenBezuegen: jaegMitWeiterenBezuegen,
+  einmalzahlungAusserhalb,
   // A list entry (e.g. a health insurer after a merger) that is not valid on the reference day.
   listeneintragNichtGueltig: {
     args: ['text', 'date'],

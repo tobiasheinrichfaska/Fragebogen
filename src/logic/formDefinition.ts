@@ -1590,6 +1590,7 @@ const COLUMN_ARGUMENT_TYPES: ReadonlySet<FieldType> = new Set([
   'choice',
   'date',
   'number',
+  'text',
 ]);
 
 /** Typed fields (an input box), the only ones with quick-answer buttons. */

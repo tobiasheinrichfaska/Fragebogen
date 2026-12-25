@@ -46,6 +46,7 @@ export function personOf(c: Case): Answers {
     grundsicherung: working.includes(c.status) ? false : undefined,
     elternzeitAnderswo: c.status === 'arbeitnehmer' ? false : undefined,
     schulart: c.status === 'schueler' ? 'allgemein' : undefined,
+    schulendeDatum: c.status === 'schulende' ? '2025-07-31' : undefined,
     planNachSchule: ['schulende', 'studienbewerber'].includes(c.status) ? 'arbeit' : undefined,
     ...(c.status === 'student'
       ? { studienArt: 'vollzeit', urlaubssemester: false, fachsemester: '5', ueber20hJahr: false }
@@ -64,7 +65,13 @@ export function personOf(c: Case): Answers {
     rvVerzicht: free ? (c.waiver ?? 'nein') : undefined,
     rvNieVersichert: ragYes && !free ? 'nein' : undefined,
     artLautVereinbarung: c.agreed,
-    rvBefreiungWunsch: c.agreed === 'minijob' && !free ? (c.exemption ?? 'nein') : undefined,
+    ...(c.agreed === 'unbekannt'
+      ? {
+          vorbeschJahr: false,
+          ruhendeBeschaeftigung: c.status === 'arbeitnehmer' ? 'nein' : undefined,
+        }
+      : {}),
+    rvBefreiungWunsch: c.agreed !== 'festeStelle' && !free ? (c.exemption ?? 'nein') : undefined,
     weitereBeschaeftigung: c.others.length > 0,
     weitereJobs:
       c.others.length === 0
@@ -80,14 +87,83 @@ export function personOf(c: Case): Answers {
             }),
           ),
     krankenversicherung: c.health,
-    ...(c.health === 'privat' && (c.agreed === 'festeStelle' || c.others.length > 0)
+    ...(c.health === 'privat' && (c.agreed !== 'minijob' || c.others.length > 0)
       ? { pkvBestand2002: 'nein', pkvBestand2026: c.stock ?? 'nein' }
       : {}),
-    ...(c.health === 'privat' && c.agreed === 'festeStelle'
+    ...(c.health === 'privat' && c.agreed !== 'minijob'
       ? { gkvLetzte5Jahre: 'ja', kvBefreiung: 'nein' }
       : {}),
     versorgungswerk: c.versorgungswerk === true ? 'befreit' : 'nein',
   });
+}
+
+const WEEKDAYS = ['mo', 'di', 'mi', 'do', 'fr'];
+/** The agreed working time, in the words of its model. */
+function workingTime({ hours, per, days, model }: Case): Answers {
+  if (per === 'jahr') {
+    return {
+      agArbeitszeitmodell: 'jahresarbeitszeit',
+      agJahresstunden: hours.toFixed(2),
+      agArbeitstageJahr: String(days * 52),
+    };
+  }
+  if (per === 'monat') {
+    return {
+      agArbeitszeitmodell: 'monatsstunden',
+      agMonatsstunden: hours.toFixed(2),
+      agArbeitstageProWoche: days.toFixed(1),
+    };
+  }
+  if (model === 'festeTage') {
+    // The first day takes what does not divide.
+    const each = Math.floor((hours / days) * 100) / 100;
+    const fixed = WEEKDAYS.slice(0, days);
+    return {
+      agArbeitszeitmodell: model,
+      agArbeitstageFest: fixed,
+      ...Object.fromEntries(
+        fixed.map((day, i) => [
+          `agStd${day.charAt(0).toUpperCase()}${day.slice(1)}`,
+          (i === 0 ? hours - each * (days - 1) : each).toFixed(2),
+        ]),
+      ),
+    };
+  }
+  if (model === 'schicht') {
+    return {
+      agArbeitszeitmodell: model,
+      agZyklusWochen: '3',
+      agArbeitstageZyklus: String(days * 3),
+      agStundenZyklus: (hours * 3).toFixed(2),
+    };
+  }
+  if (model === 'abruf') {
+    return {
+      agArbeitszeitmodell: model,
+      agAbrufWochenstunden: hours.toFixed(2),
+      agAbrufGrenze: 'keine',
+    };
+  }
+  return {
+    agArbeitszeitmodell: model ?? 'wechselnd',
+    agWochenstunden: hours.toFixed(2),
+    agArbeitstageProWoche: days.toFixed(1),
+  };
+}
+
+/** The pay: a fixed amount, or what is expected of a wage by the hour, by results or of a flat amount. */
+function payOf({ pay, wage, flat }: Case): Answers {
+  if (wage === undefined && flat === undefined) {
+    return { agEntgeltArt: 'monatsentgelt', agMonatsentgelt: euro(pay) };
+  }
+  return {
+    ...(wage !== undefined
+      ? { agEntgeltArt: 'stundenlohn', agStundenlohn: euro(wage) }
+      : flat === 'pauschale'
+        ? { agEntgeltArt: 'pauschale', agPauschale: euro(pay) }
+        : { agEntgeltArt: 'leistungslohn', agLeistungslohn: '2,50 € je Stück' }),
+    agErwartetMonat: euro(pay),
+  };
 }
 
 export function employerOf(c: Case): Answers {
@@ -99,13 +175,7 @@ export function employerOf(c: Case): Answers {
     agAnlass: c.change ? 'aenderung' : 'neueinstellung',
     agErsteintritt: c.change ? '2022-04-01' : undefined,
     agBeschaeftigungsbeginn: c.start,
-    ...(c.wage === undefined
-      ? { agEntgeltArt: 'monatsentgelt', agMonatsentgelt: euro(c.pay) }
-      : {
-          agEntgeltArt: 'stundenlohn',
-          agStundenlohn: euro(c.wage),
-          agErwartetMonat: euro(c.pay),
-        }),
+    ...payOf(c),
     agEinmalzahlungen:
       c.oneOffs.length === 0
         ? undefined
@@ -122,17 +192,7 @@ export function employerOf(c: Case): Answers {
     agBefristungsart: c.end === undefined ? undefined : 'kalender',
     agBefristetBis: c.end,
     agArbeitszeitform: c.fullTime ? 'vollzeit' : 'teilzeit',
-    ...(c.per === 'jahr'
-      ? {
-          agArbeitszeitmodell: 'jahresarbeitszeit',
-          agJahresstunden: c.hours.toFixed(2),
-          agArbeitstageJahr: String(c.days * 52),
-        }
-      : {
-          agArbeitszeitmodell: c.per === 'woche' ? 'wechselnd' : 'monatsstunden',
-          [c.per === 'woche' ? 'agWochenstunden' : 'agMonatsstunden']: c.hours.toFixed(2),
-          agArbeitstageProWoche: c.days.toFixed(1),
-        }),
+    ...workingTime(c),
     agZuschlaege:
       c.allowances.length === 0
         ? undefined
@@ -220,6 +280,8 @@ export function drawCase(family: Family, seed: number): Case {
   // The parts of the pay, mostly none or one of them; now and then a short job in which one-off payments
   // and the vermögenswirksame Leistungen pass the limit only together.
   const twofold = isMini && chance(0.06);
+  // Or both pay into the bAV, the employer's share is not stated, and it meets the VL or a main job.
+  const openShare = !twofold && chance(0.04);
   const oneOffs =
     twofold || chance(0.35)
       ? Array.from({ length: whole(1, 2) }, () => ({
@@ -228,52 +290,72 @@ export function drawCase(family: Family, seed: number): Case {
           month: whole(1, 12),
         }))
       : [];
-  const vwl = twofold || chance(0.2) ? pick([6_65, 20_00, 26_59, 40_00]) : undefined;
+  const vwl =
+    twofold || (openShare && chance(0.7)) || chance(0.2)
+      ? pick([6_65, 20_00, 26_59, 40_00])
+      : undefined;
   const hourly = chance(0.3);
-  const allowances =
-    !hourly && chance(0.15)
-      ? [
-          {
-            kind: pick<Allowance>([
-              'nacht',
-              'sonntag',
-              'ueberstunden',
-              'schicht',
-              'erschwernis',
-              'sonstige',
-            ]),
-            percent: pick([5, 10, 25]),
-          },
-        ]
-      : [];
+  const flat = !hourly && chance(0.08) ? pick(['leistungslohn', 'pauschale'] as const) : undefined;
+  const allowances = chance(0.15)
+    ? [
+        {
+          kind: pick<Allowance>([
+            'nacht',
+            'sonntag',
+            'feiertag',
+            'ueberstunden',
+            'schicht',
+            'erschwernis',
+            'sonstige',
+          ]),
+          percent: pick([5, 10, 25]),
+        },
+      ]
+    : [];
   const benefits = chance(0.15)
     ? [
         chance(0.3)
-          ? { kind: pick<Benefit>(['dienstwagen', 'ticket', 'sonstige']) }
+          ? { kind: pick<Benefit>(['dienstwagen', 'ticket', 'dienstrad', 'sonstige']) }
           : {
-              kind: pick<Benefit>(['ticket', 'gutscheine', 'essen', 'kita', 'sonstige']),
+              kind: pick<Benefit>([
+                'ticket',
+                'gutscheine',
+                'essen',
+                'dienstrad',
+                'kita',
+                'fahrtkosten',
+                'internet',
+                'sonstige',
+              ]),
               amount: pick([30_00, 50_00, 63_00, 100_00]),
             },
       ]
     : [];
-  const more = !hourly && chance(0.08) ? pick([25_00, 100_00]) : undefined;
-  const withBav = chance(0.2);
+  const more = chance(0.08) ? pick([25_00, 100_00]) : undefined;
+  const withBav = openShare || chance(0.2);
   const contracts: Contract[] = withBav
-    ? Array.from({ length: chance(0.2) ? 2 : 1 }, () => {
-        const sum = pick([40_00, 100_00, 200_00, 338_00, 400_00]);
+    ? Array.from({ length: !openShare && chance(0.2) ? 2 : 1 }, () => {
+        const sum = openShare
+          ? pick([40_00, 100_00])
+          : pick([40_00, 100_00, 200_00, 338_00, 400_00]);
         return {
           way: pick<Contract['way']>([
             'direktversicherung',
             'pensionskasse',
+            'pensionsfonds',
             'unterstuetzungskasse',
             'direktzusage',
           ]),
           sum,
-          ...(chance(0.8) ? { subsidy: Math.round(sum * pick([0, 0.15, 0.5])) } : {}),
+          ...(!openShare && chance(0.8) ? { subsidy: Math.round(sum * pick([0, 0.15, 0.5])) } : {}),
         };
       })
     : [];
-  const bav = withBav ? pick(['arbeitgeber', 'umwandlung', 'beides'] as const) : 'keine';
+  const bav = openShare
+    ? 'beides'
+    : withBav
+      ? pick(['arbeitgeber', 'umwandlung', 'beides'] as const)
+      : 'keine';
 
   // A term, whole months long; hours that fit the pay.
   const months = twofold
@@ -308,14 +390,18 @@ export function drawCase(family: Family, seed: number): Case {
     ? pick([150_00, 400_00, 520_00, mini])
     : pick(family === 'ueberJaeg' ? [6_800_00, 8_000_00] : [900_00, 1_500_00, 2_600_00, 4_200_00]);
   const once = sumOf(oneOffs);
-  const pay = twofold
-    ? Math.max(100_00 + converted, Math.floor(mini - once / monthsOf(term)) - pick([0, 1, 4_00]))
-    : chance(0.8)
-      ? Math.max(
-          100_00 + converted,
-          Math.floor((limit - counted) / (allowances.length > 0 ? pick([1, 1.1, 1.25]) : 1)) + step,
-        )
-      : anywhere + converted;
+  // Below the limit by less than the open share and the VL add together.
+  const pay = openShare
+    ? limit + converted - (vwl ?? 0) - pick([1, 5_00, 20_00, converted])
+    : twofold
+      ? Math.max(100_00 + converted, Math.floor(mini - once / monthsOf(term)) - pick([0, 1, 4_00]))
+      : chance(0.8)
+        ? Math.max(
+            100_00 + converted,
+            Math.floor((limit - counted) / (allowances.length > 0 ? pick([1, 1.1, 1.25]) : 1)) +
+              step,
+          )
+        : anywhere + converted;
   const least = next ? 14_60 : 13_90;
   const wage = hourly ? pick([least, 15_00, 18_50, 27_00]) : undefined;
   const per = pick(['woche', 'woche', 'woche', 'monat', 'jahr'] as const);
@@ -332,6 +418,11 @@ export function drawCase(family: Family, seed: number): Case {
     per === 'woche'
       ? Math.min(48, Math.max(1, Math.floor(((aMonth * 3) / 13) * 4) / 4))
       : Math.min(208, Math.max(4, Math.floor(aMonth * 100) / 100)) * (per === 'jahr' ? 12 : 1);
+
+  const byWeek = per === 'woche' && hours / days <= 12 && chance(0.5);
+  const model = byWeek
+    ? pick(['festeTage', 'festeTage', 'schicht', 'abruf', 'gleitzeit', 'vertrauen'] as const)
+    : undefined;
 
   const pensioner = family === 'rentner' || family === 'rentnerMinijob';
   let born = COMMON_BIRTH;
@@ -405,12 +496,14 @@ export function drawCase(family: Family, seed: number): Case {
   const privat = chance(family === 'ueberJaeg' ? 0.5 : isMini && !pensioner ? 0.2 : 0.04);
   const over = pay * 12 > (privat && next ? 80_550_00 : jaeg * 12);
   const overLimit = chance(0.12) ? !over : over;
-  const agreed = (chance(0.06) ? !isMini : isMini)
-    ? ('minijob' as const)
-    : ('festeStelle' as const);
+  const agreed = chance(0.03)
+    ? ('unbekannt' as const)
+    : (chance(0.06) ? !isMini : isMini)
+      ? ('minijob' as const)
+      : ('festeStelle' as const);
   const free = ragYes && pensioner;
   const exemption =
-    agreed === 'minijob' && !free
+    agreed !== 'festeStelle' && !free
       ? pick(['nein', 'nein', 'ja', 'ja', chance(0.1) ? 'schonBefreit' : 'nein'] as const)
       : undefined;
   const paper = isMini && !free && chance(exemption === 'ja' ? 0.8 : 0.05);
@@ -420,15 +513,17 @@ export function drawCase(family: Family, seed: number): Case {
     days,
     hours: Number(hours.toFixed(2)),
     per,
+    ...(model === undefined ? {} : { model }),
     fullTime: (per === 'woche' ? hours : (hours * 3) / 13 / (per === 'jahr' ? 12 : 1)) >= 35,
     change: chance(0.1),
     born: ragAsked(born) || ragAnswer === undefined ? born : COMMON_BIRTH,
     status: odd ?? status,
     ...(odd === undefined && status === 'arbeitslos' ? { arbeitslosengeld: chance(0.6) } : {}),
-    kind: isMini ? 'minijob' : 'svpflichtig',
+    kind: chance(0.02) ? 'pruefen' : isMini ? 'minijob' : 'svpflichtig',
     agreed,
     pay,
     ...(wage === undefined ? {} : { wage }),
+    ...(flat === undefined ? {} : { flat }),
     oneOffs,
     allowances,
     benefits,
@@ -438,7 +533,7 @@ export function drawCase(family: Family, seed: number): Case {
     contracts,
     others,
     health: privat ? 'privat' : chance(0.02) ? 'keine' : 'gesetzlich',
-    ...(privat && (agreed === 'festeStelle' || others.length > 0)
+    ...(privat && (agreed !== 'minijob' || others.length > 0)
       ? { stock: pick(['nein', 'nein', 'ja', 'unbekannt'] as const) }
       : {}),
     overLimit,
@@ -490,7 +585,17 @@ export const SIMPLER: readonly ((c: Case) => Case)[] = [
   (c) => ({ ...c, contracts: c.contracts.slice(0, 1) }),
   (c) => ({ ...c, contracts: c.contracts.slice(-1) }),
   ...(
-    ['vwl', 'more', 'end', 'exemptionPaper', 'waiverPaper', 'versorgungswerk', 'wage'] as const
+    [
+      'vwl',
+      'more',
+      'end',
+      'exemptionPaper',
+      'waiverPaper',
+      'versorgungswerk',
+      'wage',
+      'flat',
+      'model',
+    ] as const
   ).map((key) => (c: Case) => without(c, key)),
   (c) => ({ ...c, others: [] }),
   (c) => ({ ...c, others: c.others.slice(0, 1) }),
@@ -500,6 +605,7 @@ export const SIMPLER: readonly ((c: Case) => Case)[] = [
   (c) => without({ ...c, status: 'arbeitnehmer' }, 'arbeitslosengeld'),
   (c) => (c.pension === undefined ? { ...without(c, 'ragAnswer'), born: COMMON_BIRTH } : c),
   (c) => without({ ...c, health: 'gesetzlich' }, 'stock'),
+  (c) => (c.kind === 'pruefen' ? { ...c, kind: 'svpflichtig' } : c),
   (c) => (c.kind === 'svpflichtig' ? without({ ...c, agreed: 'festeStelle' }, 'exemption') : c),
   (c) => (c.exemption === undefined ? c : { ...c, exemption: 'nein' }),
   (c) => without({ ...c, overLimit: false }, 'payer'),

@@ -6,6 +6,7 @@ import { formatGermanDate, isIsoDate } from './dates';
 import { fieldLabel } from './form';
 import {
   activeExclusions,
+  claimAsPay,
   describeHint,
   IN_HINTS,
   OTHER_READINGS,
@@ -16,6 +17,7 @@ import {
   shorterThanAYear,
   taxedBav,
   TOGETHER_NOTE,
+  unstatedSubsidy,
   valuesOf,
   vwlAsPay,
   withBav,
@@ -105,7 +107,10 @@ export function derive(
   const taxed = taxedBav(definition, values);
   const vwl = vwlAsPay(values);
   const workingDays = otherWorkingDays(definition, values);
-  const morePay = [term, taxed, vwl].flatMap((reading) => reading ?? []);
+  const claim = claimAsPay(definition, values);
+  const unstated = unstatedSubsidy(definition, values);
+  // The claim first: the others come on top of the pay.
+  const morePay = [claim, unstated, term, taxed, vwl].flatMap((reading) => reading ?? []);
   const evaluate = (derivation: Derivation): DerivationResult => {
     if (excluded.length > 0) {
       return result(derivation, 'excluded', 'Sonderfall – bitte selbst beurteilen.', {
@@ -154,16 +159,39 @@ export function derive(
     const withTaxed =
       taxed && first((types, args) => taxed.read(types, filled(types, args)))?.value;
     const withVwl = vwl && first((types, args) => vwl.read(types, filled(types, args)))?.value;
+    const withClaim =
+      claim && first((types, args) => claim.read(types, filled(types, args)))?.value;
+    const withSubsidy =
+      unstated && first((types, args) => unstated.read(types, filled(types, args)))?.value;
     // Each may stay within a limit that they exceed together (audit 2026-12-25).
     const allOf = (readings: readonly PayReading[]) =>
       first((types, args) =>
         readings.reduce((read, more) => more.read(types, read), filled(types, args)),
       )?.value;
-    const together = morePay.length < 2 ? undefined : allOf(morePay);
-    const needed = () => {
-      const some = morePay.filter((one) => allOf(morePay.filter((r) => r !== one)) !== together);
-      return some.length > 0 ? some : morePay;
+    const alone = new Map([
+      [claim, withClaim],
+      [unstated, withSubsidy],
+      [term, inTerm],
+      [taxed, withTaxed],
+      [vwl, withVwl],
+    ]);
+    const needed = (readings: readonly PayReading[], together: string) => {
+      const some = readings.filter((one) => allOf(readings.filter((r) => r !== one)) !== together);
+      return some.length > 0 ? some : readings;
     };
+    // Those that change nothing alone are joined for themselves as well: where another one is told and
+    // settled, they may still pass the limit together.
+    const quiet = morePay.filter((reading) => alone.get(reading) === complete);
+    const together = [morePay, quiet]
+      .map((readings) => {
+        const joint = readings.length < 2 ? undefined : allOf(readings);
+        return joint === undefined ||
+          joint === complete ||
+          readings.some((reading) => alone.get(reading) === joint)
+          ? undefined
+          : TOGETHER_NOTE(needed(readings, joint), shownValue(joint));
+      })
+      .find((note) => note !== undefined);
     // The stated working days against the agreed working time, and unknown ones (audit 2026-12-25). A rule may
     // name the doubt already.
     const otherDays = doubts.some((doubt) => doubt.rule.test?.fn === 'kurzfristigNachArbeitstagen')
@@ -193,12 +221,13 @@ export function derive(
       ...(vwl === undefined || withVwl === undefined || withVwl === complete
         ? []
         : [vwl.note(shownValue(withVwl))]),
+      ...(claim === undefined || claim.told || withClaim === undefined || withClaim === complete
+        ? []
+        : [claim.note(shownValue(withClaim))]),
       ...otherDays
         .filter(({ other }, i) => otherDays.findIndex((one) => one.other === other) === i)
         .map(({ other, note }) => note(shownValue(other))),
-      ...(together === undefined || [complete, inTerm, withTaxed, withVwl].includes(together)
-        ? []
-        : [TOGETHER_NOTE(needed(), shownValue(together))]),
+      ...(together === undefined ? [] : [together]),
       ...(withLater === undefined || withLater === value
         ? []
         : [LATER_JOBS_NOTE(later, shownValue(withLater))]),
