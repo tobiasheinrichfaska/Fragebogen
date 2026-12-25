@@ -196,13 +196,17 @@ describe('where a value goes on over the next page', () => {
   );
 
   it('keeps the heading of the signature lines with the first of them', async () => {
-    for (let count = 40; count <= 56; count++) {
+    const headingPages = new Set<number | undefined>();
+    for (let count = 34; count <= 44; count++) {
       const text = Array.from({ length: count }, (_, i) => `Zeile ${i + 1}`).join('\n');
       const byPage = await pages(await pdfWith(2, text));
-      expect(pageOf(byPage, 'Unterschriften und Abschlüsse'), `${count} lines`).toBe(
-        pageOf(byPage, '[1] '),
-      );
+      const heading = pageOf(byPage, 'Unterschriften und Abschlüsse');
+      expect(heading, `${count} lines`).toBeDefined();
+      expect(heading, `${count} lines`).toBe(pageOf(byPage, '[1] '));
+      headingPages.add(heading);
     }
+    // The sweep moved the heading over a page break (audit 2026-12-25: it never came near one).
+    expect(headingPages.size).toBeGreaterThan(1);
   }, 120_000);
 
   // Audit 2026-11-16, round 4: the checks above missed a heading at the end of an otherwise full
