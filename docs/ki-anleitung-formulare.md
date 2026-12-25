@@ -309,8 +309,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   nicht abgelaufen); `nichtKurzfristigGegeben` und
   `nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze` (dieselben 25 Felder: das Gegenteil der beiden
   Aushilfe-Tests mit denselben Fakten, damit ein Vorschlag 101 den Grund nennt); `unstaendigStattKurzfristig` und
-  `unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze` (dieselben 25 Felder: auf weniger als eine Woche befristet und
-  dabei weder kurzfristig noch ein Minijob, die zweite für berufsmäßig Beschäftigte);
+  `unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze` (dieselben Felder, alle 33, und, wenn gewünscht, das Ende
+  des Praktikums: Das frühere der beiden Enden liegt weniger als eine Woche nach dem Beginn, und die Beschäftigung ist
+  weder kurzfristig noch ein Minijob; das genannte Ende gilt als Befristung, auch wenn „befristet“ mit Nein beantwortet ist;
+  die zweite für berufsmäßig Beschäftigte);
   `kurzfristigGegebenOderGeringfuegig` (alle 33 Felder: kurzfristig oder stattdessen ein Minijob);
   `kurzfristigGegebenBisGeringfuegigkeitsgrenzeOderGeringfuegig` (ebenso für berufsmäßig Beschäftigte); `minijobStattKurzfristig`
   (Auswahl, Datum, Datum: Art der Beschäftigung, Ende des Praktikums und Befristung, dahinter alle 33 Felder: ein Minijob
@@ -321,7 +323,12 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   nach dem Beginn, bei einer Änderung nach dem Ersteintritt; dahinter, wenn gewünscht, Ja/Nein „landwirtschaftlicher Betrieb“: dann 15 Wochen);
   `nichtHoechstensVierWochen` (dieselben drei Daten: keines der beiden Enden liegt höchstens vier Wochen nach dem Beginn); `kuerzerAlsEineWocheOhneMinijob` (Datum, dahinter die Felder von
   `geringfuegigEntlohnt`: bis zu diesem Tag weniger als eine Woche und kein Minijob); `kuerzerAlsEineWoche` (Datum, Datum: vom ersten bis zum zweiten
-  weniger als sieben Tage); `hoechstensGeringfuegigkeitsgrenze` und `ueberGeringfuegigkeitsgrenze` (Betrag, Betrag, Betrag,
+  weniger als sieben Tage; dahinter, wenn gewünscht, zwei weitere Enden, zum Beispiel des Praktikums und der Aushilfe: eines
+  der Enden genügt); `ohneLaufendenHauptberuf` (Datum, Auswahl, Datum, Ja/Nein, Auswahl: Beginn, Art und Beginn der weiteren
+  Beschäftigungen, Elternzeit, Status der Person: Am ersten Tag läuft keine Hauptbeschäftigung, Selbständigkeit oder ein
+  Dienst; eine ruhende Beschäftigung und ein Minijob zählen nicht, B 2.3.3.1) und
+  `ueberGeringfuegigkeitsgrenzeOhneHauptberuf`, `kurzfristigBefristetBisDreiMonateOhneHauptberuf` und
+  `kuerzerAlsEineWocheOhneHauptberuf` (erst diese fünf Felder, dann die des Tests ohne den Zusatz: beides trifft zu); `hoechstensGeringfuegigkeitsgrenze` und `ueberGeringfuegigkeitsgrenze` (Betrag, Betrag, Betrag,
   Ja/Nein, Datum: festes Monatsentgelt, erwarteter Monatsverdienst – es zählt der beantwortete –,
   Spalte der Einmalzahlungen und Spalte „Anspruch“ derselben Tabelle, Stichtag; zwölf Monate plus
   Einmalzahlungen mit Anspruch höchstens bzw. mehr als das Zwölffache der Minijob-Grenze des
@@ -347,12 +354,13 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   die besondere Grenze nach § 6 Abs. 7 SGB V, wenn die Auswahl „ja“ ist; dahinter die drei Felder der
   Entgeltumwandlung, siehe unten, und, wenn gewünscht, die Auswahl, ob die Person am 31.12.2026
   wegen Überschreitens der Grenze versicherungsfrei und privat versichert war – ab 2027 bei „ja“ die Grenze
-  nach § 6 Abs. 8 SGB V, ohne klare Antwort zwischen ihr und der allgemeinen „prüfen“ –, zuletzt die Elternzeit: Die ruhende
-  Hauptbeschäftigung zählt dann nicht); `nichtUeberMassgeblicheJahresarbeitsentgeltgrenze`
+  nach § 6 Abs. 8 SGB V, ohne klare Antwort zwischen ihr und der allgemeinen „prüfen“ –, danach die Elternzeit: Die ruhende
+  Hauptbeschäftigung zählt dann nicht –, zuletzt die Tabellenspalten der Ausbildungsvergütung, Betrag und „gültig ab“: Ohne anderes
+  Entgelt zählt der am Beginn gültige Betrag); `nichtUeberMassgeblicheJahresarbeitsentgeltgrenze`
   (dieselben Felder: das Gegenteil mit denselben Fakten); `einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze` und
   `nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze` (dieselben Felder: über der Grenze, und eine der
   Beschäftigungen liegt schon allein darüber bzw. keine – dann endet die Krankenversicherungspflicht erst mit dem
-  Kalenderjahr, § 6 Abs. 4 SGB V); `ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze` (dieselben Felder, alle 14: die
+  Kalenderjahr, § 6 Abs. 4 SGB V); `ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze` (dieselben Felder, die ersten 14 immer: die
   Hauptbeschäftigung ruht, dort ist trotzdem Entgelt angegeben, und erst mit ihm liegt die Summe über der Grenze – für eine Regel, die nur
   eine Prüfung verlangt);
   `weitererMinijobNebenJaegFreierHauptbeschaeftigung` und `weitererMinijobNebenJaegFreierHauptbeschaeftigungBisGrenze` (die 11 Felder von `geringfuegigEntlohnt`
@@ -363,9 +371,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `weitererMinijobNebenHauptbeschaeftigung` (dieselben Felder – alle 13, die Auswahl zum 31.12.2026 ist hier Pflicht –: weiterer Minijob neben einer
   Hauptbeschäftigung, die selbst nicht über der Grenze liegt, ob er sie darüber hebt oder nicht – für einen
   Vorschlag, der an diesem Punkt nicht umschlagen darf); `ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung` (die Felder von
-  `ueberMassgeblicheJahresarbeitsentgeltgrenze` ohne die Elternzeit – alle 13, die Auswahl zum 31.12.2026 ist hier
+  `ueberMassgeblicheJahresarbeitsentgeltgrenze` ohne die Elternzeit und die Ausbildungsvergütung – alle 13, die Auswahl zum 31.12.2026 ist hier
   Pflicht –, danach Art der Beschäftigung, Arbeitszeitmodell, Art des Praktikums, befristet, Rahmenvereinbarung,
-  zusammen 18 Felder, und, wenn gewünscht, die Elternzeit, befristet bis, Praktikum bis und landwirtschaftlicher Betrieb: wie dort, aber ein Minijob zählt nur, wo er zusammengerechnet
+  zusammen 18 Felder, und, wenn gewünscht, die Elternzeit, befristet bis, Praktikum bis, landwirtschaftlicher Betrieb und die beiden Spalten der Ausbildungsvergütung: wie dort, aber ein Minijob zählt nur, wo er zusammengerechnet
   wird – mit Einmalzahlungen in der Jahresbetrachtung, ein später aufgenommener Minijob erst ab seinem
   Beginn –, und eine im Voraus befristete kurzfristige Aushilfe gar nicht, mit den beiden Enden auch keine
   Werkstudententätigkeit und kein nicht vorgeschriebenes Praktikum bis höchstens drei Monate (im landwirtschaftlichen Betrieb 15 Wochen); für Hinweise an den Arbeitgeber

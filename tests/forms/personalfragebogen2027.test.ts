@@ -363,8 +363,8 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
 
   it('is an optional argument of the JAEG tests, which the published 1.0.0 leaves out', () => {
     const jaeg = HINT_TESTS.ueberMassgeblicheJahresarbeitsentgeltgrenze;
-    // Behind it only parental leave, which the 1.4.0 added (audit of December 2026).
-    const full = (jaeg?.args.length ?? 0) - 1;
+    // Behind it only parental leave and the training pay, which the 1.4.0 added (audit of December 2026).
+    const full = (jaeg?.args.length ?? 0) - 3;
     // Fields and table columns of 1.1.0 (a JAEG test reads the other jobs' columns).
     const all = form110.definition.sections
       .flatMap((section) => section.fields)
@@ -384,7 +384,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
     expect(hintTestProblem(test, fieldOf)).toBeUndefined();
     expect(hintTestProblem({ ...test, args: args.slice(0, -1) }, fieldOf)).toBeUndefined();
     expect(hintTestProblem({ ...test, args: args.slice(0, -2) }, fieldOf)).toBe(
-      `"ueberMassgeblicheJahresarbeitsentgeltgrenze" takes ${full - 1} to ${full + 1} fields`,
+      `"ueberMassgeblicheJahresarbeitsentgeltgrenze" takes ${full - 1} to ${full + 3} fields`,
     );
   });
 
@@ -409,7 +409,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
       };
       walk(form.definition);
       // The tests that read the JAEG take the answer about 31.12.2026 right after the JAEG arguments;
-      // from the 1.4.0 on parental leave follows as the last one (audit of December 2026).
+      // from the 1.4.0 on parental leave follows and, last, the training pay (audit of December 2026).
       const leaveToo = version === '1.4.0';
       const LATER: Readonly<Record<string, number>> = {
         ueberMassgeblicheJahresarbeitsentgeltgrenze: 12,
@@ -431,6 +431,10 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
           !/^(nichtH|h)oechstensDreiMonate$/.test(call.fn) &&
           // Its optional argument is parental leave (1.4.0).
           call.fn !== 'minijobNebenHauptbeschaeftigung' &&
+          // Its optional arguments are the ends of an internship and an Aushilfe (1.4.0).
+          !/^kuerzerAlsEineWoche(OhneHauptberuf)?$/.test(call.fn) &&
+          // Its optional arguments are the bAV.
+          call.fn !== 'ueberGeringfuegigkeitsgrenzeOhneHauptberuf' &&
           // Their optional arguments are the hours and weeks of a shift cycle (1.4.0).
           !/^werkstudentenprivilegNachArbeitszeit(Moeglich)?$/.test(call.fn) &&
           // Its optional arguments are the kind of the other jobs and parental leave (1.4.0).
@@ -446,15 +450,19 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
       );
       expect(jaeg.length).toBeGreaterThanOrEqual(13);
       for (const call of jaeg) {
-        // The two ends and the agricultural business behind parental leave are optional too (1.4.0).
+        // The two ends, the agricultural business and the training pay behind parental leave are optional
+        // too (1.4.0).
         const args = HINT_TESTS[call.fn]?.args ?? [];
-        const ends = call.fn === 'ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung' ? 3 : 0;
-        const all = args.length - ends;
+        const later = [
+          ...(call.fn === 'ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung'
+            ? ['agBefristetBis', 'agPraktikumBis', 'agLandwirtschaft']
+            : []),
+          ...(call.fn in LATER && args.at(-1) === 'date' ? ['avBetrag', 'avGueltigAb'] : []),
+        ];
+        const all = args.length - later.length;
         const leave = args[all - 1] === 'boolean' && call.fn in LATER;
         const given = call.args.slice(0, all);
-        expect(call.args.slice(all), call.fn).toEqual(
-          leaveToo && ends > 0 ? ['agBefristetBis', 'agPraktikumBis', 'agLandwirtschaft'] : [],
-        );
+        expect(call.args.slice(all), call.fn).toEqual(leaveToo ? later : []);
         expect(given, call.fn).toHaveLength(leave && !leaveToo ? all - 1 : all);
         if (leave && leaveToo) expect(given.at(-1), call.fn).toBe('elternzeitAnderswo');
         expect(call.args.at(LATER[call.fn] ?? -1), call.fn).toBe('pkvBestand2026');

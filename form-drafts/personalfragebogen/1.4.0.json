@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T06:04",
+  "revised": "2026-12-25T08:06",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -749,7 +749,7 @@
               "sonstiges"
             ]
           },
-          "because": "Grundsicherungsgeld macht eine kurzfristige Beschäftigung berufsmäßig (Geringfügigkeits-Richtlinien). Bei Schülerinnen, Schülern, Studierenden, im Freiwilligen- oder Wehrdienst, bei Beamten und im Ruhestand ändert es die Beurteilung nicht oder kommt nicht vor.",
+          "because": "Grundsicherungsgeld macht eine kurzfristige Beschäftigung berufsmäßig, außer in der Regel neben einer laufenden Hauptbeschäftigung (Geringfügigkeits-Richtlinien). Bei Schülerinnen, Schülern, Studierenden, im Freiwilligen- oder Wehrdienst, bei Beamten und im Ruhestand ändert es die Beurteilung nicht oder kommt nicht vor.",
           "purpose": "Berufsmäßigkeit einer kurzfristigen Beschäftigung (§ 8 Abs. 1 Nr. 2 SGB IV, Geringfügigkeits-Richtlinien); Anrechnung von Einkommen"
         },
         {
@@ -7336,6 +7336,10 @@
           }
         ]
       },
+      "test": {
+        "fn": "ohneLaufendenHauptberuf",
+        "args": ["agBeschaeftigungsbeginn", "jobArt", "jobSeit", "elternzeitAnderswo", "status"]
+      },
       "message": "Arbeitsuchend gemeldet und als kurzfristige Aushilfe vorgesehen: Die Beschäftigung ist berufsmäßig und damit nicht kurzfristig, wenn das Entgelt die Geringfügigkeitsgrenze übersteigt.",
       "source": "§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
     },
@@ -7402,58 +7406,50 @@
     {
       "id": "unstaendigMoeglich",
       "when": {
-        "all": [
+        "any": [
           {
-            "field": "agBefristet",
-            "equals": true
+            "field": "agBeschaeftigungsart",
+            "in": ["minijob", "pruefen"]
           },
           {
-            "any": [
+            "all": [
               {
-                "field": "agBeschaeftigungsart",
-                "in": ["minijob", "pruefen"]
-              },
-              {
-                "all": [
+                "any": [
                   {
-                    "any": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "in": ["kurzfristig", "werkstudent"]
-                      },
-                      {
-                        "field": "agPraktikumArt",
-                        "in": ["orientierung", "begleitend", "freiwillig"]
-                      }
-                    ]
+                    "field": "agBeschaeftigungsart",
+                    "in": ["kurzfristig", "werkstudent"]
                   },
                   {
-                    "any": [
-                      {
-                        "field": "urlaubssemester",
-                        "equals": true
-                      },
-                      {
-                        "field": "planNachSchule",
-                        "equals": "offen"
-                      },
+                    "field": "agPraktikumArt",
+                    "in": ["orientierung", "begleitend", "freiwillig"]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "urlaubssemester",
+                    "equals": true
+                  },
+                  {
+                    "field": "planNachSchule",
+                    "equals": "offen"
+                  },
+                  {
+                    "field": "status",
+                    "equals": "sonstiges"
+                  },
+                  {
+                    "all": [
                       {
                         "field": "status",
-                        "equals": "sonstiges"
+                        "equals": "arbeitnehmer"
                       },
                       {
-                        "all": [
-                          {
-                            "field": "status",
-                            "equals": "arbeitnehmer"
-                          },
-                          {
-                            "not": {
-                              "field": "weitereBeschaeftigung",
-                              "equals": true
-                            }
-                          }
-                        ]
+                        "not": {
+                          "field": "weitereBeschaeftigung",
+                          "equals": true
+                        }
                       }
                     ]
                   }
@@ -7465,7 +7461,50 @@
       },
       "test": {
         "fn": "kuerzerAlsEineWoche",
-        "args": ["agBeschaeftigungsbeginn", "agBefristetBis"]
+        "args": ["agBeschaeftigungsbeginn", "agBefristetBis", "agPraktikumBis", "agKurzfristigBis"]
+      },
+      "message": "Auf weniger als eine Woche befristet: Übersteigt das Entgelt die Geringfügigkeitsgrenze und wird die Beschäftigung berufsmäßig ausgeübt, ist sie weder ein Minijob noch kurzfristig, sondern unständig (Personengruppen 117, 118 statt 101). Dafür macht der Fragebogen keinen Vorschlag – bitte selbst beurteilen.",
+      "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118; Geringfügigkeits-Richtlinien 2026 B 2.3"
+    },
+    {
+      "id": "unstaendigMoeglichOhneHauptberuf",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["kurzfristig", "werkstudent"]
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              }
+            ]
+          },
+          {
+            "field": "status",
+            "equals": "arbeitnehmer"
+          },
+          {
+            "field": "weitereBeschaeftigung",
+            "equals": true
+          }
+        ]
+      },
+      "test": {
+        "fn": "kuerzerAlsEineWocheOhneHauptberuf",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobSeit",
+          "elternzeitAnderswo",
+          "status",
+          "agBeschaeftigungsbeginn",
+          "agBefristetBis",
+          "agPraktikumBis",
+          "agKurzfristigBis"
+        ]
       },
       "message": "Auf weniger als eine Woche befristet: Übersteigt das Entgelt die Geringfügigkeitsgrenze und wird die Beschäftigung berufsmäßig ausgeübt, ist sie weder ein Minijob noch kurzfristig, sondern unständig (Personengruppen 117, 118 statt 101). Dafür macht der Fragebogen keinen Vorschlag – bitte selbst beurteilen.",
       "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118; Geringfügigkeits-Richtlinien 2026 B 2.3"
@@ -7555,26 +7594,21 @@
                 "equals": "sonstiges"
               },
               {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
+                "field": "status",
+                "equals": "arbeitnehmer"
               }
             ]
           }
         ]
       },
       "test": {
-        "fn": "kurzfristigBefristetBisDreiMonate",
+        "fn": "kurzfristigBefristetBisDreiMonateOhneHauptberuf",
         "args": [
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobSeit",
+          "elternzeitAnderswo",
+          "status",
           "agBeschaeftigungsbeginn",
           "agPraktikumBis",
           "agKurzfristigArbeitstage",
@@ -7610,7 +7644,7 @@
           "ruhendeBeschaeftigung"
         ]
       },
-      "message": "Nicht vorgeschriebenes Praktikum bis drei Monate (in der Landwirtschaft 15 Wochen) bei einer Person, die berufsmäßig beschäftigt sein kann (arbeitslos gemeldet, Elternzeit oder unbezahlter Urlaub, nach der Schule oder vor dem Studium, Urlaubssemester, „etwas anderes“, Arbeitnehmer ohne andere Beschäftigung): über der Geringfügigkeitsgrenze nicht kurzfristig, sondern versicherungspflichtig.",
+      "message": "Nicht vorgeschriebenes Praktikum bis drei Monate (in der Landwirtschaft 15 Wochen) bei einer Person, die berufsmäßig beschäftigt sein kann (arbeitslos gemeldet, Elternzeit oder unbezahlter Urlaub, nach der Schule oder vor dem Studium, Urlaubssemester, „etwas anderes“, Arbeitnehmer ohne andere Hauptbeschäftigung): über der Geringfügigkeitsgrenze nicht kurzfristig, sondern versicherungspflichtig.",
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.4"
     },
     {
@@ -7639,18 +7673,8 @@
             "equals": "kurzfristig"
           },
           {
-            "all": [
-              {
-                "field": "status",
-                "equals": "arbeitnehmer"
-              },
-              {
-                "not": {
-                  "field": "weitereBeschaeftigung",
-                  "equals": true
-                }
-              }
-            ]
+            "field": "status",
+            "equals": "arbeitnehmer"
           },
           {
             "not": {
@@ -7673,8 +7697,13 @@
         ]
       },
       "test": {
-        "fn": "ueberGeringfuegigkeitsgrenze",
+        "fn": "ueberGeringfuegigkeitsgrenzeOhneHauptberuf",
         "args": [
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobSeit",
+          "elternzeitAnderswo",
+          "status",
           "agMonatsentgelt",
           "agErwartetMonat",
           "ezBetrag",
@@ -7685,7 +7714,7 @@
           "bavZuschuss"
         ]
       },
-      "message": "Arbeitnehmerin oder Arbeitnehmer ohne andere Beschäftigung und als kurzfristige Aushilfe über der Geringfügigkeitsgrenze vorgesehen: Ohne eine Hauptbeschäftigung kann die Aushilfe berufsmäßig und dann versicherungspflichtig sein. Nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
+      "message": "Arbeitnehmerin oder Arbeitnehmer ohne andere Hauptbeschäftigung (ein Minijob ist keine) und als kurzfristige Aushilfe über der Geringfügigkeitsgrenze vorgesehen: Ohne eine Hauptbeschäftigung kann die Aushilfe berufsmäßig und dann versicherungspflichtig sein. Nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, 2.3.3.1"
     },
     {
@@ -9295,6 +9324,48 @@
       "source": "§ 138 Abs. 3, § 313 SGB III"
     },
     {
+      "id": "foerderungJobcenter",
+      "when": {
+        "all": [
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "svpflichtig"
+          },
+          {
+            "any": [
+              {
+                "field": "leistungArbeitslos",
+                "equals": "grundsicherungsgeld"
+              },
+              {
+                "field": "grundsicherung",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "nichtGeringfuegigEntlohnt",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "elternzeitAnderswo"
+        ]
+      },
+      "message": "Die Person bezieht Grundsicherungsgeld: Fördert das Jobcenter diese Beschäftigung nach § 16i SGB II (Teilhabe am Arbeitsmarkt), ist sie arbeitslosenversicherungsfrei – in der Arbeitslosenversicherung dann 0 statt 1. Beim Jobcenter oder im Förderbescheid nachsehen.",
+      "source": "§ 27 Abs. 3 Nr. 5 SGB III"
+    },
+    {
       "id": "keineKrankenversicherung",
       "when": {
         "field": "krankenversicherung",
@@ -9768,18 +9839,8 @@
                   "equals": "sonstiges"
                 },
                 {
-                  "all": [
-                    {
-                      "field": "status",
-                      "equals": "arbeitnehmer"
-                    },
-                    {
-                      "not": {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      }
-                    }
-                  ]
+                  "field": "status",
+                  "equals": "arbeitnehmer"
                 }
               ]
             }
@@ -9874,18 +9935,8 @@
                 "equals": "sonstiges"
               },
               {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
+                "field": "status",
+                "equals": "arbeitnehmer"
               }
             ]
           }
@@ -10089,18 +10140,8 @@
                   "equals": "sonstiges"
                 },
                 {
-                  "all": [
-                    {
-                      "field": "status",
-                      "equals": "arbeitnehmer"
-                    },
-                    {
-                      "not": {
-                        "field": "weitereBeschaeftigung",
-                        "equals": true
-                      }
-                    }
-                  ]
+                  "field": "status",
+                  "equals": "arbeitnehmer"
                 }
               ]
             }
@@ -10215,18 +10256,8 @@
                 "equals": "sonstiges"
               },
               {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
+                "field": "status",
+                "equals": "arbeitnehmer"
               }
             ]
           }
@@ -10764,7 +10795,9 @@
           "elternzeitAnderswo",
           "agBefristetBis",
           "agPraktikumBis",
-          "agLandwirtschaft"
+          "agLandwirtschaft",
+          "avBetrag",
+          "avGueltigAb"
         ]
       },
       "message": "Das regelmäßige Jahresarbeitsentgelt – mit den Beschäftigungen, die mit dieser zusammengerechnet werden, und Einmalzahlungen mit Anspruch – übersteigt die maßgebliche Jahresarbeitsentgeltgrenze (bei am 31.12.2002 privat Versicherten die besondere; 2027 bei Personen, die am 31.12.2026 wegen ihres Verdiensts versicherungsfrei und privat versichert waren, die nach § 6 Abs. 8 SGB V): Versicherungsfreiheit in der Krankenversicherung prüfen; dann freiwillige oder private Versicherung mit Beitragszuschuss des Arbeitgebers, bei mehreren Arbeitgebern anteilig. Ein Minijob zählt nur, wo er zusammengerechnet wird; liegt keine Beschäftigung allein über der Grenze und hebt erst eine zweite versicherungspflichtige Beschäftigung oder ein weiterer Minijob die Summe darüber, bleibt die Person bis zum Ende des Kalenderjahres versicherungspflichtig, wenn sie nicht schon vorher frei war. Eine im Voraus befristete kurzfristige Aushilfe zählt nicht, ebenso wenig eine Werkstudententätigkeit oder ein nicht vorgeschriebenes Praktikum bis höchstens drei Monate (in der Landwirtschaft 15 Wochen).",
@@ -10880,7 +10913,9 @@
           "elternzeitAnderswo",
           "agBefristetBis",
           "agPraktikumBis",
-          "agLandwirtschaft"
+          "agLandwirtschaft",
+          "avBetrag",
+          "avGueltigAb"
         ]
       },
       "message": "Laut den Verdienstangaben – mit weiteren Beschäftigungen und Einmalzahlungen mit Anspruch – liegt das regelmäßige Jahresarbeitsentgelt über der maßgeblichen Jahresarbeitsentgeltgrenze, der Arbeitgeber hat „nicht über der Grenze“ angegeben: klären; bei freiwilliger Versicherung Firmen- oder Selbstzahler erfragen (liegt erst die Summe mehrerer Beschäftigungen über der Grenze, erst ab dem nächsten Kalenderjahr).",
@@ -10918,7 +10953,9 @@
           "bavBeitrag",
           "bavZuschuss",
           "pkvBestand2026",
-          "elternzeitAnderswo"
+          "elternzeitAnderswo",
+          "avBetrag",
+          "avGueltigAb"
         ]
       },
       "message": "Der Arbeitgeber gibt an, dass der Verdienst über der Jahresarbeitsentgeltgrenze liegt; nach den Verdienstangaben liegt er darunter. Regelmäßige Zulagen, die nur als Text angegeben sind, rechnet die App nicht mit: bitte klären.",
@@ -11004,7 +11041,9 @@
           "elternzeitAnderswo",
           "agBefristetBis",
           "agPraktikumBis",
-          "agLandwirtschaft"
+          "agLandwirtschaft",
+          "avBetrag",
+          "avGueltigAb"
         ]
       },
       "message": "Übersteigt der Verdienst die Jahresarbeitsentgeltgrenze erst durch diese Änderung, bleibt die Person bis zum Ablauf des Kalenderjahres krankenversicherungspflichtig. Zum Jahreswechsel prüfen, ob der Verdienst auch die Grenze des neuen Jahres übersteigt.",
@@ -12609,28 +12648,20 @@
     {
       "id": "unstaendig",
       "when": {
-        "all": [
+        "any": [
           {
-            "field": "agBefristet",
-            "equals": true
+            "field": "agBeschaeftigungsart",
+            "in": ["ausbildung", "dualesStudium", "freiwilligendienst"]
           },
           {
-            "any": [
-              {
-                "field": "agBeschaeftigungsart",
-                "in": ["ausbildung", "dualesStudium", "freiwilligendienst"]
-              },
-              {
-                "field": "agPraktikumArt",
-                "equals": "pflichtVorNach"
-              }
-            ]
+            "field": "agPraktikumArt",
+            "equals": "pflichtVorNach"
           }
         ]
       },
       "test": {
         "fn": "kuerzerAlsEineWoche",
-        "args": ["agBeschaeftigungsbeginn", "agBefristetBis"]
+        "args": ["agBeschaeftigungsbeginn", "agBefristetBis", "agPraktikumBis"]
       },
       "message": "Auf weniger als eine Woche befristete versicherungspflichtige Beschäftigung (unständig Beschäftigte, Personengruppen 117, 118).",
       "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118"
@@ -12674,10 +12705,6 @@
       "id": "unstaendigAushilfe",
       "when": {
         "all": [
-          {
-            "field": "agBefristet",
-            "equals": true
-          },
           {
             "field": "agBeschaeftigungsart",
             "equals": "kurzfristig"
@@ -12764,10 +12791,6 @@
       "when": {
         "all": [
           {
-            "field": "agBefristet",
-            "equals": true
-          },
-          {
             "field": "agBeschaeftigungsart",
             "equals": "kurzfristig"
           },
@@ -12847,10 +12870,6 @@
       "when": {
         "all": [
           {
-            "field": "agBefristet",
-            "equals": true
-          },
-          {
             "field": "agPraktikumArt",
             "equals": "pflichtStudium"
           },
@@ -12868,7 +12887,7 @@
       },
       "test": {
         "fn": "kuerzerAlsEineWoche",
-        "args": ["agBeschaeftigungsbeginn", "agBefristetBis"]
+        "args": ["agBeschaeftigungsbeginn", "agBefristetBis", "agPraktikumBis"]
       },
       "message": "Vorgeschriebenes Praktikum während des Studiums, auf weniger als eine Woche befristet, aber die Person gibt kein Studium an: Ohne Einschreibung ist es versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
       "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118; § 6 Abs. 1 Nr. 3 SGB V"
@@ -12877,10 +12896,6 @@
       "id": "unstaendigStudentenjob",
       "when": {
         "all": [
-          {
-            "field": "agBefristet",
-            "equals": true
-          },
           {
             "any": [
               {
@@ -12964,7 +12979,8 @@
           "auslandsrenteArt",
           "pensionSeit",
           "status",
-          "ruhendeBeschaeftigung"
+          "ruhendeBeschaeftigung",
+          "agPraktikumBis"
         ]
       },
       "message": "Werkstudent(in) oder nicht vorgeschriebenes Praktikum, auf weniger als eine Woche befristet, aber weder kurzfristig noch ein Minijob: versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
@@ -12974,10 +12990,6 @@
       "id": "unstaendigStudentenjobBerufsmaessig",
       "when": {
         "all": [
-          {
-            "field": "agBefristet",
-            "equals": true
-          },
           {
             "any": [
               {
@@ -13055,7 +13067,8 @@
           "auslandsrenteArt",
           "pensionSeit",
           "status",
-          "ruhendeBeschaeftigung"
+          "ruhendeBeschaeftigung",
+          "agPraktikumBis"
         ]
       },
       "message": "Werkstudent(in) oder nicht vorgeschriebenes Praktikum, auf weniger als eine Woche befristet, berufsmäßig und über der Geringfügigkeitsgrenze: versicherungspflichtig (unständig Beschäftigte, Personengruppen 117, 118).",
@@ -14116,20 +14129,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -14221,26 +14220,12 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
             ]
           },
-          "reason": "Kurzfristige Aushilfe: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Kurzfristige Aushilfe: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, B 2.3.3.1).",
           "test": {
             "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
             "args": [
@@ -14347,89 +14332,6 @@
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "110",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "kurzfristig"
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigGegeben",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agKurzfristigBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {
@@ -16041,20 +15943,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -16149,20 +16037,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -16206,7 +16080,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, 2.4, B 2.3.3.1)."
         },
         {
           "value": "110",
@@ -16279,93 +16153,6 @@
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "110",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "werkstudent"
-              },
-              {
-                "field": "agBefristet",
-                "equals": true
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigBefristetBisDreiMonate",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agBefristetBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {
@@ -16601,20 +16388,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -16709,20 +16482,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -16766,7 +16525,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, 2.4, B 2.3.3.1)."
         },
         {
           "value": "110",
@@ -16839,93 +16598,6 @@
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "110",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "praktikum"
-              },
-              {
-                "field": "agPraktikumArt",
-                "in": ["orientierung", "begleitend", "freiwillig"]
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigBefristetBisDreiMonate",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agPraktikumBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {
@@ -23441,20 +23113,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -23546,26 +23204,12 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
             ]
           },
-          "reason": "Kurzfristige Aushilfe: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Kurzfristige Aushilfe: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, B 2.3.3.1).",
           "test": {
             "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
             "args": [
@@ -23672,89 +23316,6 @@
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "kurzfristig"
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigGegeben",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agKurzfristigBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {
@@ -24338,20 +23899,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -24446,20 +23993,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -24503,7 +24036,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, 2.4, B 2.3.3.1)."
         },
         {
           "value": "0",
@@ -24576,93 +24109,6 @@
             ]
           },
           "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "werkstudent"
-              },
-              {
-                "field": "agBefristet",
-                "equals": true
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigBefristetBisDreiMonate",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agBefristetBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {
@@ -24898,20 +24344,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -25006,20 +24438,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -25063,7 +24481,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, 2.4, B 2.3.3.1)."
         },
         {
           "value": "0",
@@ -25136,93 +24554,6 @@
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "praktikum"
-              },
-              {
-                "field": "agPraktikumArt",
-                "in": ["orientierung", "begleitend", "freiwillig"]
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigBefristetBisDreiMonate",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agPraktikumBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {
@@ -26778,7 +26109,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -26832,7 +26165,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           }
         },
@@ -26890,7 +26225,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -26926,7 +26263,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -26969,7 +26308,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true,
@@ -27005,7 +26346,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "reason": "Über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V), freiwillig gesetzlich versichert, Firmenzahler laut Arbeitgeber."
@@ -27040,7 +26383,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "reason": "Über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V), freiwillig gesetzlich versichert, Selbstzahler laut Arbeitgeber."
@@ -27106,14 +26451,16 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
         },
         {
           "value": "1",
-          "reason": "Durch diese Änderung über der Jahresarbeitsentgeltgrenze: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V). Danach 9 als Firmenzahler oder 0 als Selbstzahler; war die Person schon vorher über der Grenze, gilt das sofort.",
+          "reason": "Durch diese Änderung über der Jahresarbeitsentgeltgrenze: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V). Danach 9 als Firmenzahler oder 0 als Selbstzahler; war die Person schon vorher über der Grenze, gilt das sofort. Ist die Beschäftigung im Voraus auf weniger als zehn Wochen befristet und läuft keine Hauptbeschäftigung daneben, gilt der ermäßigte Beitrag, also 3 statt 1 (§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V).",
           "when": {
             "all": [
               {
@@ -27142,7 +26489,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -27204,14 +26553,16 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
         },
         {
           "value": "1",
-          "reason": "Erst zusammen mit einer anderen Beschäftigung über der Jahresarbeitsentgeltgrenze, keine liegt allein darüber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). Danach 9 als Firmenzahler oder 0 als Selbstzahler; war die Person schon vorher krankenversicherungsfrei, gilt das sofort.",
+          "reason": "Erst zusammen mit einer anderen Beschäftigung über der Jahresarbeitsentgeltgrenze, keine liegt allein darüber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). Danach 9 als Firmenzahler oder 0 als Selbstzahler; war die Person schon vorher krankenversicherungsfrei, gilt das sofort. Ist die Beschäftigung im Voraus auf weniger als zehn Wochen befristet und läuft keine Hauptbeschäftigung daneben, gilt der ermäßigte Beitrag, also 3 statt 1 (§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V).",
           "when": {
             "field": "krankenversicherung",
             "equals": "gesetzlich"
@@ -27232,7 +26583,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -27267,7 +26620,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true,
@@ -27295,7 +26650,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true,
@@ -27678,7 +27035,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -27805,7 +27164,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -27836,7 +27197,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -27912,14 +27275,16 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
         },
         {
           "value": "1",
-          "reason": "Erst zusammen mit einer anderen Beschäftigung über der Jahresarbeitsentgeltgrenze, keine liegt allein darüber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). Bis dahin versicherungspflichtig – Krankenkasse wählen lassen. War die Person schon vorher krankenversicherungsfrei oder befreit, gilt 0.",
+          "reason": "Erst zusammen mit einer anderen Beschäftigung über der Jahresarbeitsentgeltgrenze, keine liegt allein darüber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). Bis dahin versicherungspflichtig – Krankenkasse wählen lassen. War die Person schon vorher krankenversicherungsfrei oder befreit, gilt 0. Ist die Beschäftigung im Voraus auf weniger als zehn Wochen befristet und läuft keine Hauptbeschäftigung daneben, gilt der ermäßigte Beitrag, also 3 statt 1 (§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V).",
           "when": {
             "all": [
               {
@@ -27958,7 +27323,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -28344,7 +27711,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -29383,20 +28752,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -29488,26 +28843,12 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
             ]
           },
-          "reason": "Kurzfristige Aushilfe: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Kurzfristige Aushilfe: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, B 2.3.3.1).",
           "test": {
             "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
             "args": [
@@ -29618,89 +28959,6 @@
         },
         {
           "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "kurzfristig"
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigGegeben",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agKurzfristigBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
-          "check": true
-        },
-        {
-          "value": "0",
           "reason": "Vorgeschriebenes Praktikum während des Studiums: nur unfallversichert (Personengruppe 190 nur mit 0000). Frei sind nur ordentliche Studierende, und das ist hier fraglich: Ein Teilzeitstudium muss mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmachen, ab dem 26. Fachsemester wird vermutet, dass das Studium nicht mehr im Vordergrund steht, und Promotions- und duale Studierende gehören nicht dazu (Rundschreiben Studenten und Praktikanten Tz. A 1.2.2 d, g, 1.4, 2.1, 3.3). Sonst ist ein bezahltes Praktikum versicherungspflichtig: 101 mit 1111; ohne Arbeitsentgelt ist nichts zu melden.",
           "when": {
             "all": [
@@ -29807,20 +29065,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -29915,20 +29159,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -29972,7 +29202,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, 2.4, B 2.3.3.1)."
         },
         {
           "value": "0",
@@ -30049,93 +29279,6 @@
         },
         {
           "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "werkstudent"
-              },
-              {
-                "field": "agBefristet",
-                "equals": true
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigBefristetBisDreiMonate",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agBefristetBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
-          "check": true
-        },
-        {
-          "value": "0",
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
           "when": {
             "all": [
@@ -30185,20 +29328,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -30293,20 +29422,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -30350,7 +29465,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, 2.4, B 2.3.3.1)."
         },
         {
           "value": "0",
@@ -30423,93 +29538,6 @@
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "praktikum"
-              },
-              {
-                "field": "agPraktikumArt",
-                "in": ["orientierung", "begleitend", "freiwillig"]
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigBefristetBisDreiMonate",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agPraktikumBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {
@@ -31187,6 +30215,163 @@
             "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
           },
           "reason": "Mitglied eines Versorgungswerks, die Befreiung ist noch nicht beantragt: rentenversicherungspflichtig, bis sie vorliegt; sie wirkt ab Beginn, wenn sie binnen drei Monaten beantragt wird (§ 6 Abs. 4 SGB VI), dann 0.",
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Minijob. Ein Befreiungsantrag liegt dem Arbeitgeber vor, die Person wurde aber nicht danach gefragt oder will laut Fragebogen den Eigenanteil zahlen. Maßgeblich ist der unterschriebene Antrag: Er befreit ab Beginn des Monats, in dem er eingegangen ist, frühestens ab Beginn der Beschäftigung; dann 5 melden (im nicht vorgeschriebenen Praktikum während des Studiums 0) (§ 6 Abs. 1b, Abs. 4 S. 2 SGB VI). Die Vollrente wegen Alters macht erst nach Ablauf des Monats frei, in dem die Regelaltersgrenze erreicht wird (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "field": "agUnterlagen",
+                "contains": "rvBefreiung"
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "rvBefreiungWunsch",
+                  "in": ["ja", "schonBefreit"]
+                }
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigNebenKurzfristigenBisRegelaltersgrenze",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agKurzfristigBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status",
+              "ruhendeBeschaeftigung",
+              "geburtsdatum"
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "1",
+          "reason": "Minijob. Ein Befreiungsantrag liegt dem Arbeitgeber vor, die Person wurde aber nicht danach gefragt oder will laut Fragebogen den Eigenanteil zahlen. Maßgeblich ist der unterschriebene Antrag: Er befreit ab Beginn des Monats, in dem er eingegangen ist, frühestens ab Beginn der Beschäftigung; dann 5 melden (im nicht vorgeschriebenen Praktikum während des Studiums 0) (§ 6 Abs. 1b, Abs. 4 S. 2 SGB VI). Die Vollrente wegen Alters macht erst nach Ablauf des Monats frei, in dem die Regelaltersgrenze erreicht wird (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI).",
+          "when": {
+            "all": [
+              {
+                "field": "agUnterlagen",
+                "contains": "rvBefreiung"
+              },
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "rvBefreiungWunsch",
+                  "in": ["ja", "schonBefreit"]
+                }
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "geringfuegigEntlohntBisRegelaltersgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "elternzeitAnderswo",
+              "geburtsdatum"
+            ]
+          },
           "check": true
         },
         {
@@ -33829,20 +33014,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -33934,26 +33105,12 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
             ]
           },
-          "reason": "Kurzfristige Aushilfe: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Kurzfristige Aushilfe: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, B 2.3.3.1).",
           "test": {
             "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
             "args": [
@@ -34060,89 +33217,6 @@
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "kurzfristig"
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigGegeben",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agKurzfristigBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {
@@ -34333,20 +33407,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -34441,20 +33501,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -34498,7 +33544,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, 2.4, B 2.3.3.1)."
         },
         {
           "value": "0",
@@ -34575,93 +33621,6 @@
         },
         {
           "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "werkstudent"
-              },
-              {
-                "field": "agBefristet",
-                "equals": true
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigBefristetBisDreiMonate",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agBefristetBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
-          "check": true
-        },
-        {
-          "value": "0",
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
           "when": {
             "all": [
@@ -34711,20 +33670,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -34819,20 +33764,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -34876,7 +33807,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, 2.4, B 2.3.3.1)."
         },
         {
           "value": "0",
@@ -34949,93 +33880,6 @@
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "praktikum"
-              },
-              {
-                "field": "agPraktikumArt",
-                "in": ["orientierung", "begleitend", "freiwillig"]
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigBefristetBisDreiMonate",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agPraktikumBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {
@@ -36917,20 +35761,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -37022,26 +35852,12 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
             ]
           },
-          "reason": "Kurzfristige Aushilfe: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Kurzfristige Aushilfe: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, B 2.3.3.1).",
           "test": {
             "fn": "kurzfristigGegebenBisGeringfuegigkeitsgrenze",
             "args": [
@@ -37148,89 +35964,6 @@
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "kurzfristig"
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigGegeben",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agKurzfristigBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {
@@ -37493,20 +36226,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -37601,20 +36320,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -37658,7 +36363,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, 2.4, B 2.3.3.1)."
         },
         {
           "value": "0",
@@ -37735,93 +36440,6 @@
         },
         {
           "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "werkstudent"
-              },
-              {
-                "field": "agBefristet",
-                "equals": true
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigBefristetBisDreiMonate",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agBefristetBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
-          "check": true
-        },
-        {
-          "value": "0",
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
           "when": {
             "all": [
@@ -37871,20 +36489,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -37979,20 +36583,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -38036,7 +36626,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, 2.4, B 2.3.3.1)."
         },
         {
           "value": "0",
@@ -38109,93 +36699,6 @@
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "praktikum"
-              },
-              {
-                "field": "agPraktikumArt",
-                "in": ["orientierung", "begleitend", "freiwillig"]
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigBefristetBisDreiMonate",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agPraktikumBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {
@@ -38860,7 +37363,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           }
         },
@@ -39278,7 +37783,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -39323,7 +37830,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -39351,7 +37860,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -39455,7 +37966,9 @@
               "bavBeitrag",
               "bavZuschuss",
               "pkvBestand2026",
-              "elternzeitAnderswo"
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
             ]
           },
           "check": true
@@ -39940,20 +38453,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -40082,20 +38581,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -40190,20 +38675,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -40247,7 +38718,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, 2.4, B 2.3.3.1)."
         },
         {
           "value": "0",
@@ -40324,93 +38795,6 @@
         },
         {
           "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "werkstudent"
-              },
-              {
-                "field": "agBefristet",
-                "equals": true
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigBefristetBisDreiMonate",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agBefristetBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Werkstudent(in), auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
-          "check": true
-        },
-        {
-          "value": "0",
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig – Personengruppe 110 geht vor (Rundschreiben Studenten und Praktikanten Tz. C 1; Geringfügigkeits-Richtlinien B 2.4).",
           "when": {
             "all": [
@@ -40460,20 +38844,6 @@
                     {
                       "field": "status",
                       "equals": "sonstiges"
-                    },
-                    {
-                      "all": [
-                        {
-                          "field": "status",
-                          "equals": "arbeitnehmer"
-                        },
-                        {
-                          "not": {
-                            "field": "weitereBeschaeftigung",
-                            "equals": true
-                          }
-                        }
-                      ]
                     }
                   ]
                 }
@@ -40568,20 +38938,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -40625,7 +38981,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3, 2.4)."
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, 2.4, B 2.3.3.1)."
         },
         {
           "value": "0",
@@ -40698,93 +39054,6 @@
             ]
           },
           "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "praktikum"
-              },
-              {
-                "field": "agPraktikumArt",
-                "in": ["orientierung", "begleitend", "freiwillig"]
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigBefristetBisDreiMonate",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agPraktikumBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate (in der Landwirtschaft 15 Wochen) befristet: zugleich kurzfristig. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {
@@ -40951,7 +39220,7 @@
         },
         {
           "value": "0",
-          "reason": "Kurzfristige Aushilfe: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze – dann kommt es auf die Berufsmäßigkeit nicht an (Geringfügigkeits-Richtlinien B 2.3).",
+          "reason": "Kurzfristige Aushilfe: berufsmäßig oder es ist noch offen, ob sie es ist, aber mit einem Entgelt bis zur Geringfügigkeitsgrenze, dann kommt es auf die Berufsmäßigkeit nicht an, oder neben einer laufenden Hauptbeschäftigung, dann ist sie es in der Regel nicht (Geringfügigkeits-Richtlinien B 2.3, B 2.3.3.1).",
           "when": {
             "all": [
               {
@@ -40995,20 +39264,6 @@
                   {
                     "field": "status",
                     "equals": "sonstiges"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "arbeitnehmer"
-                      },
-                      {
-                        "not": {
-                          "field": "weitereBeschaeftigung",
-                          "equals": true
-                        }
-                      }
-                    ]
                   }
                 ]
               }
@@ -41120,89 +39375,6 @@
             ]
           },
           "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Was die Person danach vorhat, ist offen (Schule gerade beendet oder Status „etwas anderes“ mit eigener Beschreibung): Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
-          "check": true
-        },
-        {
-          "value": "0",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "kurzfristig"
-              },
-              {
-                "all": [
-                  {
-                    "field": "status",
-                    "equals": "arbeitnehmer"
-                  },
-                  {
-                    "not": {
-                      "field": "weitereBeschaeftigung",
-                      "equals": true
-                    }
-                  }
-                ]
-              },
-              {
-                "not": {
-                  "any": [
-                    {
-                      "field": "grundsicherung",
-                      "equals": true
-                    },
-                    {
-                      "field": "elternzeitAnderswo",
-                      "equals": true
-                    },
-                    {
-                      "field": "ruhendeBeschaeftigung",
-                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "test": {
-            "fn": "kurzfristigGegeben",
-            "args": [
-              "agBeschaeftigungsbeginn",
-              "agKurzfristigBis",
-              "agKurzfristigArbeitstage",
-              "agRahmenvereinbarung",
-              "agBefristet",
-              "vbArt",
-              "vbVon",
-              "vbBis",
-              "vbArbeitstage",
-              "vbEntgeltMonat",
-              "agMonatsentgelt",
-              "agErwartetMonat",
-              "ezBetrag",
-              "ezAnspruch",
-              "jobArt",
-              "jobEntgeltMonat",
-              "jobSeit",
-              "jobBefristetBis",
-              "agBav",
-              "bavBeitrag",
-              "bavZuschuss",
-              "agLandwirtschaft",
-              "rentenart",
-              "renteSeit",
-              "ausgeschiedenSeit",
-              "agErsteintritt",
-              "agAnlass",
-              "elternzeitAnderswo",
-              "jobRvBefreit",
-              "auslandsrenteArt",
-              "pensionSeit",
-              "status",
-              "ruhendeBeschaeftigung"
-            ]
-          },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung: Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.",
           "check": true
         },
         {

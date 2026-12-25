@@ -753,10 +753,27 @@ const yearOf = (on: FieldValue | undefined) =>
   typeof on === 'string' && isIsoDate(on) ? on.slice(0, 4) : undefined;
 
 /**
+ * The arguments of `massgeblicheJaeg` with the training pay as the fixed one, where the form hands it
+ * over and asks for no other pay (audit 2026-12-25: a trainee with an insured job above the JAEG
+ * stayed KV-pflichtig; § 6 Abs. 3 Satz 1 SGB V).
+ */
+function withTrainingPay(values: readonly FieldValue[]): readonly FieldValue[] {
+  const [pay, validFrom] = values.slice(JAEG_TRAINING);
+  const training =
+    ownPay(values[0], values[1]) === undefined
+      ? amountOn(pay, validFrom, values[JAEG_ON])
+      : undefined;
+  return training === undefined
+    ? values
+    : values.map((value, i) => (i === 0 ? (training / 100).toFixed(2) : value));
+}
+
+/**
  * Regular yearly pay (§ 6 Abs. 1 Nr. 1 SGB V) of this and the other jobs (monthly column) plus
  * one-off payments with entitlement, against the Jahresarbeitsentgeltgrenze that applies: the
  * lower one (§ 6 Abs. 7) when the choice says "ja" (privately insured on 31.12.2002). A missing
- * year holds and says so.
+ * year holds and says so. The last two, since the Personalfragebogen 1.4.0: the pay per training year
+ * and from when each amount is valid.
  */
 const massgeblicheJaeg: HintTest = {
   args: [
@@ -772,8 +789,10 @@ const massgeblicheJaeg: HintTest = {
     ...UMWANDLUNG_ARGS,
     'choice',
     'boolean',
+    'money',
+    'date',
   ],
-  optional: 2,
+  optional: 4,
   describe: ([
     fixed = '',
     expected = '',
@@ -789,26 +808,16 @@ const massgeblicheJaeg: HintTest = {
     ,
     y2026,
     leave,
+    training,
+    validFrom = '',
   ]) =>
     y2026 === undefined
       ? `zwölfmal „${fixed}“ bzw. „${expected}“ und „${others}“ der laut „${art}“ versicherungspflichtigen anderen Beschäftigungen mit „${oneOff}“ (nur bei „${entitled}“) die Jahresarbeitsentgeltgrenze des Jahres von „${on}“ übersteigen – die besondere, wenn „${y2002}“ Ja ist; ab 2027 bei anderer Antwort zwischen der Grenze nach § 6 Abs. 8 SGB V und der allgemeinen: prüfen`
-      : `zwölfmal „${fixed}“ bzw. „${expected}“ und „${others}“ der laut „${art}“ versicherungspflichtigen anderen Beschäftigungen${leaveText(leave)} mit „${oneOff}“ (nur bei „${entitled}“) die Jahresarbeitsentgeltgrenze des Jahres von „${on}“ übersteigen – die besondere, wenn „${y2002}“ Ja ist; ab 2027 die nach § 6 Abs. 8 SGB V, wenn „${y2026}“ Ja ist, und bei „Weiß ich nicht“ zwischen dieser und der allgemeinen: prüfen`,
-  run: ([
-    fixed,
-    expected,
-    others,
-    oneOff,
-    entitled,
-    y2002,
-    on,
-    arts,
-    starts,
-    kind,
-    beitrag,
-    zuschuss,
-    y2026,
-    leave,
-  ]) => {
+      : `zwölfmal „${fixed}“${training === undefined ? ' bzw. ' : ', '}„${expected}“${training === undefined ? '' : ` bzw. ${amountOnText(training, validFrom, on)}`} und „${others}“ der laut „${art}“ versicherungspflichtigen anderen Beschäftigungen${leaveText(leave)} mit „${oneOff}“ (nur bei „${entitled}“) die Jahresarbeitsentgeltgrenze des Jahres von „${on}“ übersteigen – die besondere, wenn „${y2002}“ Ja ist; ab 2027 die nach § 6 Abs. 8 SGB V, wenn „${y2026}“ Ja ist, und bei „Weiß ich nicht“ zwischen dieser und der allgemeinen: prüfen`,
+  run: (values) => {
+    const [fixed, expected, others, oneOff, entitled, y2002, on, arts, starts] =
+      withTrainingPay(values);
+    const [kind, beitrag, zuschuss, y2026, leave] = values.slice(9);
     const pay = payOf(fixed, expected, kind, beitrag, zuschuss, on);
     const mine = pay.cents;
     const year = yearOf(on);
@@ -873,13 +882,14 @@ function jaegBeiMehreren(mode: 'einzeln' | 'nurZusammen'): HintTest {
   const einzeln = mode === 'einzeln';
   return {
     args: massgeblicheJaeg.args,
-    optional: 2,
+    optional: 4,
     describe: (labels) =>
       `${massgeblicheJaeg.describe(labels)}; ${einzeln ? 'eine dieser Beschäftigungen liegt schon allein darüber' : 'keine dieser Beschäftigungen liegt allein darüber'}`,
     run: (values) => {
       const outcome = massgeblicheJaeg.run(values);
       if (!outcome?.holds) return outcome;
-      const [fixed, expected, others, oneOff, entitled, y2002, on, arts, starts] = values;
+      const [fixed, expected, others, oneOff, entitled, y2002, on, arts, starts] =
+        withTrainingPay(values);
       const [kind, beitrag, zuschuss, y2026, leave] = values.slice(9);
       const year = yearOf(on) ?? '';
       const { value: limit, label, special } = jaegFor(year, y2002, y2026);
@@ -917,10 +927,11 @@ function jaegBeiMehreren(mode: 'einzeln' | 'nurZusammen'): HintTest {
  * The JAEG exceeded only with the main job at rest, which the tests of the JAEG leave out although the
  * person earns something there: working on part-time in parental leave, or in an unpaid leave of up to a
  * month, it counts (GfR 2026 B 2.2.2.4, § 7 Abs. 3 S. 1 SGB IV; audit 2026-12-25). For a rule that asks
- * for a check. Arguments as `massgeblicheJaeg`, all of them.
+ * for a check. Arguments as `massgeblicheJaeg`, all of them but the training pay, which may be missing.
  */
 const ruhendeBeschaeftigungUeberJaeg: HintTest = {
   args: massgeblicheJaeg.args,
+  optional: 2,
   describe: (labels) =>
     `die Hauptbeschäftigung laut „${labels[JAEG_OWN] ?? ''}“ ruht, dort trotzdem Entgelt angegeben ist und erst mit ihm ${massgeblicheJaeg.describe(labels.slice(0, JAEG_OWN))}`,
   run: (values) => {
@@ -1779,20 +1790,33 @@ function fruehereZeitHier(
 
 /** Main occupations by status: self-employed, civil servant, a voluntary or military service. */
 const HAUPTTAETIGKEIT: readonly FieldValue[] = ['selbstaendig', 'beamter', 'dienst'];
+const ARBEITNEHMER: FieldValue = 'arbeitnehmer';
 const NEBEN_HAUPTTAETIGKEIT_NOTE =
   'Die Aushilfe läuft neben einer Hauptbeschäftigung, einer selbständigen Tätigkeit oder einem Dienst: grundsätzlich nicht berufsmäßig, auch nach früheren Beschäftigungen im Kalenderjahr (Geringfügigkeits-Richtlinien B 2.3.3.1).';
+/** An Arbeitnehmer by status without a main job on the first day: 110 above the limit is open. */
+const OHNE_HAUPTBERUF_NOTE =
+  'Die Person ist nach ihrem Status Arbeitnehmerin oder Arbeitnehmer, nennt aber keine andere Beschäftigung, die am ersten Tag als Hauptbeschäftigung läuft; ein Minijob ist keine. Neben einer Hauptbeschäftigung wäre diese in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1); ohne eine solche kann sie von mehr als untergeordneter wirtschaftlicher Bedeutung sein (B 2.3.3) und wäre dann über der Geringfügigkeitsgrenze versicherungspflichtig (101). Bitte nachfragen, wovon die Person sonst lebt, was sie danach vorhat und ob sie arbeitsuchend gemeldet ist.';
+/** Berufsmäßig by status or benefit, but a main job is running: the two do not go together. */
+const HAUPTBERUF_LAEUFT_NOTE =
+  'Eine Angabe spricht für Berufsmäßigkeit (zum Beispiel arbeitslos, Grundsicherungsgeld oder das Vorhaben nach der Schule), daneben läuft aber eine Hauptbeschäftigung, eine selbständige Tätigkeit oder ein Dienst: Neben ihr ist eine kurzfristige Beschäftigung in der Regel nicht berufsmäßig, auch über der Geringfügigkeitsgrenze (Geringfügigkeits-Richtlinien B 2.3.3.1, Beispiel 39). Berufsmäßig und dann versicherungspflichtig (101) ist, wer beschäftigungslos und arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5). Bitte klären, ob die Hauptbeschäftigung noch besteht.';
 
 /**
- * Whether a main occupation runs beside the short-term job on its first day: then it is of minor
- * economic importance, and earlier jobs of the year do not make it berufsmäßig (B 2.3.3.1, example
- * 39). A main job at rest in parental leave or unpaid leave is none (B 2.3.3.4).
+ * Whether a main occupation runs beside a job on its first day: then a short-term job is of minor
+ * economic importance, and neither earlier jobs of the year nor a benefit makes it berufsmäßig (B
+ * 2.3.3.1, example 39). A main job at rest in parental leave or unpaid leave is none (B 2.3.3.4).
  */
-function nebenHaupttaetigkeit(values: readonly FieldValue[], start: IsoDate): boolean {
-  if (inLeave(values[KURZFRISTIG_LATER + 2])) return false;
-  const since = column(values[KURZFRISTIG_JOB_ART + 2]);
+function hauptberufLaeuft(
+  start: IsoDate,
+  arts: FieldValue | undefined,
+  starts: FieldValue | undefined,
+  leave: FieldValue | undefined,
+  status: FieldValue | undefined,
+): boolean {
+  if (inLeave(leave)) return false;
+  const since = column(starts);
   return (
-    HAUPTTAETIGKEIT.includes(values[KURZFRISTIG_LATER + 6] ?? null) ||
-    column(values[KURZFRISTIG_JOB_ART]).some(
+    HAUPTTAETIGKEIT.includes(status ?? null) ||
+    column(arts).some(
       (art, i) =>
         typeof art === 'string' &&
         (HAUPTBESCHAEFTIGUNG.has(art) || art === 'beamter') &&
@@ -1800,6 +1824,16 @@ function nebenHaupttaetigkeit(values: readonly FieldValue[], start: IsoDate): bo
     )
   );
 }
+
+/** The same with the arguments of the short-term tests. */
+const nebenHaupttaetigkeit = (values: readonly FieldValue[], start: IsoDate) =>
+  hauptberufLaeuft(
+    start,
+    values[KURZFRISTIG_JOB_ART],
+    values[KURZFRISTIG_JOB_ART + 2],
+    values[KURZFRISTIG_LATER + 2],
+    values[KURZFRISTIG_LATER + 6],
+  );
 
 /** A short-term job is fixed in advance (GfR B 2.3, 2.4); "befristet: Nein" rules it out. */
 const nichtImVorausBefristet = (job: ShortTermJob) =>
@@ -1811,7 +1845,9 @@ const nichtImVorausBefristet = (job: ShortTermJob) =>
  * short-term jobs running at the same time or in the same month (B 2.3.3, examples 4c, 4d).
  * `gegeben`: for a person who is not berufsmäßig by status — berufsmäßig only from earlier jobs
  * (B 2.3.3.3), and not next to a main occupation (B 2.3.3.1). `bisGrenze`: for a person berufsmäßig
- * by status — only within the pay limit. Open facts: holds, uncertain (the employer's choice stands,
+ * by status — only within the pay limit, or, uncertain, next to a running main occupation. An
+ * Arbeitnehmer by status without one is uncertain above the limit; both only where a form hands over
+ * the status (audit 2026-12-25). Open facts: holds, uncertain (the employer's choice stands,
  * with a check); so does a job without any pay (audit 2026-12-25). `werkstudent`: a Werkstudent
  * job with a fixed term of at most three months, in an agricultural business 15 weeks (B 2.3.4), is
  * also short-term and then reported as 110 (Rundschreiben Studenten und Praktikanten Tz. C 1); one that
@@ -1893,8 +1929,22 @@ function kurzfristigkeit(
         if (earlier.holds && payOver) berufsmaessig = true;
         if (earlier.holds && own === undefined) uncertain = true;
         if (earlier.uncertain && payOver) uncertain = true;
+        if (
+          values[KURZFRISTIG_LATER + 6] === ARBEITNEHMER &&
+          (payOver || own === undefined) &&
+          !berufsmaessig &&
+          !notShortTerm &&
+          !nebenHaupttaetigkeit(values, job.beginn)
+        ) {
+          uncertain = true;
+          detail.push(OHNE_HAUPTBERUF_NOTE);
+        }
       } else {
-        if (payOver) berufsmaessig = true;
+        const readsStatus = values.length > KURZFRISTIG_LATER + 6;
+        if (payOver && readsStatus && nebenHaupttaetigkeit(values, job.beginn)) {
+          uncertain = true;
+          detail.push(HAUPTBERUF_LAEUFT_NOTE);
+        } else if (payOver) berufsmaessig = true;
         if (own === undefined) uncertain = true;
       }
       if (berufsmaessig && total !== undefined) {
@@ -2432,22 +2482,69 @@ const nichtHoechstensVierWochen: HintTest = {
 const underAWeek = (from: IsoDate, until: IsoDate) => dayNumber(until) - dayNumber(from) + 1 < 7;
 
 /**
+ * Less than a week from the start to one of the ends: the fixed term, since the Personalfragebogen
+ * 1.4.0 also the end of an internship or an Aushilfe, which limit the job as well (audit 2026-12-25).
+ */
+const kuerzerAlsEineWoche: HintTest = {
+  args: ['date', 'date', 'date', 'date'],
+  optional: 2,
+  describe: ([from = '', ...ends]) =>
+    `von „${from}“ bis ${ends.map((end) => `„${end}“`).join(' oder ')} weniger als eine Woche liegt`,
+  run: ([from, ...ends], takenUp) => {
+    const start = isoOrUndefined(from);
+    const untils = ends.flatMap((end) => isoOrUndefined(end) ?? []);
+    return start === undefined || untils.length === 0
+      ? undefined
+      : { holds: untils.some((until) => underAWeek(takenUp ?? start, until)), detail: [] };
+  },
+};
+
+/**
+ * A test only where no main occupation runs beside this job on its first day (`hauptberufLaeuft`):
+ * for the hints that call a short-term job berufsmäßig (audit 2026-12-25). Arguments: the start, kind
+ * and start of the other jobs, parental leave and the person's status, then those of the test.
+ */
+function ohneHauptberuf(test: HintTest): HintTest {
+  const own: readonly FieldType[] = ['date', 'choice', 'date', 'boolean', 'choice'];
+  return {
+    args: [...own, ...test.args],
+    ...(test.optional === undefined ? {} : { optional: test.optional }),
+    describe: ([on = '', art = '', , , status = '', ...labels]) =>
+      `${test.args.length === 0 ? '' : `${test.describe(labels)} und `}laut „${art}“ und „${status}“ am „${on}“ weder eine Hauptbeschäftigung noch eine selbständige Tätigkeit oder ein Dienst läuft (eine ruhende Beschäftigung zählt nicht)`,
+    run: ([on, arts, starts, leave, status, ...values], takenUp) => {
+      const start = isoOrUndefined(on);
+      return start !== undefined && hauptberufLaeuft(start, arts, starts, leave, status)
+        ? { holds: false, detail: [] }
+        : test.run(values, takenUp);
+    },
+  };
+}
+
+/**
  * An unständige Beschäftigung (Personengruppen 117, 118) chosen as short-term: fixed to less than a
  * week, but neither short-term nor a Minijob, so subject to insurance. Undecided does not hold. Also
- * for a Werkstudent job or an internship nobody prescribes with a fixed term: under a week the time
- * limit of the short-term test is theirs (GfR 2026 B 2.4).
+ * for a Werkstudent job or an internship nobody prescribes: under a week the time limit of the
+ * short-term test is theirs (GfR 2026 B 2.4). The stated end of the job or the internship (last
+ * argument) limits it in advance, also where the employer says „befristet: Nein“ (audit 2026-12-25).
  */
 function unstaendigStattKurzfristig(mode: 'gegeben' | 'bisGrenze'): HintTest {
   const kurzfristig = kurzfristigkeit(mode);
   return {
-    args: KURZFRISTIG_ARGS,
-    optional: KURZFRISTIG_OPTIONAL,
-    describe: (labels) =>
-      `die Aushilfe weniger als eine Woche dauert, aber nicht zutrifft, dass ${kurzfristig.describe(labels)}, und auch kein Minijob vorliegt`,
-    run: (values, takenUp) => {
-      const from = takenUp ?? isoOrUndefined(values[0]);
-      const until = isoOrUndefined(values[1]);
+    args: KURZFRISTIG_DATUM_ARGS,
+    optional: 1,
+    describe: (labels) => {
+      const internship = labels[KURZFRISTIG_ARGS.length];
+      return `die Beschäftigung weniger als eine Woche dauert${internship === undefined ? '' : ` (das frühere Ende laut „${labels[1] ?? ''}“ oder „${internship}“)`}, aber, im Voraus befristet gerechnet, nicht zutrifft, dass ${kurzfristig.describe(labels)}, und auch kein Minijob vorliegt`;
+    },
+    run: ([...given], takenUp) => {
+      const from = takenUp ?? isoOrUndefined(given[0]);
+      const until = [given[1], given[KURZFRISTIG_ARGS.length]]
+        .flatMap((end) => isoOrUndefined(end) ?? [])
+        .sort()[0];
       if (from === undefined || until === undefined) return undefined;
+      const values = given
+        .slice(0, KURZFRISTIG_ARGS.length)
+        .map((value, i) => (i === 1 ? until : i === 4 ? true : value));
       const shortTerm = kurzfristig.run(values);
       const holds =
         underAWeek(from, until) &&
@@ -2804,8 +2901,10 @@ const JAEG_OWN = 13;
 const JAEG_ART = 7;
 const JAEG_OTHERS = 2;
 const JAEG_SEIT = 8;
-/** Where „privately insured on 31.12.2002“ stands among them. */
+/** Where „privately insured on 31.12.2002“, this job's start and the training pay stand among them. */
 const JAEG_2002 = 5;
+const JAEG_ON = 6;
+const JAEG_TRAINING = 14;
 
 /** Kinds of this employment that are no Minijob whatever the pay (§ 7 Abs. 1 Satz 1 Nr. 1–3 SGB V). */
 const NIE_MINIJOB = new Set(['ausbildung', 'dualesStudium', 'freiwilligendienst', 'vorruhestand']);
@@ -2840,7 +2939,8 @@ const werkstudentOderPraktikum = (
  * in an agricultural business 15 weeks (Rundschreiben Studenten und Praktikanten Tz. C 1; audit
  * 2026-12-25). Arguments: those of `massgeblicheJaeg`, then the employer's kind of employment,
  * working-time model, kind of internship, fixed term and framework agreement, and optionally parental
- * leave, the fixed term's end, the end of the internship and the agricultural business.
+ * leave, the fixed term's end, the end of the internship, the agricultural business and the training
+ * pay with its first days.
  */
 const jaegDieserBeschaeftigung: HintTest = {
   args: [
@@ -2854,21 +2954,22 @@ const jaegDieserBeschaeftigung: HintTest = {
     'date',
     'date',
     'boolean',
+    'money',
+    'date',
   ],
-  optional: 4,
+  optional: 6,
   describe: (labels) => {
     const [art = '', modell = '', praktikum = '', befristet = '', rahmen = '', ...more] =
       labels.slice(JAEG_OWN);
-    const [leave, until, end, farm] = more;
-    return `${massgeblicheJaeg.describe([...labels.slice(0, JAEG_OWN), ...(leave === undefined ? [] : [leave])])}; ist diese Beschäftigung laut „${art}“, „${modell}“ und „${praktikum}“ ein Minijob, zählt sie nur, wo sie zusammengerechnet wird (ein weiterer Minijob neben einer krankenversicherungspflichtigen Hauptbeschäftigung, sonst wenn die Minijobs zusammen die Geringfügigkeitsgrenze übersteigen); eine kurzfristige Aushilfe, die laut „${befristet}“ und „${rahmen}“ im Voraus befristet ist, zählt nicht${until === undefined || end === undefined ? '' : `, ebenso wenig eine Tätigkeit als Werkstudent oder ein nicht vorgeschriebenes Praktikum bis höchstens drei Monate${farm === undefined ? '' : `, bei „${farm}“ 15 Wochen`} (laut „${until}“ und „${end}“)`}`;
+    const [leave, until, end, farm, ...training] = more;
+    return `${massgeblicheJaeg.describe([...labels.slice(0, JAEG_OWN), ...(leave === undefined ? [] : [leave, ...training])])}; ist diese Beschäftigung laut „${art}“, „${modell}“ und „${praktikum}“ ein Minijob, zählt sie nur, wo sie zusammengerechnet wird (ein weiterer Minijob neben einer krankenversicherungspflichtigen Hauptbeschäftigung, sonst wenn die Minijobs zusammen die Geringfügigkeitsgrenze übersteigen); eine kurzfristige Aushilfe, die laut „${befristet}“ und „${rahmen}“ im Voraus befristet ist, zählt nicht${until === undefined || end === undefined ? '' : `, ebenso wenig eine Tätigkeit als Werkstudent oder ein nicht vorgeschriebenes Praktikum bis höchstens drei Monate${farm === undefined ? '' : `, bei „${farm}“ 15 Wochen`} (laut „${until}“ und „${end}“)`}`;
   },
   run: (values, takenUp) => {
     const [, , others, oneOff, entitled, y2002, on, , starts, , , , y2026] = values;
-    const [fixed, expected, , , , , , , , kind, beitrag, zuschuss] = values;
     const [art, modell, praktikumArt, befristet, rahmen, leave = null, ...more] =
       values.slice(JAEG_OWN);
-    const [until, internshipEnd, farm = null] = more;
-    const base = [...values.slice(0, JAEG_OWN), leave];
+    const [until, internshipEnd, farm = null, ...training] = more;
+    const base = withTrainingPay([...values.slice(0, JAEG_OWN), leave, ...training]);
     if (art === 'kurzfristig' && !(befristet === false && rahmen !== true)) {
       return { holds: false, detail: [] };
     }
@@ -2879,6 +2980,7 @@ const jaegDieserBeschaeftigung: HintTest = {
     ) {
       return { holds: false, detail: [] };
     }
+    const [fixed, expected, , , , , , , , kind, beitrag, zuschuss] = base;
     const pay = payOf(fixed, expected, kind, beitrag, zuschuss, on);
     const mine = pay.cents;
     const year = yearOf(on);
@@ -3566,15 +3668,15 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
       return { holds: underAWeek(from, last) && !minijob, detail: [] };
     },
   },
-  kuerzerAlsEineWoche: {
-    args: ['date', 'date'],
-    describe: ([from = '', until = '']) =>
-      `von „${from}“ bis „${until}“ weniger als eine Woche liegt`,
-    run: ([from, until], takenUp) =>
-      typeof from === 'string' && typeof until === 'string' && isIsoDate(from) && isIsoDate(until)
-        ? { holds: underAWeek(takenUp ?? from, until), detail: [] }
-        : undefined,
-  },
+  kuerzerAlsEineWoche,
+  kuerzerAlsEineWocheOhneHauptberuf: ohneHauptberuf(kuerzerAlsEineWoche),
+  ohneLaufendenHauptberuf: ohneHauptberuf({
+    args: [],
+    describe: () => '',
+    run: () => ({ holds: true, detail: [] }),
+  }),
+  ueberGeringfuegigkeitsgrenzeOhneHauptberuf: ohneHauptberuf(geringfuegigkeit(false)),
+  kurzfristigBefristetBisDreiMonateOhneHauptberuf: ohneHauptberuf(kurzfristigkeit('werkstudent')),
   inSpaeteremMonat,
   // A voucher written in a later month than the transaction (Eigenbeleg; the RV wording of
   // inSpaeteremMonat said nothing about a voucher, known since 2026-11-04): names the two months.

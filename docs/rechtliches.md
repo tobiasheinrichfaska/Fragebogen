@@ -541,8 +541,11 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   erster Stelle (für diesen Fall _keine Stelle in den Richtlinien gefunden_); ein Prüfhinweis nennt die Beschreibung.
   Studienbewerber werden ebenso nach ihrem Vorhaben gefragt: Ein duales Studium oder ein Dienst vor dem Studium macht
   die Aushilfe berufsmäßig (B 2.3.3.2); eine Wartezeit bis zum Studienbeginn nennen die Richtlinien nicht. Wer sich
-  Arbeitnehmer nennt, aber keine andere Beschäftigung angibt, hat keine Hauptbeschäftigung, neben der die Aushilfe
-  nicht berufsmäßig wäre (B 2.3.3.1); ob sie es ist, hängt von ihrer wirtschaftlichen Bedeutung ab (B 2.3.3) → 110, prüfen.
+  Arbeitnehmer nennt, aber keine andere Beschäftigung, nur einen Minijob oder eine erst später beginnende
+  Hauptbeschäftigung angibt, hat am ersten Tag keine Hauptbeschäftigung, neben der die Aushilfe nicht berufsmäßig wäre
+  (B 2.3.3.1); ob sie es ist, hängt von ihrer wirtschaftlichen Bedeutung ab (B 2.3.3) → 110, prüfen. Spricht eine Angabe für
+  Berufsmäßigkeit (Status „arbeitslos“, Grundsicherungsgeld) und läuft daneben eine Hauptbeschäftigung, gilt B 2.3.3.1: B 2.3.3.5
+  setzt voraus, dass die Person beschäftigungslos _und_ arbeit- oder ausbildungsuchend gemeldet ist → 110, prüfen.
 - **Zweckbefristung** (B 2.3, Beispiel 38): kurzfristig nur, wenn das Ende innerhalb der Zeitgrenze von Anfang an
   absehbar ist (Urlaubsvertretung); ist es ungewiss (Krankheitsvertretung auf unbestimmte Zeit), auch dann nicht, wenn
   die Beschäftigung früher endet → 110, prüfen, mit diesem Umstand.
@@ -689,6 +692,12 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
 - **Aktivrente** (§ 3 Nr. 21 EStG): nur, wenn der Arbeitgeber Rentenbeiträge nach § 168 Abs. 1 Nr. 1, 1d
   oder Abs. 3, § 172 Abs. 1 oder § 172a SGB VI zahlt, also nicht im Minijob und nicht in einer kurzfristigen
   Beschäftigung.
+- **Förderung nach § 16i SGB II** (Teilhabe am Arbeitsmarkt): Die Beschäftigung ist arbeitslosenversicherungsfrei (§ 27
+  Abs. 3 Nr. 5 SGB III, am Text geprüft am 25.12.2026). Nach § 16e SGB II geförderte sind es nur noch, wenn sie es am
+  30.06.2026 schon waren (§ 460 SGB III). Der Fragebogen fragt nicht nach einer Förderung → Prüfhinweis bei Grundsicherungsgeld.
+- **Ausbildungsvergütung an der Jahresarbeitsentgeltgrenze:** Sie ist regelmäßiges Arbeitsentgelt und wird mit dem Entgelt
+  einer anderen versicherungspflichtigen Beschäftigung zusammengerechnet (§ 6 Abs. 1 Nr. 1, Abs. 3 S. 1 SGB V); es zählt der am
+  Beginn gültige Betrag.
 - **Nachtrag vom 25.12.2026** (Fundstellen der Geringfügigkeits-Richtlinien 2026 als „B“):
   - Eine Aushilfe neben einer Hauptbeschäftigung, einer selbständigen Tätigkeit oder einem Dienst ist
     grundsätzlich nicht berufsmäßig (B 2.3.3.1, Beispiel 39); frühere Beschäftigungen im Jahr ändern das nicht.
