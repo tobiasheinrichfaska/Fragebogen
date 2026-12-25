@@ -372,6 +372,30 @@ test('search list: the entry marked with the arrow keys stays in sight', async (
   await expectQuiet(page, found);
 });
 
+// The message asks to choose from the suggestions, but a press on the box showed none (audit 2026-12-25).
+test('search list: a press on the box of a refused entry opens the list', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-person-ab-geburtsdatum');
+  const answers = { geburtsdatum: '17.05.1990', anschriftAusland: 'Ja' };
+  await answerUntil(app, formFields('sofortmeldung', true), answers, 'anschriftStaat');
+  const list = app.locator('.search-list');
+  const state = app.getByRole('combobox');
+  await state.fill('Kongo');
+  await expect(list.getByRole('option')).toHaveCount(2);
+  // The open list lies over the button.
+  await page.keyboard.press('Escape');
+  await press(app, 'Weiter');
+  await expect(app.locator('.question .field-error')).toContainText('aus den Vorschlägen wählen');
+  await expect(list).toHaveCount(0);
+  await state.click();
+  await expect(list.getByRole('option')).toHaveCount(2);
+  // The box keeps the focus: another press opens the list again.
+  await page.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+  await state.click();
+  await expect(list.getByRole('option')).toHaveCount(2);
+  await expectQuiet(page, found);
+});
+
 // The scrolling list was a tab stop of its own, gone with the focus on it (audit 2026-12-24).
 test('search list: Tab leaves the open list for the next control', async ({ page }) => {
   const { found, app } = await openTestApp(page, 'personalfragebogen-person-ab-geburtsdatum');
@@ -2044,6 +2068,25 @@ test.describe('on the narrowest phone', () => {
     await expect(dialog).toHaveCount(0);
     await shownInFull(app.getByLabel('Kennwort', { exact: true }));
     await quiet();
+  });
+
+  // Audit 2026-12-25: the table ran out of its card and the app moved sideways.
+  test('hand-over: the Erfassungsblatt fits', async ({ page }) => {
+    test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+    const { found, app } = await openTestApp(page, 'kanzlei-personalfragebogen-vollstaendig');
+    await press(app, 'Erfassungsblatt ansehen');
+    const sheet = app.locator('table.sheet');
+    await expect(sheet).toBeVisible();
+    for (const width of [320, 360, 390, 480]) {
+      await page.setViewportSize({ width, height: 640 });
+      const past = await sheet.evaluate((table) => {
+        const room = table.parentElement?.getBoundingClientRect().right ?? 0;
+        return Math.max(0, Math.round(table.getBoundingClientRect().right - room));
+      });
+      const sideways = await app.evaluate((frame) => frame.scrollWidth - frame.clientWidth);
+      expect({ width, past, sideways }).toEqual({ width, past: 0, sideways: 0 });
+    }
+    await expectQuiet(page, found);
   });
 
   // Audit 2026-12-25: its buttons ran out of the box and off the screen.

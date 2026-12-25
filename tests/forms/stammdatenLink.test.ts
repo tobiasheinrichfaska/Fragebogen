@@ -11,6 +11,7 @@ import {
   masterDataCatalog,
   masterDataExclusions,
   masterDataInput,
+  masterDataNotAsked,
   unknownMasterDataKeys,
   type MasterDataEntry,
 } from '../../src/logic/masterDataCatalog';
@@ -452,5 +453,40 @@ describe('link addresses', () => {
       data: { firma: 'Beispiel GmbH' },
     });
     expect(fragmentOf('stammdaten=1&firma=A')).toBe('stammdaten=1&firma=A');
+  });
+});
+
+// Audit 2026-12-25: „Sozialkassen“ in the link without the „Ja“ before it were never entered, and
+// nobody was told.
+describe('what the link holds but the form will not ask', () => {
+  const forms = latest(allForms);
+  const named = (record: MasterData) =>
+    masterDataNotAsked(forms, record).map(({ question, when }) => [question, when]);
+  const kassen = 'An welchen Sozialkassen nimmt Ihr Betrieb teil?';
+  const yes =
+    'bei „Nimmt Ihr Betrieb an einem Sozialkassenverfahren teil, zum Beispiel SOKA-BAU, Maler und Lackierer oder Gerüstbau?“ „Ja“ gewählt ist';
+
+  it('names it with its condition, the form’s own preselection counted', () => {
+    expect(named({ sozialkassen: 'sokaBau' })).toEqual([[kassen, yes]]);
+    expect(named({ sozialkassen: 'sokaBau', sozialkasse: 'nein' })).toEqual([[kassen, yes]]);
+    expect(named({ sozialkassen: 'sokaBau', sozialkasse: 'ja' })).toEqual([]);
+  });
+
+  it('names the first of a chain only: with it the follow-up is asked, too', () => {
+    const record = { sozialkassen: 'andere', sozialkasseAndere: 'Beispielkasse' };
+    expect(named(record)).toEqual([[kassen, yes]]);
+    expect(named({ ...record, sozialkasse: 'ja' })).toEqual([]);
+    expect(named({ sozialkasse: 'ja', sozialkasseAndere: 'Beispielkasse' })).toEqual([
+      [
+        'Wie heißt die andere Sozialkasse?',
+        `bei „${kassen}“ „Eine andere Sozialkasse“ angekreuzt ist`,
+      ],
+    ]);
+  });
+
+  it('says nothing about an empty entry or one that rests on questions outside the link', () => {
+    expect(named({})).toEqual([]);
+    expect(named(POLICY)).toEqual([]);
+    expect(named({ betriebsnummer: '12345671', steuernummer: '12/345/67890' })).toEqual([]);
   });
 });

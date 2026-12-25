@@ -970,17 +970,25 @@ textarea {
   cursor: default;
   background: none;
 }
+/* Both columns keep their share and long words break, so the table stays in its card on a phone. */
 table.sheet {
+  table-layout: fixed;
   width: 100%;
   border-collapse: collapse;
   margin-top: 0.75rem;
 }
 table.sheet td,
 table.sheet th {
+  overflow-wrap: anywhere;
   text-align: left;
   padding: 0.25rem 0.5rem;
   border-bottom: 1px solid var(--border, #ccc);
   vertical-align: top;
+}
+/* Not the values: a hyphen there would read as part of what is typed into the payroll program. */
+table.sheet th,
+table.sheet td:first-child {
+  hyphens: auto;
 }
 table.sheet tr.sheet-mask th {
   padding-top: 0.75rem;

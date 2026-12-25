@@ -86,6 +86,8 @@ export function SearchSelect({
           setMoved(undefined);
           setOpen(invalid['aria-invalid'] !== true);
         }}
+        // A press by the person opens it then, too: the message asks to choose from it (audit 2026-12-25).
+        onClick={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onChange={(event) => {
           onText(event.target.value);

@@ -14,6 +14,7 @@ import {
   masterDataCatalog,
   masterDataExclusions,
   masterDataInput,
+  masterDataNotAsked,
   unknownMasterDataKeys,
   type MasterDataCatalog,
   type MasterDataEntry,
@@ -141,7 +142,18 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
     opens !== undefined && errors.size === 0 && (Object.keys(record).length > 0 || opens !== '')
       ? masterDataFragment(record, opens === '' ? undefined : opens)
       : undefined;
-  const exclusions = shown ? masterDataExclusions(opened ? [opened] : forms, record) : [];
+  const filledIn = !shown ? [] : opened ? [opened] : forms;
+  const effects = [
+    ...masterDataExclusions(filledIn, record).map((exclusion) =>
+      exclusion.kind === 'always'
+        ? `${exclusion.form}: Für diesen Betrieb lässt sich der Fragebogen nicht abschließen und nicht weitergeben – ${exclusion.message}`
+        : `${exclusion.form}: Je nach den Angaben zur Person lässt sich der Fragebogen nicht abschließen und nicht weitergeben – ${exclusion.message}`,
+    ),
+    ...masterDataNotAsked(filledIn, record).map(
+      ({ form, question, when }) =>
+        `${form}: Die Angabe zu „${question}“ wird nur eingetragen, wenn ${when}.`,
+    ),
+  ];
   // Neither every form nor every link carries master data.
   const roles = opened ? masterDataRolesText(opened.definition, record) : '';
   const filled =
@@ -203,8 +215,9 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
       <p>
         Der Link enthält nur Stammdaten – Angaben, die in jedem Fragebogen gleich sind, etwa zum
         Betrieb oder zur Kanzlei –, keine Daten einzelner Personen. Leere Angaben bleiben im
-        Fragebogen offen. Jede Angabe ist nur eine Vorbelegung: Wer den Fragebogen ausfüllt, sieht
-        sie und kann sie ändern.
+        Fragebogen offen oder behalten die Vorbelegung des Formulars, zum Beispiel „Nein“. Jede
+        Angabe im Link ist nur eine Vorbelegung: Wer den Fragebogen ausfüllt, sieht sie und kann sie
+        ändern.
       </p>
       <div className="master-entry">
         <label htmlFor="master-paste">Vorhandenen Link einfügen (optional)</label>
@@ -285,17 +298,9 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
         </p>
       )}
 
-      {exclusions.length > 0 && (
+      {effects.length > 0 && (
         <Banner
-          message={{
-            tone: 'warning',
-            text: 'Was diese Angaben bewirken:',
-            detail: exclusions.map((exclusion) =>
-              exclusion.kind === 'always'
-                ? `${exclusion.form}: Für diesen Betrieb lässt sich der Fragebogen nicht abschließen und nicht weitergeben – ${exclusion.message}`
-                : `${exclusion.form}: Je nach den Angaben zur Person lässt sich der Fragebogen nicht abschließen und nicht weitergeben – ${exclusion.message}`,
-            ),
-          }}
+          message={{ tone: 'warning', text: 'Was diese Angaben bewirken:', detail: effects }}
         />
       )}
 

@@ -987,6 +987,17 @@ test('MT-99: the master-data link page shows one form’s data and names what it
   await radio(kind, option('agBetriebsart', 'keine')).click();
   await radio(sea, 'Nein').click();
   await expect(effects).toHaveCount(0);
+  // The Kassen are only asked after a „Ja“; left empty, that question keeps its preselected „Nein“.
+  await expect(form).toContainText('behalten die Vorbelegung des Formulars');
+  const soka = masterEntry(form, question('agSozialkassen')).getByLabel(
+    option('agSozialkassen', 'sokaBau'),
+  );
+  await soka.check();
+  await expect(effects).toContainText(
+    `Die Angabe zu „${question('agSozialkassen')}“ wird nur eingetragen, wenn bei „${question('agSozialkasse')}“ „Ja“ gewählt ist.`,
+  );
+  await radio(masterEntry(form, question('agSozialkasse')), 'Ja').click();
+  await expect(effects).toHaveCount(0);
 
   await opens.selectOption('sepa-mandat');
   await expect(form.locator('#master-firma')).toHaveCount(0);
