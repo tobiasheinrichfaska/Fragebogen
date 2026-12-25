@@ -14,7 +14,7 @@ import type { Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { keepForPdfa } from '../support/pdfaOut';
-import { pageEnds, pieces } from '../support/pdfPieces';
+import { FOOTER_Y, pageEnds, pieces } from '../support/pdfPieces';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
 const font = (name: string) =>
@@ -140,6 +140,45 @@ describe('Erfassungsblatt as PDF', () => {
     for (const forbidden of ['/JavaScript', '/JS ', '/EmbeddedFile', '/Launch', '/Encrypt']) {
       expect(raw).not.toContain(forbidden);
     }
+  });
+});
+
+// Audit 2026-12-25: the lines beyond the end of the page were drawn off it, so the sheet lacked the end
+// of the value without a word, while the import file carried it.
+describe('Erfassungsblatt — a value longer than a page', () => {
+  const entries = { mandantennummer: '123', mode: 'neu' as const, inputs: { lohnart: '2000' } };
+  const base = buildLugImport(questionnaire, form.definition, mapping, entries);
+  const words = Array.from({ length: 1_200 }, (_, i) => `w${i}`);
+
+  it.each([0, 30, 55])('goes on over the next pages, after %i rows', async (rows) => {
+    const row = (field: string) => ({ mask: 'Beispiel|Lang', field, value: 'x' });
+    const sheet = [
+      ...Array.from({ length: rows }, (_, i) => row(`Zeile ${i + 1}`)),
+      { mask: 'Beispiel|Lang', field: 'Tätigkeit', value: words.join(' '), note: 'Bitte kürzen.' },
+      row('Letzte Zeile'),
+    ];
+    const written = await writeSheetPdf(
+      {
+        questionnaire,
+        definition: form.definition,
+        mapping,
+        result: { ...base, sheet, problems: [], notes: [], checks: [] },
+        inputs: [],
+        mandant: '123',
+        mode: 'neu',
+        config: {},
+        created: { local: '2026-10-31T10:00:00.000+01:00', utc: '2026-10-31T09:00:00.000Z' },
+      },
+      FONTS,
+    );
+    const found = await pieces(written.bytes);
+    const texts = found.flatMap(({ text }) => text.split(' '));
+    expect(texts.filter((text) => /^w\d+$/.test(text))).toEqual(words);
+    expect(found.filter(({ text }) => text.endsWith('(Fortsetzung)')).length).toBeGreaterThan(0);
+    expect(found.map(({ text }) => text)).toEqual(
+      expect.arrayContaining(['Tätigkeit', 'Hinweis: Bitte kürzen.', 'Letzte Zeile']),
+    );
+    expect(found.filter(({ y }) => y < 56 && y !== FOOTER_Y)).toEqual([]);
   });
 });
 

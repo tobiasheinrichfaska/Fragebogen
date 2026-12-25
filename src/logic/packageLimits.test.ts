@@ -60,6 +60,39 @@ describe('the answers of a file', () => {
     );
   });
 
+  // Audit 2026-12-25: with an altered newest version the Kanzlei shows the one before it.
+  it('counts every version, not only the newest', () => {
+    const long = { bemerkungen: 'x'.repeat(MAX_SHOWN_TEXT + 1) };
+    for (const file of [withVersions(long, {}, {}), withVersions({}, long, {})]) {
+      expect(packageExcess(file, form.definition)).toContain('mehr als 2.000.000 Zeichen Text');
+    }
+    // Versions that are each within the limit are not added up, only their number has an end.
+    const versions = (count: number) =>
+      withVersions(
+        ...Array.from({ length: count }, (_, i) => ({
+          bemerkungen: `${i}`.padEnd(MAX_SHOWN_TEXT, 'x'),
+        })),
+      );
+    expect(packageExcess(versions(10), form.definition)).toBeUndefined();
+    expect(packageExcess(versions(11), form.definition)).toBe(
+      'Die Antworten aller Fassungen ergeben mehr als 20.000.000 Zeichen Text.',
+    );
+  });
+
+  it('counts an answer in every proposal that gives it as its value', () => {
+    const definition = structuredClone(form.definition);
+    const table = (i: number) => ({
+      id: `v${i}`,
+      label: 'V',
+      rules: [{ valueFrom: 'bemerkungen', reason: 'x' }],
+    });
+    // One on its own and one inside a joined proposal, which names it as value and as fact.
+    definition.derivations = [table(0), table(1), { id: 'zusammen', label: 'Z', parts: ['v1'] }];
+    const file = (length: number) => withVersions({ bemerkungen: 'x'.repeat(length) });
+    expect(packageExcess(file(MAX_SHOWN_TEXT / 4), definition)).toBeUndefined();
+    expect(packageExcess(file(MAX_SHOWN_TEXT / 4 + 1), definition)).toContain('Zeichen Text');
+  });
+
   it('counts an answer in every question that takes it over', () => {
     const definition = structuredClone(form.definition);
     const source = fieldsById(definition).get('bemerkungen') as FieldDefinition;
@@ -119,6 +152,46 @@ describe('the form a file brings along', () => {
         d.checkHints = hints(DEFINITION_LIMITS.rules + over);
       },
       '2001 hints, exclusions and rules, at most 2000',
+    ],
+    [
+      'parts of joined proposals',
+      (over) => (d) => {
+        delete d.exclusions;
+        delete d.checkHints;
+        // Each joined proposal counts, and every part it names: 2 rules + 666 × 3.
+        const tables = ['a', 'b'].map((id) => ({
+          id,
+          label: 'V',
+          rules: [{ value: '1', reason: 'x' }],
+        }));
+        const joined = Array.from({ length: (DEFINITION_LIMITS.rules - 2) / 3 }, (_, i) => ({
+          id: `j${i}`,
+          label: 'J',
+          parts: ['a', 'b'],
+        }));
+        d.derivations = [...tables, ...joined];
+        if (over > 0) d.checkHints = hints(over);
+      },
+      '2001 hints, exclusions and rules, at most 2000',
+    ],
+    [
+      'characters in its proposals',
+      (over) => (d) => {
+        delete d.exclusions;
+        d.roles.forEach((role) => Object.assign(role, { label: 'R' }));
+        const each = DEFINITION_LIMITS.proposalText / 10 - d.roles.length - 'VJ'.length;
+        const reason = 'x'.repeat(each);
+        // The table stands only inside the ten joined proposals, which each repeat its reason.
+        d.derivations = [
+          { id: 'a', label: 'V', rules: [{ value: '1', reason }] },
+          ...Array.from({ length: 10 }, (_, i) => ({
+            id: `j${i}`,
+            label: over > 0 && i === 0 ? 'JJ' : 'J',
+            parts: ['a'],
+          })),
+        ];
+      },
+      '1000001 characters in all proposals, at most 1000000',
     ],
     [
       'options',

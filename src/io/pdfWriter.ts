@@ -75,7 +75,7 @@ export interface PdfResult {
 
 export const A4: [number, number] = [595.28, 841.89];
 export const MARGIN = 42;
-const BOTTOM = 56;
+export const BOTTOM = 56;
 export const INK = rgb(0.11, 0.13, 0.19);
 export const MUTED = rgb(0.36, 0.39, 0.45);
 export const SHADE = rgb(0.91, 0.92, 0.94);

@@ -973,8 +973,10 @@ export const DEFINITION_LIMITS = {
   columns: 40,
   /** Answers or quick answers of one field; longer lists are reference lists of the app. */
   options: 2_000,
-  /** Check hints, exclusions and the rules of all proposals together: most pages run them. */
+  /** Check hints, exclusions, the rules of all proposals and what joined ones are made of: most pages run them. */
   rules: 2_000,
+  /** What the proposals may say in all (`proposalText`); the largest form has 200,000. */
+  proposalText: 1_000_000,
   /** Placeholders in one text: each brings an answer along. */
   placeholders: 10,
   /** Characters of a label: it comes again with every version, answer and message that names it. */
@@ -991,10 +993,12 @@ function sizes(definition: FormDefinition, report: (path: string, message: strin
   atMost('$.sections', all, DEFINITION_LIMITS.fields, 'fields');
   const { checkHints = [], exclusions = [], derivations = [] } = definition;
   const rules = derivations.reduce(
-    (sum, one) => sum + (one.rules?.length ?? 0),
+    (sum, one) => sum + (one.rules?.length ?? 0) + (one.parts ? 1 + one.parts.length : 0),
     checkHints.length + exclusions.length,
   );
   atMost('$.derivations', rules, DEFINITION_LIMITS.rules, 'hints, exclusions and rules');
+  const said = proposalText(definition);
+  atMost('$.derivations', said, DEFINITION_LIMITS.proposalText, 'characters in all proposals');
   const named = (path: string, { label }: { label: string }) =>
     atMost(path, label.length, DEFINITION_LIMITS.label, 'characters in a label');
   definition.roles.forEach((role, r) => named(`$.roles[${r}].label`, role));
@@ -1019,6 +1023,30 @@ function sizes(definition: FormDefinition, report: (path: string, message: strin
       }
     });
   });
+}
+
+/**
+ * The longest text the proposals can have together: a joined one repeats the reasons of its parts, and
+ * each names the exclusions that hold or the roles still missing. A part stands only inside the
+ * joined one (audit 2026-12-25).
+ */
+function proposalText({ roles, exclusions = [], derivations = [] }: FormDefinition): number {
+  const total = (lengths: number[]) => lengths.reduce((sum, length) => sum + length, 0);
+  const everywhere =
+    total(exclusions.map(({ message }) => message.length)) +
+    total(roles.map(({ label }) => label.length));
+  const own = new Map(
+    derivations.map(({ id, label, rules = [] }) => [
+      id,
+      label.length + total(rules.map(({ reason }) => reason.length)),
+    ]),
+  );
+  const joined = new Set(derivations.flatMap(({ parts = [] }) => parts));
+  return total(
+    derivations
+      .filter(({ id }) => !joined.has(id))
+      .map(({ id, parts = [] }) => everywhere + total([id, ...parts].map((p) => own.get(p) ?? 0))),
+  );
 }
 
 /** Field ids are unique across the whole form, columns included. */

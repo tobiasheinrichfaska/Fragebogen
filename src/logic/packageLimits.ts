@@ -8,10 +8,11 @@ import { fieldsById, takenOverValue } from './form';
 import { shortLabel } from './issues';
 import type { FieldDefinition, FieldValue, FormDefinition, Questionnaire } from './model';
 import { maxRowsOf } from './normalize';
-import { currentPart, latestSealed } from './questionnaire';
 
 /** The text of all answers as the overview, the summary and the signing page show it. */
 export const MAX_SHOWN_TEXT = 2_000_000;
+/** The same over all versions, of which a page shows one or two: only so that counting ends soon. */
+export const MAX_TEXT_OF_VERSIONS = 10 * MAX_SHOWN_TEXT;
 
 const german = (count: number) => count.toLocaleString('de-DE');
 
@@ -21,7 +22,7 @@ export function packageExcess(
   definition: FormDefinition,
 ): string | undefined {
   const fields = [...fieldsById(definition).values()];
-  return tooManyRows(questionnaire, fields) ?? tooMuchText(questionnaire, fields);
+  return tooManyRows(questionnaire, fields) ?? tooMuchText(questionnaire, definition, fields);
 }
 
 /** The limit of the input (`normalizeRows`), in every version a role has. */
@@ -39,16 +40,21 @@ function tooManyRows(
   return undefined;
 }
 
-/** An answer another role gives counts in every question that takes it over, answered or not yet. */
+/**
+ * Every version counts, not only the current one: where that is altered, the merge shows an older
+ * one, and a conflict shows two (audit 2026-12-25). An answer another role gives counts in every
+ * question that takes it over, answered or not yet, and one a proposal gives as its value there, too.
+ */
 function tooMuchText(
   questionnaire: Questionnaire,
+  definition: FormDefinition,
   fields: readonly FieldDefinition[],
 ): string | undefined {
   const answersOf = (role: string, id: string): (FieldValue | undefined)[] =>
-    [latestSealed(questionnaire, role), currentPart(questionnaire, role)].map(
-      (part) => part?.data[id],
-    );
-  let length = 0;
+    (questionnaire.parts[role] ?? []).map((part) => part.data[id]);
+  const proposed = proposalsWith(definition);
+  let shown = 0;
+  let read = 0;
   for (const field of fields) {
     const { fromRole } = field;
     const answers = [
@@ -57,11 +63,38 @@ function tooMuchText(
         ? answersOf(fromRole.role, fromRole.field).map((value) => takenOverValue(fromRole, value))
         : []),
     ];
-    const given = [...new Set(answers)].filter((value) => value !== undefined && value !== null);
-    length += Math.max(0, ...given.map((value) => displayValue(field, value).length));
-    if (length > MAX_SHOWN_TEXT) {
+    let longest = 0;
+    for (const value of new Set(answers)) {
+      if (value === undefined || value === null) continue;
+      const { length } = displayValue(field, value);
+      longest = Math.max(longest, length);
+      read += length;
+      if (read > MAX_TEXT_OF_VERSIONS) {
+        return `Die Antworten aller Fassungen ergeben mehr als ${german(MAX_TEXT_OF_VERSIONS)} Zeichen Text.`;
+      }
+    }
+    shown += longest * (1 + (proposed.get(field.id) ?? 0));
+    if (shown > MAX_SHOWN_TEXT) {
       return `Die Antworten ergeben mehr als ${german(MAX_SHOWN_TEXT)} Zeichen Text.`;
     }
   }
   return undefined;
+}
+
+/** How often the proposals can give an answer as their value; a joined one names it twice. */
+function proposalsWith({ derivations = [] }: FormDefinition): ReadonlyMap<string, number> {
+  const given = new Map(
+    derivations.map(({ id, rules = [] }) => [
+      id,
+      new Set(rules.flatMap(({ valueFrom }) => valueFrom ?? [])),
+    ]),
+  );
+  const joined = new Set(derivations.flatMap(({ parts = [] }) => parts));
+  const count = new Map<string, number>();
+  for (const { id, parts = [] } of derivations.filter((one) => !joined.has(one.id))) {
+    for (const table of [id, ...parts, ...parts]) {
+      for (const field of given.get(table) ?? []) count.set(field, (count.get(field) ?? 0) + 1);
+    }
+  }
+  return count;
 }
