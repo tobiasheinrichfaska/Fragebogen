@@ -425,7 +425,11 @@ export interface CheckHint {
 
 /** One rule of a derivation: the first rule whose condition and test hold gives the value. */
 export interface DerivationRule {
-  /** Proposed value, e.g. "109" — or `valueFrom` instead. */
+  /**
+   * Proposed value, e.g. "109" — or `valueFrom` instead. A rule with neither (then with `check` and
+   * a condition or test) gives no value: the table goes on, and the value of the rule found later is
+   * shown with this reason, to be checked.
+   */
   value?: string;
   /** Instead of `value`: the answer of a top-level text field (e.g. the KldB code); unanswered = no match. */
   valueFrom?: FieldId;

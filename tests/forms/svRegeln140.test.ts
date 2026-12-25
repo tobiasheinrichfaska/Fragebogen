@@ -1278,6 +1278,7 @@ const CASES: Record<string, Row[]> = {
         '109 · 6000',
       ],
     ],
+  // Fixed to at most three months the job may be short-term (110), so 101 is to be checked.
   'weniger als zehn Wochen: KV 3 auch für bisher nicht gesetzlich Versicherte (§ 44 Abs. 2, § 243 SGB V)':
     [
       ...['keine', 'anderweitig', 'privat'].map((krankenversicherung): Row => [
@@ -1285,7 +1286,7 @@ const CASES: Record<string, Row[]> = {
         person({ krankenversicherung }),
         employer({ agMonatsentgelt: '2000.00', agBefristet: true, agBefristetBis: '2026-05-08' }),
         '101 · 1111 (p)',
-        '101 · 3111 (p)',
+        '101 (p) · 3111 (p)',
       ]),
       [
         'arbeitslos und nicht versichert, kurzfristig vorgesehen',
@@ -1304,7 +1305,7 @@ const CASES: Record<string, Row[]> = {
         person({ krankenversicherung: 'keine' }),
         employer({ agMonatsentgelt: '2000.00', agBefristet: true, agBefristetBis: '2026-05-09' }),
         '101 · 1111 (p)',
-        '101 · 1111 (p)',
+        '101 (p) · 1111 (p)',
       ],
       [
         'neben einer Hauptbeschäftigung',
@@ -1323,14 +1324,14 @@ const CASES: Record<string, Row[]> = {
         }),
         employer({ agMonatsentgelt: '2000.00', agBefristet: true, agBefristetBis: '2026-05-08' }),
         '101 · 1111 (p)',
-        '101 · 1111 (p)',
+        '101 (p) · 1111 (p)',
       ],
       [
         'hauptberuflich selbständig: weiter 0',
         person({ ...selfEmployed, krankenversicherung: 'keine' }),
         employer({ agMonatsentgelt: '2000.00', agBefristet: true, agBefristetBis: '2026-05-08' }),
         '101 · 1111 (p)',
-        '101 · 0110 (p)',
+        '101 (p) · 0110 (p)',
       ],
     ],
 };

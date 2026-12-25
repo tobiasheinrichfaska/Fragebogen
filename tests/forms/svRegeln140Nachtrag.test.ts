@@ -169,11 +169,14 @@ describe('a change of an existing job', () => {
     expect(proposals(person(), employer(seit('2025-05-01', until('2026-04-30'))))).toBe(
       '101 · 1111',
     );
-    expect(proposals(person(), employer(until('2026-04-30')))).toBe('101 · 3111 (p)');
+    // Fixed to at most three months it may be short-term, whatever the employer calls it.
+    expect(proposals(person(), employer(until('2026-04-30')))).toBe('101 (p) · 3111 (p)');
     const kurz = employer(seit('2025-05-01', until('2026-03-04')));
     expect(exclusions(person(), kurz)).toEqual([]);
     expect(proposals(person(), kurz)).toBe('101 · 1111');
-    expect(exclusions(person(), employer(until('2026-03-04')))).toEqual(['unstaendig']);
+    expect(exclusions(person(), employer(until('2026-03-04')))).toEqual([
+      'unstaendigVersicherungspflichtig',
+    ]);
     const klein = until('2026-03-04');
     expect(hints(person(), minijob(klein))).toContain('unstaendigMoeglich');
     expect(hints(person(), minijob(seit('2025-05-01', klein)))).not.toContain('unstaendigMoeglich');

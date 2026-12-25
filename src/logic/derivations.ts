@@ -50,6 +50,10 @@ export function proposalLine(proposal: DerivationResult): string {
   );
 }
 
+/** A rule without a value of its own: the value comes from a later rule, to be checked for this reason. */
+export const onlyDoubts = (rule: DerivationRule) =>
+  rule.value === undefined && rule.valueFrom === undefined;
+
 const days = (dates: readonly string[]) =>
   [...new Set(dates)]
     .sort()
@@ -111,18 +115,23 @@ export function derive(
       );
     }
     const first = (read?: Reading, from = values) => {
+      const doubts: { rule: DerivationRule; detail: string[] }[] = [];
       for (const rule of rules) {
         const outcome = ruleHolds(rule, from, read);
         if (!outcome.holds) continue;
+        if (onlyDoubts(rule)) {
+          doubts.push({ rule, detail: outcome.detail });
+          continue;
+        }
         const value =
           rule.valueFrom === undefined ? rule.value : (from.valueOf(rule.valueFrom) ?? undefined);
-        if (typeof value === 'string') return { rule, outcome, value };
+        if (typeof value === 'string') return { rule, outcome, value, doubts };
       }
       return undefined;
     };
     const found = first();
     if (!found) return result(derivation, 'none', 'Keine Regel passt – bitte selbst bestimmen.');
-    const { rule, outcome, value } = found;
+    const { rule, outcome, value, doubts } = found;
     // The doubt of an earlier rule that just does not hold counts as well, but only where it decides:
     // the bAV contract without a stated subsidy read as the employer's, or the employer's part kept
     // out of the 4 %, gives another value (audit 2026-12-23, at the JAEG). So does „Weiß ich nicht“
@@ -138,6 +147,7 @@ export function derive(
     const withLater = jobsKept({ ended: false, later: true }, later);
     const withEnded = jobsKept({ ended: true, later: false }, ended);
     const notes = [
+      ...doubts.flatMap((doubt) => [doubt.rule.reason, ...doubt.detail]),
       ...(complete === value ? [] : [WITHOUT_BAV_NOTE]),
       ...OTHER_READINGS.filter(
         ({ read }) => first((types, args) => read(types, filled(types, args)))?.value !== complete,
@@ -198,12 +208,15 @@ export function derive(
     );
 }
 
-/** One rule as people read it (catalogue, flow plan). */
+/** One rule as people read it (catalogue, report on the effect of the answers). */
 export function describeRule(rule: DerivationRule, definition: FormDefinition): string {
   const when =
     rule.when || rule.test
       ? describeHint({ id: 'rule', message: rule.reason, ...rule }, definition)
       : 'sonst';
+  if (onlyDoubts(rule)) {
+    return `nur prüfen, den Wert gibt eine der nächsten Regeln: ${when} – ${rule.reason}`;
+  }
   const from = rule.valueFrom === undefined ? '' : fieldLabel(definition, rule.valueFrom);
   const value = rule.value ?? `Angabe „${from}“`;
   return `${value}: ${when} – ${rule.reason}${rule.check ? ' (prüfen)' : ''}`;

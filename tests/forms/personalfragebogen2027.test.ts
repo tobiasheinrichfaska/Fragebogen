@@ -433,7 +433,9 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
           !/^(nichtK|k)urzfristigGegeben|^kurzfristigBefristet|^geringfuegig(Entlohnt|NebenKurz)|^unstaendigStattKurz/.test(
             call.fn,
           ) &&
-          !/^(nichtI|i)mUebergangsbereich$|^nurZusammenKeinMinijob$/.test(call.fn) &&
+          !/^(nichtI|i)mUebergangsbereich(MitAnderen|$)|^werkstudentenprivileg.*OhneGeringf|^kuerzerAlsEineWocheOhneMinijob$|^nurZusammenKeinMinijob$/.test(
+            call.fn,
+          ) &&
           ((HINT_TESTS[call.fn]?.optional ?? 0) > 0 || call.fn in LATER),
       );
       expect(jaeg.length).toBeGreaterThanOrEqual(13);

@@ -328,8 +328,9 @@ export function regelmaessig(job: ShortTermJob): boolean {
 
 /**
  * Berufsmäßig from the earlier jobs (B 2.3.3.3): all jobs of the calendar year except Minijobs and
- * short-term jobs within the pay limit — jobs abroad included (B 2.3.3.6) — together with this one
- * more than 90 calendar days and 70 working days. Missing working days: judged by the days, open.
+ * short-term jobs within the pay limit — jobs abroad included (B 2.3.3.6), and times registered as
+ * looking for work or training without a job, an answer since the Personalfragebogen 1.4.0 —
+ * together with this one more than 90 calendar days and 70 working days. Missing working days: judged by the days, open.
  * Where only their split at the turn of the year decides, it does not hold, open: the choice stands.
  */
 export function berufsmaessigNachVorbeschaeftigungen(
@@ -342,6 +343,7 @@ export function berufsmaessigNachVorbeschaeftigungen(
     (row) =>
       row.art === 'mehr' ||
       row.art === 'ausland' ||
+      row.art === 'arbeitsuchend' ||
       (row.art === 'kurzfristig' && (row.entgelt === undefined || row.entgelt > limit)),
   ).flatMap((row) => {
     // Out of working life: only the time from then on counts (B 2.3.3.3, example 49).
@@ -369,12 +371,13 @@ export function berufsmaessigNachVorbeschaeftigungen(
       detail: ['Zeitraum einer früheren Beschäftigung fehlt.'],
     };
   const status = over(sum, limitsOf(job));
+  const counted = `früheren, nicht geringfügigen Beschäftigungen${rows.some((row) => row.art === 'arbeitsuchend') ? ' und den Zeiten als arbeit- oder ausbildungsuchend' : ''} im Kalenderjahr`;
   if (status === 'offen' && sum.arbeitstage) {
     return {
       holds: false,
       uncertain: true,
       detail: [
-        `Mit den früheren, nicht geringfügigen Beschäftigungen im Kalenderjahr zusammen ${sumText(sum)}. ${JAHRESWECHSEL}; mit mehr als ${limitsOf(job).arbeitstage} ist die Aushilfe berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.3).`,
+        `Mit den ${counted} zusammen ${sumText(sum)}. ${JAHRESWECHSEL}; mit mehr als ${limitsOf(job).arbeitstage} ist die Aushilfe berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.3).`,
       ],
     };
   }
@@ -384,7 +387,7 @@ export function berufsmaessigNachVorbeschaeftigungen(
       status === 'offen' ||
       rows.some((row) => row.entgelt === undefined && row.art === 'kurzfristig'),
     detail: [
-      `Mit den früheren, nicht geringfügigen Beschäftigungen im Kalenderjahr zusammen ${sumText(sum)}: ${status === 'eingehalten' ? 'nicht berufsmäßig' : 'berufsmäßig'} (Geringfügigkeits-Richtlinien B 2.3.3.3).`,
+      `Mit den ${counted} zusammen ${sumText(sum)}: ${status === 'eingehalten' ? 'nicht berufsmäßig' : 'berufsmäßig'} (Geringfügigkeits-Richtlinien B 2.3.3.3).`,
     ],
   };
 }

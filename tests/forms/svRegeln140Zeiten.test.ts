@@ -982,7 +982,7 @@ describe('a job of less than a week whose kind is still open', () => {
 
   it('is excluded once the employer calls it insured', () => {
     const insured = { ...offen('2026-03-06'), agBeschaeftigungsart: 'svpflichtig' };
-    expect(exclusions(person(), insured)).toEqual(['unstaendig']);
+    expect(exclusions(person(), insured)).toEqual(['unstaendigVersicherungspflichtig']);
   });
 });
 
@@ -1039,15 +1039,18 @@ describe('a main job only with its one-off payments', () => {
     });
 
   it.each([
-    ['1.3.0', before],
-    ['1.4.0', form],
-  ])('is in the Übergangsbereich without the first Minijob elsewhere (%s)', (_version, of) => {
-    expect(shownValue(assess(answers, mit('11000.00'), of).uebergang)).toBe('1 (p)');
-    const { uebergang } = assess(answers, mit('1200.00'), of);
-    expect(shownValue(uebergang)).toBe('1 (p)');
-    expect(uebergang?.detail.join(' ')).toContain('12 × 600,00 €');
-    expect(uebergang?.detail.join(' ')).toContain('nicht mitgerechnet: der zuerst aufgenommene');
-  });
+    ['1.3.0', before, '1 (p)'],
+    ['1.4.0', form, '1'],
+  ])(
+    'is in the Übergangsbereich without the first Minijob elsewhere (%s)',
+    (_version, of, alone) => {
+      expect(shownValue(assess(answers, mit('11000.00'), of).uebergang)).toBe(alone);
+      const { uebergang } = assess(answers, mit('1200.00'), of);
+      expect(shownValue(uebergang)).toBe(alone);
+      expect(uebergang?.detail.join(' ')).toContain('12 × 600,00 €');
+      expect(uebergang?.detail.join(' ')).toContain('nicht mitgerechnet: der zuerst aufgenommene');
+    },
+  );
 });
 
 describe('named tests of 1.4.0', () => {

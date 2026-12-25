@@ -1711,7 +1711,10 @@ function checkHintRules(context: CheckContext): void {
     });
     (derivation.rules ?? []).forEach((rule, r) => {
       const at = `${path}.rules[${r}]`;
-      if ((rule.value === undefined) === (rule.valueFrom === undefined)) {
+      // Without a value it only asks for a check of what a later rule gives, so it names when.
+      const doubt = rule.check === true && (rule.when !== undefined || rule.test !== undefined);
+      const values = [rule.value, rule.valueFrom].filter((value) => value !== undefined).length;
+      if (values > 1 || (values === 0 && !doubt)) {
         context.report(at, 'a rule has either value or valueFrom');
       }
       if (rule.valueFrom !== undefined) {

@@ -11,6 +11,7 @@ import {
   berufsmaessigNachVorbeschaeftigungen,
   entgeltImSelbenMonat,
   regelmaessig,
+  addDays,
   endOfMonths,
   zeitgrenze,
   type ShortTermJob,
@@ -1197,91 +1198,98 @@ function insuredOtherPay(
  * limit only with the short-term ones: the forms' earlier rules sort out Minijobs and short-term jobs,
  * so here both are subject to insurance (GfR 2026 B 2.3.3, example 4d; audit 2026-12-24).
  */
-const uebergangsbereich: HintTest = {
-  args: MINIJOB_LEAVE_ARGS,
-  optional: 1,
-  describe: ([
-    fixed = '',
-    expected = '',
-    oneOff = '',
-    entitled = '',
-    on = '',
-    art = '',
-    pay = '',
-    ,
-    ,
-    ,
-    ,
-    leave,
-  ]) =>
-    `„${fixed}“ bzw. „${expected}“ mit „${oneOff}“ (nur bei „${entitled}“) und „${pay}“ der laut „${art}“ versicherungspflichtigen anderen Beschäftigungen im Monat über der Geringfügigkeitsgrenze des Jahres von „${on}“ und höchstens bei 2.000 € liegen${leaveText(leave)}`,
-  run: ([
-    fixed,
-    expected,
-    oneOff,
-    entitled,
-    on,
-    arts,
-    pays,
-    starts,
-    kind,
-    beitrag,
-    zuschuss,
-    leave,
-  ]) => {
-    const pay = payOf(fixed, expected, kind, beitrag, zuschuss, on);
-    const mine = pay.cents;
-    const year = yearOf(on);
-    if (mine === undefined || year === undefined) return undefined;
-    const lower = RECHENGROESSEN[year]?.geringfuegigkeitsgrenzeMonat;
-    if (lower === undefined) {
+const uebergangsbereich = uebergangsbereichTest(false);
+/** The same only where the pay of another job counts in it (audit 2026-12-25). */
+const uebergangsbereichMitAnderen = uebergangsbereichTest(true);
+
+function uebergangsbereichTest(onlyWithOthers: boolean): HintTest {
+  return {
+    args: MINIJOB_LEAVE_ARGS,
+    optional: 1,
+    describe: ([
+      fixed = '',
+      expected = '',
+      oneOff = '',
+      entitled = '',
+      on = '',
+      art = '',
+      pay = '',
+      ,
+      ,
+      ,
+      ,
+      leave,
+    ]) =>
+      `„${fixed}“ bzw. „${expected}“ mit „${oneOff}“ (nur bei „${entitled}“) und „${pay}“ der laut „${art}“ versicherungspflichtigen anderen Beschäftigungen im Monat über der Geringfügigkeitsgrenze des Jahres von „${on}“ und höchstens bei 2.000 € liegen${onlyWithOthers ? ' und das Entgelt einer anderen Beschäftigung mitzählt' : ''}${leaveText(leave)}`,
+    run: ([
+      fixed,
+      expected,
+      oneOff,
+      entitled,
+      on,
+      arts,
+      pays,
+      starts,
+      kind,
+      beitrag,
+      zuschuss,
+      leave,
+    ]) => {
+      const pay = payOf(fixed, expected, kind, beitrag, zuschuss, on);
+      const mine = pay.cents;
+      const year = yearOf(on);
+      if (mine === undefined || year === undefined) return undefined;
+      const lower = RECHENGROESSEN[year]?.geringfuegigkeitsgrenzeMonat;
+      if (lower === undefined) {
+        return {
+          holds: true,
+          uncertain: true,
+          detail: [
+            `Für ${year} ist die Geringfügigkeitsgrenze in der App nicht hinterlegt – bitte selbst prüfen.`,
+          ],
+        };
+      }
+      const limit = cents(lower) ?? 0;
+      const rest = withoutResting(arts, pays, leave);
+      const jobs = otherJobs(rest.arts, pays ?? null, starts ?? null);
+      const own = yearlyPay(mine, oneOff ?? null, entitled ?? null).yearly / 12;
+      const others = insuredOtherPay(own, limit, jobs);
+      if (onlyWithOthers && others.cents === 0) return { holds: false, detail: [] };
+      const { yearly, facts } = yearlyPay(mine + others.cents, oneOff ?? null, entitled ?? null);
+      const monthly = yearly / 12;
+      const shortTerm = jobs.rows.reduce(
+        (sum, row) => (row.art === 'kurzfristig' ? sum + (row.cents ?? 0) : sum),
+        0,
+      );
+      const together = monthly + shortTerm;
+      if (monthly <= limit && together > limit && together <= UEBERGANGSBEREICH_OBERGRENZE_CENT) {
+        return {
+          holds: true,
+          uncertain: true,
+          detail: [
+            `${facts}, im Monat ${euro(Math.round(monthly))}; einschließlich kurzfristiger Beschäftigungen ${euro(Math.round(together))} im Monat; Übergangsbereich ${year}: über ${euro(limit)} bis ${euro(UEBERGANGSBEREICH_OBERGRENZE_CENT)}. Das gilt, solange auch diese versicherungspflichtig sind (Geringfügigkeits-Richtlinien B 2.3.3, Beispiel 4d).`,
+            ...pay.notes,
+            ...rest.notes,
+          ],
+        };
+      }
       return {
-        holds: true,
-        uncertain: true,
+        holds: monthly > limit && monthly <= UEBERGANGSBEREICH_OBERGRENZE_CENT,
+        // Above 2.000 € nothing left out could bring the pay back into it.
+        ...((others.uncertain || pay.uncertain || rest.uncertain) &&
+        monthly <= UEBERGANGSBEREICH_OBERGRENZE_CENT
+          ? { uncertain: true }
+          : {}),
         detail: [
-          `Für ${year} ist die Geringfügigkeitsgrenze in der App nicht hinterlegt – bitte selbst prüfen.`,
-        ],
-      };
-    }
-    const limit = cents(lower) ?? 0;
-    const rest = withoutResting(arts, pays, leave);
-    const jobs = otherJobs(rest.arts, pays ?? null, starts ?? null);
-    const own = yearlyPay(mine, oneOff ?? null, entitled ?? null).yearly / 12;
-    const others = insuredOtherPay(own, limit, jobs);
-    const { yearly, facts } = yearlyPay(mine + others.cents, oneOff ?? null, entitled ?? null);
-    const monthly = yearly / 12;
-    const shortTerm = jobs.rows.reduce(
-      (sum, row) => (row.art === 'kurzfristig' ? sum + (row.cents ?? 0) : sum),
-      0,
-    );
-    const together = monthly + shortTerm;
-    if (monthly <= limit && together > limit && together <= UEBERGANGSBEREICH_OBERGRENZE_CENT) {
-      return {
-        holds: true,
-        uncertain: true,
-        detail: [
-          `${facts}, im Monat ${euro(Math.round(monthly))}; einschließlich kurzfristiger Beschäftigungen ${euro(Math.round(together))} im Monat; Übergangsbereich ${year}: über ${euro(limit)} bis ${euro(UEBERGANGSBEREICH_OBERGRENZE_CENT)}. Das gilt, solange auch diese versicherungspflichtig sind (Geringfügigkeits-Richtlinien B 2.3.3, Beispiel 4d).`,
+          `${facts}, im Monat ${euro(Math.round(monthly))}; Übergangsbereich ${year}: über ${euro(limit)} bis ${euro(UEBERGANGSBEREICH_OBERGRENZE_CENT)}.`,
           ...pay.notes,
           ...rest.notes,
+          ...others.notes,
         ],
       };
-    }
-    return {
-      holds: monthly > limit && monthly <= UEBERGANGSBEREICH_OBERGRENZE_CENT,
-      // Above 2.000 € nothing left out could bring the pay back into it.
-      ...((others.uncertain || pay.uncertain || rest.uncertain) &&
-      monthly <= UEBERGANGSBEREICH_OBERGRENZE_CENT
-        ? { uncertain: true }
-        : {}),
-      detail: [
-        `${facts}, im Monat ${euro(Math.round(monthly))}; Übergangsbereich ${year}: über ${euro(limit)} bis ${euro(UEBERGANGSBEREICH_OBERGRENZE_CENT)}.`,
-        ...pay.notes,
-        ...rest.notes,
-        ...others.notes,
-      ],
-    };
-  },
-};
+    },
+  };
+}
 
 /**
  * Arguments of the short-term tests: the employer's start, end, working days, framework agreement
@@ -1430,12 +1438,17 @@ function shortTermFacts(values: readonly FieldValue[]): ShortTermFacts | 'noYear
   };
 }
 
+const FORTSETZUNG_NOTE =
+  'Schließt die Aushilfe an einen Minijob oder eine versicherungspflichtige Beschäftigung bei ihm an, ist zu vermuten, dass diese fortgesetzt wird – dann ist sie nicht kurzfristig, sondern bis zur Geringfügigkeitsgrenze ein Minijob (109) und darüber versicherungspflichtig (101). Anders, wenn mindestens zwei Monate dazwischen liegen oder es eine völlig andere Tätigkeit ist (Geringfügigkeits-Richtlinien B 2.4): bitte klären.';
+
 /**
  * Earlier time with this same employer that nobody entered: it counts for the time limit like any
  * other of the calendar year, and an extension goes on from the first day (GfR 2026 B 2.3.2, B 3.2).
  * The first entry tells of it — for a new employment only within the year of the start, for a change
  * always —, but neither its days nor whether it was short-term. Covered once an earlier job of the
- * person holds that day.
+ * person holds that day. A Minijob or insured job with this employer less than two months before
+ * speaks for its continuation instead (B 2.4): asked where the person names one, which may have been
+ * elsewhere, and in January and February, because the form asks only for the year of the start.
  */
 function fruehereZeitHier(
   job: ShortTermJob,
@@ -1445,15 +1458,27 @@ function fruehereZeitHier(
   const first = isoOrUndefined(ersteintritt);
   if (first === undefined || first >= job.beginn) return undefined;
   const year = job.beginn.slice(0, 4);
-  if (anlass !== 'aenderung' && first.slice(0, 4) !== year) return undefined;
   const newYear = `${year}-01-01`;
+  if (anlass !== 'aenderung') {
+    const justBefore = job.frueher.some(
+      (row) =>
+        (row.art === 'minijob' || row.art === 'mehr') &&
+        (row.von === undefined || row.von < job.beginn) &&
+        (row.bis === undefined || endOfMonths(addDays(row.bis, 1), 2) >= job.beginn),
+    );
+    const lastYear = first < newYear;
+    if (justBefore || (lastYear && endOfMonths(newYear, 2) >= job.beginn)) {
+      return `Die Person war laut Ersteintritt (${formatGermanDate(first)}) schon bei diesem Arbeitgeber beschäftigt. ${FORTSETZUNG_NOTE}`;
+    }
+    if (lastYear) return undefined;
+  }
   const day = first > newYear ? first : newYear;
   const entered = job.frueher.some(
     (row) => row.von !== undefined && row.von <= day && (row.bis === undefined || row.bis >= day),
   );
   return entered
     ? undefined
-    : `Laut Ersteintritt war die Person schon ab ${formatGermanDate(first)} bei diesem Arbeitgeber beschäftigt; diese Zeit steht nicht bei den früheren Beschäftigungen. War sie kurzfristig, zählt sie für die Zeitgrenze mit, ebenso bei einer Verlängerung die Zeit seit dem Beginn (Geringfügigkeits-Richtlinien B 2.3.2, B 3.2).`;
+    : `Laut Ersteintritt war die Person schon ab ${formatGermanDate(first)} bei diesem Arbeitgeber beschäftigt; diese Zeit steht nicht bei den früheren Beschäftigungen. War sie kurzfristig, zählt sie für die Zeitgrenze mit, ebenso bei einer Verlängerung die Zeit seit dem Beginn (Geringfügigkeits-Richtlinien B 2.3.2, B 3.2).${anlass === 'aenderung' ? '' : ` ${FORTSETZUNG_NOTE}`}`;
 }
 
 /** Main occupations by status: self-employed, civil servant, a voluntary or military service. */
@@ -1501,7 +1526,7 @@ function kurzfristigkeit(
     args: KURZFRISTIG_ARGS,
     optional: KURZFRISTIG_OPTIONAL,
     describe: ([beginn = '', bis = '', tage = '', rahmen = '', , vbArt = '', ...rest]) =>
-      `die Aushilfe von „${beginn}“ bis „${bis}“ (mit „${tage}“, „${rahmen}“, den früheren Beschäftigungen laut „${vbArt}“ und den laufenden Aushilfen laut „${rest[8] ?? ''}“${rest[19] === undefined ? '' : `; eine nicht genannte Zeit bei diesem Arbeitgeber seit „${rest[19]}“ ist zu prüfen`}) die Zeitgrenze von drei Monaten oder 70 Arbeitstagen einhält, nicht regelmäßig ist und ${bisGrenze ? 'mit den gleichzeitigen oder im selben Monat liegenden Aushilfen höchstens die Geringfügigkeitsgrenze erreicht' : 'nicht nach den früheren Beschäftigungen berufsmäßig mit einem Entgelt über der Geringfügigkeitsgrenze ist'}${dreiMonate ? '; sie dauert höchstens drei Monate' : ''}`,
+      `die Aushilfe von „${beginn}“ bis „${bis}“ (mit „${tage}“, „${rahmen}“, den früheren Beschäftigungen laut „${vbArt}“ und den laufenden Aushilfen laut „${rest[8] ?? ''}“${rest[19] === undefined ? '' : `; eine nicht genannte Zeit bei diesem Arbeitgeber seit „${rest[19]}“ ist zu prüfen, ebenso, ob eine Beschäftigung dort nur fortgesetzt wird`}) die Zeitgrenze von drei Monaten oder 70 Arbeitstagen einhält, nicht regelmäßig ist und ${bisGrenze ? 'mit den gleichzeitigen oder im selben Monat liegenden Aushilfen höchstens die Geringfügigkeitsgrenze erreicht' : 'nicht nach den früheren Beschäftigungen berufsmäßig mit einem Entgelt über der Geringfügigkeitsgrenze ist'}${dreiMonate ? '; sie dauert höchstens drei Monate' : ''}`,
     run: (values) => {
       const facts = shortTermFacts(values);
       if (facts === undefined) return undefined;
@@ -1906,6 +1931,20 @@ const geringfuegigNebenKurzfristigen: HintTest = {
     );
   },
 };
+
+/** Limited in advance to three months from the start, by the fixed term or the end of an internship. */
+const hoechstensDreiMonate: HintTest = {
+  args: ['date', 'date', 'date'],
+  describe: ([from = '', until = '', internship = '']) =>
+    `„${until}“ oder „${internship}“ höchstens drei Monate nach „${from}“ liegt`,
+  run: ([from, ...ends]) => {
+    const start = isoOrUndefined(from);
+    if (start === undefined) return undefined;
+    const last = endOfMonths(start, 3);
+    return { holds: ends.some((end) => (isoOrUndefined(end) ?? '9999-12-31') <= last), detail: [] };
+  },
+};
+
 const underAWeek = (from: IsoDate, until: IsoDate) => dayNumber(until) - dayNumber(from) + 1 < 7;
 
 /**
@@ -1935,6 +1974,42 @@ function unstaendigStattKurzfristig(mode: 'gegeben' | 'bisGrenze'): HintTest {
   };
 }
 
+/** A job chosen as short-term that is one or, instead, a Minijob: both know the household scheme. */
+const kurzfristigGegebenOderGeringfuegig: HintTest = {
+  args: KURZFRISTIG_ARGS,
+  optional: KURZFRISTIG_OPTIONAL,
+  describe: (labels) =>
+    `${kurzfristigkeit('gegeben').describe(labels)}, oder ${geringfuegigNebenKurzfristigen.describe(labels)}`,
+  run: (values, takenUp) => {
+    const shortTerm = kurzfristigkeit('gegeben').run(values);
+    return shortTerm?.holds ? shortTerm : geringfuegigNebenKurzfristigen.run(values, takenUp);
+  },
+};
+
+/**
+ * A test of the Werkstudentenregel only where it decides: not for a Minijob or a short-term job, which
+ * go first (Rundschreiben Studenten und Praktikanten Tz. C 1). Arguments: those of the test, the end
+ * of an internship (instead of the fixed term, where given), then those of the short-term tests.
+ */
+function weitergehendeBeschaeftigung(test: HintTest, mode: 'gegeben' | 'werkstudent'): HintTest {
+  const at = test.args.length;
+  return {
+    args: [...test.args, 'date', ...KURZFRISTIG_ARGS],
+    optional: KURZFRISTIG_OPTIONAL,
+    describe: (labels) =>
+      `${test.describe(labels.slice(0, at))} und die Beschäftigung weder ein Minijob noch kurzfristig ist`,
+    run: (values, takenUp) => {
+      const [internshipEnd = null, start = null, end = null, ...rest] = values.slice(at);
+      const shortTerm = [start, internshipEnd ?? end, ...rest];
+      const decided = kurzfristigkeit(mode).run(shortTerm);
+      return (decided?.holds && !decided.uncertain) ||
+        geringfuegigNebenKurzfristigen.run(shortTerm, takenUp)?.holds
+        ? { holds: false, detail: [] }
+        : test.run(values.slice(0, at), takenUp);
+    },
+  };
+}
+
 const kurzfristigAlsMinijobMitAnderem = (mode: 'nebenBefreitem' | 'ohneAnderen') =>
   mitAnderemMinijob(
     geringfuegigNebenKurzfristigen,
@@ -1943,6 +2018,14 @@ const kurzfristigAlsMinijobMitAnderem = (mode: 'nebenBefreitem' | 'ohneAnderen')
     KURZFRISTIG_JOB_ART,
     KURZFRISTIG_LATER + 3,
   );
+
+/**
+ * The highest yearly pay among several main jobs: only one above the JAEG on its own is free in the
+ * KV; where only their sum exceeds it, the obligation goes on until the end of the calendar year
+ * (§ 6 Abs. 4 SGB V; see `jaegBeiMehreren`).
+ */
+const highestYearly = (rows: OtherJobs['rows']) =>
+  Math.max(0, ...rows.map((row) => row.cents ?? 0)) * 12;
 
 /**
  * A second or further Minijob next to a main job whose pay is above the Jahresarbeitsentgeltgrenze
@@ -1992,7 +2075,7 @@ function weitererMinijobNebenJaegFrei(bisGrenze: boolean): HintTest {
         return { holds: false, detail: [] };
       }
       const { value: jaeg, label, special } = jaegFor(year, y2002, y2026);
-      const main = mains.reduce((sum, row) => sum + (row.cents ?? 0), 0) * 12;
+      const main = highestYearly(mains);
       // A main job between the limit of § 6 Abs. 8 SGB V and the general one may be free as well.
       const bestand = special ? undefined : jaegBestand2026(year, y2002, y2026);
       const inBand = bestand !== undefined && jaeg !== undefined && main > bestand && main <= jaeg;
@@ -2135,7 +2218,7 @@ const weitererMinijobNebenHauptbeschaeftigung: HintTest = {
     if (year === undefined) return { holds: false, detail: [] };
     const { value: jaeg, special } = jaegFor(year, y2002, y2026);
     const mains = jobs.rows.filter((row) => HAUPTBESCHAEFTIGUNG.has(row.art));
-    const main = mains.reduce((sum, row) => sum + (row.cents ?? 0), 0) * 12;
+    const main = highestYearly(mains);
     const bestand = special ? undefined : jaegBestand2026(year, y2002, y2026);
     if (jaeg === undefined || main > (bestand ?? jaeg)) return { holds: false, detail: [] };
     const lifted = weitererMinijobUeberJaeg.run(values, takenUp);
@@ -2298,7 +2381,7 @@ const jaegDieserBeschaeftigung: HintTest = {
       };
     };
     const bestand = special ? undefined : jaegBestand2026(year, y2002, y2026);
-    const mainYearly = main * 12;
+    const mainYearly = highestYearly(mains);
     if (mainYearly > jaeg) {
       return { ...(addedToEachOther(true) ?? { holds: false, detail: [] }), ...sure };
     }
@@ -2521,6 +2604,14 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   plzAuslandFormat,
   werkstudentenprivileg,
   werkstudentenprivilegNachArbeitszeit,
+  werkstudentenprivilegOhneGeringfuegige: weitergehendeBeschaeftigung(
+    werkstudentenprivileg,
+    'werkstudent',
+  ),
+  werkstudentenprivilegNachArbeitszeitOhneGeringfuegige: weitergehendeBeschaeftigung(
+    werkstudentenprivilegNachArbeitszeit,
+    'gegeben',
+  ),
   mehrAls26WochenUeber20Stunden,
   wenigerAls15Wochenstunden,
   mindestens15Wochenstunden: negated(wenigerAls15Wochenstunden),
@@ -2558,6 +2649,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
     args: KURZFRISTIG_DATUM_ARGS,
   },
   geringfuegigNebenKurzfristigen,
+  kurzfristigGegebenOderGeringfuegig,
   geringfuegigNebenKurzfristigenUndBefreitemMinijob:
     kurzfristigAlsMinijobMitAnderem('nebenBefreitem'),
   geringfuegigNebenKurzfristigenOhneAnderenMinijob: kurzfristigAlsMinijobMitAnderem('ohneAnderen'),
@@ -2578,6 +2670,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   hoechstensGeringfuegigkeitsgrenze: geringfuegigkeit(true),
   ueberGeringfuegigkeitsgrenze: geringfuegigkeit(false),
   imUebergangsbereich: uebergangsbereich,
+  imUebergangsbereichMitAnderenBeschaeftigungen: uebergangsbereichMitAnderen,
   nichtImUebergangsbereich: negated(uebergangsbereich),
   ueberMassgeblicheJahresarbeitsentgeltgrenze: massgeblicheJaeg,
   nichtUeberMassgeblicheJahresarbeitsentgeltgrenze: negated(massgeblicheJaeg),
@@ -2687,6 +2780,22 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
       if (gross === undefined) return undefined;
       const amount = Math.max(0, gross - umwandlung(kind, beitrag, zuschuss, on).cents);
       return { holds: amount === 0, detail: amount === 0 ? ['Kein Arbeitsentgelt.'] : [] };
+    },
+  },
+  hoechstensDreiMonate,
+  nichtHoechstensDreiMonate: negated(hoechstensDreiMonate),
+  // A job called insured whose pay makes it a Minijob is not unständig (audit 2026-12-25).
+  kuerzerAlsEineWocheOhneMinijob: {
+    args: ['date', ...MINIJOB_LEAVE_ARGS],
+    optional: 1,
+    describe: ([until = '', ...labels]) =>
+      `bis „${until}“ weniger als eine Woche liegt und nicht zutrifft, dass ${geringfuegigEntlohnt.describe(labels)}`,
+    run: ([until, ...values], takenUp) => {
+      const from = takenUp ?? isoOrUndefined(values[4]);
+      const last = isoOrUndefined(until);
+      if (from === undefined || last === undefined) return undefined;
+      const minijob = geringfuegigEntlohnt.run(values, takenUp)?.holds === true;
+      return { holds: underAWeek(from, last) && !minijob, detail: [] };
     },
   },
   kuerzerAlsEineWoche: {

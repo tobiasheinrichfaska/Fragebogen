@@ -352,10 +352,11 @@ describe('prescribed internship of a student who may be none', () => {
     expect(of('vollzeit')).toBe('190 · 0000');
   });
 
-  it('is in the Übergangsbereich where it is insured', () => {
+  it('is never in the Übergangsbereich, being part of a training (Rundschreiben Tz. 4.3.6.1)', () => {
     const uebergang = (studienArt: string) =>
       shownValue(assess(student({ studienArt }), pflicht(), form).uebergang);
-    expect(uebergang('promotion')).toBe('1');
+    expect(uebergang('promotion')).toBe('0');
+    expect(uebergang('dual')).toBe('0');
     expect(uebergang('vollzeit')).toBe('0');
   });
 

@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T00:29",
+  "revised": "2026-12-25T01:09",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -1888,7 +1888,7 @@
           "role": "person",
           "type": "boolean",
           "label": "Frühere Beschäftigungen im Kalenderjahr",
-          "question": "Haben Sie in dem Kalenderjahr, in dem diese Beschäftigung beginnt, schon gearbeitet – auch bei diesem Arbeitgeber, auch kurz, auch im Ausland?",
+          "question": "Haben Sie in dem Kalenderjahr, in dem diese Beschäftigung beginnt, schon gearbeitet – auch bei diesem Arbeitgeber, auch kurz, auch im Ausland – oder waren Sie arbeit- oder ausbildungsuchend gemeldet?",
           "required": true,
           "purpose": "Zeitgrenzen der kurzfristigen Beschäftigung (3 Monate oder 70 Arbeitstage im Kalenderjahr, § 8 Abs. 1 Nr. 2 SGB IV); Erklärung zu Vorbeschäftigungen (§ 8 Abs. 2 Nr. 7 BVV)",
           "showIf": {
@@ -1922,15 +1922,15 @@
           "role": "person",
           "type": "repeatGroup",
           "label": "Frühere Beschäftigungen",
-          "question": "Wo haben Sie im Kalenderjahr des Beginns schon gearbeitet?",
-          "help": "Tragen Sie auch frühere Zeiten bei diesem Arbeitgeber ein. Läuft eine Beschäftigung über den Jahreswechsel, geben Sie ihren wirklichen Anfang und ihr wirkliches Ende an; gezählt wird nur die Zeit im Jahr des Beginns. Bei Aushilfen tragen Sie die Zahl der Arbeitstage ein; bei durchgehender Beschäftigung bleibt das Feld leer.",
+          "question": "Wo haben Sie im Kalenderjahr des Beginns schon gearbeitet, und wann waren Sie arbeit- oder ausbildungsuchend gemeldet?",
+          "help": "Tragen Sie auch frühere Zeiten bei diesem Arbeitgeber ein. Läuft eine Beschäftigung über den Jahreswechsel, geben Sie ihren wirklichen Anfang und ihr wirkliches Ende an; gezählt wird nur die Zeit im Jahr des Beginns. Bei Aushilfen tragen Sie die Zahl der Arbeitstage ein; bei durchgehender Beschäftigung bleibt das Feld leer. Waren Sie bei der Agentur für Arbeit oder beim Jobcenter arbeit- oder ausbildungsuchend gemeldet und hatten keine Beschäftigung, tragen Sie auch diese Zeit ein.",
           "required": true,
           "purpose": "Zeitgrenzen der kurzfristigen Beschäftigung (3 Monate oder 70 Arbeitstage im Kalenderjahr, § 8 Abs. 1 Nr. 2 SGB IV); Erklärung zu Vorbeschäftigungen (§ 8 Abs. 2 Nr. 7 BVV)",
           "showIf": {
             "field": "vorbeschJahr",
             "equals": true
           },
-          "because": "Nur wer im Kalenderjahr des Beginns schon beschäftigt war, gibt die früheren Beschäftigungen einzeln an.",
+          "because": "Nur wer im Kalenderjahr des Beginns schon beschäftigt oder arbeit- oder ausbildungsuchend gemeldet war, gibt die Zeiten einzeln an.",
           "rowLabel": "Beschäftigung",
           "columns": [
             {
@@ -1980,6 +1980,10 @@
                 {
                   "id": "ausland",
                   "label": "im Ausland"
+                },
+                {
+                  "id": "arbeitsuchend",
+                  "label": "arbeit- oder ausbildungsuchend gemeldet, ohne Beschäftigung"
                 }
               ]
             },
@@ -4554,7 +4558,7 @@
           "type": "choice",
           "label": "Vorgesehene Art der Beschäftigung",
           "question": "Wie ist die Beschäftigung vorgesehen?",
-          "help": "Maßgeblich ist der Verdienst: Bis 603 € im Monat – im Jahr 7.236 € einschließlich zugesagter Einmalzahlungen –, bei einem Beginn im Jahr 2027 bis 633 € im Monat (7.596 € im Jahr) ist es ein Minijob, darüber eine versicherungspflichtige Beschäftigung (bis 2.000 € im Monat im Übergangsbereich). Die lohnabrechnende Stelle prüft das anhand aller Angaben; die Person macht dazu eine eigene Angabe.",
+          "help": "Maßgeblich ist meist der Verdienst: Bis 603 € im Monat – im Jahr 7.236 € einschließlich zugesagter Einmalzahlungen –, bei einem Beginn im Jahr 2027 bis 633 € im Monat (7.596 € im Jahr) ist es ein Minijob, darüber eine versicherungspflichtige Beschäftigung (bis 2.000 € im Monat im Übergangsbereich). Unabhängig vom Verdienst ist eine Beschäftigung kurzfristig, die im Voraus auf höchstens drei Monate oder 70 Arbeitstage im Kalenderjahr begrenzt ist und nicht berufsmäßig ausgeübt wird. Die lohnabrechnende Stelle prüft das anhand aller Angaben; die Person macht dazu eine eigene Angabe.",
           "required": true,
           "purpose": "Personengruppe und Beitragsgruppen in den Meldungen; Prüfung der Versicherungsfreiheit (§ 8 SGB IV)",
           "options": [
@@ -7124,8 +7128,8 @@
           "bavZuschuss"
         ]
       },
-      "message": "Als Minijob vorgesehen, aber der Verdienst übersteigt die Geringfügigkeitsgrenze im Jahr: kein Minijob, sondern eine versicherungspflichtige Beschäftigung (bis 2.000 € im Monat im Übergangsbereich).",
-      "source": "§ 8 Abs. 1 Nr. 1, § 20 Abs. 2 SGB IV"
+      "message": "Als Minijob vorgesehen, aber der Verdienst übersteigt die Geringfügigkeitsgrenze im Jahr: kein Minijob, sondern versicherungspflichtig (bis 2.000 € im Monat im Übergangsbereich) – es sei denn, die Beschäftigung ist im Voraus auf höchstens drei Monate oder 70 Arbeitstage im Kalenderjahr begrenzt und nicht berufsmäßig: Dann ist sie unabhängig vom Verdienst kurzfristig.",
+      "source": "§ 8 Abs. 1, § 20 Abs. 2 SGB IV"
     },
     {
       "id": "svpflichtigUnterGrenze",
@@ -7826,27 +7830,11 @@
                 }
               ]
             }
-          },
-          {
-            "any": [
-              {
-                "field": "agMonatsentgelt",
-                "greaterThan": "603"
-              },
-              {
-                "field": "agErwartetMonat",
-                "greaterThan": "603"
-              },
-              {
-                "field": "weitereBeschaeftigung",
-                "equals": true
-              }
-            ]
           }
         ]
       },
       "test": {
-        "fn": "werkstudentenprivileg",
+        "fn": "werkstudentenprivilegOhneGeringfuegige",
         "args": [
           "agNurSemesterferien",
           "agVorlesungszeitStunden",
@@ -7855,7 +7843,40 @@
           "agBeschaeftigungsbeginn",
           "agBefristetBis",
           "ueber20hJahr",
-          "jobStundenWoche"
+          "jobStundenWoche",
+          "agPraktikumBis",
+          "agBeschaeftigungsbeginn",
+          "agBefristetBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Für die 20-Stunden-Grenze der Werkstudentenregel zählen auch die Wochenstunden einer selbständigen Tätigkeit. Danach fragt der Fragebogen Studierende nicht: bitte klären, ob die Person daneben selbständig tätig ist und mit wie vielen Stunden. Liegen alle Tätigkeiten zusammen in der Vorlesungszeit über 20 Stunden, gilt die Regel in der Regel nicht.",
@@ -7866,73 +7887,53 @@
       "when": {
         "all": [
           {
-            "all": [
-              {
-                "field": "status",
-                "equals": "student"
-              },
-              {
-                "field": "studienArt",
-                "equals": "vollzeit"
-              },
-              {
-                "field": "urlaubssemester",
-                "equals": false
-              },
-              {
-                "not": {
-                  "field": "fachsemester",
-                  "greaterThan": "25"
-                }
-              },
-              {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "minijob"
-                  },
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "kurzfristig"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "svpflichtig"
-                      },
-                      {
-                        "not": {
-                          "field": "agArbeitszeitmodell",
-                          "equals": "altersteilzeit"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
+            "field": "status",
+            "equals": "student"
+          },
+          {
+            "field": "studienArt",
+            "equals": "vollzeit"
+          },
+          {
+            "field": "urlaubssemester",
+            "equals": false
+          },
+          {
+            "not": {
+              "field": "fachsemester",
+              "greaterThan": "25"
+            }
           },
           {
             "any": [
               {
-                "field": "agMonatsentgelt",
-                "greaterThan": "603"
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
               },
               {
-                "field": "agErwartetMonat",
-                "greaterThan": "603"
+                "field": "agBeschaeftigungsart",
+                "equals": "kurzfristig"
               },
               {
-                "field": "weitereBeschaeftigung",
-                "equals": true
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "svpflichtig"
+                  },
+                  {
+                    "not": {
+                      "field": "agArbeitszeitmodell",
+                      "equals": "altersteilzeit"
+                    }
+                  }
+                ]
               }
             ]
           }
         ]
       },
       "test": {
-        "fn": "werkstudentenprivilegNachArbeitszeit",
+        "fn": "werkstudentenprivilegNachArbeitszeitOhneGeringfuegige",
         "args": [
           "agArbeitszeitmodell",
           "agWochenstunden",
@@ -7952,7 +7953,40 @@
           "ueber20hJahr",
           "jobStundenWoche",
           "agStundenZyklus",
-          "agZyklusWochen"
+          "agZyklusWochen",
+          "agKurzfristigBis",
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Für die 20-Stunden-Grenze der Werkstudentenregel zählen auch die Wochenstunden einer selbständigen Tätigkeit. Danach fragt der Fragebogen Studierende nicht: bitte klären, ob die Person daneben selbständig tätig ist und mit wie vielen Stunden. Liegen alle Tätigkeiten zusammen in der Vorlesungszeit über 20 Stunden, gilt die Regel in der Regel nicht.",
@@ -8184,7 +8218,7 @@
           }
         ]
       },
-      "message": "Befreiung von der Krankenversicherungspflicht angegeben: Bescheid der Krankenkasse anfordern. Eine Befreiung wegen Elternzeit oder Pflegezeit gilt nur für diese Zeit.",
+      "message": "Befreiung von der Krankenversicherungspflicht angegeben: Bescheid der Krankenkasse anfordern. Eine Befreiung wegen Elternzeit oder Pflegezeit gilt nur für diese Zeit. Eine Befreiung wegen eines Studiums (§ 8 Abs. 1 Nr. 5 SGB V) gilt nicht für eine Beschäftigung.",
       "source": "§ 6 Abs. 3, § 8 SGB V"
     },
     {
@@ -8903,6 +8937,128 @@
       "showWhileFilling": true
     },
     {
+      "id": "pauschalsteuerLaufend",
+      "message": "Werkstudententätigkeit oder Praktikum mit pauschal 25 %, aber nicht auf höchstens drei Monate begrenzt: Diese Pauschalsteuer gibt es nur für eine gelegentliche, nicht regelmäßig wiederkehrende Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "praktikum"
+                  },
+                  {
+                    "field": "agPraktikumArt",
+                    "in": ["orientierung", "begleitend", "freiwillig"]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "field": "agBesteuerung",
+            "equals": "pauschal25"
+          }
+        ]
+      },
+      "test": {
+        "fn": "nichtHoechstensDreiMonate",
+        "args": ["agBeschaeftigungsbeginn", "agBefristetBis", "agPraktikumBis"]
+      },
+      "source": "§ 40a Abs. 1 EStG",
+      "showWhileFilling": true
+    },
+    {
+      "id": "pauschalsteuerUeberGrenze",
+      "message": "Werkstudententätigkeit oder Praktikum mit einem Verdienst über der Geringfügigkeitsgrenze im Jahr: kein Minijob, pauschal 2 % und 20 % scheiden aus. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "praktikum"
+                  },
+                  {
+                    "field": "agPraktikumArt",
+                    "in": ["orientierung", "begleitend", "freiwillig"]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "field": "agBesteuerung",
+            "in": ["pauschal2", "pauschal20"]
+          }
+        ]
+      },
+      "test": {
+        "fn": "ueberGeringfuegigkeitsgrenze",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss"
+        ]
+      },
+      "source": "§ 40a Abs. 2, 2a EStG; § 8 Abs. 1 Nr. 1 SGB IV"
+    },
+    {
+      "id": "pauschalsteuerKurzfristig",
+      "message": "Werkstudententätigkeit oder Praktikum, auf höchstens drei Monate begrenzt: in der Regel eine kurzfristige Beschäftigung (Personengruppe 110). Pauschal 2 % und 20 % setzen einen Minijob voraus; für eine kurzfristige Beschäftigung kommen nur 25 % (höchstens 18 zusammenhängende Arbeitstage) oder die Lohnsteuermerkmale in Frage. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "praktikum"
+                  },
+                  {
+                    "field": "agPraktikumArt",
+                    "in": ["orientierung", "begleitend", "freiwillig"]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "field": "agBesteuerung",
+            "in": ["pauschal2", "pauschal20"]
+          }
+        ]
+      },
+      "test": {
+        "fn": "hoechstensDreiMonate",
+        "args": ["agBeschaeftigungsbeginn", "agBefristetBis", "agPraktikumBis"]
+      },
+      "source": "§ 40a Abs. 1, 2, 2a EStG; § 8 Abs. 1 Nr. 2 SGB IV",
+      "showWhileFilling": true
+    },
+    {
       "id": "pauschalsteuerArbeitstage",
       "when": {
         "all": [
@@ -9054,8 +9210,8 @@
         "field": "agVertragsbeginnAbweichend",
         "equals": true
       },
-      "message": "Vertragsbeginn und erster Arbeitstag weichen ab. Bitte Teilmonat und Beitragstage, die Nachweisfristen und bei Sofortmeldepflicht den Zeitpunkt der Meldung prüfen.",
-      "source": "§ 7 und § 28a Abs. 4 SGB IV; § 2 NachwG"
+      "message": "Vertragsbeginn und erster Arbeitstag weichen ab. Bitte Teilmonat und Beitragstage, die Nachweisfristen und bei Sofortmeldepflicht den Zeitpunkt der Meldung prüfen. Die Grenzen, die ab dem Beginn zählen – drei Monate oder 90 Kalendertage einer kurzfristigen Beschäftigung, zehn Wochen für den ermäßigten Beitrag zur Krankenversicherung –, rechnet der Vorschlag ab dem ersten Arbeitstag: Gilt der Vertragsbeginn, bitte nachrechnen.",
+      "source": "§ 7, § 8 Abs. 1 Nr. 2 und § 28a Abs. 4 SGB IV; § 44 Abs. 2 SGB V; § 2 NachwG"
     },
     {
       "id": "monatsentgeltErstAbArbeit",
@@ -9149,8 +9305,199 @@
           },
           {
             "field": "agBeschaeftigungsart",
-            "in": ["minijob", "kurzfristig"]
+            "equals": "minijob"
           }
+        ]
+      },
+      "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
+      "source": "§ 28a Abs. 7 SGB IV",
+      "test": {
+        "fn": "geringfuegigEntlohnt",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "elternzeitAnderswo"
+        ]
+      }
+    },
+    {
+      "id": "haushaltsscheckAushilfe",
+      "when": {
+        "all": [
+          {
+            "field": "agPrivathaushalt",
+            "equals": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "kurzfristig"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "field": "status",
+                  "equals": "arbeitslos"
+                },
+                {
+                  "field": "grundsicherung",
+                  "equals": true
+                },
+                {
+                  "field": "leistungArbeitslos",
+                  "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                },
+                {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                },
+                {
+                  "field": "ruhendeBeschaeftigung",
+                  "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                },
+                {
+                  "field": "planNachSchule",
+                  "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                },
+                {
+                  "field": "urlaubssemester",
+                  "equals": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "kurzfristigGegebenOderGeringfuegig",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status"
+        ]
+      },
+      "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
+      "source": "§ 28a Abs. 7 SGB IV"
+    },
+    {
+      "id": "haushaltsscheckAushilfeBerufsmaessig",
+      "when": {
+        "all": [
+          {
+            "field": "agPrivathaushalt",
+            "equals": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "kurzfristig"
+          },
+          {
+            "any": [
+              {
+                "field": "status",
+                "equals": "arbeitslos"
+              },
+              {
+                "field": "grundsicherung",
+                "equals": true
+              },
+              {
+                "field": "leistungArbeitslos",
+                "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+              },
+              {
+                "field": "elternzeitAnderswo",
+                "equals": true
+              },
+              {
+                "field": "ruhendeBeschaeftigung",
+                "in": ["elternzeitHier", "unbezahlterUrlaub"]
+              },
+              {
+                "field": "planNachSchule",
+                "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+              },
+              {
+                "field": "urlaubssemester",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "geringfuegigNebenKurzfristigen",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status"
         ]
       },
       "message": "Minijob oder kurzfristige Beschäftigung im Privathaushalt, auch als Werkstudententätigkeit, Praktikum oder versicherungspflichtig vorgesehen: Gemeldet wird im Haushaltsscheckverfahren über die Minijob-Zentrale (Personengruppen 209, 210).",
@@ -9616,7 +9963,7 @@
             "any": [
               {
                 "field": "agBeschaeftigungsart",
-                "in": ["svpflichtig", "ausbildung", "dualesStudium", "freiwilligendienst"]
+                "in": ["ausbildung", "dualesStudium", "freiwilligendienst"]
               },
               {
                 "field": "agPraktikumArt",
@@ -9629,6 +9976,41 @@
       "test": {
         "fn": "kuerzerAlsEineWoche",
         "args": ["agBeschaeftigungsbeginn", "agBefristetBis"]
+      },
+      "message": "Auf weniger als eine Woche befristete versicherungspflichtige Beschäftigung (unständig Beschäftigte, Personengruppen 117, 118).",
+      "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118"
+    },
+    {
+      "id": "unstaendigVersicherungspflichtig",
+      "when": {
+        "all": [
+          {
+            "field": "agBefristet",
+            "equals": true
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "svpflichtig"
+          }
+        ]
+      },
+      "test": {
+        "fn": "kuerzerAlsEineWocheOhneMinijob",
+        "args": [
+          "agBefristetBis",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "elternzeitAnderswo"
+        ]
       },
       "message": "Auf weniger als eine Woche befristete versicherungspflichtige Beschäftigung (unständig Beschäftigte, Personengruppen 117, 118).",
       "source": "DEÜV, Anlage 2 (Stand 17.06.2026), Personengruppen 117, 118"
@@ -10250,6 +10632,31 @@
             ]
           },
           "reason": "Vorgeschriebenes Praktikum während des Studiums: nur in der Unfallversicherung versichert, aber nur, wer eingeschrieben ist – die Person gibt kein Studium an. Ohne Einschreibung ist es ein Vor- oder Nachpraktikum: 105 mit Beitragsgruppen 1111 (ohne Entgelt 0110)."
+        },
+        {
+          "value": "190",
+          "reason": "Vorgeschriebenes Praktikum während des Studiums: nur in der Unfallversicherung versichert. Frei sind nur ordentliche Studierende, und das ist hier fraglich: Ein Teilzeitstudium muss mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmachen, ab dem 26. Fachsemester wird vermutet, dass das Studium nicht mehr im Vordergrund steht, und Promotions- und duale Studierende gehören nicht dazu (Rundschreiben Studenten und Praktikanten Tz. A 1.2.2 d, g, 1.4, 2.1, 3.3). Sonst ist ein bezahltes Praktikum versicherungspflichtig: 101 mit 1111; ohne Arbeitsentgelt ist nichts zu melden.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtStudium"
+              },
+              {
+                "field": "studienArt",
+                "in": ["dual", "promotion"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "keinArbeitsentgelt",
+            "args": ["agMonatsentgelt", "agErwartetMonat"]
+          },
+          "check": true
         },
         {
           "value": "101",
@@ -11432,6 +11839,117 @@
           "reason": "Minijob bis zur Geringfügigkeitsgrenze; wegen weiterer Beschäftigungen die Zusammenrechnung prüfen (§ 8 Abs. 2 SGB IV)."
         },
         {
+          "reason": "Auf höchstens drei Monate befristet und kein Anzeichen für Berufsmäßigkeit: Dann ist die Beschäftigung unabhängig vom Verdienst kurzfristig – Personengruppe 110, Beitragsgruppen 0000, kein Übergangsbereich (§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien B 2.3, Beispiel 39) –, wenn sie nicht regelmäßig ist und die Zeitgrenze auch mit den früheren Beschäftigungen im Kalenderjahr eingehalten wird. Nach diesen fragen, auch nach Arbeitslosigkeit in dem Jahr: Sie können sie auch berufsmäßig machen (B 2.3.3.3).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "agBefristet",
+                "equals": true
+              },
+              {
+                "not": {
+                  "field": "agAnlass",
+                  "equals": "aenderung"
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigBefristetBisDreiMonate",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "190",
           "reason": "Studentin oder Student im Vollzeitstudium mit höchstens 20 Wochenstunden laut Arbeitszeit, mit den anderen Beschäftigungen zusammen: Werkstudentenregel (versicherungsfrei in KV, PV und AV; Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a) und für diese Beschäftigung zugunsten des Versorgungswerks von der Rentenversicherung befreit – nur in der Unfallversicherung versichert (DEÜV Anlage 2).",
           "when": {
@@ -11617,7 +12135,7 @@
             ]
           },
           "check": true,
-          "reason": "Studentin oder Student im Vollzeitstudium in einer Beschäftigung, die weder kurzfristig noch ein Minijob ist – allein oder mit den anderen Minijobs zusammen über der Geringfügigkeitsgrenze: Bei höchstens 20 Wochenstunden laut Arbeitszeit, mit den anderen Beschäftigungen zusammen, gilt die Werkstudentenregel – versicherungsfrei in KV, PV und AV, rentenversicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a; TK Fachinformation Studierende 2026, Beispiel 6)."
+          "reason": "Studentin oder Student im Vollzeitstudium in einer Beschäftigung, die allein oder mit den anderen Minijobs zusammen über der Geringfügigkeitsgrenze liegt: Bei höchstens 20 Wochenstunden laut Arbeitszeit, mit den anderen Beschäftigungen zusammen, gilt die Werkstudentenregel – versicherungsfrei in KV, PV und AV, rentenversicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 a; TK Fachinformation Studierende 2026, Beispiel 6)."
         },
         {
           "value": "101",
@@ -15645,6 +16163,40 @@
           "check": true
         },
         {
+          "reason": "Altersrente eines Versorgungswerks vor der Regelaltersgrenze: Rentenversicherungsfrei macht sie erst, wenn die Altersgrenze des Versorgungswerks erreicht ist (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI; TK Beratungsblatt Rentner, Abschnitt 3.2). Bei einer vorgezogenen Rente gilt bis dahin 101 mit vollem Rentenversicherungsbeitrag – beim Versorgungswerk klären.",
+          "when": {
+            "all": [
+              {
+                "field": "rentenart",
+                "equals": "versorgungswerkAlter"
+              },
+              {
+                "not": {
+                  "field": "versorgungswerk",
+                  "equals": "befreit"
+                }
+              },
+              {
+                "not": {
+                  "field": "rvVerzicht",
+                  "equals": "ja"
+                }
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNichtErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
           "value": "120",
           "reason": "Eine Altersrente oder Pension neben dem Studium. Ob die Werkstudentenregel gilt (106) oder die Beschäftigung kurzfristig ist (110), ist nach den Angaben zu Studium, Befristung und Wochenstunden offen – bitte klären; sonst: Vollrente wegen Alters nach der Regelaltersgrenze oder Versorgung wegen Alters (Pension, Versorgungswerk), mit Verzicht auf die Rentenversicherungsfreiheit (§ 5 Abs. 4 S. 2 SGB VI).",
           "when": {
@@ -16798,6 +17350,34 @@
           }
         },
         {
+          "reason": "Volle Altersrente aus dem Ausland nach dem Monat, in dem die Regelaltersgrenze erreicht wurde: Kommt sie aus einem Staat der EU, des EWR oder aus der Schweiz, steht sie einer deutschen Vollrente gleich und macht rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; Art. 5 Buchst. a und Anhang XI, Deutschland Nr. 1, VO (EG) Nr. 883/2004) – dann 119, mit Verzicht 120. Bei einer Rente aus einem anderen Staat bleibt es beim Vorschlag. Bescheid ansehen.",
+          "when": {
+            "all": [
+              {
+                "field": "auslandsrenteArt",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "versorgungswerk",
+                  "equals": "befreit"
+                }
+              },
+              {
+                "not": {
+                  "field": "rvNieVersichert",
+                  "in": ["nieVersichert", "erstattung"]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNachMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
           "value": "101",
           "when": {
             "all": [
@@ -16838,7 +17418,7 @@
             "equals": "minijob"
           },
           "check": true,
-          "reason": "Als Minijob vorgesehen, aber das Entgelt übersteigt die Geringfügigkeitsgrenze oder fehlt: dann versicherungspflichtig."
+          "reason": "Als Minijob vorgesehen, aber das Entgelt übersteigt die Geringfügigkeitsgrenze oder fehlt: dann versicherungspflichtig, wenn sie nicht kurzfristig ist."
         },
         {
           "value": "101",
@@ -17889,6 +18469,31 @@
             ]
           },
           "reason": "Vorgeschriebenes Praktikum während des Studiums: nur unfallversichert (Personengruppe 190 nur mit 0000), aber nur, wer eingeschrieben ist – die Person gibt kein Studium an. Als Vor- oder Nachpraktikum wäre es beitragspflichtig."
+        },
+        {
+          "value": "0",
+          "reason": "Vorgeschriebenes Praktikum während des Studiums: nur unfallversichert (Personengruppe 190 nur mit 0000). Frei sind nur ordentliche Studierende, und das ist hier fraglich: Ein Teilzeitstudium muss mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmachen, ab dem 26. Fachsemester wird vermutet, dass das Studium nicht mehr im Vordergrund steht, und Promotions- und duale Studierende gehören nicht dazu (Rundschreiben Studenten und Praktikanten Tz. A 1.2.2 d, g, 1.4, 2.1, 3.3). Sonst ist ein bezahltes Praktikum versicherungspflichtig: 101 mit 1111; ohne Arbeitsentgelt ist nichts zu melden.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtStudium"
+              },
+              {
+                "field": "studienArt",
+                "in": ["dual", "promotion"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "keinArbeitsentgelt",
+            "args": ["agMonatsentgelt", "agErwartetMonat"]
+          },
+          "check": true
         },
         {
           "value": "0",
@@ -19282,6 +19887,117 @@
           "reason": "Minijob ohne gesetzliche Krankenversicherung: kein Pauschalbeitrag (§ 249b SGB V gilt nur für Versicherte)."
         },
         {
+          "reason": "Auf höchstens drei Monate befristet und kein Anzeichen für Berufsmäßigkeit: Ist die Beschäftigung kurzfristig (Personengruppe 110, siehe dort), fallen keine Beiträge an, Beitragsgruppen 0000 (Geringfügigkeits-Richtlinien B 2.3).",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "minijob"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "svpflichtig"
+                      },
+                      {
+                        "not": {
+                          "field": "agArbeitszeitmodell",
+                          "equals": "altersteilzeit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "agBefristet",
+                "equals": true
+              },
+              {
+                "not": {
+                  "field": "agAnlass",
+                  "equals": "aenderung"
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "kurzfristigBefristetBisDreiMonate",
+            "args": [
+              "agBeschaeftigungsbeginn",
+              "agBefristetBis",
+              "agKurzfristigArbeitstage",
+              "agRahmenvereinbarung",
+              "agBefristet",
+              "vbArt",
+              "vbVon",
+              "vbBis",
+              "vbArbeitstage",
+              "vbEntgeltMonat",
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "jobArt",
+              "jobEntgeltMonat",
+              "jobSeit",
+              "jobBefristetBis",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "agLandwirtschaft",
+              "rentenart",
+              "renteSeit",
+              "ausgeschiedenSeit",
+              "agErsteintritt",
+              "agAnlass",
+              "elternzeitAnderswo",
+              "jobRvBefreit",
+              "auslandsrenteArt",
+              "pensionSeit",
+              "status"
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "0",
           "when": {
             "all": [
@@ -19790,6 +20506,12 @@
               {
                 "field": "kvBefreiung",
                 "equals": "ja"
+              },
+              {
+                "not": {
+                  "field": "kvBefreiungGrund",
+                  "equals": "studium"
+                }
               }
             ]
           },
@@ -19866,6 +20588,50 @@
             ]
           },
           "check": true
+        },
+        {
+          "value": "9",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "field": "agFirmenzahler",
+                "equals": "firmenzahler"
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtVorNach"
+              }
+            ]
+          },
+          "test": {
+            "fn": "ueberMassgeblicheJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true,
+          "reason": "Über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V), freiwillig gesetzlich versichert, Firmenzahler laut Arbeitgeber. DEÜV Anlage 16 kennt für die Personengruppe 105 in der KV keine 9: bei einem vorgeschriebenen Vor- oder Nachpraktikum zuerst den Verdienst prüfen."
         },
         {
           "value": "9",
@@ -20128,6 +20894,42 @@
             ]
           },
           "check": true
+        },
+        {
+          "value": "9",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "field": "agFirmenzahler",
+                "equals": "nichtFreiwillig"
+              }
+            ]
+          },
+          "test": {
+            "fn": "ueberMassgeblicheJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026",
+              "elternzeitAnderswo"
+            ]
+          },
+          "check": true,
+          "reason": "Über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V). Die Person gibt an, gesetzlich versichert zu sein, der Arbeitgeber, sie sei nicht freiwillig gesetzlich versichert – beides zugleich geht hier nicht: bitte klären. Freiwillig gesetzlich versichert: 9 als Firmenzahler (angenommen), 0 als Selbstzahler, Pflegeversicherung 1; privat versichert: Kranken- und Pflegeversicherung 0."
         },
         {
           "value": "9",
@@ -20573,6 +21375,14 @@
           "test": {
             "fn": "ab55Jahren",
             "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
+          "reason": "Von der Krankenversicherungspflicht befreit, aber wegen eines Studiums: Eine Befreiung als Studentin oder Student (§ 8 Abs. 1 Nr. 5 SGB V) gilt nur für die Versicherungspflicht als Studierende, nicht für eine Beschäftigung (§ 5 Abs. 1 Nr. 1 SGB V; Rundschreiben Krankenversicherung der Studenten vom 06.12.2017).",
+          "when": {
+            "field": "kvBefreiungGrund",
+            "equals": "studium"
           },
           "check": true
         },
@@ -21951,6 +22761,31 @@
         },
         {
           "value": "0",
+          "reason": "Vorgeschriebenes Praktikum während des Studiums: nur unfallversichert (Personengruppe 190 nur mit 0000). Frei sind nur ordentliche Studierende, und das ist hier fraglich: Ein Teilzeitstudium muss mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmachen, ab dem 26. Fachsemester wird vermutet, dass das Studium nicht mehr im Vordergrund steht, und Promotions- und duale Studierende gehören nicht dazu (Rundschreiben Studenten und Praktikanten Tz. A 1.2.2 d, g, 1.4, 2.1, 3.3). Sonst ist ein bezahltes Praktikum versicherungspflichtig: 101 mit 1111; ohne Arbeitsentgelt ist nichts zu melden.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtStudium"
+              },
+              {
+                "field": "studienArt",
+                "in": ["dual", "promotion"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "keinArbeitsentgelt",
+            "args": ["agMonatsentgelt", "agErwartetMonat"]
+          },
+          "check": true
+        },
+        {
+          "value": "0",
           "when": {
             "all": [
               {
@@ -22554,6 +23389,40 @@
           "check": true
         },
         {
+          "reason": "Altersrente eines Versorgungswerks vor der Regelaltersgrenze: Rentenversicherungsfrei macht sie erst, wenn die Altersgrenze des Versorgungswerks erreicht ist (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI; TK Beratungsblatt Rentner, Abschnitt 3.2). Bei einer vorgezogenen Rente gilt bis dahin 1, auch im Minijob ohne Befreiung – beim Versorgungswerk klären.",
+          "when": {
+            "all": [
+              {
+                "field": "rentenart",
+                "equals": "versorgungswerkAlter"
+              },
+              {
+                "not": {
+                  "field": "versorgungswerk",
+                  "equals": "befreit"
+                }
+              },
+              {
+                "not": {
+                  "field": "rvVerzicht",
+                  "equals": "ja"
+                }
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNichtErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
           "value": "0",
           "reason": "Für diese Beschäftigung zugunsten des Versorgungswerks befreit (§ 6 Abs. 1 S. 1 Nr. 1 SGB VI) – auch im Minijob: kein Pauschalbeitrag zur Rentenversicherung (Geringfügigkeits-Richtlinien B 2.2.4.3, Beispiele 31 und 33).",
           "when": {
@@ -22590,6 +23459,34 @@
               }
             ]
           }
+        },
+        {
+          "reason": "Volle Altersrente aus dem Ausland nach dem Monat, in dem die Regelaltersgrenze erreicht wurde: Kommt sie aus einem Staat der EU, des EWR oder aus der Schweiz, steht sie einer deutschen Vollrente gleich und macht rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; Art. 5 Buchst. a und Anhang XI, Deutschland Nr. 1, VO (EG) Nr. 883/2004) – dann 3, im Minijob 5, im nicht vorgeschriebenen Praktikum von Studierenden als Minijob 0. Die Person kann darauf verzichten und wurde danach nicht gefragt. Bei einer Rente aus einem anderen Staat bleibt es beim Vorschlag. Bescheid ansehen.",
+          "when": {
+            "all": [
+              {
+                "field": "auslandsrenteArt",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "versorgungswerk",
+                  "equals": "befreit"
+                }
+              },
+              {
+                "not": {
+                  "field": "rvNieVersichert",
+                  "in": ["nieVersichert", "erstattung"]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNachMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
         },
         {
           "value": "1",
@@ -25513,6 +26410,31 @@
         },
         {
           "value": "0",
+          "reason": "Vorgeschriebenes Praktikum während des Studiums: nur unfallversichert (Personengruppe 190 nur mit 0000). Frei sind nur ordentliche Studierende, und das ist hier fraglich: Ein Teilzeitstudium muss mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmachen, ab dem 26. Fachsemester wird vermutet, dass das Studium nicht mehr im Vordergrund steht, und Promotions- und duale Studierende gehören nicht dazu (Rundschreiben Studenten und Praktikanten Tz. A 1.2.2 d, g, 1.4, 2.1, 3.3). Sonst ist ein bezahltes Praktikum versicherungspflichtig: 101 mit 1111; ohne Arbeitsentgelt ist nichts zu melden.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtStudium"
+              },
+              {
+                "field": "studienArt",
+                "in": ["dual", "promotion"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "keinArbeitsentgelt",
+            "args": ["agMonatsentgelt", "agErwartetMonat"]
+          },
+          "check": true
+        },
+        {
+          "value": "0",
           "when": {
             "all": [
               {
@@ -27137,6 +28059,40 @@
           "check": true
         },
         {
+          "value": "0",
+          "check": true,
+          "reason": "Weiterer Minijob neben einer Ausbildung bei einem anderen Arbeitgeber: Die Ausbildung ist die Hauptbeschäftigung, daneben bleibt er in der Arbeitslosenversicherung frei (§ 27 Abs. 2 SGB III; Geringfügigkeits-Richtlinien B 2.2.2.2). Die Person nennt die Ausbildung nur als Status, nicht bei den anderen Beschäftigungen: bitte klären, ob sie bezahlt ist und noch läuft.",
+          "when": {
+            "all": [
+              {
+                "field": "status",
+                "equals": "ausbildungAnderswo"
+              },
+              {
+                "field": "weitereBeschaeftigung",
+                "equals": true
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["minijob", "svpflichtig", "kurzfristig"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "hoechstensGeringfuegigkeitsgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss"
+            ]
+          }
+        },
+        {
           "value": "1",
           "check": true,
           "reason": "Die Minijobs zusammen über der Geringfügigkeitsgrenze: neben dem freiwilligen Wehrdienst voller Beitrag (Geringfügigkeits-Richtlinien B 2.2.2.3). FSJ, FÖJ und Bundesfreiwilligendienst sind aber eine Hauptbeschäftigung, neben der ein Minijob in der Arbeitslosenversicherung frei bleibt (B 2.2.2.2; § 27 Abs. 2 SGB III): dann 0, zusammen 1101. Bitte klären, welcher Dienst es ist.",
@@ -27690,6 +28646,31 @@
               "status"
             ]
           }
+        },
+        {
+          "value": "0",
+          "reason": "Vorgeschriebenes Praktikum während des Studiums: nur unfallversichert (Personengruppe 190 nur mit 0000). Frei sind nur ordentliche Studierende, und das ist hier fraglich: Ein Teilzeitstudium muss mehr als die Hälfte der Zeit eines Vollzeitstudiums ausmachen, ab dem 26. Fachsemester wird vermutet, dass das Studium nicht mehr im Vordergrund steht, und Promotions- und duale Studierende gehören nicht dazu (Rundschreiben Studenten und Praktikanten Tz. A 1.2.2 d, g, 1.4, 2.1, 3.3). Sonst ist ein bezahltes Praktikum versicherungspflichtig: 101 mit 1111; ohne Arbeitsentgelt ist nichts zu melden.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtStudium"
+              },
+              {
+                "field": "studienArt",
+                "in": ["dual", "promotion"]
+              }
+            ]
+          },
+          "test": {
+            "fn": "keinArbeitsentgelt",
+            "args": ["agMonatsentgelt", "agErwartetMonat"]
+          },
+          "check": true
         },
         {
           "value": "0",
@@ -28956,6 +29937,12 @@
                     "equals": "ja"
                   }
                 ]
+              },
+              {
+                "not": {
+                  "field": "kvBefreiungGrund",
+                  "equals": "studium"
+                }
               }
             ]
           },
@@ -29268,6 +30255,14 @@
           "test": {
             "fn": "ab55Jahren",
             "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "check": true
+        },
+        {
+          "reason": "Wie in der KV: Von der Krankenversicherungspflicht befreit, aber wegen eines Studiums: Eine Befreiung als Studentin oder Student (§ 8 Abs. 1 Nr. 5 SGB V) gilt nur für die Versicherungspflicht als Studierende, nicht für eine Beschäftigung (§ 5 Abs. 1 Nr. 1 SGB V; Rundschreiben Krankenversicherung der Studenten vom 06.12.2017).",
+          "when": {
+            "field": "kvBefreiungGrund",
+            "equals": "studium"
           },
           "check": true
         },
@@ -30791,7 +31786,7 @@
         },
         {
           "value": "0",
-          "reason": "Zur Berufsausbildung Beschäftigte: keine Regeln des Übergangsbereichs (§ 20 Abs. 2a SGB IV, letzter Satz).",
+          "reason": "Zur Berufsausbildung Beschäftigte, auch in einem vorgeschriebenen Praktikum: keine Regeln des Übergangsbereichs (§ 20 Abs. 2a SGB IV, letzter Satz; Rundschreiben Übergangsbereich vom 20.12.2022, Tz. 4.3.6.1).",
           "when": {
             "any": [
               {
@@ -30806,7 +31801,7 @@
                   },
                   {
                     "field": "agPraktikumArt",
-                    "equals": "pflichtVorNach"
+                    "in": ["pflichtVorNach", "pflichtStudium"]
                   }
                 ]
               }
@@ -30951,7 +31946,7 @@
             "equals": true
           },
           "test": {
-            "fn": "imUebergangsbereich",
+            "fn": "imUebergangsbereichMitAnderenBeschaeftigungen",
             "args": [
               "agMonatsentgelt",
               "agErwartetMonat",

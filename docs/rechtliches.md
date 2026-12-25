@@ -536,6 +536,15 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Frühere Beschäftigungen zählen bei Personen, die aus dem Berufsleben ausgeschieden sind, erst danach (B
   2.3.3.3; die Altersvollrente steht dort nur als Beispiel): ebenso ab dem Beginn der Altersrente eines
   Versorgungswerks, einer Pension wegen Alters oder einer vollen Altersrente aus dem Ausland.
+  Zeiten, in denen die Person arbeit- oder ausbildungsuchend gemeldet war, zählen dabei wie eine Beschäftigung (B
+  2.3.3.3; BSG vom 27.09.1972, 12/3 RK 49/71), nicht aber für die Zeitgrenze → eigene Art in der Tabelle.
+- **Auf höchstens drei Monate befristet, aber als versicherungspflichtig oder Minijob vorgesehen:** Ohne
+  Berufsmäßigkeit ist die Beschäftigung unabhängig vom Verdienst kurzfristig (§ 8 Abs. 1 Nr. 2 SGB IV; B 2.3,
+  Beispiel 39) → Wert wie vorgesehen, prüfen; die Begründung nennt 110 · 0000 und fragt nach früheren
+  Beschäftigungen, die der Fragebogen dann nicht erhebt.
+- **Fortsetzung beim selben Arbeitgeber:** Schließt eine Aushilfe an einen Minijob oder eine versicherungspflichtige
+  Beschäftigung dort an, wird die Fortsetzung vermutet, außer bei völlig anderer Tätigkeit oder zwei Monaten
+  dazwischen (B 2.4) → 110, prüfen, mit 109 und 101 als Folge.
 - **Unständige Beschäftigung** (auf weniger als eine Woche befristet, Personengruppen 117 und 118, DEÜV Anlage 2):
   Auch eine als kurzfristige Aushilfe vorgesehene Beschäftigung ist es, wenn sie weder kurzfristig noch ein
   Minijob ist (Fall BA-01) → Sonderfall, gesperrt. Dasselbe gilt für Werkstudenten und nicht vorgeschriebene
@@ -568,6 +577,7 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Arbeitgeber seinen Anteil trotz Befreiung (§ 172 Abs. 1, 3 SGB VI) → RV 3, im Minijob 5. Altersrente des
   Versorgungswerks vor der Regelaltersgrenze → 101 mit RV 0, prüfen, weil es auf die Altersgrenze des
   Versorgungswerks ankommt (TK, Beratungsblatt Beschäftigung von Rentner:innen, 3.2, Fußnote 6).
+  Ohne Befreiung → 119 mit RV 3, im Minijob 5, aus demselben Grund prüfen (sonst RV 1).
   Vorgezogene gesetzliche Vollrente und befreit → 101 mit RV 0 (120 kennt nur RV 1, DEÜV Anlage 16).
   Wer daneben eine Pension wegen Alters bezieht, ist schon deshalb frei (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI,
   ohne Rücksicht auf die Regelaltersgrenze) → 119 mit RV 3, im Minijob 5.
@@ -575,6 +585,11 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   B 2.2.4.2): gilt nur für die Zukunft. Geht die Erklärung erst nach dem Beginn ein, gilt bis dahin 119 mit RV 3, im
   Minijob 109 mit RV 5, danach 120 bzw. 109 mit RV 1 → prüfen. Es zählt der Tag, nicht der Monat wie bei der Befreiung
   im Minijob. Bis zum Ablauf des Monats der Regelaltersgrenze bleibt es mit einer Altersvollrente bei 120.
+- **Volle Altersrente aus der EU, dem EWR oder der Schweiz** nach der Regelaltersgrenze: gleichgestellt (Art. 5
+  Buchst. a und Anhang XI, Deutschland Nr. 1, VO (EG) Nr. 883/2004), also wohl rentenversicherungsfrei. Den Staat fragt
+  der Fragebogen nicht → RV 1, prüfen, mit 3 (Minijob 5) und 119 in der Begründung.
+- **Befreiung als Studentin oder Student** (§ 8 Abs. 1 Nr. 5 SGB V): gilt nicht für eine Beschäftigung
+  (Rundschreiben Krankenversicherung der Studenten vom 06.12.2017) → KV und PV wie ohne Befreiung.
 - **In einem anderen Staat sozialversichert** (Art. 11 ff. VO (EG) Nr. 883/2004): Es gilt das Recht dieses Staats → keine
   deutschen Schlüssel, prüfen, auch wenn die A1-Bescheinigung vorliegt. Liegt der Arbeitsort im Ausland, gilt
   deutsches Recht in der Regel nur bei einer Entsendung (§§ 3, 4 SGB IV) → Prüfhinweis.
