@@ -24,7 +24,7 @@ import {
   type RGB,
 } from '@cantoo/pdf-lib';
 import { describeRevised, describeValidity } from '../logic/validity';
-import { derive, proposalLine } from '../logic/derivations';
+import { derive, isRareCase, proposalLine, RARE_CASE } from '../logic/derivations';
 import fontkit from '@cantoo/fontkit';
 import { APP_VERSION } from '../appInfo';
 import type { AppConfig } from '../logic/appConfig';
@@ -622,7 +622,11 @@ export async function writeQuestionnairePdf(
     );
     layout.text(`  ${part.contentHash ?? ''}`, { font: fonts.mono, size: 7, color: MUTED });
   }
-  for (const proposal of derive(questionnaire, definition)) {
+  const proposals = derive(questionnaire, definition);
+  if (isRareCase(questionnaire, definition, proposals)) {
+    layout.text(RARE_CASE, { font: fonts.bold, size: 8.5 });
+  }
+  for (const proposal of proposals) {
     layout.text(`Vorschlag ${proposalLine(proposal)} (Die App entscheidet das nicht.)`, {
       size: 8.5,
     });

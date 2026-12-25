@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T09:33",
+  "revised": "2026-12-25T09:51",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -12093,7 +12093,7 @@
   },
   "limits": [
     "Eine Änderung eines bestehenden Arbeitsverhältnisses (z. B. Arbeitszeit, Entgelt, Befristung, Wechsel vom Minijob) füllt er als vollständigen Fragebogen mit dem Stand ab dem Tag der Änderung aus; die Sozialversicherung wird beurteilt wie bei einer neuen Beschäftigung ab diesem Tag. Zwei Ausnahmen: Bei einer kurzfristigen Beschäftigung zählt die bisherige Zeit bei demselben Arbeitgeber mit; fehlt sie bei den früheren Beschäftigungen, ist der Vorschlag zu prüfen. Und steigt der Verdienst erst durch die Änderung über die Jahresarbeitsentgeltgrenze, gilt der Vorschlag bis zum Ende des Kalenderjahres. Der Mitarbeiter in der Lohnabrechnung bleibt derselbe: die Kanzlei wählt dort „vorhandenen ergänzen“.",
-    "Der Fragebogen entscheidet nicht über Versicherungspflicht, Personengruppe und Beitragsgruppen. Er sammelt die Angaben und gibt Prüfhinweise; die Beurteilung trifft die lohnabrechnende Stelle.",
+    "Der Fragebogen entscheidet nicht über Versicherungspflicht, Personengruppe und Beitragsgruppen. Er sammelt die Angaben und gibt Prüfhinweise; die Beurteilung trifft die lohnabrechnende Stelle. Seltene Fallkonstellationen sind bei den Vorschlägen gekennzeichnet; zu prüfen sind auch die übrigen.",
     "Sonderfälle (Heimarbeit, Werkstätten und Einrichtungen, Seefahrt, knappschaftliche Betriebe, mitarbeitende Familienangehörige und Nebenerwerbslandwirte in der Landwirtschaft, unständige Beschäftigung, Einstiegsqualifizierung, Haushaltsscheck, FELEG, Vorstände von Aktiengesellschaften, Geistliche und Ordensangehörige, Beschäftigte mit beamtenrechtlicher Absicherung) schließt er über Vorfragen aus: Dann sind Abschließen und Weitergeben gesperrt.",
     "Die Werte dieser Fassung (z. B. die Minijob-Grenze von 603 € im Jahr 2026 und 633 € im Jahr 2027 und die Rechengrößen der Sozialversicherung) gelten für einen Beschäftigungsbeginn in den Jahren 2026 und 2027; maßgeblich sind jeweils die Werte des Jahres, in dem die Beschäftigung beginnt.",
     "Bei mehreren Beschäftigungen erfasst er die Entgelte und weist auf die Beitragsbemessungs- und die Jahresarbeitsentgeltgrenze hin. Die anteilige Beitragsberechnung und das Verfahren mit der Krankenkasse übernimmt die Lohnabrechnung.",
@@ -42610,5 +42610,921 @@
         }
       ]
     }
-  ]
+  ],
+  "commonCases": {
+    "cases": [
+      {
+        "id": "festeStelle",
+        "label": "feste Stelle, gesetzlich versichert, höchstens bis zur Jahresarbeitsentgeltgrenze (auch im Übergangsbereich)",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "svpflichtig"
+            },
+            {
+              "field": "status",
+              "in": ["arbeitnehmer", "schulende", "haushalt", "arbeitslos"]
+            },
+            {
+              "not": {
+                "field": "leistungArbeitslos",
+                "equals": "arbeitslosengeld"
+              }
+            },
+            {
+              "field": "krankenversicherung",
+              "equals": "gesetzlich"
+            },
+            {
+              "not": {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            }
+          ]
+        },
+        "test": {
+          "fn": "nichtUeberMassgeblicheJahresarbeitsentgeltgrenze",
+          "args": [
+            "agMonatsentgelt",
+            "agErwartetMonat",
+            "jobEntgeltMonat",
+            "ezBetrag",
+            "ezAnspruch",
+            "pkvBestand2002",
+            "agBeschaeftigungsbeginn",
+            "jobArt",
+            "jobSeit",
+            "agBav",
+            "bavBeitrag",
+            "bavZuschuss",
+            "pkvBestand2026",
+            "elternzeitAnderswo",
+            "avBetrag",
+            "avGueltigAb"
+          ]
+        }
+      },
+      {
+        "id": "festeStelleNachArbeitslosengeld",
+        "label": "Neueinstellung aus dem Bezug von Arbeitslosengeld in eine feste Stelle mit mindestens 15 Wochenstunden, gesetzlich versichert",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "svpflichtig"
+            },
+            {
+              "field": "agAnlass",
+              "equals": "neueinstellung"
+            },
+            {
+              "field": "status",
+              "in": ["arbeitnehmer", "haushalt", "arbeitslos"]
+            },
+            {
+              "field": "leistungArbeitslos",
+              "equals": "arbeitslosengeld"
+            },
+            {
+              "field": "krankenversicherung",
+              "equals": "gesetzlich"
+            },
+            {
+              "not": {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            }
+          ]
+        },
+        "test": {
+          "fn": "mindestens15Wochenstunden",
+          "args": [
+            "agArbeitszeitmodell",
+            "agWochenstunden",
+            "agStdMo",
+            "agStdDi",
+            "agStdMi",
+            "agStdDo",
+            "agStdFr",
+            "agStdSa",
+            "agStdSo",
+            "agAbrufWochenstunden",
+            "agMonatsstunden",
+            "agJahresstunden",
+            "jobStundenWoche",
+            "agStundenZyklus",
+            "agZyklusWochen"
+          ]
+        }
+      },
+      {
+        "id": "festeStelleUeberJaeg",
+        "label": "Neueinstellung in einer festen Stelle über der Jahresarbeitsentgeltgrenze, freiwillig gesetzlich oder privat versichert",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "svpflichtig"
+            },
+            {
+              "field": "agAnlass",
+              "equals": "neueinstellung"
+            },
+            {
+              "field": "status",
+              "in": ["arbeitnehmer", "haushalt", "arbeitslos"]
+            },
+            {
+              "not": {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            }
+          ]
+        },
+        "test": {
+          "fn": "ueberMassgeblicheJahresarbeitsentgeltgrenze",
+          "args": [
+            "agMonatsentgelt",
+            "agErwartetMonat",
+            "jobEntgeltMonat",
+            "ezBetrag",
+            "ezAnspruch",
+            "pkvBestand2002",
+            "agBeschaeftigungsbeginn",
+            "jobArt",
+            "jobSeit",
+            "agBav",
+            "bavBeitrag",
+            "bavZuschuss",
+            "pkvBestand2026",
+            "elternzeitAnderswo",
+            "avBetrag",
+            "avGueltigAb"
+          ]
+        }
+      },
+      {
+        "id": "minijob",
+        "label": "Minijob als einzige Beschäftigung, mit oder ohne Befreiung von der Rentenversicherung",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "minijob"
+            },
+            {
+              "field": "status",
+              "in": [
+                "arbeitnehmer",
+                "schueler",
+                "schulende",
+                "student",
+                "studienbewerber",
+                "haushalt",
+                "arbeitslos"
+              ]
+            },
+            {
+              "not": {
+                "field": "weitereBeschaeftigung",
+                "equals": true
+              }
+            },
+            {
+              "not": {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            }
+          ]
+        },
+        "test": {
+          "fn": "geringfuegigEntlohnt",
+          "args": [
+            "agMonatsentgelt",
+            "agErwartetMonat",
+            "ezBetrag",
+            "ezAnspruch",
+            "agBeschaeftigungsbeginn",
+            "jobArt",
+            "jobEntgeltMonat",
+            "jobSeit",
+            "agBav",
+            "bavBeitrag",
+            "bavZuschuss",
+            "elternzeitAnderswo"
+          ]
+        }
+      },
+      {
+        "id": "minijobNebenHauptjob",
+        "label": "ein Minijob neben einer laufenden Hauptbeschäftigung",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "minijob"
+            },
+            {
+              "field": "status",
+              "equals": "arbeitnehmer"
+            },
+            {
+              "field": "weitereBeschaeftigung",
+              "equals": true
+            },
+            {
+              "not": {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            }
+          ]
+        },
+        "test": {
+          "fn": "geringfuegigEntlohnt",
+          "args": [
+            "agMonatsentgelt",
+            "agErwartetMonat",
+            "ezBetrag",
+            "ezAnspruch",
+            "agBeschaeftigungsbeginn",
+            "jobArt",
+            "jobEntgeltMonat",
+            "jobSeit",
+            "agBav",
+            "bavBeitrag",
+            "bavZuschuss",
+            "elternzeitAnderswo"
+          ]
+        }
+      },
+      {
+        "id": "aushilfe",
+        "label": "kurzfristige Aushilfe von Schülern oder Studierenden oder neben einer laufenden Hauptbeschäftigung",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "kurzfristig"
+            },
+            {
+              "any": [
+                {
+                  "all": [
+                    {
+                      "field": "status",
+                      "in": ["schueler", "student"]
+                    },
+                    {
+                      "not": {
+                        "field": "weitereBeschaeftigung",
+                        "equals": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitnehmer"
+                    },
+                    {
+                      "field": "weitereBeschaeftigung",
+                      "equals": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "not": {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            }
+          ]
+        },
+        "test": {
+          "fn": "kurzfristigGegeben",
+          "args": [
+            "agBeschaeftigungsbeginn",
+            "agKurzfristigBis",
+            "agKurzfristigArbeitstage",
+            "agRahmenvereinbarung",
+            "agBefristet",
+            "vbArt",
+            "vbVon",
+            "vbBis",
+            "vbArbeitstage",
+            "vbEntgeltMonat",
+            "agMonatsentgelt",
+            "agErwartetMonat",
+            "ezBetrag",
+            "ezAnspruch",
+            "jobArt",
+            "jobEntgeltMonat",
+            "jobSeit",
+            "jobBefristetBis",
+            "agBav",
+            "bavBeitrag",
+            "bavZuschuss",
+            "agLandwirtschaft",
+            "rentenart",
+            "renteSeit",
+            "ausgeschiedenSeit",
+            "agErsteintritt",
+            "agAnlass",
+            "elternzeitAnderswo",
+            "jobRvBefreit",
+            "auslandsrenteArt",
+            "pensionSeit",
+            "status",
+            "ruhendeBeschaeftigung"
+          ]
+        }
+      },
+      {
+        "id": "ausbildung",
+        "label": "betriebliche Ausbildung, gesetzlich versichert",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "ausbildung"
+            },
+            {
+              "field": "agAnlass",
+              "equals": "neueinstellung"
+            },
+            {
+              "field": "agAusserbetrieblich",
+              "equals": false
+            },
+            {
+              "field": "status",
+              "in": [
+                "arbeitnehmer",
+                "schueler",
+                "schulende",
+                "studienbewerber",
+                "haushalt",
+                "arbeitslos"
+              ]
+            },
+            {
+              "field": "krankenversicherung",
+              "equals": "gesetzlich"
+            },
+            {
+              "not": {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "werkstudent",
+        "label": "Werkstudentin oder Werkstudent im Vollzeitstudium, höchstens 20 Wochenstunden oder nur in den Semesterferien",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "werkstudent"
+            },
+            {
+              "field": "agAnlass",
+              "equals": "neueinstellung"
+            },
+            {
+              "field": "status",
+              "equals": "student"
+            }
+          ]
+        },
+        "test": {
+          "fn": "werkstudentenprivilegMitZeiten",
+          "args": [
+            "agNurSemesterferien",
+            "agVorlesungszeitStunden",
+            "agRandzeiten",
+            "agBefristet",
+            "agBeschaeftigungsbeginn",
+            "agBefristetBis",
+            "ueber20hJahr",
+            "jobStundenWoche",
+            "ueber20hVon",
+            "ueber20hBis",
+            "ueber20hStunden"
+          ]
+        }
+      },
+      {
+        "id": "pflichtpraktikum",
+        "label": "vorgeschriebenes Praktikum während des Studiums",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "praktikum"
+            },
+            {
+              "field": "agPraktikumArt",
+              "equals": "pflichtStudium"
+            },
+            {
+              "field": "agAnlass",
+              "equals": "neueinstellung"
+            },
+            {
+              "field": "status",
+              "equals": "student"
+            }
+          ]
+        }
+      },
+      {
+        "id": "altersrentnerFesteStelle",
+        "label": "Altersvollrente der gesetzlichen Rentenversicherung und eine feste Stelle",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "svpflichtig"
+            },
+            {
+              "field": "rentenart",
+              "equals": "altersvoll"
+            },
+            {
+              "field": "status",
+              "in": ["ruhestand", "arbeitnehmer"]
+            },
+            {
+              "field": "krankenversicherung",
+              "equals": "gesetzlich"
+            }
+          ]
+        },
+        "test": {
+          "fn": "nichtUeberMassgeblicheJahresarbeitsentgeltgrenze",
+          "args": [
+            "agMonatsentgelt",
+            "agErwartetMonat",
+            "jobEntgeltMonat",
+            "ezBetrag",
+            "ezAnspruch",
+            "pkvBestand2002",
+            "agBeschaeftigungsbeginn",
+            "jobArt",
+            "jobSeit",
+            "agBav",
+            "bavBeitrag",
+            "bavZuschuss",
+            "pkvBestand2026",
+            "elternzeitAnderswo",
+            "avBetrag",
+            "avGueltigAb"
+          ]
+        }
+      },
+      {
+        "id": "altersrentnerMinijob",
+        "label": "Altersvollrente der gesetzlichen Rentenversicherung und ein Minijob als einzige Beschäftigung",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "minijob"
+            },
+            {
+              "field": "rentenart",
+              "equals": "altersvoll"
+            },
+            {
+              "field": "status",
+              "in": ["ruhestand", "arbeitnehmer"]
+            },
+            {
+              "not": {
+                "field": "weitereBeschaeftigung",
+                "equals": true
+              }
+            }
+          ]
+        },
+        "test": {
+          "fn": "geringfuegigEntlohnt",
+          "args": [
+            "agMonatsentgelt",
+            "agErwartetMonat",
+            "ezBetrag",
+            "ezAnspruch",
+            "agBeschaeftigungsbeginn",
+            "jobArt",
+            "jobEntgeltMonat",
+            "jobSeit",
+            "agBav",
+            "bavBeitrag",
+            "bavZuschuss",
+            "elternzeitAnderswo"
+          ]
+        }
+      }
+    ],
+    "except": [
+      {
+        "id": "mehrereWeitere",
+        "label": "mehrere weitere Beschäftigungen, eine anderer Art als die Hauptbeschäftigung oder eine, die erst später beginnt",
+        "test": {
+          "fn": "andereAlsEineHauptbeschaeftigung",
+          "args": ["jobArt", "jobSeit", "agBeschaeftigungsbeginn"]
+        }
+      },
+      {
+        "id": "weitereNebenDieser",
+        "label": "eine weitere Beschäftigung, wenn diese weder Minijob noch kurzfristige Aushilfe ist",
+        "when": {
+          "all": [
+            {
+              "field": "weitereBeschaeftigung",
+              "equals": true
+            },
+            {
+              "not": {
+                "field": "agBeschaeftigungsart",
+                "in": ["minijob", "kurzfristig"]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "pension",
+        "label": "Pension",
+        "when": {
+          "field": "bezugPension",
+          "equals": true
+        }
+      },
+      {
+        "id": "andereRente",
+        "label": "eine Rente, die weder Altersvollrente noch Hinterbliebenenrente ist",
+        "when": {
+          "field": "rentenart",
+          "in": [
+            "altersteil",
+            "emVoll",
+            "emTeil",
+            "ausland",
+            "alterskasse",
+            "versorgungswerkAlter",
+            "versorgungswerkAndere"
+          ]
+        }
+      },
+      {
+        "id": "renteSpaeter",
+        "label": "die Rente beginnt erst nach dieser Beschäftigung",
+        "test": {
+          "fn": "spaeterAls",
+          "args": ["renteSeit", "agBeschaeftigungsbeginn"]
+        }
+      },
+      {
+        "id": "altersgrenzeOhneVollrente",
+        "label": "Regelaltersgrenze erreicht, aber keine Altersvollrente",
+        "when": {
+          "field": "rvNieVersichert",
+          "answered": true
+        }
+      },
+      {
+        "id": "altersgrenzeUnbekannt",
+        "label": "die Person weiß nicht, ob sie die Regelaltersgrenze erreicht hat",
+        "when": {
+          "field": "ragErreicht",
+          "equals": "unbekannt"
+        }
+      },
+      {
+        "id": "rvVerzicht",
+        "label": "Verzicht auf die Rentenversicherungsfreiheit gewünscht oder Beratung dazu",
+        "when": {
+          "field": "rvVerzicht",
+          "in": ["ja", "beratung"]
+        }
+      },
+      {
+        "id": "ruhendeBeschaeftigung",
+        "label": "Elternzeit bei einem anderen Arbeitgeber oder eine ruhende Beschäftigung",
+        "when": {
+          "any": [
+            {
+              "field": "elternzeitAnderswo",
+              "equals": true
+            },
+            {
+              "field": "ruhendeBeschaeftigung",
+              "in": ["elternzeitHier", "unbezahlterUrlaub"]
+            }
+          ]
+        }
+      },
+      {
+        "id": "versorgungswerk",
+        "label": "berufsständisches Versorgungswerk",
+        "when": {
+          "field": "versorgungswerk",
+          "in": ["befreit", "beantragt", "offen"]
+        }
+      },
+      {
+        "id": "kvBefreiung",
+        "label": "Befreiung von der Krankenversicherungspflicht, auch wenn sie nur möglich ist",
+        "when": {
+          "field": "kvBefreiung",
+          "in": ["ja", "unbekannt"]
+        }
+      },
+      {
+        "id": "pkvBestand2002",
+        "label": "am 31.12.2002 privat versichert (eigene Jahresarbeitsentgeltgrenze)",
+        "when": {
+          "field": "pkvBestand2002",
+          "in": ["ja", "unbekannt"]
+        }
+      },
+      {
+        "id": "krankenversicherungOffen",
+        "label": "weder gesetzlich noch privat krankenversichert",
+        "when": {
+          "field": "krankenversicherung",
+          "in": ["anderweitig", "keine"]
+        }
+      },
+      {
+        "id": "svAusland",
+        "label": "in einem anderen Staat sozialversichert",
+        "when": {
+          "field": "agSvAusland",
+          "equals": true
+        }
+      },
+      {
+        "id": "eigenerBetrieb",
+        "label": "eigener landwirtschaftlicher Betrieb",
+        "when": {
+          "field": "selbstLandwirtschaft",
+          "equals": true
+        }
+      },
+      {
+        "id": "geschaeftsfuehrung",
+        "label": "geschäftsführende Gesellschafterin oder geschäftsführender Gesellschafter einer GmbH",
+        "when": {
+          "field": "agBeziehung",
+          "equals": "ggf"
+        }
+      },
+      {
+        "id": "altersteilzeit",
+        "label": "Altersteilzeit",
+        "when": {
+          "field": "agArbeitszeitmodell",
+          "equals": "altersteilzeit"
+        }
+      },
+      {
+        "id": "studium",
+        "label": "Urlaubssemester, Promotion, Teilzeit-, duales oder berufsbegleitendes Studium, mehr als 25 Fachsemester",
+        "when": {
+          "any": [
+            {
+              "field": "urlaubssemester",
+              "equals": true
+            },
+            {
+              "field": "studienArt",
+              "in": ["teilzeit", "dual", "promotion"]
+            },
+            {
+              "field": "fachsemester",
+              "greaterThan": "25"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ueber20Stunden",
+        "label": "als Werkstudentin oder Werkstudent im letzten Jahr schon mehr als 20 Wochenstunden gearbeitet oder in dieser Beschäftigung mehr als 20 in der Vorlesungszeit",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "werkstudent"
+            },
+            {
+              "any": [
+                {
+                  "field": "ueber20hJahr",
+                  "equals": true
+                },
+                {
+                  "field": "agRandzeiten",
+                  "answered": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "ohneEntgelt",
+        "label": "kein Arbeitsentgelt",
+        "when": {
+          "field": "agBeschaeftigungsart",
+          "in": ["svpflichtig", "minijob", "kurzfristig", "werkstudent"]
+        },
+        "test": {
+          "fn": "keinArbeitsentgelt",
+          "args": ["agMonatsentgelt", "agErwartetMonat"]
+        }
+      },
+      {
+        "id": "ohneEntgeltart",
+        "label": "der Arbeitgeber gibt „kein Arbeitsentgelt“ an",
+        "when": {
+          "field": "agEntgeltArt",
+          "equals": "keines"
+        }
+      },
+      {
+        "id": "ausbildungOhneVerguetung",
+        "label": "Ausbildung ohne Vergütung",
+        "when": {
+          "field": "agBeschaeftigungsart",
+          "equals": "ausbildung"
+        },
+        "test": {
+          "fn": "keineAusbildungsverguetung",
+          "args": ["avBetrag", "avGueltigAb", "agBeschaeftigungsbeginn"]
+        }
+      },
+      {
+        "id": "geringverdiener",
+        "label": "Ausbildungsvergütung bis zur Geringverdienergrenze",
+        "when": {
+          "field": "agBeschaeftigungsart",
+          "equals": "ausbildung"
+        },
+        "test": {
+          "fn": "hoechstensGeringverdienergrenze",
+          "args": [
+            "avBetrag",
+            "agBeschaeftigungsbeginn",
+            "agBav",
+            "bavBeitrag",
+            "bavZuschuss",
+            "avGueltigAb"
+          ]
+        }
+      },
+      {
+        "id": "festeStelleMinijobEntgelt",
+        "label": "feste Stelle mit einem Entgelt bis zur Geringfügigkeitsgrenze",
+        "when": {
+          "field": "agBeschaeftigungsart",
+          "equals": "svpflichtig"
+        },
+        "test": {
+          "fn": "hoechstensGeringfuegigkeitsgrenze",
+          "args": [
+            "agMonatsentgelt",
+            "agErwartetMonat",
+            "ezBetrag",
+            "ezAnspruch",
+            "agBeschaeftigungsbeginn",
+            "agBav",
+            "bavBeitrag",
+            "bavZuschuss"
+          ]
+        }
+      },
+      {
+        "id": "kurzBefristet",
+        "label": "feste Stelle oder Minijob, auf höchstens drei Monate befristet",
+        "when": {
+          "field": "agBeschaeftigungsart",
+          "in": ["svpflichtig", "minijob"]
+        },
+        "test": {
+          "fn": "hoechstensDreiMonate",
+          "args": [
+            "agBeschaeftigungsbeginn",
+            "agBefristetBis",
+            "agPraktikumBis",
+            "agLandwirtschaft"
+          ]
+        }
+      },
+      {
+        "id": "zweckbefristet",
+        "label": "Aushilfe, Werkstudentenjob oder Praktikum, zweckbefristet",
+        "when": {
+          "all": [
+            {
+              "field": "agBefristungsart",
+              "equals": "zweck"
+            },
+            {
+              "field": "agBeschaeftigungsart",
+              "in": ["kurzfristig", "werkstudent", "praktikum"]
+            }
+          ]
+        }
+      },
+      {
+        "id": "aushilfeRegelmaessig",
+        "label": "Aushilfe mit einer Rahmenvereinbarung oder in einem Arbeitsverhältnis, das sich nur ändert",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "kurzfristig"
+            },
+            {
+              "any": [
+                {
+                  "field": "agRahmenvereinbarung",
+                  "equals": true
+                },
+                {
+                  "field": "agAnlass",
+                  "equals": "aenderung"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "aushilfeGrundsicherung",
+        "label": "Aushilfe neben dem Bezug von Grundsicherungsgeld",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "kurzfristig"
+            },
+            {
+              "field": "grundsicherung",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "schonBefreit",
+        "label": "im anderen Minijob schon von der Rentenversicherung befreit",
+        "when": {
+          "field": "rvBefreiungWunsch",
+          "equals": "schonBefreit"
+        }
+      },
+      {
+        "id": "befreiungVerspaetet",
+        "label": "Befreiungsantrag erst nach dem Monat des Beginns eingegangen",
+        "when": {
+          "field": "agBeschaeftigungsart",
+          "equals": "minijob"
+        },
+        "test": {
+          "fn": "geringfuegigEntlohntBefreiungVerspaetet",
+          "args": [
+            "agMonatsentgelt",
+            "agErwartetMonat",
+            "ezBetrag",
+            "ezAnspruch",
+            "agBeschaeftigungsbeginn",
+            "jobArt",
+            "jobEntgeltMonat",
+            "jobSeit",
+            "agBav",
+            "bavBeitrag",
+            "bavZuschuss",
+            "elternzeitAnderswo",
+            "agRvBefreiungEingang"
+          ]
+        }
+      }
+    ]
+  }
 }

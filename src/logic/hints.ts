@@ -3114,6 +3114,27 @@ const andereBeschaeftigungFreiwilligendienst = andereBeschaeftigung(
   'ein Freiwilligendienst',
 );
 
+/**
+ * Other jobs that are anything but one running main employment (for the common cases): several, one of
+ * another kind, or one that starts after this one's first day.
+ */
+const andereAlsEineHauptbeschaeftigung: HintTest = {
+  args: ['choice', 'date', 'date'],
+  describe: ([art = '', seit = '', beginn = '']) =>
+    `laut „${art}“ und „${seit}“ andere Beschäftigungen bestehen, aber nicht nur eine einzige sozialversicherungspflichtige, die am „${beginn}“ schon läuft`,
+  run: ([arts, starts, start]) => {
+    const kinds = column(arts);
+    const [first] = kinds;
+    const since = isoOrUndefined(column(starts)[0] ?? null);
+    const begin = isoOrUndefined(start ?? null);
+    const oneMain =
+      kinds.length === 1 &&
+      first === 'svpflichtig' &&
+      (since === undefined || begin === undefined || since <= begin);
+    return { holds: kinds.length > 0 && !oneMain, detail: [] };
+  },
+};
+
 const SV_SHAPE = /^\d{8}[A-Z]\d{3}$/;
 /**
  * The first letter of each part of a name, umlauts and accents resolved ("Özdemir" → O); an
@@ -3470,6 +3491,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   ),
   andereBeschaeftigungFreiwilligendienst,
   keineAndereBeschaeftigungFreiwilligendienst: negated(andereBeschaeftigungFreiwilligendienst),
+  andereAlsEineHauptbeschaeftigung,
   versicherungsnummerWeichtAb,
   bicPasstNichtZurIban,
   plzAuslandFormat,
@@ -3938,7 +3960,7 @@ export function valuesOf(
 }
 
 /** A hint still names a job that starts later: the JAEG hints say from when it counts. */
-const IN_HINTS: JobsKept = { ended: false, later: true };
+export const IN_HINTS: JobsKept = { ended: false, later: true };
 
 /** The arguments of a named test, a table column as the list of its cells. */
 const testArguments = (test: NonNullable<CheckHint['test']>, values: Values) => {

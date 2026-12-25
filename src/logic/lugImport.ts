@@ -4,7 +4,7 @@
 // cannot be written is left out and named; what only the Kanzlei knows it enters per questionnaire.
 import { evaluateCondition } from './conditions';
 import { isIsoDate } from './dates';
-import { derive, proposalLine, type DerivationResult } from './derivations';
+import { derive, isRareCase, proposalLine, RARE_CASE, type DerivationResult } from './derivations';
 import { displayValue } from './display';
 import {
   inputProblem,
@@ -173,7 +173,9 @@ function resolverFor(
   const applies = (when: ExportInput['when']) =>
     when === undefined || evaluateCondition(when, values.valueOf);
   const fields = fieldsById(definition);
-  const proposals = new Map(derive(questionnaire, definition).map((d) => [d.id, d] as const));
+  const derived = derive(questionnaire, definition);
+  const rareCase = isRareCase(questionnaire, definition, derived);
+  const proposals = new Map(derived.map((d) => [d.id, d] as const));
   const inputs = new Map((mapping.inputs ?? []).map((input) => [input.id, input] as const));
   // Entered, else prefilled from the questionnaire, else the mapping's default. An emptied box is an
   // entry too: the value it showed must not come back unseen (audit 2026-12-24).
@@ -303,7 +305,7 @@ function resolverFor(
     return asked ? 'written' : 'none';
   };
 
-  return { values, recordState, applies, fields, resolve, inputValue };
+  return { values, recordState, applies, fields, resolve, inputValue, rareCase };
 }
 
 /** The inputs the Kanzlei has to fill in for this questionnaire, in the mapping's order. */
@@ -376,7 +378,7 @@ export function buildLugImport(
   mapping: ExportMapping,
   entries: LugEntries,
 ): LugImport {
-  const { recordState, resolve } = resolverFor(
+  const { recordState, resolve, rareCase } = resolverFor(
     questionnaire,
     definition,
     mapping,
@@ -488,7 +490,7 @@ export function buildLugImport(
     }
   }
 
-  const checks = [...doubtful.values()];
+  const checks = [...(rareCase ? [RARE_CASE] : []), ...doubtful.values()];
 
   const textOf = (value: ExportValue | undefined) => {
     const result = value === undefined ? { empty: true as const } : resolve(value);

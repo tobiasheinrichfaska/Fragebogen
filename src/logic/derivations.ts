@@ -7,6 +7,7 @@ import { fieldLabel } from './form';
 import {
   activeExclusions,
   describeHint,
+  IN_HINTS,
   OTHER_READINGS,
   ownersOf,
   rolesOf,
@@ -220,6 +221,35 @@ export function derive(
     .map((derivation) =>
       derivation.parts ? joined(derivation, derivation.parts) : single(derivation),
     );
+}
+
+/** Said once above the proposals of a case that is none of the form's common ones. */
+export const RARE_CASE = 'Seltene Fallkonstellation – prüfen';
+
+/**
+ * Whether the questionnaire is none of the common cases its form names (`CommonCases`), judged like a
+ * check hint: another job that starts later still counts. A case whose test is not sure does not count
+ * as common. Only an addition to complete proposals: false while one is excluded or lacks a part.
+ */
+export function isRareCase(
+  questionnaire: Questionnaire,
+  definition: FormDefinition,
+  proposals: readonly DerivationResult[],
+): boolean {
+  const { commonCases } = definition;
+  if (
+    !commonCases ||
+    !proposals.some(({ status }) => status === 'proposed') ||
+    proposals.some(({ status }) => status === 'excluded' || status === 'incomplete')
+  ) {
+    return false;
+  }
+  const values = valuesOf(questionnaire, definition, IN_HINTS);
+  const common = commonCases.cases.some((entry) => {
+    const { holds, uncertain } = ruleHolds(entry, values);
+    return holds && !uncertain;
+  });
+  return !common || (commonCases.except ?? []).some((entry) => ruleHolds(entry, values).holds);
 }
 
 /** One rule as people read it (catalogue, report on the effect of the answers). */

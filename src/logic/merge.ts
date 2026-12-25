@@ -16,7 +16,7 @@
 import { answerComparison, contradictions, type Contradiction } from './consistency';
 import { fieldLabelIn, fieldsById, roleLabel } from './form';
 import type { FormRegistry } from './formRegistry';
-import { derive, type DerivationResult } from './derivations';
+import { derive, isRareCase, type DerivationResult } from './derivations';
 import { checkHints, type HintResult } from './hints';
 import { firstNamed, shortened } from './issues';
 import { canonicalize } from './jcs';
@@ -122,6 +122,8 @@ export interface MergeGroup {
   hints: HintResult[];
   /** Proposals such as the Personengruppe (derivations.ts) — never decided by the app. */
   derivations: DerivationResult[];
+  /** The case is none of the form's common ones (`isRareCase`): said once above the proposals. */
+  rareCase: boolean;
   gaps: Blocker[];
 }
 
@@ -341,6 +343,7 @@ function mergeGroup(
     contradictions: [],
     hints: [],
     derivations: [],
+    rareCase: false,
     gaps: [],
   };
 
@@ -434,6 +437,7 @@ function mergeGroup(
     group.contradictions = contradictions(group.questionnaire, definition);
     group.hints = checkHints(group.questionnaire, definition);
     group.derivations = derive(group.questionnaire, definition);
+    group.rareCase = isRareCase(group.questionnaire, definition, group.derivations);
     group.gaps = completenessGaps(group.questionnaire, registered);
   }
   return group;

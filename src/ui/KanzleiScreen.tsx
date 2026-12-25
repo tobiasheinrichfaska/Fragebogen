@@ -7,7 +7,7 @@ import { APP_VERSION } from '../appInfo';
 import { EXPORT_MAPPINGS } from '../config';
 import { downloadFile } from '../io/files';
 import { buildPackage, packageText } from '../logic/dataPackage';
-import { proposalLine } from '../logic/derivations';
+import { proposalLine, RARE_CASE } from '../logic/derivations';
 import { displayValue } from '../logic/display';
 import { mappingFor } from '../logic/exportMapping';
 import { fileNameFor } from '../logic/fileNames';
@@ -452,6 +452,7 @@ export function KanzleiScreen({
                 }}
               />
             )}
+            {group.rareCase && <Banner message={{ tone: 'warning', text: RARE_CASE }} />}
             {group.derivations.length > 0 && (
               <Banner
                 message={{

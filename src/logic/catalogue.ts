@@ -10,12 +10,13 @@ import { describeHint } from './hints';
 import { fieldDependencies } from './dependencies';
 import { describeFieldRules, fieldLabel, fieldLabelIn, fieldsById, roleLabel } from './form';
 import { isTestVersion, type RegisteredForm } from './formRegistry';
-import { describeRule } from './derivations';
+import { describeRule, RARE_CASE } from './derivations';
 import { optionsOf, REFERENCE_LISTS } from './options';
 import { describeRevised, describeValidity } from './validity';
 import type {
   AcknowledgementKind,
   ChoiceOption,
+  CommonCase,
   Condition,
   DateBound,
   FieldDefinition,
@@ -514,6 +515,27 @@ export function formCatalogue(form: RegisteredForm, status: CatalogueStatus): st
           ]
         : []),
       ...(derivation.rules ?? []).map((rule, i) => `${i + 1}. ${describeRule(rule, definition)}`),
+    );
+  }
+  const { commonCases } = definition;
+  if (commonCases) {
+    const entries = (list: readonly CommonCase[] = []) =>
+      list.map(
+        ({ label, ...entry }) =>
+          `${label} – ${describeHint({ ...entry, message: '' }, definition)}`,
+      );
+    lines.push(
+      '',
+      '## Häufige Fälle',
+      '',
+      `Trifft keiner davon zu, steht über den Vorschlägen „${RARE_CASE}“. Die Vorschläge bleiben, wie ` +
+        'sie sind; gesperrt wird nichts.',
+      '',
+      ...entries(commonCases.cases).map((line, i) => `${i + 1}. ${line}`),
+      '',
+      'Immer selten, auch wenn einer dieser Fälle zutrifft:',
+      '',
+      ...list(entries(commonCases.except)),
     );
   }
   lines.push(

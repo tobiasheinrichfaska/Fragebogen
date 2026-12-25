@@ -16,6 +16,8 @@ import {
   SIGNATURE_REQUIREMENTS,
   type CheckHint,
   type ChoiceOption,
+  type CommonCase,
+  type CommonCases,
   type Condition,
   type ConsistencyRule,
   type Derivation,
@@ -97,6 +99,7 @@ export const FORM_KEYS = [
   'limits',
   'exclusions',
   'derivations',
+  'commonCases',
 ] as const;
 
 /** Local wall time of the last revision, e.g. 2026-11-04T17:20. */
@@ -120,6 +123,8 @@ export const DERIVATION_RULE_KEYS = [
   'test',
   'check',
 ] as const;
+export const COMMON_CASES_KEYS = ['cases', 'except'] as const;
+export const COMMON_CASE_KEYS = ['id', 'label', 'when', 'test'] as const;
 export const VALIDITY_KEYS = ['field', 'from', 'until'] as const;
 export const INFO_BLOCK_KEYS = [
   'id',
@@ -204,6 +209,10 @@ function decodeForm(d: Decoder, raw: unknown, path: string): FormDefinition | un
     o.derivations === undefined
       ? undefined
       : d.array(o.derivations, `${path}.derivations`, (v, p) => decodeDerivation(d, v, p), 1);
+  const commonCases =
+    o.commonCases === undefined
+      ? undefined
+      : decodeCommonCases(d, o.commonCases, `${path}.commonCases`);
   const limits =
     o.limits === undefined
       ? undefined
@@ -243,6 +252,7 @@ function decodeForm(d: Decoder, raw: unknown, path: string): FormDefinition | un
     ...(limits === undefined ? {} : { limits }),
     ...(exclusions === undefined ? {} : { exclusions }),
     ...(derivations === undefined ? {} : { derivations }),
+    ...(commonCases === undefined ? {} : { commonCases }),
   };
 }
 
@@ -318,6 +328,33 @@ function decodeDerivationRule(d: Decoder, raw: unknown, path: string): Derivatio
     ...(when === undefined ? {} : { when }),
     ...(test === undefined ? {} : { test }),
     ...(check === undefined ? {} : { check }),
+  };
+}
+
+function decodeCommonCases(d: Decoder, raw: unknown, path: string): CommonCases | undefined {
+  const o = d.object(raw, path, COMMON_CASES_KEYS);
+  if (!o) return undefined;
+  const list = (key: 'cases' | 'except') =>
+    d.array(o[key], `${path}.${key}`, (v, p) => decodeCommonCase(d, v, p), 1);
+  const cases = list('cases');
+  const except = o.except === undefined ? undefined : list('except');
+  if (cases === undefined) return undefined;
+  return { cases, ...(except === undefined ? {} : { except }) };
+}
+
+function decodeCommonCase(d: Decoder, raw: unknown, path: string): CommonCase | undefined {
+  const o = d.object(raw, path, COMMON_CASE_KEYS);
+  if (!o) return undefined;
+  const id = d.string(o.id, `${path}.id`, ID);
+  const label = d.string(o.label, `${path}.label`);
+  const when = o.when === undefined ? undefined : decodeCondition(d, o.when, `${path}.when`, 0);
+  const test = o.test === undefined ? undefined : decodeHintTest(d, o.test, `${path}.test`);
+  if (id === undefined || label === undefined) return undefined;
+  return {
+    id,
+    label,
+    ...(when === undefined ? {} : { when }),
+    ...(test === undefined ? {} : { test }),
   };
 }
 
@@ -1687,6 +1724,14 @@ function partLinks({ definition, roleIds, report }: CheckContext): void {
 function checkHintRules(context: CheckContext): void {
   hintListRules(context, context.definition.checkHints ?? [], '$.checkHints');
   hintListRules(context, context.definition.exclusions ?? [], '$.exclusions');
+  const { cases = [], except = [] } = context.definition.commonCases ?? {};
+  const asHints = (list: readonly CommonCase[]) =>
+    list.map(({ label, ...entry }) => ({ ...entry, message: label }));
+  hintListRules(context, asHints(cases), '$.commonCases.cases');
+  hintListRules(context, asHints(except), '$.commonCases.except');
+  if (context.definition.commonCases && !context.definition.derivations) {
+    context.report('$.commonCases', 'common cases need derivations: the mark stands above them');
+  }
   const ids = new Set<string>();
   const derivations = context.definition.derivations ?? [];
   const byId = new Map(derivations.map((derivation) => [derivation.id, derivation]));

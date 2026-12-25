@@ -458,6 +458,26 @@ export interface Derivation {
   parts?: string[];
 }
 
+/** One entry of `CommonCases`: holds when its condition and named test hold, as in a derivation rule. */
+export interface CommonCase {
+  id: string;
+  /** Name of the case in German (catalogue). */
+  label: string;
+  when?: Condition;
+  test?: { fn: string; args: FieldId[] };
+}
+
+/**
+ * The cases the recipient meets every day (Tobias 2026-12-25): a questionnaire is common while one of
+ * `cases` holds and none of `except`. Every other one with proposals is marked „Seltene
+ * Fallkonstellation – prüfen“, so a combination nobody thought of is marked too (`isRareCase`).
+ */
+export interface CommonCases {
+  cases: CommonCase[];
+  /** Circumstances that make any case rare, so not every case has to rule them out. */
+  except?: CommonCase[];
+}
+
 /** Fields that identify the same person across roles when no shared questionnaire id exists. */
 export interface MatchKey {
   label: string;
@@ -519,6 +539,8 @@ export interface FormDefinition {
   exclusions?: CheckHint[];
   /** Proposals for the recipient (Personengruppe, Beitragsgruppen), see derivations.ts. */
   derivations?: Derivation[];
+  /** Without it no questionnaire of this form is marked as rare. */
+  commonCases?: CommonCases;
 }
 
 // ---------------------------------------------------------------------------
