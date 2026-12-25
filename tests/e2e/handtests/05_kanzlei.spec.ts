@@ -486,7 +486,7 @@ test('MT-45: the proposed Personengruppe, on screen and on the check sheet', asy
   const group = await employerToKanzlei(page, app, testInfo.outputPath('minijob.pdf'));
   // The limit is checked over the year (twelve months plus one-off payments).
   const proposal =
-    'Personengruppe: 109 – Minijob: festes Monatsentgelt bis zur Geringfügigkeitsgrenze. 12 × 520,00 € = 6.240,00 € im Jahr; Geringfügigkeitsgrenze 2026: 12 × 603,00 € = 7.236,00 €.';
+    'Personengruppe: 109 – Minijob: regelmäßiges Arbeitsentgelt bis zur Geringfügigkeitsgrenze. 12 × 520,00 € = 6.240,00 € im Jahr; Geringfügigkeitsgrenze 2026: 12 × 603,00 € = 7.236,00 €.';
   const proposals = info(group, 'Vorschläge (die App entscheidet nicht – bitte prüfen):');
   await expect(proposals.locator('li').filter({ hasText: /^Personengruppe:/ })).toHaveText(
     proposal,

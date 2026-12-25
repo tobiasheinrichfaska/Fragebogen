@@ -1120,7 +1120,8 @@ Key design decisions (details in `docs/plan.md`):
   - Rare cases carry the mark „Seltene Fallkonstellation – prüfen“ (Tobias 2026-12-25), once above the proposals:
     whatever is none of the `commonCases` at the end of the definition (`cases`, and `except` for what makes
     any case rare). It changes no value and blocks nothing. The list is a proposal still to be tuned by
-    Tobias; a case without the mark is no more checked than before. Not marked are spouse and children of the employer,
+    Tobias; a case without the mark is no more checked than before. A feste Stelle next to which the person has exactly one
+    running Minijob is common (his decision, 2026-12-25). Not marked are spouse and children of the employer,
     a survivor's pension, a bAV and contradicting answers of the two parts (their own „prüfen“ says so).
   - The birth date decides over the person's answer about the Regelaltersgrenze; a contradiction is
     marked „prüfen“. The exceptions of § 235 Abs. 2 SGB VI (Altersteilzeit before 2007, Anpassungsgeld) are not asked.
@@ -1187,7 +1188,7 @@ Key design decisions (details in `docs/plan.md`):
     not count the first Minijob next to a main job; for a short-term Werkstudent job
     or internship and for a person free in the KV and PV (then only the RV/AV limit counts) its text says so.
   - How long a fixed term without a Sachgrund lasts is not checked; the help names the limits (§ 14 Abs. 2, 2a, 3 TzBfG).
-  - A place of work abroad gives a check hint only; the proposals still assume German law.
+  - A place of work abroad gives a check hint and the mark of a rare case only; the proposals still assume German law.
   - An Aushilfe, a Werkstudent job or an internship nobody prescribes of under a week that is neither short-term nor a
     Minijob is excluded as unständig (117, 118), a prescribed internship only without studies; its stated end counts
     also where the employer says „befristet: Nein“; where

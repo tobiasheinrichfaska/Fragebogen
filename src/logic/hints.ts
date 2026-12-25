@@ -3115,25 +3115,25 @@ const andereBeschaeftigungFreiwilligendienst = andereBeschaeftigung(
 );
 
 /**
- * Other jobs that are anything but one running main employment (for the common cases): several, one of
- * another kind, or one that starts after this one's first day.
+ * Other jobs that are anything but a single one of this kind already running (for the common cases):
+ * several, one of another kind, or one that starts after this one's first day.
  */
-const andereAlsEineHauptbeschaeftigung: HintTest = {
+const nichtNurEineLaufende = (kind: string, german: string): HintTest => ({
   args: ['choice', 'date', 'date'],
   describe: ([art = '', seit = '', beginn = '']) =>
-    `laut „${art}“ und „${seit}“ andere Beschäftigungen bestehen, aber nicht nur eine einzige sozialversicherungspflichtige, die am „${beginn}“ schon läuft`,
+    `laut „${art}“ und „${seit}“ andere Beschäftigungen bestehen, aber nicht nur ${german}, die am „${beginn}“ schon läuft`,
   run: ([arts, starts, start]) => {
     const kinds = column(arts);
     const [first] = kinds;
     const since = isoOrUndefined(column(starts)[0] ?? null);
     const begin = isoOrUndefined(start ?? null);
-    const oneMain =
+    const onlyOne =
       kinds.length === 1 &&
-      first === 'svpflichtig' &&
+      first === kind &&
       (since === undefined || begin === undefined || since <= begin);
-    return { holds: kinds.length > 0 && !oneMain, detail: [] };
+    return { holds: kinds.length > 0 && !onlyOne, detail: [] };
   },
-};
+});
 
 const SV_SHAPE = /^\d{8}[A-Z]\d{3}$/;
 /**
@@ -3491,7 +3491,11 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   ),
   andereBeschaeftigungFreiwilligendienst,
   keineAndereBeschaeftigungFreiwilligendienst: negated(andereBeschaeftigungFreiwilligendienst),
-  andereAlsEineHauptbeschaeftigung,
+  andereAlsEineHauptbeschaeftigung: nichtNurEineLaufende(
+    'svpflichtig',
+    'eine einzige sozialversicherungspflichtige',
+  ),
+  andereAlsEinMinijob: nichtNurEineLaufende('minijob', 'eine einzige als Minijob'),
   versicherungsnummerWeichtAb,
   bicPasstNichtZurIban,
   plzAuslandFormat,

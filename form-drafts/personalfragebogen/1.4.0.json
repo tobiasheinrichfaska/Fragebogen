@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T10:16",
+  "revised": "2026-12-25T10:54",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -9435,7 +9435,7 @@
         "field": "leistungArbeitslos",
         "equals": "arbeitslosengeld"
       },
-      "message": "Arbeitslosengeld: Nebeneinkommensbescheinigung ausstellen; ab 15 Wochenstunden endet die Arbeitslosigkeit.",
+      "message": "Arbeitslosengeld: Ab 15 Wochenstunden, mit anderen Beschäftigungen zusammen, endet die Arbeitslosigkeit und damit der Anspruch. Darunter ist auf Verlangen der Person oder der Agentur für Arbeit eine Nebeneinkommensbescheinigung auszustellen.",
       "source": "§ 138 Abs. 3, § 313 SGB III"
     },
     {
@@ -15081,7 +15081,7 @@
               }
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber; Zeitgrenzen und Berufsmäßigkeit stehen in den Prüfhinweisen.",
+          "reason": "Kurzfristige Aushilfe: Die Angaben ergeben weder eine überschrittene Zeitgrenze (drei Monate oder 70 Arbeitstage, in der Landwirtschaft 15 Wochen oder 90 Arbeitstage) noch eine berufsmäßige Beschäftigung mit einem Entgelt über der Geringfügigkeitsgrenze.",
           "test": {
             "fn": "kurzfristigGegeben",
             "args": [
@@ -15703,7 +15703,7 @@
               "elternzeitAnderswo"
             ]
           },
-          "reason": "Minijob: festes Monatsentgelt bis zur Geringfügigkeitsgrenze."
+          "reason": "Minijob: regelmäßiges Arbeitsentgelt bis zur Geringfügigkeitsgrenze."
         },
         {
           "value": "190",
@@ -42820,7 +42820,8 @@
                 "student",
                 "studienbewerber",
                 "haushalt",
-                "arbeitslos"
+                "arbeitslos",
+                "ruhestand"
               ]
             },
             {
@@ -42994,10 +42995,6 @@
               "equals": "ausbildung"
             },
             {
-              "field": "agAnlass",
-              "equals": "neueinstellung"
-            },
-            {
               "field": "agAusserbetrieblich",
               "equals": false
             },
@@ -43033,10 +43030,6 @@
             {
               "field": "agBeschaeftigungsart",
               "equals": "werkstudent"
-            },
-            {
-              "field": "agAnlass",
-              "equals": "neueinstellung"
             },
             {
               "field": "status",
@@ -43081,10 +43074,6 @@
               "equals": "pflichtStudium"
             },
             {
-              "field": "agAnlass",
-              "equals": "neueinstellung"
-            },
-            {
               "field": "status",
               "equals": "student"
             },
@@ -43112,7 +43101,7 @@
             },
             {
               "field": "status",
-              "in": ["ruhestand", "arbeitnehmer"]
+              "in": ["ruhestand", "arbeitnehmer", "haushalt"]
             },
             {
               "field": "krankenversicherung",
@@ -43157,7 +43146,7 @@
             },
             {
               "field": "status",
-              "in": ["ruhestand", "arbeitnehmer"]
+              "in": ["ruhestand", "arbeitnehmer", "haushalt"]
             },
             {
               "not": {
@@ -43189,7 +43178,11 @@
     "except": [
       {
         "id": "mehrereWeitere",
-        "label": "mehrere weitere Beschäftigungen, eine anderer Art als die Hauptbeschäftigung oder eine, die erst später beginnt",
+        "label": "neben einem Minijob oder einer Aushilfe mehrere weitere Beschäftigungen, eine anderer Art als die Hauptbeschäftigung oder eine, die erst später beginnt",
+        "when": {
+          "field": "agBeschaeftigungsart",
+          "in": ["minijob", "kurzfristig"]
+        },
         "test": {
           "fn": "andereAlsEineHauptbeschaeftigung",
           "args": ["jobArt", "jobSeit", "agBeschaeftigungsbeginn"]
@@ -43197,7 +43190,7 @@
       },
       {
         "id": "weitereNebenDieser",
-        "label": "eine weitere Beschäftigung, wenn diese weder Minijob noch kurzfristige Aushilfe ist",
+        "label": "eine weitere Beschäftigung, wenn diese weder feste Stelle noch Minijob noch kurzfristige Aushilfe ist",
         "when": {
           "all": [
             {
@@ -43207,10 +43200,30 @@
             {
               "not": {
                 "field": "agBeschaeftigungsart",
-                "in": ["minijob", "kurzfristig"]
+                "in": ["svpflichtig", "minijob", "kurzfristig"]
               }
             }
           ]
+        }
+      },
+      {
+        "id": "weitereNebenFesterStelle",
+        "label": "neben einer festen Stelle eine weitere Beschäftigung, die kein Minijob ist oder erst später beginnt, oder mehrere",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "svpflichtig"
+            },
+            {
+              "field": "weitereBeschaeftigung",
+              "equals": true
+            }
+          ]
+        },
+        "test": {
+          "fn": "andereAlsEinMinijob",
+          "args": ["jobArt", "jobSeit", "agBeschaeftigungsbeginn"]
         }
       },
       {
@@ -43323,6 +43336,14 @@
         "when": {
           "field": "agSvAusland",
           "equals": true
+        }
+      },
+      {
+        "id": "arbeitsortAusland",
+        "label": "Arbeitsort im Ausland",
+        "when": {
+          "field": "agArbeitsortBundesland",
+          "equals": "ausland"
         }
       },
       {
@@ -43536,6 +43557,26 @@
             {
               "field": "agArbeitszeitmodell",
               "equals": "anderes"
+            }
+          ]
+        }
+      },
+      {
+        "id": "arbeitslosengeldLaufendeAusbildung",
+        "label": "Arbeitslosengeld neben einer Ausbildung, die sich nur ändert",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "ausbildung"
+            },
+            {
+              "field": "agAnlass",
+              "equals": "aenderung"
+            },
+            {
+              "field": "leistungArbeitslos",
+              "equals": "arbeitslosengeld"
             }
           ]
         }

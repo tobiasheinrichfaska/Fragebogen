@@ -12,6 +12,7 @@ import { derive, isRareCase, RARE_CASE } from '../../src/logic/derivations';
 import { parseExportMappings } from '../../src/logic/exportMapping';
 import { parseFormDefinition } from '../../src/logic/formDefinition';
 import { registryOf, type RegisteredForm } from '../../src/logic/formRegistry';
+import { checkHints } from '../../src/logic/hints';
 import { addToInbox, EMPTY_INBOX } from '../../src/logic/kanzlei';
 import { buildLugImport } from '../../src/logic/lugImport';
 import { mergeSources } from '../../src/logic/merge';
@@ -91,6 +92,11 @@ const twoMonths = (more: Answers = {}) =>
     ...more,
   });
 const change = { agAnlass: 'aenderung', agErsteintritt: '2024-01-01' };
+/** The one Minijob a person has next to the job of this questionnaire. */
+const ownMinijob = (more: Answers = {}) =>
+  job({ jobArt: 'minijob', jobEntgeltMonat: '300.00', jobRvBefreit: 'nein', ...more });
+const INTERN = { artLautVereinbarung: 'praktikum', praktikumArt: 'pflicht' };
+const WIDOW = { bezugRente: true, rentenart: 'hinterbliebene' };
 
 describe('common cases', () => {
   it.each<[string, Answers, Answers]>([
@@ -151,22 +157,80 @@ describe('common cases', () => {
     ],
     [
       'ein Pflichtpraktikum im Studium',
-      student({ artLautVereinbarung: 'praktikum', praktikumArt: 'pflicht' }),
+      student(INTERN),
       praktikum({ agPraktikumArt: 'pflichtStudium' }),
     ],
     ['Altersvollrente und feste Stelle', pensioner(), employer()],
     ['Altersvollrente und Minijob', pensioner(MINI), minijob()],
+    ['eine feste Stelle neben einem Minijob', person(withJobs(ownMinijob())), employer()],
+    ['über der JAEG neben einem Minijob', person(withJobs(ownMinijob())), employer(BONUS)],
+    [
+      'Altersvollrente und feste Stelle neben einem Minijob',
+      pensioner(withJobs(ownMinijob())),
+      employer(),
+    ],
+    ['eine Ausbildung, die sich ändert', person(), training({ ...allowance('900.00'), ...change })],
+    ['ein Werkstudent, dessen Stelle sich ändert', student(STUDENT_JOB), werkstudent(change)],
+    [
+      'ein Pflichtpraktikum im Studium, das sich ändert',
+      student(INTERN),
+      praktikum({ agPraktikumArt: 'pflichtStudium', ...change }),
+    ],
+    ...['arbeitnehmer', 'haushalt', 'ruhestand'].map((status): [string, Answers, Answers] => [
+      `ein Minijob mit Hinterbliebenenrente, Status ${status}`,
+      person({ ...MINI, ...WIDOW, status }),
+      minijob(),
+    ]),
+    [
+      'Altersvollrente und feste Stelle, Status Haushaltsführung',
+      pensioner({ status: 'haushalt' }),
+      employer(),
+    ],
+    [
+      'Altersvollrente und Minijob, Status Haushaltsführung',
+      pensioner({ ...MINI, status: 'haushalt' }),
+      minijob(),
+    ],
   ])('leaves %s unmarked', (_name, p, a) => {
     expect(rare(p, a)).toBe(false);
   });
 });
 
 describe('rare cases', () => {
-  const second = job({ jobArt: 'minijob', jobEntgeltMonat: '300.00', jobRvBefreit: 'nein' });
+  const second = ownMinijob();
   it.each<[string, Answers, Answers]>([
     ['zwei weitere Beschäftigungen', person({ ...MINI, ...withJobs(job(), second) }), minijob()],
     ['ein zweiter Minijob', person({ ...MINI, ...withJobs(second) }), minijob()],
     ['zwei feste Stellen', person(withJobs(job())), employer()],
+    ['eine feste Stelle neben zwei Minijobs', person(withJobs(second, second)), employer()],
+    [
+      'eine feste Stelle neben einem Minijob, der erst später beginnt',
+      person(withJobs(ownMinijob({ jobSeit: '2026-05-01' }))),
+      employer(),
+    ],
+    [
+      'eine Ausbildung neben einem Minijob',
+      person(withJobs(second)),
+      training(allowance('900.00')),
+    ],
+    [
+      'eine laufende Ausbildung neben Arbeitslosengeld',
+      person(JOBLESS),
+      training({ ...allowance('900.00'), ...change }),
+    ],
+    [
+      'eine Altersvollrente mit dem Status arbeitslos',
+      pensioner({ ...MINI, status: 'arbeitslos', leistungArbeitslos: 'keine' }),
+      minijob(),
+    ],
+    ...[
+      [person(), employer()],
+      [person(MINI), minijob()],
+    ].map(([p = {}, a = {}], i): [string, Answers, Answers] => [
+      `ein Arbeitsort im Ausland (${i === 0 ? 'feste Stelle' : 'Minijob'})`,
+      p,
+      { ...a, agArbeitsortBundesland: 'ausland' },
+    ]),
     [
       'eine Hauptbeschäftigung, die erst später beginnt',
       person({ ...MINI, ...withJobs(job({ jobSeit: '2026-05-01' })) }),
@@ -280,7 +344,7 @@ describe('rare cases', () => {
         ],
         [
           `ein Pflichtpraktikum mit Altersvollrente, geboren ${geburtsdatum}`,
-          student({ artLautVereinbarung: 'praktikum', praktikumArt: 'pflicht', ...retired }),
+          student({ ...INTERN, ...retired }),
           praktikum({ agPraktikumArt: 'pflichtStudium' }),
         ],
       ];
@@ -328,6 +392,37 @@ describe('the mark', () => {
     const pay = { ...later, agMonatsentgelt: '6900.00', agUeberJaeg: true };
     expect(rare(person({ ...known, pkvBestand2026: 'ja' }), pay)).toBe(false);
     expect(rare(person({ ...known, pkvBestand2026: 'unbekannt' }), pay)).toBe(true);
+  });
+});
+
+describe('what the Kanzlei reads in a common case', () => {
+  const reason = (p: Answers, a: Answers) =>
+    derive(withBoth(p, a, form), form.definition).find((d) => d.id === 'personengruppe')?.reason;
+
+  it('names the pay of a Minijob without calling an hourly wage a fixed monthly one', () => {
+    const hourly = {
+      agEntgeltArt: 'stundenlohn',
+      agMonatsentgelt: null,
+      agErwartetMonat: '500.00',
+    };
+    expect(reason(person(MINI), minijob(hourly))).toBe(
+      'Minijob: regelmäßiges Arbeitsentgelt bis zur Geringfügigkeitsgrenze.',
+    );
+  });
+
+  it('says what was checked for an Aushilfe instead of pointing to hints that are not there', () => {
+    const text = reason(student(HELP), twoMonths());
+    expect(text).toContain('weder eine überschrittene Zeitgrenze');
+    expect(text).not.toContain('Prüfhinweis');
+  });
+
+  it('does not order a Nebeneinkommensbescheinigung where the Arbeitslosengeld ends', () => {
+    const message = (a: Answers) =>
+      checkHints(withBoth(person(JOBLESS), a, form), form.definition).find(
+        (h) => h.id === 'arbeitslosengeld',
+      )?.message;
+    expect(message(employer())).toMatch(/^Arbeitslosengeld: Ab 15 Wochenstunden, .* endet /);
+    expect(message(minijob())).toMatch(/Darunter .*auf Verlangen .*Nebeneinkommensbescheinigung/);
   });
 });
 
@@ -488,9 +583,11 @@ describe('how many are marked', () => {
         "sv-pflichtig, 1.500 € (Übergangsbereich) · Arbeitnehmer/in, gesetzlich",
         "sv-pflichtig, 1.500 € (Übergangsbereich) · Altersvollrente vor der Regelaltersgrenze",
         "sv-pflichtig, 1.500 € (Übergangsbereich) · Altersvollrente nach der Regelaltersgrenze",
+        "sv-pflichtig, 1.500 € (Übergangsbereich) · mit einem anderen Minijob (300 €)",
         "sv-pflichtig, 3.000 € · Arbeitnehmer/in, gesetzlich",
         "sv-pflichtig, 3.000 € · Altersvollrente vor der Regelaltersgrenze",
         "sv-pflichtig, 3.000 € · Altersvollrente nach der Regelaltersgrenze",
+        "sv-pflichtig, 3.000 € · mit einem anderen Minijob (300 €)",
         "sv-pflichtig, 7.500 € (über der JAEG), Firmenzahler · Arbeitnehmer/in, gesetzlich",
         "sv-pflichtig, 7.500 € (über der JAEG), privat · Arbeitnehmer/in, privat",
         "Minijob, 450 € · Arbeitnehmer/in, gesetzlich · RV-Befreiung nein",
@@ -552,10 +649,10 @@ describe('how many are marked', () => {
     };
     expect(['faelle', 'kassen', 'kurse', 'aok'].map(count)).toMatchInlineSnapshot(`
       [
-        "faelle: 64 of 85",
-        "kassen: 50 of 77",
+        "faelle: 61 of 85",
+        "kassen: 49 of 77",
         "kurse: 51 of 78",
-        "aok: 12 of 16",
+        "aok: 11 of 16",
       ]
     `);
   });

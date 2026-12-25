@@ -251,6 +251,7 @@ describe('check hints — definition rules', () => {
     expect(Object.keys(HINT_TESTS).sort()).toEqual([
       'ab55Jahren',
       'abMitteDesZeitraums',
+      'andereAlsEinMinijob',
       'andereAlsEineHauptbeschaeftigung',
       'andereBeschaeftigungAusbildung',
       'andereBeschaeftigungAusland',
