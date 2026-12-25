@@ -421,19 +421,20 @@ describe('the PDF of a crafted file', () => {
       const size = WIDE ? 120_000 : 30_000;
       const at = (bytes: number) => {
         const { sealed, form } = build(crafted(names.map(axis), bytes));
-        const { length } = packageText(buildPackage(sealed, form));
-        return { length, writers: [() => written(sealed, form), () => sheet(sealed, form)] };
+        return [() => written(sealed, form), () => sheet(sealed, form)];
       };
       const wholes = at(size);
       const halves = at(size / 2);
-      for (const [i, whole] of wholes.writers.entries()) {
+      for (const [i, whole] of wholes.entries()) {
         const ms = await whole();
         expect(ms).toBeLessThan(BUDGET_MS * SLOWNESS * (WIDE ? 20 : 5));
         if (ms < 1_000) continue;
-        const half = (await halves.writers[i]?.()) ?? ms;
+        const half = (await halves[i]?.()) ?? ms;
         // Measured again: what runs for the first time takes longer.
         const again = Math.min(ms, await whole());
-        const growth = Math.log(again / half) / Math.log(wholes.length / halves.length);
+        // By what was doubled, not by the size of the file: the rest of it, the form and the seals,
+        // stays the same, so the file grows less and a time that only doubles looked like a square.
+        const growth = Math.log(again / half) / Math.log(2);
         expect(growth, `${again} ms, half as much ${half} ms`).toBeLessThan(1.6);
       }
     },

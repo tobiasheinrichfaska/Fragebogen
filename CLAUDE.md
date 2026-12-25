@@ -1989,6 +1989,14 @@ npm run test:e2e:alle  # the same, every test in Chromium, Firefox and WebKit (a
 
 **Faster only by running side by side (Tobias 2026-12-25: „Wir lassen nur weg, was doppelt ist. Ansonsten beschleunigen wir durch die parallelen Rechner“):** the CI spreads the end-to-end tests and the measured unit tests over four runners each; no test is left out, neither tested nor measured (guarded by `tests/static/publish.test.ts`). A test file runs in one piece, so a slow one is split into files instead.
 
+**What runs where (Tobias 2026-12-25: „Führen wir lokale Tests, die schneller auf Github laufen würden?“):** the full suites run on
+GitHub, not in the session: push, then read the result. In the session run only
+
+- typecheck, lint, format and the tests of what was changed, before a push;
+- what GitHub has to skip because it needs the private files: `exportLocal`, `svVorgabenLokal`, `nichtsGehtUnter`, `noBranding`
+  and the end-to-end tests that ask for `ACCESS_NOTICE`, `LEGAL_LINKS` or the local mapping (specs `flow`, `barrierefreiheit`,
+  `netzOberflaeche`, `handtests/02`, `04`, `05`, `08_testbereich`, `14`, `16`, `17`; Chromium is enough, under a minute).
+
 **CI (2026-11-14):** `.github/workflows/tests.yml` runs the same checks and `npm run test:e2e` in all
 three engines on every push to main or test and every pull request (plus „Zweigregel“ in `zweigregel.yml` for pull
 requests; publishing after a green push, see „Division of work“) — a cloud session has all three engines only
