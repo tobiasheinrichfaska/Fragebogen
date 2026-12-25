@@ -29,7 +29,7 @@ import { DATA_LINES_MESSAGES, decodeDataLines, MAX_PACKAGE_BYTES } from '../logi
 import { registryOf, type FormRegistry } from '../logic/formRegistry';
 import { sha256Hex } from '../logic/hash';
 import { pdfPasswordCandidates } from '../logic/passwords';
-import { assembleQrPayloads, QR_MESSAGES } from '../logic/qrParts';
+import { assembleQrPayloads, printOutOf, QR_MESSAGES } from '../logic/qrParts';
 import { blockerLine, completenessGaps, transmissionBlockers } from '../logic/requirements';
 import { markSaved, sessionFromFile, type Arrival, type Session } from '../logic/session';
 import {
@@ -152,10 +152,11 @@ export async function createSheetPdf(
 }
 
 /**
- * `codesDone`: the QR codes collected so far were put together or do not fit together; the next
- * photo starts anew. Any other file leaves them as they are (audit 2026-12-23).
+ * `collected`: the QR codes of photos to keep for the next one — those of a print-out put together,
+ * or whose codes do not fit together, are gone. A file without it leaves them as they are (audit
+ * 2026-12-23).
  */
-export type OpenResult = { codesDone?: boolean } & (
+export type OpenResult = { collected?: Uint8Array[] } & (
   | { kind: 'session'; session: Session; altered: boolean; message: BannerMessage }
   | { kind: 'partial'; collected: Uint8Array[]; message: BannerMessage }
   | { kind: 'error'; message: BannerMessage }
@@ -246,10 +247,9 @@ export function fromResumeText(
 }
 
 /**
- * Reassembles the QR payloads of a file with those of `earlier` photos; missing parts ask for another
- * file. Codes left over from another questionnaire do not count against this file: it is read alone,
- * and a file that needs no other one leaves them as they are (audit 2026-12-23). `fileNotes` (e.g.
- * the page limit) are said with every outcome.
+ * Reassembles the QR payloads of a file with those `earlier` photos hold of the same print-out;
+ * missing parts ask for another file. Codes of other print-outs stay collected for their own missing
+ * photos (audit 2026-12-25). `fileNotes` (e.g. the page limit) are said with every outcome.
  */
 export function fromQr(
   payloads: Uint8Array[],
@@ -259,23 +259,29 @@ export function fromQr(
   earlier: readonly Uint8Array[] = [],
   fileNotes: readonly string[] = [],
 ): OpenResult {
-  const joined = [...earlier, ...payloads];
-  const assembled = assembleQrPayloads(joined);
-  if (!assembled.ok && assembled.issue === 'mixed' && earlier.length > 0) {
-    return { ...fromQr(payloads, registry, arrival, notFound, [], fileNotes), codesDone: false };
+  const printOut = payloads.map(printOutOf).find((id) => id !== undefined);
+  if (printOut === undefined) {
+    const kept = earlier.length > 0 ? ['Die QR-Codes der bisherigen Fotos bleiben gemerkt.'] : [];
+    return {
+      kind: 'error',
+      message: { tone: 'error', text: notFound, detail: [...kept, ...fileNotes] },
+    };
   }
+  const own = earlier.filter((code) => printOutOf(code) === printOut);
+  const others = earlier.filter((code) => printOutOf(code) !== printOut);
+  const assembled = assembleQrPayloads([...own, ...payloads]);
   if (assembled.ok) {
     const opened = fromPackageText(assembled.text, registry, arrival, [
       'Gelesen aus den QR-Codes eines Ausdrucks. Das Original bleibt die elektronische Datei.',
       ...(assembled.ignored > 0 ? [QR_MESSAGES.foreignCodes] : []),
       ...fileNotes,
     ]);
-    return { ...opened, codesDone: true };
+    return { ...opened, collected: others };
   }
   if (assembled.issue === 'missing') {
     return {
       kind: 'partial',
-      collected: joined,
+      collected: [...earlier, ...payloads],
       message: {
         tone: 'info',
         text: `QR-Codes: ${assembled.found ?? 0} von ${assembled.total ?? '?'} gelesen. Bitte ein weiteres Foto oder einen Scan mit den fehlenden Codes öffnen.`,
@@ -285,10 +291,11 @@ export function fromQr(
   }
   return {
     kind: 'error',
-    codesDone: true,
+    // A file that itself mixes print-outs says nothing about the codes read before.
+    ...(assembled.issue === 'mixed' ? {} : { collected: others }),
     message: {
       tone: 'error',
-      text: assembled.issue === 'noCodes' ? notFound : QR_MESSAGES[assembled.issue],
+      text: QR_MESSAGES[assembled.issue],
       detail: [...assembled.detail, ...fileNotes],
     },
   };
@@ -418,6 +425,9 @@ function openJson(bytes: Uint8Array, registry: FormRegistry, arrival: Arrival): 
   }
 }
 
+const DATA_LINES_UNREADABLE =
+  'Die Datenzeilen dieser PDF waren nicht lesbar; gelesen wurden ihre QR-Codes.';
+
 /** A PDF (data pages, else the QR codes of a scan) or an image (QR codes), with earlier photos. */
 export async function openPdfOrImage(
   file: File,
@@ -467,7 +477,11 @@ export async function openPdfOrImage(
         clues,
       );
     }
-    if (lines.issue !== 'notFound') {
+    // No readable data lines: a scan (recognised text spoils them) or a print-to-PDF. Look for the QR
+    // codes on the pages.
+    const payloads = (await renderPdfPages(library, bytes, readQrCodes, password)).flat();
+    const printed = lines.issue === 'notFound';
+    if (!printed && !payloads.some((code) => printOutOf(code) !== undefined)) {
       return {
         kind: 'error',
         message: {
@@ -477,9 +491,10 @@ export async function openPdfOrImage(
         },
       };
     }
-    // No text data pages: a scan or a print-to-PDF. Look for the QR codes on the pages.
-    const payloads = (await renderPdfPages(library, bytes, readQrCodes, password)).flat();
-    return fromQr(payloads, registry, arrival, DATA_LINES_MESSAGES.notFound, collected, limitNotes);
+    return fromQr(payloads, registry, arrival, DATA_LINES_MESSAGES.notFound, collected, [
+      ...(printed ? [] : [DATA_LINES_UNREADABLE]),
+      ...limitNotes,
+    ]);
   } catch (error) {
     return { kind: 'error', message: unreadableFile(error) };
   }

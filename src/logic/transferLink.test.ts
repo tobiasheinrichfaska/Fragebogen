@@ -374,6 +374,22 @@ describe('transferOffer', () => {
     expect(TRANSFER_LINK_INTERIM_TOO_LONG).toContain('Zwischenstand speichern');
   });
 
+  // Audit 2026-12-25: the link of a questionnaire whose form only its file describes could never be
+  // opened, and copying it took the questionnaire out of the browser.
+  it('offers no link the app at its address cannot open', () => {
+    const { questionnaire } = employerOnly();
+    expect(transferOffer(questionnaire, sofortmeldung, HOSTED, true)).toEqual({
+      kind: 'formNotCarried',
+      interim: false,
+    });
+    const entered = enterRole(employerOnly(), 'person');
+    if (!entered.ok) throw new Error(entered.message);
+    expect(transferOffer(entered.session.questionnaire, sofortmeldung, HOSTED, true)).toEqual({
+      kind: 'formNotCarried',
+      interim: true,
+    });
+  });
+
   it('needs an address another device can open, not a file on this computer', () => {
     expect(
       transferOffer(

@@ -36,7 +36,7 @@ import { latestSealed } from './questionnaire';
 import { FORMAT, FORMAT_VERSION } from './questionnaireFile';
 import { completenessGaps, type Blocker } from './requirements';
 import { formatLocalDateTime } from './time';
-import { verifyQuestionnaire, type PartVerdict, type Verdict } from './verify';
+import { findingInShort, verifyQuestionnaire, type PartVerdict, type Verdict } from './verify';
 
 export interface MergeSource {
   questionnaire: Questionnaire;
@@ -461,8 +461,12 @@ function collectVersions(
         if (!trusted || partVerdict?.level === 'invalid') {
           const reasons = trusted
             ? (partVerdict?.findings ?? []).filter((f) => f.severity === 'error').map((f) => f.code)
-            : ['mergeAltered'];
-          notes.push({ code: 'invalidExcluded', role, detail: [label(role), version, ...reasons] });
+            : (['mergeAltered'] as const);
+          notes.push({
+            code: 'invalidExcluded',
+            role,
+            detail: [label(role), version, ...new Set(reasons.map(findingInShort))],
+          });
           return;
         }
         const entries = versions.get(role) ?? new Map<Sha256Hex, Entry>();

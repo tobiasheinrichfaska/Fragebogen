@@ -880,6 +880,53 @@ test.describe('on a phone', () => {
   });
 });
 
+test.describe('on a phone, a refused answer', () => {
+  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true });
+
+  // Audit 2026-12-25: the message stood below ten options, behind the row of buttons.
+  test('shows its message, also the second time', async ({ page }) => {
+    const { found, app } = await openApp(page);
+    await press(app, 'Dienstwagen: Überlassung');
+    await press(app, 'Ich bin: Arbeitgeber');
+    const answers = {
+      agFirma: 'Beispiel Bau GmbH',
+      agFamilienname: 'Muster',
+      agVorname: 'Erika',
+      agPersonalnummer: '',
+      agAngabenAb: '01.11.2026',
+      agKennzeichen: 'B-AB 123',
+      agFahrzeug: 'Beispiel Kombi',
+      agErstzulassung: '01.10.2026',
+      agListenpreis: '40000',
+      agSonderausstattung: '0',
+      agAntrieb: 'verbrenner',
+      agUeberlassenAb: '01.11.2026',
+      agUeberlassenBis: '',
+      agPrivatnutzung: 'Ja',
+      agErsteTaetigkeitsstaette: 'keine',
+    };
+    await answerUntil(app, formFields('dienstwagen', false), answers, 'agSonderfaelle');
+    const options = app.locator('.question input[type=checkbox]');
+    const message = app.locator('.field-error');
+    const inSight = async () => {
+      await expect(message).toBeInViewport({ ratio: 1 });
+      const text = await message.boundingBox();
+      const buttons = await app.locator('.interview .nav').boundingBox();
+      expect((text?.y ?? 0) + (text?.height ?? 0)).toBeLessThanOrEqual(buttons?.y ?? 0);
+    };
+    await options.last().click();
+    await expect(options.last()).toBeChecked();
+    await options.first().click();
+    await inSight();
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+    });
+    await options.first().click();
+    await inSight();
+    await expectQuiet(page, found);
+  });
+});
+
 test('Kanzlei: what a file led to goes once its questionnaire changed', async ({ page }) => {
   const { found, app } = await openTestApp(page, 'kanzlei-zwei-fassungen');
   await app.getByRole('button', { name: 'Diese Fassung gilt' }).first().click();
@@ -905,6 +952,29 @@ test('a link to a form without master data says nothing about its data', async (
     /Geöffnet beginnt er einen neuen Fragebogen „[^“]+“\.$/,
   );
   await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: the link leaves the form out, so this app could not open its own link; copying it
+// took the questionnaire out of the browser.
+test('no link for a questionnaire whose form version only its file describes', async ({
+  page,
+}, testInfo) => {
+  const { app } = await openTestApp(page, 'eigenbeleg-vorgangsart-offen');
+  await app.getByRole('button', { name: PAUSE_LINK }).click();
+  const { path } = await download(
+    page,
+    app,
+    'Zwischenstand speichern',
+    testInfo.outputPath('entwurf.json'),
+  );
+  const { app: live, quiet } = await openHosted(page, APP);
+  await live.locator('input[type=file]').setInputFiles(path);
+  await expect.poll(() => heading(live)).toBe('Wer füllt jetzt aus?');
+  await expect(live.locator('main')).toContainText(
+    'Als Link geht dieser Fragebogen nicht: Diese App enthält seine Formularfassung nicht',
+  );
+  await expect(live.getByRole('button', { name: 'Link erstellen' })).toHaveCount(0);
+  await quiet();
 });
 
 test('texts about the data of a link follow their number', async ({ page }) => {
@@ -1076,6 +1146,54 @@ test('the message about a written sheet goes once an input it was written with c
   await expect(message).toBeVisible();
   await number.fill('78');
   await expect(message).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: a decision taken back or questionnaires joined emptied the boxes, and every file
+// read in took the message with „Teilen“ away.
+test('the entries of the hand-over outlive decisions, the message a file of someone else', async ({
+  page,
+}, testInfo) => {
+  test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+  const { found, app } = await openTestApp(page, 'kanzlei-zwei-fassungen');
+  const number = app.locator('.export-numbers input').last();
+  const create = app.getByRole('radio', { name: 'neu anlegen' });
+  const chooseVersion = () =>
+    app.getByRole('button', { name: 'Diese Fassung gilt' }).first().click();
+  await chooseVersion();
+  await number.fill('77');
+  await create.check();
+  await app.getByRole('button', { name: 'zurücknehmen' }).click();
+  await expect(number).toHaveCount(0);
+  await chooseVersion();
+  await expect(number).toHaveValue('77');
+  await expect(create).toBeChecked();
+
+  await app.getByRole('button', { name: 'Erfassungsblatt als PDF' }).click();
+  const message = app.locator('.export .banner').filter({ hasText: 'Erfassungsblatt „' });
+  await expect(message).toContainText('MA77');
+  const broken = testInfo.outputPath('kaputt.json');
+  writeFileSync(broken, '{"x":1}');
+  await app.locator('input[type=file]').first().setInputFiles(broken);
+  await expect(app.getByRole('alert').filter({ hasText: 'kaputt.json' })).toBeVisible();
+  await expect(message).toBeVisible();
+  await expectQuiet(page, found);
+});
+
+test('the entries of the hand-over stay when two questionnaires are joined', async ({ page }) => {
+  test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+  const { found, app } = await openTestApp(page, 'kanzlei-ohne-gemeinsame-id');
+  const numbers = app.locator('.export-numbers');
+  await expect(numbers).toHaveCount(2);
+  // The one whose id the joined questionnaire does not take over.
+  const ids = (await app.locator('.card:has(.export) h2').allTextContents()).map((title) =>
+    title.slice(-8),
+  );
+  const later = (ids[0] ?? '') > (ids[1] ?? '') ? 0 : 1;
+  await numbers.nth(later).locator('input').last().fill('77');
+  await app.getByRole('button', { name: 'Zusammenführen' }).click();
+  await expect(numbers).toHaveCount(1);
+  await expect(numbers.locator('input').last()).toHaveValue('77');
   await expectQuiet(page, found);
 });
 

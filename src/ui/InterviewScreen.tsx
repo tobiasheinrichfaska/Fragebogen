@@ -323,7 +323,7 @@ function QuestionStep({
       : { text: '', suggested: false },
   );
   const [text, setText] = useState(first.text);
-  const [error, setError] = useState<string | undefined>();
+  const [error, setError] = useState<{ text: string } | undefined>();
   const keepFocus = useCardFocus();
   // Before the early return, like every hook: the links of the screen take the typed text over; an
   // untouched step stays as it is, as with "Zurück": a proposal is not answered by passing it (audit
@@ -334,7 +334,7 @@ function QuestionStep({
     if (!typedSince(first.text, text)) return session;
     const result = answer(session, field.id, text.trim() === '' ? null : text);
     if (!result.ok) {
-      setError(result.message);
+      setError({ text: result.message });
       return undefined;
     }
     setError(undefined);
@@ -342,6 +342,12 @@ function QuestionStep({
     return result.session;
   });
   useTyped(onTyped, field !== undefined && isTextLike(field) && typedSince(first.text, text));
+  // The message stands below the options, on a phone behind the button row: a refused answer looked
+  // like a dead button. A new object each time, so the same message is shown again (audit 2026-12-25).
+  const message = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error !== undefined) message.current?.scrollIntoView({ block: 'nearest' });
+  }, [error]);
   if (!field) return null;
   const proposer = proposedBy(session, field.id);
   const inputId = `field-${field.id}`;
@@ -354,7 +360,7 @@ function QuestionStep({
   const commit = (raw: unknown): Session | undefined => {
     const result = answer(session, field.id, raw);
     if (!result.ok) {
-      setError(result.message);
+      setError({ text: result.message });
       return undefined;
     }
     setError(undefined);
@@ -419,7 +425,7 @@ function QuestionStep({
   const putBack = () => {
     const result = deferEmptied(session, field.id);
     if (!result.ok) {
-      setError(result.message);
+      setError({ text: result.message });
       return;
     }
     // Deleting an answer ends its message, as "Weiter" does; passing an open question leaves the
@@ -498,8 +504,8 @@ function QuestionStep({
           </div>
         )}
         {error !== undefined && (
-          <p className="field-error" role="alert" id={`${inputId}-error`}>
-            {error}
+          <p ref={message} className="field-error" role="alert" id={`${inputId}-error`}>
+            {error.text}
           </p>
         )}
         {step.state === 'deferred' && empty && (

@@ -484,3 +484,36 @@ test('"Fortsetzen" on the overview asks anew about the password', async ({ page 
   await app.getByRole('button', { name: 'Link erstellen', exact: true }).click();
   await protect(page, 'Ohne Kennwort');
 });
+
+// Audit 2026-12-25: „So, wie er war“, promises the offer, but the link of another firm opened
+// meanwhile filled what the questionnaire had left empty.
+test('a link of another firm opened meanwhile does not fill the questionnaire continued', async ({
+  page,
+}) => {
+  await serve(page);
+  const link = (firm: string, number: string) =>
+    `${ORIGIN}/#stammdaten=1&formular=sofortmeldung&firma=${firm}${number}`;
+  await page.goto(link('Erste+Bau+GmbH', ''));
+  await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
+  await expect(page.locator('.question input').first()).toHaveValue('Erste Bau GmbH');
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await expect.poll(() => stored(page)).not.toBeNull();
+
+  await page.goto(
+    `${ORIGIN}/index.html${link('Zweite+Bau+GmbH', '&betriebsnummer=12345671').slice(ORIGIN.length + 1)}`,
+  );
+  await page.getByRole('button', { name: 'Fortsetzen' }).click();
+  await page.getByRole('button', { name: 'Weitermachen' }).click();
+  await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+  await expect(page.locator('main')).toContainText('Erste Bau GmbH');
+  await expect(page.locator('main')).not.toContainText('Zweite Bau GmbH');
+  await expect(page.locator('main')).not.toContainText('12345671');
+
+  // The next questionnaire of this visit is filled from the link again.
+  await page.getByRole('button', { name: 'Fragebogen verwerfen' }).click();
+  await page
+    .getByRole('button', { name: /Personalfragebogen: Angaben für die Sofortmeldung/ })
+    .click();
+  await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
+  await expect(page.locator('.question input').first()).toHaveValue('Zweite Bau GmbH');
+});

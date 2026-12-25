@@ -42,7 +42,7 @@ import { sessionFromFile } from '../logic/session';
 import { formatLocalDateTime } from '../logic/time';
 import { Banner, Card, type BannerMessage } from './common';
 import { FormView } from './FormView';
-import { LugExport } from './LugExport';
+import { LugExport, type HandOverEntries } from './LugExport';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
 import { useCardFocus } from './focus';
 import { usePasswordDialog } from './usePasswordDialog';
@@ -77,6 +77,8 @@ const PART_STATUS = {
   sealed: 'abgeschlossen',
   draft: 'Entwurf',
 } as const;
+
+const entriesKey = (questionnaireId: string, mapping: string) => `${questionnaireId}|${mapping}`;
 
 /** What a group consists of: its files and the decisions that concern it. */
 function groupState(group: MergeGroup, inbox: Inbox): string {
@@ -113,6 +115,8 @@ export function KanzleiScreen({
   // What writing a group's file led to, shown in its card at the pressed button (audit 2026-12-24).
   // Only for the state of the group it was written from: a refusal is over once the missing part came.
   const [written, setWritten] = useState<{ state: string; message: BannerMessage } | undefined>();
+  // What was typed for the hand-over, per questionnaire and mapping.
+  const [entries, setEntries] = useState<Readonly<Record<string, HandOverEntries>>>({});
   const [busy, setBusy] = useState(false);
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   const keepFocus = useCardFocus();
@@ -120,6 +124,12 @@ export function KanzleiScreen({
   const merged = useMemo(() => mergeInbox(inbox, registry), [inbox, registry]);
   const forms = useMemo(() => inboxRegistry(registry, inbox), [inbox, registry]);
   const fileName = (sha: string) => inbox.files.find((f) => f.fileSha256 === sha)?.name ?? sha;
+
+  // Questionnaires just joined go on with what was typed for any of them.
+  const entriesOf = (group: MergeGroup, mapping: string) =>
+    [group.questionnaireId, ...group.sourceIds]
+      .map((id) => entries[entriesKey(id, mapping)])
+      .find((typed) => typed !== undefined);
 
   // Leaving also loses the QR codes of photos read so far and a file still being read.
   const filled = (inbox !== initialInbox && inbox.files.length > 0) || collected.length > 0 || busy;
@@ -143,14 +153,9 @@ export function KanzleiScreen({
           continue;
         }
         const { result, fileSha256, received } = opened;
-        if (result.kind === 'partial') {
-          codes = result.collected;
-          added.push({ name: file.name, message: result.message });
-          continue;
-        }
         // A file between two photos of one print-out leaves their codes (audit 2026-12-23).
-        if (result.codesDone) codes = [];
-        if (result.kind === 'error' || fileSha256 === undefined) {
+        codes = result.collected ?? codes;
+        if (result.kind !== 'session' || fileSha256 === undefined) {
           added.push({ name: file.name, message: result.message });
           continue;
         }
@@ -514,6 +519,13 @@ export function KanzleiScreen({
                     questionnaire={questionnaire}
                     definition={definition}
                     mapping={mapping}
+                    entries={entriesOf(group, mapping.title)}
+                    onEntries={(typed) =>
+                      setEntries({
+                        ...entries,
+                        [entriesKey(group.questionnaireId, mapping.title)]: typed,
+                      })
+                    }
                   />
                 ),
               )}

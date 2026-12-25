@@ -8,7 +8,7 @@ import {
   openPdfOrImage,
 } from '../../src/ui/pdfActions';
 import { buildPackage, packageText } from '../../src/logic/dataPackage';
-import { encodeDataLines, MAX_PACKAGE_BYTES } from '../../src/logic/dataPages';
+import { DATA_LINES_MESSAGES, encodeDataLines, MAX_PACKAGE_BYTES } from '../../src/logic/dataPages';
 import type * as PdfReader from '../../src/io/pdfReader';
 import { registryOf } from '../../src/logic/formRegistry';
 import { addToInbox, EMPTY_INBOX, mergeInbox, withKanzleiReceipts } from '../../src/logic/kanzlei';
@@ -201,18 +201,31 @@ describe('import report', () => {
       fromQr(payloads, published, ARRIVAL, 'nicht gefunden', earlier);
 
     it('opens a complete scan and keeps the left-over code', () => {
-      const result = read(scan, left);
-      expect(result.kind).toBe('session');
-      expect(result.codesDone ?? false).toBe(false);
-      expect(read(other.slice(1), left)).toMatchObject({ kind: 'session', codesDone: true });
+      expect(read(scan, left)).toMatchObject({ kind: 'session', collected: left });
+      expect(read(other.slice(1), left)).toMatchObject({ kind: 'session', collected: [] });
     });
 
-    it('collects the first photo of the new print-out alone', () => {
+    // Audit 2026-12-25: the first photo of the second print-out dropped the codes of the first one,
+    // whose missing photo then started at the wrong count; read in turns, neither opened.
+    it('collects the photos of two print-outs side by side', () => {
       const first = read(scan.slice(0, 1), left);
-      expect(first).toMatchObject({ kind: 'partial', collected: scan.slice(0, 1) });
-      if (first.kind !== 'partial') return;
+      expect(first).toMatchObject({ kind: 'partial', collected: [...left, ...scan.slice(0, 1)] });
       expect(first.message.text).toContain(`1 von ${scan.length} gelesen`);
-      expect(read(scan.slice(1), first.collected).kind).toBe('session');
+      const second = read(other.slice(1), first.collected ?? []);
+      expect(second).toMatchObject({ kind: 'session', collected: scan.slice(0, 1) });
+      expect(read(scan.slice(1), second.collected ?? [])).toMatchObject({
+        kind: 'session',
+        collected: [],
+      });
+    });
+
+    // Audit 2026-12-25: such a file got the count of the earlier photos, as if codes had been read
+    // from it.
+    it('says that a file holds no code, and keeps the codes read before', () => {
+      const result = read([], left);
+      expect(result).toMatchObject({ kind: 'error', message: { text: 'nicht gefunden' } });
+      expect(result.message.detail).toEqual(['Die QR-Codes der bisherigen Fotos bleiben gemerkt.']);
+      expect(result.collected).toBeUndefined();
     });
 
     it('still refuses a file that mixes questionnaires itself', () => {
@@ -256,6 +269,39 @@ describe('a PDF with more pages than are read', () => {
     const result = await openPdfOrImage(file, bytes, published, ARRIVAL, []);
     expect(result.kind).toBe(kind);
     expect(result.message.detail).toContain('Gelesen wurden nur die ersten 80 von 81 Seiten.');
+  });
+});
+
+// Audit 2026-12-25: a scanner that adds recognised text makes the header of the data pages readable
+// but not their lines; the scan was refused without a look at its QR codes.
+describe('a scan with recognised text', () => {
+  const id = '3f2b8c1e-5d4a-4b6f-9a1c-2e7d8f9a0b1c';
+  const block = encodeDataLines(text(), id);
+  const garbled = [...block.header, ...block.lines.map((line) => line.replace(/[0O]/g, 'o'))];
+  const codes = qrPayloads(block.compressed, id, block.sha256);
+  const read = (payloads: Uint8Array[], collected: Uint8Array[] = []) => {
+    Object.assign(pdf, { lines: garbled, codes: payloads, pages: 1 });
+    const bytes = new Uint8Array(1);
+    const file = new File([bytes], 'scan.pdf', { type: 'application/pdf' });
+    return openPdfOrImage(file, bytes, published, ARRIVAL, collected);
+  };
+
+  it('is read from its QR codes and says that the data lines were not readable', async () => {
+    const result = await read(codes);
+    expect(result.kind).toBe('session');
+    expect(result.message.detail).toContain(
+      'Die Datenzeilen dieser PDF waren nicht lesbar; gelesen wurden ihre QR-Codes.',
+    );
+    expect((await read(codes.slice(1), codes.slice(0, 1))).kind).toBe('session');
+  });
+
+  it('is refused for its data lines when it holds no QR code of this app', async () => {
+    const result = await read([], codes.slice(0, 1));
+    expect(result).toMatchObject({
+      kind: 'error',
+      message: { text: DATA_LINES_MESSAGES.badLines },
+    });
+    expect(result.collected).toBeUndefined();
   });
 });
 

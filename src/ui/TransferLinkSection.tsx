@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { lockAvailable, lockTransfer } from '../io/transferLock';
 import type { Questionnaire } from '../logic/model';
 import {
+  TRANSFER_FORM_NOT_CARRIED,
   TRANSFER_LINK_INTERIM_TOO_LONG,
   TRANSFER_LINK_MESSAGES,
   type TransferLinkResult,
@@ -55,6 +56,9 @@ export function TransferLinkSection({
         {transfer.interim ? TRANSFER_LINK_INTERIM_TOO_LONG : TRANSFER_LINK_MESSAGES.tooLong}
       </p>
     );
+  }
+  if (transfer.kind === 'formNotCarried') {
+    return <p className="muted">{TRANSFER_FORM_NOT_CARRIED(transfer.interim)}</p>;
   }
   if (transfer.kind !== 'link') return null;
   // Never the link of an earlier state: it would still carry an answer or a draft just discarded.

@@ -78,6 +78,10 @@ export const TRANSFER_LINK_MESSAGES: Readonly<Record<TransferLinkIssue, string>>
 export const TRANSFER_LINK_INTERIM_TOO_LONG =
   'Für einen Link sind es zu viele Angaben. Bitte „Zwischenstand speichern“ verwenden.';
 
+/** A form version only the file describes: what passes it on instead of a link. */
+export const TRANSFER_FORM_NOT_CARRIED = (interim: boolean): string =>
+  `Als Link geht dieser Fragebogen nicht: Diese App enthält seine Formularfassung nicht und könnte den Link nicht öffnen. ${interim ? 'Bitte „Zwischenstand speichern“ verwenden.' : 'Bitte die PDF weitergeben.'}`;
+
 /**
  * Key derivation and cipher of a protected link, fixed by its version so a link can never ask for
  * weaker ones: PBKDF2-HMAC-SHA-256 with 600,000 iterations (OWASP Password Storage Cheat Sheet),
@@ -324,6 +328,8 @@ export type TransferOffer =
       interim: boolean;
     }
   | { kind: 'tooLong'; interim: boolean }
+  /** The app at the address knows the form only from the file: it could not open the link. */
+  | { kind: 'formNotCarried'; interim: boolean }
   | { kind: 'noAddress' };
 
 /**
@@ -331,15 +337,18 @@ export type TransferOffer =
  * and `base` is an address another device can open — a page opened from a file on this computer
  * has none unless the app address is configured. While something blocks passing on, as for the
  * PDF, the link is offered as a Zwischenstand (`interim`): it carries the drafts as they are and
- * opens like the interim file.
+ * opens like the interim file. `lacksForm`: the app at `base` is this one, and it does not carry the
+ * form version — a link leaves the form out, so nobody could open it there (audit 2026-12-25).
  */
 export function transferOffer(
   questionnaire: Questionnaire,
   form: RegisteredForm,
   base: string,
+  lacksForm = false,
 ): TransferOffer {
   const interim = transmissionBlockers(questionnaire, form).length > 0;
   if (!/^https?:/.test(base)) return { kind: 'noAddress' };
+  if (lacksForm) return { kind: 'formNotCarried', interim };
   const made = transferFragment(questionnaire);
   return made.ok
     ? { kind: 'link', url: `${base}${made.fragment}`, base, questionnaire, interim }

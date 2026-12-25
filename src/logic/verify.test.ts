@@ -21,6 +21,7 @@ import {
   FINDING_SEVERITY,
   LEVEL_LABELS,
   allFindings,
+  findingInShort,
   findingLines,
   verifyQuestionnaire,
   type FindingCode,
@@ -300,6 +301,15 @@ describe('verifyQuestionnaire — tamper matrix', () => {
     expect(verdict.level).toBe(severeExpected ? 'invalid' : 'warnings');
   });
 
+  it('names every finding in a few words, for a note of the Kanzlei', () => {
+    for (const [code, message] of Object.entries(FINDING_MESSAGES)) {
+      const short = findingInShort(code as FindingCode);
+      expect(message.startsWith(short)).toBe(true);
+      expect(short.length).toBeGreaterThan(10);
+      expect(short).not.toMatch(/[.:]/);
+    }
+  });
+
   it('names the changed fields', () => {
     const q = structuredClone(twoRoles());
     versionOf(q, 'person').data.nachname = 'Mustermann';
@@ -311,7 +321,7 @@ describe('verifyQuestionnaire — tamper matrix', () => {
       missing: ['bemerkungen'],
       extra: [],
     });
-    expect(person?.findings[0]?.detail).toEqual(['geändert: nachname', 'fehlt: bemerkungen']);
+    expect(person?.findings[0]?.detail).toEqual(['geändert: Nachname', 'fehlt: Bemerkungen']);
   });
 
   it('detects an answer added to a field that was hidden at sealing', () => {

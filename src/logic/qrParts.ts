@@ -61,6 +61,14 @@ function parsePart(payload: Uint8Array): Part | undefined {
   };
 }
 
+const printOutOfPart = (part: Part) => `${part.questionnaireId} ${part.total} ${part.digest}`;
+
+/** The print-out a code belongs to (questionnaire, number of codes, digest); none for a foreign code. */
+export function printOutOf(payload: Uint8Array): string | undefined {
+  const part = parsePart(payload);
+  return part && printOutOfPart(part);
+}
+
 export type QrIssue =
   | 'noCodes'
   | 'foreignCodes'
@@ -93,7 +101,7 @@ export function assembleQrPayloads(payloads: readonly Uint8Array[]): AssembledQr
   const ours = parts.filter((part): part is Part => part !== undefined);
   const ignored = parts.length - ours.length;
   if (ours.length === 0) return { ok: false, issue: 'noCodes', detail: [] };
-  const groups = new Set(ours.map((p) => `${p.questionnaireId} ${p.total} ${p.digest}`));
+  const groups = new Set(ours.map(printOutOfPart));
   if (groups.size > 1) return { ok: false, issue: 'mixed', detail: [...groups].sort() };
 
   const [first] = ours;

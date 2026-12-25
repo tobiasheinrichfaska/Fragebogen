@@ -14,7 +14,6 @@ import { importFileName } from '../logic/fileNames';
 import {
   buildLugImport,
   inputText,
-  type LugImport,
   neededInputs,
   type NeededInput,
   type SheetRow,
@@ -30,7 +29,24 @@ interface Props {
   questionnaire: Questionnaire;
   definition: FormDefinition;
   mapping: ExportMapping;
+  /** Undefined until something was typed. */
+  entries: HandOverEntries | undefined;
+  onEntries: (entries: HandOverEntries) => void;
 }
+
+/**
+ * What the Kanzlei typed for the hand-over; kept by the station, because a card without a
+ * questionnaire (an open conflict) shows no hand-over (audit 2026-12-25).
+ */
+export interface HandOverEntries {
+  mandant: string;
+  employeeNumber: string;
+  mode?: EmployeeMode;
+  /** The Kanzlei inputs of the mapping by id. */
+  inputs: Readonly<Record<string, string>>;
+}
+
+const NO_ENTRIES: HandOverEntries = { mandant: '', employeeNumber: '', inputs: {} };
 
 const MODE_HELP: Readonly<Record<EmployeeMode, string>> = {
   neu: 'Die Datei legt den Mitarbeiter mit dieser Nummer an.',
@@ -38,20 +54,25 @@ const MODE_HELP: Readonly<Record<EmployeeMode, string>> = {
     'Die Datei wählt den Mitarbeiter mit dieser Nummer aus und ergänzt ihn, z. B. nach dem Import der Sofortmeldung. Sie legt keinen neuen an.',
 };
 
-export function LugExport({ questionnaire, definition, mapping }: Props) {
-  const [mandant, setMandant] = useState('');
-  const [employeeNumber, setEmployeeNumber] = useState('');
-  const [mode, setMode] = useState<EmployeeMode | undefined>();
-  const [entered, setEntered] = useState<Record<string, string>>({});
+export function LugExport({
+  questionnaire,
+  definition,
+  mapping,
+  entries = NO_ENTRIES,
+  onEntries,
+}: Props) {
+  const { mandant, employeeNumber, mode, inputs: entered } = entries;
+  const setInput = (id: string, value: string) =>
+    onEntries({ ...entries, inputs: { ...entered, [id]: value } });
   const [showSheet, setShowSheet] = useState(false);
   const [asking, setAsking] = useState(false);
   // Locked while the sheet is written, so a double click does not write two (audit 2026-12-24).
   const [writing, setWriting] = useState(false);
-  // Only for the entries it was written from: „Teilen“ would hand out a sheet with the old number
-  // (audit 2026-12-24).
-  const [written, setWritten] = useState<
-    { result: LugImport; message: BannerMessage } | undefined
-  >();
+  // Only for the questionnaire and the entries it was written from: „Teilen“ would hand out a sheet
+  // with the old number (audit 2026-12-24). Compared by content: every file read in makes a new
+  // object of an unchanged questionnaire (audit 2026-12-25).
+  const [written, setWritten] = useState<{ from: string; message: BannerMessage } | undefined>();
+  const from = useMemo(() => JSON.stringify([questionnaire, entries]), [questionnaire, entries]);
   // The safety question takes the focus when it opens and gives it back when it goes (audit
   // 2026-12-24).
   const fileButton = useRef<HTMLButtonElement>(null);
@@ -83,9 +104,9 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
     [questionnaire, definition, mapping, mandant, employeeNumber, mode, entered],
   );
 
-  const banner = written?.result === result ? written.message : undefined;
+  const banner = written?.from === from ? written.message : undefined;
   const setBanner = (message: BannerMessage | undefined) =>
-    setWritten(message && { result, message });
+    setWritten(message && { from, message });
 
   if (unfit.length > 0) {
     return (
@@ -153,7 +174,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
             value={mandant}
             inputMode="numeric"
             autoComplete="off"
-            onChange={(event) => setMandant(event.target.value)}
+            onChange={(event) => onEntries({ ...entries, mandant: event.target.value })}
           />
         </label>
         <label>
@@ -163,7 +184,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
             inputMode="numeric"
             autoComplete="off"
             placeholder={employee.source === 'form' ? `laut Fragebogen: ${employee.number}` : ''}
-            onChange={(event) => setEmployeeNumber(event.target.value)}
+            onChange={(event) => onEntries({ ...entries, employeeNumber: event.target.value })}
           />
           {employee.source === 'none' && (
             <span className="error-text">Im Fragebogen nicht angegeben – bitte eintragen.</span>
@@ -178,7 +199,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
               type="radio"
               name={`mode-${questionnaire.questionnaireId}-${mapping.title}`}
               checked={mode === option}
-              onChange={() => setMode(option)}
+              onChange={() => onEntries({ ...entries, mode: option })}
             />
             {MODE_TEXT[option]}
           </label>
@@ -198,7 +219,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
               {needed.input.options ? (
                 <InputPicker
                   needed={needed}
-                  onValue={(value) => setEntered({ ...entered, [needed.input.id]: value })}
+                  onValue={(value) => setInput(needed.input.id, value)}
                 />
               ) : (
                 <input
@@ -206,9 +227,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
                   inputMode="numeric"
                   autoComplete="off"
                   aria-labelledby={`input-${needed.input.id}`}
-                  onChange={(event) =>
-                    setEntered({ ...entered, [needed.input.id]: event.target.value })
-                  }
+                  onChange={(event) => setInput(needed.input.id, event.target.value)}
                 />
               )}
               {needed.context.map((c) => (

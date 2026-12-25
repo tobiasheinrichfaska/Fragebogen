@@ -534,13 +534,23 @@ test('MT-124: the Kanzlei part passes on as a link instead of a PDF', async ({
     'Geprüft: Alle abgeschlossenen Teile sind unverändert seit ihrem Abschluss.',
   );
   await expect(main).toContainText('Aus einem Link zur Weitergabe geöffnet.');
-  // Straight into the account holder's part, at the mandate text; the answers leave the address.
+  // Straight into the account holder's part, at the mandate text.
   await at(main, 'SEPA-Basislastschriftmandat');
   await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toHaveCount(0);
-  expect(device.url()).toBe(`${ORIGIN}/`);
+  // Nothing done yet: nothing is kept in the browser, and a reload still finds the link (audit
+  // 2026-12-25: it was stored at once, behind the access notice too).
+  const kept = () => device.evaluate(() => localStorage.getItem('fragebogen-angefangen'));
+  expect(await kept()).toBeNull();
+  expect(device.url()).toBe(link);
+  await device.reload();
+  await at(main, 'SEPA-Basislastschriftmandat');
+  await expect(main).not.toContainText('Angefangener Fragebogen gefunden');
   await main.locator('label.confirm input').check();
   await next(main);
   await at(main, 'Datenschutz');
+  // From the first answer on the browser keeps it, and the answers leave the address.
+  await expect.poll(kept).not.toBeNull();
+  await expect.poll(() => device.url()).toBe(`${ORIGIN}/`);
   await main.locator('label.confirm input').check();
   await next(main);
   await at(main, OWNER_ART);
@@ -1065,7 +1075,12 @@ test('MT-131: the Kanzlei part passes on as a link with a password', async ({
   );
   await expect(main).toContainText('Aus einem geschützten Link zur Weitergabe geöffnet.');
   await at(main, 'SEPA-Basislastschriftmandat');
-  expect(device.url()).toBe(`${ORIGIN}/`);
+  // The link leaves the address with the first thing done, as in MT-124.
+  expect(device.url()).toBe(link);
+  await main.locator('label.confirm input').check();
+  await next(main);
+  await at(main, 'Datenschutz');
+  await expect.poll(() => device.url()).toBe(`${ORIGIN}/`);
 
   await device.goto('about:blank');
   await device.goto(link);

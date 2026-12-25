@@ -31,34 +31,60 @@ describe('linkMayLeaveAddressBar', () => {
   const link = '#stammdaten=1&formular=personalfragebogen&firma=Beispiel+GmbH';
 
   it('keeps the link while the access notice covers the app', () => {
-    expect(linkMayLeaveAddressBar({ hash: link, accessOpen: true, offerOpen: false })).toBe(false);
+    expect(
+      linkMayLeaveAddressBar({ hash: link, accessOpen: true, offerOpen: false, untouched: false }),
+    ).toBe(false);
   });
 
   it('keeps the link while the offer of an interrupted questionnaire is open', () => {
-    expect(linkMayLeaveAddressBar({ hash: link, accessOpen: false, offerOpen: true })).toBe(false);
+    expect(
+      linkMayLeaveAddressBar({ hash: link, accessOpen: false, offerOpen: true, untouched: false }),
+    ).toBe(false);
     expect(
       linkMayLeaveAddressBar({
         hash: '#weitergabe=1&pruef=a&daten=b',
         accessOpen: false,
         offerOpen: true,
+        untouched: false,
       }),
     ).toBe(false);
   });
 
   it('takes a link once both are answered, also one with an error', () => {
-    expect(linkMayLeaveAddressBar({ hash: link, accessOpen: false, offerOpen: false })).toBe(true);
+    expect(
+      linkMayLeaveAddressBar({ hash: link, accessOpen: false, offerOpen: false, untouched: false }),
+    ).toBe(true);
     expect(
       linkMayLeaveAddressBar({
         hash: '#stammdaten=2&firma=X',
         accessOpen: false,
         offerOpen: false,
+        untouched: false,
       }),
     ).toBe(true);
   });
 
+  // Audit 2026-12-25: what such a link opened is kept in the browser only once something was done,
+  // so until then a reload has to find the link.
+  it('keeps a link that opened straight in a part until something is done there', () => {
+    expect(
+      linkMayLeaveAddressBar({
+        hash: '#weitergabe=1&pruef=a&daten=b',
+        accessOpen: false,
+        offerOpen: false,
+        untouched: true,
+      }),
+    ).toBe(false);
+  });
+
   it('leaves a fragment that is no link alone', () => {
-    expect(linkMayLeaveAddressBar({ hash: '#oben', accessOpen: false, offerOpen: false })).toBe(
-      false,
-    );
+    expect(
+      linkMayLeaveAddressBar({
+        hash: '#oben',
+        accessOpen: false,
+        offerOpen: false,
+        untouched: false,
+      }),
+    ).toBe(false);
   });
 });

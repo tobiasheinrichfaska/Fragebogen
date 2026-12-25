@@ -521,7 +521,7 @@ describe('mergeSources — what is left out', () => {
       {
         code: 'invalidExcluded',
         role: 'person',
-        detail: ['Beschäftigte Person', 'Fassung 1', 'dataChanged'],
+        detail: ['Beschäftigte Person', 'Fassung 1', 'Nach dem Abschluss geändert'],
       },
     ]);
   });
@@ -551,7 +551,11 @@ describe('mergeSources — what is left out', () => {
     const group = only(merge([{ questionnaire: altered, fileSha256: sha('3') }]));
     expect(merged(group).parts).toEqual({});
     expect(
-      group.notes.every((n) => n.code === 'invalidExcluded' && n.detail.includes('mergeAltered')),
+      group.notes.every(
+        (n) =>
+          n.code === 'invalidExcluded' &&
+          n.detail.includes('Der Zusammenführungsvermerk passt nicht mehr zu seinem Hash'),
+      ),
     ).toBe(true);
     expect(group.notes).toHaveLength(2);
   });

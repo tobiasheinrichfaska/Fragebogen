@@ -287,7 +287,10 @@ function Workspace({
     // Only prefilled so far (the Kanzlei in the SEPA-Mandat): straight into the role left to fill.
     const role = session && roleToFillNext(session);
     const entered = session && role !== undefined ? enterRole(session, role) : undefined;
-    return entered?.ok ? { session: entered.session, entered: true } : session && { session };
+    // Nothing to keep or to warn about before the person does something (audit 2026-12-25).
+    return entered?.ok
+      ? { session: markSaved(entered.session), entered: true }
+      : session && { session };
   }, [transferred]);
   const remembered = useMemo(() => parseMasterDataFragment(location.hash), []);
   // A bookmark link that names a form opens a new questionnaire of its newest version at once.
@@ -337,6 +340,9 @@ function Workspace({
   const [readInTurn] = useState(inTurn);
   // Whether the Kanzlei station holds files read in, kept nowhere else.
   const [inboxFilled, setInboxFilled] = useState(false);
+  // The questionnaire „Fortsetzen“ opened „so, wie er war“: the link that was opened meanwhile, perhaps
+  // of another firm, does not fill it (audit 2026-12-25).
+  const [continued, setContinued] = useState<string | undefined>();
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   // The access notice of the local configuration, asked once per visit unless remembered.
   const [accessOpen, setAccessOpen] = useState(accessNeeded);
@@ -350,12 +356,15 @@ function Workspace({
   // A master-data link that was read goes too (audit 2026-11-18): the same link opened again in
   // this tab then moves the fragment, and main.tsx starts anew; so does a link the app could not
   // follow (an error, a form it lacks) — its message was shown once. Not before the access notice
-  // is confirmed and the offer of an interrupted questionnaire is answered (`linkMayLeaveAddressBar`):
-  // until then a reload must still find the link.
+  // is confirmed and the offer of an interrupted questionnaire is answered (`linkMayLeaveAddressBar`),
+  // nor before something is done in a part the link opened straight away: until then a reload must
+  // still find the link.
   const linkMayLeave = linkMayLeaveAddressBar({
     hash: location.hash,
     accessOpen: accessOpen && APP_CONFIG.accessNotice !== undefined,
     offerOpen: offer !== undefined,
+    untouched:
+      received?.entered === true && session?.questionnaire === received.session.questionnaire,
   });
   useEffect(() => {
     if (linkMayLeave) history.replaceState(null, '', location.pathname + location.search);
@@ -462,6 +471,7 @@ function Workspace({
   /** Fills the link's master data into the role just entered; later answers fill the rest. */
   const withLink = (next: Session): { session: Session; info?: BannerMessage } => {
     if (!remembered.ok || !remembered.data) return { session: next };
+    if (next.questionnaire.questionnaireId === continued) return { session: next };
     const filled = fillMasterData(next, remembered.data);
     if (!filled.ok) return { session: next };
     if (filled.applied.length === 0 && filled.skipped.length === 0) {
@@ -541,13 +551,8 @@ function Workspace({
   const readOpened = (file: File): Promise<OpenResult | undefined> =>
     readInTurn(async () => {
       const { result: opened } = await openAnyFile(file, registry, collected.current, askPassword);
-      if (opened.kind === 'partial') {
-        collected.current = opened.collected;
-        report(opened.message);
-        return undefined;
-      }
-      if (opened.codesDone) collected.current = [];
-      if (opened.kind === 'error') {
+      collected.current = opened.collected ?? collected.current;
+      if (opened.kind !== 'session') {
         report(opened.message);
         return undefined;
       }
@@ -692,11 +697,10 @@ function Workspace({
   const continueResumed = () => {
     if (!offer) return;
     // The offer stays above every screen: answers given meanwhile are kept nowhere yet, nor is the
-    // inbox of the Kanzlei station or an uncopied Stammdaten-Link. What a link opened and nobody
-    // touched may go.
+    // inbox of the Kanzlei station or an uncopied Stammdaten-Link.
     if (!mayLeaveStation('Den angefangenen Fragebogen fortsetzen?')) return;
     if (
-      ((session?.dirty && session !== received?.session) || stepTyped) &&
+      (session?.dirty || stepTyped) &&
       !confirm(
         'Nicht gespeicherte Angaben des geöffneten Fragebogens gehen verloren. Den angefangenen Fragebogen fortsetzen?',
       )
@@ -723,6 +727,7 @@ function Workspace({
     }
     // Still saved nowhere else: kept in the browser until a PDF or an interim file exists.
     setSession({ ...opened.session, dirty: true });
+    setContinued(opened.session.questionnaire.questionnaireId);
     setScreen({ kind: 'roles' });
     setBanner(opened.message);
   };
@@ -739,6 +744,14 @@ function Workspace({
     setOffer(undefined);
     setResumeNote(undefined);
     setBanner({ tone: 'success', text: 'Der angefangene Fragebogen wurde gelöscht.' });
+  };
+
+  /** The link offered besides the PDF; none that this app itself could not open. */
+  const transferOf = ({ questionnaire, form }: Session) => {
+    const base = masterDataLinkBase(location.href, APP_CONFIG.appAddress);
+    const here = base === location.href.split('#')[0];
+    const lacksForm = here && registry.byHash(form.definitionHash) === undefined;
+    return transferOffer(questionnaire, form, base, lacksForm);
   };
 
   const role = session?.role;
@@ -845,11 +858,7 @@ function Workspace({
             pdfBusy={pdfBusy}
             onClose={close}
             onDiscard={discard}
-            transfer={transferOffer(
-              session.questionnaire,
-              session.form,
-              masterDataLinkBase(location.href, APP_CONFIG.appAddress),
-            )}
+            transfer={transferOf(session)}
             onLinkCopied={() => setSession(markSaved(session))}
           />
         )}
@@ -892,11 +901,7 @@ function Workspace({
             onPdf={(password) => void pdf(password)}
             pdfBusy={pdfBusy}
             pdfMade={pdfMadeFor === session.questionnaire}
-            transfer={transferOffer(
-              session.questionnaire,
-              session.form,
-              masterDataLinkBase(location.href, APP_CONFIG.appAddress),
-            )}
+            transfer={transferOf(session)}
             onLinkCopied={() => setSession(markSaved(session))}
           />
         )}

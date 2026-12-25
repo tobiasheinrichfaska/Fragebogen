@@ -5,9 +5,18 @@
 // produce a fresh, self-consistent seal.
 import { firstNamed, shortened, withDetail } from './issues';
 import { canonicalize } from './jcs';
-import { activeInfoBlocks, noticeHash, roleOf, sealableData, typedNameIsPlausible } from './form';
+import {
+  activeInfoBlocks,
+  fieldLabelIn,
+  fieldsById,
+  noticeHash,
+  roleOf,
+  sealableData,
+  typedNameIsPlausible,
+} from './form';
 import type { FormRegistry } from './formRegistry';
 import type {
+  FieldId,
   FormDefinition,
   Part,
   PartStatus,
@@ -114,6 +123,10 @@ export const FINDING_MESSAGES: Readonly<Record<FindingCode, string>> = {
     'Der Zusammenführungsvermerk passt nicht mehr zu seinem Hash: Quellen, Entscheidungen oder Eingangsvermerke wurden verändert.',
 };
 
+/** What a finding is about, in a few words, e.g. „Nach dem Abschluss geändert“. */
+export const findingInShort = (code: FindingCode): string =>
+  FINDING_MESSAGES[code].split(/[:.]/)[0] ?? '';
+
 export type PartLevel = 'draft' | 'invalid' | 'consistent' | 'confirmed';
 
 export const LEVEL_LABELS: Readonly<Record<PartLevel, string>> = {
@@ -188,6 +201,7 @@ export function verifyQuestionnaire(
   const maxAge = options.maxPartAgeAtReceiptMs ?? MAX_PART_AGE_AT_RECEIPT_MS;
   const global: Finding[] = [];
   const definition = resolveDefinition(questionnaire, options.registry, global);
+  const fields: Fields = definition ? fieldsById(definition) : new Map();
   const linked = linkedQuestionnaireIds(questionnaire);
   if (
     (questionnaire.mergeRecord !== undefined || questionnaire.mergeHash !== undefined) &&
@@ -211,6 +225,7 @@ export function verifyQuestionnaire(
         position,
         position === versions.length - 1,
         definition,
+        fields,
         position >= unchecked,
         linked,
       ),
@@ -269,6 +284,7 @@ function checkPart(
   position: number,
   isLast: boolean,
   definition: FormDefinition | undefined,
+  fields: Fields,
   checkContent: boolean,
   linked: ReadonlySet<string>,
 ): PartVerdict {
@@ -316,7 +332,7 @@ function checkPart(
   const diff = diffFieldHashes(payload, part.data);
   if (!isEmptyDiff(diff)) {
     verdict.fieldDiff = diff;
-    add('dataChanged', describeDiff(diff));
+    add('dataChanged', describeDiff(diff, fields));
   }
 
   const signature = payload.signature;
@@ -342,12 +358,13 @@ function checkPart(
   // Against the wrong container the definition checks would only produce follow-up noise.
   const misfiled = verdict.findings.some((f) => f.code === 'misfiled');
   if (definition && !misfiled)
-    checkAgainstDefinition(definition, role, part, isEmptyDiff(diff), checkContent, add);
+    checkAgainstDefinition(definition, fields, role, part, isEmptyDiff(diff), checkContent, add);
   return verdict;
 }
 
 function checkAgainstDefinition(
   definition: FormDefinition,
+  fields: Fields,
   role: RoleId,
   part: Part,
   dataIntact: boolean,
@@ -371,8 +388,12 @@ function checkAgainstDefinition(
       const sealedIds = new Set(sealed);
       const expectedIds = new Set(expected);
       const differing = [
-        ...expected.filter((id) => !sealedIds.has(id)).map((id) => `nicht gesiegelt: ${id}`),
-        ...sealed.filter((id) => !expectedIds.has(id)).map((id) => `nicht vorgesehen: ${id}`),
+        ...expected
+          .filter((id) => !sealedIds.has(id))
+          .map((id) => `nicht gesiegelt: ${fieldName(fields, id)}`),
+        ...sealed
+          .filter((id) => !expectedIds.has(id))
+          .map((id) => `nicht vorgesehen: ${fieldName(fields, id)}`),
       ];
       add('fieldSetMismatch', firstNamed(differing));
     }
@@ -397,11 +418,19 @@ function checkAgainstDefinition(
   }
 }
 
-function describeDiff(diff: FieldDiff): string[] {
+type Fields = ReturnType<typeof fieldsById>;
+
+const MAX_LABEL_LENGTH = 200;
+
+/** The field's label, its id where the form is not known; a crafted form may have one of any length. */
+const fieldName = (fields: Fields, id: FieldId): string =>
+  shortened(fieldLabelIn(fields, id), MAX_LABEL_LENGTH);
+
+function describeDiff(diff: FieldDiff, fields: Fields): string[] {
   return firstNamed([
-    ...diff.changed.map((id) => `geändert: ${id}`),
-    ...diff.missing.map((id) => `fehlt: ${id}`),
-    ...diff.extra.map((id) => `hinzugefügt: ${id}`),
+    ...diff.changed.map((id) => `geändert: ${fieldName(fields, id)}`),
+    ...diff.missing.map((id) => `fehlt: ${fieldName(fields, id)}`),
+    ...diff.extra.map((id) => `hinzugefügt: ${fieldName(fields, id)}`),
   ]);
 }
 
