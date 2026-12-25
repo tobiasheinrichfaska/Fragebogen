@@ -137,7 +137,13 @@ describe('waiver of the freedom from the RV (§ 5 Abs. 4 S. 2 SGB VI)', () => {
     ],
     [
       'Studium unklar',
-      student({ ...full, geburtsdatum: '1955-05-05', rvVerzicht: 'ja', studienArt: 'dual' }),
+      student({
+        ...full,
+        status: 'student',
+        geburtsdatum: '1955-05-05',
+        rvVerzicht: 'ja',
+        studienArt: 'dual',
+      }),
       werkstudent({ agMonatsentgelt: '900.00' }),
       '120 (p) · 3121 (p)',
       '119 (p) · 3321 (p)',

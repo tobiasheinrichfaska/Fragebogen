@@ -114,12 +114,20 @@ describe.each(kinds)('%s of an Arbeitnehmer: only a running main job counts', (k
     }
   });
 
-  it('is named in a hint as well', () => {
-    const id = kind === 'Praktikum' ? 'praktikumBerufsmaessig' : 'kurzfristigOhneHauptberuf';
-    if (kind === 'Werkstudent') return;
-    expect(hints(p(nurMinijob), a())).toContain(id);
-    expect(hints(p(hauptberufSpaeter), a())).toContain(id);
-    expect(hints(p(hauptberuf), a())).not.toContain(id);
+  // A Werkstudent job has no such hint: there only the proposal asks for the check.
+  const hintId = {
+    Aushilfe: 'kurzfristigOhneHauptberuf',
+    Praktikum: 'praktikumBerufsmaessig',
+  }[kind];
+  it(hintId === undefined ? 'is named in no hint' : 'is named in a hint as well', () => {
+    const named = (other: Answers) =>
+      hints(p(other), a()).filter((id) =>
+        ['kurzfristigOhneHauptberuf', 'praktikumBerufsmaessig'].includes(id),
+      );
+    const expected = hintId === undefined ? [] : [hintId];
+    expect(named(nurMinijob)).toEqual(expected);
+    expect(named(hauptberufSpaeter)).toEqual(expected);
+    expect(named(hauptberuf)).toEqual([]);
   });
 });
 

@@ -989,7 +989,13 @@ describe('a student job of less than a week', () => {
       '110 · 0000',
     ],
     ['Werkstudent', student(), messe(), [], '110 · 0000'],
-    ['Werkstudent, Zeit im Vorjahr', student(vierMonate), messe(), [], '110 · 0000'],
+    [
+      'Werkstudent, Zeit im Vorjahr',
+      student({ artLautVereinbarung: 'werkstudent', ...vierMonate }),
+      messe(),
+      [],
+      '110 · 0000',
+    ],
     [
       'Werkstudent im Urlaubssemester: nur Hinweis',
       student({ urlaubssemester: true }),
