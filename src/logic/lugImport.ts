@@ -18,8 +18,10 @@ import {
 } from './exportMapping';
 import { fieldsById } from './form';
 import { valuesOf } from './hints';
-import type { FormDefinition, Questionnaire } from './model';
+import { shortened, shortLabel } from './issues';
+import type { FieldId, FormDefinition, Questionnaire } from './model';
 import { listCodesOf, listEntryOf, listOf, optionsOf } from './options';
+import { NOT_IN_FILE, payrollFactsOf, saysNothing } from './payrollFacts';
 import { encodeWindows1252 } from './windows1252';
 
 export interface SheetRow {
@@ -98,13 +100,14 @@ const baseName = (name: string) => {
   return open < 0 ? name : name.slice(0, open).trim();
 };
 
+/** `from`: the fields whose answer it is. */
 type Resolved =
   /** `check`: the proposal the value comes from, when it needs a closer look. */
-  | { text: string; note?: string; check?: DerivationResult }
+  | { text: string; note?: string; check?: DerivationResult; from?: readonly FieldId[] }
   | { empty: true }
   /** An input the Kanzlei has not filled in (its label). */
   | { missing: string }
-  | { problem: string };
+  | { problem: string; from?: readonly FieldId[] };
 
 function format(text: string, value: ExportValue): Resolved {
   switch (value.format ?? 'text') {
@@ -150,6 +153,7 @@ function writable(result: Resolved): Resolved {
   return encoded.ok
     ? result
     : {
+        ...(result.from === undefined ? {} : { from: result.from }),
         problem: `„${result.text}“ enthält Zeichen, die die Importdatei nicht darstellen kann (${encoded.unsupported.join(', ')}) – bitte von Hand eintragen`,
       };
 }
@@ -250,6 +254,14 @@ function resolverFor(
     table !== undefined && Object.hasOwn(table, key) ? table[key] : undefined;
 
   const resolve = (value: ExportValue): Resolved => {
+    const result = converted(value);
+    const read = value.field === undefined ? value.sum : [value.field];
+    return read !== undefined && ('text' in result || 'problem' in result)
+      ? { ...result, from: read }
+      : result;
+  };
+
+  const converted = (value: ExportValue): Resolved => {
     if (value.when !== undefined && !applies(value.when)) return { empty: true };
     const found = source(value);
     if (!('text' in found)) return found;
@@ -283,6 +295,7 @@ function resolverFor(
       ...escaped,
       ...(note === undefined ? {} : { note }),
       ...(found.check === undefined ? {} : { check: found.check }),
+      ...(found.from === undefined ? {} : { from: found.from }),
     };
   };
 
@@ -315,12 +328,13 @@ export function neededInputs(
   mapping: ExportMapping,
   entered: Readonly<Record<string, string>> = {},
 ): NeededInput[] {
-  const { values, recordState, applies, fields, inputValue } = resolverFor(
-    questionnaire,
-    definition,
-    mapping,
-    entered,
-  );
+  return neededBy(resolverFor(questionnaire, definition, mapping, entered), mapping);
+}
+
+function neededBy(
+  { values, recordState, applies, fields, inputValue }: ReturnType<typeof resolverFor>,
+  mapping: ExportMapping,
+): NeededInput[] {
   const used = new Set(
     mapping.records
       .filter((record) => recordState(record) === 'written')
@@ -358,6 +372,30 @@ const NUMBER_MESSAGES: Readonly<
   entered: () => 'Die eingetragene Mitarbeiternummer muss 1 bis 5 Ziffern haben.',
 };
 
+/**
+ * The answers a payroll needs that no value of the file and no line about one shows (`handled`), as
+ * lines of „Nicht übertragen“.
+ */
+function factsLeftOut(
+  definition: FormDefinition,
+  { values, fields }: Pick<ReturnType<typeof resolverFor>, 'values' | 'fields'>,
+  handled: ReadonlySet<FieldId>,
+): string[] {
+  return payrollFactsOf(definition.id).flatMap((fact) => {
+    const field = fields.get(fact.field);
+    const answer = values.valueOf(fact.field);
+    if (field === undefined || answer === null || handled.has(fact.field)) return [];
+    if (saysNothing(answer) && !(answer === false && fact.alsoNo === true)) return [];
+    if (fact.laterThan !== undefined) {
+      const start = values.valueOf(fact.laterThan);
+      if (typeof start !== 'string' || typeof answer !== 'string') return [];
+      if (answer.slice(0, 7) <= start.slice(0, 7)) return [];
+    }
+    const shown = shortened(displayValue(field, answer).replace(/\s*\n\s*/g, '; '), 300);
+    return [`Fragebogen – ${shortLabel(field.label)}: ${shown} – ${fact.reason ?? NOT_IN_FILE}`];
+  });
+}
+
 /** The safety question before the download: the number decides which employee the file changes. */
 export function employeeQuestion(
   title: string,
@@ -378,12 +416,10 @@ export function buildLugImport(
   mapping: ExportMapping,
   entries: LugEntries,
 ): LugImport {
-  const { recordState, resolve, rareCase } = resolverFor(
-    questionnaire,
-    definition,
-    mapping,
-    entries.inputs ?? {},
-  );
+  const resolver = resolverFor(questionnaire, definition, mapping, entries.inputs ?? {});
+  const { recordState, resolve, rareCase } = resolver;
+  // The answers the file or a line about it shows.
+  const handled = new Set<FieldId>();
 
   const sheet: SheetRow[] = [];
   const problems: string[] = [];
@@ -420,6 +456,11 @@ export function buildLugImport(
       // field stays out of the file, so the sheet shows them as empty too.
       const core = results.filter((_, i) => field.values[i]?.companion !== true);
       const nothingToWrite = core.every((r) => 'empty' in r);
+      if (!nothingToWrite) {
+        for (const result of results) {
+          if ('from' in result) result.from?.forEach((id) => handled.add(id));
+        }
+      }
       results.forEach((result, i) => {
         const sub = subs.length > 1 ? `${label} › ${subs[i] ?? ''}` : label;
         const value = field.values[i];
@@ -492,6 +533,8 @@ export function buildLugImport(
     }
   }
 
+  problems.push(...factsLeftOut(definition, resolver, handled));
+
   const checks = [...(rareCase ? [RARE_CASE] : []), ...doubtful.values()];
 
   const textOf = (value: ExportValue | undefined) => {
@@ -516,7 +559,7 @@ export function buildLugImport(
   if (entries.mode === undefined) {
     blocking.push('Bitte wählen: Mitarbeiter neu anlegen oder vorhandenen Mitarbeiter ergänzen.');
   }
-  for (const problem of neededInputs(questionnaire, definition, mapping, entries.inputs ?? {})) {
+  for (const problem of neededBy(resolver, mapping)) {
     if (problem.problem !== undefined) {
       blocking.push(`„${problem.input.label}“: ${problem.problem}.`);
     }

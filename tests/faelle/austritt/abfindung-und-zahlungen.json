@@ -14,6 +14,19 @@
         "agBeendigungsart": "aufhebungsvertrag",
         "agSonderfall": "keiner"
       }
+    },
+    "Betriebsbedingte Kündigung, Abfindung nach § 1a KSchG": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "kuendigungArbeitgeber",
+        "agSonderfall": "keiner",
+        "agEndeArbeitsverhaeltnis": "2026-12-31",
+        "agKuendigungArt": "ordentlich",
+        "agKuendigungZugang": "2026-11-30",
+        "agKuendigungsgrund": "betriebsbedingt",
+        "agAbfindung": "ja",
+        "agAbfindungGrundlage": "kschg1a"
+      }
     }
   },
   "faelle": [
@@ -222,6 +235,70 @@
         },
         "hinweise": {
           "vorruhestand": true
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-11",
+      "titel": "Abfindung nach § 1a KSchG, aber nie angeboten",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 1a KSchG"
+      },
+      "sachverhalt": "Die Abfindung setzt voraus, dass sie im Kündigungsschreiben angeboten wurde. Das wird verneint: Ein Hinweis fragt nach.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Betriebsbedingte Kündigung, Abfindung nach § 1a KSchG",
+          "antworten": {
+            "agAbfindungsangebot1a": false
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abfindung1aOhneAngebot": true
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-12",
+      "titel": "Abfindung nach § 1a KSchG, im Schreiben angeboten",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 1a KSchG"
+      },
+      "sachverhalt": "Die Angaben passen zusammen: kein Hinweis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Betriebsbedingte Kündigung, Abfindung nach § 1a KSchG",
+          "antworten": {
+            "agAbfindungsangebot1a": true
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["abfindung1aOhneAngebot"]
+      }
+    },
+    {
+      "id": "AU-AZ-13",
+      "titel": "Abfindung nach § 1a KSchG bei einer Kündigung wegen des Verhaltens",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 1a KSchG"
+      },
+      "sachverhalt": "§ 1a KSchG gilt nur für betriebsbedingte Kündigungen: Ein Hinweis fragt nach.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Betriebsbedingte Kündigung, Abfindung nach § 1a KSchG",
+          "antworten": {
+            "agKuendigungsgrund": "verhaltensbedingt"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abfindung1aOhneAngebot": true
         }
       }
     }

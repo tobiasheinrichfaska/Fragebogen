@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T15:00",
+  "revised": "2026-12-25T16:36",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -7734,6 +7734,28 @@
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, B 2.4"
     },
     {
+      "id": "praktikumNachweisOhnePflicht",
+      "when": {
+        "all": [
+          {
+            "field": "agUnterlagen",
+            "contains": "praktikumOrdnung"
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "praktikum"
+          },
+          {
+            "field": "agPraktikumArt",
+            "in": ["orientierung", "begleitend", "freiwillig"]
+          }
+        ]
+      },
+      "message": "Ein Nachweis über ein vorgeschriebenes Praktikum liegt vor, als Art des Praktikums ist aber keines angegeben, das vorgeschrieben ist. Bitte klären: Bei einem vorgeschriebenen Praktikum gelten andere Personengruppen- und Beitragsgruppenschlüssel, und der gesetzliche Mindestlohn gilt nicht.",
+      "source": "Rundschreiben Studenten und Praktikanten 2016; § 22 Abs. 1 S. 2 Nr. 1 MiLoG",
+      "showWhileFilling": true
+    },
+    {
       "id": "kurzfristigElternzeit",
       "when": {
         "all": [
@@ -7868,6 +7890,32 @@
       },
       "message": "Der angegebene Freiwilligen- oder Wehrdienst endet vor dem Beginn dieser Beschäftigung. Die Vorschläge zur Sozialversicherung rechnen aber mit einem laufenden Dienst, neben dem eine Aushilfe nicht berufsmäßig ist; danach kann sie es sein. Bitte den Status so angeben lassen, wie er bei Beginn der Beschäftigung ist, den Dienst bei den früheren Beschäftigungen eintragen lassen, wenn danach gefragt wird, und die Vorschläge danach ansehen.",
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.1 bis 2.3.3.3"
+    },
+    {
+      "id": "schulendeNachBeginn",
+      "when": {
+        "field": "status",
+        "equals": "schulende"
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["schulendeDatum", "agBeschaeftigungsbeginn"]
+      },
+      "message": "Die Schule endet laut Angabe erst nach dem Beginn der Beschäftigung (bei einer Änderung: nach dem Tag der Änderung). Bis dahin geht die Person noch zur Schule; neben einer allgemeinbildenden Schule fällt kein Beitrag zur Arbeitslosenversicherung an. Die Vorschläge zur Sozialversicherung rechnen aber mit beendeter Schule: Bitte die berufliche Situation in „Schülerin oder Schüler“ ändern lassen, die Vorschläge danach ansehen und zum Schulende neu prüfen.",
+      "source": "§ 27 Abs. 4 S. 1 Nr. 1 SGB III"
+    },
+    {
+      "id": "arbeitsuchendNachBeginn",
+      "when": {
+        "field": "status",
+        "equals": "arbeitslos"
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["arbeitsuchendSeit", "agBeschaeftigungsbeginn"]
+      },
+      "message": "Die Person ist laut Angabe erst nach dem Beginn der Beschäftigung arbeitslos oder arbeitsuchend gemeldet (bei einer Änderung: nach dem Tag der Änderung). Die Vorschläge zur Sozialversicherung rechnen aber schon mit der Meldung; sie macht eine Aushilfe über der Minijob-Grenze berufsmäßig. Bitte das Datum und die berufliche Situation am ersten Tag klären.",
+      "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.5"
     },
     {
       "id": "kurzfristigVorbeschaeftigung",
@@ -9391,6 +9439,15 @@
       "source": "§ 3 Nr. 21 EStG"
     },
     {
+      "id": "aktivrenteNichtBestaetigt",
+      "when": {
+        "field": "aktivrenteNichtAnderswo",
+        "equals": false
+      },
+      "message": "Steuerklasse VI, und die Person bestätigt nicht, dass die Aktivrente in keinem anderen Arbeitsverhältnis berücksichtigt wird: Ohne diese Bestätigung darf der Arbeitgeber die Aktivrente hier nicht berücksichtigen.",
+      "source": "§ 3 Nr. 21 EStG"
+    },
+    {
       "id": "ruhestandOhneRente",
       "when": {
         "all": [
@@ -9476,6 +9533,57 @@
       },
       "message": "Die Pension beginnt laut Angabe erst nach dem Beginn der Beschäftigung (bei einer Änderung: nach dem Tag der Änderung). Die Vorschläge zur Sozialversicherung rechnen aber schon mit ihr. Bitte die Angabe zur Pension in „Nein“ ändern lassen und die Vorschläge danach ansehen; ab dem Pensionsbeginn die Schlüssel neu prüfen und, wenn sie sich ändern, ummelden.",
       "source": "§ 5 Abs. 4 SGB VI, § 6 Abs. 1 Nr. 6 SGB V"
+    },
+    {
+      "id": "altersrenteVorDem60",
+      "when": {
+        "field": "rentenart",
+        "in": ["altersvoll", "altersteil", "versorgungswerkAlter"]
+      },
+      "test": {
+        "fn": "unter60Jahren",
+        "args": ["geburtsdatum", "renteSeit"]
+      },
+      "message": "Eine Altersrente vor dem 60. Geburtstag passt nicht zum Geburtsdatum: Vorher beginnt keine Altersrente der gesetzlichen Rentenversicherung und in der Regel auch keine eines Versorgungswerks. Bitte Geburtsdatum, Art und Beginn der Rente prüfen – vielleicht ist es eine Rente wegen Erwerbsminderung oder eine Hinterbliebenenrente. Von der Art hängen die Beiträge zur Sozialversicherung ab.",
+      "source": "§§ 35 bis 38, 40, 236 bis 238 SGB VI",
+      "showWhileFilling": true
+    },
+    {
+      "id": "pensionVorDem60",
+      "when": {
+        "field": "pensionArt",
+        "equals": "alter"
+      },
+      "test": {
+        "fn": "unter60Jahren",
+        "args": ["geburtsdatum", "pensionSeit"]
+      },
+      "message": "Eine Pension wegen Alters vor dem 60. Geburtstag gibt es nur in wenigen Laufbahnen, zum Beispiel bei der Bundeswehr. Bitte Geburtsdatum, Art und Beginn der Pension prüfen: Von der Art hängen die Beiträge zur Rentenversicherung ab.",
+      "source": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI",
+      "showWhileFilling": true
+    },
+    {
+      "id": "renteVorGeburt",
+      "when": {
+        "all": [
+          {
+            "field": "bezugRente",
+            "equals": true
+          },
+          {
+            "not": {
+              "field": "rentenart",
+              "in": ["altersvoll", "altersteil", "versorgungswerkAlter"]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["geburtsdatum", "renteSeit"]
+      },
+      "message": "Die Rente beginnt laut Angabe vor der Geburt der Person: Bitte Geburtsdatum und Beginn der Rente prüfen.",
+      "showWhileFilling": true
     },
     {
       "id": "hinterbliebeneEigeneRente",
@@ -9829,6 +9937,50 @@
       },
       "message": "Kinder, die voraussichtlich nicht digital abrufbar sind: nach dem Abruf beim Bundeszentralamt für Steuern die Nachweise prüfen. Stief- und Adoptivkinder zählen nicht, wenn sie bei der Heirat oder Adoption die Altersgrenzen des § 25 Abs. 2 SGB XI schon erreicht hatten; Stiefkinder auch dann nicht, wenn sie vorher nicht in den gemeinsamen Haushalt aufgenommen wurden.",
       "source": "§ 55a, § 55 Abs. 4 SGB XI"
+    },
+    {
+      "id": "kinderFreibetragOhneKinder",
+      "when": {
+        "all": [
+          {
+            "field": "kinder",
+            "equals": false
+          },
+          {
+            "any": [
+              {
+                "field": "steuerklasse",
+                "equals": "2"
+              },
+              {
+                "all": [
+                  {
+                    "field": "kinderfreibetraege",
+                    "answered": true
+                  },
+                  {
+                    "any": [
+                      {
+                        "not": {
+                          "field": "kinderfreibetraege",
+                          "startsWith": "0"
+                        }
+                      },
+                      {
+                        "field": "kinderfreibetraege",
+                        "startsWith": "0,"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Bei der Steuerklasse sind Kinderfreibeträge oder Steuerklasse II angegeben, bei „Kinder“ aber „Nein“. Beides gibt es nur mit einem Kind; ausnahmsweise ist ein Freibetrag auf Stief- oder Großeltern übertragen. Bitte klären: Ohne Kinder fällt ab 23 Jahren der Zuschlag zur Pflegeversicherung an, mit Kindern nicht.",
+      "source": "§ 32 Abs. 6, § 24b EStG; § 55 Abs. 3 SGB XI",
+      "showWhileFilling": true
     },
     {
       "id": "kinderNichtGefragt",
@@ -10785,6 +10937,115 @@
       "showWhileFilling": true
     },
     {
+      "id": "befristungKuerzerAlsAusbildung",
+      "when": {
+        "field": "agBeschaeftigungsart",
+        "in": ["ausbildung", "dualesStudium"]
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agAusbildungEnde", "agBefristetBis"]
+      },
+      "message": "Das Arbeitsverhältnis ist kürzer befristet, als die Ausbildung laut Vertrag dauert: Bitte klären, welches Ende gilt. Eine Berufsausbildung endet mit der Ausbildungszeit oder der bestandenen Prüfung; eine eigene Befristung davor gibt es nicht.",
+      "source": "§ 21 Abs. 1, 2 BBiG",
+      "showWhileFilling": true
+    },
+    {
+      "id": "befristungLaengerAlsAusbildung",
+      "when": {
+        "field": "agBeschaeftigungsart",
+        "in": ["ausbildung", "dualesStudium"]
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agBefristetBis", "agAusbildungEnde"]
+      },
+      "message": "Das Arbeitsverhältnis ist länger befristet, als die Ausbildung laut Vertrag dauert: Bitte klären, welches Ende gilt. Arbeitet die Person nach der Ausbildung weiter, beginnt dann eine neue Beschäftigung mit anderem Personengruppenschlüssel (Ummeldung).",
+      "source": "§ 21 Abs. 1, 2, § 24 BBiG; § 12 DEÜV",
+      "showWhileFilling": true
+    },
+    {
+      "id": "arbeitstageAushilfeZuViele",
+      "when": {
+        "field": "agBeschaeftigungsart",
+        "equals": "kurzfristig"
+      },
+      "test": {
+        "fn": "mehrArbeitstageAlsKalendertage",
+        "args": ["agKurzfristigArbeitstage", "agBeschaeftigungsbeginn", "agKurzfristigBis"]
+      },
+      "message": "Für die Aushilfe sind mehr Arbeitstage angegeben, als sie Kalendertage dauert: Bitte die Arbeitstage und das Ende der Aushilfe prüfen. Von beidem hängt ab, ob die Beschäftigung kurzfristig ist.",
+      "source": "§ 8 Abs. 1 Nr. 2 SGB IV",
+      "showWhileFilling": true
+    },
+    {
+      "id": "arbeitstageVorbeschaeftigungZuViele",
+      "test": {
+        "fn": "mehrArbeitstageAlsKalendertage",
+        "args": ["vbArbeitstage", "vbVon", "vbBis"]
+      },
+      "message": "Bei einer früheren Beschäftigung dieses Jahres sind mehr Arbeitstage angegeben, als sie Kalendertage dauerte: Bitte die Angaben prüfen. Sie zählen bei der Zeitgrenze der kurzfristigen Beschäftigung mit.",
+      "source": "§ 8 Abs. 1 Nr. 2 SGB IV"
+    },
+    {
+      "id": "vollzeitWenigStunden",
+      "when": {
+        "field": "agArbeitszeitform",
+        "equals": "vollzeit"
+      },
+      "test": {
+        "fn": "wenigerAls35Wochenstunden",
+        "args": [
+          "agArbeitszeitmodell",
+          "agWochenstunden",
+          "agStdMo",
+          "agStdDi",
+          "agStdMi",
+          "agStdDo",
+          "agStdFr",
+          "agStdSa",
+          "agStdSo",
+          "agAbrufWochenstunden",
+          "agMonatsstunden",
+          "agJahresstunden",
+          "agStundenZyklus",
+          "agZyklusWochen"
+        ]
+      },
+      "message": "Vollzeit mit weniger als 35 Wochenstunden: Das passt nur, wenn es die übliche volle Arbeitszeit im Betrieb ist (in einer Ausbildung mit der Berufsschule gerechnet). Bitte klären, ob es Teilzeit ist; der Tätigkeitsschlüssel der Meldung unterscheidet beides.",
+      "source": "DEÜV Anlage 5",
+      "showWhileFilling": true
+    },
+    {
+      "id": "teilzeitVieleStunden",
+      "when": {
+        "field": "agArbeitszeitform",
+        "equals": "teilzeit"
+      },
+      "test": {
+        "fn": "mindestens40Wochenstunden",
+        "args": [
+          "agArbeitszeitmodell",
+          "agWochenstunden",
+          "agStdMo",
+          "agStdDi",
+          "agStdMi",
+          "agStdDo",
+          "agStdFr",
+          "agStdSa",
+          "agStdSo",
+          "agAbrufWochenstunden",
+          "agMonatsstunden",
+          "agJahresstunden",
+          "agStundenZyklus",
+          "agZyklusWochen"
+        ]
+      },
+      "message": "Teilzeit mit 40 oder mehr Wochenstunden: Das passt nur, wenn die übliche volle Arbeitszeit im Betrieb noch länger ist. Bitte klären, ob es Vollzeit ist; der Tätigkeitsschlüssel der Meldung unterscheidet beides.",
+      "source": "DEÜV Anlage 5; § 2 Abs. 1 TzBfG",
+      "showWhileFilling": true
+    },
+    {
       "id": "sachgrundlosVorbeschaeftigung",
       "when": {
         "all": [
@@ -11412,6 +11673,46 @@
       },
       "message": "Die Person hat eine Pauschalsteuer angegeben und wurde deshalb nicht nach Dienstverhältnis, Steuerklasse und Kirchensteuer gefragt. Nach den Angaben des Arbeitgebers gelten aber die Lohnsteuermerkmale: Für die erste Abrechnung bei der Person erfragen; ohne ihre Angabe zum Dienstverhältnis gilt Steuerklasse VI.",
       "source": "§ 39c Abs. 1, § 39e Abs. 4, § 40a EStG"
+    },
+    {
+      "id": "steuerklasse6OhneAnderenArbeitgeber",
+      "when": {
+        "all": [
+          {
+            "field": "dienstverhaeltnis",
+            "equals": "weiteres"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "field": "weitereBeschaeftigung",
+                  "equals": true
+                },
+                {
+                  "field": "bezugPension",
+                  "equals": true
+                },
+                {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                },
+                {
+                  "field": "ruhendeBeschaeftigung",
+                  "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                },
+                {
+                  "field": "status",
+                  "in": ["beamter", "ausbildungAnderswo", "dienst"]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "message": "Als Dienstverhältnis ist „ein weiteres“ (Steuerklasse VI) angegeben, aber weder ein anderer Arbeitgeber noch eine Pension. Das passt, wenn die Person eine Betriebsrente erhält, von der Lohnsteuer abgezogen wird. Sonst ist es das erste Dienstverhältnis: Mit Steuerklasse VI würde zu viel Lohnsteuer einbehalten. Bitte klären.",
+      "source": "§ 38b Abs. 1 S. 2 Nr. 6 EStG",
+      "showWhileFilling": true
     },
     {
       "id": "pauschalsteuerArt",
@@ -12123,6 +12424,16 @@
       },
       "message": "Als gleichgestellt angegeben, aber mit einem Grad der Behinderung unter 30: Außerhalb einer Ausbildung oder beruflichen Orientierung setzt die Gleichstellung mindestens 30 voraus – Nachweis ansehen.",
       "source": "§ 2 Abs. 3, § 151 Abs. 4 SGB IX",
+      "showWhileFilling": true
+    },
+    {
+      "id": "schwerbehinderungAbgelaufen",
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agBeschaeftigungsbeginn", "agSbGueltigBis"]
+      },
+      "message": "Der Ausweis oder Bescheid über die Schwerbehinderung oder Gleichstellung ist vor dem ersten Tag abgelaufen: Bitte einen gültigen Nachweis zeigen lassen. Gilt die Feststellung nicht mehr, die Angabe zur Schwerbehinderung ändern.",
+      "source": "§ 152 Abs. 5, § 151 Abs. 2 SGB IX",
       "showWhileFilling": true
     },
     {

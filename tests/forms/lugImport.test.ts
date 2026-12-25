@@ -1220,3 +1220,59 @@ describe('the box of an input with a list', () => {
     expect(inputText(tk, picked)).toBe(tk.value);
   });
 });
+
+// December 2026: an answer the payroll needs is never passed over, whatever the mapping lacks.
+describe('answers that stand in no field of the import file', () => {
+  const facts = (person: Answers, employer: Answers = {}, change?: (m: ExportMapping) => void) => {
+    const used = mapping();
+    change?.(used);
+    return buildLugImport(
+      questionnaire({ ...PERSON, ...person }, { ...EMPLOYER, ...employer }),
+      definition,
+      used,
+      { mandantennummer: '10001', mode: 'neu' },
+    ).problems.filter((line) => line.startsWith('Fragebogen – '));
+  };
+  const TICKET = [{ rowId: 'r1', sbArt: 'ticket', sbHinweis: 'Deutschlandticket' }];
+  const labelOf = (id: string) =>
+    definition.sections.flatMap((s) => s.fields).find((f) => f.id === id)?.label ?? id;
+
+  it('names pay besides the regular pay with its answer', () => {
+    const lines = facts(
+      {},
+      {
+        agEinmalzahlungen: [
+          { rowId: 'r1', ezArt: 'weihnachtsgeld', ezBetrag: '1.000,00', ezAnspruch: true },
+        ],
+        agSachbezuege: TICKET,
+      },
+    );
+    expect(lines).toHaveLength(2);
+    expect(lines.find((line) => line.includes(labelOf('agEinmalzahlungen')))).toContain('1.000,00');
+    expect(lines.find((line) => line.includes(labelOf('agSachbezuege')))).toMatch(
+      /Deutschlandticket – steht nicht in der Importdatei/,
+    );
+  });
+
+  it('says nothing about answers that say there is nothing', () => {
+    expect(facts({}, { agBav: 'keine', agSozialkasse: 'nein', agVwl: false })).toEqual([]);
+  });
+
+  it('names a later start of the vermögenswirksame Leistungen only', () => {
+    const since = (month: string) => facts({}, { agVwl: true, agVwlSeit: month });
+    expect(since('11.2026')).toEqual([]);
+    expect(since('01.2027')).toEqual([
+      expect.stringMatching(/Januar 2027 – der Vertrag beginnt erst nach der Beschäftigung/),
+    ]);
+  });
+
+  it('leaves an answer to the file once the mapping writes it', () => {
+    const written = facts({}, { agVwl: true, agVwlSeit: '01.2027' }, (used) => {
+      used.records.push({
+        mask: 'X',
+        fields: [{ name: 'Beginn', values: [{ field: 'agVwlSeit', format: 'month' }] }],
+      });
+    });
+    expect(written).toEqual([]);
+  });
+});

@@ -331,3 +331,54 @@ export const SOFORTMELDUNG: Cast = {
   person: { ...PERSON, geburtsdatum: '1990-05-17' },
   arbeitgeber: { ...EMPLOYER, agBranche: 'bau', agBeschaeftigungsbeginn: '2026-03-01' },
 };
+
+/** The monthly report with one person and one marked day of absence ("YYYY-MM-DD:mark"). */
+export const LOHNMELDUNG = (month: string, day: string): Cast => ({
+  arbeitgeber: {
+    abrechnungsmonat: month,
+    agFirma: 'Muster GmbH',
+    agBetriebsnummer: '12345671',
+    mandantennummer: '10001',
+    ansprechpartner: 'Max Muster',
+    mitarbeitende: row({
+      maName: 'Musterfrau, Erika',
+      maVerguetungsart: 'monatsentgelt',
+      maVerguetung: '2500.00',
+      maFehltage: [day],
+    }),
+    fragVormonat: false,
+  },
+});
+export const SEPA_MANDAT: Cast = {
+  kontoinhaber: {
+    zahlungsempfaenger: 'Muster-Kanzlei',
+    zahlungsempfaengerGlaeubigerId: 'DE98ZZZ09999999999',
+    vertragMit: 'Muster GmbH',
+    mandatKontoinhaberArt: 'identisch',
+    mandatZahlungsart: 'wiederkehrend',
+    weitereKontoinhaber: false,
+    anschriftAusland: false,
+    kontoinhaberStrasse: 'Musterweg 1',
+    postleitzahl: '12345',
+    kontoinhaberOrt: 'Musterstadt',
+    iban: 'DE89370400440532013000',
+    unterzeichnerName: 'Max Muster',
+    unterschriftOrt: 'Musterstadt',
+    unterschriftDatum: '2026-11-05',
+  },
+};
+export const STEUERFREIGABE: Cast = {
+  kanzlei: {
+    mandantName: 'Erika Musterfrau',
+    vorlageDatum: '2026-11-05',
+    erklaerungen: ['est'],
+    veranlagung: 'einzel',
+  },
+  mandant: {
+    zustimmungMandant: 'Erika Musterfrau',
+    zustimmungSchreibenVom: '2026-11-05',
+    zustimmungErklaerungen: ['est'],
+    zustimmungVeranlagung: 'einzel',
+    unterzeichnerName: 'Erika Musterfrau',
+  },
+};

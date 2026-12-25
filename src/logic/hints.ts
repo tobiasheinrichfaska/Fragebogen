@@ -24,6 +24,7 @@ import {
   type ShortTermJob,
 } from './kurzfristig';
 import { columnShown } from './normalize';
+import { availableOptions } from './optionConditions';
 import { listCodesOf, optionsOf, validityByName, validityNote, validOn } from './options';
 import type {
   CheckHint,
@@ -2617,6 +2618,62 @@ const wenigerAls15Wochenstunden: HintTest = {
 };
 
 /**
+ * The weekly hours of this job by its working-time answers, against what is usual for full or part
+ * time (December 2026): for hints only, the usual full time of a business is not asked. Arguments: the
+ * working-time model with its hours as in `werkstudentenprivilegNachArbeitszeit`, hours and weeks of a
+ * shift cycle.
+ */
+function wochenstunden(bound: string, holds: (hours: number) => boolean): HintTest {
+  return {
+    args: ['choice', ...Array<FieldType>(13).fill('number')],
+    describe: ([modell = '']) => `nach den Wochenstunden laut „${modell}“ ${bound} vorliegen`,
+    run: ([modell, ...rest]) => {
+      const own = weeklyHours(modell, rest.slice(0, 11), rest.slice(11));
+      return own === undefined
+        ? undefined
+        : { holds: holds(own), detail: [`${hours(own)} Wochenstunden.`] };
+    },
+  };
+}
+
+/**
+ * More working days than calendar days from the first to the last day of a job (December 2026).
+ * Arguments: the days, the start and the end — of this job, which counts from its first entry when it
+ * only changes, or as columns of a table, where the first such row is named.
+ */
+const mehrArbeitstageAlsKalendertage: HintTest = {
+  args: ['number', 'date', 'date'],
+  describe: ([tage = '', von = '', bis = '']) =>
+    `„${tage}“ mehr ist als die Zahl der Kalendertage von „${von}“ bis „${bis}“`,
+  run: ([tage, von, bis], takenUp) => {
+    const rows: [FieldValue | undefined, FieldValue | undefined, FieldValue | undefined][] =
+      Array.isArray(tage)
+        ? tage.map((days, i) => [days, column(von)[i], column(bis)[i]])
+        : [[tage, takenUp ?? von, bis]];
+    const known = rows.flatMap(([days, from, until]) => {
+      const [worked, start, end] = [
+        numberOrUndefined(days),
+        isoOrUndefined(from),
+        isoOrUndefined(until),
+      ];
+      return worked === undefined || start === undefined || end === undefined || end < start
+        ? []
+        : [{ worked, start, end, days: dayNumber(end) - dayNumber(start) + 1 }];
+    });
+    if (known.length === 0) return undefined;
+    const wrong = known.find((job) => job.worked > job.days);
+    return {
+      holds: wrong !== undefined,
+      detail: wrong
+        ? [
+            `${wrong.worked} Arbeitstage vom ${formatGermanDate(wrong.start)} bis ${formatGermanDate(wrong.end)}, das sind ${wrong.days} Kalendertage.`,
+          ]
+        : [],
+    };
+  },
+};
+
+/**
  * The agreed weekly hours give a claim above a limit of the monthly pay although the stated pay keeps
  * it: at least the pay the person is legally entitled to counts, not a lower one paid (Geringfügigkeits-
  * Richtlinien 2026 B 2.2.1; for the Übergangsbereich docs/rechtliches.md § 12). The hours are paid with the
@@ -3810,6 +3867,9 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   mehrAls26WochenUeber20Stunden,
   wenigerAls15Wochenstunden,
   mindestens15Wochenstunden: negated(wenigerAls15Wochenstunden),
+  wenigerAls35Wochenstunden: wochenstunden('weniger als 35 Wochenstunden', (own) => own < 35),
+  mindestens40Wochenstunden: wochenstunden('mindestens 40 Wochenstunden', (own) => own >= 40),
+  mehrArbeitstageAlsKalendertage,
   rechtsanspruchUeberGeringfuegigkeitsgrenze: rechtsanspruchUeber('minijob'),
   rechtsanspruchUeberUebergangsbereich: rechtsanspruchUeber('uebergangsbereich'),
   rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige: ohneKurzfristige(
@@ -3938,6 +3998,24 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
             detail: [`Alter am Stichtag: ${ageOn(birth, on)} Jahre.`],
           }
         : undefined,
+  },
+  // Nobody draws an old-age pension of the statutory pension insurance before 60 (§§ 236a, 237, 237a, 238
+  // SGB VI, the lowest limits; December 2026). A pension from before the birth is one more mistyped date.
+  unter60Jahren: {
+    args: ['date', 'date'],
+    describe: ([birth = '', on = '']) => `laut „${birth}“ am „${on}“ noch keine 60 Jahre alt`,
+    run: ([birth, on]) => {
+      const [born, day] = [isoOrUndefined(birth), isoOrUndefined(on)];
+      if (born === undefined || day === undefined) return undefined;
+      if (day < born) {
+        return {
+          holds: true,
+          detail: [`${formatGermanDate(day)} liegt vor der Geburt am ${formatGermanDate(born)}.`],
+        };
+      }
+      const age = ageOn(born, day);
+      return { holds: age < 60, detail: [`Alter am ${formatGermanDate(day)}: ${age} Jahre.`] };
+    },
   },
   // No Krankengeld without six weeks of continued pay (§ 44 Abs. 2 S. 1 Nr. 3 SGB V). The EFZG pays
   // only after four weeks (§ 3 Abs. 3), so a job limited in advance to less than ten weeks has none
@@ -4383,6 +4461,7 @@ export function checkHints(questionnaire: Questionnaire, definition: FormDefinit
     ...[
       ...written('fromRoleMore', fromRoleHints(questionnaire, definition, valueOf)),
       ...written('prefilledLaterMore', prefilledLaterHints(questionnaire, definition)),
+      ...written('paperMore', paperHints(questionnaire, definition, results)),
     ].map(({ id, message, detail }) => ({ id, message, detail })),
   ];
 }
@@ -4619,6 +4698,58 @@ function fromRoleHints(
     });
   }
   return results;
+}
+
+/**
+ * A ticked answer whose own condition does not hold (`showIf` of an option, e.g. „Rentenbescheid“ next to
+ * „keine Rente“): it is not offered then, but whoever filled in first, or changed an answer afterwards,
+ * still holds it (December 2026). One hint per question names them all, but for those a hint of the form
+ * names already. Only once every role the condition names has a part.
+ */
+function paperHints(
+  questionnaire: Questionnaire,
+  definition: FormDefinition,
+  told: readonly HintResult[],
+): FieldHint[] {
+  const ids = new Set(told.map((hint) => hint.id));
+  const named = new Set<string>();
+  for (const { id, when } of definition.checkHints ?? []) {
+    if (!when || !ids.has(id)) continue;
+    forEachLeaf(when, '$', (leaf) => {
+      if ('contains' in leaf) named.add(`${leaf.field} ${String(leaf.contains)}`);
+    });
+  }
+  const dataOf = (role: RoleId) => currentPart(questionnaire, role)?.data;
+  return [...fieldsById(definition).values()].flatMap((field) => {
+    const own = dataOf(field.role);
+    const chosen = own?.[field.id];
+    if (field.type !== 'multiChoice' || !own || !Array.isArray(chosen)) return [];
+    if (visibility(definition, field.role, own).get(field.id) !== true) return [];
+    const offered = new Set(
+      availableOptions(definition, field, own, dataOf).map((option) => option.id),
+    );
+    const wrong = optionsOf(field).filter(
+      ({ id }) =>
+        (chosen as readonly FieldValue[]).includes(id) &&
+        !offered.has(id) &&
+        !named.has(`${field.id} ${id}`),
+    );
+    if (wrong.length === 0) return [];
+    return [
+      {
+        id: `notOffered:${field.id}`,
+        field: field.id,
+        text: () => ({
+          message:
+            `Bei „${shortLabel(field.label)}“ ist angekreuzt, was nicht zu den übrigen Angaben passt: ` +
+            'Die Angabe, zu der es gehört, lautet anders oder wurde nicht erfragt. Bitte klären, was stimmt.',
+          detail: [
+            `Angekreuzt: ${firstNamed(wrong.map((option) => `„${shortLabel(option.label)}“`)).join(', ')}.`,
+          ],
+        }),
+      },
+    ];
+  });
 }
 
 /**

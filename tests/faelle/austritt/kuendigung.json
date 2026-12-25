@@ -442,6 +442,52 @@
           "neueFassungNoetig": true
         }
       }
+    },
+    {
+      "id": "AU-KU-20",
+      "titel": "Fristlos, Ende erst nach dem Zugang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 626 BGB"
+      },
+      "sachverhalt": "Eine fristlose Kündigung wirkt mit dem Zugang. Endet das Arbeitsverhältnis erst einen Tag später, fragt ein Hinweis nach.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agEndeArbeitsverhaeltnis": "2026-12-16",
+            "agKuendigungArt": "fristlos",
+            "agKuendigungZugang": "2026-12-15"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fristlosMitSpaeteremEnde": true
+        }
+      }
+    },
+    {
+      "id": "AU-KU-21",
+      "titel": "Fristlos, Ende am Tag des Zugangs",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 626 BGB"
+      },
+      "sachverhalt": "So wirkt eine fristlose Kündigung: kein Hinweis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agEndeArbeitsverhaeltnis": "2026-12-15",
+            "agKuendigungArt": "fristlos",
+            "agKuendigungZugang": "2026-12-15"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["fristlosMitSpaeteremEnde"]
+      }
     }
   ]
 }

@@ -12,7 +12,7 @@ import { normalizeFieldValue } from '../../src/logic/normalize';
 import type { ExportMapping } from '../../src/logic/exportMapping';
 import { fieldsById, visibility } from '../../src/logic/form';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
-import { activeExclusions, checkHints } from '../../src/logic/hints';
+import { activeExclusions, checkHints, fillingHints } from '../../src/logic/hints';
 import type { FieldDefinition, FormDefinition, Questionnaire } from '../../src/logic/model';
 import { optionsOf } from '../../src/logic/options';
 import {
@@ -33,6 +33,21 @@ export type Cast = Readonly<Record<string, Answers>>;
 type Named = Map<string, Set<string>>;
 
 const WHOLE_LEAVES = ['answered', 'greaterThan', 'onOrBefore', 'startsWith', 'inSet'];
+
+/** The fields a piece of a definition or a mapping names, whatever it asks about them. */
+export function fieldsNamed(node: unknown, into = new Set<string>()): ReadonlySet<string> {
+  if (Array.isArray(node)) for (const item of node) fieldsNamed(item, into);
+  else if (typeof node === 'object' && node !== null) {
+    for (const [key, value] of Object.entries(node)) {
+      if ((key === 'field' || key === 'valueFrom') && typeof value === 'string') into.add(value);
+      if ((key === 'args' || key === 'sum') && Array.isArray(value)) {
+        for (const id of value) into.add(String(id));
+      }
+      fieldsNamed(value, into);
+    }
+  }
+  return into;
+}
 
 /** Collects every field a piece of a definition or a mapping names, wherever it stands in it. */
 function collect(node: unknown, into: Named): Named {
@@ -106,6 +121,16 @@ export function namedByQuestions(definition: FormDefinition): Named {
     ],
     new Map(),
   );
+}
+
+/** Fields nothing but the conditions of other questions read. */
+export function gateFields(definition: FormDefinition, mapping?: ExportMapping): string[] {
+  const rules = namedByRules(definition, mapping);
+  const unread = new Set(unreadFields(definition, mapping).map(({ id }) => id.split('.')[0]));
+  return allFields(definition)
+    .filter(({ id, columns = [] }) => ![id, ...columns.map((c) => c.id)].some((f) => rules.has(f)))
+    .filter(({ id }) => !unread.has(id))
+    .map(({ id }) => id);
 }
 
 export interface Unread {
@@ -190,6 +215,20 @@ export function fill(form: RegisteredForm, cast: Cast): Filled {
   return { questionnaire, refused };
 }
 
+/** The same questionnaire after one role changed answers later, everything else kept as it was. */
+export function changedLater(form: RegisteredForm, filled: Filled, cast: Cast): Filled {
+  let { questionnaire } = filled;
+  const refused = [...filled.refused];
+  for (const [role, answers] of Object.entries(cast)) {
+    for (const [id, value] of Object.entries(answers)) {
+      const set = setValue(questionnaire, form, role, id, value);
+      if (set.ok) questionnaire = set.questionnaire;
+      else refused.push(`${id}: ${set.code}`);
+    }
+  }
+  return { questionnaire, refused };
+}
+
 // --- Messages -------------------------------------------------------------------------------------
 
 const doubtful = (results: readonly DerivationResult[]) =>
@@ -207,7 +246,10 @@ export function notAsked({ questionnaire, refused }: Filled, cast: Cast): string
   );
 }
 
-/** Everything the Kanzlei is told about a questionnaire besides the answers themselves. */
+/**
+ * Everything said about a questionnaire besides the answers themselves: to the Kanzlei, and to the role
+ * that filled in, which reads its hints before it signs.
+ */
 export function messages(form: RegisteredForm, filled: Filled): string[] {
   const { definition } = form;
   const { questionnaire, refused } = filled;
@@ -225,8 +267,12 @@ export function messages(form: RegisteredForm, filled: Filled): string[] {
   return [
     ...refused.map((line) => `refused ${line}`),
     ...checkHints(questionnaire, definition).map((hint) =>
-      [hint.id, hint.message, hint.detail ?? ''].join(' '),
+      [hint.id, hint.message, hint.detail.join(' ')].join(' '),
     ),
+    ...definition.roles
+      .filter(({ id }) => currentPart(questionnaire, id))
+      .flatMap(({ id }) => fillingHints(questionnaire, definition, id))
+      .map((hint) => [hint.id, hint.message, hint.detail.join(' ')].join(' ')),
     ...activeExclusions(questionnaire, definition).map((hint) => hint.message),
     ...contradictions(sealedLike, definition).map((c) => c.message),
     ...doubtful(proposals),
@@ -279,14 +325,16 @@ const TEXT_SAMPLES: Readonly<Record<string, string>> = {
 const firstAccepted = (column: FieldDefinition) =>
   samples(column).find((value) => normalizeFieldValue(column, value).ok) ?? null;
 
-/** Every option of a field, or the samples of a value; long official lists by their first entry. */
+/** Every option of a field, or the samples of a value; three entries of a long official list. */
 export function samples(field: FieldDefinition): unknown[] {
   switch (field.type) {
     case 'boolean':
       return [true, false];
     case 'choice': {
       const ids = optionsOf(field).map((option) => option.id);
-      return field.optionsFrom === undefined ? ids : ids.slice(0, 1);
+      return field.optionsFrom === undefined
+        ? ids
+        : [ids[0], ids[Math.floor(ids.length / 2)], ids.at(-1)];
     }
     case 'multiChoice':
       return optionsOf(field).map((option) => [option.id]);
@@ -329,17 +377,26 @@ export interface Tried {
   field: FieldDefinition;
   /** The questionnaire without an answer to the field. */
   without: Questionnaire;
-  answers: { name: string; questionnaire: Questionnaire; opens: boolean }[];
+  answers: { name: string; value: unknown; questionnaire: Questionnaire; opens: boolean }[];
+  /** The answer that opened the question ("field=answer"), empty where it was asked anyway. */
+  by: string;
+  /** Samples the app does not take, by name. */
+  refused: string[];
 }
 
 /** Answers that make it another case: each kind of employment has a case of its own. */
 const OTHER_CASE = new Set(['agBeschaeftigungsart', 'artLautVereinbarung', 'agPraktikumArt']);
 
 /**
- * Every question asked in this case, and those an answer opens (once each), with each of its answers:
- * one answer changed at a time, everything else as filled in.
+ * Every question asked in this case, and those an answer opens, with each of its answers: one answer
+ * changed at a time, everything else as filled in. An opened question is played once, `perOpener` once
+ * for every answer that opens it.
  */
-export function* everyAnswer(form: RegisteredForm, filled: Questionnaire): Generator<Tried> {
+export function* everyAnswer(
+  form: RegisteredForm,
+  filled: Questionnaire,
+  perOpener = false,
+): Generator<Tried> {
   const fields = allFields(form.definition);
   for (const { id: role } of form.definition.roles) {
     if (Object.keys(dataOf(filled, role)).length === 0) continue;
@@ -348,31 +405,38 @@ export function* everyAnswer(form: RegisteredForm, filled: Questionnaire): Gener
       const visible = visibleIn(form, q, role);
       return fields.filter((field) => field.role === role && visible.get(field.id) === true);
     };
-    let queue = asked(filled).map((field) => ({ field, base: filled }));
+    let queue = asked(filled).map((field) => ({ field, base: filled, by: '' }));
     while (queue.length > 0) {
       const next: typeof queue = [];
-      for (const { field, base } of queue) {
-        if (seen.has(field.id)) continue;
-        seen.add(field.id);
+      for (const { field, base, by } of queue) {
+        const key = perOpener ? `${field.id} ${by}` : field.id;
+        if (seen.has(key)) continue;
+        seen.add(key);
         const emptied = setValue(base, form, role, field.id, null);
         if (!emptied.ok) continue;
         const before = new Set(asked(base).map((f) => f.id));
+        const refused: string[] = [];
         const answers = samples(field).flatMap((value) => {
           const set = setValue(base, form, role, field.id, value);
-          if (!set.ok) return [];
+          if (!set.ok) {
+            refused.push(sampleName(value));
+            return [];
+          }
           const opened = asked(set.questionnaire).filter((f) => !before.has(f.id));
           if (!OTHER_CASE.has(field.id)) {
-            next.push(...opened.map((f) => ({ field: f, base: set.questionnaire })));
+            const opener = `${field.id}=${sampleName(value)}`;
+            next.push(...opened.map((f) => ({ field: f, base: set.questionnaire, by: opener })));
           }
           return [
             {
               name: sampleName(value),
+              value,
               questionnaire: set.questionnaire,
               opens: opened.length > 0,
             },
           ];
         });
-        yield { field, without: emptied.questionnaire, answers };
+        yield { field, without: emptied.questionnaire, answers, refused, by };
       }
       queue = next;
     }

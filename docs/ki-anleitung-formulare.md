@@ -276,6 +276,12 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   dieselben elf Stundenfelder wie bei `werkstudentenprivilegNachArbeitszeit`, dann die Spalte Stunden der
   weiteren Beschäftigungen, Stunden und Wochen eines Schichtzyklus: zusammen unter 15 Wochenstunden, die
   Grenze neben Arbeitslosengeld; ohne Stunden kein Ergebnis);
+  `wenigerAls35Wochenstunden` und `mindestens40Wochenstunden` (Auswahl, 13 Zahlen: das Arbeitszeitmodell, seine
+  elf Stundenfelder, Stunden und Wochen eines Schichtzyklus: so viele Wochenstunden laut Arbeitszeit, für
+  Hinweise zu Vollzeit und Teilzeit; ohne Stunden kein Ergebnis);
+  `unter60Jahren` (Datum, Datum: Geburtsdatum, Beginn einer Altersrente: an diesem Tag noch keine 60 oder noch nicht
+  geboren); `mehrArbeitstageAlsKalendertage` (Zahl, Datum, Datum: mehr Arbeitstage als Kalendertage vom Beginn bis
+  zum Ende; auch drei Spalten einer Tabelle);
   `rechtsanspruchUeberGeringfuegigkeitsgrenze` (Auswahl Arbeitszeitmodell und dieselben elf Stundenfelder,
   Stunden und Wochen eines Schichtzyklus, Stundenlohn, dann die Felder von `hoechstensGeringfuegigkeitsgrenze`: das
   angegebene Entgelt hält die Minijob-Grenze ein, die Wochenstunden ergeben mit dem Stundenlohn oder dem Mindestlohn
@@ -444,6 +450,9 @@ Feldtypen in der festen Reihenfolge; sie wird aus der App erzeugt und gilt, wenn
 - **`mehrAls26WochenUeber20Stunden`** 7: `date`, `date`, `number`, `date`, `date`, `choice`, `number`
 - **`wenigerAls15Wochenstunden`** 15: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
 - **`mindestens15Wochenstunden`** 15: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
+- **`wenigerAls35Wochenstunden`** 14: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
+- **`mindestens40Wochenstunden`** 14: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
+- **`mehrArbeitstageAlsKalendertage`** 3: `number`, `date`, `date`
 - **`rechtsanspruchUeberGeringfuegigkeitsgrenze`** 23: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
 - **`rechtsanspruchUeberUebergangsbereich`** 23: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
 - **`rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige`** 57: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`, `date`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
@@ -502,6 +511,7 @@ Feldtypen in der festen Reihenfolge; sie wird aus der App erzeugt und gilt, wenn
 - **`ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung`** 24: `money`, `money`, `money`, `money`, `boolean`, `choice`, `date`, `choice`, `date`, `choice`, `money`, `money`, `choice`, `choice`, `choice`, `choice`, `boolean`, `boolean` – wahlweise dahinter bis zu 6: `boolean`, `date`, `date`, `boolean`, `money`, `date`
 - **`listeneintragNichtGueltig`** 2: `text`, `date`
 - **`ab55Jahren`** 2: `date`, `date`
+- **`unter60Jahren`** 2: `date`, `date`
 - **`kuerzerAlsZehnWochen`** 4: `date`, `date`, `choice`, `boolean`
 - **`hoechstensGeringverdienergrenze`** 6: `money` – wahlweise dahinter bis zu 5: `date`, `choice`, `money`, `money`, `date`
 - **`keinArbeitsentgelt`** 6: `money`, `money` – wahlweise dahinter bis zu 4: `date`, `choice`, `money`, `money`
