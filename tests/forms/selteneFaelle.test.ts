@@ -73,6 +73,7 @@ const STUDENT_JOB = {
   vorbeschJahr: false,
   rvBefreiungWunsch: 'nein',
 };
+const JOBLESS = { status: 'arbeitslos', leistungArbeitslos: 'arbeitslosengeld' };
 const BONUS = { agMonatsentgelt: '7500.00', agUeberJaeg: true, agFirmenzahler: 'firmenzahler' };
 const PKV = {
   krankenversicherung: 'privat',
@@ -97,25 +98,28 @@ describe('common cases', () => {
     ['eine feste Stelle, deren Entgelt sich ändert', person(), employer(change)],
     ['eine feste Stelle nach der Schule', person({ status: 'schulende' }), employer()],
     ['eine feste Stelle nach der Familienzeit', person({ status: 'haushalt' }), employer()],
-    [
-      'eine feste Stelle aus dem Bezug von Arbeitslosengeld',
-      person({ status: 'arbeitslos', leistungArbeitslos: 'arbeitslosengeld' }),
-      employer(),
-    ],
+    ['eine feste Stelle aus dem Bezug von Arbeitslosengeld', person(JOBLESS), employer()],
     ['eine feste Stelle über 2.000 €', person(), employer({ agMonatsentgelt: '4000.00' })],
     ['über der JAEG, freiwillig versichert', person(), employer(BONUS)],
     ['über der JAEG, privat versichert', person(PKV), employer(BONUS)],
+    ['über der JAEG aus dem Bezug von Arbeitslosengeld', person(JOBLESS), employer(BONUS)],
+    [
+      'dasselbe in Vollzeit, deren Stunden nicht bekannt sind',
+      person(JOBLESS),
+      employer({
+        ...BONUS,
+        agArbeitszeitform: 'vollzeit',
+        agArbeitszeitmodell: 'anderes',
+        agWochenstunden: null,
+      }),
+    ],
     ['ein Minijob', person(MINI), minijob()],
     ['ein Minijob mit Befreiung', person({ ...MINI, rvBefreiungWunsch: 'ja' }), minijob()],
     ['ein Minijob, privat versichert', person({ ...MINI, ...PKV }), minijob()],
     ['ein Minijob einer Schülerin', pupil(MINI), minijob()],
     ['ein Minijob eines Studenten', student(MINI), minijob()],
     ['ein Minijob einer Hausfrau', person({ ...MINI, status: 'haushalt' }), minijob()],
-    [
-      'ein Minijob neben Arbeitslosengeld',
-      person({ ...MINI, status: 'arbeitslos', leistungArbeitslos: 'arbeitslosengeld' }),
-      minijob(),
-    ],
+    ['ein Minijob neben Arbeitslosengeld', person({ ...MINI, ...JOBLESS }), minijob()],
     [
       'ein Minijob neben der Hauptbeschäftigung',
       person({ ...MINI, ...withJobs(job()) }),
@@ -134,6 +138,11 @@ describe('common cases', () => {
       twoMonths(),
     ],
     ['eine Ausbildung', person({ status: 'schulende' }), training(allowance('900.00'))],
+    [
+      'eine Ausbildung mit 900 € als Monatsentgelt',
+      person({ status: 'schulende' }),
+      training({ agMonatsentgelt: '900.00' }),
+    ],
     ['ein Werkstudent', student(STUDENT_JOB), werkstudent()],
     [
       'ein Werkstudent nur in den Semesterferien',
@@ -225,11 +234,57 @@ describe('rare cases', () => {
     ],
     [
       'eine feste Stelle unter 15 Wochenstunden neben Arbeitslosengeld',
-      person({ status: 'arbeitslos', leistungArbeitslos: 'arbeitslosengeld' }),
+      person(JOBLESS),
       employer({ agWochenstunden: '12.00', agMonatsentgelt: '900.00' }),
     ],
     ['eine feste Stelle für 500 €', person(), employer({ agMonatsentgelt: '500.00' })],
+    ...['12.00', '14.99'].map((agWochenstunden): [string, Answers, Answers] => [
+      `über der JAEG mit ${agWochenstunden} Wochenstunden neben Arbeitslosengeld`,
+      person(JOBLESS),
+      employer({ ...BONUS, agWochenstunden }),
+    ]),
+    [
+      'über der JAEG in Teilzeit mit unbekannten Stunden neben Arbeitslosengeld',
+      person(JOBLESS),
+      employer({ ...BONUS, agArbeitszeitmodell: 'anderes', agWochenstunden: null }),
+    ],
+    [
+      'eine Ausbildung unter 15 Wochenstunden neben Arbeitslosengeld',
+      person(JOBLESS),
+      training({ ...allowance('900.00'), agWochenstunden: '12.00' }),
+    ],
     ['eine Ausbildung für 300 €', person(), training(allowance('300.00'))],
+    ...['0.00', '200.00', '325.00'].flatMap((amount): [string, Answers, Answers][] => [
+      [
+        `eine Ausbildung mit ${amount} € als Monatsentgelt`,
+        person(),
+        training({ agMonatsentgelt: amount }),
+      ],
+      [
+        `eine Ausbildung mit ${amount} € im Stundenlohn`,
+        person(),
+        training({
+          agEntgeltArt: 'stundenlohn',
+          agMonatsentgelt: null,
+          agErwartetMonat: amount,
+        }),
+      ],
+    ]),
+    ...['1958-01-15', '1962-06-06'].flatMap((geburtsdatum): [string, Answers, Answers][] => {
+      const retired = { geburtsdatum, bezugRente: true, rentenart: 'altersvoll' };
+      return [
+        [
+          `ein Werkstudent mit Altersvollrente, geboren ${geburtsdatum}`,
+          student({ ...STUDENT_JOB, ...retired }),
+          werkstudent(),
+        ],
+        [
+          `ein Pflichtpraktikum mit Altersvollrente, geboren ${geburtsdatum}`,
+          student({ artLautVereinbarung: 'praktikum', praktikumArt: 'pflicht', ...retired }),
+          praktikum({ agPraktikumArt: 'pflichtStudium' }),
+        ],
+      ];
+    }),
     [
       'eine noch offene Art der Beschäftigung',
       person(),

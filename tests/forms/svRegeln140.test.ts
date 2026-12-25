@@ -1024,20 +1024,27 @@ const CASES: Record<string, Row[]> = {
   ],
   'Arbeitslosengeld macht nur unter 15 Wochenstunden frei (§ 27 Abs. 5, § 138 Abs. 3 SGB III)': [
     ['14,99 Stunden', unemployed(), partTime('14.99'), '101 · 1101 (p)', '101 · 1101 (p)'],
-    ['15 Stunden', unemployed(), partTime('15.00'), '101 · 1101 (p)', '101 · 1111 (p)'],
+    ['15 Stunden', unemployed(), partTime('15.00'), '101 · 1101 (p)', '101 · 1111'],
     [
       'Vollzeit mit 40 Stunden',
       unemployed(),
       employer({ agArbeitszeitform: 'vollzeit', agWochenstunden: '40.00' }),
       '101 · 1101 (p)',
-      '101 · 1111 (p)',
+      '101 · 1111',
+    ],
+    [
+      'Ausbildung mit 40 Stunden',
+      unemployed(),
+      training({ agWochenstunden: '40.00' }),
+      '102 · 1101 (p)',
+      '102 · 1111',
     ],
     [
       '10 Stunden, 5 in einer anderen Beschäftigung',
       unemployed(otherMinijob('5.00')),
       partTime('10.00'),
       '101 · 1101 (p)',
-      '101 · 1111 (p)',
+      '101 · 1111',
     ],
     [
       '10 Stunden, die einer anderen Beschäftigung fehlen',

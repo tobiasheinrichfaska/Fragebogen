@@ -845,6 +845,24 @@ describe('Ausbildungsvergütung in a job that is no training', () => {
     expect(uebergang(job)).toMatchObject({ value: '0', check: false });
   });
 
+  // 500 € as monthly pay would be a Minijob (109 · 6100), so the key of a student job is open too.
+  it.each<[string, Answers, string]>([
+    ['Werkstudent', werkstudent(), '106 (p) · 0100'],
+    [
+      'Werkstudent with 25 hours',
+      werkstudent({ agVorlesungszeitStunden: '25.00' }),
+      '101 (p) · 1111',
+    ],
+    ['nur in den Semesterferien', werkstudent({ agNurSemesterferien: true }), '106 (p) · 0100'],
+    ['voluntary internship', praktikum(), '106 (p) · 0100'],
+    ['the same with 25 hours', praktikum({ agVorlesungszeitStunden: '25.00' }), '101 (p) · 1111'],
+  ])('asks for a check in the job of a student: %s', (_case, job, proposed) => {
+    const paid = { ...job, agMonatsentgelt: null, ...allowance('500.00') };
+    expect(proposals(student(), paid)).toBe(proposed);
+    const { pgr } = assess(student(), paid, form);
+    expect([pgr?.reason, ...(pgr?.detail ?? [])].join(' ')).toMatch(/102.*109/);
+  });
+
   it('names no amount without any pay either', () => {
     expect(uebergang(employer({ agEntgeltArt: 'keines' }))).toMatchObject({
       value: '?',

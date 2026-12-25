@@ -460,7 +460,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
 - **Arbeitslosengeld:** Der Anspruch setzt Arbeitslosigkeit voraus, also weniger als 15 Wochenstunden, mehrere
   Erwerbstätigkeiten zusammen (§ 138 Abs. 3 SGB III). Nur dann ist die Beschäftigung daneben
   arbeitslosenversicherungsfrei (§ 27 Abs. 5 SGB III; Geringfügigkeits-Richtlinien 2026 B 4) → AV 0; ab 15
-  Stunden oder in Vollzeit AV 1; Stunden unbekannt → AV 0. Immer prüfen.
+  Stunden oder in Vollzeit AV 1; Stunden unbekannt → AV 0. Prüfen, außer wenn
+  bekannte Stunden ab 15 es entscheiden.
 - **Altersvollrente oder Versorgung wegen Alters und kein Minijob:** Übersteigt ein als Minijob vorgesehenes
   Entgelt die Geringfügigkeitsgrenze, allein oder zusammengerechnet, gelten dieselben Personengruppen wie
   sonst: 119, vor der Regelaltersgrenze oder mit Verzicht 120 (DEÜV Anlage 2) → prüfen. Dasselbe gilt für

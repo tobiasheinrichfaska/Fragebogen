@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T10:11",
+  "revised": "2026-12-25T10:16",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -18303,6 +18303,42 @@
           }
         },
         {
+          "when": {
+            "all": [
+              {
+                "field": "agEntgeltArt",
+                "equals": "ausbildungsverguetung"
+              },
+              {
+                "field": "status",
+                "equals": "student"
+              },
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "check": true,
+          "reason": "Eine Ausbildungsvergütung ist angegeben, als Art der Beschäftigung aber keine Ausbildung: Ist es eine, gilt 102 (bis zur Geringverdienergrenze 121). Sonst entscheidet das Monatsentgelt, das noch fehlt: bis zur Geringfügigkeitsgrenze in der Regel ein Minijob (109, auch mit anderen Beitragsgruppen), darüber bleibt es beim Vorschlag."
+        },
+        {
           "value": "101",
           "reason": "Berufsbegleitendes oder duales Studium: Steht es mit der Beschäftigung in einem prägenden inneren Zusammenhang, gilt die Werkstudentenregel unabhängig von den Stunden nicht – versicherungspflichtig (Rundschreiben Studenten und Praktikanten Tz. A 1.4, 2.4). Ohne diesen Zusammenhang kann sie gelten (Tz. A 1.2.4 e); ist der Studiengang mit diesem Betrieb verzahnt, ist die Art der Beschäftigung „duales Studium“ (102).",
           "when": {
@@ -36165,8 +36201,7 @@
               "agStundenZyklus",
               "agZyklusWochen"
             ]
-          },
-          "check": true
+          }
         },
         {
           "value": "1",
@@ -43006,6 +43041,12 @@
             {
               "field": "status",
               "equals": "student"
+            },
+            {
+              "not": {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
             }
           ]
         },
@@ -43046,6 +43087,12 @@
             {
               "field": "status",
               "equals": "student"
+            },
+            {
+              "not": {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
             }
           ]
         }
@@ -43351,7 +43398,7 @@
         "label": "kein Arbeitsentgelt",
         "when": {
           "field": "agBeschaeftigungsart",
-          "in": ["svpflichtig", "minijob", "kurzfristig", "werkstudent"]
+          "in": ["svpflichtig", "minijob", "kurzfristig", "werkstudent", "ausbildung"]
         },
         "test": {
           "fn": "keinArbeitsentgelt",
@@ -43394,6 +43441,102 @@
             "bavBeitrag",
             "bavZuschuss",
             "avGueltigAb"
+          ]
+        }
+      },
+      {
+        "id": "geringverdienerMonatsentgelt",
+        "label": "Ausbildung mit einem Monatsentgelt bis zur Geringverdienergrenze",
+        "when": {
+          "field": "agBeschaeftigungsart",
+          "equals": "ausbildung"
+        },
+        "test": {
+          "fn": "hoechstensGeringverdienergrenze",
+          "args": [
+            "agMonatsentgelt",
+            "agBeschaeftigungsbeginn",
+            "agBav",
+            "bavBeitrag",
+            "bavZuschuss"
+          ]
+        }
+      },
+      {
+        "id": "geringverdienerErwartet",
+        "label": "Ausbildung mit einem erwarteten Verdienst bis zur Geringverdienergrenze",
+        "when": {
+          "field": "agBeschaeftigungsart",
+          "equals": "ausbildung"
+        },
+        "test": {
+          "fn": "hoechstensGeringverdienergrenze",
+          "args": [
+            "agErwartetMonat",
+            "agBeschaeftigungsbeginn",
+            "agBav",
+            "bavBeitrag",
+            "bavZuschuss"
+          ]
+        }
+      },
+      {
+        "id": "arbeitslosengeldUnter15Stunden",
+        "label": "feste Stelle oder Ausbildung mit weniger als 15 Wochenstunden neben Arbeitslosengeld",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "in": ["svpflichtig", "ausbildung"]
+            },
+            {
+              "field": "leistungArbeitslos",
+              "equals": "arbeitslosengeld"
+            }
+          ]
+        },
+        "test": {
+          "fn": "wenigerAls15Wochenstunden",
+          "args": [
+            "agArbeitszeitmodell",
+            "agWochenstunden",
+            "agStdMo",
+            "agStdDi",
+            "agStdMi",
+            "agStdDo",
+            "agStdFr",
+            "agStdSa",
+            "agStdSo",
+            "agAbrufWochenstunden",
+            "agMonatsstunden",
+            "agJahresstunden",
+            "jobStundenWoche",
+            "agStundenZyklus",
+            "agZyklusWochen"
+          ]
+        }
+      },
+      {
+        "id": "arbeitslosengeldStundenUnbekannt",
+        "label": "feste Stelle oder Ausbildung in Teilzeit neben Arbeitslosengeld, deren Wochenstunden nicht bekannt sind",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "in": ["svpflichtig", "ausbildung"]
+            },
+            {
+              "field": "leistungArbeitslos",
+              "equals": "arbeitslosengeld"
+            },
+            {
+              "field": "agArbeitszeitform",
+              "equals": "teilzeit"
+            },
+            {
+              "field": "agArbeitszeitmodell",
+              "equals": "anderes"
+            }
           ]
         }
       },
