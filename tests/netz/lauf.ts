@@ -118,7 +118,7 @@ export interface World {
   other?: { id: string; answers: Data };
 }
 
-/** What a run has to have done; see the floors in zufallslauf.test.ts. */
+/** What a run has to have done; see the floors in zufallslaeufe.ts. */
 export type Event =
   | 'finished'
   | 'special case'

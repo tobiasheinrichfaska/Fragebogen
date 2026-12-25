@@ -303,26 +303,57 @@ describe('workflow', () => {
 
   // Tobias 2026-12-25: „Wir lassen nur weg, was doppelt ist. Ansonsten beschleunigen wir durch die
   // parallelen Rechner.“ The end-to-end tests and the measured unit tests run in parts, side by side.
-  describe.each([
-    ['e2e', 'e2eteile', 'npm run test:e2e -- --fully-parallel'],
-    ['coverage', 'coverageteile', 'npm run test:coverage --'],
-  ])('%s in parts', (whole, inParts, command) => {
-    it('runs every part once', () => {
-      const parts = JSON.parse(/teil: (\[.*\])/.exec(job(inParts))?.[1] ?? '[]') as number[];
-      const total = Number(/--shard=\$\{\{ matrix\.teil \}\}\/(\d+)/.exec(job(inParts))?.[1]);
-      expect(total).toBeGreaterThan(1);
-      expect(parts).toEqual(Array.from({ length: total }, (_, index) => index + 1));
-      expect(job(inParts)).toContain(`${command} --shard=`);
-      expect(job(inParts)).toContain('fail-fast: false');
-      expect(job(inParts)).not.toContain('continue-on-error');
+  describe('checks in parts', () => {
+    /** The shares of a whole that `text` names, such as 1/3, 2/3 and 3/3. */
+    const shares = (text: string) =>
+      [...text.matchAll(/--shard=(\d+)\/(\d+)/g)].map(([, part, all]) => [part, all].map(Number));
+    const all = (count: number) => Array.from({ length: count }, (_, i) => [i + 1, count]);
+
+    it('runs every end-to-end test of every browser once', () => {
+      const parts = [...job('e2eteile').matchAll(/tests: (--project=[^}\n]*?) *(?:\}|\n)/g)].map(
+        ([, tests = '']) => tests,
+      );
+      const projectsOf = (tests: string) =>
+        [...tests.matchAll(/--project=(\S+)/g)].map(([, name = '']) => name);
+      const named = [...read('playwright.config.ts').matchAll(/\bname: '([\w-]+)'/g)].map(
+        ([, name = '']) => name,
+      );
+      expect(named.length).toBeGreaterThan(2);
+      expect([...new Set(parts.flatMap(projectsOf))].sort()).toEqual([...named].sort());
+      for (const name of named) {
+        const own = parts.filter((tests) => projectsOf(tests).includes(name));
+        const cut = own.flatMap(shares);
+        // In one piece in one part, or cut into shares that make the whole.
+        expect(cut, name).toEqual(own.length === 1 ? [] : all(own.length));
+      }
+      expect(job('e2eteile')).toContain(
+        'run: npm run test:e2e -- --fully-parallel ${{ matrix.tests }}\n',
+      );
+    });
+
+    it('measures every unit test once', () => {
+      const parts = JSON.parse(
+        /teil: (\[.*\])/.exec(job('coverageteile'))?.[1] ?? '[]',
+      ) as number[];
+      expect(parts.length).toBeGreaterThan(1);
+      expect(parts).toEqual(all(parts.length).map(([part]) => part));
+      expect(job('coverageteile')).toContain(
+        `npm run test:coverage -- --shard=\${{ matrix.teil }}/${parts.length} `,
+      );
+      expect(job('coverage')).toContain(`run: test "$(ls messung | wc -l)" = ${parts.length}\n`);
     });
 
     // The branches require the check „E2E …“ by its name; a skipped one would count as passed.
-    it('is green only if every part is green', () => {
-      expect(job(whole)).toContain(`needs: ${inParts}\n`);
+    it.each([
+      ['e2e', 'e2eteile'],
+      ['coverage', 'coverageteile'],
+    ])('%s is green only if every part is green', (whole, parts) => {
+      expect(job(parts)).toContain('fail-fast: false');
+      expect(job(parts)).not.toContain('continue-on-error');
+      expect(job(whole)).toContain(`needs: ${parts}\n`);
       expect(job(whole)).toMatch(/^ {4}if: always\(\)/m);
       expect(job(whole)).toContain('- run: test "$ERGEBNIS" = success\n');
-      expect(job(whole)).toContain(`ERGEBNIS: \${{ needs.${inParts}.result }}\n`);
+      expect(job(whole)).toContain(`ERGEBNIS: \${{ needs.${parts}.result }}\n`);
     });
   });
 

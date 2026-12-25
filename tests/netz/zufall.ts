@@ -1,4 +1,4 @@
-// Seeded random numbers and the shrinking of a failing walk (tests/netz/zufallslauf.test.ts).
+// Seeded random numbers and the shrinking of a failing walk (tests/netz/zufallslaeufe.ts).
 
 /** One throw after the other; the same seed always gives the same throws. */
 export interface Dice {
