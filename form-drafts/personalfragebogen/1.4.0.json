@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T08:44",
+  "revised": "2026-12-25T09:33",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -3756,7 +3756,7 @@
           "type": "choice",
           "label": "Anlass des Fragebogens",
           "question": "Geht es um eine Neueinstellung oder um eine Änderung eines bestehenden Arbeitsverhältnisses?",
-          "help": "Bei einer Änderung (z. B. Arbeitszeit, Entgelt, Verlängerung einer Befristung, Wechsel vom Minijob in eine versicherungspflichtige Beschäftigung) füllen Sie den ganzen Fragebogen mit dem Stand aus, der ab dem Tag der Änderung gilt. Die Beurteilung der Sozialversicherung erfolgt dann wie bei einer neuen Beschäftigung, die am Tag der Änderung beginnt. Bei einer kurzfristigen Aushilfe zählt die bisherige Zeit für die Zeitgrenzen mit.",
+          "help": "Bei einer Änderung (z. B. Arbeitszeit, Entgelt, Verlängerung einer Befristung, Wechsel vom Minijob in eine versicherungspflichtige Beschäftigung, Übernahme nach einer Ausbildung oder einem dualen Studium bei Ihnen, neuer Vertrag ohne Unterbrechung) füllen Sie den ganzen Fragebogen mit dem Stand aus, der ab dem Tag der Änderung gilt. Die Beurteilung der Sozialversicherung erfolgt dann wie bei einer neuen Beschäftigung, die am Tag der Änderung beginnt. Bei einer kurzfristigen Aushilfe zählt die bisherige Zeit für die Zeitgrenzen mit.",
           "required": true,
           "initial": "neueinstellung",
           "purpose": "Beurteilung der Sozialversicherung ab dem Tag der Änderung (Abmeldung und Anmeldung bei einem Wechsel der Personengruppe oder der Beitragsgruppen, § 28a SGB IV, DEÜV); Zuordnung zum vorhandenen Mitarbeiter in der Lohnabrechnung",
@@ -11201,8 +11201,8 @@
           "avGueltigAb"
         ]
       },
-      "message": "Übersteigt der Verdienst die Jahresarbeitsentgeltgrenze erst durch diese Änderung, bleibt die Person bis zum Ablauf des Kalenderjahres krankenversicherungspflichtig. Zum Jahreswechsel prüfen, ob der Verdienst auch die Grenze des neuen Jahres übersteigt.",
-      "source": "§ 6 Abs. 4 SGB V"
+      "message": "Übersteigt der Verdienst die Jahresarbeitsentgeltgrenze erst durch diese Änderung, bleibt die Person bis zum Ablauf des Kalenderjahres krankenversicherungspflichtig. Das gilt nicht, wenn sie hier vorher als Werkstudent(in) krankenversicherungsfrei war oder eine andere Beschäftigung schon allein über der Grenze liegt. Zum Jahreswechsel prüfen, ob der Verdienst auch die Grenze des neuen Jahres übersteigt.",
+      "source": "§ 6 Abs. 1 Nr. 3, Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2, 6.1"
     },
     {
       "id": "firmenzahlerOhnePflicht",
@@ -13397,12 +13397,847 @@
           "check": true
         },
         {
+          "reason": "Neben einer Vollrente oder Versorgung wegen Alters ist fraglich, ob noch Vorruhestandsgeld im Sinne der Personengruppe 108 gezahlt wird: Es läuft höchstens bis zum frühestmöglichen Beginn der Altersrente oder ähnlicher öffentlich-rechtlicher Bezüge (DEÜV Anlage 2) – die Vereinbarung prüfen.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "vorruhestand"
+              },
+              {
+                "any": [
+                  {
+                    "field": "rentenart",
+                    "equals": "altersvoll"
+                  },
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              }
+            ]
+          },
+          "check": true
+        },
+        {
           "value": "108",
           "when": {
             "field": "agBeschaeftigungsart",
             "equals": "vorruhestand"
           },
           "reason": "Vorruhestandsgeld nach einer Vorruhestandsvereinbarung."
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["pflichtVorNach", "pflichtStudium"]
+              },
+              {
+                "field": "status",
+                "equals": "schueler"
+              },
+              {
+                "field": "schulart",
+                "equals": "allgemein"
+              }
+            ]
+          },
+          "check": true,
+          "reason": "Schülerin oder Schüler einer allgemeinbildenden Schule: Schreibt die Schule das Praktikum vor (Schülerpraktikum, Betriebspraktikum), ist es in der Regel keine Beschäftigung – dann ist nichts zu melden, und es fallen keine Beiträge an (Rundschreiben Studenten und Praktikanten vom 23.11.2016, Tz. A 4.1). 105 (bis 325 € im Monat 121) kommt nur für ein vorgeschriebenes Vorpraktikum in Betracht, das nach dem Ende der Schule beginnt: bitte klären."
+        },
+        {
+          "reason": "Der Arbeitgeber nennt ein vorgeschriebenes Vor- oder Nachpraktikum, die Person ist aber eingeschrieben. Während des Studiums oder der Fachschule ist es in der Regel ein Zwischenpraktikum: 190 · 0000, auch im Urlaubssemester (§ 5 Abs. 3 SGB VI; Rundschreiben Studenten und Praktikanten vom 23.11.2016, Tz. 3.3). 105 oder 121 gelten vor der Einschreibung, nach dem Ende des Studiums und für ein Vorpraktikum, das höchstens zwei Wochen in das Studium hineinreicht (Tz. 3.4.1) – bitte klären.",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "equals": "pflichtVorNach"
+              },
+              {
+                "any": [
+                  {
+                    "field": "status",
+                    "equals": "student"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "status",
+                        "equals": "schueler"
+                      },
+                      {
+                        "field": "schulart",
+                        "equals": "beruflich"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "check": true
+        },
+        {
+          "value": "120",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "freiwilligendienst"
+                  },
+                  {
+                    "field": "agAusserbetrieblich",
+                    "equals": true
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              },
+              {
+                "not": {
+                  "field": "versorgungswerk",
+                  "equals": "befreit"
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeBisMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: rentenversicherungspflichtig, 120 (DEÜV Anlage 2). Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 120 vor 121, 122 und 123. Im Freiwilligendienst und bei einer Vergütung bis 325 € trägt der Arbeitgeber die Beiträge allein (§ 20 Abs. 3 SGB IV). Ab dem Folgemonat 119, wenn die Person nicht auf die Rentenversicherungsfreiheit verzichtet.",
+          "check": true
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["ausbildung", "dualesStudium"]
+              },
+              {
+                "any": [
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "verzichtNachBeginn",
+            "args": ["agRvVerzichtEingang", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Neben einer Vollrente wegen Alters nach der Regelaltersgrenze oder einer Versorgung wegen Alters (beim Versorgungswerk ab dessen Altersgrenze) rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1, 2 SGB VI): 119 statt 102, 121 oder 122. Den Arbeitgeberanteil (Rentenversicherung 3) lässt DEÜV Anlage 16 nur mit 119 zu. Geklärt ist das nur für 121 (Vergütung bis 325 €) und 122: Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8). Für 102 spricht dieselbe Regel gegen 119; 102 meint aber „Auszubildende ohne besondere Merkmale“ (DEÜV Anlage 2) und lässt Rentenversicherung 3 nicht zu. Im Zweifel entscheidet die Einzugsstelle. Bis 325 € trägt der Arbeitgeber die Beiträge auch mit 119 allein (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV). Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI): ab dann 120 mit Rentenversicherung 1 (ummelden).",
+          "check": true
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["ausbildung", "dualesStudium"]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "verzichtNachBeginnUndRegelaltersgrenze",
+            "args": ["agRvVerzichtEingang", "agBeschaeftigungsbeginn", "geburtsdatum"]
+          },
+          "reason": "Neben einer Vollrente wegen Alters nach der Regelaltersgrenze oder einer Versorgung wegen Alters (beim Versorgungswerk ab dessen Altersgrenze) rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1, 2 SGB VI): 119 statt 102, 121 oder 122. Den Arbeitgeberanteil (Rentenversicherung 3) lässt DEÜV Anlage 16 nur mit 119 zu. Geklärt ist das nur für 121 (Vergütung bis 325 €) und 122: Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8). Für 102 spricht dieselbe Regel gegen 119; 102 meint aber „Auszubildende ohne besondere Merkmale“ (DEÜV Anlage 2) und lässt Rentenversicherung 3 nicht zu. Im Zweifel entscheidet die Einzugsstelle. Bis 325 € trägt der Arbeitgeber die Beiträge auch mit 119 allein (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV). Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI): ab dann 120 mit Rentenversicherung 1 (ummelden).",
+          "check": true
+        },
+        {
+          "value": "120",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["ausbildung", "dualesStudium"]
+              },
+              {
+                "any": [
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "reason": "Vollrente wegen Alters nach der Regelaltersgrenze oder Versorgung wegen Alters, mit Verzicht auf die Rentenversicherungsfreiheit (§ 5 Abs. 4 S. 2 SGB VI): 120 statt 102, 121 oder 122. Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 120 vor 121 (Vergütung bis 325 €) und 122. Für 102 spricht dieselbe Regel gegen 120; damit lässt DEÜV Anlage 16 nach der Regelaltersgrenze aber die Arbeitslosenversicherung 2 nicht zu – im Zweifel entscheidet die Einzugsstelle. Bis 325 € trägt der Arbeitgeber die Beiträge allein (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV).",
+          "check": true
+        },
+        {
+          "value": "120",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["ausbildung", "dualesStudium"]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNachMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Vollrente wegen Alters nach der Regelaltersgrenze oder Versorgung wegen Alters, mit Verzicht auf die Rentenversicherungsfreiheit (§ 5 Abs. 4 S. 2 SGB VI): 120 statt 102, 121 oder 122. Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 120 vor 121 (Vergütung bis 325 €) und 122. Für 102 spricht dieselbe Regel gegen 120; damit lässt DEÜV Anlage 16 nach der Regelaltersgrenze aber die Arbeitslosenversicherung 2 nicht zu – im Zweifel entscheidet die Einzugsstelle. Bis 325 € trägt der Arbeitgeber die Beiträge allein (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV).",
+          "check": true
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["ausbildung", "dualesStudium"]
+              },
+              {
+                "any": [
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "rentenart",
+                        "equals": "versorgungswerkAlter"
+                      },
+                      {
+                        "not": {
+                          "field": "versorgungswerk",
+                          "equals": "befreit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "reason": "Neben einer Vollrente wegen Alters nach der Regelaltersgrenze oder einer Versorgung wegen Alters (beim Versorgungswerk ab dessen Altersgrenze) rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1, 2 SGB VI): 119 statt 102, 121 oder 122. Den Arbeitgeberanteil (Rentenversicherung 3) lässt DEÜV Anlage 16 nur mit 119 zu. Geklärt ist das nur für 121 (Vergütung bis 325 €) und 122: Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8). Für 102 spricht dieselbe Regel gegen 119; 102 meint aber „Auszubildende ohne besondere Merkmale“ (DEÜV Anlage 2) und lässt Rentenversicherung 3 nicht zu. Im Zweifel entscheidet die Einzugsstelle. Bis 325 € trägt der Arbeitgeber die Beiträge auch mit 119 allein (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV).",
+          "check": true
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["ausbildung", "dualesStudium"]
+              },
+              {
+                "field": "rentenart",
+                "equals": "versorgungswerkAlter"
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Neben einer Vollrente wegen Alters nach der Regelaltersgrenze oder einer Versorgung wegen Alters (beim Versorgungswerk ab dessen Altersgrenze) rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1, 2 SGB VI): 119 statt 102, 121 oder 122. Den Arbeitgeberanteil (Rentenversicherung 3) lässt DEÜV Anlage 16 nur mit 119 zu. Geklärt ist das nur für 121 (Vergütung bis 325 €) und 122: Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8). Für 102 spricht dieselbe Regel gegen 119; 102 meint aber „Auszubildende ohne besondere Merkmale“ (DEÜV Anlage 2) und lässt Rentenversicherung 3 nicht zu. Im Zweifel entscheidet die Einzugsstelle. Bis 325 € trägt der Arbeitgeber die Beiträge auch mit 119 allein (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV).",
+          "check": true
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["ausbildung", "dualesStudium"]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNachMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Neben einer Vollrente wegen Alters nach der Regelaltersgrenze oder einer Versorgung wegen Alters (beim Versorgungswerk ab dessen Altersgrenze) rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1, 2 SGB VI): 119 statt 102, 121 oder 122. Den Arbeitgeberanteil (Rentenversicherung 3) lässt DEÜV Anlage 16 nur mit 119 zu. Geklärt ist das nur für 121 (Vergütung bis 325 €) und 122: Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8). Für 102 spricht dieselbe Regel gegen 119; 102 meint aber „Auszubildende ohne besondere Merkmale“ (DEÜV Anlage 2) und lässt Rentenversicherung 3 nicht zu. Im Zweifel entscheidet die Einzugsstelle. Bis 325 € trägt der Arbeitgeber die Beiträge auch mit 119 allein (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV).",
+          "check": true
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "freiwilligendienst"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "verzichtNachBeginn",
+            "args": ["agRvVerzichtEingang", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Neben einer Vollrente wegen Alters nach der Regelaltersgrenze oder einer Versorgung wegen Alters (beim Versorgungswerk ab dessen Altersgrenze) rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1, 2 SGB VI): 119 statt 123, 121 oder 105. Den Arbeitgeberanteil (Rentenversicherung 3) lässt DEÜV Anlage 16 nur mit 119 zu. Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 119 vor 121 und 123; 105 setzt ein rentenversicherungspflichtiges Praktikum voraus (DEÜV Anlage 2). Im Freiwilligendienst und bei einer Vergütung bis 325 € trägt der Arbeitgeber die Beiträge auch mit 119 allein (§ 20 Abs. 3 SGB IV). Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI): ab dann 120 mit Rentenversicherung 1 (ummelden).",
+          "check": true
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "freiwilligendienst"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "verzichtNachBeginnUndRegelaltersgrenze",
+            "args": ["agRvVerzichtEingang", "agBeschaeftigungsbeginn", "geburtsdatum"]
+          },
+          "reason": "Neben einer Vollrente wegen Alters nach der Regelaltersgrenze oder einer Versorgung wegen Alters (beim Versorgungswerk ab dessen Altersgrenze) rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1, 2 SGB VI): 119 statt 123, 121 oder 105. Den Arbeitgeberanteil (Rentenversicherung 3) lässt DEÜV Anlage 16 nur mit 119 zu. Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 119 vor 121 und 123; 105 setzt ein rentenversicherungspflichtiges Praktikum voraus (DEÜV Anlage 2). Im Freiwilligendienst und bei einer Vergütung bis 325 € trägt der Arbeitgeber die Beiträge auch mit 119 allein (§ 20 Abs. 3 SGB IV). Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI): ab dann 120 mit Rentenversicherung 1 (ummelden).",
+          "check": true
+        },
+        {
+          "value": "120",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "freiwilligendienst"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "field": "rentenart",
+                    "equals": "versorgungswerkAlter"
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "reason": "Vollrente wegen Alters nach der Regelaltersgrenze oder Versorgung wegen Alters, mit Verzicht auf die Rentenversicherungsfreiheit (§ 5 Abs. 4 S. 2 SGB VI): 120 statt 123, 121 oder 105. Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 120 vor 121 und 123. Für ein Praktikum mit mehr als 325 € spricht diese Regel für 105; damit lässt DEÜV Anlage 16 nach der Regelaltersgrenze aber die Arbeitslosenversicherung 2 nicht zu – im Zweifel entscheidet die Einzugsstelle. Im Freiwilligendienst und bei einer Vergütung bis 325 € trägt der Arbeitgeber die Beiträge allein (§ 20 Abs. 3 SGB IV).",
+          "check": true
+        },
+        {
+          "value": "120",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "freiwilligendienst"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNachMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Vollrente wegen Alters nach der Regelaltersgrenze oder Versorgung wegen Alters, mit Verzicht auf die Rentenversicherungsfreiheit (§ 5 Abs. 4 S. 2 SGB VI): 120 statt 123, 121 oder 105. Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 120 vor 121 und 123. Für ein Praktikum mit mehr als 325 € spricht diese Regel für 105; damit lässt DEÜV Anlage 16 nach der Regelaltersgrenze aber die Arbeitslosenversicherung 2 nicht zu – im Zweifel entscheidet die Einzugsstelle. Im Freiwilligendienst und bei einer Vergütung bis 325 € trägt der Arbeitgeber die Beiträge allein (§ 20 Abs. 3 SGB IV).",
+          "check": true
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "freiwilligendienst"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "pensionArt",
+                    "equals": "alter"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "rentenart",
+                        "equals": "versorgungswerkAlter"
+                      },
+                      {
+                        "not": {
+                          "field": "versorgungswerk",
+                          "equals": "befreit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "reason": "Neben einer Vollrente wegen Alters nach der Regelaltersgrenze oder einer Versorgung wegen Alters (beim Versorgungswerk ab dessen Altersgrenze) rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1, 2 SGB VI): 119 statt 123, 121 oder 105. Den Arbeitgeberanteil (Rentenversicherung 3) lässt DEÜV Anlage 16 nur mit 119 zu. Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 119 vor 121 und 123; 105 setzt ein rentenversicherungspflichtiges Praktikum voraus (DEÜV Anlage 2). Im Freiwilligendienst und bei einer Vergütung bis 325 € trägt der Arbeitgeber die Beiträge auch mit 119 allein (§ 20 Abs. 3 SGB IV).",
+          "check": true
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "freiwilligendienst"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "versorgungswerkAlter"
+              },
+              {
+                "field": "versorgungswerk",
+                "equals": "befreit"
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeErreicht",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Neben einer Vollrente wegen Alters nach der Regelaltersgrenze oder einer Versorgung wegen Alters (beim Versorgungswerk ab dessen Altersgrenze) rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1, 2 SGB VI): 119 statt 123, 121 oder 105. Den Arbeitgeberanteil (Rentenversicherung 3) lässt DEÜV Anlage 16 nur mit 119 zu. Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 119 vor 121 und 123; 105 setzt ein rentenversicherungspflichtiges Praktikum voraus (DEÜV Anlage 2). Im Freiwilligendienst und bei einer Vergütung bis 325 € trägt der Arbeitgeber die Beiträge auch mit 119 allein (§ 20 Abs. 3 SGB IV).",
+          "check": true
+        },
+        {
+          "value": "119",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "freiwilligendienst"
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            ]
+          },
+          "test": {
+            "fn": "regelaltersgrenzeNachMonatsende",
+            "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Neben einer Vollrente wegen Alters nach der Regelaltersgrenze oder einer Versorgung wegen Alters (beim Versorgungswerk ab dessen Altersgrenze) rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 1, 2 SGB VI): 119 statt 123, 121 oder 105. Den Arbeitgeberanteil (Rentenversicherung 3) lässt DEÜV Anlage 16 nur mit 119 zu. Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 119 vor 121 und 123; 105 setzt ein rentenversicherungspflichtiges Praktikum voraus (DEÜV Anlage 2). Im Freiwilligendienst und bei einer Vergütung bis 325 € trägt der Arbeitgeber die Beiträge auch mit 119 allein (§ 20 Abs. 3 SGB IV).",
+          "check": true
+        },
+        {
+          "value": "120",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "in": ["ausbildung", "dualesStudium"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              },
+              {
+                "not": {
+                  "field": "versorgungswerk",
+                  "equals": "befreit"
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "geburtsdatum",
+                      "onOrBefore": "1959-11-02"
+                    },
+                    {
+                      "field": "ragErreicht",
+                      "equals": "ja"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "hoechstensGeringverdienergrenze",
+            "args": [
+              "avBetrag",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "avGueltigAb"
+            ]
+          },
+          "reason": "Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: rentenversicherungspflichtig, 120 (DEÜV Anlage 2). Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 120 vor 121, 122 und 123. Im Freiwilligendienst und bei einer Vergütung bis 325 € trägt der Arbeitgeber die Beiträge allein (§ 20 Abs. 3 SGB IV). Ab dem Folgemonat 119, wenn die Person nicht auf die Rentenversicherungsfreiheit verzichtet.",
+          "check": true
+        },
+        {
+          "value": "120",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "in": ["ausbildung", "dualesStudium"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              },
+              {
+                "not": {
+                  "field": "versorgungswerk",
+                  "equals": "befreit"
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "geburtsdatum",
+                      "onOrBefore": "1959-11-02"
+                    },
+                    {
+                      "field": "ragErreicht",
+                      "equals": "ja"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "hoechstensGeringverdienergrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss"
+            ]
+          },
+          "reason": "Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: rentenversicherungspflichtig, 120 (DEÜV Anlage 2). Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 120 vor 121, 122 und 123. Im Freiwilligendienst und bei einer Vergütung bis 325 € trägt der Arbeitgeber die Beiträge allein (§ 20 Abs. 3 SGB IV). Ab dem Folgemonat 119, wenn die Person nicht auf die Rentenversicherungsfreiheit verzichtet.",
+          "check": true
+        },
+        {
+          "value": "120",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "in": ["ausbildung", "dualesStudium"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              },
+              {
+                "not": {
+                  "field": "pensionArt",
+                  "equals": "alter"
+                }
+              },
+              {
+                "not": {
+                  "field": "versorgungswerk",
+                  "equals": "befreit"
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "geburtsdatum",
+                      "onOrBefore": "1959-11-02"
+                    },
+                    {
+                      "field": "ragErreicht",
+                      "equals": "ja"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "test": {
+            "fn": "hoechstensGeringverdienergrenze",
+            "args": [
+              "agErwartetMonat",
+              "agBeschaeftigungsbeginn",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss"
+            ]
+          },
+          "reason": "Vollrente wegen Alters bis zum Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird: rentenversicherungspflichtig, 120 (DEÜV Anlage 2). Von mehreren passenden Personengruppen gilt die mit der niedrigsten Schlüsselzahl (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8), also 120 vor 121, 122 und 123. Im Freiwilligendienst und bei einer Vergütung bis 325 € trägt der Arbeitgeber die Beiträge allein (§ 20 Abs. 3 SGB IV). Ab dem Folgemonat 119, wenn die Person nicht auf die Rentenversicherungsfreiheit verzichtet.",
+          "check": true
         },
         {
           "value": "122",
@@ -13490,30 +14325,6 @@
             "equals": "freiwilligendienst"
           },
           "reason": "Freiwilligendienst (FSJ, FÖJ oder Bundesfreiwilligendienst)."
-        },
-        {
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "praktikum"
-              },
-              {
-                "field": "agPraktikumArt",
-                "in": ["pflichtVorNach", "pflichtStudium"]
-              },
-              {
-                "field": "status",
-                "equals": "schueler"
-              },
-              {
-                "field": "schulart",
-                "equals": "allgemein"
-              }
-            ]
-          },
-          "check": true,
-          "reason": "Schülerin oder Schüler einer allgemeinbildenden Schule: Schreibt die Schule das Praktikum vor (Schülerpraktikum, Betriebspraktikum), ist es in der Regel keine Beschäftigung – dann ist nichts zu melden, und es fallen keine Beiträge an (Rundschreiben Studenten und Praktikanten vom 23.11.2016, Tz. A 4.1). 105 (bis 325 € im Monat 121) kommt nur für ein vorgeschriebenes Vorpraktikum in Betracht, das nach dem Ende der Schule beginnt: bitte klären."
         },
         {
           "value": "190",
@@ -13705,42 +14516,6 @@
             ]
           },
           "reason": "Vorgeschriebenes Zwischenpraktikum während des Studiums: nur in der Unfallversicherung versichert."
-        },
-        {
-          "reason": "Der Arbeitgeber nennt ein vorgeschriebenes Vor- oder Nachpraktikum, die Person ist aber eingeschrieben. Während des Studiums oder der Fachschule ist es in der Regel ein Zwischenpraktikum: 190 · 0000, auch im Urlaubssemester (§ 5 Abs. 3 SGB VI; Rundschreiben Studenten und Praktikanten vom 23.11.2016, Tz. 3.3). 105 oder 121 gelten vor der Einschreibung, nach dem Ende des Studiums und für ein Vorpraktikum, das höchstens zwei Wochen in das Studium hineinreicht (Tz. 3.4.1) – bitte klären.",
-          "when": {
-            "all": [
-              {
-                "field": "agBeschaeftigungsart",
-                "equals": "praktikum"
-              },
-              {
-                "field": "agPraktikumArt",
-                "equals": "pflichtVorNach"
-              },
-              {
-                "any": [
-                  {
-                    "field": "status",
-                    "equals": "student"
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "status",
-                        "equals": "schueler"
-                      },
-                      {
-                        "field": "schulart",
-                        "equals": "beruflich"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "check": true
         },
         {
           "value": "121",
@@ -26487,7 +27262,7 @@
             ]
           },
           "check": true,
-          "reason": "Über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V), freiwillig gesetzlich versichert, Firmenzahler laut Arbeitgeber. DEÜV Anlage 16 kennt für die Personengruppe 105 in der KV keine 9: bei einem vorgeschriebenen Vor- oder Nachpraktikum zuerst den Verdienst prüfen."
+          "reason": "Über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V), freiwillig gesetzlich versichert, Firmenzahler laut Arbeitgeber. DEÜV Anlage 16 kennt für die Personengruppen 105 und 121 in der KV keine 9, nur für 119 und 120: bei einem vorgeschriebenen Vor- oder Nachpraktikum zuerst den Verdienst prüfen."
         },
         {
           "value": "9",
@@ -26564,8 +27339,56 @@
           "reason": "Über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei (§ 6 Abs. 1 Nr. 1 SGB V), freiwillig gesetzlich versichert, Selbstzahler laut Arbeitgeber."
         },
         {
+          "value": "9",
+          "when": {
+            "all": [
+              {
+                "field": "krankenversicherung",
+                "equals": "gesetzlich"
+              },
+              {
+                "any": [
+                  {
+                    "field": "agAnlass",
+                    "equals": "aenderung"
+                  },
+                  {
+                    "not": {
+                      "field": "agFirmenzahler",
+                      "equals": "nichtFreiwillig"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "test": {
+            "fn": "andereBeschaeftigungUeberMassgeblicherJahresarbeitsentgeltgrenze",
+            "args": [
+              "agMonatsentgelt",
+              "agErwartetMonat",
+              "jobEntgeltMonat",
+              "ezBetrag",
+              "ezAnspruch",
+              "pkvBestand2002",
+              "agBeschaeftigungsbeginn",
+              "jobArt",
+              "jobSeit",
+              "agBav",
+              "bavBeitrag",
+              "bavZuschuss",
+              "pkvBestand2026",
+              "elternzeitAnderswo",
+              "avBetrag",
+              "avGueltigAb"
+            ]
+          },
+          "reason": "Eine andere Beschäftigung liegt schon allein über der Jahresarbeitsentgeltgrenze: Ist die Person dort deshalb krankenversicherungsfrei, ist sie es sofort auch in dieser Beschäftigung (§ 6 Abs. 1 Nr. 1 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 6.1). Firmen- oder Selbstzahler fehlt beim Arbeitgeber – Firmenzahler angenommen, bei Selbstzahlern 0.",
+          "check": true
+        },
+        {
           "value": "3",
-          "reason": "Durch diese Änderung über der Jahresarbeitsentgeltgrenze: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V). Danach 9 als Firmenzahler oder 0 als Selbstzahler; war die Person schon vorher über der Grenze, gilt das sofort. Neben einer Altersvollrente, ab 2027 auch einer Teilrente von mehr als zwei Dritteln, einer Rente wegen voller Erwerbsminderung, einer ihr entsprechenden Rente eines Versorgungswerks oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 44 Abs. 2 S. 1 Nr. 4, § 50 Abs. 1, § 243 SGB V).",
+          "reason": "Durch diese Änderung über der Jahresarbeitsentgeltgrenze, zum Beispiel durch mehr Entgelt, den Wechsel von Teilzeit in Vollzeit oder die Übernahme nach einer Ausbildung oder einem dualen Studium beim selben Arbeitgeber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). Danach 9 als Firmenzahler oder 0 als Selbstzahler. War die Person schon vorher über der Grenze oder hier als Werkstudent(in) krankenversicherungsfrei (§ 6 Abs. 1 Nr. 3 SGB V), gilt das sofort. Für einen neuen Vertrag ohne Unterbrechung beim selben Arbeitgeber regeln die Hinweise nichts; er gilt hier als Änderung. Neben einer Altersvollrente, ab 2027 auch einer Teilrente von mehr als zwei Dritteln, einer Rente wegen voller Erwerbsminderung, einer ihr entsprechenden Rente eines Versorgungswerks oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 44 Abs. 2 S. 1 Nr. 4, § 50 Abs. 1, § 243 SGB V).",
           "when": {
             "all": [
               {
@@ -26633,7 +27456,7 @@
         },
         {
           "value": "1",
-          "reason": "Durch diese Änderung über der Jahresarbeitsentgeltgrenze: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V). Danach 9 als Firmenzahler oder 0 als Selbstzahler; war die Person schon vorher über der Grenze, gilt das sofort. Ist die Beschäftigung im Voraus auf weniger als zehn Wochen befristet und läuft keine Hauptbeschäftigung daneben, gilt der ermäßigte Beitrag, also 3 statt 1 (§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V).",
+          "reason": "Durch diese Änderung über der Jahresarbeitsentgeltgrenze, zum Beispiel durch mehr Entgelt, den Wechsel von Teilzeit in Vollzeit oder die Übernahme nach einer Ausbildung oder einem dualen Studium beim selben Arbeitgeber: Die Versicherungspflicht endet erst mit Ablauf des Kalenderjahres, und nur, wenn das Entgelt auch die Grenze des nächsten Jahres übersteigt (§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 4.2). Danach 9 als Firmenzahler oder 0 als Selbstzahler. War die Person schon vorher über der Grenze oder hier als Werkstudent(in) krankenversicherungsfrei (§ 6 Abs. 1 Nr. 3 SGB V), gilt das sofort. Für einen neuen Vertrag ohne Unterbrechung beim selben Arbeitgeber regeln die Hinweise nichts; er gilt hier als Änderung. Ist die Beschäftigung im Voraus auf weniger als zehn Wochen befristet und läuft keine Hauptbeschäftigung daneben, gilt der ermäßigte Beitrag, also 3 statt 1 (§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V).",
           "when": {
             "all": [
               {
@@ -32127,36 +32950,12 @@
           "reason": "Minijob. Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.2): bis dahin der Pauschalbeitrag des Arbeitgebers (§ 172 Abs. 3 SGB VI), ab dann 1. Nennt die Person daneben eine Befreiung zugunsten des Versorgungswerks, bitte klären, was gilt."
         },
         {
-          "value": "3",
+          "value": "0",
           "when": {
             "all": [
               {
-                "any": [
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "freiwilligendienst"
-                  },
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "in": ["ausbildung", "dualesStudium"]
-                  },
-                  {
-                    "all": [
-                      {
-                        "field": "agBeschaeftigungsart",
-                        "equals": "praktikum"
-                      },
-                      {
-                        "field": "agPraktikumArt",
-                        "equals": "pflichtVorNach"
-                      }
-                    ]
-                  },
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "vorruhestand"
-                  }
-                ]
+                "field": "agBeschaeftigungsart",
+                "equals": "vorruhestand"
               },
               {
                 "any": [
@@ -32192,8 +32991,71 @@
             "fn": "verzichtNachBeginn",
             "args": ["agRvVerzichtEingang", "agBeschaeftigungsbeginn"]
           },
+          "reason": "Vorruhestandsgeld neben einer Vollrente wegen Alters nach der Regelaltersgrenze oder einer Versorgung wegen Alters oder ohne frühere Versicherung: rentenversicherungsfrei (§ 5 Abs. 4 S. 1 SGB VI), daher 0. Den Arbeitgeberanteil (3) gibt es nur für Beschäftigte (§ 172 Abs. 1 SGB VI), und Personengruppe 108 kennt nur 0 und 1 (DEÜV Anlage 16). Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI): ab dann 1.",
+          "check": true
+        },
+        {
+          "value": "3",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "freiwilligendienst"
+                  },
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "in": ["ausbildung", "dualesStudium"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rvNieVersichert",
+                "in": ["nieVersichert", "erstattung"]
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "equals": "altersvoll"
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    },
+                    {
+                      "field": "rentenart",
+                      "equals": "versorgungswerkAlter"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "verzichtNachBeginn",
+            "args": ["agRvVerzichtEingang", "agBeschaeftigungsbeginn"]
+          },
           "check": true,
-          "reason": "Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.2): bis dahin der Arbeitgeberanteil (§ 172 Abs. 1 SGB VI), ab dann 1. DEÜV Anlage 16 lässt für die Personengruppe dieser Beschäftigung (102, 105, 108, 121 oder 123) in der Rentenversicherung aber nur 0 und 1 zu – Schlüssel vor der Meldung mit der Einzugsstelle klären. Nennt die Person daneben eine Befreiung zugunsten des Versorgungswerks, bitte klären, was gilt."
+          "reason": "Der Verzicht auf die Rentenversicherungsfreiheit ging erst nach dem Beginn ein und gilt nur für die Zukunft (§ 5 Abs. 4 S. 2, 3 SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.2): bis dahin der Arbeitgeberanteil (§ 172 Abs. 1 SGB VI), ab dann 1. DEÜV Anlage 16 lässt für die Personengruppe dieser Beschäftigung (102, 105, 121, 122 oder 123) in der Rentenversicherung aber nur 0 und 1 zu. 119, mit der 3 zulässig ist, nennt DEÜV Anlage 2 nur für Vollrente und Versorgung wegen Alters. Den Schlüssel vor der Meldung mit der Einzugsstelle klären. Nennt die Person daneben eine Befreiung zugunsten des Versorgungswerks, bitte klären, was gilt."
         },
         {
           "value": "3",
@@ -32695,8 +33557,45 @@
           }
         },
         {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "vorruhestand"
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      },
+                      {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "versorgungswerkAlter"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "rvNieVersichert",
+                    "in": ["nieVersichert", "erstattung"]
+                  }
+                ]
+              }
+            ]
+          },
+          "reason": "Vorruhestandsgeld neben einer Vollrente wegen Alters nach der Regelaltersgrenze oder einer Versorgung wegen Alters oder ohne frühere Versicherung: rentenversicherungsfrei (§ 5 Abs. 4 S. 1 SGB VI), daher 0. Den Arbeitgeberanteil (3) gibt es nur für Beschäftigte (§ 172 Abs. 1 SGB VI), und Personengruppe 108 kennt nur 0 und 1 (DEÜV Anlage 16).",
+          "check": true
+        },
+        {
           "value": "3",
-          "reason": "Rentenversicherungsfrei neben Vollrente, Versorgung oder ohne frühere Versicherung: Der Arbeitgeber zahlt die Hälfte des Beitrags (§ 172 Abs. 1 SGB VI), das ist die Schlüsselzahl 3. DEÜV Anlage 16 lässt für die Personengruppe dieser Beschäftigung (102, 105, 108, 121 oder 123) in der Rentenversicherung aber nur 0 und 1 zu – Schlüssel vor der Meldung mit der Einzugsstelle klären.",
+          "reason": "Bis zur Regelaltersgrenze nicht versichert oder Beiträge erstattet: rentenversicherungsfrei (§ 5 Abs. 4 S. 1 Nr. 3 SGB VI). Der Arbeitgeber zahlt die Hälfte des Beitrags (§ 172 Abs. 1 SGB VI), das ist die Schlüsselzahl 3. DEÜV Anlage 16 lässt für die Personengruppe dieser Beschäftigung (102, 105, 121, 122 oder 123) in der Rentenversicherung aber nur 0 und 1 zu. 119, mit der 3 zulässig ist, nennt DEÜV Anlage 2 nur für Vollrente und Versorgung wegen Alters. Den Schlüssel vor der Meldung mit der Einzugsstelle klären.",
           "when": {
             "all": [
               {
@@ -32720,36 +33619,30 @@
                         "equals": "pflichtVorNach"
                       }
                     ]
-                  },
-                  {
-                    "field": "agBeschaeftigungsart",
-                    "equals": "vorruhestand"
                   }
                 ]
               },
               {
-                "any": [
-                  {
-                    "field": "rentenart",
-                    "equals": "altersvoll"
-                  },
-                  {
-                    "any": [
-                      {
-                        "field": "pensionArt",
-                        "equals": "alter"
-                      },
-                      {
-                        "field": "rentenart",
-                        "equals": "versorgungswerkAlter"
-                      }
-                    ]
-                  },
-                  {
-                    "field": "rvNieVersichert",
-                    "in": ["nieVersichert", "erstattung"]
-                  }
-                ]
+                "field": "rvNieVersichert",
+                "in": ["nieVersichert", "erstattung"]
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "equals": "altersvoll"
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    },
+                    {
+                      "field": "rentenart",
+                      "equals": "versorgungswerkAlter"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -35023,28 +35916,50 @@
         },
         {
           "value": "2",
-          "reason": "Nach dem Monat, in dem die Regelaltersgrenze erreicht wurde: arbeitslosenversicherungsfrei (§ 28 Abs. 1 Nr. 1 SGB III); der Arbeitgeber trägt die Hälfte (§ 346 Abs. 3 SGB III). DEÜV Anlage 16 lässt für die Personengruppe dieser Beschäftigung (102, 105 oder 121) in der Arbeitslosenversicherung aber nur 0 und 1 zu – Schlüssel vor der Meldung mit der Einzugsstelle klären.",
+          "reason": "Nach dem Monat, in dem die Regelaltersgrenze erreicht wurde: arbeitslosenversicherungsfrei (§ 28 Abs. 1 Nr. 1 SGB III); der Arbeitgeber trägt die Hälfte (§ 346 Abs. 3 SGB III). DEÜV Anlage 16 lässt für die Personengruppe dieser Beschäftigung (102, 105, 121 oder 122) in der Arbeitslosenversicherung aber nur 0 und 1 zu. 119 und 120, mit denen 2 zulässig ist, setzen eine Vollrente oder Versorgung wegen Alters voraus (DEÜV Anlage 2). Den Schlüssel vor der Meldung mit der Einzugsstelle klären.",
           "test": {
             "fn": "regelaltersgrenzeNachMonatsende",
             "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
           },
           "when": {
-            "any": [
+            "all": [
               {
-                "field": "agBeschaeftigungsart",
-                "in": ["ausbildung", "dualesStudium"]
-              },
-              {
-                "all": [
+                "any": [
                   {
                     "field": "agBeschaeftigungsart",
-                    "equals": "praktikum"
+                    "in": ["ausbildung", "dualesStudium"]
                   },
                   {
-                    "field": "agPraktikumArt",
-                    "equals": "pflichtVorNach"
+                    "all": [
+                      {
+                        "field": "agBeschaeftigungsart",
+                        "equals": "praktikum"
+                      },
+                      {
+                        "field": "agPraktikumArt",
+                        "equals": "pflichtVorNach"
+                      }
+                    ]
                   }
                 ]
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "field": "rentenart",
+                      "equals": "altersvoll"
+                    },
+                    {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    },
+                    {
+                      "field": "rentenart",
+                      "equals": "versorgungswerkAlter"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -40296,12 +41211,200 @@
                 ]
               },
               {
-                "field": "versorgungswerk",
-                "equals": "befreit"
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "versorgungswerkAlter"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "rvNieVersichert",
+                    "in": ["nieVersichert", "erstattung"]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "rentenart",
+                        "equals": "altersvoll"
+                      },
+                      {
+                        "any": [
+                          {
+                            "field": "geburtsdatum",
+                            "onOrBefore": "1959-11-02"
+                          },
+                          {
+                            "field": "ragErreicht",
+                            "equals": "ja"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "field": "rvVerzicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          "test": {
+            "fn": "verzichtNachBeginn",
+            "args": ["agRvVerzichtEingang", "agBeschaeftigungsbeginn"]
+          },
+          "reason": "Vorruhestandsgeld ohne Beitrag zur Krankenversicherung und rentenversicherungsfrei neben einer Vollrente nach der Regelaltersgrenze oder einer Versorgung wegen Alters oder ohne frühere Versicherung: kein Beitrag aus der Beschäftigung, kein Übergangsbereich. Der Verzicht auf die Rentenversicherungsfreiheit gilt erst ab seinem Eingang, dann im Übergangsbereich 1.",
+          "check": true
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "vorruhestand"
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "field": "krankenversicherung",
+                      "equals": "gesetzlich"
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "any": [
+                              {
+                                "field": "status",
+                                "equals": "beamter"
+                              },
+                              {
+                                "field": "bezugPension",
+                                "equals": true
+                              }
+                            ]
+                          },
+                          {
+                            "field": "beamtBeihilfe",
+                            "equals": true
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "status",
+                            "equals": "selbstaendig"
+                          },
+                          {
+                            "field": "selbstHauptberuf",
+                            "equals": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "field": "pensionArt",
+                        "equals": "alter"
+                      },
+                      {
+                        "field": "rentenart",
+                        "equals": "versorgungswerkAlter"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "rvNieVersichert",
+                    "in": ["nieVersichert", "erstattung"]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "field": "rvVerzicht",
+                  "equals": "ja"
+                }
+              }
+            ]
+          },
+          "reason": "Vorruhestandsgeld ohne Beitrag zur Krankenversicherung und rentenversicherungsfrei neben einer Vollrente nach der Regelaltersgrenze oder einer Versorgung wegen Alters oder ohne frühere Versicherung: kein Beitrag aus der Beschäftigung, kein Übergangsbereich.",
+          "check": true
+        },
+        {
+          "value": "0",
+          "when": {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "vorruhestand"
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "field": "krankenversicherung",
+                      "equals": "gesetzlich"
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "any": [
+                              {
+                                "field": "status",
+                                "equals": "beamter"
+                              },
+                              {
+                                "field": "bezugPension",
+                                "equals": true
+                              }
+                            ]
+                          },
+                          {
+                            "field": "beamtBeihilfe",
+                            "equals": true
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "field": "status",
+                            "equals": "selbstaendig"
+                          },
+                          {
+                            "field": "selbstHauptberuf",
+                            "equals": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "field": "rentenart",
-                "equals": "versorgungswerkAlter"
+                "equals": "altersvoll"
               },
               {
                 "not": {
@@ -40312,10 +41415,10 @@
             ]
           },
           "test": {
-            "fn": "regelaltersgrenzeNichtErreicht",
+            "fn": "regelaltersgrenzeNachMonatsende",
             "args": ["geburtsdatum", "agBeschaeftigungsbeginn"]
           },
-          "reason": "Vorruhestandsgeld ohne Beitrag zur Krankenversicherung, dazu eine Befreiung zugunsten des Versorgungswerks: kein Beitrag aus der Beschäftigung, kein Übergangsbereich – nur vor der Altersgrenze des Versorgungswerks. Ist sie erreicht, zahlt der Arbeitgeber den Rentenbeitrag (RV 3), im Übergangsbereich dann 1.",
+          "reason": "Vorruhestandsgeld ohne Beitrag zur Krankenversicherung und rentenversicherungsfrei neben einer Vollrente nach der Regelaltersgrenze oder einer Versorgung wegen Alters oder ohne frühere Versicherung: kein Beitrag aus der Beschäftigung, kein Übergangsbereich.",
           "check": true
         },
         {

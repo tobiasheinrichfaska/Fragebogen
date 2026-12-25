@@ -415,6 +415,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
         ueberMassgeblicheJahresarbeitsentgeltgrenze: 12,
         nichtUeberMassgeblicheJahresarbeitsentgeltgrenze: 12,
         einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze: 12,
+        andereBeschaeftigungUeberMassgeblicherJahresarbeitsentgeltgrenze: 12,
         nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze: 12,
         ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze: 12,
         ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung: 12,

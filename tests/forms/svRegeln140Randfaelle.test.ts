@@ -481,14 +481,21 @@ describe('Vorruhestandsgeld next to an early old-age pension', () => {
       rvVerzicht: 'nein',
     });
     for (const kv of [privat, { krankenversicherung: 'keine' }]) {
-      expect(all({ ...rente, ...kv }, geld)).toBe('108 · 0000 (p) · 0 (p)');
-      expect(text({ ...rente, ...kv }, geld)).toMatch(/Übergangsbereich: 0 .*Altersgrenze/);
-      expect(all({ ...rente, ...kv, rentenart: 'altersvoll' }, geld)).toBe('108 · 0000 (p) · 0');
+      expect(all({ ...rente, ...kv }, geld)).toBe('108 (p) · 0000 (p) · 0 (p)');
+      expect(text({ ...rente, ...kv }, geld)).toMatch(
+        /Übergangsbereich: 0 .*rentenversicherungsfrei/,
+      );
+      expect(all({ ...rente, ...kv, rentenart: 'altersvoll' }, geld)).toBe(
+        '108 (p) · 0000 (p) · 0',
+      );
     }
-    // With a waiver, statutory insurance or after the Regelaltersgrenze a contribution is due.
+    // With a waiver or statutory insurance a contribution is due. After the Regelaltersgrenze
+    // none is: the employer's share is for employees only (§ 172 SGB VI).
     expect(all({ ...rente, ...privat, rvVerzicht: 'ja' }, geld)).toMatch(/ · 1$/);
-    expect(all(rente, geld)).toMatch(/^108 · 3001 \(p\) · 1$/);
-    expect(all({ ...rente, ...privat, geburtsdatum: '1956-01-10' }, geld)).toMatch(/ · 1$/);
+    expect(all(rente, geld)).toMatch(/^108 \(p\) · 3001 \(p\) · 1$/);
+    expect(all({ ...rente, ...privat, geburtsdatum: '1956-01-10' }, geld)).toBe(
+      '108 (p) · 0000 (p) · 0 (p)',
+    );
   });
 });
 

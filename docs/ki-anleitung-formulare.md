@@ -247,6 +247,8 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Kalendermonat; nennt den Monatsersten, ab dem es wirkt – für die Rentenversicherung);
   `verzichtNachBeginn` (Datum, Datum: Eingang der Verzichtserklärung, Beginn – sie ging an einem späteren
   Tag ein; der Verzicht auf die Rentenversicherungsfreiheit gilt nur für die Zukunft, nennt den Eingang);
+  `verzichtNachBeginnUndRegelaltersgrenze` (ebenso, dahinter das Geburtsdatum: nur, wenn am Beginn der Monat der
+  Regelaltersgrenze abgelaufen ist);
   `belegSpaeterErstellt` (Datum, Datum: wie zuvor, nennt aber beide Monate – für Belege);
   `werkstudentenprivileg` (Ja/Nein, Zahl, Ja/Nein, Ja/Nein, Datum, Datum, Ja/Nein,
   Zahl-Spalte: nur Semesterferien, Wochenstunden der Vorlesungszeit, Stunden über 20 am Wochenende/abends/nachts,
@@ -360,7 +362,8 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   (dieselben Felder: das Gegenteil mit denselben Fakten); `einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze` und
   `nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze` (dieselben Felder: über der Grenze, und eine der
   Beschäftigungen liegt schon allein darüber bzw. keine – dann endet die Krankenversicherungspflicht erst mit dem
-  Kalenderjahr, § 6 Abs. 4 SGB V); `ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze` (dieselben Felder, die ersten 14 immer: die
+  Kalenderjahr, § 6 Abs. 4 SGB V); `andereBeschaeftigungUeberMassgeblicherJahresarbeitsentgeltgrenze` (dieselben
+  Felder: eine der anderen Beschäftigungen liegt schon allein darüber); `ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze` (dieselben Felder, die ersten 14 immer: die
   Hauptbeschäftigung ruht, dort ist trotzdem Entgelt angegeben, und erst mit ihm liegt die Summe über der Grenze – für eine Regel, die nur
   eine Prüfung verlangt);
   `weitererMinijobNebenJaegFreierHauptbeschaeftigung` und `weitererMinijobNebenJaegFreierHauptbeschaeftigungBisGrenze` (die 11 Felder von `geringfuegigEntlohnt`

@@ -714,7 +714,7 @@ const CASES: Record<string, Row[]> = {
       '109 · 6500',
     ],
   ],
-  'Freiwilligendienst neben Vollrente oder Pension: RV 3 steht nicht in Anlage 16': [
+  'Freiwilligendienst neben Vollrente oder Pension: 119, weil 123 keine RV 3 kennt (Anlage 16)': [
     [
       'Pension mit Beihilfe',
       person({
@@ -726,23 +726,23 @@ const CASES: Record<string, Row[]> = {
       }),
       employer({ agBeschaeftigungsart: 'freiwilligendienst', agMonatsentgelt: '500.00' }),
       '123 · 0310',
-      '123 · 0310 (p)',
+      '119 (p) · 0310',
     ],
     [
       'Altersvollrente',
       person({ ...full, geburtsdatum: '1958-01-01', rvVerzicht: 'nein' }),
       employer({ agBeschaeftigungsart: 'freiwilligendienst', agMonatsentgelt: '500.00' }),
       '123 · 3321 (p)',
-      '123 · 3321 (p)',
+      '119 (p) · 3321',
     ],
   ],
-  'Ausbildung nach der Regelaltersgrenze: RV 3 und AV 2 stehen nicht in Anlage 16': [
+  'Ausbildung nach der Regelaltersgrenze: 119, weil 102 weder RV 3 noch AV 2 kennt (Anlage 16)': [
     [
       'Altersvollrente',
       person({ ...full, geburtsdatum: '1958-01-01', rvVerzicht: 'nein' }),
       training({ agMonatsentgelt: '1000.00' }),
       '102 · 3321 (p)',
-      '102 · 3321 (p)',
+      '119 (p) · 3321',
     ],
   ],
   'Arbeitgeber sagt „über der JAEG“, die Rechnung liegt darunter': [
@@ -1503,12 +1503,6 @@ describe.each(Object.entries(CASES))('%s', (_title, rows) => {
     for (const [name, p, a] of rows) {
       const r = assess(p, a, form);
       const allowed = ANLAGE_16[r.pgr?.value ?? ''];
-      // The annex knows neither RV 3 (§ 172 SGB VI) nor AV 2 (§ 346 SGB III) for these groups; the
-      // proposal follows the law and asks for a check, never silently.
-      if (/^(102|123)$/.test(r.pgr?.value ?? '') && /^.3/.test(r.bgr?.value ?? '')) {
-        expect(r.bgr?.check, name).toBe(true);
-        continue;
-      }
       [...(r.bgr?.value ?? '')].forEach((digit, i) => {
         expect(allowed?.[i], `${name}: ${r.pgr?.value ?? ''} · ${r.bgr?.value ?? ''}`).toContain(
           digit,

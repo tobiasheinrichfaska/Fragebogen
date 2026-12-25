@@ -876,15 +876,20 @@ const massgeblicheJaeg: HintTest = {
  * the first day in every job; added up, the obligation ends with the calendar year like after a raise
  * (§ 6 Abs. 4 SGB V; GKV-Spitzenverband, Grundsätzliche Hinweise zur Jahresarbeitsentgeltgrenze,
  * 04.12.2026, Nr. 4.1, 4.2). One job between the limit of § 6 Abs. 8 SGB V and the general one:
- * `einzeln`, uncertain. Arguments as `massgeblicheJaeg`.
+ * `einzeln`, uncertain. `andere`: `einzeln`, but by another job than this one, so a change here
+ * decides nothing (Nr. 6.1). Arguments as `massgeblicheJaeg`.
  */
-function jaegBeiMehreren(mode: 'einzeln' | 'nurZusammen'): HintTest {
-  const einzeln = mode === 'einzeln';
+function jaegBeiMehreren(mode: 'einzeln' | 'andere' | 'nurZusammen'): HintTest {
+  const einzeln = mode !== 'nurZusammen';
+  const which = {
+    einzeln: 'eine dieser Beschäftigungen liegt schon allein darüber',
+    andere: 'eine der anderen Beschäftigungen liegt schon allein darüber',
+    nurZusammen: 'keine dieser Beschäftigungen liegt allein darüber',
+  }[mode];
   return {
     args: massgeblicheJaeg.args,
     optional: 4,
-    describe: (labels) =>
-      `${massgeblicheJaeg.describe(labels)}; ${einzeln ? 'eine dieser Beschäftigungen liegt schon allein darüber' : 'keine dieser Beschäftigungen liegt allein darüber'}`,
+    describe: (labels) => `${massgeblicheJaeg.describe(labels)}; ${which}`,
     run: (values) => {
       const outcome = massgeblicheJaeg.run(values);
       if (!outcome?.holds) return outcome;
@@ -894,10 +899,10 @@ function jaegBeiMehreren(mode: 'einzeln' | 'nurZusammen'): HintTest {
       const year = yearOf(on) ?? '';
       const { value: limit, label, special } = jaegFor(year, y2002, y2026);
       const none = { holds: false, detail: [] };
-      if (limit === undefined) return einzeln ? outcome : none;
+      if (limit === undefined) return mode === 'einzeln' ? outcome : none;
       const mine = payOf(fixed, expected, kind, beitrag, zuschuss, on).cents ?? 0;
       const highest = Math.max(
-        yearlyPay(mine, oneOff ?? null, entitled ?? null).yearly,
+        mode === 'andere' ? 0 : yearlyPay(mine, oneOff ?? null, entitled ?? null).yearly,
         ...otherJobs(
           withoutResting(arts, others, leave).arts,
           others ?? null,
@@ -3432,6 +3437,8 @@ const ueberBeitragsbemessungsgrenzeOhneKurzfristige: HintTest = {
 /** Up to the end of the month of the Regelaltersgrenze (audit of December 2026). */
 const bisRegelaltersgrenze = (birth: FieldValue, on: FieldValue) =>
   HINT_TESTS.regelaltersgrenzeBisMonatsende?.run([birth, on])?.holds === true;
+const nachRegelaltersgrenze = (birth: FieldValue, on: FieldValue) =>
+  HINT_TESTS.regelaltersgrenzeNachMonatsende?.run([birth, on])?.holds === true;
 const bisRagText = (birth: string, on: string) =>
   `laut „${birth}“ am „${on}“ der Monat, in dem die Regelaltersgrenze erreicht wird, noch nicht abgelaufen ist`;
 
@@ -3512,7 +3519,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
     args: KURZFRISTIG_DATUM_ARGS,
   },
   geringfuegigEntlohntNachRegelaltersgrenze: minijobMitDatum(
-    (birth, on) => HINT_TESTS.regelaltersgrenzeNachMonatsende?.run([birth, on])?.holds === true,
+    nachRegelaltersgrenze,
     (birth, on) =>
       `laut „${birth}“ am „${on}“ der Monat, in dem die Regelaltersgrenze erreicht wurde, abgelaufen ist`,
   ),
@@ -3522,6 +3529,17 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
     args: KURZFRISTIG_DATUM_ARGS,
   },
   verzichtNachBeginn,
+  // Free up to the receipt of the waiver by a full old-age pension: only after the month of the
+  // Regelaltersgrenze (audit of December 2026).
+  verzichtNachBeginnUndRegelaltersgrenze: {
+    args: ['date', 'date', 'date'],
+    describe: ([received = '', on = '', birth = '']) =>
+      `${verzichtNachBeginn.describe([received, on])} und laut „${birth}“ am „${on}“ der Monat, in dem die Regelaltersgrenze erreicht wurde, abgelaufen ist`,
+    run: ([received = null, on = null, birth = null]) =>
+      nachRegelaltersgrenze(birth, on)
+        ? verzichtNachBeginn.run([received, on])
+        : { holds: false, detail: [] },
+  },
   geringfuegigEntlohntVerzichtNachBeginn: mitVerzichtNachBeginn(
     geringfuegigEntlohnt,
     MINIJOB_LEAVE_ARGS,
@@ -3563,6 +3581,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   ueberMassgeblicheJahresarbeitsentgeltgrenze: massgeblicheJaeg,
   nichtUeberMassgeblicheJahresarbeitsentgeltgrenze: negated(massgeblicheJaeg),
   einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze: jaegBeiMehreren('einzeln'),
+  andereBeschaeftigungUeberMassgeblicherJahresarbeitsentgeltgrenze: jaegBeiMehreren('andere'),
   nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze: jaegBeiMehreren('nurZusammen'),
   ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze: ruhendeBeschaeftigungUeberJaeg,
   ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung: jaegDieserBeschaeftigung,

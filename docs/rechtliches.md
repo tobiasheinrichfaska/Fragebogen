@@ -509,6 +509,10 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Personengruppe 108 lässt DEÜV Anlage 16 zu; eine Quelle, die den Fall ausdrücklich nennt, wurde
   _nicht gefunden_. Ohne gesetzliche Krankenversicherung PV 0 (§ 20 Abs. 1 SGB XI). Mit einer Befreiung
   zugunsten des Versorgungswerks bleibt dann kein Beitrag übrig (0000), also auch kein Übergangsbereich.
+  Neben einer Vollrente nach der Regelaltersgrenze oder einer Versorgung wegen Alters RV 0 und AV 0, prüfen: Den
+  Arbeitgeberanteil verlangen § 172 Abs. 1 SGB VI und § 346 Abs. 3 SGB III nur für Beschäftigte (gefolgert), und Anlage 16
+  kennt mit 108 nur RV 0 und 1 und AV 0. Das Vorruhestandsgeld läuft höchstens bis zum frühestmöglichen Beginn der
+  Altersrente oder ähnlicher Bezüge (Anlage 2) → prüfen, ob 108 neben der Rente oder Pension noch gilt.
 - **Kein Krankengeld, ermäßigter Beitrag (KV 3):** Rente wegen voller Erwerbsminderung, Ruhegehalt nach
   beamtenrechtlichen Grundsätzen, vergleichbare Renten eines ausländischen staatlichen Trägers (§ 50
   Abs. 1 S. 1 Nr. 1, 2, 4, § 243 SGB V). Bei der ausländischen Rente prüfen, ob sie vergleichbar ist.
@@ -533,18 +537,39 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   nicht geklärt → RV 1, prüfen.
 - **Entgelterhöhung über die Jahresarbeitsentgeltgrenze:** Die Versicherungspflicht endet erst mit
   Ablauf des Kalenderjahres, wenn auch die Grenze des nächsten Jahres überschritten wird (§ 6 Abs. 4
-  SGB V) → bei einer Änderung zunächst KV 1 (ohne Anspruch auf Krankengeld 3), prüfen.
+  SGB V) → bei einer Änderung zunächst KV 1 (ohne Anspruch auf Krankengeld 3), prüfen. Die Grundsätzlichen Hinweise
+  vom 04.12.2026 nennen in Nr. 4.2 auch den Wechsel von Teilzeit in Vollzeit und die Übernahme nach Ausbildung oder
+  dualem Studium beim gleichen Arbeitgeber. Ausnahme (Nr. 4.2, letzter Absatz): Wer dort als Werkstudent frei war, bleibt
+  es ohne Unterbrechung → im Grund genannt. Ein neuer Vertrag ohne Unterbrechung beim selben Arbeitgeber ist dort nicht
+  geregelt → wie eine Änderung, prüfen.
 - **Zweite Hauptbeschäftigung und Jahresarbeitsentgeltgrenze:** Frei vom ersten Tag an ist nur, wer die Grenze
-  mit einer Beschäftigung allein überschreitet, dann auch in der anderen. Überschreitet erst die Summe sie,
+  mit einer Beschäftigung allein überschreitet, dann auch in jeder anderen (Nr. 6.1), auch wenn sich diese gerade
+  ändert → KV 9 oder 0. Überschreitet erst die Summe sie,
   endet die Pflicht wie bei einer Entgelterhöhung mit Ablauf des Kalenderjahres (§ 6 Abs. 4 SGB V;
   GKV-Spitzenverband, Grundsätzliche Hinweise „Versicherungsfreiheit von Arbeitnehmern bei Überschreiten der
   Jahresarbeitsentgeltgrenze“, 04.12.2026, Nr. 4.1, 4.2) → KV 1 (ohne Anspruch auf Krankengeld 3), PV 1,
   prüfen. Nennt der Arbeitgeber Firmen- oder Selbstzahler, bleibt es bei 9 oder 0, prüfen: Die Person kann
   schon vorher frei gewesen sein.
-- **Arbeitgeberanteil (RV 3, AV 2) und DEÜV Anlage 16:** Neben Altersvollrente oder Versorgung zahlt der
-  Arbeitgeber die Hälfte weiter (§ 172 Abs. 1 SGB VI, § 346 Abs. 3 SGB III). Für die Personengruppen 102,
-  105, 108, 121 und 123 kennt Anlage 16 aber weder RV 3 noch (außer 123) AV 2. Eine Auflösung wurde
-  _nicht gefunden_; der Vorschlag folgt dem Gesetz und verlangt die Klärung mit der Einzugsstelle.
+- **Rangfolge der Personengruppen neben Altersvollrente oder Versorgung wegen Alters** (Entscheidung 25.12.2026):
+  Der Arbeitgeber zahlt die Hälfte weiter (§ 172 Abs. 1 SGB VI → RV 3; ab dem Monat nach der Regelaltersgrenze
+  § 346 Abs. 3 SGB III → AV 2, vorher AV 1). RV 3 lässt DEÜV Anlage 16 (Version 8.01) mit 119 zu, nicht mit 102, 105,
+  108, 121, 122 und 123. Passen mehrere besondere Merkmale, gilt der Schlüssel „mit der niedrigsten Schlüsselzahl“;
+  109 und 110 haben immer Vorrang (Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027, Nr. 1.8).
+  - Freiwilligendienst (123), Vergütung bis 325 € (121), außerbetriebliche Ausbildung (122) → 119. Vorgeschriebenes
+    Vor- oder Nachpraktikum (105) → 119: Anlage 2 meint nur ein „rentenversicherungspflichtiges“. Immer prüfen. Für den Freiwilligendienst nennt 119 auch
+    Haufe (Lexikon „Bundesfreiwilligendienst“; _nur aus der Recherche_).
+  - Ausbildung und duales Studium über 325 € → 119, prüfen: Die Rangregel spricht für 102; Anlage 16 lässt dort
+    RV 3 nicht zu, und 102 heißt „Auszubildende ohne besondere Merkmale“. Eine Quelle, die den Fall nennt, wurde
+    _nicht gefunden_; im Zweifel entscheidet die Einzugsstelle.
+  - Mit Verzicht auf die Rentenversicherungsfreiheit → 120 mit RV 1, prüfen. Über 325 € spricht die Rangregel auch hier
+    für 102 oder 105; nach der Regelaltersgrenze lässt Anlage 16 dort AV 2 nicht zu.
+  - Vollrente vor der Regelaltersgrenze (RV 1): 120 nennt Anlage 2 auch dafür; nach der Rangregel → 120 statt 121, 122
+    und 123, prüfen. 102 und 105 sind niedriger und bleiben.
+  - Im Freiwilligendienst und bis 325 € trägt der Arbeitgeber die Beiträge allein (§ 20 Abs. 3 SGB IV), auch mit 119
+    oder 120 (gefolgert).
+  - Weiter offen: Wer ohne Rente rentenversicherungsfrei ist (§ 5 Abs. 4 S. 1 Nr. 3 SGB VI) oder als Auszubildender ohne
+    Rente die Regelaltersgrenze überschritten hat (AV 2), gehört nach Anlage 2 nicht zu 119 oder 120. Der Vorschlag
+    folgt dem Gesetz, prüfen.
 - **Berufsmäßigkeit** (nur über der Geringfügigkeitsgrenze, Geringfügigkeits-Richtlinien 2026 B 2.3.3):
   arbeit- oder ausbildungsuchend gemeldet (B 2.3.3.5), Elternzeit oder unbezahlter Urlaub, gleich bei
   welchem Arbeitgeber (B 2.3.3.4) – auch einer Ausbildung, denn Auszubildende haben Anspruch auf Elternzeit
@@ -622,7 +647,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Versorgungswerks vor der Regelaltersgrenze → 101 mit RV 0, prüfen, weil es auf die Altersgrenze des
   Versorgungswerks ankommt (TK, Beratungsblatt Beschäftigung von Rentner:innen, 3.2, Fußnote 6).
   Ohne Befreiung → 119 mit RV 3, im Minijob 5, aus demselben Grund prüfen (sonst RV 1).
-  Vorgezogene gesetzliche Vollrente und befreit → 101 mit RV 0 (120 kennt nur RV 1, DEÜV Anlage 16).
+  Vorgezogene gesetzliche Vollrente und befreit → 101 mit RV 0, im Freiwilligendienst, in Ausbildung oder Praktikum
+  deren Schlüssel (120 kennt nur RV 1, DEÜV Anlage 16).
   Wer daneben eine Pension wegen Alters bezieht, ist schon deshalb frei (§ 5 Abs. 4 S. 1 Nr. 2 SGB VI,
   ohne Rücksicht auf die Regelaltersgrenze) → 119 mit RV 3, im Minijob 5.
 - **Verzicht auf die Rentenversicherungsfreiheit** (§ 5 Abs. 4 S. 2, 3 SGB VI; Geringfügigkeits-Richtlinien 2026
@@ -813,7 +839,10 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   (https://www.gesetze-im-internet.de/sgb_6/), §§ 27, 28 SGB III
   (https://www.gesetze-im-internet.de/sgb_3/), § 20 SGB XI
   (https://www.gesetze-im-internet.de/sgb_11/__20.html); Gemeinsames Rundschreiben „Meldeverfahren zur
-  Sozialversicherung“, Anlagen 1, 2 und 16; Rundschreiben Studenten und Praktikanten vom 23.11.2016;
+  Sozialversicherung“, Anlagen 1, 2 und 16; Gemeinsame Grundsätze nach § 28b SGB IV, Fassung ab 01.01.2027 (Nr. 1.8, abgerufen
+  25.12.2026); GKV-Spitzenverband, Grundsätzliche Hinweise „Versicherungsfreiheit von Arbeitnehmern bei
+  Überschreiten der Jahresarbeitsentgeltgrenze“ vom 04.12.2026 (Nr. 4.1, 4.2, 6.1, abgerufen 25.12.2026);
+  Rundschreiben Studenten und Praktikanten vom 23.11.2016;
   Geringfügigkeits-Richtlinien 2026; TK, Fachinformation Beschäftigung von Studierenden und Praktikanten
   (Stand April 2026) und Beratungsblatt Beschäftigung von Rentner:innen (Suchnummer 2031416); pronova
   BKK, Übersicht Rentenarten und Schlüssel; Bundesagentur für Arbeit, Schlüsselverzeichnis für die Angaben
