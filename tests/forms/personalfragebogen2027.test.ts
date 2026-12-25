@@ -419,6 +419,8 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
         nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze: 12,
         ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze: 12,
         ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung: 12,
+        // Behind the allowances, the benefits, the other pay and the VL.
+        ueberJahresarbeitsentgeltgrenzeMitWeiterenBezuegen: 18,
         weitererMinijobNebenHauptbeschaeftigung: 12,
       };
       const jaeg = calls.filter(
@@ -441,7 +443,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
           // Its optional arguments are the kind of the other jobs and parental leave (1.4.0).
           !/^ueberBeitragsbemessungsgrenze(OhneKurzfristige)?$/.test(call.fn) &&
           // Theirs are earlier time with this employer, parental leave, other Minijobs and pensions (1.4.0).
-          !/^(nichtK|k)urzfristigGegeben|^kurzfristig(Befristet|BisAuf|NachArbeitstagen)|^minijob(StattKurz|NebenAnderem)|^(nichtG|g)eringfuegig(Entlohnt|NebenKurz)|^unstaendigStattKurz/.test(
+          !/^(nichtK|k)urzfristigGegeben|^kurzfristig(Befristet|BisAuf|(JeN|N)achArbeitstagen)|^minijob(StattKurz|NebenAnderem)|^(nichtG|g)eringfuegig(Entlohnt|NebenKurz)|^unstaendigStattKurz/.test(
             call.fn,
           ) &&
           !/^(nichtI|i)mUebergangsbereich(MitAnderen|$)|^werkstudentenprivileg.*OhneGeringf|^rechtsanspruch.*OhneKurzfristige$|^kuerzerAlsEineWocheOhneMinijob$|^nurZusammenKeinMinijob$/.test(
@@ -455,7 +457,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
         // too (1.4.0).
         const args = HINT_TESTS[call.fn]?.args ?? [];
         const later = [
-          ...(call.fn === 'ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung'
+          ...(/^ueberJahresarbeitsentgeltgrenze(DieserBesch|MitWeit)/.test(call.fn)
             ? ['agBefristetBis', 'agPraktikumBis', 'agLandwirtschaft']
             : []),
           ...(call.fn in LATER && args.at(-1) === 'date' ? ['avBetrag', 'avGueltigAb'] : []),

@@ -349,10 +349,10 @@ export function beantwortet(fall: Fall, form: RegisteredForm) {
   return { q, abgelehnt };
 }
 
-const ZIFFERN = ['bgrKv', 'bgrRv', 'bgrAv', 'bgrPv'] as const;
+export const ZIFFERN = ['bgrKv', 'bgrRv', 'bgrAv', 'bgrPv'] as const;
 const einzeln = new WeakMap<FormDefinition, FormDefinition>();
 /** The form with the four digits of the Beitragsgruppen as proposals of their own, each with its reason. */
-function mitZiffern(definition: FormDefinition): FormDefinition {
+export function mitZiffern(definition: FormDefinition): FormDefinition {
   const bekannt = einzeln.get(definition);
   if (bekannt) return bekannt;
   const wanted = ['personengruppe', 'uebergangsbereich', ...ZIFFERN];
