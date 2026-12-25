@@ -1,10 +1,9 @@
 // Kanzlei: hand-over to the payroll program — Erfassungsblatt in the order of its masks (screen and
 // PDF for the Personalakte) and the master-data import file (only in builds with a local mapping,
 // config/export.local.json). What only the Kanzlei knows it enters here per questionnaire.
-import { useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { downloadFile } from '../io/files';
 import { MODE_TEXT } from '../io/sheetPdf';
-import { encodeWindows1252 } from '../io/windows1252';
 import {
   checkExportMapping,
   EMPLOYEE_MODES,
@@ -12,17 +11,43 @@ import {
   type ExportMapping,
 } from '../logic/exportMapping';
 import { importFileName } from '../logic/fileNames';
-import { buildLugImport, neededInputs, type NeededInput, type SheetRow } from '../logic/lugImport';
+import {
+  buildLugImport,
+  inputText,
+  neededInputs,
+  type NeededInput,
+  type SheetRow,
+  type TypedInput,
+} from '../logic/lugImport';
 import type { FormDefinition, Questionnaire } from '../logic/model';
+import { encodeWindows1252 } from '../logic/windows1252';
 import { Banner, type BannerMessage } from './common';
 import { createSheetPdf } from './pdfActions';
 import { SearchSelect } from './SearchSelect';
+import { contentMoved } from './strayClicks';
 
 interface Props {
   questionnaire: Questionnaire;
   definition: FormDefinition;
   mapping: ExportMapping;
+  /** Undefined until something was typed. */
+  entries: HandOverEntries | undefined;
+  onEntries: (entries: HandOverEntries) => void;
 }
+
+/**
+ * What the Kanzlei typed for the hand-over; kept by the station, because a card without a
+ * questionnaire (an open conflict) shows no hand-over (audit 2026-12-25).
+ */
+export interface HandOverEntries {
+  mandant: string;
+  employeeNumber: string;
+  mode?: EmployeeMode;
+  /** The Kanzlei inputs of the mapping by id. */
+  inputs: Readonly<Record<string, string>>;
+}
+
+const NO_ENTRIES: HandOverEntries = { mandant: '', employeeNumber: '', inputs: {} };
 
 const MODE_HELP: Readonly<Record<EmployeeMode, string>> = {
   neu: 'Die Datei legt den Mitarbeiter mit dieser Nummer an.',
@@ -30,14 +55,46 @@ const MODE_HELP: Readonly<Record<EmployeeMode, string>> = {
     'Die Datei wählt den Mitarbeiter mit dieser Nummer aus und ergänzt ihn, z. B. nach dem Import der Sofortmeldung. Sie legt keinen neuen an.',
 };
 
-export function LugExport({ questionnaire, definition, mapping }: Props) {
-  const [mandant, setMandant] = useState('');
-  const [employeeNumber, setEmployeeNumber] = useState('');
-  const [mode, setMode] = useState<EmployeeMode | undefined>();
-  const [entered, setEntered] = useState<Record<string, string>>({});
+export function LugExport({
+  questionnaire,
+  definition,
+  mapping,
+  entries = NO_ENTRIES,
+  onEntries,
+}: Props) {
+  const { mandant, employeeNumber, mode, inputs: entered } = entries;
+  const setInput = (id: string, value: string) =>
+    onEntries({ ...entries, inputs: { ...entered, [id]: value } });
   const [showSheet, setShowSheet] = useState(false);
-  const [asking, setAsking] = useState(false);
-  const [banner, setBanner] = useState<BannerMessage | undefined>();
+  // Locked while the sheet is written, so a double click does not write two (audit 2026-12-24).
+  const [writing, setWriting] = useState(false);
+  // Only for the questionnaire and the entries it was written from: „Teilen“ would hand out a sheet
+  // with the old number (audit 2026-12-24). Compared by content: every file read in makes a new
+  // object of an unchanged questionnaire (audit 2026-12-25).
+  const [written, setWritten] = useState<{ from: string; message: BannerMessage } | undefined>();
+  const from = useMemo(() => JSON.stringify([questionnaire, entries]), [questionnaire, entries]);
+  // What the safety question was asked for: a change ends it for good, else it came back by itself
+  // while a number was typed anew (audit 2026-12-25).
+  const [askedFor, setAskedFor] = useState<string | undefined>();
+  if (askedFor !== undefined && askedFor !== from) setAskedFor(undefined);
+  const asking = askedFor === from;
+  // The question takes the focus when it opens and gives it back when it goes (audit 2026-12-24).
+  const fileButton = useRef<HTMLButtonElement>(null);
+  const question = useRef<HTMLDivElement>(null);
+  const questionId = useId();
+  useEffect(() => {
+    if (!asking) return;
+    // The focus may scroll its answers under the pointer of a double click.
+    contentMoved();
+    question.current?.querySelector('button')?.focus();
+  }, [asking]);
+  const endQuestion = () => {
+    // The page gets shorter: at its end „Erfassungsblatt als PDF“ slipped under the pointer (audit
+    // 2026-12-25).
+    contentMoved();
+    fileButton.current?.focus();
+    setAskedFor(undefined);
+  };
   const unfit = useMemo(() => checkExportMapping(mapping, definition), [mapping, definition]);
   const inputs = useMemo(
     () => neededInputs(questionnaire, definition, mapping, entered),
@@ -54,6 +111,10 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
     [questionnaire, definition, mapping, mandant, employeeNumber, mode, entered],
   );
 
+  const banner = written?.from === from ? written.message : undefined;
+  const setBanner = (message: BannerMessage | undefined) =>
+    setWritten(message && { from, message });
+
   if (unfit.length > 0) {
     return (
       <Banner
@@ -68,6 +129,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
 
   const download = () => {
     if (result.text === undefined) return;
+    // Values with such characters are left out before (lugImport.ts); this is the last guard.
     const encoded = encodeWindows1252(result.text);
     if (!encoded.ok) {
       setBanner({
@@ -77,8 +139,9 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
       });
       return;
     }
-    setBanner(undefined);
-    setAsking(false);
+    // The message of an earlier refusal goes; that of a sheet may hold its only copy (2026-12-25).
+    if (banner?.tone === 'error') setBanner(undefined);
+    endQuestion();
     downloadFile(
       importFileName(mapping.target, mandant.trim(), result.employee.number),
       encoded.bytes,
@@ -87,17 +150,25 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
   };
 
   const sheetPdf = async () => {
-    setBanner(
-      await createSheetPdf({
-        questionnaire,
-        definition,
-        mapping,
-        result,
-        inputs,
-        mandant: mandant.trim(),
-        ...(mode === undefined ? {} : { mode }),
-      }),
-    );
+    if (writing) return;
+    setWriting(true);
+    try {
+      // Paint „PDF wird erstellt …“ before the work blocks the page.
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      setBanner(
+        await createSheetPdf({
+          questionnaire,
+          definition,
+          mapping,
+          result,
+          inputs,
+          mandant: mandant.trim(),
+          ...(mode === undefined ? {} : { mode }),
+        }),
+      );
+    } finally {
+      setWriting(false);
+    }
   };
 
   const { employee } = result;
@@ -111,7 +182,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
             value={mandant}
             inputMode="numeric"
             autoComplete="off"
-            onChange={(event) => setMandant(event.target.value)}
+            onChange={(event) => onEntries({ ...entries, mandant: event.target.value })}
           />
         </label>
         <label>
@@ -121,7 +192,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
             inputMode="numeric"
             autoComplete="off"
             placeholder={employee.source === 'form' ? `laut Fragebogen: ${employee.number}` : ''}
-            onChange={(event) => setEmployeeNumber(event.target.value)}
+            onChange={(event) => onEntries({ ...entries, employeeNumber: event.target.value })}
           />
           {employee.source === 'none' && (
             <span className="error-text">Im Fragebogen nicht angegeben – bitte eintragen.</span>
@@ -136,7 +207,7 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
               type="radio"
               name={`mode-${questionnaire.questionnaireId}-${mapping.title}`}
               checked={mode === option}
-              onChange={() => setMode(option)}
+              onChange={() => onEntries({ ...entries, mode: option })}
             />
             {MODE_TEXT[option]}
           </label>
@@ -156,17 +227,15 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
               {needed.input.options ? (
                 <InputPicker
                   needed={needed}
-                  onValue={(value) => setEntered({ ...entered, [needed.input.id]: value })}
+                  onValue={(value) => setInput(needed.input.id, value)}
                 />
               ) : (
                 <input
-                  value={entered[needed.input.id] ?? needed.input.default ?? ''}
+                  value={entered[needed.input.id] ?? needed.value}
                   inputMode="numeric"
                   autoComplete="off"
                   aria-labelledby={`input-${needed.input.id}`}
-                  onChange={(event) =>
-                    setEntered({ ...entered, [needed.input.id]: event.target.value })
-                  }
+                  onChange={(event) => setInput(needed.input.id, event.target.value)}
                 />
               )}
               {needed.context.map((c) => (
@@ -203,30 +272,46 @@ export function LugExport({ questionnaire, definition, mapping }: Props) {
           }}
         />
       )}
+      {result.checks.length > 0 && (
+        <Banner
+          message={{
+            tone: 'warning',
+            text: 'Vorschläge der App im Erfassungsblatt – bitte prüfen:',
+            detail: result.checks,
+          }}
+        />
+      )}
       {banner && <Banner message={banner} />}
       <div className="nav">
         <button type="button" onClick={() => setShowSheet(!showSheet)}>
           {showSheet ? 'Erfassungsblatt schließen' : 'Erfassungsblatt ansehen'}
         </button>
-        <button type="button" onClick={() => void sheetPdf()}>
-          Erfassungsblatt als PDF
+        <button type="button" aria-disabled={writing} onClick={() => void sheetPdf()}>
+          {writing ? 'PDF wird erstellt …' : 'Erfassungsblatt als PDF'}
         </button>
         <button
+          ref={fileButton}
           type="button"
           className="primary"
           disabled={result.text === undefined}
-          onClick={() => setAsking(true)}
+          onClick={() => setAskedFor(from)}
         >
           Importdatei herunterladen
         </button>
       </div>
       {asking && result.text !== undefined && result.confirm && (
-        <div className="confirm" role="alertdialog" aria-label="Sicherheitsfrage">
-          <p>
+        <div
+          ref={question}
+          className="safety-question"
+          role="alertdialog"
+          aria-label="Sicherheitsfrage"
+          aria-describedby={questionId}
+        >
+          <p id={questionId}>
             <strong>Sicherheitsfrage:</strong> {result.confirm}
           </p>
           <div className="nav">
-            <button type="button" onClick={() => setAsking(false)}>
+            <button type="button" onClick={endQuestion}>
               Abbrechen
             </button>
             <button type="button" className="primary" onClick={download}>
@@ -272,12 +357,11 @@ function InputPicker({
   onValue: (value: string) => void;
 }) {
   const options = needed.input.options ?? [];
-  const chosen = options.find((option) => option.value === needed.value);
-  const [text, setText] = useState(chosen ? `${chosen.value} – ${chosen.label}` : needed.value);
+  const [typed, setTyped] = useState<TypedInput | undefined>();
   return (
     <SearchSelect
       options={options}
-      text={text}
+      text={inputText(needed, typed)}
       labelledBy={`input-${needed.input.id}`}
       show={(option) => `${option.value} – ${option.label}`}
       placeholder={
@@ -285,13 +369,13 @@ function InputPicker({
           ? 'Name suchen oder Nummer eintippen'
           : 'Tippen, um die Liste zu filtern'
       }
-      onText={(typed) => {
-        setText(typed);
-        // Typed digits count as an entry where digits are allowed; anything else needs a pick.
-        onValue(needed.input.digits && /^\d+$/.test(typed.trim()) ? typed.trim() : '');
+      onText={(text) => {
+        setTyped({ text, value: text });
+        // Text that is neither an entry nor a fitting number is named at the box and blocks the file.
+        onValue(text);
       }}
       onPick={(option) => {
-        setText(`${option.value} – ${option.label}`);
+        setTyped({ text: `${option.value} – ${option.label}`, value: option.value });
         onValue(option.value);
       }}
     />

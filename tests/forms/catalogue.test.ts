@@ -2,7 +2,7 @@
 // generated catalogue, and nothing else lives there. `npm run catalogue` rewrites the files.
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { formCatalogue, type CatalogueStatus } from '../../src/logic/catalogue';
+import { formCatalogue, tableCell, type CatalogueStatus } from '../../src/logic/catalogue';
 import {
   DRAFTS_DIR,
   FORMS_DIR,
@@ -36,6 +36,40 @@ describe('docs/formulare/', () => {
       .filter(({ form, status }) => formCatalogue(form, status).includes('(unbekanntes Feld)'))
       .map((entry) => entry.name);
     expect(unknown).toEqual([]);
+  });
+
+  // Audit 2026-12-23: the question and help of a table's further page and the heading of a station
+  // were missing, so texts the person reads were approved unseen.
+  it('shows the texts of further table pages and the heading of every station', () => {
+    const missing = entries.flatMap(({ name, form, status }) => {
+      const catalogue = formCatalogue(form, status);
+      const pages = form.definition.sections
+        .flatMap((section) => section.fields)
+        .flatMap((field) => field.pages ?? []);
+      return [
+        ...pages.flatMap((page) => [
+          `Frage: ${page.question}`,
+          ...(page.help === undefined ? [] : [`Hilfe: ${page.help}`]),
+        ]),
+        ...form.definition.roles.map((role) => ` | ${role.stationHeading} |`),
+      ]
+        .filter((text) => !catalogue.includes(text.startsWith(' |') ? text : tableCell(text)))
+        .map((text) => `${name}: ${text}`);
+    });
+    expect(missing).toEqual([]);
+  });
+
+  // Audit 2026-12-24: last month's pay read as an amount the employer enters, Person and Lohnart as
+  // plain text.
+  it('says what fills a column from last month and where suggestions come from', () => {
+    const lohnmeldung = entries.find(({ form }) => form.definition.id === 'lohnmeldung');
+    if (!lohnmeldung) throw new Error('no Lohnmeldung');
+    const lines = formCatalogue(lohnmeldung.form, lohnmeldung.status).split('\n');
+    const rows = (id: string) => lines.filter((line) => line.includes(`(${id})`)).join('\n');
+    expect(rows('maVerguetungVormonat')).toContain(
+      'Betrag in Euro, Wert des Vormonats aus der Spalte „Stundenlohn bzw. Monatsentgelt (brutto)“; wird nur angezeigt, nie eingegeben',
+    );
+    expect(lines.filter((line) => line.includes('Vorschläge aus der Angabe „'))).toHaveLength(4);
   });
 
   it('holds no catalogue of a removed form or draft', () => {

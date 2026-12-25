@@ -1,0 +1,139 @@
+{
+  "titel": "Aktivrente: entscheidend ist, ob es wirklich ein Minijob ist",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 3 Nr. 21 EStG"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin mit einem Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "300.00"
+          }
+        ]
+      }
+    },
+    "Rentner mit Altersvollrente nach der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "renteSeit": "2024-02-01",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-AKT-01",
+      "titel": "Rentner im Minijob mit 500 €",
+      "sachverhalt": "Für einen Minijob gibt es den Steuerfreibetrag der Aktivrente nicht; der Hinweis sagt es.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "artLautVereinbarung": "minijob"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "aktivrenteMinijob": true
+        }
+      }
+    },
+    {
+      "id": "PF-AKT-02",
+      "titel": "Rentner im „Minijob“ mit 700 €",
+      "sachverhalt": "Mit 700 € ist es kein Minijob: Der Hinweis entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "artLautVereinbarung": "minijob"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["aktivrenteMinijob"]
+      }
+    },
+    {
+      "id": "PF-AKT-03",
+      "titel": "Rentner mit zwei Minijobs",
+      "sachverhalt": "Zusammengerechnet sind es keine Minijobs mehr: Der Hinweis entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "status": "ruhestand",
+            "bezugRente": true,
+            "artLautVereinbarung": "minijob",
+            "rentenart": "altersvoll"
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["aktivrenteMinijob"]
+      }
+    }
+  ]
+}

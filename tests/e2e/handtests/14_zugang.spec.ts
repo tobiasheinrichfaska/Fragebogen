@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { APP } from '../app';
 import { ACCESS_NOTICE, webAppFile } from '../guards';
+import { lockedTransferFragment, TRANSFER_LOCK } from '../../../src/logic/transferLink';
 
 const ORIGIN = 'https://fragebogen.test';
 
@@ -46,9 +47,23 @@ test.describe('with the notice of the local configuration', () => {
     const next = page.getByRole('button', { name: 'Weiter', exact: true });
     await expect(next).toBeDisabled();
     await page.getByRole('checkbox', { name: notice }).check();
-    await next.click();
-    await expect(start(page)).toBeVisible();
+    await next.press('Enter');
+    // The keyboard goes on at the page behind the notice (audit 2026-12-24).
+    await expect(start(page)).toBeFocused();
     expect(foreign).toEqual([]);
+  });
+
+  test('a double click on „Weiter“ opens the start page, never a questionnaire on it', async ({
+    page,
+  }) => {
+    await serve(page);
+    await page.goto(`${ORIGIN}/`);
+    await page.getByRole('checkbox', { name: notice }).check();
+    // Without the pause a hand makes, the page behind is not drawn yet at the second click.
+    await page.getByRole('button', { name: 'Weiter', exact: true }).dblclick({ delay: 80 });
+    await expect(start(page)).toBeVisible();
+    await page.waitForTimeout(600);
+    await expect(start(page)).toBeVisible();
   });
 
   test('asked again on the next visit unless „Antwort für die Zukunft merken“ was ticked', async ({
@@ -107,5 +122,32 @@ test.describe('a master-data link and the access notice (audit 2026-11-18)', () 
     await page.getByRole('button', { name: 'Weiter', exact: true }).click();
     await expect(page.locator('main')).toContainText('Neuer Fragebogen „');
     await expect.poll(() => page.evaluate(() => location.hash)).toBe('');
+  });
+});
+
+test.describe('a link protected by a password and the access notice (audit 2026-12-24)', () => {
+  test.skip(ACCESS_NOTICE === undefined, 'no access notice configured (public repo)');
+  const notice = ACCESS_NOTICE ?? '';
+
+  test('the notice comes before the password and is asked once', async ({ page }) => {
+    await serve(page);
+    // Never opened here, so any bytes will do.
+    const link = lockedTransferFragment({
+      salt: new Uint8Array(TRANSFER_LOCK.saltBytes),
+      iv: new Uint8Array(TRANSFER_LOCK.ivBytes),
+      ciphertext: new Uint8Array(64),
+    });
+    if (!link.ok) throw new Error('link too long');
+    const password = page.getByRole('heading', { name: 'Geschützter Link' });
+    await page.goto(`${ORIGIN}/${link.fragment}`);
+    await expect(gate(page)).toBeVisible();
+    await expect(password).toHaveCount(0);
+    expect(await page.evaluate(() => location.hash)).toBe(link.fragment);
+    await page.getByRole('checkbox', { name: notice }).check();
+    await page.getByRole('button', { name: 'Weiter', exact: true }).press('Enter');
+    await expect(password).toBeFocused();
+    await page.getByRole('button', { name: 'Ohne diesen Link weiter' }).press('Enter');
+    await expect(start(page)).toBeFocused();
+    await expect(gate(page)).toHaveCount(0);
   });
 });

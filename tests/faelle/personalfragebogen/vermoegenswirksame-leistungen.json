@@ -1,0 +1,471 @@
+{
+  "titel": "Anteil des Arbeitgebers an den vermögenswirksamen Leistungen",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "ruhendeBeschaeftigung": "nein"
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe über zwei Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-08-31",
+        "agKurzfristigArbeitstage": "43",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-08-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-VL-01",
+      "titel": "Minijob mit 603 € ohne vermögenswirksame Leistungen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 2 Abs. 6 5. VermBG; § 8 Abs. 1 Nr. 1 SGB IV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Als Minijob vorgesehen ab 01.03.2026, 603 € im Monat, 18 Wochenstunden. Der Anteil des Arbeitgebers an den vermögenswirksamen Leistungen ist Arbeitsentgelt. Hebt er das Entgelt über 603 €, ist der Minijob zu prüfen; bis genau 603 € nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "603.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VL-02",
+      "titel": "Minijob mit 603 € und 26,59 € vermögenswirksamen Leistungen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 2 Abs. 6 5. VermBG; § 8 Abs. 1 Nr. 1 SGB IV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Als Minijob vorgesehen ab 01.03.2026, 603 € im Monat, dazu 26,59 € vermögenswirksame Leistungen vom Arbeitgeber, 18 Wochenstunden. Der Anteil des Arbeitgebers an den vermögenswirksamen Leistungen ist Arbeitsentgelt. Hebt er das Entgelt über 603 €, ist der Minijob zu prüfen; bis genau 603 € nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "603.00",
+            "agVwl": true,
+            "agVwlArbeitgeber": "26.59",
+            "agVwlSparrate": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nennt": ["vermögenswirksamen Leistungen", "„101“"]
+        },
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VL-03",
+      "titel": "Minijob mit zusammen genau 603 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 2 Abs. 6 5. VermBG; § 8 Abs. 1 Nr. 1 SGB IV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Als Minijob vorgesehen ab 01.03.2026, 576,41 € im Monat, dazu 26,59 € vermögenswirksame Leistungen vom Arbeitgeber, 18 Wochenstunden. Der Anteil des Arbeitgebers an den vermögenswirksamen Leistungen ist Arbeitsentgelt. Hebt er das Entgelt über 603 €, ist der Minijob zu prüfen; bis genau 603 € nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "576.41",
+            "agVwl": true,
+            "agVwlArbeitgeber": "26.59",
+            "agVwlSparrate": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VL-04",
+      "titel": "Minijob mit zusammen 603,01 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 2 Abs. 6 5. VermBG; § 8 Abs. 1 Nr. 1 SGB IV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Als Minijob vorgesehen ab 01.03.2026, 576,42 € im Monat, dazu 26,59 € vermögenswirksame Leistungen vom Arbeitgeber, 18 Wochenstunden. Der Anteil des Arbeitgebers an den vermögenswirksamen Leistungen ist Arbeitsentgelt. Hebt er das Entgelt über 603 €, ist der Minijob zu prüfen; bis genau 603 € nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "576.42",
+            "agVwl": true,
+            "agVwlArbeitgeber": "26.59",
+            "agVwlSparrate": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VL-05",
+      "titel": "1.980 € und 40 € vermögenswirksame Leistungen: zusammen 2.020 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 2 Abs. 6 5. VermBG; § 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.980 € im Monat, dazu 40 € vermögenswirksame Leistungen vom Arbeitgeber, 18 Wochenstunden. Der Anteil des Arbeitgebers zählt mit: über 2.000 € ist der Übergangsbereich zu prüfen, bei genau 2.000 € nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1980.00",
+            "agVwl": true,
+            "agVwlArbeitgeber": "40.00",
+            "agVwlSparrate": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VL-06",
+      "titel": "1.960 € und 40 € vermögenswirksame Leistungen: zusammen genau 2.000 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 2 Abs. 6 5. VermBG; § 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.960 € im Monat, dazu 40 € vermögenswirksame Leistungen vom Arbeitgeber, 18 Wochenstunden. Der Anteil des Arbeitgebers zählt mit: über 2.000 € ist der Übergangsbereich zu prüfen, bei genau 2.000 € nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1960.00",
+            "agVwl": true,
+            "agVwlArbeitgeber": "40.00",
+            "agVwlSparrate": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VL-07",
+      "titel": "6.430 € und 40 € vermögenswirksame Leistungen: 77.640 € im Jahr",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 2 Abs. 6 5. VermBG; § 6 Abs. 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 6.430 € im Monat, dazu 40 € vermögenswirksame Leistungen vom Arbeitgeber, 18 Wochenstunden. Die Jahresarbeitsentgeltgrenze 2026 beträgt 77.400 €. Überschreitet erst der Anteil des Arbeitgebers sie, sind die Beitragsgruppen zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6430.00",
+            "agVwl": true,
+            "agVwlArbeitgeber": "40.00",
+            "agVwlSparrate": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VL-08",
+      "titel": "6.400 € und 40 € vermögenswirksame Leistungen: 77.280 € im Jahr",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 2 Abs. 6 5. VermBG; § 6 Abs. 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 6.400 € im Monat, dazu 40 € vermögenswirksame Leistungen vom Arbeitgeber, 18 Wochenstunden. Die Jahresarbeitsentgeltgrenze 2026 beträgt 77.400 €. Überschreitet erst der Anteil des Arbeitgebers sie, sind die Beitragsgruppen zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6400.00",
+            "agVwl": true,
+            "agVwlArbeitgeber": "40.00",
+            "agVwlSparrate": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VL-09",
+      "titel": "Kurzfristige Aushilfe mit 603 € und 26,59 € vermögenswirksamen Leistungen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 3.000 € im Monat seit 01.01.2025. Als kurzfristige Aushilfe vorgesehen ab 01.07.2026 bis 31.08.2026, 43 Arbeitstage, 603 € im Monat, dazu 26,59 € vermögenswirksame Leistungen vom Arbeitgeber, 18 Wochenstunden. In einer kurzfristigen Beschäftigung neben einer Hauptbeschäftigung entscheidet das Entgelt nicht; es ist nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "603.00",
+            "agVwl": true,
+            "agVwlArbeitgeber": "26.59",
+            "agVwlSparrate": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -198,6 +198,9 @@ test('a table takes as many rows as its form allows: 100 people in the Monatsmel
   }
   await expect(app.locator('fieldset.table-row')).toHaveCount(100);
   await expect(app.getByRole('button', { name: /^Weitere Zeile/ })).toHaveCount(0);
+  // The button went with the last row: the focus is on that row, and the limit is named.
+  await expect(app.locator('fieldset.table-row').last()).toBeFocused();
+  await expect(app.getByText('Mehr als 100 Zeilen sind hier nicht möglich.')).toBeVisible();
   await expectQuiet(page, found);
 });
 

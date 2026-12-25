@@ -1,0 +1,264 @@
+{
+  "titel": "Einheitliche Befreiung von der Rentenversicherung in mehreren Minijobs",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Studentin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Freiwilliges Praktikum": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-EB-01",
+      "titel": "Minijob neben einer Hauptbeschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Wünscht die Befreiung von der Rentenversicherung im Minijob. Daneben: versicherungspflichtige Beschäftigung mit 2.500 € im Monat seit 01.01.2025. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Die Befreiung von der Rentenversicherung gilt einheitlich für alle Minijobs. Der Hinweis darauf kommt nur neben einem anderen Minijob und nicht in einer kurzfristigen Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "ja",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobBefreiungEinheitlich"]
+      }
+    },
+    {
+      "id": "PF-EB-02",
+      "titel": "Minijob neben einem anderen Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Wünscht die Befreiung von der Rentenversicherung im Minijob. Daneben: Minijob mit 100 € im Monat seit 01.01.2025. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Die Befreiung von der Rentenversicherung gilt einheitlich für alle Minijobs. Der Hinweis darauf kommt nur neben einem anderen Minijob und nicht in einer kurzfristigen Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "ja",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobBefreiungEinheitlich": true
+        }
+      }
+    },
+    {
+      "id": "PF-EB-03",
+      "titel": "Minijob, befristet auf zwei Monate, neben einem anderen Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Wünscht die Befreiung von der Rentenversicherung im Minijob. Daneben: Minijob mit 100 € im Monat seit 01.01.2025. Als Minijob vorgesehen ab 01.03.2026 bis 30.04.2026, 500 € im Monat, 18 Wochenstunden. Die Befreiung von der Rentenversicherung gilt einheitlich für alle Minijobs. Der Hinweis darauf kommt nur neben einem anderen Minijob und nicht in einer kurzfristigen Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "ja",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobBefreiungEinheitlich": true
+        }
+      }
+    },
+    {
+      "id": "PF-EB-04",
+      "titel": "Praktikum mit 400 € für zwei Monate neben einem Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Wünscht die Befreiung von der Rentenversicherung im Minijob. Daneben: Minijob mit 100 € im Monat seit 01.01.2025. Freiwilliges Praktikum ab 01.03.2026 bis 30.04.2026, 400 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Befreiung von der Rentenversicherung gilt einheitlich für alle Minijobs. Der Hinweis darauf kommt nur neben einem anderen Minijob und nicht in einer kurzfristigen Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "weitereBeschaeftigung": true,
+            "vorbeschJahr": false,
+            "rvBefreiungWunsch": "ja",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum",
+          "antworten": {
+            "agMonatsentgelt": "400.00",
+            "agPraktikumBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobBefreiungEinheitlich"]
+      }
+    },
+    {
+      "id": "PF-EB-05",
+      "titel": "Praktikum mit 400 € für zehn Monate neben einem Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Wünscht die Befreiung von der Rentenversicherung im Minijob. Daneben: Minijob mit 100 € im Monat seit 01.01.2025. Freiwilliges Praktikum ab 01.03.2026 bis 31.12.2026, 400 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Befreiung von der Rentenversicherung gilt einheitlich für alle Minijobs. Der Hinweis darauf kommt nur neben einem anderen Minijob und nicht in einer kurzfristigen Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "weitereBeschaeftigung": true,
+            "vorbeschJahr": false,
+            "rvBefreiungWunsch": "ja",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum",
+          "antworten": {
+            "agMonatsentgelt": "400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobBefreiungEinheitlich": true
+        }
+      }
+    }
+  ]
+}

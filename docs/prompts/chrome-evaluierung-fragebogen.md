@@ -3,7 +3,7 @@
 **Wofür:** Die automatischen Tests prüfen, ob die App tut, was die Tests erwarten. Sie prüfen nicht,
 ob ein Laie die Fragen versteht. Sie finden auch keinen Ablauf, an den niemand einen Test geschrieben
 hat; so blieb am 12.11.2026 eine Hinweisseite der Zustimmung ungezeigt. Claude in Chrome spielt jeden
-Fragebogen, der öffentlich oder im Testordner steht, einmal wie ein Nutzer durch, mit erfundenen
+Fragebogen, der öffentlich oder im Testbereich steht, einmal wie ein Nutzer durch, mit erfundenen
 Daten. Es meldet:
 
 - wo der Ablauf hakt;
@@ -18,20 +18,22 @@ Ein Lauf ist kein Testnachweis: Er ersetzt weder die automatischen Tests noch di
 
 **Was geprüft wird:**
 
-| Teil | Ort        | Formular (Knopf auf der Startseite)                                        | Version |
-| ---- | ---------- | -------------------------------------------------------------------------- | ------- |
-| 1    | öffentlich | Personalfragebogen: Angaben für die Lohnabrechnung                         | 1.0.0   |
-| 1    | öffentlich | Personalfragebogen: Angaben für die Sofortmeldung                          | 1.0.0   |
-| 1    | öffentlich | SEPA-Basislastschriftmandat                                                | 1.1.0   |
-| 2    | Testordner | Zustimmung zur elektronischen Übermittlung der Steuererklärungen           | 0.1.0   |
-| 2    | Testordner | Personalfragebogen: Angaben für die Sofortmeldung (Entwurf)                | 1.1.0   |
-| 3    | Testordner | Austritt: Angaben zum Ende der Beschäftigung                               | 0.1.0   |
-| 3    | Testordner | Dienstwagen: Überlassung                                                   | 0.1.0   |
-| 3    | Testordner | Eigenbeleg: Ausgabe ohne Originalbeleg, Entnahme, Einlage oder Geldtransit | 0.1.0   |
-| 3    | Testordner | Monatsmeldung: Lohn- und Gehaltsdaten                                      | 0.1.0   |
+| Teil | Ort         | Formular (Knopf auf der Startseite)                                                         |
+| ---- | ----------- | ------------------------------------------------------------------------------------------- |
+| 1    | öffentlich  | Personalfragebogen: Angaben für die Lohnabrechnung                                          |
+| 1    | öffentlich  | Personalfragebogen: Angaben für die Sofortmeldung                                           |
+| 1    | öffentlich  | SEPA-Basislastschriftmandat                                                                 |
+| 2    | öffentlich  | Zustimmung zur elektronischen Übermittlung der Steuererklärungen                            |
+| 2    | öffentlich  | Personalfragebogen: Angaben für die Sofortmeldung (minderjährige Person)                    |
+| 3    | öffentlich  | Dienstwagen: Überlassung                                                                    |
+| 3    | Testbereich | Austritt: Angaben zum Ende der Beschäftigung                                                |
+| 3    | Testbereich | Eigenbeleg: Ausgabe ohne Originalbeleg, Bewirtungsbeleg, Entnahme, Einlage oder Geldtransit |
+| 3    | Testbereich | Monatsmeldung: Lohn- und Gehaltsdaten                                                       |
 
-Lohnabrechnung und SEPA-Mandat sind im Testordner gleich wie öffentlich und laufen deshalb nur einmal.
-Kommt ein Formular oder eine Version dazu, wird diese Tabelle und der passende Teil unten ergänzt.
+Die Startseite bietet je Formular die neueste Fassung an; welche das ist, notiert der Lauf. Die
+veröffentlichten Fassungen stehen in `forms/published.json`, die Entwürfe in `form-drafts/`.
+Kommt ein Formular dazu oder wird ein Entwurf veröffentlicht, werden diese Tabelle und
+der passende Teil unten angepasst.
 
 **Erfahrungen aus dem ersten Lauf (2026-11-13):** Teil 1 brauchte 258, Teil 2 150, Teil 3 175 Schritte.
 Die Antworten kamen auch unter anderen Dateinamen an (`bericht.json`); jede Datei im Import mit
@@ -40,13 +42,17 @@ Regeln, Testdaten, Ablauf und Antwortformat mitgeben.
 
 **So gehst du vor:**
 
-1. Am **Kanzlei-PC** arbeiten: Dort öffnet sich der Testordner ohne Anmeldung.
+1. In dem Chrome, in dem Claude arbeitet, beide Adressen einmal selbst öffnen: im Testbereich mit dem
+   eigenen Testerzugang anmelden (er fragt auch im Büro danach; der Browser merkt sich das Gerät), dann
+   in beiden den Zugangshinweis bestätigen und „Antwort für die Zukunft merken“ wählen.
 2. In Chrome unter Einstellungen → Downloads die Option **„Vor dem Download von Dateien nach dem
    Speicherort fragen“ ausschalten**. Sonst öffnet jede PDF ein Fenster von Windows, und Claude in
    Chrome bleibt dort stehen.
-3. Unten im Prompt bei `ADRESSE` die Adresse der öffentlichen App eintragen.
+3. Unten im Prompt bei `ADRESSE` die Adresse der öffentlichen App eintragen und bei `TESTADRESSE` die
+   des Testbereichs. Er hat eine eigene Adresse; der Link „Testbereich (für Tester)“ unten auf der
+   Startseite der öffentlichen App führt dorthin.
 4. Claude in Chrome in einem **neuen Chat** starten und den Text unter „Prompt“ vollständig einfügen.
-   Die Adresse beim ersten Zugriff freigeben.
+   Die Adressen beim ersten Zugriff freigeben.
 5. Die drei Teile dürfen in getrennten Sitzungen laufen: Für den nächsten Teil die Nachricht
    „Bitte jetzt Teil 2“ bzw. „Bitte jetzt Teil 3“ schicken.
 6. Jede JSON-Antwort als eigene Datei speichern: `c:\skripte\public\Fragebogen\import\chrome-evaluierung-teil1.json`
@@ -66,12 +72,12 @@ Arbeitnehmer, Arbeitgeber, Mandanten. Bewerte dabei, was einen Nutzer stoppen, v
 Irre führen würde. Das Ergebnis ist ein JSON nach dem Schema unten.
 
 - **Öffentliche App:** `ADRESSE`
-- **Testordner:** dieselbe Adresse mit `/test/` am Ende. Die Startseite der öffentlichen App verlinkt
-  ihn unten als „Testbereich (für Tester)“.
+- **Testbereich:** `TESTADRESSE`. Fragt er nach Benutzername und Passwort, hörst du auf und bittest
+  Tobias, sich anzumelden.
 
 ### Regeln (bitte strikt einhalten)
 
-- **Nur diese Adressen.** Die Hilfeseiten „Wo finde ich …?“ unter derselben Adresse darfst du öffnen.
+- **Nur diese Adressen.** Die Hilfeseiten „Wo finde ich …?“ unter diesen Adressen darfst du öffnen.
   Andere Seiten öffnest du nicht, und die anderen Tabs des Browsers liest du nicht. Arbeite in einem
   neuen Tab und schließe ihn am Ende.
 - **Nur die erfundenen Testdaten unten.** Trage nie echte Namen, Nummern oder Anschriften ein.
@@ -100,7 +106,7 @@ Irre führen würde. Das Ergebnis ist ein JSON nach dem Schema unten.
 - **„Angefangener Fragebogen gefunden“:** Stammt er erkennbar aus deinem eigenen Lauf (gleicher Titel,
   wenige Minuten alt), drückst du „Fortsetzen“. Sonst hörst du auf und fragst Tobias: Es kann ein
   echter Fragebogen sein.
-- **Im Testordner** benutzt du nur die App auf der rechten Seite. Kreuze keine Testergebnisse an und
+- **Im Testbereich** benutzt du nur die App auf der linken Seite. Kreuze keine Testergebnisse an und
   öffne keinen Startlink (▶). Lade keinen Testbericht herunter. „App vollständig zurücksetzen“ drückst
   du nicht. „App neu starten“ ist erlaubt.
 - **Keine Recherche, kein Rechtsurteil.** Zweifelst du an einer fachlichen Aussage, meldest du den
@@ -186,29 +192,28 @@ Kannst du die Fenstergröße ändern, spiele **einen** Fragebogen je Teil ganz i
 
 ### Bekannt – bitte nicht neu melden
 
-- „Entwurf (nur Vorschau)“ oder „Testfassung“ beim Formular im Testordner ist gewollt.
+- „Entwurf (nur Vorschau)“ oder „Testfassung“ beim Formular im Testbereich ist gewollt.
 - Der Fortschritt („2 von etwa 14“) zählt vorbelegte Antworten mit.
-- Der Personalfragebogen für die Lohnabrechnung gilt nur für einen Beschäftigungsbeginn im Jahr 2026.
+- Der Personalfragebogen für die Lohnabrechnung gilt nur für einen Beschäftigungsbeginn in den
+  Jahren 2026 und 2027.
 - Die Zustimmung hängt keine AGB an. Sie verweist auf die AGB, die die Kanzlei mit den Erklärungen
   geschickt hat.
-- **Nur öffentliche App:** Sind alle Rollen fertig, ist dort noch „Gerät weitergeben – zur Übersicht“
-  hervorgehoben statt „PDF erstellen“. Außerdem kann eine Hinweisseite übersprungen werden und erst in
-  der Zusammenfassung als fehlend erscheinen, wenn sie von Angaben einer anderen Rolle abhängt. Beides
-  ist im Testordner behoben. Siehst du es öffentlich, meldest du es mit `"bekannt": true`.
+
+Hindert dich etwas davon am Weiterkommen, meldest du es mit `"bekannt": true`.
 
 ### Teil 1 – öffentliche App
 
 1. **Personalfragebogen: Angaben für die Lohnabrechnung** – Erika Musterfrau, feste Stelle in
    Vollzeit, gesetzlich krankenversichert, Steuerklasse 1, keine Kinder, keine weitere Beschäftigung.
    Rollen: Beschäftigte Person, dann Arbeitgeber (Beispiel Bau GmbH, Beschäftigung wie oben).
-2. **Personalfragebogen: Angaben für die Sofortmeldung** (1.0.0) – dieselbe Person und derselbe
+2. **Personalfragebogen: Angaben für die Sofortmeldung** – dieselbe Person und derselbe
    Arbeitgeber.
 3. **SEPA-Basislastschriftmandat** – Rolle Kanzlei: Zahlungsempfänger wie oben, zahlungspflichtig
    Erika Musterfrau, wiederkehrende Zahlungen. Danach Erika Musterfrau als Kontoinhaberin. Sie gibt
    Max Musterfrau als weiteren Kontoinhaber an und bei „Verfügung über das Konto“ „nur beide gemeinsam“.
    Dann muss die zweite Rolle nötig werden; spiele sie als Max durch.
 
-### Teil 2 – Testordner
+### Teil 2 – öffentliche App
 
 1. **Zustimmung …, Lauf A (Betrieb):** Kanzlei: Mandant „Beispiel Bau GmbH“, Datum der Vorlage
    12.11.2026. Angekreuzt sind Körperschaftsteuer, Gewerbesteuer, Offenlegung beim Unternehmensregister
@@ -218,17 +223,17 @@ Kannst du die Fenstergröße ändern, spiele **einen** Fragebogen je Teil ganz i
    Einkommensteuer (Zusammenveranlagung mit Max Musterfrau), Umsatzsteuer und Digitaler Finanzbericht.
    Danach Erika als Mandantin mit der Einschränkung „Bitte erst nach dem 20.11.2026 übermitteln.“,
    dann Max als Ehegatte. Sieht Max die Einschränkungen der anderen?
-3. **Personalfragebogen: Angaben für die Sofortmeldung (Entwurf 1.1.0)** – Mia Musterfrau,
+3. **Personalfragebogen: Angaben für die Sofortmeldung** – Mia Musterfrau,
    minderjährig, Aushilfe bei der Beispiel Bau GmbH ab 01.12.2026. Die gesetzliche Vertretung (Erika)
    muss nötig werden.
 
-### Teil 3 – Testordner
+### Teil 3 – öffentliche App (Dienstwagen) und Testbereich
 
 Je ein schlichter, plausibler Lauf mit den Testdaten. Wähle, wo die App eine Art abfragt, die
 einfachste:
 
-1. **Austritt** – Ende der Beschäftigung von Erika Musterfrau am 31.12.2026.
-2. **Dienstwagen** – überlassen ab 01.12.2026 an Erika Musterfrau.
+1. **Dienstwagen** (öffentliche App) – überlassen ab 01.12.2026 an Erika Musterfrau.
+2. **Austritt** – Ende der Beschäftigung von Erika Musterfrau am 31.12.2026.
 3. **Eigenbeleg** – eine Barausgabe von 23,80 € am 10.11.2026 ohne Originalbeleg.
 4. **Monatsmeldung** – Abrechnungsmonat November 2026 für die Beispiel Bau GmbH.
 

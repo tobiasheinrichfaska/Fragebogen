@@ -1,7 +1,8 @@
 // Asks for the password of a protected PDF (Tobias 2026-11-06) while a file is read — on the start
 // page, for a takeover and in the Kanzlei inbox. A modal <dialog>, so it shows wherever the page is
 // scrolled; Esc or "Abbrechen" leaves the file unopened.
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useModalDialog } from './focus';
 
 export function PasswordDialog({
   fileName,
@@ -14,10 +15,7 @@ export function PasswordDialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [typed, setTyped] = useState('');
-  useEffect(() => {
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
+  useModalDialog(ref);
   return (
     <dialog
       ref={ref}

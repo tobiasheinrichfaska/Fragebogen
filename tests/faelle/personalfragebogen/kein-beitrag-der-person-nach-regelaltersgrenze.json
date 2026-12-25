@@ -1,0 +1,115 @@
+{
+  "titel": "Kein Beitrag der Person: 190 oder 101 nach der Regelaltersgrenze",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 346 Abs. 3 SGB III; DEÜV Anlage 2"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, privat versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "pkvBestand2002": "nein",
+        "kvBefreiung": "nein",
+        "gkvLetzte5Jahre": "ja"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-KBR-01",
+      "titel": "Beamtin mit Beihilfe und Erwerbsminderungsrente, im Versorgungswerk befreit, 70 Jahre alt",
+      "sachverhalt": "Nach der Regelaltersgrenze zahlt der Arbeitgeber seinen Anteil zur Arbeitslosenversicherung. Es fällt also ein Beitrag an: 101, nicht 190.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "geburtsdatum": "1955-05-05",
+            "status": "beamter",
+            "bezugRente": true,
+            "versorgungswerk": "befreit",
+            "beamtBeihilfe": true,
+            "rentenart": "emVoll"
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0020",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KBR-02",
+      "titel": "Beamtin mit Beihilfe und Erwerbsminderungsrente, im Versorgungswerk befreit, 55 Jahre alt",
+      "sachverhalt": "In keinem Zweig ist ein Beitrag fällig: 190 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "geburtsdatum": "1970-05-05",
+            "status": "beamter",
+            "bezugRente": true,
+            "versorgungswerk": "befreit",
+            "beamtBeihilfe": true,
+            "rentenart": "emVoll"
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

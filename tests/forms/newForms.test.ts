@@ -1,6 +1,6 @@
-// The new form drafts of 2026-10-30 through the engine (the tax-return consent has its own file,
-// steuerfreigabe.test.ts): monthly payroll report (taken over from last month), company car (questions
-// per drive, both parts sealable). Fictitious data.
+// Two forms begun on 2026-10-30 through the engine (the tax-return consent has its own file,
+// steuerfreigabe.test.ts): the draft of the monthly payroll report (taken over from last month) and
+// the published company car form 1.1.0 (questions per drive, both parts sealable). Fictitious data.
 import { join } from 'node:path';
 import { answerSuggestions } from '../../src/logic/answerSuggestions';
 import { displayValue, fillPlaceholders } from '../../src/logic/display';
@@ -323,7 +323,8 @@ describe('Dienstwagen — standard only', () => {
       visibleFields(form.definition, 'arbeitgeber', data).map((f) => f.id);
     expect(ids({ agAntrieb: 'plugin' })).toEqual(expect.arrayContaining(['agCo2', 'agReichweite']));
     expect(ids({ agAntrieb: 'verbrenner' })).not.toContain('agCo2');
-    // Review 2026-11-15 (DW-5): the purchase date decides only for electric and hybrid drives.
+    // Review 2026-11-15 (DW-5): the purchase date is asked only for drives
+    // without CO2 (electric, fuel cell).
     expect(ids({ agAntrieb: 'verbrenner' })).not.toContain('agAnschaffung');
     expect(ids({ agAntrieb: 'elektro' })).toContain('agAnschaffung');
     const commuting = { agErsteTaetigkeitsstaette: 'ja' };
@@ -377,9 +378,10 @@ describe('Dienstwagen — standard only', () => {
     expect(ids({ agErsteTaetigkeitsstaette: 'keine' })).not.toContain(
       'agErsteTaetigkeitsstaetteAnschrift',
     );
-    expect(ids({ agErsteTaetigkeitsstaette: 'keine', agFahrtenWohnung: true })).not.toEqual(
-      expect.arrayContaining(['agFahrtenWohnung', 'agPauschal15']),
-    );
+    // One check per question: neither may be asked, also not alone.
+    const withoutWorkplace = ids({ agErsteTaetigkeitsstaette: 'keine', agFahrtenWohnung: true });
+    expect(withoutWorkplace).not.toContain('agFahrtenWohnung');
+    expect(withoutWorkplace).not.toContain('agPauschal15');
   });
 
   // Tobias 2026-12-20: the person is never asked whether the drives are allowed or made; the address

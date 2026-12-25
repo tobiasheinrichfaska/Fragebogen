@@ -1,0 +1,462 @@
+{
+  "titel": "Länger als drei Monate befristet, aber höchstens 70 Arbeitstage",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.1"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Studentin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "werkstudent",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "vorbeschJahr": false
+      }
+    },
+    "Hausfrau": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "haushalt",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Werkstudentenjob, 01.04. bis 31.07.2026, montags und dienstags": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-04-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1000.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "festeTage",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "16.00",
+        "agBefristetBis": "2026-07-31",
+        "agArbeitstageFest": ["di", "mo"],
+        "agStdMo": "8.00",
+        "agStdDi": "8.00"
+      }
+    },
+    "feste Stelle, 01.04. bis 31.07.2026, montags und dienstags": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-04-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1000.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "festeTage",
+        "agBav": "keine",
+        "agBefristetBis": "2026-07-31",
+        "agArbeitstageFest": ["di", "mo"],
+        "agStdMo": "8.00",
+        "agStdDi": "8.00"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-SA-01",
+      "titel": "Werkstudentenjob über vier Monate: montags und dienstags",
+      "sachverhalt": "Vier Monate sind länger als drei, an zwei Tagen je Woche werden es aber nur etwa 35 Arbeitstage. Der Job kann also auch kurzfristig sein: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.04. bis 31.07.2026, montags und dienstags"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["Rund 34 Arbeitstage bis zum 31.07.2026", "zusammen höchstens 70 Arbeitstage"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true,
+            "nennt": ["höchstens 70 Arbeitstage"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SA-02",
+      "titel": "Werkstudentenjob über vier Monate: zwei wechselnde Tage je Woche",
+      "sachverhalt": "Vier Monate sind länger als drei, an zwei Tagen je Woche werden es aber nur etwa 35 Arbeitstage. Der Job kann also auch kurzfristig sein: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.04. bis 31.07.2026, montags und dienstags",
+          "antworten": {
+            "agArbeitszeitmodell": "wechselnd",
+            "agWochenstunden": "18.00",
+            "agArbeitstageProWoche": "2.0"
+          },
+          "ohne": ["agArbeitstageFest", "agStdMo", "agStdDi"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["Rund 35 Arbeitstage bis zum 31.07.2026", "zusammen höchstens 70 Arbeitstage"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true,
+            "nennt": ["höchstens 70 Arbeitstage"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SA-03",
+      "titel": "Werkstudentenjob über vier Monate: Schichtdienst, acht Tage in vier Wochen",
+      "sachverhalt": "Vier Monate sind länger als drei, an zwei Tagen je Woche werden es aber nur etwa 35 Arbeitstage. Der Job kann also auch kurzfristig sein: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.04. bis 31.07.2026, montags und dienstags",
+          "antworten": {
+            "agArbeitszeitmodell": "schicht",
+            "agZyklusWochen": "4",
+            "agArbeitstageZyklus": "8"
+          },
+          "ohne": ["agArbeitstageFest", "agStdMo", "agStdDi"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["Rund 35 Arbeitstage bis zum 31.07.2026", "zusammen höchstens 70 Arbeitstage"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true,
+            "nennt": ["höchstens 70 Arbeitstage"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SA-04",
+      "titel": "Werkstudentenjob über vier Monate: Jahresarbeitszeit mit 104 Arbeitstagen",
+      "sachverhalt": "Vier Monate sind länger als drei, an zwei Tagen je Woche werden es aber nur etwa 35 Arbeitstage. Der Job kann also auch kurzfristig sein: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.04. bis 31.07.2026, montags und dienstags",
+          "antworten": {
+            "agArbeitszeitmodell": "jahresarbeitszeit",
+            "agArbeitstageJahr": "104"
+          },
+          "ohne": ["agArbeitstageFest", "agStdMo", "agStdDi"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["Rund 35 Arbeitstage bis zum 31.07.2026", "zusammen höchstens 70 Arbeitstage"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true,
+            "nennt": ["höchstens 70 Arbeitstage"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SA-05",
+      "titel": "Werkstudentenjob über vier Monate mit 500 € im Monat",
+      "sachverhalt": "Mit 500 € ist der Job ein Minijob. Nach den Arbeitstagen kann er auch kurzfristig sein: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.04. bis 31.07.2026, montags und dienstags",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": ["höchstens 70 Arbeitstage"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SA-06",
+      "titel": "Feste Stelle einer Hausfrau über vier Monate, zwei Tage je Woche",
+      "sachverhalt": "Auch eine befristete feste Stelle mit so wenigen Arbeitstagen kann kurzfristig sein: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 01.04. bis 31.07.2026, montags und dienstags"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Rund 34 Arbeitstage bis zum 31.07.2026", "zusammen höchstens 70 Arbeitstage"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["höchstens 70 Arbeitstage"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SA-07",
+      "titel": "Werkstudentenjob ohne Befristung",
+      "sachverhalt": "Ohne ein festes Ende kann der Job nicht kurzfristig sein: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.04. bis 31.07.2026, montags und dienstags",
+          "antworten": {
+            "agBefristet": false
+          },
+          "ohne": ["agBefristetBis"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SA-08",
+      "titel": "Werkstudentenjob über sechs Monate, drei Tage je Woche",
+      "sachverhalt": "Etwa 78 Arbeitstage sind mehr als 70: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.04. bis 31.07.2026, montags und dienstags",
+          "antworten": {
+            "agBefristetBis": "2026-09-30",
+            "agArbeitstageFest": ["di", "mi", "mo"],
+            "agStdMi": "4.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SA-09",
+      "titel": "Werkstudentenjob über mehr als ein Jahr, montags",
+      "sachverhalt": "Eine Beschäftigung über mehr als ein Jahr ist regelmäßig und nicht kurzfristig: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.04. bis 31.07.2026, montags und dienstags",
+          "antworten": {
+            "agBefristetBis": "2027-04-01",
+            "agArbeitstageFest": ["mo"]
+          },
+          "ohne": ["agStdDi"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SA-10",
+      "titel": "Werkstudentenjob über vier Monate nach 40 Arbeitstagen im Januar und Februar",
+      "sachverhalt": "Zusammen mit den früheren 40 sind es mehr als 70 Arbeitstage: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Früher GmbH",
+                "vbVon": "2026-01-01",
+                "vbBis": "2026-02-28",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "40",
+                "vbEntgeltMonat": "1000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.04. bis 31.07.2026, montags und dienstags"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SA-11",
+      "titel": "Werkstudentenjob über genau drei Monate",
+      "sachverhalt": "Drei Monate halten schon die Zeitgrenze ein: kurzfristig. Die Arbeitstage werden nicht geschätzt.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.04. bis 31.07.2026, montags und dienstags",
+          "antworten": {
+            "agBefristetBis": "2026-06-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Rund "]
+        }
+      }
+    },
+    {
+      "id": "PF-SA-12",
+      "titel": "Werkstudentenjob in der Landwirtschaft über sechs Monate, drei Tage je Woche",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.4"
+      },
+      "sachverhalt": "In der Landwirtschaft gelten 90 statt 70 Arbeitstage. Mit etwa 78 kann der Job kurzfristig sein: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.04. bis 31.07.2026, montags und dienstags",
+          "antworten": {
+            "agBefristetBis": "2026-09-30",
+            "agArbeitstageFest": ["di", "mi", "mo"],
+            "agStdMi": "4.00",
+            "agLandwirtschaft": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

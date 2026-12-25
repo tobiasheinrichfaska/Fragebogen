@@ -51,6 +51,8 @@ export default defineConfig({
   testMatch: '**/*.spec.ts',
   timeout: 180_000,
   expect: { timeout: 30_000 },
+  // A forgotten test.only would quietly run one test in the CI and report the rest green.
+  forbidOnly: !!process.env.CI,
   // Four workers made WebKit hit the 180 s timeout (the flow on 2026-11-01, an emulated phone page that
   // stopped answering on 2026-11-08); two took too long with the former manual tests.
   workers: 3,

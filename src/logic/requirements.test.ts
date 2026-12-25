@@ -15,11 +15,12 @@ import {
   twoRoles,
   withGuardian,
 } from '../../tests/support/sample';
-import type { RegisteredForm } from './formRegistry';
+import { definitionHash, type RegisteredForm } from './formRegistry';
 import type { Part, Questionnaire } from './model';
 import { createQuestionnaire, sealPart, setValue, startPart } from './questionnaire';
 import {
   BLOCKER_MESSAGES,
+  blockerLine,
   completenessGaps,
   PASS_ON_TEXTS,
   roleRequirement,
@@ -184,7 +185,19 @@ describe('transmissionBlockers', () => {
     expect(codes(transmissionBlockers(q, beispielForm()))).toEqual(['partInvalid@person']);
   });
 
-  it('blocks a re-opened part until it is sealed again', () => {
+  // Audit 2026-12-24: a crafted file with 1,500 altered versions gave 1,500 lines in the overview.
+  it('names the altered versions of a part in one line, only the first of many', () => {
+    const q = structuredClone(personSigned());
+    const person = q.parts.person?.[0];
+    if (!person) throw new Error('no person');
+    person.data.nachname = 'Anders';
+    q.parts.person = Array.from({ length: 1500 }, () => person);
+    const blockers = transmissionBlockers(q, beispielForm());
+    expect(codes(blockers)).toEqual(['partInvalid@person']);
+    expect(blockers.map(blockerLine).join('').length).toBeLessThan(500);
+  });
+
+  it('blocks while a new version is an open draft', () => {
     const form = beispielForm();
     const q = ok(startPart(personSigned(), form, 'person'));
     expect(codes(transmissionBlockers(q, form))).toEqual(['draftOpen@person']);
@@ -306,6 +319,26 @@ describe('BLOCKER_MESSAGES', () => {
   });
 });
 
+// One text for the overview, the Kanzlei, the PDF and its refusal (audit 2026-12-23, finding 8).
+describe('blockerLine', () => {
+  it('is the message alone without details', () => {
+    expect(blockerLine({ code: 'nothingSealed', detail: [] })).toBe(BLOCKER_MESSAGES.nothingSealed);
+  });
+
+  it('names the details in brackets, comma-separated', () => {
+    expect(
+      blockerLine({ code: 'requiredFieldMissing', role: 'person', detail: ['Person', 'Vorname'] }),
+    ).toBe('In einem abgeschlossenen Teil fehlen Pflichtangaben. (Person, Vorname)');
+  });
+
+  it('names only the first of very many details', () => {
+    const detail = Array.from({ length: 8001 }, (_, i) => `d${i}`);
+    expect(blockerLine({ code: 'requiredFieldMissing', role: 'person', detail })).toBe(
+      `${BLOCKER_MESSAGES.requiredFieldMissing} (${detail.slice(0, 10).join(', ')}, … und 7991 weitere)`,
+    );
+  });
+});
+
 describe('PASS_ON_TEXTS', () => {
   // Test report 2026-11-06: the SEPA-Mandat said "Für die Lohnabrechnung fehlt noch".
   it('fit every form: they name no recipient or program', () => {
@@ -334,6 +367,42 @@ describe('transmissionBlockers — required fields', () => {
         role: 'person',
         detail: ['Beschäftigte Person', 'Telefon', 'E-Mail'],
       },
+    ]);
+  });
+
+  // Audit 2026-12-24: every missing answer looked up all fields anew, so a crafted file held the
+  // overview and the Kanzlei station for more than half a minute on every render.
+  it('names thousands of missing answers at once', () => {
+    const count = 8000;
+    const q = structuredClone(personSigned());
+    const person = q.parts.person?.[0];
+    const { definition } = beispielForm();
+    const [section] = definition.sections;
+    if (!person?.seal || !section) throw new Error('no sealed part or section');
+    const added = Array.from({ length: count }, (_, i) => ({
+      id: `f${i}`,
+      role: 'person',
+      type: 'text' as const,
+      label: `Feld ${i}`,
+      required: true,
+      purpose: 'F',
+    }));
+    const large = {
+      ...definition,
+      sections: [...definition.sections, { ...section, fields: added }],
+    };
+    const form = { definition: large, definitionHash: definitionHash(large) };
+    q.form.definitionHash = form.definitionHash;
+    person.seal.payload.form.definitionHash = form.definitionHash;
+    for (const { id } of added) person.data[id] = null;
+    forgeReseal(person);
+    const started = performance.now();
+    const blockers = transmissionBlockers(q, form);
+    expect(performance.now() - started).toBeLessThan(3000);
+    expect(codes(blockers)).toEqual(['requiredFieldMissing@person']);
+    expect(blockers[0]?.detail).toEqual([
+      'Beschäftigte Person',
+      ...added.map((field) => field.label),
     ]);
   });
 

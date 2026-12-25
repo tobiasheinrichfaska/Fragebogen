@@ -7,7 +7,7 @@ import { placeholderIds } from './display';
 import { triggerRoleOf } from './form';
 import { hintTestProblem } from './hints';
 import { isIsoDate } from './dates';
-import { Decoder, type DecodeIssue } from './decode';
+import { Decoder, MAX_ISSUES, type DecodeIssue } from './decode';
 import { isPlainObject } from './jcs';
 import {
   ACKNOWLEDGEMENT_KINDS,
@@ -16,6 +16,8 @@ import {
   SIGNATURE_REQUIREMENTS,
   type CheckHint,
   type ChoiceOption,
+  type CommonCase,
+  type CommonCases,
   type Condition,
   type ConsistencyRule,
   type Derivation,
@@ -36,6 +38,7 @@ import {
   TEXT_FORMATS,
   DEUEV_RULES,
   MASTER_DATA_FORM_KEY,
+  ROLES_LIMIT,
   TABLE_ROWS_LIMIT,
 } from './model';
 
@@ -51,13 +54,13 @@ export const ID =
   /^(?!(?:constructor|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|toLocaleString|toString|valueOf)$)[a-z][a-zA-Z0-9]{0,63}$/;
 /** Option ids may also be codes such as "101". */
 export const OPTION_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
-/** Explainer video path below the configured address: lower-case segments, e.g. `a/b-c`. */
+/** Path of a help page below the configured address: lower-case segments, e.g. `a/b-c`. */
 export const EXPLAINER_PATH = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){0,3}$/;
 const ISO_DATE_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
 /** A fixed day or `today` (minDate/maxDate). */
 const DATE_BOUND_SHAPE = /^(?:\d{4}-\d{2}-\d{2}|today)$/;
 const MAX_CONDITION_DEPTH = 8;
-import { MAX_NUMBER_DECIMALS, normalizeFieldValue } from './normalize';
+import { MAX_NUMBER_DECIMALS, maxRowsOf, normalizeFieldValue } from './normalize';
 import { optionsOf, REFERENCE_LISTS } from './options';
 
 export type DefinitionResult =
@@ -96,10 +99,49 @@ export const FORM_KEYS = [
   'limits',
   'exclusions',
   'derivations',
+  'commonCases',
 ] as const;
 
 /** Local wall time of the last revision, e.g. 2026-11-04T17:20. */
 const REVISED = /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Keys of the objects inside a definition (the AI guide names every one, kiAnleitung.test.ts). */
+export const CHECK_HINT_KEYS = [
+  'id',
+  'when',
+  'test',
+  'message',
+  'source',
+  'showWhileFilling',
+] as const;
+export const DERIVATION_KEYS = ['id', 'label', 'source', 'rules', 'parts'] as const;
+export const DERIVATION_RULE_KEYS = [
+  'value',
+  'valueFrom',
+  'reason',
+  'when',
+  'test',
+  'check',
+] as const;
+export const COMMON_CASES_KEYS = ['cases', 'except'] as const;
+export const COMMON_CASE_KEYS = ['id', 'label', 'when', 'test'] as const;
+export const VALIDITY_KEYS = ['field', 'from', 'until'] as const;
+export const INFO_BLOCK_KEYS = [
+  'id',
+  'role',
+  'title',
+  'text',
+  'asOf',
+  'acknowledgement',
+  'explainer',
+  'showIf',
+  'because',
+] as const;
+export const PAGE_KEYS = ['id', 'question', 'help', 'columns'] as const;
+export const MASTER_DATA_CASE_KEYS = ['key', 'label', 'when', 'options'] as const;
+export const QUICK_ANSWER_KEYS = ['label', 'value'] as const;
+export const FROM_ROLE_KEYS = ['role', 'field', 'changeable', 'map', 'onlyTaken'] as const;
+export const OPTION_KEYS = ['id', 'label', 'showIf', 'exclusive'] as const;
 
 export const ROLE_KEYS = [
   'id',
@@ -125,6 +167,9 @@ function decodeForm(d: Decoder, raw: unknown, path: string): FormDefinition | un
     SIGNATURE_POLICIES,
   );
   const roles = d.array(o.roles, `${path}.roles`, (v, p) => decodeRole(d, v, p), 1);
+  if (roles && roles.length > ROLES_LIMIT) {
+    d.report(`${path}.roles`, `at most ${ROLES_LIMIT} roles`);
+  }
   const recipientObject = d.object(o.recipient, `${path}.recipient`, ['label']);
   const recipientLabel =
     recipientObject && d.string(recipientObject.label, `${path}.recipient.label`);
@@ -164,6 +209,10 @@ function decodeForm(d: Decoder, raw: unknown, path: string): FormDefinition | un
     o.derivations === undefined
       ? undefined
       : d.array(o.derivations, `${path}.derivations`, (v, p) => decodeDerivation(d, v, p), 1);
+  const commonCases =
+    o.commonCases === undefined
+      ? undefined
+      : decodeCommonCases(d, o.commonCases, `${path}.commonCases`);
   const limits =
     o.limits === undefined
       ? undefined
@@ -203,6 +252,7 @@ function decodeForm(d: Decoder, raw: unknown, path: string): FormDefinition | un
     ...(limits === undefined ? {} : { limits }),
     ...(exclusions === undefined ? {} : { exclusions }),
     ...(derivations === undefined ? {} : { derivations }),
+    ...(commonCases === undefined ? {} : { commonCases }),
   };
 }
 
@@ -214,7 +264,7 @@ function decodeHintTest(d: Decoder, raw: unknown, path: string): CheckHint['test
 }
 
 function decodeCheckHint(d: Decoder, raw: unknown, path: string): CheckHint | undefined {
-  const o = d.object(raw, path, ['id', 'when', 'test', 'message', 'source', 'showWhileFilling']);
+  const o = d.object(raw, path, CHECK_HINT_KEYS);
   if (!o) return undefined;
   const id = d.string(o.id, `${path}.id`, ID);
   const when = o.when === undefined ? undefined : decodeCondition(d, o.when, `${path}.when`, 0);
@@ -237,7 +287,7 @@ function decodeCheckHint(d: Decoder, raw: unknown, path: string): CheckHint | un
 }
 
 function decodeDerivation(d: Decoder, raw: unknown, path: string): Derivation | undefined {
-  const o = d.object(raw, path, ['id', 'label', 'source', 'rules', 'parts']);
+  const o = d.object(raw, path, DERIVATION_KEYS);
   if (!o) return undefined;
   const id = d.string(o.id, `${path}.id`, ID);
   const label = d.string(o.label, `${path}.label`);
@@ -261,7 +311,7 @@ function decodeDerivation(d: Decoder, raw: unknown, path: string): Derivation | 
 }
 
 function decodeDerivationRule(d: Decoder, raw: unknown, path: string): DerivationRule | undefined {
-  const r = d.object(raw, path, ['value', 'valueFrom', 'reason', 'when', 'test', 'check']);
+  const r = d.object(raw, path, DERIVATION_RULE_KEYS);
   if (!r) return undefined;
   const value = r.value === undefined ? undefined : d.string(r.value, `${path}.value`);
   const valueFrom =
@@ -281,8 +331,35 @@ function decodeDerivationRule(d: Decoder, raw: unknown, path: string): Derivatio
   };
 }
 
+function decodeCommonCases(d: Decoder, raw: unknown, path: string): CommonCases | undefined {
+  const o = d.object(raw, path, COMMON_CASES_KEYS);
+  if (!o) return undefined;
+  const list = (key: 'cases' | 'except') =>
+    d.array(o[key], `${path}.${key}`, (v, p) => decodeCommonCase(d, v, p), 1);
+  const cases = list('cases');
+  const except = o.except === undefined ? undefined : list('except');
+  if (cases === undefined) return undefined;
+  return { cases, ...(except === undefined ? {} : { except }) };
+}
+
+function decodeCommonCase(d: Decoder, raw: unknown, path: string): CommonCase | undefined {
+  const o = d.object(raw, path, COMMON_CASE_KEYS);
+  if (!o) return undefined;
+  const id = d.string(o.id, `${path}.id`, ID);
+  const label = d.string(o.label, `${path}.label`);
+  const when = o.when === undefined ? undefined : decodeCondition(d, o.when, `${path}.when`, 0);
+  const test = o.test === undefined ? undefined : decodeHintTest(d, o.test, `${path}.test`);
+  if (id === undefined || label === undefined) return undefined;
+  return {
+    id,
+    label,
+    ...(when === undefined ? {} : { when }),
+    ...(test === undefined ? {} : { test }),
+  };
+}
+
 function decodeValidity(d: Decoder, raw: unknown, path: string): FormValidity | undefined {
-  const o = d.object(raw, path, ['field', 'from', 'until']);
+  const o = d.object(raw, path, VALIDITY_KEYS);
   if (!o) return undefined;
   const field = d.string(o.field, `${path}.field`, ID);
   const from = d.string(o.from, `${path}.from`, ISO_DATE_SHAPE);
@@ -419,7 +496,7 @@ export const FIELD_KEYS = [
 ] as const;
 
 function decodePage(d: Decoder, raw: unknown, path: string): TablePage | undefined {
-  const o = d.object(raw, path, ['id', 'question', 'help', 'columns']);
+  const o = d.object(raw, path, PAGE_KEYS);
   if (!o) return undefined;
   const id = d.string(o.id, `${path}.id`, ID);
   const question = d.string(o.question, `${path}.question`);
@@ -430,7 +507,7 @@ function decodePage(d: Decoder, raw: unknown, path: string): TablePage | undefin
 }
 
 function decodeMasterDataCase(d: Decoder, raw: unknown, path: string): MasterDataCase | undefined {
-  const o = d.object(raw, path, ['key', 'label', 'when', 'options']);
+  const o = d.object(raw, path, MASTER_DATA_CASE_KEYS);
   if (!o) return undefined;
   const key = d.string(o.key, `${path}.key`, ID);
   const label = d.string(o.label, `${path}.label`);
@@ -517,7 +594,7 @@ function decodeField(d: Decoder, raw: unknown, path: string): FieldDefinition | 
           o.quickAnswers,
           `${path}.quickAnswers`,
           (v, p) => {
-            const q = d.object(v, p, ['label', 'value']);
+            const q = d.object(v, p, QUICK_ANSWER_KEYS);
             const label = q && d.string(q.label, `${p}.label`);
             const value = q?.value === null ? null : q && d.string(q.value, `${p}.value`);
             return label === undefined || value === undefined ? undefined : { label, value };
@@ -640,7 +717,7 @@ function decodeFromRole(
   fieldPath: string,
 ): FieldDefinition['fromRole'] | undefined {
   const path = `${fieldPath}.fromRole`;
-  const o = d.object(raw, path, ['role', 'field', 'changeable', 'map', 'onlyTaken']);
+  const o = d.object(raw, path, FROM_ROLE_KEYS);
   if (!o) return undefined;
   const role = d.string(o.role, `${path}.role`, ID);
   const field = d.string(o.field, `${path}.field`, ID);
@@ -679,7 +756,7 @@ function decodeOptionMap(
 }
 
 function decodeOption(d: Decoder, raw: unknown, path: string): ChoiceOption | undefined {
-  const o = d.object(raw, path, ['id', 'label', 'showIf', 'exclusive']);
+  const o = d.object(raw, path, OPTION_KEYS);
   if (!o) return undefined;
   const id = d.string(o.id, `${path}.id`, OPTION_ID);
   const label = d.string(o.label, `${path}.label`);
@@ -774,17 +851,7 @@ function decodeComputed(
 }
 
 function decodeInfoBlock(d: Decoder, raw: unknown, path: string): InfoBlock | undefined {
-  const o = d.object(raw, path, [
-    'id',
-    'role',
-    'title',
-    'text',
-    'asOf',
-    'acknowledgement',
-    'explainer',
-    'showIf',
-    'because',
-  ]);
+  const o = d.object(raw, path, INFO_BLOCK_KEYS);
   if (!o) return undefined;
   const id = d.string(o.id, `${path}.id`, ID);
   const role = d.string(o.role, `${path}.role`, ID);
@@ -872,12 +939,18 @@ interface CheckContext {
 
 type DefinitionRule = (context: CheckContext) => void;
 
-/** Reference checks on an already decoded definition; an empty list means the definition is sound. */
+/**
+ * Reference checks on an already decoded definition; an empty list means the definition is sound, a
+ * full one (`MAX_ISSUES`) may be cut off.
+ */
 export function checkFormDefinition(definition: FormDefinition): DecodeIssue[] {
   const issues: DecodeIssue[] = [];
   const report = (path: string, message: string) => {
-    issues.push({ path, message });
+    if (issues.length < MAX_ISSUES) issues.push({ path, message });
   };
+  sizes(definition, report);
+  // The rules below look through a form many times over; one beyond all measure is not read further.
+  if (issues.length > 0) return issues;
   const fields = collectFields(definition, report);
   const context: CheckContext = {
     definition,
@@ -887,6 +960,93 @@ export function checkFormDefinition(definition: FormDefinition): DecodeIssue[] {
   };
   for (const rule of DEFINITION_RULES) rule(context);
   return issues;
+}
+
+/**
+ * How much a form may hold (audit 2026-12-25): a file brings its own definition, and a page of
+ * thousands of columns, options or fields stands still. Several times what the largest published
+ * form needs (250 fields, 10 columns, 25 options, 760 rules); raise one here when a real form comes near.
+ */
+export const DEFINITION_LIMITS = {
+  fields: 1_000,
+  /** Columns of one table. */
+  columns: 40,
+  /** Answers or quick answers of one field; longer lists are reference lists of the app. */
+  options: 2_000,
+  /** Check hints, exclusions, the rules of all proposals and what joined ones are made of: most pages run them. */
+  rules: 2_000,
+  /** What the proposals may say in all (`proposalText`); the largest form has 200,000. */
+  proposalText: 1_000_000,
+  /** Placeholders in one text: each brings an answer along. */
+  placeholders: 10,
+  /** Characters of a label: it comes again with every version, answer and message that names it. */
+  label: 1_000,
+  /** The definition of a table's columns as JSON, once per row the table takes. */
+  tableText: 1_000_000,
+} as const;
+
+function sizes(definition: FormDefinition, report: (path: string, message: string) => void): void {
+  const atMost = (path: string, count: number, limit: number, what: string) => {
+    if (count > limit) report(path, `${count} ${what}, at most ${limit}`);
+  };
+  const all = definition.sections.reduce((sum, section) => sum + section.fields.length, 0);
+  atMost('$.sections', all, DEFINITION_LIMITS.fields, 'fields');
+  const { checkHints = [], exclusions = [], derivations = [] } = definition;
+  const rules = derivations.reduce(
+    (sum, one) => sum + (one.rules?.length ?? 0) + (one.parts ? 1 + one.parts.length : 0),
+    checkHints.length + exclusions.length,
+  );
+  atMost('$.derivations', rules, DEFINITION_LIMITS.rules, 'hints, exclusions and rules');
+  const said = proposalText(definition);
+  atMost('$.derivations', said, DEFINITION_LIMITS.proposalText, 'characters in all proposals');
+  const named = (path: string, { label }: { label: string }) =>
+    atMost(path, label.length, DEFINITION_LIMITS.label, 'characters in a label');
+  definition.roles.forEach((role, r) => named(`$.roles[${r}].label`, role));
+  definition.sections.forEach((section, s) => {
+    section.fields.forEach((field, f) => {
+      const path = `$.sections[${s}].fields[${f}]`;
+      const columns = field.columns ?? [];
+      atMost(`${path}.columns`, columns.length, DEFINITION_LIMITS.columns, 'columns');
+      if (columns.length > 0) {
+        const text = JSON.stringify(columns).length * maxRowsOf(field);
+        atMost(`${path}.columns`, text, DEFINITION_LIMITS.tableText, 'characters in all rows');
+      }
+      for (const one of [field, ...columns]) {
+        for (const label of [one, ...(one.options ?? [])]) named(`${path}.label`, label);
+        for (const key of ['options', 'quickAnswers'] as const) {
+          atMost(`${path}.${key}`, one[key]?.length ?? 0, DEFINITION_LIMITS.options, 'answers');
+        }
+      }
+      for (const text of [field.question, field.help, ...[field.suggestedText ?? []].flat()]) {
+        const count = placeholderIds(text ?? '').length;
+        atMost(path, count, DEFINITION_LIMITS.placeholders, 'placeholders in one text');
+      }
+    });
+  });
+}
+
+/**
+ * The longest text the proposals can have together: a joined one repeats the reasons of its parts, and
+ * each names the exclusions that hold or the roles still missing. A part stands only inside the
+ * joined one (audit 2026-12-25).
+ */
+function proposalText({ roles, exclusions = [], derivations = [] }: FormDefinition): number {
+  const total = (lengths: number[]) => lengths.reduce((sum, length) => sum + length, 0);
+  const everywhere =
+    total(exclusions.map(({ message }) => message.length)) +
+    total(roles.map(({ label }) => label.length));
+  const own = new Map(
+    derivations.map(({ id, label, rules = [] }) => [
+      id,
+      label.length + total(rules.map(({ reason }) => reason.length)),
+    ]),
+  );
+  const joined = new Set(derivations.flatMap(({ parts = [] }) => parts));
+  return total(
+    derivations
+      .filter(({ id }) => !joined.has(id))
+      .map(({ id, parts = [] }) => everywhere + total([id, ...parts].map((p) => own.get(p) ?? 0))),
+  );
 }
 
 /** Field ids are unique across the whole form, columns included. */
@@ -980,8 +1140,12 @@ function tablePages(field: FieldDefinition, path: string, report: CheckContext['
     return;
   }
   const columns = new Set((field.columns ?? []).map((column) => column.id));
+  const title = new Set<string>();
   field.rowTitle?.forEach((id, i) => {
-    if (!columns.has(id)) report(`${path}.rowTitle[${i}]`, `"${id}" is not a column of this table`);
+    const at = `${path}.rowTitle[${i}]`;
+    if (!columns.has(id)) report(at, `"${id}" is not a column of this table`);
+    if (title.has(id)) report(at, `"${id}" is named twice`);
+    title.add(id);
   });
   const onPage = new Map<string, string>();
   const pageIds = new Set<string>();
@@ -993,7 +1157,7 @@ function tablePages(field: FieldDefinition, path: string, report: CheckContext['
       if (!columns.has(id)) report(`${at}.columns[${c}]`, `"${id}" is not a column of this table`);
       else if (onPage.has(id)) {
         report(`${at}.columns[${c}]`, `"${id}" is already on page "${onPage.get(id) ?? ''}"`);
-      } else if (field.rowTitle?.includes(id)) {
+      } else if (title.has(id)) {
         report(`${at}.columns[${c}]`, `"${id}" names the row and belongs on the first page`);
       }
       onPage.set(id, page.id);
@@ -1016,6 +1180,9 @@ function fieldShapes({ fields, roleIds, report }: CheckContext): void {
     }
     calendarShape(field, path, fields, report);
     tablePages(field, path, report);
+    if (!isColumn && field.carryFrom !== undefined) {
+      report(`${path}.carryFrom`, 'only table columns have carryFrom');
+    }
     if (field.optionsFrom !== undefined) {
       const at = `${path}.optionsFrom`;
       if (field.type !== 'choice') report(at, 'only choice fields take options from a list');
@@ -1050,7 +1217,7 @@ function fieldShapes({ fields, roleIds, report }: CheckContext): void {
     if (isColumn && field.id === 'rowId')
       report(`${path}.id`, '"rowId" is reserved for the row id');
     // A column belongs to its table's role; its only condition is a row condition (showIf on
-    // earlier columns of the same row, see rowConditions), and it has no other extras.
+    // earlier columns of the same row, see rowConditions). Refused is what only top-level fields act on.
     for (const key of [
       'requiredIf',
       'initial',
@@ -1058,6 +1225,9 @@ function fieldShapes({ fields, roleIds, report }: CheckContext): void {
       'masterDataCases',
       'computed',
       'suggestedText',
+      'fromRole',
+      'explainer',
+      'quickAnswers',
     ] as const) {
       if (isColumn && field[key] !== undefined)
         report(`${path}.${key}`, `table columns cannot have ${key}`);
@@ -1319,6 +1489,13 @@ function computedFields({ fields, report }: CheckContext): void {
 }
 
 function roles({ definition, fields, report }: CheckContext): void {
+  /** Per conditional role the role that decides it. */
+  const decidedBy = new Map<string, RoleId | undefined>(
+    definition.roles.map((role) => [
+      role.id,
+      role.requiredIf && triggerRoleOf(definition, role.requiredIf),
+    ]),
+  );
   definition.roles.forEach((role, i) => {
     const path = `$.roles[${i}]`;
     const condition = role.requiredIf;
@@ -1346,8 +1523,7 @@ function roles({ definition, fields, report }: CheckContext): void {
         let next: string | undefined = [...owners][0];
         while (next !== undefined && !seen.has(next)) {
           seen.add(next);
-          const condition = definition.roles.find((candidate) => candidate.id === next)?.requiredIf;
-          next = condition ? triggerRoleOf(definition, condition) : undefined;
+          next = decidedBy.get(next);
         }
         if (next !== undefined) {
           report(`${path}.requiredIf.when`, 'the deciding roles form a cycle');
@@ -1497,7 +1673,6 @@ function placeholders({ definition, report }: CheckContext): void {
   });
 }
 
-/** Typed fields (an input box), the only ones with quick-answer buttons. */
 /** Column types a named test may read as the list of the column's values. */
 const COLUMN_ARGUMENT_TYPES: ReadonlySet<FieldType> = new Set([
   'money',
@@ -1505,8 +1680,10 @@ const COLUMN_ARGUMENT_TYPES: ReadonlySet<FieldType> = new Set([
   'choice',
   'date',
   'number',
+  'text',
 ]);
 
+/** Typed fields (an input box), the only ones with quick-answer buttons. */
 const QUICK_ANSWER_TYPES: readonly FieldType[] = [
   'text',
   'date',
@@ -1644,6 +1821,14 @@ function partLinks({ definition, roleIds, report }: CheckContext): void {
 function checkHintRules(context: CheckContext): void {
   hintListRules(context, context.definition.checkHints ?? [], '$.checkHints');
   hintListRules(context, context.definition.exclusions ?? [], '$.exclusions');
+  const { cases = [], except = [] } = context.definition.commonCases ?? {};
+  const asHints = (list: readonly CommonCase[]) =>
+    list.map(({ label, ...entry }) => ({ ...entry, message: label }));
+  hintListRules(context, asHints(cases), '$.commonCases.cases');
+  hintListRules(context, asHints(except), '$.commonCases.except');
+  if (context.definition.commonCases && !context.definition.derivations) {
+    context.report('$.commonCases', 'common cases need derivations: the mark stands above them');
+  }
   const ids = new Set<string>();
   const derivations = context.definition.derivations ?? [];
   const byId = new Map(derivations.map((derivation) => [derivation.id, derivation]));
@@ -1668,7 +1853,10 @@ function checkHintRules(context: CheckContext): void {
     });
     (derivation.rules ?? []).forEach((rule, r) => {
       const at = `${path}.rules[${r}]`;
-      if ((rule.value === undefined) === (rule.valueFrom === undefined)) {
+      // Without a value it only asks for a check of what a later rule gives, so it names when.
+      const doubt = rule.check === true && (rule.when !== undefined || rule.test !== undefined);
+      const values = [rule.value, rule.valueFrom].filter((value) => value !== undefined).length;
+      if (values > 1 || (values === 0 && !doubt)) {
         context.report(at, 'a rule has either value or valueFrom');
       }
       if (rule.valueFrom !== undefined) {
@@ -1725,7 +1913,7 @@ function hintListRules(
       });
     }
     if (hint.test) {
-      // A test may name a money, yes/no, choice or date table column (e.g. the kind and start of the
+      // A test may name a table column of the COLUMN_ARGUMENT_TYPES (e.g. the kind and start of the
       // other jobs for the Minijob test): it stands for the column's values per row.
       const problem = hintTestProblem(hint.test, (id) => {
         const target = fields.get(id);
@@ -1757,6 +1945,32 @@ const leafFields = (condition: Condition): FieldId[] => {
   return ids;
 };
 
+/** What only an asked field can use: a never asked one (`fromRole.onlyTaken`) refuses them. */
+const ONLY_TAKEN_REFUSES = [
+  'requiredIf',
+  'question',
+  'help',
+  'voluntary',
+  'masterData',
+  'masterDataCases',
+  'quickAnswers',
+  'suggestedText',
+  'explainer',
+] as const satisfies readonly (keyof FieldDefinition)[];
+
+/** Options of the other field named per field as missing; the search for more of them stops there. */
+const NAMED_OPTIONS = 5;
+
+/** The first ids of `ids` that `known` does not have (`NAMED_OPTIONS`). */
+function firstMissing(ids: Iterable<string>, known: (id: string) => boolean): string[] {
+  const missing: string[] = [];
+  for (const id of ids) {
+    if (!known(id)) missing.push(id);
+    if (missing.length === NAMED_OPTIONS) break;
+  }
+  return missing;
+}
+
 /**
  * fromRole: another role's top-level field of the same type, itself not taken from a third role
  * (two fields may propose each other, both `changeable`);
@@ -1764,6 +1978,13 @@ const leafFields = (condition: Condition): FieldId[] => {
  * or `map` translates every one of them into an own option.
  */
 function fromRoleFields({ fields, report }: CheckContext): void {
+  // Many fields may take over from the same one: its options are looked up once.
+  const optionIds = new Map<FieldDefinition, ReadonlySet<string>>();
+  const idsOf = (field: FieldDefinition): ReadonlySet<string> => {
+    const ids = optionIds.get(field) ?? new Set(optionsOf(field).map((option) => option.id));
+    optionIds.set(field, ids);
+    return ids;
+  };
   for (const { field, path } of fields.values()) {
     const from = field.fromRole;
     if (!from) continue;
@@ -1774,6 +1995,12 @@ function fromRoleFields({ fields, report }: CheckContext): void {
     }
     if (from.onlyTaken === true && (from.changeable === true || field.required)) {
       report(`${at}.onlyTaken`, 'a never asked field is neither changeable nor required');
+    }
+    if (from.onlyTaken === true) {
+      const asked = ONLY_TAKEN_REFUSES.filter((key) => field[key] !== undefined);
+      if (asked.length > 0) {
+        report(`${at}.onlyTaken`, `a never asked field has no ${asked.join(', ')}`);
+      }
     }
     const source = fields.get(from.field);
     if (!source || source.isColumn) {
@@ -1799,26 +2026,25 @@ function fromRoleFields({ fields, report }: CheckContext): void {
     if (field.type === 'repeatGroup') report(at, 'tables cannot be taken from another role');
     if (field.initial !== undefined)
       report(`${path}.initial`, 'a taken-over field has no preselection');
-    const own = new Set(optionsOf(field).map((option) => option.id));
-    const theirs = optionsOf(source.field).map((option) => option.id);
-    if (from.map !== undefined) {
+    const own = idsOf(field);
+    const theirs = idsOf(source.field);
+    const { map } = from;
+    if (map !== undefined) {
       // A translation (2026-11-26): every answer of the other field to one own option.
       if (field.type !== 'choice') report(`${at}.map`, 'only a choice can translate answers');
       if (back !== undefined)
         report(`${at}.map`, 'two fields proposing each other translate nothing');
-      for (const option of theirs) {
-        if (!Object.hasOwn(from.map, option))
-          report(`${at}.map`, `answer "${option}" of the other field is not translated`);
+      for (const option of firstMissing(theirs, (id) => Object.hasOwn(map, id))) {
+        report(`${at}.map`, `answer "${option}" of the other field is not translated`);
       }
-      for (const [key, target] of Object.entries(from.map)) {
-        if (!theirs.includes(key))
+      for (const [key, target] of Object.entries(map)) {
+        if (!theirs.has(key))
           report(`${at}.map.${key}`, `"${key}" is no answer of the other field`);
         if (!own.has(target)) report(`${at}.map.${key}`, `"${target}" is no option of this field`);
       }
     } else {
-      for (const option of theirs) {
-        if (!own.has(option))
-          report(`${path}.options`, `option "${option}" of the other field is missing`);
+      for (const option of firstMissing(theirs, (id) => own.has(id))) {
+        report(`${path}.options`, `option "${option}" of the other field is missing`);
       }
     }
   }
@@ -1888,6 +2114,7 @@ const DEFINITION_RULES: readonly DefinitionRule[] = [
   validityRule,
   dateOrderRule,
   optionConditions,
+  exclusiveOptions,
 ];
 
 /**
@@ -1926,6 +2153,26 @@ function optionConditions({ definition, fields, report }: CheckContext): void {
         }
       });
     });
+  }
+}
+
+/**
+ * An option chosen only alone (`exclusive`, e.g. „keiner davon“): only in a multiple choice, at most
+ * one per field — the refusal names it.
+ */
+function exclusiveOptions({ fields, report }: CheckContext): void {
+  for (const { field, path } of fields.values()) {
+    const exclusive = (field.options ?? []).flatMap((option, o) =>
+      option.exclusive === true ? [o] : [],
+    );
+    if (exclusive.length === 0) continue;
+    if (field.type !== 'multiChoice') {
+      for (const o of exclusive) {
+        report(`${path}.options[${o}].exclusive`, 'only a multiple choice has an exclusive option');
+      }
+    } else if (exclusive.length > 1) {
+      report(`${path}.options[${exclusive[1] ?? 0}].exclusive`, 'at most one exclusive option');
+    }
   }
 }
 

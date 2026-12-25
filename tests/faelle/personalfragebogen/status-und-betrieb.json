@@ -1,0 +1,192 @@
+{
+  "titel": "Soldaten, Pensionäre, Inklusionsbetriebe und Angehörige des Arbeitgebers",
+  "herkunft": {
+    "befund": "2026-12-24"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-SUB-01",
+      "titel": "Soldat mit Heilfürsorge, Nebenbeschäftigung mit 800 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 2, Abs. 3 SGB V"
+      },
+      "sachverhalt": "Soldaten und Richter sind wie Beamte in einer Nebenbeschäftigung kranken- und pflegeversicherungsfrei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "krankenversicherung": "anderweitig",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false,
+            "nennt": ["Richter", "Soldaten", "Heilfürsorge"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SUB-02",
+      "titel": "Behinderte Arbeitnehmerin im Inklusionsbetrieb, nicht aus einer Werkstatt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Die Personengruppe 127 gilt nur im Anschluss an eine Beschäftigung in einer anerkannten Werkstatt. Alle anderen sind gewöhnlich beschäftigt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBetriebsart": "inklusionsbetrieb",
+            "agEinrichtungTeilnehmer": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SUB-03",
+      "titel": "Neueinstellung der Ehefrau des Arbeitgebers",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 7a Abs. 1 S. 2 SGB IV"
+      },
+      "sachverhalt": "Die Anmeldung löst die Statusfeststellung aus: Der Hinweis kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agBeziehung": "ehegatte"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "statusfeststellung": true
+        },
+        "keineHinweise": ["statusfeststellungAenderung"]
+      }
+    },
+    {
+      "id": "PF-SUB-04",
+      "titel": "Änderung bei der schon beschäftigten Ehefrau",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 7a Abs. 1 S. 2 SGB IV"
+      },
+      "sachverhalt": "Eine Änderung löst keine Statusfeststellung aus: Es kommt der Hinweis für bestehende Beschäftigungen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agBeziehung": "ehegatte"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "statusfeststellungAenderung": true
+        },
+        "keineHinweise": ["statusfeststellung"]
+      }
+    },
+    {
+      "id": "PF-SUB-05",
+      "titel": "Änderung ohne Verwandtschaft",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 7a Abs. 1 S. 2 SGB IV"
+      },
+      "sachverhalt": "Kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agBeziehung": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["statusfeststellung", "statusfeststellungAenderung"]
+      }
+    }
+  ]
+}

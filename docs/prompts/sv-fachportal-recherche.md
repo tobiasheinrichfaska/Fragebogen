@@ -8,7 +8,12 @@ Claude Code prüft die Antwort danach, übernimmt die Fälle als Tests und beric
 amtlicher Text es trägt.
 
 **Portal:** AOK – Fachportal für Arbeitgeber (`https://www.aok.de/fk/`). Es ist frei zugänglich, ohne
-Anmeldung, und enthält viele durchgerechnete Beispiele. Von dort stammen bisher nur zwei Fälle.
+Anmeldung, und enthält viele durchgerechnete Beispiele. Von dort stammen bisher 18 Fälle: zwei in
+`kassen.json` (`KK-AOK-…`) und 16 in `aok.json` (`AOK-FP-…`).
+
+**Stand:** Die Recherche lief am 03.11.2026; das Ergebnis steht in
+`tests/fixtures/sv-vorgaben/aok.json`. Ein neuer Lauf lohnt nur, wenn das Portal neue Beispiele oder
+Werte eines neuen Jahres hat. Dann vorher die Liste „Schon vorhanden“ im Prompt ergänzen.
 
 **So gehst du vor:**
 
@@ -210,11 +215,22 @@ Freiwilligendienst, Vorruhestand, Elternzeit, Bezieher von Arbeitslosengeld, meh
 im Übergangsbereich, Beispiele mit ausdrücklichem Kennzeichen Übergangsbereich und Beispiele, die eine
 Beitragsgruppe wörtlich nennen.
 
-**Schon vorhanden, bitte überspringen:** die zwei Beispiele auf der Seite „Mehrfachbeschäftigungen bei
-Minijobs“:
+**Schon vorhanden, bitte überspringen** (nach Seite):
 
-- „Überschreiten der Geringfügigkeitsgrenze“ (300 € und 330 €);
-- „603-Euro-Job und kurzfristige Beschäftigung gleichzeitig“.
+- „Mehrfachbeschäftigungen bei Minijobs“: „Überschreiten der Geringfügigkeitsgrenze“ (300 € und
+  330 €); „603-Euro-Job und kurzfristige Beschäftigung gleichzeitig“; „ein Minijob neben
+  versicherungspflichtiger Hauptbeschäftigung“; „zwei Minijobs neben versicherungspflichtiger
+  Hauptbeschäftigung“.
+- „Kurzfristige Beschäftigung“: „Dauerarbeitsverhältnis“; „Zeitmonate bei kurzfristig Beschäftigten“;
+  „Prüfung der Berufsmäßigkeit einer Beschäftigung“.
+- „Geringfügig entlohnte Beschäftigung“: „Gelegentliche Überschreitung der Geringfügigkeitsgrenze bei
+  einem Minijob“ (zweites Beispiel); „Überschreiten der Geringfügigkeitsgrenze durch Einmalzahlungen“.
+- „Beschäftigung von Werkstudenten“: „Beschäftigung über 20 Stunden hinaus in den Semesterferien“;
+  „Studierendenjob mit Arbeitszeiten am Wochenende“.
+- „Praktikanten in der Sozialversicherung“: „Vor- oder Nachpraktikum“ (nicht vorgeschrieben); Übersicht
+  „Nicht vorgeschriebene Zwischenpraktika“, Zeile 3.
+- „Rente und Hinzuverdienst“: „Minijob und Bezug einer EM-Rente“.
+- „Die Jahresarbeitsentgeltgrenze (JAEG)“: „regelmäßiges Jahresarbeitsentgelt“.
 
 Ziel sind möglichst viele Fälle, mindestens 40. Beispiele, die das Portal aus einem amtlichen Text
 übernimmt, nimmst du auf und vermerkst in `hinweis`, woher sie stammen. Beispiele ohne Ergebnis

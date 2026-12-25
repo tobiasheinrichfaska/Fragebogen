@@ -1,0 +1,387 @@
+{
+  "titel": "Dienstwagen: weniger als fünf Tage vor Ort, 15 % Pauschalsteuer und Einzelbewertung",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "BMF-Schreiben vom 18.11.2021 Rz. 41; BMF-Schreiben vom 03.03.2022 Rz. 12, 13"
+  },
+  "fassungen": {
+    "ab": "1.3.0"
+  },
+  "vorlagen": {
+    "Nur Arbeitsweg, weniger als fünf Tage, mit 15 %": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agPrivatnutzung": false,
+        "agErsteTaetigkeitsstaette": "ja",
+        "agFahrtenWohnung": true,
+        "agPauschal15": true,
+        "agSonderfaelle": ["wenigerTage"]
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "DW-AW-01",
+      "titel": "Mit 15 % Pauschalsteuer, Tage noch offen",
+      "fassungen": {
+        "ab": "1.2.0"
+      },
+      "sachverhalt": "Für die Pauschalierung zählen die Tage vor Ort; sie werden verlangt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Nur Arbeitsweg, weniger als fünf Tage, mit 15 %"
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agTageVorOrt"]
+      }
+    },
+    {
+      "id": "DW-AW-02",
+      "titel": "Mit 15 % Pauschalsteuer, zwei Tage vor Ort",
+      "sachverhalt": "6 statt 15 Fahrten im Monat; dazu der Hinweis auf die Einzelbewertung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Nur Arbeitsweg, weniger als fünf Tage, mit 15 %",
+          "antworten": {
+            "agTageVorOrt": "tage2"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschaleTage2": true,
+          "einzelbewertungMoeglich": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-AW-03",
+      "titel": "Ohne Pauschalsteuer",
+      "sachverhalt": "Die Tage vor Ort bewirken nichts und werden nicht gefragt. Es bleibt bei 0,03 %; der Arbeitgeber muss die Einzelbewertung auf Verlangen anwenden.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Nur Arbeitsweg, weniger als fünf Tage, mit 15 %",
+          "antworten": {
+            "agPauschal15": false
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agTageVorOrt"],
+        "hinweise": {
+          "wenigerTageOhnePauschale": {
+            "nennt": ["0,03 % je Entfernungskilometer bleiben unverändert"]
+          },
+          "einzelbewertungMoeglich": {
+            "nennt": ["auf Verlangen der Person", "Fahrtage mit Datum"]
+          }
+        },
+        "keineHinweise": ["*"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.2.0",
+            "bis": "1.2.0"
+          },
+          "fehler": "Fragte nach den Tagen vor Ort, obwohl sie ohne Pauschalierung nichts bewirken.",
+          "erwartet": {
+            "fehlend": ["agTageVorOrt"],
+            "keineHinweise": ["einzelbewertungMoeglich"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DW-AW-04",
+      "titel": "Arbeitsweg nicht erlaubt, nur private Fahrten",
+      "sachverhalt": "Ohne Arbeitsweg gibt es zu den Tagen vor Ort nichts zu fragen und nichts zu sagen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Nur Arbeitsweg, weniger als fünf Tage, mit 15 %",
+          "antworten": {
+            "agPrivatnutzung": true,
+            "agFahrtenWohnung": false
+          },
+          "ohne": ["agPauschal15"]
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agTageVorOrt"],
+        "keineHinweise": ["*"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.2.0",
+            "bis": "1.2.0"
+          },
+          "fehler": "Fragte nach den Tagen vor Ort, obwohl sie ohne Pauschalierung nichts bewirken.",
+          "erwartet": {
+            "fehlend": ["agTageVorOrt"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DW-AW-05",
+      "titel": "Keine erste Tätigkeitsstätte",
+      "sachverhalt": "Im Außendienst gibt es keinen Arbeitsweg zur ersten Tätigkeitsstätte, also auch keine Frage und keinen Hinweis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Nur Arbeitsweg, weniger als fünf Tage, mit 15 %",
+          "antworten": {
+            "agErsteTaetigkeitsstaette": "keine"
+          },
+          "ohne": ["agFahrtenWohnung", "agPauschal15"]
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agTageVorOrt"],
+        "keineHinweise": ["*"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.2.0",
+            "bis": "1.2.0"
+          },
+          "fehler": "Fragte nach den Tagen vor Ort, obwohl sie ohne Pauschalierung nichts bewirken.",
+          "erwartet": {
+            "fehlend": ["agTageVorOrt"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DW-AW-06",
+      "titel": "Einzelbewertung gewählt, mit 15 % Pauschalsteuer",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "BMF-Schreiben vom 03.03.2022 Rz. 12, 13"
+      },
+      "sachverhalt": "Es gelten 0,002 % je Fahrt statt 0,03 % im Monat. Die Tage vor Ort werden nicht gefragt, und zu den 0,03 % kommt kein Hinweis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Nur Arbeitsweg, weniger als fünf Tage, mit 15 %",
+          "antworten": {
+            "agSonderfaelle": ["einzelbewertung", "wenigerTage"]
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agTageVorOrt"],
+        "hinweise": {
+          "sonderfallEinzelbewertung": {
+            "nennt": ["höchstens 180 Fahrten im Jahr", "nur die erklärten Tage"]
+          }
+        },
+        "keineHinweise": ["*"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.2.0",
+            "bis": "1.2.0"
+          },
+          "fehler": "Fragte nach den Tagen vor Ort, obwohl die Einzelbewertung gewählt ist.",
+          "erwartet": {
+            "fehlend": ["agTageVorOrt"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DW-AW-07",
+      "titel": "Einzelbewertung gewählt, ohne 15 % Pauschalsteuer",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "BMF-Schreiben vom 03.03.2022 Rz. 12, 13"
+      },
+      "sachverhalt": "Es gelten 0,002 % je Fahrt statt 0,03 % im Monat. Die Tage vor Ort werden nicht gefragt, und zu den 0,03 % kommt kein Hinweis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Nur Arbeitsweg, weniger als fünf Tage, mit 15 %",
+          "antworten": {
+            "agSonderfaelle": ["einzelbewertung", "wenigerTage"],
+            "agPauschal15": false
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agTageVorOrt"],
+        "hinweise": {
+          "sonderfallEinzelbewertung": {
+            "nennt": ["höchstens 180 Fahrten im Jahr", "nur die erklärten Tage"]
+          }
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-AW-08",
+      "titel": "Bis Fassung 1.2.0: 1 Tag vor Ort",
+      "herkunft": {
+        "befund": "2026-12-20",
+        "grundlage": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+      },
+      "fassungen": {
+        "ab": "1.1.0",
+        "bis": "1.2.0"
+      },
+      "sachverhalt": "Für die Pauschalierung mit 15 % zählen 3 statt 15 Fahrten im Monat.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["wenigerTage"],
+            "agTageVorOrt": "tage1"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschaleTage1": {
+            "nennt": ["3 Fahrten im Monat"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AW-09",
+      "titel": "Bis Fassung 1.2.0: 2 Tage vor Ort",
+      "herkunft": {
+        "befund": "2026-12-20",
+        "grundlage": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+      },
+      "fassungen": {
+        "ab": "1.1.0",
+        "bis": "1.2.0"
+      },
+      "sachverhalt": "Für die Pauschalierung mit 15 % zählen 6 statt 15 Fahrten im Monat.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["wenigerTage"],
+            "agTageVorOrt": "tage2"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschaleTage2": {
+            "nennt": ["6 Fahrten im Monat"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AW-10",
+      "titel": "Bis Fassung 1.2.0: 3 Tage vor Ort",
+      "herkunft": {
+        "befund": "2026-12-20",
+        "grundlage": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+      },
+      "fassungen": {
+        "ab": "1.1.0",
+        "bis": "1.2.0"
+      },
+      "sachverhalt": "Für die Pauschalierung mit 15 % zählen 9 statt 15 Fahrten im Monat.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["wenigerTage"],
+            "agTageVorOrt": "tage3"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschaleTage3": {
+            "nennt": ["9 Fahrten im Monat"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AW-11",
+      "titel": "Bis Fassung 1.2.0: 4 Tage vor Ort",
+      "herkunft": {
+        "befund": "2026-12-20",
+        "grundlage": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+      },
+      "fassungen": {
+        "ab": "1.1.0",
+        "bis": "1.2.0"
+      },
+      "sachverhalt": "Für die Pauschalierung mit 15 % zählen 12 statt 15 Fahrten im Monat.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["wenigerTage"],
+            "agTageVorOrt": "tage4"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschaleTage4": {
+            "nennt": ["12 Fahrten im Monat"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AW-12",
+      "titel": "Tage vor Ort ohne den Sonderfall",
+      "herkunft": {
+        "befund": "2026-12-20",
+        "grundlage": "BMF-Schreiben vom 18.11.2021 Rz. 41"
+      },
+      "fassungen": {
+        "ab": "1.1.0"
+      },
+      "sachverhalt": "Wer den Sonderfall „weniger als fünf Tage“ nicht ankreuzt, wird nach den Tagen nicht gefragt.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agTageVorOrt": "tage3"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agTageVorOrt"]
+      }
+    },
+    {
+      "id": "DW-AW-13",
+      "titel": "Person nennt eine erste Tätigkeitsstätte, der Arbeitgeber keine",
+      "herkunft": {
+        "befund": "2026-12-20",
+        "grundlage": "§ 8 Abs. 2 Satz 3, § 9 Abs. 4 EStG"
+      },
+      "fassungen": {
+        "ab": "1.1.0"
+      },
+      "sachverhalt": "Die beiden Angaben passen nicht zusammen; die Kanzlei muss nachfragen.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agErsteTaetigkeitsstaette": "keine"
+          }
+        },
+        "person": {
+          "antworten": {
+            "ersteTaetigkeitsstaette": "Musterstraße 1, Musterstadt"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fahrtenOhneErsteTaetigkeitsstaette": true
+        }
+      }
+    }
+  ]
+}

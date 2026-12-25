@@ -27,8 +27,8 @@ auf den Namen einer Funktion in `src/logic/compute.ts`.
 
 Der Test prüft die Regeln bei jedem `npm test`. Eine Lücke bleibt: Werden ein Eintrag und seine
 Datei **gemeinsam** entfernt oder gemeinsam geändert, merkt der Test das nicht. Das prüft später die
-CI gegen das letzte Release (Schritt 12). Bis dahin sichern die Golden-Dateien aus Schritt 3 ab,
-denn sie verweisen per Hash auf ihre Definition.
+CI gegen das letzte Release (Schritt 12). Bis dahin ist die Lücke
+nicht abgesichert, auch nicht durch die Golden-Dateien: Sie kennen nur das Beispielformular.
 
 ## Testfassungen und Produktivfassungen (Tobias 03.11.2026)
 

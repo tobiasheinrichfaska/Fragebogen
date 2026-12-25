@@ -2,7 +2,7 @@
 // then „ja“): alone (sole custody, guardian), alone with the other parent's consent (§ 1629 Abs. 1
 // Satz 2 BGB; BGH XII ZB 112/19), or together. Only „gemeinsam“ needs the second signature. The
 // Sofortmeldung plays this to the PDF (sofortmeldung110Wege.test.ts); the audit of 2026-11-15 found
-// the Personalfragebogen draft without a test of it, so both drafts are checked here alike.
+// the Personalfragebogen without a test of it, so both forms are checked here alike.
 import { join } from 'node:path';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { evaluateCondition } from '../../src/logic/conditions';
@@ -10,7 +10,7 @@ import { visibility } from '../../src/logic/form';
 import type { RoleDefinition } from '../../src/logic/model';
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 
-const DRAFTS: readonly [string, RegisteredForm][] = [
+const FORMS_UNDER_TEST: readonly [string, RegisteredForm][] = [
   [
     'personalfragebogen',
     registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.1.0.json'))),
@@ -21,7 +21,7 @@ const DRAFTS: readonly [string, RegisteredForm][] = [
 const CONFIRMATION =
   'Als gesetzliche Vertretung der minderjährigen Person schließe ich mich ihrer Erklärung an. Ich versichere, dass ich so unterschreiben darf, wie ich es angegeben habe; unterschreibe ich mit Einverständnis des anderen Elternteils, liegt dieses Einverständnis vor.';
 
-describe.each(DRAFTS)('%s 1.1.0: who signs for a minor', (_id, form) => {
+describe.each(FORMS_UNDER_TEST)('%s 1.1.0: who signs for a minor', (_id, form) => {
   const role = (id: string): RoleDefinition => {
     const found = form.definition.roles.find((candidate) => candidate.id === id);
     if (!found) throw new Error(`no role ${id}`);

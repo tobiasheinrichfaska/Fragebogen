@@ -1,8 +1,8 @@
 // The questionnaire as ONE PDF (Gemeinsame Grundsätze § 9a BVV: no attachment, no script): the
-// readable part (answers by section, employer fields shaded, footnotes for values changed in a
-// later version, one signature line per version), the notices, the legal notes, the Prüfblatt,
-// and the data pages — the package as text lines and as QR codes for the paper path. Target
-// PDF/A-2u. Every page carries "Fragebogen-ID · Daten · Formular · Seite x von y".
+// readable part (answers by section, those of every role but the form's first shaded, footnotes for
+// values changed in a later version, one signature line per version), the notices, the legal notes,
+// the Prüfblatt, and the data pages — the package as text lines and as QR codes for the paper path.
+// Target PDF/A-2u. Every page carries "Fragebogen-ID · Daten · Formular · Seite x von y".
 import {
   fill,
   PDFArray,
@@ -24,7 +24,7 @@ import {
   type RGB,
 } from '@cantoo/pdf-lib';
 import { describeRevised, describeValidity } from '../logic/validity';
-import { derive, proposalLine } from '../logic/derivations';
+import { derive, isRareCase, proposalLine, RARE_CASE } from '../logic/derivations';
 import fontkit from '@cantoo/fontkit';
 import { APP_VERSION } from '../appInfo';
 import type { AppConfig } from '../logic/appConfig';
@@ -33,16 +33,17 @@ import { encodeDataLines } from '../logic/dataPages';
 import { formatGermanDate } from '../logic/dates';
 import { describeInputTypes, displayValue } from '../logic/display';
 import { fileNameFor } from '../logic/fileNames';
-import { activeInfoBlocks } from '../logic/form';
+import { roleLabel } from '../logic/form';
 import { isTestVersion, registryOf, type RegisteredForm } from '../logic/formRegistry';
 import type { FieldDefinition, FieldValue, Questionnaire } from '../logic/model';
+import { printedNotices, shadedRoleLabels } from '../logic/pdfContent';
 import { signatureLayout } from '../logic/provenance';
 import { qrPayloads } from '../logic/qrParts';
 import { latestSealed } from '../logic/questionnaire';
-import { BLOCKER_MESSAGES, completenessGaps, roleRequirement } from '../logic/requirements';
+import { blockerLine, completenessGaps } from '../logic/requirements';
 import { decodeStrokes } from '../logic/strokes';
 import { formatLocalDateTime } from '../logic/time';
-import { FINDING_MESSAGES, LEVEL_LABELS, verifyQuestionnaire } from '../logic/verify';
+import { findingLines, LEVEL_LABELS, verifyQuestionnaire } from '../logic/verify';
 import { QR_GAP_MODULES, qrMatrix } from './qr';
 
 export interface PdfFonts {
@@ -74,7 +75,7 @@ export interface PdfResult {
 
 export const A4: [number, number] = [595.28, 841.89];
 export const MARGIN = 42;
-const BOTTOM = 56;
+export const BOTTOM = 56;
 export const INK = rgb(0.11, 0.13, 0.19);
 export const MUTED = rgb(0.36, 0.39, 0.45);
 export const SHADE = rgb(0.91, 0.92, 0.94);
@@ -132,7 +133,7 @@ export class Layout {
     if (this.y - height < BOTTOM) this.newPage();
   }
 
-  /** Wrapped text; returns the height used. */
+  /** Wrapped text. */
   text(
     text: string,
     options: {
@@ -176,6 +177,31 @@ export class Layout {
   }
 }
 
+/**
+ * How many leading characters of `text` fit the width, at least one. Searched from the front in
+ * doubling steps, so a long word is not measured whole for every line (audit 2026-12-24).
+ */
+function fittingLength(text: string, font: PDFFont, size: number, width: number): number {
+  const fits = (count: number) => font.widthOfTextAtSize(text.slice(0, count), size) <= width;
+  let low = 1;
+  let high = 2;
+  while (high < text.length && fits(high)) {
+    low = high;
+    high *= 2;
+  }
+  if (high >= text.length) {
+    high = text.length;
+    if (fits(high)) return high;
+  }
+  // `low` fits (or is the minimum), `high` does not.
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (fits(middle)) low = middle;
+    else high = middle;
+  }
+  return low;
+}
+
 export function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
   const lines: string[] = [];
   for (const paragraph of text.split('\n')) {
@@ -189,9 +215,9 @@ export function wrap(text: string, font: PDFFont, size: number, width: number): 
       if (line !== '') lines.push(line);
       // A single word wider than the column (hashes, IBAN without spaces) is cut hard.
       let rest = word;
-      while (font.widthOfTextAtSize(rest, size) > width && rest.length > 1) {
-        let cut = rest.length - 1;
-        while (cut > 1 && font.widthOfTextAtSize(rest.slice(0, cut), size) > width) cut--;
+      for (;;) {
+        const cut = fittingLength(rest, font, size, width);
+        if (cut >= rest.length) break;
         lines.push(rest.slice(0, cut));
         rest = rest.slice(cut);
       }
@@ -315,12 +341,7 @@ export async function writeQuestionnairePdf(
   layout.text(
     complete
       ? 'Vollständig: alle erforderlichen Teile liegen vor und sind verknüpft.'
-      : `Zur Weitergabe an die nächste Station. Noch offen: ${gaps
-          .map(
-            (g) =>
-              `${BLOCKER_MESSAGES[g.code]}${g.detail.length ? ` (${g.detail.join(', ')})` : ''}`,
-          )
-          .join(' ')}`,
+      : `Zur Weitergabe an die nächste Station. Noch offen: ${gaps.map(blockerLine).join(' ')}`,
     { font: fonts.bold, size: 9.5, gap: 4 },
   );
   layout.text(
@@ -347,20 +368,7 @@ export async function writeQuestionnairePdf(
     ]);
     layout.y -= 16;
   }
-  // Only roles whose answers are printed: an adult's questionnaire has no guardian part.
-  const others = definition.roles
-    .filter(
-      (role) =>
-        role.id !== firstRole &&
-        definition.sections.some((section) =>
-          section.fields.some(
-            (field) =>
-              field.role === role.id &&
-              latestSealed(questionnaire, role.id)?.data[field.id] !== undefined,
-          ),
-        ),
-    )
-    .map((role) => role.label);
+  const others = shadedRoleLabels(definition, questionnaire);
   if (others.length > 0) {
     layout.text(`Grau hinterlegte Angaben stammen von: ${others.join(', ')}.`, {
       size: 8,
@@ -493,27 +501,10 @@ export async function writeQuestionnairePdf(
     // Title, its line about the confirmation and the first line of the text stay together.
     const NOTICE_START = 9.5 * 1.35 + 2 * 8 * 1.35;
     layout.heading('Hinweise', 11, NOTICE_START);
-    for (const block of definition.infoBlocks) {
-      const part = latestSealed(questionnaire, block.role);
-      // A conditional notice only where it applied to the role's sealed answers; none of a role
-      // the questionnaire surely does not need (no spouse at an Einzelveranlagung).
-      const applies =
-        !block.showIf ||
-        (part !== undefined &&
-          activeInfoBlocks(definition, block.role, part.data).some((b) => b.id === block.id));
-      const roleDefinition = definition.roles.find((r) => r.id === block.role);
-      const requirement =
-        roleDefinition && roleRequirement(definition, questionnaire, roleDefinition);
-      const notNeeded =
-        part === undefined &&
-        requirement !== undefined &&
-        !requirement.required &&
-        requirement.reason !== 'pending';
-      if (!applies || notNeeded) continue;
-      const acknowledged = part?.seal?.payload.acknowledgements.some(
-        (a) => a.infoBlockId === block.id,
-      );
-      const role = definition.roles.find((r) => r.id === block.role)?.label ?? block.role;
+    for (const { block, roleLabel: role, acknowledged } of printedNotices(
+      definition,
+      questionnaire,
+    )) {
       layout.ensure(NOTICE_START);
       layout.text(block.title, { font: fonts.bold, size: 9.5 });
       layout.text(
@@ -624,23 +615,24 @@ export async function writeQuestionnairePdf(
     { font: fonts.bold, size: 9 },
   );
   for (const part of verdict.parts) {
-    const role = definition.roles.find((r) => r.id === part.role)?.label ?? part.role;
+    const role = roleLabel(definition, part.role);
     layout.text(
-      `${role}, Fassung ${part.version ?? '–'}: ${LEVEL_LABELS[part.level]}${part.confirmations.length ? ` (bestätigt durch ${part.confirmations.map((c) => (c.kind === 'seal' ? (definition.roles.find((r) => r.id === c.role)?.label ?? c.role) : c.station)).join(', ')})` : ''}`,
+      `${role}, Fassung ${part.version ?? '–'}: ${LEVEL_LABELS[part.level]}${part.confirmations.length ? ` (bestätigt durch ${part.confirmations.map((c) => (c.kind === 'seal' ? roleLabel(definition, c.role) : c.station)).join(', ')})` : ''}`,
       { size: 8.5 },
     );
     layout.text(`  ${part.contentHash ?? ''}`, { font: fonts.mono, size: 7, color: MUTED });
   }
-  for (const proposal of derive(questionnaire, definition)) {
+  const proposals = derive(questionnaire, definition);
+  if (isRareCase(questionnaire, definition, proposals)) {
+    layout.text(RARE_CASE, { font: fonts.bold, size: 8.5 });
+  }
+  for (const proposal of proposals) {
     layout.text(`Vorschlag ${proposalLine(proposal)} (Die App entscheidet das nicht.)`, {
       size: 8.5,
     });
   }
-  for (const finding of [...verdict.findings, ...verdict.parts.flatMap((p) => p.findings)]) {
-    layout.text(
-      `Hinweis: ${FINDING_MESSAGES[finding.code]}${finding.detail.length ? ` (${finding.detail.join(', ')})` : ''}`,
-      { size: 8 },
-    );
+  for (const line of findingLines(verdict)) {
+    layout.text(`Hinweis: ${line}`, { size: 8 });
   }
   for (const receipt of questionnaire.receipts) {
     layout.text(

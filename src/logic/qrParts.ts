@@ -8,10 +8,14 @@ import { inflatePackage } from './dataPages';
 export const QR_TAG = 'FBQ1';
 /** Bytes of package data per code: about QR version 22 at error correction M (≈ 5 cm printed). */
 export const QR_CHUNK_BYTES = 700;
-export const QR_MAX_PARTS = 99;
+/**
+ * Highest part number the header can hold. It was 99 until 2026-12-24, which a Personalfragebogen
+ * corrected several times exceeds.
+ */
+export const QR_MAX_PARTS = 999;
 
 const NEWLINE = 0x0a;
-const HEADER = /^FBQ1 ([0-9a-f-]{36}) (\d{1,2})\/(\d{1,2}) ([0-9a-f]{16})$/;
+const HEADER = /^FBQ1 ([0-9a-f-]{36}) (\d{1,3})\/(\d{1,3}) ([0-9a-f]{16})$/;
 
 export function qrPayloads(
   compressed: Uint8Array,
@@ -57,6 +61,14 @@ function parsePart(payload: Uint8Array): Part | undefined {
   };
 }
 
+const printOutOfPart = (part: Part) => `${part.questionnaireId} ${part.total} ${part.digest}`;
+
+/** The print-out a code belongs to (questionnaire, number of codes, digest); none for a foreign code. */
+export function printOutOf(payload: Uint8Array): string | undefined {
+  const part = parsePart(payload);
+  return part && printOutOfPart(part);
+}
+
 export type QrIssue =
   | 'noCodes'
   | 'foreignCodes'
@@ -89,7 +101,7 @@ export function assembleQrPayloads(payloads: readonly Uint8Array[]): AssembledQr
   const ours = parts.filter((part): part is Part => part !== undefined);
   const ignored = parts.length - ours.length;
   if (ours.length === 0) return { ok: false, issue: 'noCodes', detail: [] };
-  const groups = new Set(ours.map((p) => `${p.questionnaireId} ${p.total} ${p.digest}`));
+  const groups = new Set(ours.map(printOutOfPart));
   if (groups.size > 1) return { ok: false, issue: 'mixed', detail: [...groups].sort() };
 
   const [first] = ours;

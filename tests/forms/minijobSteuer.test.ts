@@ -231,7 +231,7 @@ describe('person first: the person answers it', () => {
 });
 
 describe('a later change at the employer becomes a check hint', () => {
-  function personSigned(steuerart: string): Questionnaire {
+  function personDraft(steuerart: string): Questionnaire {
     let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'person'));
     for (const [id, raw] of Object.entries({
       status: 'student',
@@ -244,7 +244,7 @@ describe('a later change at the employer becomes a check hint', () => {
   }
 
   it('names the contradiction', () => {
-    const q = employerSealed('elstam', personSigned('pauschal2'));
+    const q = employerSealed('elstam', personDraft('pauschal2'));
     const hint = checkHints(q, form.definition).find((h) => h.id === 'fromRole:steuerart');
     expect(hint?.message).toContain('Arbeitgeber gibt „nach den Lohnsteuermerkmalen (ELStAM)“ an');
     expect(hint?.message).toContain('„pauschal 2 % (Minijob)“');
@@ -252,7 +252,7 @@ describe('a later change at the employer becomes a check hint', () => {
 
   it('stays silent for "Weiß ich nicht." and for the same answer', () => {
     for (const own of ['unbekannt', 'pauschal2']) {
-      const q = employerSealed('pauschal2', personSigned(own));
+      const q = employerSealed('pauschal2', personDraft(own));
       expect(checkHints(q, form.definition).map((h) => h.id)).not.toContain('fromRole:steuerart');
     }
   });

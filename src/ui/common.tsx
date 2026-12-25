@@ -3,8 +3,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { APP_CONFIG } from '../config';
 import { downloadFile, shareFile, type OutFile } from '../io/files';
 import { explainerUrl } from '../logic/appConfig';
-import type { FormDefinition } from '../logic/model';
+import type { FormDefinition, Questionnaire } from '../logic/model';
 import { describeValidity } from '../logic/validity';
+import { keyedLines } from './fieldKinds';
+import { focusHeading } from './focus';
+import { contentMoved } from './strayClicks';
+
+/** Said next to the button that opened a file, while the file is read. */
+export const READING_TEXT = 'Wird gelesen … Bei einem Scan oder Foto kann das eine Weile dauern.';
 
 export interface BannerMessage {
   tone: 'error' | 'warning' | 'info' | 'success';
@@ -12,25 +18,44 @@ export interface BannerMessage {
   detail?: readonly string[];
   /** A file just written: "Teilen" / "Speichern" where its delivery offers them. */
   file?: OutFile;
+  /** The answer to a click further down the page: brought into sight (audit 2026-12-24). */
+  reveal?: true;
+  /** The questionnaire the message describes: it goes once that one changed (audit 2026-12-24). */
+  about?: Questionnaire;
+  /** Called once "Teilen" or "Speichern" has handed the file over (not when the person gave up). */
+  onDelivered?: () => void;
 }
 
 export function Banner({ message, onClose }: { message: BannerMessage; onClose?: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [shareNote, setShareNote] = useState<string>();
+  // Of the message it was shared from: the next one is drawn in the same place (audit 2026-12-24).
+  const [notShared, setNotShared] = useState<BannerMessage>();
   const file = message.file;
   const offers = file !== undefined && (file.delivery.share || file.delivery.save);
+  const reveal = offers || message.reveal === true;
   useEffect(() => {
     // On a phone the banner sits above the button that wrote the file; bring it into view.
-    if (offers) ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-  }, [offers, message]);
+    if (reveal) ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [reveal, message]);
   const share = async () => {
     if (!file) return;
     const outcome = await shareFile(file);
-    setShareNote(
-      outcome === 'downloaded'
-        ? 'Teilen hat nicht geklappt; die Datei wurde stattdessen heruntergeladen.'
-        : undefined,
-    );
+    setNotShared(outcome === 'downloaded' ? message : undefined);
+    if (outcome !== 'cancelled') message.onDelivered?.();
+  };
+  // The button goes with the message: the focus goes to the heading of its card, a message above the
+  // cards leaves it to the first one (audit 2026-12-24). The second click of a double click does not
+  // close the message that moves up.
+  const close = () => {
+    contentMoved();
+    const banner = ref.current;
+    focusHeading(banner?.closest<HTMLElement>('.card') ?? banner?.parentElement ?? null);
+    onClose?.();
+  };
+  const save = () => {
+    if (!file) return;
+    downloadFile(file.name, file.content, file.mime);
+    message.onDelivered?.();
   };
   return (
     <div
@@ -42,8 +67,8 @@ export function Banner({ message, onClose }: { message: BannerMessage; onClose?:
         <p>{message.text}</p>
         {message.detail && message.detail.length > 0 && (
           <ul>
-            {message.detail.map((line) => (
-              <li key={line}>{line}</li>
+            {keyedLines(message.detail).map(({ key, line }) => (
+              <li key={key}>{line}</li>
             ))}
           </ul>
         )}
@@ -55,19 +80,20 @@ export function Banner({ message, onClose }: { message: BannerMessage; onClose?:
               </button>
             )}
             {file.delivery.save && (
-              <button
-                type="button"
-                onClick={() => downloadFile(file.name, file.content, file.mime)}
-              >
+              <button type="button" onClick={save}>
                 Speichern
               </button>
             )}
           </div>
         )}
-        {shareNote && <p className="muted">{shareNote}</p>}
+        {notShared === message && (
+          <p className="muted">
+            Teilen hat nicht geklappt; die Datei wurde stattdessen heruntergeladen.
+          </p>
+        )}
       </div>
       {onClose && (
-        <button type="button" className="link" onClick={onClose} aria-label="Meldung schließen">
+        <button type="button" className="link" onClick={close} aria-label="Meldung schließen">
           Schließen
         </button>
       )}
@@ -103,8 +129,8 @@ export function NoticeText({ text }: { text: string }) {
         if (lines.every((line) => line.startsWith('- '))) {
           return (
             <ul key={i}>
-              {lines.map((line) => (
-                <li key={line}>{line.slice(2)}</li>
+              {keyedLines(lines).map(({ key, line }) => (
+                <li key={key}>{line.slice(2)}</li>
               ))}
             </ul>
           );
@@ -118,7 +144,8 @@ export function NoticeText({ text }: { text: string }) {
 export function Card({ title, children }: { title?: ReactNode; children: ReactNode }) {
   return (
     <section className="card">
-      {title !== undefined && <h2>{title}</h2>}
+      {/* Focusable: a new screen or step of the interview begins at its heading (focus.ts). */}
+      {title !== undefined && <h2 tabIndex={-1}>{title}</h2>}
       {children}
     </section>
   );

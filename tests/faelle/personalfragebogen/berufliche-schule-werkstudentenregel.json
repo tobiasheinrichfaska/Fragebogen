@@ -1,0 +1,384 @@
+{
+  "titel": "Schüler einer beruflichen Schule: gilt die Werkstudentenregel?",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Schüler einer beruflichen Schule": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2006-05-17",
+        "status": "schueler",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "schulart": "beruflich"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "freiwilliges Praktikum bis Jahresende": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Ausbildung, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "ausbildungsverguetung",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false,
+        "agAusbildungsverguetung": [
+          {
+            "rowId": "r1",
+            "avJahr": "1",
+            "avBetrag": "900.00"
+          }
+        ]
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BSW-01",
+      "titel": "Berufliche Schule: feste Stelle, 10 Wochenstunden",
+      "sachverhalt": "Schüler einer Fachschule oder Berufsfachschule in Vollzeit können wie Werkstudenten versicherungsfrei sein. Welche Schule es ist, wird nicht gefragt; der Vorschlag nennt die andere Meldung.",
+      "antworten": {
+        "person": {
+          "wie": "Schüler einer beruflichen Schule"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agWochenstunden": "10.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Fachschule", "106 · 0100"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BSW-02",
+      "titel": "Berufliche Schule: feste Stelle, 20 Wochenstunden",
+      "sachverhalt": "Schüler einer Fachschule oder Berufsfachschule in Vollzeit können wie Werkstudenten versicherungsfrei sein. Welche Schule es ist, wird nicht gefragt; der Vorschlag nennt die andere Meldung.",
+      "antworten": {
+        "person": {
+          "wie": "Schüler einer beruflichen Schule"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agWochenstunden": "20.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Fachschule", "106 · 0100"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BSW-03",
+      "titel": "Berufliche Schule: feste Stelle an festen Tagen ohne Stundenzahl",
+      "sachverhalt": "Schüler einer Fachschule oder Berufsfachschule in Vollzeit können wie Werkstudenten versicherungsfrei sein. Welche Schule es ist, wird nicht gefragt; der Vorschlag nennt die andere Meldung.",
+      "antworten": {
+        "person": {
+          "wie": "Schüler einer beruflichen Schule"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agArbeitszeitmodell": "festeTage"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Fachschule", "106 · 0100"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BSW-04",
+      "titel": "Berufliche Schule: „Minijob“ mit 1.200 €",
+      "sachverhalt": "Schüler einer Fachschule oder Berufsfachschule in Vollzeit können wie Werkstudenten versicherungsfrei sein. Welche Schule es ist, wird nicht gefragt; der Vorschlag nennt die andere Meldung.",
+      "antworten": {
+        "person": {
+          "wie": "Schüler einer beruflichen Schule"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Fachschule", "106 · 0100"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BSW-05",
+      "titel": "Berufliche Schule: freiwilliges Praktikum mit 1.200 €",
+      "sachverhalt": "Schüler einer Fachschule oder Berufsfachschule in Vollzeit können wie Werkstudenten versicherungsfrei sein. Welche Schule es ist, wird nicht gefragt; der Vorschlag nennt die andere Meldung.",
+      "antworten": {
+        "person": {
+          "wie": "Schüler einer beruflichen Schule"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Fachschule", "106 · 0100"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BSW-06",
+      "titel": "Berufliche Schule: feste Stelle, 30 Wochenstunden",
+      "sachverhalt": "Mit mehr als 20 Stunden gilt die Regel nicht. Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Schüler einer beruflichen Schule"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agWochenstunden": "30.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BSW-07",
+      "titel": "Berufliche Schule: feste Stelle in Vollzeit",
+      "sachverhalt": "In Vollzeit gilt die Regel nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Schüler einer beruflichen Schule"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agArbeitszeitform": "vollzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BSW-08",
+      "titel": "Berufliche Schule: Minijob mit 500 €",
+      "sachverhalt": "Im Minijob kommt es auf die Regel nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Schüler einer beruflichen Schule"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BSW-09",
+      "titel": "Berufliche Schule: Ausbildung",
+      "sachverhalt": "In einer Ausbildung gilt die Regel nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Schüler einer beruflichen Schule"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung, 900 €",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1200.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BSW-10",
+      "titel": "Abendschule: feste Stelle, 18 Wochenstunden",
+      "sachverhalt": "Eine Abendschule ist keine Vollzeitschule; die Regel gilt nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Schüler einer beruflichen Schule",
+          "antworten": {
+            "schulart": "abendschule"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

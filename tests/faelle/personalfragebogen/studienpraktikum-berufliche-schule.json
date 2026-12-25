@@ -1,0 +1,77 @@
+{
+  "titel": "Vorgeschriebenes Praktikum eines Schülers einer beruflichen Schule",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Rundschreiben Studenten und Praktikanten 2016, Tz. 3.3"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Schüler einer beruflichen Schule": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2006-05-17",
+        "status": "schueler",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "schulart": "beruflich"
+      }
+    },
+    "vorgeschriebenes Praktikum im Studium": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtStudium",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-SBS-01",
+      "titel": "Berufliche Schule: „Praktikum während des Studiums“ mit 900 €",
+      "sachverhalt": "Für Schüler einer Fachschule oder Berufsfachschule gelten dieselben Regeln wie für Studenten. Der Vorschlag sagt das und behauptet nicht, das Studium fehle.",
+      "antworten": {
+        "person": {
+          "wie": "Schüler einer beruflichen Schule"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum im Studium",
+          "antworten": {
+            "agMonatsentgelt": "900.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Fachschule oder Berufsfachschule"],
+          "nenntNicht": ["gibt kein Studium an"]
+        }
+      }
+    }
+  ]
+}

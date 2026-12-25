@@ -1,16 +1,18 @@
 // The interview: one step at a time, generated from the form definition (no AI, no network).
 // Notices come first (inform before asking), then the role's available questions in form order —
-// a follow-up appears right after the answer that opens it, and so does a conditional notice (one
-// whose answers are fixed by another role stays in front) — and finally the summary before
-// signing. The steps are recomputed after every answer; the UI only keeps the current step's key.
+// a follow-up appears at its place there once an earlier answer opens it, a conditional notice right
+// after the last asked question it depends on (one whose answers are fixed by another role stays in
+// front) — and finally the summary before signing. The steps are recomputed after every answer; the UI
+// only keeps the current step's key.
 // Answers that no longer apply stay in the draft (they come back if the condition holds again)
 // and are only dropped at signing; the summary lists them so this never happens unseen.
 import { dateOrderProblems, type DateOrderProblem } from './dateOrder';
-import { fieldDependencies } from './dependencies';
+import { fieldDependencies, followUpLevels } from './dependencies';
 import { editValue, suggestedText } from './display';
 import {
   activeInfoBlocks,
-  describeFieldRules,
+  describeFieldRulesIn,
+  fieldsAndColumnsById,
   fieldsById,
   fieldStates,
   infoBlockFields,
@@ -38,7 +40,7 @@ export type InterviewStep =
       key: string;
       fieldId: FieldId;
       sectionId: string;
-      /** 0 = independent; n = rests on an answer of level n-1 (indentation). */
+      /** 0 = follows no question asked here; n = follows one of level n-1 (follow-up mark). */
       level: number;
       required: boolean;
       state: QuestionState;
@@ -55,6 +57,7 @@ export interface DraftView {
 
 /**
  * `fixed`: fields another role decided (fromRole) — they are not asked; the summary shows them.
+ * A field that is only taken over (`fromRole.onlyTaken`) is never asked.
  */
 export function interviewSteps(
   definition: FormDefinition,
@@ -63,29 +66,32 @@ export function interviewSteps(
   fixed: ReadonlySet<FieldId> = new Set(),
 ): InterviewStep[] {
   const states = fieldStates(definition, role, draft.data);
-  const dependencies = fieldDependencies(definition);
   const deferred = new Set(draft.deferred ?? []);
+  const isAsked = (field: FieldDefinition) =>
+    field.role === role &&
+    states.get(field.id)?.visible === true &&
+    !fixed.has(field.id) &&
+    field.fromRole?.onlyTaken !== true;
+  const levels = followUpLevels(
+    fieldDependencies(definition),
+    new Set(definition.sections.flatMap((s) => s.fields.filter(isAsked).map((field) => field.id))),
+  );
   const questions: InterviewStep[] = definition.sections.flatMap((section) =>
-    section.fields
-      .filter(
-        (field) =>
-          field.role === role && states.get(field.id)?.visible === true && !fixed.has(field.id),
-      )
-      .flatMap((field): InterviewStep[] => {
-        const level = dependencies.get(field.id)?.level ?? 0;
-        return [
-          {
-            kind: 'question',
-            key: `question:${field.id}`,
-            fieldId: field.id,
-            sectionId: section.id,
-            level,
-            required: states.get(field.id)?.required === true,
-            state: questionState(draft, deferred, field.id),
-          },
-          ...pageSteps(field, draft.data[field.id], section.id, level),
-        ];
-      }),
+    section.fields.filter(isAsked).flatMap((field): InterviewStep[] => {
+      const level = levels.get(field.id) ?? 0;
+      return [
+        {
+          kind: 'question',
+          key: `question:${field.id}`,
+          fieldId: field.id,
+          sectionId: section.id,
+          level,
+          required: states.get(field.id)?.required === true,
+          state: questionState(draft, deferred, field.id),
+        },
+        ...pageSteps(field, draft.data[field.id], section.id, level),
+      ];
+    }),
   );
   // A conditional notice follows the last asked question its condition reads; -1 = in front.
   const anchorOf = (fieldIds: readonly FieldId[]): number =>
@@ -186,7 +192,7 @@ export function stepBefore(
 
 /**
  * "Zur nächsten fehlenden Angabe" while revising: the next question after `key` without an answer
- * — voluntary ones and those put back with "Weiß ich gerade nicht" included (Tobias 2026-10-30) —
+ * — voluntary ones and those put back with "Vorerst überspringen" included (Tobias 2026-10-30) —
  * else the summary.
  */
 export function nextMissingStep(steps: readonly InterviewStep[], key: string): InterviewStep {
@@ -223,14 +229,16 @@ export function missingStepAround(
 
 /**
  * The step after `key` while changing an answer from the summary: the open follow-ups that the
- * changed answer (`edited`) opened, directly or through other follow-ups — then back to the
- * summary instead of walking through every later question again.
+ * changed answers (`edited`: the first one and those gone back to with "Zurück") opened, directly
+ * or through other follow-ups — then back to the summary instead of walking through every later question again. A table's further pages belong to
+ * the change and follow its first page, answered or not: a new row has nothing there yet, and the
+ * summary has one "ändern" for the whole table (audit 2026-12-24).
  */
 export function stepAfterEdit(
   definition: FormDefinition,
   steps: readonly InterviewStep[],
   key: string,
-  edited: FieldId,
+  edited: readonly FieldId[],
 ): InterviewStep {
   const dependencies = fieldDependencies(definition);
   const opened = new Set<FieldId>();
@@ -241,11 +249,19 @@ export function stepAfterEdit(
       collect(child);
     }
   };
-  collect(edited);
+  edited.forEach(collect);
   const from = steps.findIndex((step) => step.key === key);
+  const current = steps[from];
+  const table =
+    current?.kind === 'question' && edited.includes(current.fieldId) ? current.fieldId : undefined;
   const next = steps
     .slice(from + 1)
-    .find((step) => step.kind === 'question' && step.state === 'open' && opened.has(step.fieldId));
+    .find(
+      (step) =>
+        step.kind === 'question' &&
+        ((step.state === 'open' && opened.has(step.fieldId)) ||
+          (step.fieldId === table && step.page !== undefined)),
+    );
   return next ?? steps[steps.length - 1] ?? { kind: 'summary', key: 'summary' };
 }
 
@@ -328,7 +344,7 @@ export function progressLine(progress: InterviewProgress, complete: boolean): st
 export interface InterviewSummary {
   /** Required, available and unanswered — deferred or not; signing is refused until answered. */
   missingRequired: FieldId[];
-  /** Available questions put back with "Weiß ich gerade nicht" (optional ones included). */
+  /** Available questions put back with "Vorerst überspringen" (optional ones included). */
   deferred: FieldId[];
   /** Answers kept in the draft whose condition no longer holds — they are not signed. */
   inactive: { fieldId: FieldId; reason: string }[];
@@ -357,6 +373,7 @@ export function interviewSummary(
   const fields = definition.sections.flatMap((section) => section.fields);
   const missingRequired = [...states].filter(([, state]) => state.missing).map(([id]) => id);
   const deferred = (draft.deferred ?? []).filter((id) => states.get(id)?.visible === true);
+  const lookup = fieldsAndColumnsById(definition);
   const inactive = fields
     .filter(
       (field) =>
@@ -365,7 +382,7 @@ export function interviewSummary(
         states.get(field.id)?.visible === false &&
         (draft.data[field.id] ?? null) !== null,
     )
-    .map((field) => ({ fieldId: field.id, reason: describeFieldRules(definition, field).input }));
+    .map((field) => ({ fieldId: field.id, reason: describeFieldRulesIn(lookup, field).input }));
   const outside = outsideValidity(definition, role, draft.data);
   const missingNotices = activeInfoBlocks(definition, role, draft.data)
     .map((block) => block.id)

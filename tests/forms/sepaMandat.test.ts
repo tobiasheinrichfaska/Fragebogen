@@ -1,8 +1,9 @@
-// The SEPA-Mandat draft through the engine (Tobias 2026-11-05): the Kanzlei fills first, its
-// standard data (creditor name, address, Gläubiger-ID) from its Stammdaten-Link, the Mandatsreferenz
-// from a link or empty ("wird separat mitgeteilt"). The account holder's own part repeats creditor,
-// Gläubiger-ID and contract (fromRole), so a mandate never goes out without them; a joint account
-// adds a second signer. Fictitious data; DE98ZZZ09999999999 is the Bundesbank's test number.
+// The SEPA-Mandat 1.0.0 through the engine (Tobias 2026-11-05): the Kanzlei fills first, its
+// standard data (creditor name, address, Gläubiger-ID) from its Stammdaten-Link; it types the
+// Mandatsreferenz or leaves it empty ("Wird separat mitgeteilt"). The account holder's own part
+// repeats creditor, Gläubiger-ID and contract (fromRole), so a mandate never goes out without them; a
+// joint account adds a second signer. Fictitious data; DE98ZZZ09999999999 is the Bundesbank's test
+// number.
 import { join } from 'node:path';
 import { contradictions } from '../../src/logic/consistency';
 import { decodePackage } from '../../src/logic/dataPackage';

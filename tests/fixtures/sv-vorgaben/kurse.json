@@ -1279,7 +1279,7 @@
         "agArbeitszeitmodell": "wechselnd",
         "agWochenstunden": "15.00"
       },
-      "hinweis": "Die Quelle nennt die Regel ohne Zahlenbeispiel und ohne Fundstelle (die Überschrift „bis zu 25 Fachsemestern“ widerspricht dem Text nicht). Ergebnis gilt, solange die Vermutung nicht widerlegt ist. Der Fragebogen fragt das Fachsemester; es wirkt bisher nicht auf die Regeln."
+      "hinweis": "Die Quelle nennt die Regel ohne Zahlenbeispiel und ohne Fundstelle (die Überschrift „bis zu 25 Fachsemestern“ widerspricht dem Text nicht). Ergebnis gilt, solange die Vermutung nicht widerlegt ist."
     },
     {
       "id": "VL-17",
@@ -1852,7 +1852,7 @@
         "agBefristet": true,
         "agBefristetBis": "2026-03-31"
       },
-      "hinweis": "Bestätigt die Reihenfolge „kurzfristig vor Werkstudent“ (RS Studenten C 1; offener Befund C). Arbeitstage 2026 gezählt (Februar 20, März 22)."
+      "hinweis": "Bestätigt die Reihenfolge „kurzfristig vor Werkstudent“ (RS Studenten C 1). Arbeitstage 2026 gezählt (Februar 20, März 22)."
     },
     {
       "id": "VL-28",
@@ -4164,7 +4164,7 @@
           }
         ]
       },
-      "hinweis": "Die Quelle nennt „Versicherungsfreiheit in der … Rentenversicherung“ – Recht vor 2013; heute RV-pflichtig mit Befreiungsmöglichkeit (GfR B 2.2.4). Erwartet deshalb 6100 (ohne Befreiung). Gleicher Regelweg wie GFR-14 (offener Befund G)."
+      "hinweis": "Die Quelle nennt „Versicherungsfreiheit in der … Rentenversicherung“ – Recht vor 2013; heute RV-pflichtig mit Befreiungsmöglichkeit (GfR B 2.2.4). Erwartet deshalb 6100 (ohne Befreiung). Gleicher Regelweg wie GFR-14."
     },
     {
       "id": "BL-01",

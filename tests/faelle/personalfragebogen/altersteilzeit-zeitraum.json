@@ -1,0 +1,141 @@
+{
+  "titel": "Altersteilzeit, die am ersten Tag nicht läuft",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "DEÜV Anlage 2, Personengruppe 103"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Altersteilzeit": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "aenderung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "altersteilzeit",
+        "agBav": "keine",
+        "agErsteintritt": "2010-01-01",
+        "agAtzModell": "teilzeit",
+        "agAtzVorherStunden": "40.00",
+        "agAtzVon": "2026-03-01",
+        "agAtzBis": "2030-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ATZ-01",
+      "titel": "Altersteilzeit erst ab 2028",
+      "sachverhalt": "Am Tag der Änderung läuft die Altersteilzeit noch nicht; der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1965-05-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit",
+          "antworten": {
+            "agAtzVon": "2028-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "altersteilzeitSpaeter": true
+        },
+        "keineHinweise": ["altersteilzeitMinijob", "altersteilzeitBeendet"]
+      }
+    },
+    {
+      "id": "PF-ATZ-02",
+      "titel": "Altersteilzeit schon 2025 beendet",
+      "sachverhalt": "Die Altersteilzeit ist vor dem Tag der Änderung zu Ende; der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1965-05-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit",
+          "antworten": {
+            "agAtzVon": "2020-01-01",
+            "agAtzBis": "2025-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "altersteilzeitBeendet": true
+        },
+        "keineHinweise": ["altersteilzeitMinijob", "altersteilzeitSpaeter"]
+      }
+    },
+    {
+      "id": "PF-ATZ-03",
+      "titel": "Altersteilzeit ab dem Tag der Änderung",
+      "sachverhalt": "Sie beginnt am selben Tag: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1965-05-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["altersteilzeitMinijob", "altersteilzeitSpaeter", "altersteilzeitBeendet"]
+      }
+    },
+    {
+      "id": "PF-ATZ-04",
+      "titel": "Altersteilzeit bis zum Tag der Änderung",
+      "sachverhalt": "Am Tag der Änderung läuft sie noch: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1965-05-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit",
+          "antworten": {
+            "agAtzVon": "2020-01-01",
+            "agAtzBis": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["altersteilzeitMinijob", "altersteilzeitSpaeter", "altersteilzeitBeendet"]
+      }
+    }
+  ]
+}

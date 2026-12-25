@@ -42,7 +42,7 @@ describe('masterDataFragment', () => {
     expect(masterDataFragment(data)).toMatchObject({ ok: false, issue });
   });
 
-  it('refuses a value that is not text (definitions allow only text master data)', () => {
+  it('refuses a value that is not text (linkValue converts yes/no and multiple choices first)', () => {
     expect(() => masterDataFragment({ frage: true })).toThrow(RangeError);
   });
 });
@@ -86,6 +86,11 @@ describe('parseMasterDataFragment', () => {
     ],
   ])('refuses %s as a whole', (_label, hash, issue) => {
     expect(parseMasterDataFragment(hash)).toMatchObject({ ok: false, issue });
+  });
+
+  it('takes a long fragment without the marker for no master-data link', () => {
+    const hash = `#abschnitt=${'x'.repeat(MASTER_DATA_LINK_MAX_LENGTH)}`;
+    expect(parseMasterDataFragment(hash)).toEqual({ ok: true, data: undefined });
   });
 
   it('refuses more keys than allowed', () => {

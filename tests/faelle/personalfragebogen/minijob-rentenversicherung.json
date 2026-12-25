@@ -1,0 +1,1176 @@
+{
+  "titel": "Rentenversicherung im Minijob: Befreiung, Altersvollrente, Studienpraktikum",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "§ 6 Abs. 1b SGB VI; § 172 Abs. 3 SGB VI"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Rentnerin nach der Regelaltersgrenze, Altersvollrente": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Studentin, will sich befreien lassen": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "unbekannt",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "vorbeschJahr": false,
+        "rvBefreiungWunsch": "ja"
+      }
+    },
+    "Arbeitnehmerin, will sich befreien lassen": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "unbekannt",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "rvBefreiungWunsch": "ja"
+      }
+    },
+    "Arbeitnehmerin im Minijob, keine Befreiung gewünscht": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "minijob",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rvBefreiungWunsch": "nein"
+      }
+    },
+    "Rentner vor der Regelaltersgrenze, Altersvollrente": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1962-08-10",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "renteSeit": "2025-09-01"
+      }
+    },
+    "freiwilliges Praktikum mit 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Werkstudentenjob mit 500 €, Befreiungsantrag am 10.03.2026 eingegangen": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agUnterlagen": ["rvBefreiung"],
+        "agRvBefreiungEingang": "2026-03-10"
+      }
+    },
+    "Aushilfe von sechs Monaten mit 500 €, Befreiungsantrag am 10.03.2026 eingegangen": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-08-31",
+        "agKurzfristigArbeitstage": "120",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-08-31",
+        "agUnterlagen": ["rvBefreiung"],
+        "agRvBefreiungEingang": "2026-03-10"
+      }
+    },
+    "Minijob mit 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RV-01",
+      "titel": "Praktikum für 500 € nach der Regelaltersgrenze",
+      "sachverhalt": "Das Praktikum ist ein Minijob. Mit der Altersvollrente nach der Regelaltersgrenze zahlt nur der Arbeitgeber den Pauschalbeitrag zur Rentenversicherung (5).",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin nach der Regelaltersgrenze, Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Beachtete die Rentenversicherung des Minijobs nur, wenn er auch so heißt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6300",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RV-02",
+      "titel": "Praktikum für 500 € nach der Regelaltersgrenze mit Verzicht",
+      "sachverhalt": "Wer auf die Rentenversicherungsfreiheit verzichtet, zahlt den vollen Beitrag (1).",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin nach der Regelaltersgrenze, Altersvollrente",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RV-03",
+      "titel": "Werkstudentin im Minijob mit Befreiungsantrag",
+      "sachverhalt": "Der Antrag auf Befreiung gilt auch, wenn der Minijob Werkstudentenjob heißt.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, will sich befreien lassen"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €, Befreiungsantrag am 10.03.2026 eingegangen"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Beachtete die Rentenversicherung des Minijobs nur, wenn er auch so heißt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RV-04",
+      "titel": "Zu lange Aushilfe für 500 € mit Befreiungsantrag",
+      "sachverhalt": "Sechs Monate sind nicht kurzfristig, mit 500 € ist es ein Minijob. Der eingegangene Befreiungsantrag gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, will sich befreien lassen"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von sechs Monaten mit 500 €, Befreiungsantrag am 10.03.2026 eingegangen"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Beachtete die Rentenversicherung des Minijobs nur, wenn er auch so heißt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "6100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RV-05",
+      "titel": "Praktikum während des Studiums mit Befreiungsantrag",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 172 Abs. 3 Satz 2 SGB VI"
+      },
+      "sachverhalt": "Für ein Praktikum während des Studiums fällt nach der Befreiung auch kein Pauschalbeitrag des Arbeitgebers an (0).",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, will sich befreien lassen"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €",
+          "antworten": {
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-03-10"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6000",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Beachtete die Rentenversicherung des Minijobs nur, wenn er auch so heißt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RV-06",
+      "titel": "Praktikum während des Studiums ohne Befreiung",
+      "sachverhalt": "Ohne Befreiung bleibt der volle Beitrag zur Rentenversicherung.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Studentin, will sich befreien lassen",
+          "antworten": {
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RV-07",
+      "titel": "Praktikum nach dem Studium mit Befreiungsantrag",
+      "sachverhalt": "Wer nicht mehr studiert, für den zahlt der Arbeitgeber nach der Befreiung den Pauschalbeitrag (5).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, will sich befreien lassen"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €",
+          "antworten": {
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-03-10"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Beachtete die Rentenversicherung des Minijobs nur, wenn er auch so heißt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RV-08",
+      "titel": "Im anderen Minijob befreit, hier „Nein“",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Die Befreiung gilt einheitlich für alle gleichzeitigen Minijobs, gleich was hier gewünscht ist.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob, keine Befreiung gewünscht",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00",
+                "jobRvBefreit": "ja"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Verlangt eine Prüfung und beachtet die Befreiung im anderen Minijob nicht.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "6100",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RV-09",
+      "titel": "Im anderen Minijob nicht befreit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Beide Minijobs bleiben zusammen unter der Grenze, niemand ist befreit: voller Beitrag, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob, keine Befreiung gewünscht",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Verlangt eine Prüfung, obwohl beide Minijobs klar unter der Grenze liegen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "6100",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RV-10",
+      "titel": "„Schon befreit“ ohne anderen Minijob",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Eine Befreiung aus einem anderen Minijob setzt einen solchen voraus. Ohne ihn bleibt der volle Beitrag mit „prüfen“, und ein Hinweis nennt den Widerspruch.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob, keine Befreiung gewünscht",
+          "antworten": {
+            "rvBefreiungWunsch": "schonBefreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "schonBefreitOhneMinijob": true
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Glaubte der Befreiung, obwohl kein anderer Minijob genannt ist.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6500",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RV-11",
+      "titel": "„Schon befreit“ mit befreitem anderen Minijob",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Der andere Minijob ist befreit, die Angaben passen zusammen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob, keine Befreiung gewünscht",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "schonBefreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00",
+                "jobRvBefreit": "ja"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Verlangt eine Prüfung, obwohl beide Minijobs klar unter der Grenze liegen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "6500",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RV-12",
+      "titel": "„Schon befreit“ mit anderem Minijob ohne Angabe zur Befreiung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Ein anderer Minijob ist genannt: Der Hinweis auf einen fehlenden entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob, keine Befreiung gewünscht",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "schonBefreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["schonBefreitOhneMinijob"]
+      }
+    },
+    {
+      "id": "PF-RV-13",
+      "titel": "Altersvollrente vor der Regelaltersgrenze, im anderen Minijob befreit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Vor der Regelaltersgrenze macht die Rente nicht rentenversicherungsfrei; die Befreiung aus dem anderen Minijob gilt aber auch hier.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze, Altersvollrente",
+          "antworten": {
+            "geburtsdatum": "1962-05-01",
+            "artLautVereinbarung": "minijob",
+            "weitereBeschaeftigung": true,
+            "renteSeit": "2025-06-01",
+            "rvBefreiungWunsch": "nein",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00",
+                "jobRvBefreit": "ja"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Verlangt eine Prüfung und beachtet die Befreiung im anderen Minijob nicht.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "6100",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RV-14",
+      "titel": "Rentner vor der Regelaltersgrenze, Befreiungsantrag liegt vor: Minijob, die Person sagt „Nein“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Der Arbeitgeber hat einen unterschriebenen Antrag auf Befreiung, im Fragebogen steht kein solcher Wunsch. Es bleibt beim vollen Beitrag mit „prüfen“; maßgeblich ist der Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze, Altersvollrente",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €",
+          "antworten": {
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-03-02"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": ["Maßgeblich ist der unterschriebene Antrag"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RV-15",
+      "titel": "Rentner vor der Regelaltersgrenze, kein Befreiungsantrag: Minijob, die Person sagt „Nein“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Ohne einen Antrag steht der volle Beitrag zur Rentenversicherung fest.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze, Altersvollrente",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RV-16",
+      "titel": "Rentner vor der Regelaltersgrenze, Befreiungsantrag liegt vor: Minijob, die Person wurde nicht gefragt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Der Arbeitgeber hat einen unterschriebenen Antrag auf Befreiung, im Fragebogen steht kein solcher Wunsch. Es bleibt beim vollen Beitrag mit „prüfen“; maßgeblich ist der Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze, Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €",
+          "antworten": {
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-03-02"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": ["Maßgeblich ist der unterschriebene Antrag"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RV-17",
+      "titel": "Rentner vor der Regelaltersgrenze, kein Befreiungsantrag: Minijob, die Person wurde nicht gefragt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Ohne einen Antrag steht der volle Beitrag zur Rentenversicherung fest.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze, Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RV-18",
+      "titel": "Rentner vor der Regelaltersgrenze, Befreiungsantrag liegt vor: „sv-pflichtig“ genannt, 500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Der Arbeitgeber hat einen unterschriebenen Antrag auf Befreiung, im Fragebogen steht kein solcher Wunsch. Es bleibt beim vollen Beitrag mit „prüfen“; maßgeblich ist der Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze, Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig",
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-03-02"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": ["Maßgeblich ist der unterschriebene Antrag"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RV-19",
+      "titel": "Rentner vor der Regelaltersgrenze, kein Befreiungsantrag: „sv-pflichtig“ genannt, 500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Ohne einen Antrag steht der volle Beitrag zur Rentenversicherung fest.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze, Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RV-20",
+      "titel": "Rentner vor der Regelaltersgrenze, Befreiungsantrag liegt vor: zu lange Aushilfe mit 500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Der Arbeitgeber hat einen unterschriebenen Antrag auf Befreiung, im Fragebogen steht kein solcher Wunsch. Es bleibt beim vollen Beitrag mit „prüfen“; maßgeblich ist der Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze, Altersvollrente",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von sechs Monaten mit 500 €, Befreiungsantrag am 10.03.2026 eingegangen",
+          "antworten": {
+            "agKurzfristigBis": "2026-12-31",
+            "agKurzfristigArbeitstage": "150",
+            "agBefristetBis": "2026-12-31",
+            "agRvBefreiungEingang": "2026-03-02"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": ["Maßgeblich ist der unterschriebene Antrag"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RV-21",
+      "titel": "Rentner vor der Regelaltersgrenze, kein Befreiungsantrag: zu lange Aushilfe mit 500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Ohne einen Antrag steht der volle Beitrag zur Rentenversicherung fest.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze, Altersvollrente",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von sechs Monaten mit 500 €, Befreiungsantrag am 10.03.2026 eingegangen",
+          "antworten": {
+            "agKurzfristigBis": "2026-12-31",
+            "agKurzfristigArbeitstage": "150",
+            "agBefristetBis": "2026-12-31"
+          },
+          "ohne": ["agUnterlagen", "agRvBefreiungEingang"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RV-22",
+      "titel": "Rentner vor der Regelaltersgrenze, Stelle mit 2.500 € mit Befreiungsantrag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Außerhalb eines Minijobs hat der Antrag keine Wirkung: derselbe Vorschlag wie ohne ihn.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze, Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €",
+          "antworten": {
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-03-02"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RV-23",
+      "titel": "Rentner vor der Regelaltersgrenze, Stelle mit 2.500 € ohne Befreiungsantrag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Vergleichsfall ohne Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze, Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

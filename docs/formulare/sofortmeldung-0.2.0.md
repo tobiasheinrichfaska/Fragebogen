@@ -6,7 +6,7 @@
 | Angabe | Wert |
 | --- | --- |
 | Formular | sofortmeldung, Version 0.2.0 |
-| Status | Eingefrorene Testfassung (0.x): darf vor dem ersten Release gelöscht werden, solange kein echter Fragebogen damit ausgefüllt wurde |
+| Status | Eingefrorene Testfassung (0.x): darf entfernt werden, sobald keine Fragebögen mehr mit ihr unterwegs sind |
 | Gültigkeit | gilt für „Tag der Beschäftigungsaufnahme“ ab 01.01.2026 |
 | Stand | nicht angegeben |
 | Definition (SHA-256) | 0afae3b2a475456214cbaa08bbe181db4fa14b7bcb3d7d36c0c1213383949538 |
@@ -16,11 +16,11 @@
 
 ## Rollen
 
-| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext |
-| --- | --- | --- | --- | --- |
-| Beschäftigte Person (person) | Pflicht | immer | – | Ich versichere, dass meine Angaben richtig und vollständig sind. |
-| Gesetzliche Vertretung (vertretung) | Pflicht | nur wenn die Person laut „Geburtsdatum“ am Tag ihrer Unterschrift unter 18 ist<br>Warum: Wer am Tag der eigenen Unterschrift noch minderjährig ist (§§ 187, 188 BGB), ist nur beschränkt geschäftsfähig (§ 106 BGB). Deshalb bestätigt die gesetzliche Vertretung die Angaben mit ihrer Unterschrift. | aus „Vor- und Familienname der gesetzlichen Vertretung“ | Als gesetzliche Vertretung der minderjährigen Person schließe ich mich ihrer Erklärung an. |
-| Arbeitgeber (arbeitgeber) | freiwillig | immer | – | Ich bestätige die Angaben des Arbeitgebers. |
+| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext | Überschrift beim Ausfüllen |
+| --- | --- | --- | --- | --- | --- |
+| Beschäftigte Person (person) | Pflicht | immer | – | Ich versichere, dass meine Angaben richtig und vollständig sind. | Angaben der beschäftigten Person |
+| Gesetzliche Vertretung (vertretung) | Pflicht | nur wenn die Person laut „Geburtsdatum“ am Tag ihrer Unterschrift unter 18 ist<br>Warum: Wer am Tag der eigenen Unterschrift noch minderjährig ist (§§ 187, 188 BGB), ist nur beschränkt geschäftsfähig (§ 106 BGB). Deshalb bestätigt die gesetzliche Vertretung die Angaben mit ihrer Unterschrift. | aus „Vor- und Familienname der gesetzlichen Vertretung“ | Als gesetzliche Vertretung der minderjährigen Person schließe ich mich ihrer Erklärung an. | Unterschrift der gesetzlichen Vertretung |
+| Arbeitgeber (arbeitgeber) | freiwillig | immer | – | Ich bestätige die Angaben des Arbeitgebers. | Angaben des Arbeitgebers |
 
 ## Felder
 
@@ -43,7 +43,7 @@
 | Geschlecht (geschlecht)<br>Frage: Welches Geschlecht ist bei Ihnen eingetragen?<br>Hilfe: So, wie es in Ihren amtlichen Papieren steht. | Beschäftigte Person | Auswahl: männlich, weiblich, divers, unbestimmt | immer | Pflicht | Vergabe einer Versicherungsnummer; Stammdaten für die Lohnabrechnung |
 | Deutsche Staatsangehörigkeit? (deutscheStaatsangehoerigkeit)<br>Frage: Haben Sie die deutsche Staatsangehörigkeit?<br>Hilfe: Auch wenn Sie daneben noch eine andere haben: Dann antworten Sie mit Ja. | Beschäftigte Person | Ja/Nein; vorbelegt: Ja | immer | Pflicht | Meldungen zur Sozialversicherung |
 | Staatsangehörigkeit (andereStaatsangehoerigkeit)<br>Frage: Welche Staatsangehörigkeit haben Sie?<br>Hilfe: Tippen Sie die ersten Buchstaben, zum Beispiel „türkisch“, und wählen Sie aus der Liste. Bei mehreren genügt eine. Nur wenn sie nicht in der Liste steht, schreiben Sie sie selbst – das macht der lohnabrechnenden Stelle aber Nacharbeit. | Beschäftigte Person | Text, Vorschläge aus der Liste „Staatsangehörigkeiten außer der deutschen“ (203 Einträge; DEÜV-Rundschreiben, Anlage 8 Teil A (Stand 11.09.2025)); freie Eingabe mit Hinweis | erst wenn „Deutsche Staatsangehörigkeit?“ mit „Nein“ beantwortet ist<br>Warum: Wer die deutsche Staatsangehörigkeit hat, gibt nur diese an; sie geht bei den Meldungen vor. | Pflicht | Meldungen zur Sozialversicherung |
-| Versicherungsnummer der Rentenversicherung (falls bekannt) (versicherungsnummer)<br>Frage: Wie lautet Ihre Versicherungsnummer der Rentenversicherung?<br>Hilfe: Sie hat 12 Stellen und steht auf Ihrem Sozialversicherungsausweis oder einer Meldebescheinigung zur Sozialversicherung. Nicht zur Hand? Dann „Vorerst überspringen“ wählen.<br>Knöpfe: „Kenne ich nicht“ (leer lassen)<br>Erklärvideo: versicherungsnummer | Beschäftigte Person | Versicherungsnummer | immer | optional | Inhalt der Sofortmeldung (§ 28a Abs. 4 SGB IV) |
+| Versicherungsnummer der Rentenversicherung (falls bekannt) (versicherungsnummer)<br>Frage: Wie lautet Ihre Versicherungsnummer der Rentenversicherung?<br>Hilfe: Sie hat 12 Stellen und steht auf Ihrem Sozialversicherungsausweis oder einer Meldebescheinigung zur Sozialversicherung. Nicht zur Hand? Dann „Vorerst überspringen“ wählen.<br>Knöpfe: „Kenne ich nicht“ (leer lassen)<br>Hilfeseite: versicherungsnummer | Beschäftigte Person | Versicherungsnummer | immer | optional | Inhalt der Sofortmeldung (§ 28a Abs. 4 SGB IV) |
 
 ### 2. Anschrift
 
@@ -77,7 +77,7 @@
 
 ## Abhängigkeiten
 
-Eingerückte Angaben beruhen auf der Angabe darüber und werden direkt nach ihr abgefragt. Fällt die Voraussetzung später weg, bleibt die Antwort bis zur Unterschrift erhalten (sie kommt zurück, wenn die Voraussetzung wieder gilt), wird aber nicht mit unterschrieben.
+Eingerückte Angaben beruhen auf der Angabe darüber und werden erst abgefragt, wenn diese sie öffnet, in der Reihenfolge des Formulars. Fällt die Voraussetzung später weg, bleibt die Antwort bis zur Unterschrift erhalten (sie kommt zurück, wenn die Voraussetzung wieder gilt), wird aber nicht mit unterschrieben.
 
 - Titel, Vorsatzwort oder Namenszusatz (Beschäftigte Person; unabhängig)
   - Titel (Beschäftigte Person; Ebene 1) – erst wenn „Titel, Vorsatzwort oder Namenszusatz“ mit „Ja“ beantwortet ist

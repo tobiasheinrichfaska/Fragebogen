@@ -33,6 +33,26 @@ describe('displayValue', () => {
     expect(displayValue(field(type), value as never)).toBe(shown);
   });
 
+  it.each<[FieldType, string, string]>([
+    ['money', '12.00', '12,00 €'],
+    ['money', '123.00', '123,00 €'],
+    ['money', '1234.00', '1.234,00 €'],
+    ['money', 'abc', 'abc,00 €'],
+    ['number', '-1234567.5', '\u22121.234.567,5'],
+    ['number', '999', '999'],
+  ])('groups the digits of %s %j → %j', (type, value, shown) => {
+    expect(displayValue(field(type), value)).toBe(shown);
+  });
+
+  // Audit 2026-12-24: the grouping looked to the end of the number at every digit, so a crafted link
+  // of 1,500 characters with a number of 300,000 digits froze the tab for minutes.
+  it.each<FieldType>(['money', 'number'])('groups a crafted endless %s at once', (type) => {
+    const started = performance.now();
+    const shown = displayValue(field(type), '1'.repeat(150_000));
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(shown.startsWith('111.111.111.')).toBe(true);
+  });
+
   it('shows option labels, not ids', () => {
     expect(displayValue(field('choice', { options: OPTIONS }), 'b')).toBe('Zweite');
     expect(displayValue(field('multiChoice', { options: OPTIONS }), ['a', 'b'])).toBe(
@@ -53,6 +73,47 @@ describe('displayValue', () => {
     expect(displayValue(field('multiChoice', { options: days }), stored.value)).toBe(
       'Montag, Dienstag, Mittwoch',
     );
+  });
+
+  it('shows ids that are no options last, in stored order and as often as stored', () => {
+    const stored = ['x', 'b', 'x', 'a', 'a'];
+    expect(displayValue(field('multiChoice', { options: OPTIONS }), stored)).toBe(
+      'Erste, Zweite, x, x',
+    );
+  });
+
+  // Audit 2026-12-24: options times chosen ids, so a crafted sealed part froze every screen that
+  // showed it for about 15 seconds.
+  it('shows tens of thousands of choices at once', () => {
+    const options = Array.from({ length: 25_000 }, (_, i) => ({ id: `o${i}`, label: `L${i}` }));
+    const stored = ['o1', 'o0', ...Array.from({ length: 60_000 }, (_, i) => `x${i}`)];
+    const started = performance.now();
+    const shown = displayValue(field('multiChoice', { options }), stored);
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(shown.startsWith('L0, L1, x0, x1, ')).toBe(true);
+  });
+
+  // Audit 2026-12-25: the column label once per row, so a crafted sealed table exceeded the longest
+  // string there is; the screen went blank and the Kanzlei lost its inbox.
+  it('ends a crafted endless table with the number of rows left out', () => {
+    const columns = [field('text', { id: 'spalte', label: 'L'.repeat(600_000) })];
+    const rows = Array.from({ length: 300_000 }, () => ({}));
+    const shown = displayValue(field('repeatGroup', { columns }), rows);
+    expect(shown.length).toBeLessThan(2_000_000);
+    expect(shown).toMatch(/^1\. L+: –\n2\. L+: –\n… weitere Zeilen: 299998$/);
+  });
+
+  it('shows every row of a full table with long answers', () => {
+    const columns = Array.from({ length: 20 }, (_, i) =>
+      field('text', { id: `c${i}`, label: `Spalte ${i}` }),
+    );
+    const row = Object.fromEntries(columns.map(({ id }) => [id, 'x'.repeat(200)]));
+    const lines = displayValue(
+      field('repeatGroup', { columns }),
+      Array.from({ length: 100 }, () => row),
+    ).split('\n');
+    expect(lines).toHaveLength(100);
+    expect(lines.at(-1)).toMatch(/^100\. Spalte 0: x/);
   });
 
   it('shows unanswered fields as a dash', () => {

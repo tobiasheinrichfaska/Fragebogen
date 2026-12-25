@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, type Locator, type Page } from '@playwright/test';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { guard, type Guard } from './guards';
+import { guard, webAppFile, type Guard } from './guards';
 
 /** The public build: published forms only. */
 export const APP = fileURLToPath(new URL('../../dist/index.html', import.meta.url));
@@ -47,6 +47,46 @@ export async function openTestApp(page: Page, startpunkt?: string): Promise<Open
   return { found, app };
 }
 
+/** The address of a hosted build; nothing leaves the device. */
+export const ORIGIN = 'https://fragebogen.test';
+
+/**
+ * A build at an https address, served by Playwright itself (anything else is refused), with the
+ * guards of console and CSP: a link to pass on needs an address another device can open. `to` is
+ * a path or a whole link.
+ */
+export async function openHosted(
+  page: Page,
+  build: string,
+  to = '/',
+): Promise<{ app: Locator; quiet: () => Promise<void> }> {
+  const html = readFileSync(build);
+  const found = await guard(page);
+  const foreign: string[] = [];
+  await page.route('**/*', (route) => {
+    const url = route.request().url().split('#')[0]?.split('?')[0] ?? '';
+    if (url === `${ORIGIN}/`) {
+      return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
+    }
+    const file = webAppFile(url, { [`${ORIGIN}/`]: build });
+    if (file) return route.fulfill(file);
+    if (!/^(data|blob):/.test(url)) foreign.push(url);
+    return route.abort();
+  });
+  await page.goto(to.startsWith(ORIGIN) ? to : `${ORIGIN}${to}`);
+  const app = page.locator(build === TEST_APP ? '.tr-app' : '#root');
+  await expect(app.locator('main')).toBeVisible();
+  return {
+    app,
+    quiet: async () => {
+      expect(foreign).toEqual([]);
+      expect(found.external.filter((url) => !url.startsWith(`${ORIGIN}/`))).toEqual([]);
+      expect(found.errors).toEqual([]);
+      expect(await page.evaluate(() => window.__cspViolations ?? [])).toEqual([]);
+    },
+  };
+}
+
 /** Network, console and CSP only: the test page keeps its results in the browser on purpose. */
 export async function expectQuiet(page: Page, found: Guard): Promise<void> {
   expect(found.external).toEqual([]);
@@ -54,7 +94,8 @@ export async function expectQuiet(page: Page, found: Guard): Promise<void> {
   expect(await page.evaluate(() => window.__cspViolations ?? [])).toEqual([]);
 }
 
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** `text` as a literal part of a regular expression. */
+export const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Clicks the first enabled button or label whose text starts with the word(s) `text`: "Weiter"
@@ -80,7 +121,7 @@ export async function toOverview(scope: Locator | Page): Promise<void> {
 }
 
 /** The heading of the current step (its own text, without the badge or help next to it). */
-export async function heading(scope: Locator): Promise<string> {
+export async function heading(scope: Locator | Page): Promise<string> {
   return scope
     .locator('.card h2')
     .first()

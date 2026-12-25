@@ -1,0 +1,228 @@
+{
+  "titel": "Vorgeschriebenes Praktikum einer Schülerin über zwei Wochen",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Rundschreiben Studenten und Praktikanten 2016, Tz. A 4.1"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Schülerin im Schulpraktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2010-05-17",
+        "status": "schueler",
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "schulart": "allgemein",
+        "praktikumArt": "pflicht"
+      }
+    },
+    "vorgeschriebenes Praktikum vor oder nach dem Studium": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtVorNach",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-SPZ-01",
+      "titel": "Schülerpraktikum, als Vorpraktikum angegeben, ohne Entgelt",
+      "sachverhalt": "Ein Schülerpraktikum ist in der Regel keine Beschäftigung und nicht zu melden. Der Vorschlag folgt der Angabe des Arbeitgebers, lässt aber jede Stelle prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin im Schulpraktikum"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium",
+          "antworten": {
+            "agMonatsentgelt": "0.00",
+            "agPraktikumBis": "2026-03-14"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": true,
+            "nennt": ["Schülerpraktikum", "nichts zu melden"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true,
+            "nennt": [
+              "KV 0: Zur Berufsausbildung ohne Arbeitsentgelt beschäftigt: in der Kranken- und Pflegeversicherung nicht über die Beschäftigung versichert (§ 5 Abs. 1 Nr. 10 SGB V, eine Familienversicherung geht vor; Rundschreiben Studenten und Praktikanten vom 23.11.2016, Teil C: 0-1-1-0). (prüfen)",
+              "RV 1: Rentenversicherungspflichtig: voller Beitrag. (prüfen)",
+              "AV 0: Schüler einer allgemeinbildenden Schule: arbeitslosenversicherungsfrei nur neben dem Schulbesuch (§ 27 Abs. 4 Satz 1 Nr. 1 SGB III); ist die Schule bei Beginn des vorgeschriebenen Praktikums beendet, 1 – klären. (prüfen)",
+              "PV 0: Zur Berufsausbildung ohne Arbeitsentgelt beschäftigt: in der Kranken- und Pflegeversicherung nicht über die Beschäftigung versichert (§ 5 Abs. 1 Nr. 10 SGB V, eine Familienversicherung geht vor; Rundschreiben Studenten und Praktikanten vom 23.11.2016, Teil C: 0-1-1-0). (prüfen)"
+            ]
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SPZ-02",
+      "titel": "Schülerpraktikum, als Vorpraktikum angegeben, 200 €",
+      "sachverhalt": "Ein Schülerpraktikum ist in der Regel keine Beschäftigung und nicht zu melden. Der Vorschlag folgt der Angabe des Arbeitgebers, lässt aber jede Stelle prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin im Schulpraktikum"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium",
+          "antworten": {
+            "agMonatsentgelt": "200.00",
+            "agPraktikumBis": "2026-03-14"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121",
+            "pruefen": true,
+            "nennt": ["Schülerpraktikum", "nichts zu melden"]
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true,
+            "nennt": [
+              "KV 3: Das Praktikum endet laut Angabe an einem festen Tag, auch wenn der Arbeitgeber das Arbeitsverhältnis nicht als befristet bezeichnet. Im Voraus auf weniger als zehn Wochen befristet und keine Hauptbeschäftigung daneben: Nach vier Wochen Wartezeit (§ 3 Abs. 3 EntgFG) bleiben keine sechs Wochen Entgeltfortzahlung, also kein Krankengeld und ermäßigter Beitrag (§ 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V; Besprechungsergebnis vom 12.06.2008, TOP 3). Allgemeiner Beitrag dagegen bei einer Wahlerklärung zum Krankengeld oder wenn ein Tarif- oder Arbeitsvertrag die Entgeltfortzahlung ab dem ersten Tag gewährt und die Beschäftigung mindestens sechs Wochen dauert. (prüfen)",
+              "RV 1: Rentenversicherungspflichtig: voller Beitrag. (prüfen)",
+              "AV 0: Schüler einer allgemeinbildenden Schule: arbeitslosenversicherungsfrei nur neben dem Schulbesuch (§ 27 Abs. 4 Satz 1 Nr. 1 SGB III); ist die Schule bei Beginn des vorgeschriebenen Praktikums beendet, 1 – klären. (prüfen)",
+              "PV 1: Gesetzlich versichert: voller Beitrag zur Pflegeversicherung, auch bei freiwilliger Versicherung (DEÜV Anlage 1, Fußnote 2). (prüfen)"
+            ]
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SPZ-03",
+      "titel": "Schülerpraktikum, als Studienpraktikum angegeben, ohne Entgelt",
+      "sachverhalt": "Ein Schülerpraktikum ist in der Regel keine Beschäftigung und nicht zu melden. Der Vorschlag folgt der Angabe des Arbeitgebers, lässt aber jede Stelle prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin im Schulpraktikum"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium",
+          "antworten": {
+            "agMonatsentgelt": "0.00",
+            "agPraktikumArt": "pflichtStudium",
+            "agPraktikumBis": "2026-03-14"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true,
+            "nennt": ["Schülerpraktikum", "nichts zu melden"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true,
+            "nennt": [
+              "KV 0: Vorgeschriebenes Praktikum während des Studiums: nur unfallversichert (Personengruppe 190 nur mit 0000), aber nur, wer eingeschrieben ist – die Person gibt kein Studium an. Als Vor- oder Nachpraktikum wäre es beitragspflichtig. (prüfen)",
+              "RV 0: Vorgeschriebenes Praktikum während des Studiums: nur unfallversichert (Personengruppe 190 nur mit 0000). (prüfen)",
+              "AV 0: Vorgeschriebenes Praktikum während des Studiums: nur unfallversichert (Personengruppe 190 nur mit 0000). (prüfen)",
+              "PV 0: Vorgeschriebenes Praktikum während des Studiums: nur unfallversichert (Personengruppe 190 nur mit 0000). (prüfen)"
+            ]
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SPZ-04",
+      "titel": "Schülerpraktikum mit 1.200 € neben der Schule in Vollzeit",
+      "sachverhalt": "Der Hinweis zur Vollzeitschule nennt das Schülerpraktikum.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin im Schulpraktikum"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agPraktikumBis": "2026-03-14"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "schuelerNebenVollzeit": {
+            "nennt": ["Schülerpraktikum"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SPZ-05",
+      "titel": "Studienbewerber im vorgeschriebenen Vorpraktikum ohne Entgelt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Rundschreiben Studenten und Praktikanten 2016, Tz. 3.4.1"
+      },
+      "sachverhalt": "Wer die Schule verlassen hat, macht kein Schülerpraktikum. 105 ohne „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin im Schulpraktikum",
+          "antworten": {
+            "status": "studienbewerber",
+            "grundsicherung": false
+          },
+          "ohne": ["schulart"]
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium",
+          "antworten": {
+            "agMonatsentgelt": "0.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

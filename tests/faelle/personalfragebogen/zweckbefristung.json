@@ -1,0 +1,582 @@
+{
+  "titel": "Kurzfristig mit einer Zweckbefristung: Steht das Ende von Anfang an fest?",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3 und Beispiel 38"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Aushilfe neben einer Hauptbeschäftigung": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2020-01-01",
+            "jobEntgeltMonat": "3000.00"
+          }
+        ]
+      }
+    },
+    "Student": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30",
+        "agBefristungsart": "kalender"
+      }
+    },
+    "Werkstudentenjob, 01.03. bis 30.04.2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agBefristetBis": "2026-04-30",
+        "agBefristungsart": "kalender"
+      }
+    },
+    "freiwilliges Praktikum, 01.03. bis 30.04.2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-04-30",
+        "agBefristetBis": "2026-04-30",
+        "agBefristungsart": "kalender"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ZB-01",
+      "titel": "Aushilfe neben einer Hauptbeschäftigung, bis zu einem festen Tag befristet",
+      "sachverhalt": "Das Ende steht als Kalendertag fest: kurzfristig, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe neben einer Hauptbeschäftigung"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Zweckbefristet"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-02",
+      "titel": "Aushilfe neben einer Hauptbeschäftigung, zweckbefristet",
+      "sachverhalt": "Der Job endet, wenn ein Zweck erreicht ist. Kurzfristig ist er nur, wenn das Ende von Anfang an absehbar war (Urlaubsvertretung ja, Krankheit von unbekannter Dauer nein): „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe neben einer Hauptbeschäftigung"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage",
+          "antworten": {
+            "agBefristungsart": "zweck"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Zweckbefristet"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-03",
+      "titel": "Aushilfe für 500 €, arbeitslos, bis zu einem festen Tag befristet",
+      "sachverhalt": "Das Ende steht als Kalendertag fest: kurzfristig, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe neben einer Hauptbeschäftigung",
+          "antworten": {
+            "status": "arbeitslos",
+            "weitereBeschaeftigung": false,
+            "leistungArbeitslos": "arbeitslosengeld"
+          },
+          "ohne": ["elternzeitAnderswo", "weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Zweckbefristet"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-04",
+      "titel": "Aushilfe für 500 €, arbeitslos, zweckbefristet",
+      "sachverhalt": "Der Job endet, wenn ein Zweck erreicht ist. Kurzfristig ist er nur, wenn das Ende von Anfang an absehbar war (Urlaubsvertretung ja, Krankheit von unbekannter Dauer nein): „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe neben einer Hauptbeschäftigung",
+          "antworten": {
+            "status": "arbeitslos",
+            "weitereBeschaeftigung": false,
+            "leistungArbeitslos": "arbeitslosengeld"
+          },
+          "ohne": ["elternzeitAnderswo", "weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBefristungsart": "zweck"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Zweckbefristet"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-05",
+      "titel": "Werkstudentenjob, bis zu einem festen Tag befristet",
+      "sachverhalt": "Das Ende steht als Kalendertag fest: kurzfristig, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.03. bis 30.04.2026"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Zweckbefristet"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-06",
+      "titel": "Werkstudentenjob, zweckbefristet",
+      "sachverhalt": "Der Job endet, wenn ein Zweck erreicht ist. Kurzfristig ist er nur, wenn das Ende von Anfang an absehbar war (Urlaubsvertretung ja, Krankheit von unbekannter Dauer nein): „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.03. bis 30.04.2026",
+          "antworten": {
+            "agBefristungsart": "zweck"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Zweckbefristet"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-07",
+      "titel": "Werkstudentenjob für 500 € im Urlaubssemester, bis zu einem festen Tag befristet",
+      "sachverhalt": "Das Ende steht als Kalendertag fest: kurzfristig, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.03. bis 30.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Zweckbefristet"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-08",
+      "titel": "Werkstudentenjob für 500 € im Urlaubssemester, zweckbefristet",
+      "sachverhalt": "Der Job endet, wenn ein Zweck erreicht ist. Kurzfristig ist er nur, wenn das Ende von Anfang an absehbar war (Urlaubsvertretung ja, Krankheit von unbekannter Dauer nein): „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.03. bis 30.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBefristungsart": "zweck"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Zweckbefristet"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-09",
+      "titel": "Freiwilliges Praktikum, bis zu einem festen Tag befristet",
+      "sachverhalt": "Das Ende steht als Kalendertag fest: kurzfristig, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum, 01.03. bis 30.04.2026"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Zweckbefristet"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-10",
+      "titel": "Freiwilliges Praktikum, zweckbefristet",
+      "sachverhalt": "Der Job endet, wenn ein Zweck erreicht ist. Kurzfristig ist er nur, wenn das Ende von Anfang an absehbar war (Urlaubsvertretung ja, Krankheit von unbekannter Dauer nein): „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum, 01.03. bis 30.04.2026",
+          "antworten": {
+            "agBefristungsart": "zweck"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Zweckbefristet"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-11",
+      "titel": "Freiwilliges Praktikum für 500 € im Urlaubssemester, bis zu einem festen Tag befristet",
+      "sachverhalt": "Das Ende steht als Kalendertag fest: kurzfristig, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum, 01.03. bis 30.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Zweckbefristet"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-12",
+      "titel": "Freiwilliges Praktikum für 500 € im Urlaubssemester, zweckbefristet",
+      "sachverhalt": "Der Job endet, wenn ein Zweck erreicht ist. Kurzfristig ist er nur, wenn das Ende von Anfang an absehbar war (Urlaubsvertretung ja, Krankheit von unbekannter Dauer nein): „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum, 01.03. bis 30.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBefristungsart": "zweck"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["Zweckbefristet"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-13",
+      "titel": "Aushilfe für 1.200 €, arbeitslos, zweckbefristet",
+      "sachverhalt": "Die Aushilfe ist schon wegen der Berufsmäßigkeit nicht kurzfristig; die Zweckbefristung spielt keine Rolle.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe neben einer Hauptbeschäftigung",
+          "antworten": {
+            "status": "arbeitslos",
+            "weitereBeschaeftigung": false,
+            "leistungArbeitslos": "arbeitslosengeld"
+          },
+          "ohne": ["elternzeitAnderswo", "weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage",
+          "antworten": {
+            "agBefristungsart": "zweck"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Zweckbefristet"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-14",
+      "titel": "Werkstudentenjob über zehn Monate, zweckbefristet",
+      "sachverhalt": "Der Job ist schon zu lang, um kurzfristig zu sein; die Zweckbefristung spielt keine Rolle.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.03. bis 30.04.2026",
+          "antworten": {
+            "agBefristungsart": "zweck",
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Zweckbefristet"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZB-15",
+      "titel": "„sv-pflichtige“ Stelle für zwei Monate, zweckbefristet",
+      "sachverhalt": "Auf zwei Monate befristet könnte die Stelle auch kurzfristig sein. Die Begründung nennt, dass es dafür auf die Zweckbefristung ankommt.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe neben einer Hauptbeschäftigung",
+          "antworten": {
+            "artLautVereinbarung": "festeStelle"
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.03. bis 30.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "2500.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBefristungsart": "zweck"
+          },
+          "ohne": ["agNurSemesterferien", "agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "nennt": ["Zweckbefristung"]
+          }
+        }
+      }
+    }
+  ]
+}

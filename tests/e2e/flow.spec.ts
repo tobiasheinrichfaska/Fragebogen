@@ -2,37 +2,14 @@
 // the Sofortmeldung, the person signs with the mouse, the PDF is created and opened again, and the
 // Kanzlei reads it in and writes the PDF for the personnel file. Guards: no request leaves the
 // device, no CSP violation, no console error, nothing left in the browser's storage.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { protect, requestLink, toOverview } from './app';
+import { APP, escape, formFields, heading, protect, requestLink, sign, toOverview } from './app';
 import { expectClean, guard, rememberAccess, webAppFile } from './guards';
 
-const APP = fileURLToPath(new URL('../../dist/index.html', import.meta.url));
 // The app starts the newest published version; its labels drive the steps.
-const SOFORT_DIR = fileURLToPath(new URL('../../forms/sofortmeldung/', import.meta.url));
-const versionKey = (file: string) =>
-  file
-    .slice(0, -'.json'.length)
-    .split('.')
-    .map((part) => part.padStart(6, '0'))
-    .join('.');
-const NEWEST = readdirSync(SOFORT_DIR)
-  .filter((file) => file.endsWith('.json'))
-  .sort((a, b) => (versionKey(a) < versionKey(b) ? -1 : 1))
-  .at(-1);
-const FORM = JSON.parse(readFileSync(join(SOFORT_DIR, NEWEST ?? ''), 'utf8')) as {
-  sections: {
-    fields: {
-      id: string;
-      type: string;
-      label: string;
-      question?: string;
-      options?: { id: string; label: string }[];
-    }[];
-  }[];
-};
+const FORM_FIELDS = formFields('sofortmeldung', false);
 
 // Fictitious data only.
 const ANSWERS: Readonly<Record<string, string>> = {
@@ -65,32 +42,22 @@ const ANSWERS: Readonly<Record<string, string>> = {
 
 // The heading as the app shows it: `{id}` placeholders filled with the earlier answer („…“).
 const FIELDS = new Map(
-  FORM.sections
-    .flatMap((section) => section.fields)
-    .map((field) => [
-      (field.question ?? field.label).replace(
-        / ?\{([a-zA-Z0-9]+)\}/g,
-        (match, id: string) => `${match.startsWith(' ') ? ' ' : ''}„${ANSWERS[id] ?? ''}“`,
-      ),
-      field,
-    ]),
+  FORM_FIELDS.map((field) => [
+    (field.question ?? field.label).replace(
+      / ?\{([a-zA-Z0-9]+)\}/g,
+      (match, id: string) => `${match.startsWith(' ') ? ' ' : ''}„${ANSWERS[id] ?? ''}“`,
+    ),
+    field,
+  ]),
 );
 
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
+// Unlike press in app.ts, any text after the words matches ("Weiter" also "Weitere …").
 async function press(page: Page, text: string): Promise<void> {
   await page
     .locator('button:not([disabled]), label')
     .filter({ hasText: new RegExp(`^\\s*${escape(text)}`) })
     .first()
     .click();
-}
-
-async function heading(page: Page): Promise<string> {
-  return page
-    .locator('.card h2')
-    .first()
-    .evaluate((element) => element.childNodes[0]?.textContent?.trim() ?? '');
 }
 
 /** Answers every step of the interview with ANSWERS until the summary (or the question stopAt). */
@@ -126,33 +93,7 @@ async function answerUntilSummary(page: Page, stopAt?: string): Promise<void> {
   throw new Error('the summary was not reached');
 }
 
-async function sign(page: Page): Promise<void> {
-  const pad = page.locator('canvas.signature-pad');
-  await pad.scrollIntoViewIfNeeded();
-  const box = await pad.boundingBox();
-  if (!box) throw new Error('no signature pad');
-  const path: [number, number][] = [
-    [0.1, 0.6],
-    [0.2, 0.3],
-    [0.3, 0.7],
-    [0.4, 0.35],
-    [0.5, 0.65],
-    [0.6, 0.4],
-    [0.7, 0.6],
-  ];
-  for (const [i, [fx, fy]] of path.entries()) {
-    const x = box.x + box.width * fx;
-    const y = box.y + box.height * fy;
-    if (i === 0) {
-      await page.mouse.move(x, y);
-      await page.mouse.down();
-    } else {
-      await page.mouse.move(x, y, { steps: 4 });
-    }
-  }
-  await page.mouse.up();
-}
-
+// Unlike download in app.ts: the page as scope, and this file's press.
 async function download(page: Page, button: string, path: string): Promise<string> {
   const [file] = await Promise.all([
     page.waitForEvent('download'),
@@ -338,12 +279,17 @@ test('the employer part passes on as a link and opens on another device (Tobias 
   );
   await expect(device.locator('main')).toContainText('Aus einem Link zur Weitergabe geöffnet.');
   await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
-  // The answers do not stay in the address bar.
-  expect(device.url()).toBe(`${ORIGIN}/`);
+  // Nothing done yet: nothing is kept in the browser, and a reload still finds the link (audit
+  // 2026-12-25: it led to the plain start page).
+  expect(await device.evaluate(() => localStorage.getItem('fragebogen-angefangen'))).toBeNull();
+  await device.reload();
+  await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
   await press(device, 'Ich bin: Beschäftigte Person');
   await expect(device.locator('.card h2').first()).not.toHaveText('Wer füllt jetzt aus?');
+  // The answers do not stay in the address bar.
+  await expect.poll(() => device.url()).toBe(`${ORIGIN}/`);
 
-  // A cut-off link (a hash change alone would not reload the page).
+  // A cut-off link (opened afresh, as from a mail).
   await device.goto('about:blank');
   await device.goto(link.slice(0, -30));
   await expect(device.locator('main')).toContainText(
@@ -380,6 +326,97 @@ test('an unsealed part passes on as a Zwischenstand link and is continued elsewh
   // Every answer came along: the summary lets the draft be closed on this device.
   await press(device, 'Zur Zusammenfassung – alle Angaben ansehen und ändern');
   await expect(device.getByRole('button', { name: 'Weiter zum Abschluss' })).toBeVisible();
+  await other.close();
+  expect(foreign).toEqual([]);
+  expect(foreignThere).toEqual([]);
+});
+
+// Discarding a draft (2026-12-24) changes the questionnaire on the overview: until the new link was
+// encrypted, the old one still stood there as „Link zur Weitergabe“, the draft in it.
+test('a protected link goes with the discarded draft it carries', async ({ page }) => {
+  // serveHosted accepts the question before discarding.
+  const foreign = await serveHosted(page);
+  await page.goto(`${ORIGIN}/`);
+  await press(page, 'Personalfragebogen: Angaben für die Sofortmeldung');
+  await press(page, 'Ich bin: Arbeitgeber');
+  await answerUntilSummary(page);
+  await press(page, 'Weiter zum Abschluss');
+  await press(page, 'Ich bestätige die Angaben des Arbeitgebers.');
+  await press(page, 'Ohne Unterschrift abschließen');
+  await press(page, 'Abschließen');
+  await toOverview(page);
+  await press(page, 'Neue Fassung beginnen');
+  await press(page, 'Unterbrechen – zur Übersicht (Angaben bleiben erhalten)');
+  await requestLink(page.locator('main'), 'Mit Kennwort schützen');
+  const old = await page.getByLabel('Link zum Zwischenstand').inputValue();
+  expect(old).toContain('#weitergabe=4&');
+  const shown = await page.evaluate(async () => {
+    const discard = [...document.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Entwurf verwerfen',
+    );
+    discard?.click();
+    // React has drawn the overview without the draft; the encryption takes much longer.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return {
+      discarded: document.body.textContent?.includes('Der Entwurf wurde verworfen.'),
+      links: [...document.querySelectorAll('input')].map((input) => input.value),
+    };
+  });
+  expect(shown.discarded).toBe(true);
+  expect(shown.links).not.toContain(old);
+  await expect(page.getByLabel('Link zur Weitergabe')).toHaveValue(/#weitergabe=4&/);
+  expect(await page.getByLabel('Link zur Weitergabe').inputValue()).not.toBe(old);
+  expect(foreign).toEqual([]);
+});
+
+// Audit 2026-12-23, cycle 9: the protected Zwischenstand link said „Kennwort oben“ with no password
+// above it, and „ändern“ was out of reach while nothing was sealed.
+test('a protected Zwischenstand link stands under its password, which „ändern“ replaces', async ({
+  page,
+  browser,
+}) => {
+  const foreign = await serveHosted(page);
+  await page.goto(`${ORIGIN}/`);
+  await press(page, 'Personalfragebogen: Angaben für die Sofortmeldung');
+  await press(page, 'Ich bin: Arbeitgeber');
+  await answerUntilSummary(page);
+  await press(page, 'Unterbrechen – zur Übersicht (Angaben bleiben erhalten)');
+  const main = page.locator('main');
+  const password = (await requestLink(main, 'Mit Kennwort schützen')) ?? '';
+  expect(password).toMatch(/^[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/);
+  await expect(main).toContainText('Geschützt mit dem Kennwort oben');
+  const shown = main.getByLabel('Kennwort', { exact: true });
+  await expect(shown).toHaveValue(password);
+  const field = main.getByLabel('Link zum Zwischenstand');
+  await expect(field).toHaveValue(/#weitergabe=\d&pruef=[0-9a-f]{16}&daten=[A-Za-z0-9_-]+$/);
+  const first = await field.inputValue();
+
+  await main.getByRole('button', { name: 'ändern', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Mit Kennwort schützen?' });
+  await dialog.getByRole('button', { name: 'Mit Kennwort schützen', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Neues Kennwort' }).click();
+  const changed = await dialog.getByLabel('Kennwort', { exact: true }).inputValue();
+  expect(changed).not.toBe(password);
+  await dialog.getByRole('button', { name: 'Mit diesem Kennwort weiter' }).click();
+  await expect(shown).toHaveValue(changed);
+  await expect(field).not.toHaveValue(first);
+  const link = await field.inputValue();
+
+  const other = await browser.newContext();
+  const device = await other.newPage();
+  const foreignThere = await serveHosted(device);
+  await device.goto(link);
+  await expect(device.getByRole('heading', { name: 'Geschützter Link' })).toBeVisible();
+  const typed = device.getByLabel('Kennwort', { exact: true });
+  await typed.fill(password);
+  await press(device, 'Öffnen');
+  await expect(device.getByRole('alert')).toHaveText(
+    'Das Kennwort passt nicht zu diesem Link. Bitte prüfen Sie es und geben Sie es noch einmal ein.',
+  );
+  await typed.fill(changed);
+  await press(device, 'Öffnen');
+  await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
+  await expect(device.getByRole('button', { name: 'Weitermachen' })).toBeVisible();
   await other.close();
   expect(foreign).toEqual([]);
   expect(foreignThere).toEqual([]);
@@ -425,7 +462,10 @@ test('a link passed on with a password opens only with it (Tobias 2026-11-06)', 
     'Aus einem geschützten Link zur Weitergabe geöffnet.',
   );
   await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
-  expect(device.url()).toBe(`${ORIGIN}/`);
+  // The link leaves the address with the first thing done, as without a password.
+  expect(device.url()).toBe(link);
+  await press(device, 'Ich bin: Beschäftigte Person');
+  await expect.poll(() => device.url()).toBe(`${ORIGIN}/`);
 
   // Set aside without the password: the app starts empty and forgets the link.
   await device.goto('about:blank');
@@ -623,16 +663,17 @@ test('the hosted build carries no test page (test folder build only)', () => {
   }
 });
 
-test('the hosted build carries no mapping to a payroll program (Kanzlei build only)', () => {
-  // A mapping names the program's fields (config/export.local.json, gitignored); only `--mode
-  // kanzlei` and the review preview bundle it. The markers come from the local file itself, so this
-  // public test names none of them; without the file there is nothing that could leak.
-  const html = readFileSync(APP, 'utf8');
+test('the hosted build carries no mapping to a payroll program (the public app never does)', () => {
+  // A mapping names the program's fields (config/export.local.json, gitignored); only the
+  // Kanzlei build, the review preview and the test build (behind the login of the test zone) bundle
+  // it. The markers come from the local file itself, so this public test names none of them; without
+  // the file there is nothing that could leak.
   const local = fileURLToPath(new URL('../../config/export.local.json', import.meta.url));
-  const markers = existsSync(local)
-    ? (JSON.parse(readFileSync(local, 'utf8')) as { records: { mask: string }[] }[]).flatMap(
-        (mapping) => mapping.records.map((record) => record.mask),
-      )
-    : [];
+  test.skip(!existsSync(local), 'needs config/export.local.json');
+  const html = readFileSync(APP, 'utf8');
+  const markers = (
+    JSON.parse(readFileSync(local, 'utf8')) as { records: { mask: string }[] }[]
+  ).flatMap((mapping) => mapping.records.map((record) => record.mask));
+  expect(markers.length).toBeGreaterThan(0);
   for (const marker of new Set(markers)) expect(html.includes(marker), marker).toBe(false);
 });

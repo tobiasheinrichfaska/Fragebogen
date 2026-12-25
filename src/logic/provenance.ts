@@ -3,7 +3,7 @@
 // version and by every earlier version in which it was already the same; if it changed in a later
 // version, it carries a footnote to the line of that version, so differing signing dates are
 // visible at the field (user requirement 2026-10-29).
-import { signerName } from './form';
+import { roleLabel, roleOf, signerName } from './form';
 import { canonicalize } from './jcs';
 import type {
   FieldId,
@@ -63,7 +63,7 @@ export function signatureLayout(
   ];
 
   for (const roleId of roles) {
-    const roleDefinition = definition.roles.find((role) => role.id === roleId);
+    const roleDefinition = roleOf(definition, roleId);
     const sealed = (questionnaire.parts[roleId] ?? []).filter((part) => part.seal !== undefined);
     const first = lines.length + 1;
     sealed.forEach((part, i) => {
@@ -73,7 +73,7 @@ export function signatureLayout(
       lines.push({
         number: first + i,
         role: roleId,
-        roleLabel: roleDefinition?.label ?? roleId,
+        roleLabel: roleLabel(definition, roleId),
         version: seal.payload.version,
         status: part.status,
         ...(seal.payload.signature ? { method: seal.payload.signature.method } : {}),

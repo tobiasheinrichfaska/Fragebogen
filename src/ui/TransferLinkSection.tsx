@@ -5,7 +5,9 @@
 import type { ProtectionChoice } from './useProtection';
 import { useEffect, useState } from 'react';
 import { lockAvailable, lockTransfer } from '../io/transferLock';
+import type { Questionnaire } from '../logic/model';
 import {
+  TRANSFER_FORM_NOT_CARRIED,
   TRANSFER_LINK_INTERIM_TOO_LONG,
   TRANSFER_LINK_MESSAGES,
   type TransferLinkResult,
@@ -13,15 +15,21 @@ import {
 } from '../logic/transferLink';
 import { MasterDataLink } from './MasterDataLink';
 
-type Locked = { password: string } & ({ result: TransferLinkResult } | { failed: true });
+/** An encrypted link, with the questionnaire and the password it was made for. */
+type Locked = { questionnaire: Questionnaire; password: string } & (
+  { result: TransferLinkResult } | { failed: true }
+);
 
 export function TransferLinkSection({
   transfer,
+  recipient,
   choice,
   onRequest,
   onLinkCopied,
 }: {
   transfer: TransferOffer;
+  /** Who gets the questionnaire once every needed part is done; undefined while someone fills in. */
+  recipient: string | undefined;
   /** The screen's „Mit Kennwort schützen?“ answer; undefined until asked (2026-11-13). */
   choice: ProtectionChoice;
   /** Asks the question; the link shows once it is answered. */
@@ -37,8 +45,8 @@ export function TransferLinkSection({
     if (questionnaire === undefined || password === undefined || !available) return;
     let current = true;
     lockTransfer(questionnaire, password).then(
-      (result) => current && setLocked({ password, result }),
-      () => current && setLocked({ password, failed: true }),
+      (result) => current && setLocked({ questionnaire, password, result }),
+      () => current && setLocked({ questionnaire, password, failed: true }),
     );
     return () => {
       current = false;
@@ -52,8 +60,15 @@ export function TransferLinkSection({
       </p>
     );
   }
+  if (transfer.kind === 'formNotCarried') {
+    return <p className="muted">{TRANSFER_FORM_NOT_CARRIED(transfer.interim)}</p>;
+  }
   if (transfer.kind !== 'link') return null;
-  const made = locked?.password === password ? locked : undefined;
+  // Never the link of an earlier state: it would still carry an answer or a draft just discarded.
+  const made =
+    locked?.password === password && locked?.questionnaire === transfer.questionnaire
+      ? locked
+      : undefined;
   const tooLong = transfer.interim
     ? TRANSFER_LINK_INTERIM_TOO_LONG
     : TRANSFER_LINK_MESSAGES.tooLong;
@@ -65,7 +80,7 @@ export function TransferLinkSection({
       <p className="muted">
         {transfer.interim
           ? 'Noch ist nicht alles abgeschlossen. Mit diesem Link machen Sie oder eine andere Person an diesem Stand weiter – später oder auf einem anderen Gerät, wie mit einem gespeicherten Zwischenstand. Er enthält alle bisherigen Angaben, auch die noch nicht abgeschlossenen – schicken Sie ihn nur an Personen, die weiter ausfüllen sollen. Abgeschlossen und unterschrieben ist damit noch nichts.'
-          : 'Statt der PDF genügt dieser Link: Wer ihn öffnet, bekommt den Fragebogen mit allen bisherigen Teilen, geprüft wie eine eingelesene PDF. Er enthält alle Angaben – schicken Sie ihn nur an die Person, die als Nächstes ausfüllt.'}
+          : `Statt der PDF genügt dieser Link: Wer ihn öffnet, bekommt den Fragebogen mit allen bisherigen Teilen, geprüft wie eine eingelesene PDF. Er enthält alle Angaben – schicken Sie ihn nur an${recipient === undefined ? ' die Person, die als Nächstes ausfüllt' : `: ${recipient}`}.`}
         {password !== undefined &&
           ' Geschützt mit dem Kennwort oben: Öffnen kann ihn nur, wer auch das Kennwort hat.'}
       </p>

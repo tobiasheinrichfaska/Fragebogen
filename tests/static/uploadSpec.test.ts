@@ -1,9 +1,10 @@
-// Upload targets (Tobias 2026-11-01): the public app for everyone, the test folder from the Kanzlei's
+// Former upload targets (Tobias 2026-11-01): the public app for everyone, the test folder from the Kanzlei's
 // IPs or with a tester login, the Kanzlei app from the Kanzlei's IPs only. From 2026-11-06 to the
 // move to bunny.net (2026-11-15) the private tool Auslieferung uploaded them from deploy/upload.json;
 // the payroll mapping is a marker source there — any file containing it is refused outside the
-// folders that allow it. Since the move Freigabe uploads; whether it reads this list is not
-// documented (deploy/README.md), so the rules are still guarded here as data.
+// folders that allow it. Since 2026-12-19 the workflow of this repo publishes from
+// deploy/publish.json (tests/static/publish.test.ts); from the move until then Freigabe did, and
+// whether it read this list is not documented (deploy/README.md). The rules stay guarded as data.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { WEB_APP_FILES } from '../../src/logic/webApp';
@@ -107,6 +108,11 @@ describe('deploy/upload.json', () => {
   it('keeps the local tester list and generated files out of git', () => {
     expect(text('.gitignore')).toMatch(/^deploy\/\.local\/$/m);
     expect(text('.gitignore')).toMatch(/^dist-test\/$/m);
+  });
+
+  // Audit 2026-12-22 (finding 19): the local files were listed one by one, so a new one was committable.
+  it('keeps every local file of the Kanzlei out of git', () => {
+    expect(text('.gitignore')).toMatch(/^config\/\*\.local\.\*$/m);
   });
 });
 

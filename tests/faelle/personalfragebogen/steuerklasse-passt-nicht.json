@@ -1,0 +1,237 @@
+{
+  "titel": "Steuerklasse und Kinderfreibeträge passen nicht zu den anderen Angaben",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 32 Abs. 6, § 24b EStG; § 55 Abs. 3 SGB XI"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Steuerklasse I ohne Kinder": {
+      "rolle": "person",
+      "wie": "Arbeitnehmerin, gesetzlich versichert",
+      "antworten": {
+        "dienstverhaeltnis": "erstes",
+        "steuerklasse": "1",
+        "kinder": false,
+        "kinderfreibetraege": "0"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-STK-01",
+      "titel": "Halber Kinderfreibetrag, aber keine Kinder",
+      "sachverhalt": "Einen Kinderfreibetrag gibt es in der Regel nur mit Kind. Ohne Kinder fällt der Zuschlag zur Pflegeversicherung an, deshalb der Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Steuerklasse I ohne Kinder",
+          "antworten": {
+            "kinderfreibetraege": "0,5"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kinderFreibetragOhneKinder": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-STK-02",
+      "titel": "Steuerklasse IV mit einem Kinderfreibetrag, aber keine Kinder",
+      "sachverhalt": "Derselbe Widerspruch in Steuerklasse IV: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Steuerklasse I ohne Kinder",
+          "antworten": {
+            "steuerklasse": "4",
+            "kinderfreibetraege": "1"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kinderFreibetragOhneKinder": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-STK-03",
+      "titel": "Steuerklasse I, 0 Kinderfreibeträge, keine Kinder",
+      "sachverhalt": "Alles passt zusammen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Steuerklasse I ohne Kinder"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["kinderFreibetragOhneKinder"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-STK-04",
+      "titel": "Steuerklasse II, aber keine Kinder",
+      "sachverhalt": "Steuerklasse II setzt ein Kind im Haushalt voraus: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Steuerklasse I ohne Kinder",
+          "antworten": {
+            "steuerklasse": "2"
+          },
+          "ohne": ["kinderfreibetraege"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kinderFreibetragOhneKinder": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-STK-05",
+      "titel": "Steuerklasse II mit einem Kinderfreibetrag und Kind",
+      "sachverhalt": "Alles passt zusammen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Steuerklasse I ohne Kinder",
+          "antworten": {
+            "steuerklasse": "2",
+            "kinder": true,
+            "kinderfreibetraege": "1"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["kinderFreibetragOhneKinder"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-STK-06",
+      "titel": "Weiteres Dienstverhältnis, aber kein anderer Arbeitgeber",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 38b Abs. 1 S. 2 Nr. 6 EStG"
+      },
+      "sachverhalt": "Mit Steuerklasse VI würde zu viel Lohnsteuer einbehalten, wenn es keinen anderen Arbeitgeber gibt: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "dienstverhaeltnis": "weiteres"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "steuerklasse6OhneAnderenArbeitgeber": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-STK-07",
+      "titel": "Weiteres Dienstverhältnis neben einer Pension",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 38b Abs. 1 S. 2 Nr. 6 EStG"
+      },
+      "sachverhalt": "Auch die Pension ist Arbeitslohn, die Angabe passt: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "bezugPension": true,
+            "pensionArt": "dienstunfaehigkeit",
+            "dienstverhaeltnis": "weiteres"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["steuerklasse6OhneAnderenArbeitgeber"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-STK-08",
+      "titel": "Erstes Dienstverhältnis ohne anderen Arbeitgeber",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 38b Abs. 1 S. 2 Nr. 6 EStG"
+      },
+      "sachverhalt": "Alles passt zusammen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "dienstverhaeltnis": "erstes"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["steuerklasse6OhneAnderenArbeitgeber"],
+        "ausschluesse": {}
+      }
+    }
+  ]
+}

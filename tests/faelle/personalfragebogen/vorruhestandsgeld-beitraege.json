@@ -1,0 +1,183 @@
+{
+  "titel": "Vorruhestandsgeld: Übergangsbereich und 65 % des früheren Entgelts",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Rundschreiben Übergangsbereich, Tz. 4.3.6.3"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Vorruhestandsgeld, 1.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "keines",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "vorruhestand",
+        "agVorruhestandBetrag": "1000.00"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-VG-01",
+      "titel": "1.000 €, privat versichert und für ein Versorgungswerk befreit",
+      "sachverhalt": "In keinem Zweig fallen Beiträge an: kein Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VG-02",
+      "titel": "1.000 €, gesetzlich versichert",
+      "sachverhalt": "Mit Beiträgen in mindestens einem Zweig gilt der Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VG-03",
+      "titel": "1.000 €, privat versichert",
+      "sachverhalt": "Die Rentenversicherung bleibt: Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VG-04",
+      "titel": "1.000 €, für ein Versorgungswerk befreit",
+      "sachverhalt": "Die Krankenversicherung bleibt: Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VG-05",
+      "titel": "800 €, gesetzlich versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 3 SGB V; § 20 Abs. 2 SGB XI"
+      },
+      "sachverhalt": "Versicherungspflicht in der Kranken- und Pflegeversicherung besteht nur, wenn das Vorruhestandsgeld mindestens 65 % des früheren Entgelts beträgt. Das fragt der Fragebogen nicht; die Begründung sagt es zu beiden Zweigen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1965-05-17",
+            "artLautVereinbarung": "vorruhestand"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 1.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true,
+            "nennt": [
+              "KV 3: Vorruhestandsgeld: ermäßigter Beitrag",
+              "Versicherungspflichtig nur, wenn es mindestens 65 %",
+              "PV 1: Vorruhestandsgeld",
+              "bei Versicherungspflicht, also mindestens 65 %"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

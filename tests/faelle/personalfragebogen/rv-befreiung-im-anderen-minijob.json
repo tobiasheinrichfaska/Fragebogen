@@ -1,0 +1,555 @@
+{
+  "titel": "Befreiung von der Rentenversicherung, die schon im anderen Minijob gelten soll",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 6 Abs. 1b SGB VI"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin im freiwilligen Praktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "praktikumArt": "freiwillig"
+      }
+    },
+    "Student im Werkstudentenjob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "werkstudent",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "vorbeschJahr": false,
+        "rvBefreiungWunsch": "nein"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Werkstudentenjob, 18 Stunden": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "freiwilliges Praktikum bis Jahresende": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RVB-01",
+      "titel": "Studentenjob mit 300 €: „im anderen Minijob schon befreit“, dort heißt es aber „Nein“",
+      "sachverhalt": "Die Befreiung gilt einheitlich für alle Minijobs. Beim genannten Minijob ist sie aber nicht angegeben; der Vorschlag bleibt bei „befreit“ und lässt prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Werkstudentenjob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "schonBefreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["bei dem genannten laufenden Minijob steht das aber nicht"]
+        }
+      }
+    },
+    {
+      "id": "PF-RVB-02",
+      "titel": "Freiwilliges Praktikum mit 300 €: „im anderen Minijob schon befreit“, dort heißt es aber „Nein“",
+      "sachverhalt": "Die Befreiung gilt einheitlich für alle Minijobs. Beim genannten Minijob ist sie aber nicht angegeben; der Vorschlag bleibt bei „befreit“ und lässt prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "schonBefreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["bei dem genannten laufenden Minijob steht das aber nicht"]
+        }
+      }
+    },
+    {
+      "id": "PF-RVB-03",
+      "titel": "Minijob mit 300 €: „im anderen Minijob schon befreit“, dort heißt es aber „Nein“",
+      "sachverhalt": "Die Befreiung gilt einheitlich für alle Minijobs. Beim genannten Minijob ist sie aber nicht angegeben; der Vorschlag bleibt bei „befreit“ und lässt prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "schonBefreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["bei dem genannten laufenden Minijob steht das aber nicht"]
+        }
+      }
+    },
+    {
+      "id": "PF-RVB-04",
+      "titel": "Studentenjob mit 300 €: „im anderen Minijob schon befreit“, dort heißt es aber „Weiß ich nicht“",
+      "sachverhalt": "Die Befreiung gilt einheitlich für alle Minijobs. Beim genannten Minijob ist sie aber nicht angegeben; der Vorschlag bleibt bei „befreit“ und lässt prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Werkstudentenjob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "schonBefreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "unbekannt"
+              }
+            ]
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["bei dem genannten laufenden Minijob steht das aber nicht"]
+        }
+      }
+    },
+    {
+      "id": "PF-RVB-05",
+      "titel": "Freiwilliges Praktikum mit 300 €: „im anderen Minijob schon befreit“, dort heißt es aber „Weiß ich nicht“",
+      "sachverhalt": "Die Befreiung gilt einheitlich für alle Minijobs. Beim genannten Minijob ist sie aber nicht angegeben; der Vorschlag bleibt bei „befreit“ und lässt prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "schonBefreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "unbekannt"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["bei dem genannten laufenden Minijob steht das aber nicht"]
+        }
+      }
+    },
+    {
+      "id": "PF-RVB-06",
+      "titel": "Minijob mit 300 €: „im anderen Minijob schon befreit“, dort heißt es aber „Weiß ich nicht“",
+      "sachverhalt": "Die Befreiung gilt einheitlich für alle Minijobs. Beim genannten Minijob ist sie aber nicht angegeben; der Vorschlag bleibt bei „befreit“ und lässt prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "schonBefreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "unbekannt"
+              }
+            ]
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["bei dem genannten laufenden Minijob steht das aber nicht"]
+        }
+      }
+    },
+    {
+      "id": "PF-RVB-07",
+      "titel": "Studentenjob mit 300 €: „im anderen Minijob schon befreit“, dort fehlt die Antwort",
+      "sachverhalt": "Die Befreiung gilt einheitlich für alle Minijobs. Beim genannten Minijob ist sie aber nicht angegeben; der Vorschlag bleibt bei „befreit“ und lässt prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Werkstudentenjob",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "schonBefreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "200.00"
+              }
+            ]
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["bei dem genannten laufenden Minijob steht das aber nicht"]
+        }
+      }
+    },
+    {
+      "id": "PF-RVB-08",
+      "titel": "Freiwilliges Praktikum mit 300 €: „im anderen Minijob schon befreit“, dort fehlt die Antwort",
+      "sachverhalt": "Die Befreiung gilt einheitlich für alle Minijobs. Beim genannten Minijob ist sie aber nicht angegeben; der Vorschlag bleibt bei „befreit“ und lässt prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "schonBefreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "200.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["bei dem genannten laufenden Minijob steht das aber nicht"]
+        }
+      }
+    },
+    {
+      "id": "PF-RVB-09",
+      "titel": "Minijob mit 300 €: „im anderen Minijob schon befreit“, dort fehlt die Antwort",
+      "sachverhalt": "Die Befreiung gilt einheitlich für alle Minijobs. Beim genannten Minijob ist sie aber nicht angegeben; der Vorschlag bleibt bei „befreit“ und lässt prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "schonBefreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "200.00"
+              }
+            ]
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["bei dem genannten laufenden Minijob steht das aber nicht"]
+        }
+      }
+    },
+    {
+      "id": "PF-RVB-10",
+      "titel": "Minijob mit 300 €: im anderen Minijob befreit, beide Angaben passen",
+      "sachverhalt": "Die Befreiung steht auch beim anderen Minijob. Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "schonBefreit",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "ja"
+              }
+            ]
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,306 @@
+{
+  "titel": "Austritt: Abfindung und andere Zahlungen wegen des Endes",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "§ 158 SGB III"
+  },
+  "fassungen": {
+    "ab": "0.1.0"
+  },
+  "vorlagen": {
+    "Aufhebungsvertrag": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "aufhebungsvertrag",
+        "agSonderfall": "keiner"
+      }
+    },
+    "Betriebsbedingte Kündigung, Abfindung nach § 1a KSchG": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "kuendigungArbeitgeber",
+        "agSonderfall": "keiner",
+        "agEndeArbeitsverhaeltnis": "2026-12-31",
+        "agKuendigungArt": "ordentlich",
+        "agKuendigungZugang": "2026-11-30",
+        "agKuendigungsgrund": "betriebsbedingt",
+        "agAbfindung": "ja",
+        "agAbfindungGrundlage": "kschg1a"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "AU-AZ-01",
+      "titel": "Kündigung durch den Arbeitgeber mit Abfindung",
+      "sachverhalt": "Das Arbeitslosengeld kann ruhen, gleich wer gekündigt hat.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungArbeitgeber",
+            "agSonderfall": "keiner",
+            "agAbfindung": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abfindungRuhen": true
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-02",
+      "titel": "Kündigung durch den Arbeitgeber ohne Abfindung",
+      "sachverhalt": "Ohne Abfindung ruht das Arbeitslosengeld deswegen nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungArbeitgeber",
+            "agSonderfall": "keiner",
+            "agAbfindung": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["abfindungRuhen"]
+      }
+    },
+    {
+      "id": "AU-AZ-03",
+      "titel": "Kündigung durch die Person mit Abfindung",
+      "sachverhalt": "Das Arbeitslosengeld kann ruhen, gleich wer gekündigt hat.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungPerson",
+            "agSonderfall": "keiner",
+            "agAbfindung": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abfindungRuhen": true
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-04",
+      "titel": "Kündigung durch die Person ohne Abfindung",
+      "sachverhalt": "Ohne Abfindung ruht das Arbeitslosengeld deswegen nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungPerson",
+            "agSonderfall": "keiner",
+            "agAbfindung": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["abfindungRuhen"]
+      }
+    },
+    {
+      "id": "AU-AZ-05",
+      "titel": "Aufhebungsvertrag mit Abfindung",
+      "sachverhalt": "Das Arbeitslosengeld kann ruhen, gleich wer gekündigt hat.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "aufhebungsvertrag",
+            "agSonderfall": "keiner",
+            "agAbfindung": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abfindungRuhen": true
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-06",
+      "titel": "Aufhebungsvertrag ohne Abfindung",
+      "sachverhalt": "Ohne Abfindung ruht das Arbeitslosengeld deswegen nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "aufhebungsvertrag",
+            "agSonderfall": "keiner",
+            "agAbfindung": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["abfindungRuhen"]
+      }
+    },
+    {
+      "id": "AU-AZ-07",
+      "titel": "Aufhebungsvertrag mit 30.000 € Abfindung",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "§ 158 Abs. 1 Satz 6, 7 SGB III"
+      },
+      "sachverhalt": "Beiträge des Arbeitgebers an die Rentenversicherung oder ein Versorgungswerk zählen ab dem 50. Lebensjahr nicht mit; der Hinweis sagt es.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agAbfindung": "ja",
+            "agAbfindungBrutto": "30000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abfindungRuhen": {
+            "nennt": ["§ 187a SGB VI", "Versorgungswerk"]
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-08",
+      "titel": "Abfindung im Aufhebungsvertrag, der Arbeitgeber hätte nicht gekündigt",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Zu fragen ist trotzdem, ob es die Abfindung auch bei einer Kündigung gegeben hätte.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agHaetteGekuendigt": "nein",
+            "agAbfindung": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agAbfindungAuchBeiAgKuendigung"]
+      }
+    },
+    {
+      "id": "AU-AZ-09",
+      "titel": "Entgelt nach dem Ende steht noch nicht fest",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Die Leistung ist ungewiss; dann ist der Grund zu nennen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agEntgeltUeberEnde": "offen"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agUngewissGrund"],
+        "vorschlaege": {
+          "leistungBeiBeendigung": {
+            "wert": "ungewiss"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-10",
+      "titel": "Vorruhestandsleistung",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Beginn und Anteil am Bruttoentgelt gehören in die Bescheinigung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agAbfindung": "nein",
+            "agVorruhestand": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agVorruhestandAb", "agVorruhestandProzent"],
+        "vorschlaege": {
+          "leistungBeiBeendigung": {
+            "wert": "ja"
+          }
+        },
+        "hinweise": {
+          "vorruhestand": true
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-11",
+      "titel": "Abfindung nach § 1a KSchG, aber nie angeboten",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 1a KSchG"
+      },
+      "sachverhalt": "Die Abfindung setzt voraus, dass sie im Kündigungsschreiben angeboten wurde. Das wird verneint: Ein Hinweis fragt nach.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Betriebsbedingte Kündigung, Abfindung nach § 1a KSchG",
+          "antworten": {
+            "agAbfindungsangebot1a": false
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abfindung1aOhneAngebot": true
+        }
+      }
+    },
+    {
+      "id": "AU-AZ-12",
+      "titel": "Abfindung nach § 1a KSchG, im Schreiben angeboten",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 1a KSchG"
+      },
+      "sachverhalt": "Die Angaben passen zusammen: kein Hinweis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Betriebsbedingte Kündigung, Abfindung nach § 1a KSchG",
+          "antworten": {
+            "agAbfindungsangebot1a": true
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["abfindung1aOhneAngebot"]
+      }
+    },
+    {
+      "id": "AU-AZ-13",
+      "titel": "Abfindung nach § 1a KSchG bei einer Kündigung wegen des Verhaltens",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 1a KSchG"
+      },
+      "sachverhalt": "§ 1a KSchG gilt nur für betriebsbedingte Kündigungen: Ein Hinweis fragt nach.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Betriebsbedingte Kündigung, Abfindung nach § 1a KSchG",
+          "antworten": {
+            "agKuendigungsgrund": "verhaltensbedingt"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abfindung1aOhneAngebot": true
+        }
+      }
+    }
+  ]
+}

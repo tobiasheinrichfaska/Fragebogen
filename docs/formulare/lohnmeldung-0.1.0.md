@@ -16,9 +16,9 @@
 
 ## Rollen
 
-| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext |
-| --- | --- | --- | --- | --- |
-| Arbeitgeber (arbeitgeber) | Pflicht | immer | aus „Meldende Person“ | Ich bestätige, dass diese Meldung für den Abrechnungsmonat vollständig und richtig ist. |
+| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext | Überschrift beim Ausfüllen |
+| --- | --- | --- | --- | --- | --- |
+| Arbeitgeber (arbeitgeber) | Pflicht | immer | aus „Meldende Person“ | Ich bestätige, dass diese Meldung für den Abrechnungsmonat vollständig und richtig ist. | Monatsmeldung des Arbeitgebers |
 
 ## Felder
 
@@ -45,20 +45,21 @@
 | – Personalnummer (maPersonalnummer) | Arbeitgeber | Text | immer | optional | Zuordnung bei der lohnabrechnenden Stelle |
 | – Art der Vergütung (maVerguetungsart) | Arbeitgeber | Auswahl: Stundenlohn, festes Monatsentgelt, Ausbildungsvergütung | immer | Pflicht | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
 | – Stundenlohn bzw. Monatsentgelt (brutto) (maVerguetung) | Arbeitgeber | Betrag in Euro | immer | Pflicht | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
-| – Im Vormonat (maVerguetungVormonat) | Arbeitgeber | Betrag in Euro | immer | optional | Änderung der Vergütung gegenüber dem Vormonat erkennen |
+| – Im Vormonat (maVerguetungVormonat) | Arbeitgeber | Betrag in Euro, Wert des Vormonats aus der Spalte „Stundenlohn bzw. Monatsentgelt (brutto)“; wird nur angezeigt, nie eingegeben | immer | optional | Änderung der Vergütung gegenüber dem Vormonat erkennen |
 | – Neue Vergütung gilt ab (maAenderungAb)<br>Hilfe: Nur wenn sich die Vergütung gegenüber dem Vormonat ändert. | Arbeitgeber | Datum; wird nicht aus einer anderen Datei übernommen | immer | optional | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
 | – scheidet in diesem Monat aus (maScheidetAus) | Arbeitgeber | Ja/Nein; wird nicht aus einer anderen Datei übernommen | immer | optional | Abmeldung und Endabrechnung |
 | – Urlaub und Krankheit (maFehltage) | Arbeitgeber | Kalender: Urlaub, halber Urlaubstag, krank; wird nicht aus einer anderen Datei übernommen | immer | optional | Urlaubskonto und Entgeltfortzahlung (§ 11 BUrlG, § 3 EFZG); nur die Art der Fehlzeit, keine Diagnose |
 | – Ausgefallene Stunden Urlaub (maUrlaubStunden)<br>Hilfe: Laut Dienstplan; nur bei Stundenlohn. | Arbeitgeber | Zahl, 2 Nachkommastellen, in Std., höchstens 744; wird nicht aus einer anderen Datei übernommen | erst wenn bei „Art der Vergütung“ „Stundenlohn“ gewählt ist<br>Warum: Bei Stundenlohn rechnet die Lohnabrechnung mit den ausgefallenen Stunden; bei festem Entgelt genügen die Tage. | optional | Urlaubsentgelt bei Stundenlohn (§ 11 BUrlG) |
 | – Ausgefallene Stunden Krankheit (maKrankStunden)<br>Hilfe: Die Stunden, die laut Plan gearbeitet worden wären; nur bei Stundenlohn. | Arbeitgeber | Zahl, 2 Nachkommastellen, in Std., höchstens 744; wird nicht aus einer anderen Datei übernommen | erst wenn bei „Art der Vergütung“ „Stundenlohn“ gewählt ist<br>Warum: Bei Stundenlohn wird die Entgeltfortzahlung nach den ausgefallenen Stunden berechnet; bei festem Entgelt genügen die Tage. | optional | Entgeltfortzahlung bei Stundenlohn nach dem Lohnausfallprinzip (§ 4 Abs. 1 EFZG) |
+| – Weitere Seite der Tabelle (fehltage)<br>Frage: Urlaub und Krankheit in diesem Monat<br>Hilfe: Tippen Sie je Person auf die Tage: einmal für Urlaub (U), zweimal für einen halben Urlaubstag (H), dreimal für krank (K), viermal wieder leer. Nur die Art – nie eine Diagnose. | Arbeitgeber | Spalten: „Urlaub und Krankheit“, „Ausgefallene Stunden Urlaub“, „Ausgefallene Stunden Krankheit“ | sobald die Tabelle Zeilen hat | – | – |
 
 ### 3. Werte des Abrechnungsmonats
 
 | Feld | Zuständig | Art | Eingabe möglich | Pflicht | Zweck |
 | --- | --- | --- | --- | --- | --- |
 | Werte für den Abrechnungsmonat (monatWerte)<br>Frage: Welche Werte sollen für den Abrechnungsmonat abgerechnet werden?<br>Hilfe: Eine Zeile je Person und Lohnart, zum Beispiel „1000 Stundenlohn“ mit 100 Stunden. Zuschläge (Nacht, Sonntag, Feiertag) ebenso; Überstunden bitte als eigene Zeile, nicht in den gearbeiteten Stunden. Reichen 100 Zeilen nicht, schicken Sie die übrigen Werte bitte gesondert an die lohnabrechnende Stelle, etwa als Liste aus Ihrer Zeiterfassung. | Arbeitgeber | Tabelle, höchstens 100 Zeilen; wird nicht aus einer anderen Datei übernommen | immer | optional | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
-| – Person (monatPerson) | Arbeitgeber | Text | immer | Pflicht | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
-| – Lohnart (monatLohnart)<br>Hilfe: Aus der Liste wählen oder eintippen, zum Beispiel „1000 Stundenlohn“. | Arbeitgeber | Text | immer | Pflicht | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
+| – Person (monatPerson) | Arbeitgeber | Text, Vorschläge aus der Angabe „Mitarbeitende“; freie Eingabe möglich | immer | Pflicht | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
+| – Lohnart (monatLohnart)<br>Hilfe: Aus der Liste wählen oder eintippen, zum Beispiel „1000 Stundenlohn“. | Arbeitgeber | Text, Vorschläge aus der Angabe „Lohnarten Ihres Betriebs“; freie Eingabe möglich | immer | Pflicht | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
 | – Wert (monatWert)<br>Hilfe: Stunden, Tage oder Betrag – die Einheit ergibt sich aus der Lohnart. | Arbeitgeber | Zahl, 2 Nachkommastellen | immer | Pflicht | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
 | – Bemerkung (monatBemerkung) | Arbeitgeber | Text | immer | optional | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
 
@@ -68,8 +69,8 @@
 | --- | --- | --- | --- | --- | --- |
 | Nachträge für den Vormonat (fragVormonat)<br>Frage: Gibt es Werte, die noch für den Vormonat abgerechnet werden sollen, zum Beispiel Zuschläge? | Arbeitgeber | Ja/Nein; vorbelegt: Nein; wird nicht aus einer anderen Datei übernommen | immer | Pflicht | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
 | Werte für den Vormonat (vormonatWerte)<br>Frage: Welche Werte sollen noch für den Vormonat abgerechnet werden?<br>Hilfe: Eine Zeile je Person und Lohnart, wie bei den Werten des Abrechnungsmonats. Reichen 100 Zeilen nicht, schicken Sie die übrigen Werte bitte gesondert an die lohnabrechnende Stelle, etwa als Liste aus Ihrer Zeiterfassung. | Arbeitgeber | Tabelle, höchstens 100 Zeilen; wird nicht aus einer anderen Datei übernommen | erst wenn „Nachträge für den Vormonat“ mit „Ja“ beantwortet ist<br>Warum: Nur wenn es Nachträge für den Vormonat gibt, kommt diese Seite. | Pflicht | Nachträgliche Abrechnung des Vormonats (§ 41 EStG, § 28f SGB IV) |
-| – Person (vormonatPerson) | Arbeitgeber | Text | immer | Pflicht | Nachträgliche Abrechnung des Vormonats (§ 41 EStG, § 28f SGB IV) |
-| – Lohnart (vormonatLohnart)<br>Hilfe: Aus der Liste wählen oder eintippen, zum Beispiel „1000 Stundenlohn“. | Arbeitgeber | Text | immer | Pflicht | Nachträgliche Abrechnung des Vormonats (§ 41 EStG, § 28f SGB IV) |
+| – Person (vormonatPerson) | Arbeitgeber | Text, Vorschläge aus der Angabe „Mitarbeitende“; freie Eingabe möglich | immer | Pflicht | Nachträgliche Abrechnung des Vormonats (§ 41 EStG, § 28f SGB IV) |
+| – Lohnart (vormonatLohnart)<br>Hilfe: Aus der Liste wählen oder eintippen, zum Beispiel „1000 Stundenlohn“. | Arbeitgeber | Text, Vorschläge aus der Angabe „Lohnarten Ihres Betriebs“; freie Eingabe möglich | immer | Pflicht | Nachträgliche Abrechnung des Vormonats (§ 41 EStG, § 28f SGB IV) |
 | – Wert (vormonatWert)<br>Hilfe: Stunden, Tage oder Betrag – die Einheit ergibt sich aus der Lohnart. | Arbeitgeber | Zahl, 2 Nachkommastellen | immer | Pflicht | Nachträgliche Abrechnung des Vormonats (§ 41 EStG, § 28f SGB IV) |
 | – Bemerkung (vormonatBemerkung) | Arbeitgeber | Text | immer | optional | Nachträgliche Abrechnung des Vormonats (§ 41 EStG, § 28f SGB IV) |
 
@@ -81,7 +82,7 @@
 
 ## Abhängigkeiten
 
-Eingerückte Angaben beruhen auf der Angabe darüber und werden direkt nach ihr abgefragt. Fällt die Voraussetzung später weg, bleibt die Antwort bis zur Unterschrift erhalten (sie kommt zurück, wenn die Voraussetzung wieder gilt), wird aber nicht mit unterschrieben.
+Eingerückte Angaben beruhen auf der Angabe darüber und werden erst abgefragt, wenn diese sie öffnet, in der Reihenfolge des Formulars. Fällt die Voraussetzung später weg, bleibt die Antwort bis zur Unterschrift erhalten (sie kommt zurück, wenn die Voraussetzung wieder gilt), wird aber nicht mit unterschrieben.
 
 - Nachträge für den Vormonat (Arbeitgeber; unabhängig)
   - Werte für den Vormonat (Arbeitgeber; Ebene 1) – erst wenn „Nachträge für den Vormonat“ mit „Ja“ beantwortet ist

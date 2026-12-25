@@ -1,0 +1,194 @@
+{
+  "titel": "Elternzeit, Freiwilligen- oder Wehrdienst: entscheidend ist der Beginn der Beschäftigung",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.1 und B 2.3.3.3"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    },
+    "Aushilfe in der Elternzeit bis Ende Februar": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": true,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "elternzeitBis": "2026-02-28"
+      }
+    },
+    "Aushilfe neben einem Dienst bis Ende Februar": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "dienst",
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "dienstBis": "2026-02-28",
+        "vorbeschJahr": false
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-EZD-01",
+      "titel": "Elternzeit endet am Tag vor dem Beginn",
+      "sachverhalt": "Die Elternzeit läuft bei Beginn nicht mehr. Der Hinweis sagt das und nennt sie nicht laufend.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe in der Elternzeit bis Ende Februar"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "elternzeitVorBeginnBeendet": true
+        },
+        "keineHinweise": ["kurzfristigElternzeitAnderswo"]
+      }
+    },
+    {
+      "id": "PF-EZD-02",
+      "titel": "Elternzeit endet am ersten Tag der Beschäftigung",
+      "sachverhalt": "Am ersten Tag läuft sie noch: Hinweis auf die Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe in der Elternzeit bis Ende Februar",
+          "antworten": {
+            "elternzeitBis": "2026-03-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kurzfristigElternzeitAnderswo": true
+        },
+        "keineHinweise": ["elternzeitVorBeginnBeendet"]
+      }
+    },
+    {
+      "id": "PF-EZD-03",
+      "titel": "Elternzeit bis Februar 2027",
+      "sachverhalt": "Sie läuft bei Beginn: Hinweis auf die Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe in der Elternzeit bis Ende Februar",
+          "antworten": {
+            "elternzeitBis": "2027-02-28"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kurzfristigElternzeitAnderswo": true
+        },
+        "keineHinweise": ["elternzeitVorBeginnBeendet"]
+      }
+    },
+    {
+      "id": "PF-EZD-04",
+      "titel": "Dienst endet am Tag vor dem Beginn",
+      "sachverhalt": "Bei Beginn läuft der Dienst nicht mehr. Es bleibt beim Vorschlag 110, der Hinweis lässt den Status berichtigen.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe neben einem Dienst bis Ende Februar"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "dienstVorBeginnBeendet": {
+            "nennt": ["Bitte den Status so angeben lassen"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-EZD-05",
+      "titel": "Dienst endet am ersten Tag der Aushilfe",
+      "sachverhalt": "Am ersten Tag läuft er noch: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe neben einem Dienst bis Ende Februar",
+          "antworten": {
+            "dienstBis": "2026-03-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["dienstVorBeginnBeendet"]
+      }
+    },
+    {
+      "id": "PF-EZD-06",
+      "titel": "Dienst bis Ende August",
+      "sachverhalt": "Der Dienst läuft: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe neben einem Dienst bis Ende Februar",
+          "antworten": {
+            "dienstBis": "2026-08-31"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["dienstVorBeginnBeendet"]
+      }
+    }
+  ]
+}

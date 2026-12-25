@@ -1,0 +1,1135 @@
+{
+  "titel": "Personengruppe in den Grundfällen: je Personengruppe ein einfacher Fall, Minijob-Grenze und Geringverdiener",
+  "herkunft": {
+    "befund": "2026-10-30",
+    "grundlage": "DEÜV Anlage 2; § 8 SGB IV"
+  },
+  "fassungen": {
+    "ab": "1.0.0"
+  },
+  "vorlagen": {
+    "feste Stelle ab November, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeschaeftigungsbeginn": "2026-11-02",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agBeschaeftigungsart": "svpflichtig"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-GRF-01",
+      "titel": "Ausbildung mit 550 €",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 7 Abs. 1 Satz 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Eine Ausbildung ist nie ein Minijob, auch unter 603 €.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "550.00",
+                "avGueltigAb": "2026-09-01"
+              }
+            ],
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": false
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GRF-02",
+      "titel": "Ausbildung mit genau 603 €",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 7 Abs. 1 Satz 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Auch genau an der Geringfügigkeitsgrenze bleibt es eine Ausbildung.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "603.00",
+                "avGueltigAb": "2026-09-01"
+              }
+            ],
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": false
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GRF-04",
+      "titel": "Ausbildung mit genau 325 €",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 20 Abs. 3 Satz 1 Nr. 1 SGB IV"
+      },
+      "sachverhalt": "Genau 325 € gehören noch zu den Geringverdienern.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "325.00",
+                "avGueltigAb": "2026-09-01"
+              }
+            ],
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": false
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GRF-05",
+      "titel": "Duales Studium mit 550 €",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 5 Abs. 4a SGB V"
+      },
+      "sachverhalt": "Ein duales Studium zählt wie eine Ausbildung.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "550.00",
+                "avGueltigAb": "2026-09-01"
+              }
+            ],
+            "agBeschaeftigungsart": "dualesStudium"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GRF-07",
+      "titel": "Minijob mit genau 603 €",
+      "sachverhalt": "Genau die Geringfügigkeitsgrenze 2026 ist noch ein Minijob.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "603.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GRF-08",
+      "titel": "Minijob mit 600 € und 300 € Weihnachtsgeld mit Anspruch",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.1"
+      },
+      "sachverhalt": "Im Jahr sind es 7.500 € und damit mehr als 7.236 €: kein Minijob, mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agBeschaeftigungsart": "minijob",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "300.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GRF-09",
+      "titel": "Minijob mit 600 € und 300 € freiwilligem Weihnachtsgeld",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.1"
+      },
+      "sachverhalt": "Ohne Anspruch zählt das Weihnachtsgeld nicht: ein Minijob.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agBeschaeftigungsart": "minijob",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "300.00",
+                "ezMonat": "11",
+                "ezAnspruch": false
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GRF-11",
+      "titel": "Feste Stelle mit 2.500 €",
+      "sachverhalt": "Der gewöhnliche Fall.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "2500.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GRF-12",
+      "titel": "Feste Stelle mit 1.200 € neben der Altersrente eines Versorgungswerks",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 5 Abs. 4 Satz 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Wer nach der Altersgrenze eine Versorgung wegen Alters bekommt, ist in der Rentenversicherung frei: 119.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "bezugRente": true,
+            "rentenart": "versorgungswerkAlter",
+            "rvVerzicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-GRF-13",
+      "titel": "Feste Stelle mit 1.200 € nach der Regelaltersgrenze, bis dahin nie versichert",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 5 Abs. 4 Satz 1 Nr. 3 SGB VI"
+      },
+      "sachverhalt": "Die Person ist in der Rentenversicherung frei, bezieht aber keine Altersrente: 101, nicht 119.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "geburtsdatum": "1958-01-01",
+            "rvNieVersichert": "nieVersichert",
+            "rvVerzicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-01",
+      "titel": "Minijob mit 520 €",
+      "sachverhalt": "Unter der Geringfügigkeitsgrenze von 603 €: 109. Die Begründung nennt die Grenze des Jahres.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "520.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false,
+            "nennt": ["Geringfügigkeitsgrenze 2026: 12 × 603,00 € = 7.236,00 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-02",
+      "titel": "Minijob neben einer anderen Beschäftigung",
+      "sachverhalt": "Der erste Minijob neben einer Hauptbeschäftigung bleibt frei: 109.",
+      "fassungen": {
+        "ab": "1.4.0"
+      },
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "2500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "520.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.0.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "„Prüfen“ ohne Grund: Der erste Minijob neben einer Hauptbeschäftigung bleibt immer frei.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-PGR-03",
+      "titel": "„Minijob“ mit 700 €",
+      "sachverhalt": "Über der Grenze ist es kein Minijob: 101 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "700.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-04",
+      "titel": "Minijob im Stundenlohn, 500 € erwartet",
+      "sachverhalt": "Der erwartete Verdienst entscheidet: 109.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "minijob",
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "14.50",
+            "agErwartetMonat": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-05",
+      "titel": "Aushilfe bis Jahresende, 40 Arbeitstage",
+      "sachverhalt": "Zwei Monate und 40 Arbeitstage sind kurzfristig: 110.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agKurzfristigBis": "2026-12-31",
+            "agKurzfristigArbeitstage": "40",
+            "agRahmenvereinbarung": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-06",
+      "titel": "Ausbildung mit 300 €",
+      "sachverhalt": "Bis zur Geringverdienergrenze von 325 €: 121.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00",
+                "avGueltigAb": "2026-09-01"
+              }
+            ],
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-07",
+      "titel": "Ausbildung mit 1.000 €",
+      "sachverhalt": "Über 325 €: 102.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1000.00",
+                "avGueltigAb": "2026-09-01"
+              }
+            ],
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-08",
+      "titel": "Außerbetriebliche Ausbildung",
+      "sachverhalt": "In einer außerbetrieblichen Einrichtung: 122.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "122",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-09",
+      "titel": "Freiwilligendienst",
+      "sachverhalt": "Der gewöhnliche Fall der Personengruppe 123.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "freiwilligendienst"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "123",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-10",
+      "titel": "Pflichtpraktikum während des Studiums",
+      "sachverhalt": "Nur unfallversichert: 190.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "status": "student",
+            "studienArt": "vollzeit",
+            "urlaubssemester": false,
+            "fachsemester": "3"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "pflichtStudium"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-11",
+      "titel": "Vorgeschriebenes Vorpraktikum mit 800 €",
+      "sachverhalt": "Der gewöhnliche Fall der Personengruppe 105.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "pflichtVorNach",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-12",
+      "titel": "Werkstudent in den Semesterferien",
+      "sachverhalt": "Ohne Stundengrenze: 106.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "status": "student",
+            "studienArt": "vollzeit",
+            "urlaubssemester": false,
+            "fachsemester": "3"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "werkstudent",
+            "agNurSemesterferien": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-13",
+      "titel": "Werkstudent in der Vorlesungszeit, Stunden noch offen",
+      "sachverhalt": "Ob es höchstens 20 Stunden sind, ist nicht bekannt: 106 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "status": "student",
+            "studienArt": "vollzeit",
+            "urlaubssemester": false,
+            "fachsemester": "3"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "werkstudent",
+            "agNurSemesterferien": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-14",
+      "titel": "Vorruhestandsgeld",
+      "sachverhalt": "Der gewöhnliche Fall der Personengruppe 108.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "vorruhestand"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-15",
+      "titel": "Altersteilzeit",
+      "sachverhalt": "103 mit „prüfen“, ob die Voraussetzungen des Altersteilzeitgesetzes vorliegen.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agArbeitszeitmodell": "altersteilzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "103",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-16",
+      "titel": "Altersvollrente nach der Regelaltersgrenze",
+      "sachverhalt": "Rentenversicherungsfrei: 119.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "status": "ruhestand",
+            "bezugRente": true,
+            "geburtsdatum": "1958-01-01",
+            "rentenart": "altersvoll",
+            "rvVerzicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-17",
+      "titel": "Altersvollrente nach der Regelaltersgrenze mit Verzicht",
+      "sachverhalt": "Mit Verzicht auf die Freiheit: 120.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "status": "ruhestand",
+            "bezugRente": true,
+            "geburtsdatum": "1958-01-01",
+            "rentenart": "altersvoll",
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-18",
+      "titel": "Altersvollrente vor der Regelaltersgrenze",
+      "sachverhalt": "Bis zur Regelaltersgrenze rentenversicherungspflichtig: 120.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "status": "ruhestand",
+            "geburtsdatum": "1962-05-17",
+            "bezugRente": true,
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-19",
+      "titel": "Feste Stelle ohne besondere Merkmale",
+      "sachverhalt": "Der gewöhnliche Fall der Personengruppe 101.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-20",
+      "titel": "Aushilfe für vier Monate mit 80 Arbeitstagen",
+      "herkunft": {
+        "befund": "2026-11-08",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Beide Zeitgrenzen sind überschritten: 101 mit „prüfen“. Die Begründung nennt die Ursache.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "1500.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agRahmenvereinbarung": false,
+            "agKurzfristigBis": "2027-03-02",
+            "agKurzfristigArbeitstage": "80"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": [
+              "Von vornherein länger als drei Monate (bis 01.02.2027) und mehr als 70 Arbeitstage"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-21",
+      "titel": "Aushilfe einer Arbeitslosen mit 1.500 €",
+      "herkunft": {
+        "befund": "2026-11-08",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Berufsmäßig und über der Geringfügigkeitsgrenze: nicht kurzfristig, 101 mit „prüfen“. Die Begründung nennt die Ursache.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "status": "arbeitslos"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "1500.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agRahmenvereinbarung": false,
+            "agKurzfristigBis": "2026-12-31",
+            "agKurzfristigArbeitstage": "40"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": [
+              "Berufsmäßig und mit 1.500,00 € im Monat über der Geringfügigkeitsgrenze von 603,00 €"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-22",
+      "titel": "Minijob mit Beginn im Jahr 2028",
+      "sachverhalt": "Für 2028 kennt die App die Grenze nicht. Sie rät nicht, sondern bittet um Prüfung.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2028-01-04",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "520.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true,
+            "nennt": ["Für 2028 ist die Geringfügigkeitsgrenze in der App nicht hinterlegt"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-23",
+      "titel": "Heimarbeit",
+      "sachverhalt": "Ein Sonderfall, den der Fragebogen nicht abdeckt: kein Vorschlag.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agHeimarbeit": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PGR-24",
+      "titel": "Nur der Teil des Arbeitgebers liegt vor",
+      "sachverhalt": "Ohne den Teil der Person gibt es noch keinen Vorschlag.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "unvollstaendig",
+            "nennt": ["Es fehlt noch der Teil „Beschäftigte Person“."]
+          }
+        }
+      }
+    }
+  ]
+}

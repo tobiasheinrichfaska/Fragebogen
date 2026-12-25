@@ -1,7 +1,7 @@
 // Result type and user-facing issue codes of input normalisation and validation. The logic layer
 // returns codes; the UI shows ISSUE_MESSAGES (German product text).
 
-import { MAX_ROWS } from './model';
+import { MAX_ROWS, type ChoiceOption } from './model';
 
 export type IssueCode =
   | 'text.illFormed'
@@ -27,9 +27,11 @@ export type IssueCode =
   | 'number.unusual'
   | 'month.format'
   | 'month.invalid'
+  | 'month.year'
   | 'plz.format'
   | 'kldb.format'
   | 'halbeSchritte.format'
+  | 'steuerfaktor.format'
   | 'telefon.format'
   | 'email.format'
   | 'bic.format'
@@ -66,6 +68,7 @@ export type IssueCode =
   | 'rows.unknownColumn'
   | 'calendar.format'
   | 'calendar.duplicate'
+  | 'calendar.tooMany'
   | 'signature.nameMismatch';
 
 export const ISSUE_MESSAGES: Readonly<Record<IssueCode, string>> = {
@@ -94,9 +97,13 @@ export const ISSUE_MESSAGES: Readonly<Record<IssueCode, string>> = {
   'month.format':
     'Bitte einen Monat wie 03.2026 eingeben (am Handy genügen die Ziffern, z. B. 032026).',
   'month.invalid': 'Diesen Monat gibt es nicht.',
+  'month.year':
+    'Bitte das Jahr prüfen: Einen Monat vor 1800 nimmt die App nicht an. Gefragt sind nur Monat und Jahr, z. B. 03.2026.',
   'plz.format': 'Bitte eine deutsche Postleitzahl mit 5 Ziffern eingeben.',
   'kldb.format': 'Die Berufskennziffer nach der Klassifikation der Berufe 2010 hat 5 Ziffern.',
   'halbeSchritte.format': 'Bitte eine Zahl in halben Schritten eingeben, zum Beispiel 4 oder 4,5.',
+  'steuerfaktor.format':
+    'Der Faktor ist kleiner als 1 und hat höchstens drei Nachkommastellen, zum Beispiel 0,912.',
   'telefon.format':
     'Bitte eine Telefonnummer mit Vorwahl eingeben, zum Beispiel 0721 123456 oder +49 721 123456.',
   'email.format': 'Bitte eine E-Mail-Adresse wie name@beispiel.de eingeben.',
@@ -140,7 +147,7 @@ export const ISSUE_MESSAGES: Readonly<Record<IssueCode, string>> = {
     'Diese Betriebsnummer gibt es nicht: Die ersten drei Ziffern sind 001 bis 099 oder größer als 110.',
   'betriebsnummer.checksum': 'Die Betriebsnummer stimmt nicht (Prüfziffer).',
   'choice.unknown': 'Bitte eine der angebotenen Möglichkeiten wählen.',
-  'choice.exclusive': 'Bitte „keiner davon“ nur allein wählen.',
+  'choice.exclusive': 'Bitte „{exclusive}“ nur allein wählen.',
   'choice.notInList':
     'Diese Angabe steht nicht in der amtlichen Liste. Bitte einen Eintrag aus den Vorschlägen wählen.',
   'rows.tooMany': 'Die Tabelle hat zu viele Zeilen (höchstens {maxRows}).',
@@ -148,6 +155,8 @@ export const ISSUE_MESSAGES: Readonly<Record<IssueCode, string>> = {
   'rows.unknownColumn': 'Eine Tabellenzeile enthält eine unbekannte Spalte.',
   'calendar.format': 'Ein Kalendertag ist fehlerhaft eingetragen.',
   'calendar.duplicate': 'Ein Kalendertag ist doppelt eingetragen.',
+  'calendar.tooMany':
+    'Es sind mehr Tage markiert, als ein Monat hat. Bitte die Tage außerhalb dieses Monats entfernen.',
   'signature.nameMismatch': 'Der getippte Name weicht vom angegebenen Namen ab. Bitte prüfen.',
 };
 
@@ -172,12 +181,42 @@ export interface IssueBounds {
   step?: number;
   minDate?: string;
   maxDate?: string;
+  /** The field's options: the one chosen only alone is named. */
+  options?: readonly ChoiceOption[];
 }
 
 const germanNumber = (value: number | undefined) =>
   value === undefined ? '' : String(value).replace('.', ',');
 const germanDay = (value: string | undefined) =>
   value === undefined ? '' : value === 'today' ? 'heute' : value.split('-').reverse().join('.');
+
+/** How many details of one kind a line names. */
+const MAX_DETAILS_NAMED = 10;
+
+/** The first details and how many more: a crafted file must not flood the screen (audit 2026-12-24). */
+export function firstNamed(details: readonly string[]): string[] {
+  const more = details.length - MAX_DETAILS_NAMED;
+  return more > 0
+    ? [...details.slice(0, MAX_DETAILS_NAMED), `… und ${more} weitere`]
+    : [...details];
+}
+
+/** A text of at most `max` characters: a crafted file may name something with one of any length. */
+export function shortened(text: string, max: number): string {
+  if (text.length <= max) return text;
+  // Cut by characters, not inside a surrogate pair.
+  const start = Array.from(text.slice(0, 2 * max + 1));
+  return start.length <= max ? text : `${start.slice(0, max).join('')}…`;
+}
+
+/** How much of a label a message repeats; those of the published forms are shorter. */
+const MAX_LABEL_LENGTH = 200;
+export const shortLabel = (label: string): string => shortened(label, MAX_LABEL_LENGTH);
+
+/** A message with its details in brackets, as people read it: „Text (a, b)“; none, no brackets. */
+export function withDetail(text: string, detail: readonly string[]): string {
+  return detail.length > 0 ? `${text} (${detail.join(', ')})` : text;
+}
 
 /** The German message of an issue, with the field's bounds filled in (e.g. „Höchstens 30 Zeichen.“). */
 export function issueMessage(issue: IssueCode, bounds: IssueBounds = {}): string {
@@ -188,5 +227,9 @@ export function issueMessage(issue: IssueCode, bounds: IssueBounds = {}): string
     .replace('{max}', germanNumber(bounds.max))
     .replace('{step}', germanNumber(bounds.step))
     .replace('{minDate}', germanDay(bounds.minDate))
-    .replace('{maxDate}', germanDay(bounds.maxDate));
+    .replace('{maxDate}', germanDay(bounds.maxDate))
+    .replace(
+      '{exclusive}',
+      bounds.options?.find((option) => option.exclusive === true)?.label ?? 'diese Antwort',
+    );
 }

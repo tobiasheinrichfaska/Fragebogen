@@ -211,6 +211,57 @@ test('MT-106: a birth date outside the bounds', async ({ page }) => {
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-23 (cycle 8): „Zurück“ used to drop what the step had typed, without a word.
+test('„Zurück“ keeps what the step has typed, or says why it cannot', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-07T10:00:00+01:00'));
+  const { found, app } = await openTestApp(page, 'sofortmeldung-person-ab-geburtsdatum');
+  await expect.poll(() => heading(app)).toBe(BIRTH);
+  await input(app).fill('17.05.1990');
+  await press(app, 'Zurück');
+  await expect.poll(() => heading(app)).not.toBe(BIRTH);
+  await press(app, 'Weiter');
+  await expect.poll(() => heading(app)).toBe(BIRTH);
+  await expect(input(app)).toHaveValue('17.05.1990');
+  await input(app).fill('31.12.1875');
+  await press(app, 'Zurück');
+  await expect(app.locator('.question .field-error')).toHaveText(
+    'Das Datum liegt zu weit zurück – frühestens 01.01.1876.',
+  );
+  await expect.poll(() => heading(app)).toBe(BIRTH);
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-23: the dot set again after a correction threw the cursor to the end, and the next
+// Backspace deleted the year.
+test('the cursor stays where a date is corrected', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-07T10:00:00+01:00'));
+  const { found, app } = await openTestApp(page, 'sofortmeldung-person-ab-geburtsdatum');
+  await expect.poll(() => heading(app)).toBe(BIRTH);
+  const date = input(app);
+  const caretTo = (position: number) =>
+    date.evaluate((element, to) => {
+      const field = element as HTMLInputElement;
+      field.focus();
+      field.setSelectionRange(to, to);
+    }, position);
+
+  // Typed on the German keypad of an iPhone: the comma leads on behind the dot.
+  await date.pressSequentially('17,05,1990');
+  await expect(date).toHaveValue('17.05.1990');
+  await caretTo('17.'.length);
+  await page.keyboard.press('Backspace');
+  await expect(date).toHaveValue('17.05.1990');
+  await page.keyboard.press('Backspace');
+  await expect(date).toHaveValue('1.05.1990');
+  await page.keyboard.type('8');
+  await expect(date).toHaveValue('18.05.1990');
+  // Delete at the dot goes on behind it.
+  await page.keyboard.press('Delete');
+  await page.keyboard.press('Delete');
+  await expect(date).toHaveValue('18.5.1990');
+  await expectQuiet(page, found);
+});
+
 test('MT-134: a birth date typed with a two-digit year gets its century', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-07T10:00:00+01:00'));
   const { found, app } = await openTestApp(page, 'sofortmeldung-person-ab-geburtsdatum');
@@ -309,18 +360,14 @@ test('MT-107: check hints on the insurance number and a postcode abroad', async 
   await expectQuiet(page, found);
 });
 
-test('MT-108: hours, degree of disability and number plate (drafts)', async ({ page }) => {
+test('MT-108: hours, degree of disability and number plate', async ({ page }) => {
   // The employer of a part-time job is past the working time already; it is changed here.
   const { found, app } = await openTestApp(
     page,
     'personalfragebogen-teilzeit-berufskennziffer-offen',
   );
   const pfb = formFields('personalfragebogen', true);
-  const seen: string[] = [];
-  const at = async (text: string) => {
-    await expect.poll(() => heading(app)).toBe(text);
-    seen.push(text);
-  };
+  const at = (text: string) => expect.poll(() => heading(app)).toBe(text);
   await answerUntil(app, pfb, {}, 'agArbeitszeitmodell');
   await at('Wie ist die Arbeitszeit vereinbart?');
   await next(app, 'feste Stunden an festen Wochentagen');
@@ -335,14 +382,13 @@ test('MT-108: hours, degree of disability and number plate (drafts)', async ({ p
   await expect(error).toHaveText('Höchstens 24.');
   await type(app, '11');
   await expect(warning(app, 'Ungewöhnlich hoher Wert – bitte prüfen.')).toBeVisible();
-  // Required because it is ticked.
+  // The days between are not asked; Friday is required because it is ticked.
   await at('Wie viele Stunden arbeitet die Person am Freitag?');
   await expect(input(app)).toHaveValue('');
   await expect(app.getByRole('button', { name: 'Weiter', exact: true })).toBeDisabled();
   await type(app, '4');
-  for (const day of ['Dienstag', 'Mittwoch', 'Donnerstag', 'Samstag', 'Sonntag']) {
-    expect(seen).not.toContain(`Wie viele Stunden arbeitet die Person am ${day}?`);
-  }
+  // Nor are Saturday and Sunday.
+  await at('Gibt es ein Wertguthaben (Langzeitkonto, zum Beispiel für ein Sabbatical)?');
 
   await answerUntil(app, pfb, {}, 'agSchwerbehinderung');
   await next(app, 'einem schwerbehinderten Menschen gleichgestellt');

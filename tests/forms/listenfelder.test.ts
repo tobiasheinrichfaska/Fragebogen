@@ -1,4 +1,4 @@
-// Official DEÜV lists in the drafts (Tobias 2026-10-30): state of a foreign address, name prefix and
+// Official DEÜV lists in the forms (Tobias 2026-10-30): state of a foreign address, name prefix and
 // suffix are chosen from the tables; street and house number apart. Country of birth and nationality
 // (Tobias 2026-11-01): yes/no for Germany first, then a search list where free text is allowed with a
 // warning. The same ids in the newest Sofortmeldung and the Personalfragebogen, so they are taken

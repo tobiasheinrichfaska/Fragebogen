@@ -1,0 +1,282 @@
+{
+  "titel": "Dienstwagen: Privatnutzung nicht erlaubt",
+  "herkunft": {
+    "befund": "2026-12-23",
+    "grundlage": "BMF-Schreiben vom 03.03.2022 Rz. 11, 19"
+  },
+  "fassungen": {
+    "ab": "1.2.0"
+  },
+  "vorlagen": {
+    "Verbrenner, nicht privat": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "verbrenner",
+        "agPrivatnutzung": false,
+        "agErsteTaetigkeitsstaette": "ja"
+      }
+    },
+    "Elektroauto, nicht privat": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "elektro",
+        "agListenpreis": "40000.00",
+        "agSonderausstattung": "1000.00",
+        "agPrivatnutzung": false,
+        "agErsteTaetigkeitsstaette": "ja"
+      }
+    },
+    "Elektroauto für 50.000 €, nicht privat": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "elektro",
+        "agListenpreis": "50000.00",
+        "agSonderausstattung": "0.00",
+        "agPrivatnutzung": false,
+        "agErsteTaetigkeitsstaette": "ja"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "DW-PV-01",
+      "titel": "Verbrenner, auch der Arbeitsweg nicht erlaubt",
+      "sachverhalt": "Ohne Privatnutzung entfällt der Ansatz vom Listenpreis, wenn das Verbot belegt ist. Für den Arbeitsweg fällt nichts an.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Verbrenner, nicht privat",
+          "antworten": {
+            "agFahrtenWohnung": false
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "pruefen": true,
+            "nenntNicht": ["0,03 %"]
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.1.0",
+            "bis": "1.1.0"
+          },
+          "fehler": "Schlug 1 % ohne Prüfvermerk vor, obwohl die Privatnutzung verboten ist.",
+          "erwartet": {
+            "vorschlaege": {
+              "ansatz": {
+                "wert": "1 %",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "DW-PV-02",
+      "titel": "Verbrenner, nur der Arbeitsweg erlaubt",
+      "sachverhalt": "Ohne Privatnutzung entfällt der Ansatz vom Listenpreis, wenn das Verbot belegt ist. Für den Arbeitsweg bleiben 0,03 % je Entfernungskilometer.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Verbrenner, nicht privat",
+          "antworten": {
+            "agFahrtenWohnung": true
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "pruefen": true,
+            "nennt": ["0,03 %"]
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.1.0",
+            "bis": "1.1.0"
+          },
+          "fehler": "Schlug 1 % ohne Prüfvermerk vor, obwohl die Privatnutzung verboten ist.",
+          "erwartet": {
+            "vorschlaege": {
+              "ansatz": {
+                "wert": "1 %",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "DW-PV-03",
+      "titel": "Elektroauto von 2025, auch der Arbeitsweg nicht erlaubt",
+      "sachverhalt": "Ohne Privatnutzung entfällt der Ansatz vom Listenpreis, wenn das Verbot belegt ist. Für den Arbeitsweg fällt nichts an.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, nicht privat",
+          "antworten": {
+            "agFahrtenWohnung": false,
+            "agAnschaffung": "2025-07-01",
+            "agErstUeberlassung": "2025-07-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "pruefen": true,
+            "nenntNicht": ["0,03 %"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-PV-04",
+      "titel": "Elektroauto von 2025, nur der Arbeitsweg erlaubt",
+      "sachverhalt": "Ohne Privatnutzung entfällt der Ansatz vom Listenpreis, wenn das Verbot belegt ist. Für den Arbeitsweg bleiben 0,03 % je Entfernungskilometer.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, nicht privat",
+          "antworten": {
+            "agFahrtenWohnung": true,
+            "agAnschaffung": "2025-07-01",
+            "agErstUeberlassung": "2025-07-01",
+            "agErstUeberlassungPrivat": "2025-07-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "pruefen": true,
+            "nennt": ["0,03 %"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-PV-05",
+      "titel": "Elektroauto von 2018, auch der Arbeitsweg nicht erlaubt",
+      "sachverhalt": "Ohne Privatnutzung entfällt der Ansatz vom Listenpreis, wenn das Verbot belegt ist. Für den Arbeitsweg fällt nichts an.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, nicht privat",
+          "antworten": {
+            "agFahrtenWohnung": false,
+            "agAnschaffung": "2018-12-31",
+            "agErstUeberlassung": "2018-12-31"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "pruefen": true,
+            "nenntNicht": ["0,03 %"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-PV-06",
+      "titel": "Elektroauto von 2018, nur der Arbeitsweg erlaubt",
+      "sachverhalt": "Ohne Privatnutzung entfällt der Ansatz vom Listenpreis, wenn das Verbot belegt ist. Für den Arbeitsweg bleiben 0,03 % je Entfernungskilometer.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, nicht privat",
+          "antworten": {
+            "agFahrtenWohnung": true,
+            "agAnschaffung": "2018-12-31",
+            "agErstUeberlassung": "2018-12-31",
+            "agErstUeberlassungPrivat": "2018-12-31"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "pruefen": true,
+            "nennt": ["0,03 %"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-PV-07",
+      "titel": "Elektroauto für 50.000 €, gar keine private Fahrt erlaubt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "BMF-Schreiben vom 05.11.2021 Rz. 22"
+      },
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "sachverhalt": "Der Tag der ersten Überlassung wird hier nicht gefragt; der Ansatz entfällt trotzdem.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto für 50.000 €, nicht privat",
+          "antworten": {
+            "agFahrtenWohnung": false
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt"
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-PV-08",
+      "titel": "Elektroauto für 50.000 €, Arbeitsweg seit 2018 erlaubt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "BMF-Schreiben vom 05.11.2021 Rz. 22"
+      },
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "sachverhalt": "Der Ansatz entfällt. Ob der Listenpreis für den Arbeitsweg nur zum Teil zählt, hängt auch vom Tag der ersten Überlassung ab.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto für 50.000 €, nicht privat",
+          "antworten": {
+            "agFahrtenWohnung": true,
+            "agErstUeberlassungPrivat": "2018-04-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "entfällt",
+            "nennt": ["Tag der ersten Überlassung"]
+          }
+        }
+      }
+    }
+  ]
+}

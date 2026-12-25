@@ -12,11 +12,14 @@ import type { Condition, FieldDefinition, FormDefinition } from './model';
 export const EXPORT_FORMAT = 'fragebogen.export';
 export const EXPORT_TARGETS = ['LuG'] as const;
 export type ExportTarget = (typeof EXPORT_TARGETS)[number];
-/** How a value is written: as stored text, date TT.MM.JJJJ, month MM/JJJJ, decimal comma, J/N. */
-export const EXPORT_FORMATS = ['text', 'date', 'month', 'decimal', 'jn'] as const;
+/**
+ * How a value is written: as stored text, date TT.MM.JJJJ, month MM/JJJJ, decimal comma, J/N, or a
+ * tax factor typed as free text ("0,912" or "0.912", § 39f EStG) with a comma.
+ */
+export const EXPORT_FORMATS = ['text', 'date', 'month', 'decimal', 'jn', 'factor'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
 
-/** One value: exactly one source, then slice, map and format in this order. */
+/** One value: exactly one source, then slice, spelling, map and format in this order. */
 export interface ExportValue {
   /** Answer of a top-level field of any role (current parts; hidden counts as empty). */
   field?: string;
@@ -30,18 +33,27 @@ export interface ExportValue {
   input?: string;
   /** The first of these sources that yields a value, e.g. the exact count behind "mehr als 3". */
   first?: ExportValue[];
+  /** Total of number or amount fields, two decimals (e.g. the hours of the fixed days); unanswered
+   * ones are left out, without any answer it is empty. */
+  sum?: string[];
   /** The value counts only while this holds (over the questionnaire's answers); otherwise it is empty,
    * so inside `first` the next source is tried, e.g. the original start of a change of employment. */
   when?: Condition;
   /** Written as is, but with a note to check (keyed by the value before `map`). */
   notes?: Record<string, string>;
+  /** The note of every value `notes` does not name, e.g. the week a number of holidays is based on. */
+  note?: string;
   /** Characters [start, end) of the value, e.g. one digit of the Beitragsgruppen. */
   slice?: [number, number];
   /** List-backed choice: one of the entry's codes (e.g. "laenderkennzeichen") instead of its id. */
   code?: string;
   /** Stored value (choice id, "true"/"false" for yes/no) → target text; unmapped values are reported. */
   map?: Record<string, string>;
+  /** Values the program spells differently → its spelling; every other value stays as it is. */
+  spelling?: Record<string, string>;
   format?: ExportFormat;
+  /** Characters the target field takes; a longer value is reported, never written. */
+  maxLength?: number;
   /** Inside a combination field: may stay empty (the program fills it, e.g. a state name). */
   optional?: boolean;
   /**
@@ -59,11 +71,27 @@ export interface ExportField {
   values: ExportValue[];
 }
 
+/**
+ * A record that belongs to a kind of employment (an insurer, a flat tax). The answer names the kind,
+ * the proposal may come out otherwise; where they differ, the record is left out and named, so the
+ * file never contradicts itself. A proposal in neither list, or none, leaves it to the answer.
+ */
+export interface ProposalFit {
+  derivation: string;
+  /** The answer that asks for the record. */
+  when: Condition;
+  /** Proposals that ask for the record. */
+  for: string[];
+  /** Proposals it must not go with. */
+  against: string[];
+}
+
 export interface ExportRecord {
   /** The program's mask path: menu items and mask, separated by "|". */
   mask: string;
   /** Written only while this condition (any role) holds. */
   when?: Condition;
+  fits?: ProposalFit;
   fields: ExportField[];
 }
 
@@ -146,7 +174,7 @@ export function subFields(name: string): string[] {
 const MAP_KEY = /^[^\n]{1,64}$/;
 const SPECIAL = /^\d{1,5};\s*[A-Za-z]+;[^\n]*$/;
 
-const SOURCES = 'needs exactly one of field, derivation, const, blank, input, first';
+const SOURCES = 'needs exactly one of field, derivation, const, blank, input, first, sum';
 const MAX_FIRST_DEPTH = 2;
 
 function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportValue | undefined {
@@ -157,12 +185,16 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
     'blank',
     'input',
     'first',
+    'sum',
     'when',
     'notes',
+    'note',
     'slice',
     'code',
     'map',
+    'spelling',
     'format',
+    'maxLength',
     'optional',
     'companion',
   ]);
@@ -184,7 +216,12 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
       : depth >= MAX_FIRST_DEPTH
         ? d.report(`${path}.first`, 'nested too deeply')
         : d.array(o.first, `${path}.first`, (v, p) => decodeValue(d, v, p, depth + 1), 1);
+  const sum =
+    o.sum === undefined
+      ? undefined
+      : d.array(o.sum, `${path}.sum`, (v, p) => d.string(v, p, ID), 1);
   const when = o.when === undefined ? undefined : decodeCondition(d, o.when, `${path}.when`, 0);
+  const note = o.note === undefined ? undefined : d.string(o.note, `${path}.note`);
   const notes =
     o.notes === undefined
       ? undefined
@@ -202,12 +239,20 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
       : d.record(o.map, `${path}.map`, MAP_KEY, (v, p) =>
           typeof v === 'string' ? v : d.report(p, 'expected a string'),
         );
+  const spelling =
+    o.spelling === undefined
+      ? undefined
+      : d.record(o.spelling, `${path}.spelling`, MAP_KEY, (v, p) =>
+          typeof v === 'string' && v !== '' ? v : d.report(p, 'expected a text'),
+        );
   const format =
     o.format === undefined ? undefined : d.literal(o.format, `${path}.format`, EXPORT_FORMATS);
+  const maxLength =
+    o.maxLength === undefined ? undefined : d.integer(o.maxLength, `${path}.maxLength`, 1);
   const optional = o.optional === undefined ? undefined : d.boolean(o.optional, `${path}.optional`);
   const companion =
     o.companion === undefined ? undefined : d.boolean(o.companion, `${path}.companion`);
-  const given = [o.field, o.derivation, o.const, o.blank, o.input, o.first];
+  const given = [o.field, o.derivation, o.const, o.blank, o.input, o.first, o.sum];
   if (given.filter((s) => s !== undefined).length !== 1) d.report(path, SOURCES);
   if (slice !== undefined && (slice.length !== 2 || (slice[0] ?? 0) >= (slice[1] ?? 0))) {
     d.report(`${path}.slice`, 'expected [start, end) with start < end');
@@ -219,15 +264,32 @@ function decodeValue(d: Decoder, raw: unknown, path: string, depth = 0): ExportV
     ...(blank === undefined ? {} : { blank }),
     ...(input === undefined ? {} : { input }),
     ...(first === undefined ? {} : { first }),
+    ...(sum === undefined ? {} : { sum }),
     ...(when === undefined ? {} : { when }),
     ...(notes === undefined ? {} : { notes }),
+    ...(note === undefined ? {} : { note }),
     ...(slice === undefined ? {} : { slice: [slice[0] ?? 0, slice[1] ?? 0] as [number, number] }),
     ...(code === undefined ? {} : { code }),
     ...(map === undefined ? {} : { map }),
+    ...(spelling === undefined ? {} : { spelling }),
     ...(format === undefined ? {} : { format }),
+    ...(maxLength === undefined ? {} : { maxLength }),
     ...(optional === undefined ? {} : { optional }),
     ...(companion === undefined ? {} : { companion }),
   };
+}
+
+function decodeFit(d: Decoder, raw: unknown, path: string): ProposalFit | undefined {
+  const o = d.object(raw, path, ['derivation', 'when', 'for', 'against']);
+  if (!o) return undefined;
+  const derivation = d.string(o.derivation, `${path}.derivation`, ID);
+  const when = decodeCondition(d, o.when, `${path}.when`, 0);
+  const values = (list: unknown, at: string) =>
+    d.array(list, at, (v, p) => d.string(v, p, MAP_KEY));
+  const wanted = values(o.for, `${path}.for`);
+  const against = values(o.against, `${path}.against`);
+  if (!derivation || !when || !wanted || !against) return undefined;
+  return { derivation, when, for: wanted, against };
 }
 
 function decodeInput(d: Decoder, raw: unknown, path: string): ExportInput | undefined {
@@ -371,10 +433,11 @@ function decodeMapping(d: Decoder, raw: unknown, path: string): ExportMapping | 
     o.records,
     `${path}.records`,
     (v, p) => {
-      const r = d.object(v, p, ['mask', 'when', 'fields']);
+      const r = d.object(v, p, ['mask', 'when', 'fits', 'fields']);
       if (!r) return undefined;
       const mask = d.string(r.mask, `${p}.mask`);
       const when = r.when === undefined ? undefined : decodeCondition(d, r.when, `${p}.when`, 0);
+      const fits = r.fits === undefined ? undefined : decodeFit(d, r.fits, `${p}.fits`);
       const fields = d.array(
         r.fields,
         `${p}.fields`,
@@ -390,7 +453,12 @@ function decodeMapping(d: Decoder, raw: unknown, path: string): ExportMapping | 
         1,
       );
       if (mask === undefined || fields === undefined) return undefined;
-      return { mask, ...(when === undefined ? {} : { when }), fields };
+      return {
+        mask,
+        ...(when === undefined ? {} : { when }),
+        ...(fits === undefined ? {} : { fits }),
+        fields,
+      };
     },
     1,
   );
@@ -460,6 +528,44 @@ function inputIdsIn(value: ExportValue): string[] {
   ];
 }
 
+/** Field types stored as ISO 8601 (YYYY-MM-DD, YYYY-MM). */
+const ISO_DATE_TYPES: ReadonlySet<string> = new Set(['date', 'month']);
+
+/**
+ * Whether the value would write a stored date as it is (ISO 8601) — the program expects TT.MM.JJJJ
+ * or MM/JJJJ (audit 2026-12-23, finding 9; months too, cycle 3 finding 4). A date or month field, a
+ * proposal with a rule taking its value from one, or a `first` with such a member; `slice` or `map`
+ * make it no date any more.
+ */
+function writesRawDate(
+  value: ExportValue,
+  fields: ReadonlyMap<string, FieldDefinition>,
+  definition: FormDefinition,
+): boolean {
+  if (value.format === 'date' || value.format === 'month') return false;
+  if (value.slice !== undefined || value.map !== undefined) return false;
+  const isoDate = (id: string) => ISO_DATE_TYPES.has(fields.get(id)?.type ?? '');
+  if (value.field !== undefined) return isoDate(value.field);
+  if (value.derivation !== undefined) {
+    const derivation = (definition.derivations ?? []).find((d) => d.id === value.derivation);
+    return (derivation?.rules ?? []).some(
+      (rule) => rule.valueFrom !== undefined && isoDate(rule.valueFrom),
+    );
+  }
+  return (value.first ?? []).some((inner) => writesRawDate(inner, fields, definition));
+}
+
+function rawDateProblem(
+  value: ExportValue,
+  path: string,
+  fields: ReadonlyMap<string, FieldDefinition>,
+  definition: FormDefinition,
+): DecodeIssue[] {
+  return writesRawDate(value, fields, definition)
+    ? [{ path, message: 'a date needs format "date" (or "month")' }]
+    : [];
+}
+
 function valueProblems(
   value: ExportValue,
   path: string,
@@ -485,6 +591,11 @@ function valueProblems(
   (value.first ?? []).forEach((inner, i) => {
     issues.push(...valueProblems(inner, `${path}.first[${i}]`, fields, definition, inputs));
   });
+  for (const id of value.sum ?? []) {
+    const field = fields.get(id);
+    if (!field) report(`unknown field "${id}"`);
+    else if (field.type !== 'number' && field.type !== 'money') report(`"${id}" is no number`);
+  }
   if (value.field !== undefined) {
     const field = fields.get(value.field);
     if (!field) report(`unknown field "${value.field}"`);
@@ -557,9 +668,20 @@ export function checkExportMapping(
   });
   for (const [key, value] of Object.entries(mapping.employee)) {
     issues.push(...valueProblems(value, `$.employee.${key}`, fields, definition, inputs));
+    issues.push(...rawDateProblem(value, `$.employee.${key}`, fields, definition));
   }
   mapping.records.forEach((record, r) => {
     if (record.when) checkCondition(record.when, `$.records[${r}].when`);
+    if (record.fits) {
+      const { derivation, when } = record.fits;
+      if (!(definition.derivations ?? []).some((d) => d.id === derivation)) {
+        issues.push({
+          path: `$.records[${r}].fits.derivation`,
+          message: `unknown derivation "${derivation}"`,
+        });
+      }
+      checkCondition(when, `$.records[${r}].fits.when`);
+    }
     record.fields.forEach((field, f) => {
       const subs = subFields(field.name).length;
       if (field.values.length !== subs) {
@@ -577,6 +699,7 @@ export function checkExportMapping(
             definition,
             inputs,
           ),
+          ...rawDateProblem(value, `$.records[${r}].fields[${f}].values[${v}]`, fields, definition),
         );
       });
     });

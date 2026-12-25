@@ -8,13 +8,15 @@ import { formatGermanDate } from './dates';
 import { placeholderIds } from './display';
 import { describeHint } from './hints';
 import { fieldDependencies } from './dependencies';
-import { describeFieldRules, fieldsById } from './form';
+import { describeFieldRules, fieldLabel, fieldLabelIn, fieldsById, roleLabel } from './form';
 import { isTestVersion, type RegisteredForm } from './formRegistry';
-import { describeRule } from './derivations';
+import { describeRule, RARE_CASE } from './derivations';
 import { optionsOf, REFERENCE_LISTS } from './options';
 import { describeRevised, describeValidity } from './validity';
 import type {
   AcknowledgementKind,
+  ChoiceOption,
+  CommonCase,
   Condition,
   DateBound,
   FieldDefinition,
@@ -86,8 +88,8 @@ const STATUS_LABELS: Readonly<Record<CatalogueStatus, string>> = {
 };
 
 const TEST_VERSION_LABEL =
-  'Eingefrorene Testfassung (0.x): darf vor dem ersten Release gelöscht werden, solange kein ' +
-  'echter Fragebogen damit ausgefüllt wurde';
+  'Eingefrorene Testfassung (0.x): darf entfernt werden, sobald keine Fragebögen mehr mit ihr ' +
+  'unterwegs sind';
 
 function statusLabel(status: CatalogueStatus, version: string): string {
   return status === 'published' && isTestVersion(version)
@@ -108,14 +110,6 @@ function table(header: readonly string[], rows: readonly (readonly string[])[]):
   return [row(header), row(header.map(() => '---')), ...rows.map(row)];
 }
 
-function fieldLabel(definition: FormDefinition, id: string): string {
-  return fieldsById(definition).get(id)?.label ?? id;
-}
-
-function roleLabel(definition: FormDefinition, id: string): string {
-  return definition.roles.find((role) => role.id === id)?.label ?? id;
-}
-
 function initialLabel(field: FieldDefinition, initial: boolean | string): string {
   if (typeof initial === 'boolean') return initial ? 'Ja' : 'Nein';
   return optionsOf(field).find((option) => option.id === initial)?.label ?? initial;
@@ -125,6 +119,7 @@ export const TEXT_FORMAT_LABELS: Readonly<Record<TextFormat, string>> = {
   postleitzahlDe: 'deutsche Postleitzahl (5 Ziffern)',
   kldb2010: 'Berufskennziffer KldB 2010 (5 Ziffern)',
   halbeSchritte: 'Zahl in halben Schritten (z. B. 4,5)',
+  steuerfaktor: 'Faktor kleiner als 1 (z. B. 0,912)',
   telefon: 'Telefonnummer mit Vorwahl',
   email: 'E-Mail-Adresse',
   bic: 'BIC (8 oder 11 Stellen)',
@@ -138,6 +133,17 @@ export const TEXT_FORMAT_LABELS: Readonly<Record<TextFormat, string>> = {
 
 const germanNumber = (value: number) => String(value).replace('.', ',');
 const germanBound = (bound: DateBound) => (bound === 'today' ? 'heute' : formatGermanDate(bound));
+
+/**
+ * An answer as the reviewer reads it; one offered only under a condition says so
+ * (optionConditions.ts, 2026-11-13). The flow plan says the same.
+ */
+export function optionText(option: ChoiceOption, when: (condition: Condition) => string): string {
+  return (
+    (option.showIf ? `${option.label} (nur wenn ${when(option.showIf)})` : option.label) +
+    (option.exclusive === true ? ' (nur allein wählbar)' : '')
+  );
+}
 
 function fieldKind(
   field: FieldDefinition,
@@ -165,11 +171,7 @@ function fieldKind(
   if (field.maxDate !== undefined) kind += `, spätestens ${germanBound(field.maxDate)}`;
   for (const rule of describeDateOrderRules(field, label)) kind += `, ${rule}`;
   if (field.options) {
-    // An answer offered only under a condition says so (optionConditions.ts, 2026-11-13).
-    const shown = field.options.map((option) =>
-      option.showIf ? `${option.label} (nur wenn ${when(option.showIf)})` : option.label,
-    );
-    kind += `: ${shown.join(', ')}`;
+    kind += `: ${field.options.map((option) => optionText(option, when)).join(', ')}`;
   }
   const list = field.optionsFrom === undefined ? undefined : REFERENCE_LISTS[field.optionsFrom];
   if (list)
@@ -178,6 +180,10 @@ function fieldKind(
     field.suggestionsFrom === undefined ? undefined : REFERENCE_LISTS[field.suggestionsFrom];
   if (hints)
     kind += `, Vorschläge aus der Liste „${hints.title}“ (${hints.options.length} Einträge; ${hints.source}); freie Eingabe mit Hinweis`;
+  else if (field.suggestionsFrom !== undefined)
+    kind += `, Vorschläge aus der Angabe „${label(field.suggestionsFrom)}“; freie Eingabe möglich`;
+  if (field.carryFrom !== undefined)
+    kind += `, Wert des Vormonats aus der Spalte „${label(field.carryFrom)}“; wird nur angezeigt, nie eingegeben`;
   if (field.computed) kind += ` (berechnet: ${field.computed.fn})`;
   if (field.initial !== undefined) kind += `; vorbelegt: ${initialLabel(field, field.initial)}`;
   if (field.masterData !== undefined)
@@ -200,9 +206,14 @@ function fieldKind(
 function shownPlaceholders(definition: FormDefinition, text: string): string {
   const fields = fieldsById(definition);
   return placeholderIds(text).reduce(
-    (out, id) => out.replace(`{${id}}`, `„‹${fields.get(id)?.label ?? id}›“`),
+    (out, id) => out.replace(`{${id}}`, `„‹${fieldLabelIn(fields, id)}›“`),
     text,
   );
+}
+
+/** The columns of every table; ids are unique in a form. */
+function allColumns(definition: FormDefinition): FieldDefinition[] {
+  return definition.sections.flatMap((s) => s.fields.flatMap((field) => field.columns ?? []));
 }
 
 function fieldRows(definition: FormDefinition, field: FieldDefinition, prefix = ''): string[][] {
@@ -230,7 +241,7 @@ function fieldRows(definition: FormDefinition, field: FieldDefinition, prefix = 
             )
             .join(', sonst ')}`,
         ]),
-    ...(field.explainer === undefined ? [] : [`Erklärvideo: ${field.explainer}`]),
+    ...(field.explainer === undefined ? [] : [`Hilfeseite: ${field.explainer}`]),
   ].join('\n');
   const source = field.fromRole && fieldsById(definition).get(field.fromRole.field);
   const availability = [
@@ -252,24 +263,38 @@ function fieldRows(definition: FormDefinition, field: FieldDefinition, prefix = 
       : []),
     ...(field.because === undefined ? [] : [`Warum: ${field.because}`]),
   ].join('\n');
+  const labelOf = (id: string) =>
+    allColumns(definition).find((column) => column.id === id)?.label ?? fieldLabel(definition, id);
   const own = [
     name,
     roleLabel(definition, field.role),
-    fieldKind(
-      field,
-      (id) => fieldsById(definition).get(id)?.label ?? id,
-      (condition) => describeCondition(condition, fieldsById(definition)),
-    ),
+    fieldKind(field, labelOf, (condition) => describeCondition(condition, fieldsById(definition))),
     availability,
     requirement,
     field.purpose,
   ];
-  return [own, ...(field.columns ?? []).flatMap((column) => fieldRows(definition, column, '– '))];
+  const columns = field.columns ?? [];
+  // A further page asks its columns under a question and help text of its own.
+  const pages = (field.pages ?? []).map((page) => [
+    [
+      `– Weitere Seite der Tabelle (${page.id})`,
+      `Frage: ${shownPlaceholders(definition, page.question)}`,
+      ...(page.help === undefined ? [] : [`Hilfe: ${shownPlaceholders(definition, page.help)}`]),
+    ].join('\n'),
+    roleLabel(definition, field.role),
+    `Spalten: ${page.columns
+      .map((id) => `„${columns.find((column) => column.id === id)?.label ?? id}“`)
+      .join(', ')}`,
+    'sobald die Tabelle Zeilen hat',
+    '–',
+    '–',
+  ]);
+  return [own, ...columns.flatMap((column) => fieldRows(definition, column, '– ')), ...pages];
 }
 
 /**
  * Answers that rest on others, as an indented list: a child sits under the parent of the deepest
- * level it depends on and is asked right after it.
+ * level it depends on. The list shows what opens what; the interview asks in form order.
  */
 function dependencyTree(definition: FormDefinition): string[] {
   const dependencies = fieldDependencies(definition);
@@ -300,9 +325,9 @@ function dependencyTree(definition: FormDefinition): string[] {
   if (roots.length === 0) return ['Alle Angaben sind unabhängig voneinander.'];
   for (const root of roots) visit(root.fieldId, 0);
   return [
-    'Eingerückte Angaben beruhen auf der Angabe darüber und werden direkt nach ihr abgefragt. Fällt ' +
-      'die Voraussetzung später weg, bleibt die Antwort bis zur Unterschrift erhalten (sie kommt ' +
-      'zurück, wenn die Voraussetzung wieder gilt), wird aber nicht mit unterschrieben.',
+    'Eingerückte Angaben beruhen auf der Angabe darüber und werden erst abgefragt, wenn diese sie ' +
+      'öffnet, in der Reihenfolge des Formulars. Fällt die Voraussetzung später ' +
+      'weg, bleibt die Antwort bis zur Unterschrift erhalten (sie kommt zurück, wenn die Voraussetzung wieder gilt), wird aber nicht mit unterschrieben.',
     '',
     ...lines,
     '',
@@ -310,8 +335,11 @@ function dependencyTree(definition: FormDefinition): string[] {
   ];
 }
 
+/** When a role that only prefills is needed; the flow plan says the same. */
+export const PREFILLS_ONLY = 'freiwillig – belegt nur Angaben der anderen vor';
+
 function roleRequired(definition: FormDefinition, role: RoleDefinition): string {
-  if (role.prefills === true) return 'freiwillig – belegt nur Angaben der anderen vor';
+  if (role.prefills === true) return PREFILLS_ONLY;
   if (!role.requiredIf) return 'immer';
   const condition = ROLE_CONDITIONS[role.requiredIf.kind](role.requiredIf, definition);
   return role.because === undefined ? condition : `${condition}\nWarum: ${role.because}`;
@@ -359,6 +387,7 @@ export function formCatalogue(form: RegisteredForm, status: CatalogueStatus): st
         'Erforderlich',
         'Name der unterzeichnenden Person',
         'Bestätigungstext',
+        'Überschrift beim Ausfüllen',
       ],
       definition.roles.map((role) => [
         `${role.label} (${role.id})`,
@@ -368,6 +397,7 @@ export function formCatalogue(form: RegisteredForm, status: CatalogueStatus): st
           ? '–'
           : `aus „${fieldLabel(definition, role.signerNameField)}“`,
         role.confirmationText,
+        role.stationHeading,
       ]),
     ),
     '',
@@ -404,7 +434,7 @@ export function formCatalogue(form: RegisteredForm, status: CatalogueStatus): st
             `- Nur wenn ${describeCondition(block.showIf, fieldsById(definition))}`,
             ...(block.because === undefined ? [] : [`- Warum: ${block.because}`]),
           ]),
-      ...(block.explainer === undefined ? [] : [`- Erklärvideo: ${block.explainer}`]),
+      ...(block.explainer === undefined ? [] : [`- Hilfeseite: ${block.explainer}`]),
       '',
       ...quote(block.text),
     );
@@ -485,6 +515,27 @@ export function formCatalogue(form: RegisteredForm, status: CatalogueStatus): st
           ]
         : []),
       ...(derivation.rules ?? []).map((rule, i) => `${i + 1}. ${describeRule(rule, definition)}`),
+    );
+  }
+  const { commonCases } = definition;
+  if (commonCases) {
+    const entries = (list: readonly CommonCase[] = []) =>
+      list.map(
+        ({ label, ...entry }) =>
+          `${label} – ${describeHint({ ...entry, message: '' }, definition)}`,
+      );
+    lines.push(
+      '',
+      '## Häufige Fälle',
+      '',
+      `Trifft keiner davon zu, steht über den Vorschlägen „${RARE_CASE}“. Die Vorschläge bleiben, wie ` +
+        'sie sind; gesperrt wird nichts.',
+      '',
+      ...entries(commonCases.cases).map((line, i) => `${i + 1}. ${line}`),
+      '',
+      'Immer selten, auch wenn einer dieser Fälle zutrifft:',
+      '',
+      ...list(entries(commonCases.except)),
     );
   }
   lines.push(

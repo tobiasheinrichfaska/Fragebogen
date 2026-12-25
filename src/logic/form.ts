@@ -23,6 +23,11 @@ export function roleOf(definition: FormDefinition, role: RoleId): RoleDefinition
   return definition.roles.find((candidate) => candidate.id === role);
 }
 
+/** The role's label, its id where the definition has no such role. */
+export function roleLabel(definition: FormDefinition, role: RoleId): string {
+  return roleOf(definition, role)?.label ?? role;
+}
+
 /** Top-level fields owned by the role, in form order. */
 export function fieldsOfRole(definition: FormDefinition, role: RoleId): FieldDefinition[] {
   return definition.sections.flatMap((section) =>
@@ -36,7 +41,6 @@ export function ownerOfField(definition: FormDefinition, fieldId: FieldId): Role
     .find((field) => field.id === fieldId)?.role;
 }
 
-/** At least two letters: a typed signature must be a name, not a mark. */
 /** The role whose latest sealed part decides a conditional role (definition rule: exactly one). */
 export function triggerRoleOf(
   definition: FormDefinition,
@@ -51,6 +55,7 @@ export function triggerRoleOf(
   return owner;
 }
 
+/** At least two letters: a typed signature must be a name, not a mark. */
 export function typedNameIsPlausible(name: string): boolean {
   return (name.match(/\p{L}/gu) ?? []).length >= 2;
 }
@@ -191,6 +196,11 @@ export function initialData(definition: FormDefinition, role: RoleId): Record<Fi
   );
 }
 
+/** A day proposed as today (the date of signing): it belongs to one signature, never to the next. */
+export function proposedAsToday(field: FieldDefinition): boolean {
+  return field.type === 'date' && field.suggestedText !== undefined;
+}
+
 /** The data as it is sealed: visible fields only, unanswered ones as null. */
 export function sealableData(
   definition: FormDefinition,
@@ -219,18 +229,53 @@ export function fieldsById(definition: FormDefinition): ReadonlyMap<FieldId, Fie
   );
 }
 
+/** A top-level field's label, its id where the definition has no such field. */
+export function fieldLabel(definition: FormDefinition, id: FieldId): string {
+  return fieldLabelIn(fieldsById(definition), id);
+}
+
+/** The same with the fields already looked up (`fieldsById`), for many labels of one form. */
+export function fieldLabelIn(fields: ReadonlyMap<FieldId, FieldDefinition>, id: FieldId): string {
+  return fields.get(id)?.label ?? id;
+}
+
+/**
+ * The fields a rule may name: a column's condition names columns of its own table (e.g. the hours of
+ * absence only for an hourly wage), so they are next to the top-level fields — ids are unique in a
+ * form.
+ */
+export function fieldsAndColumnsById(
+  definition: FormDefinition,
+): ReadonlyMap<FieldId, FieldDefinition> {
+  const fields = new Map(fieldsById(definition));
+  for (const top of definition.sections.flatMap((section) => section.fields)) {
+    for (const column of top.columns ?? []) fields.set(column.id, column);
+  }
+  return fields;
+}
+
 /** The field's rules in German, for hints on screen and the catalogue overview. */
 export function describeFieldRules(
   definition: FormDefinition,
   field: FieldDefinition,
 ): { input: string; requirement: string } {
-  // A column's condition names columns of its own table (e.g. the hours of absence only for an
-  // hourly wage): they are looked up next to the top-level fields — ids are unique in a form.
-  const fields = new Map(fieldsById(definition));
-  for (const top of definition.sections.flatMap((section) => section.fields)) {
-    for (const column of top.columns ?? []) fields.set(column.id, column);
+  return describeFieldRulesIn(fieldsAndColumnsById(definition), field);
+}
+
+/** The same with the fields already looked up (`fieldsAndColumnsById`), for many fields of a form. */
+export function describeFieldRulesIn(
+  fields: ReadonlyMap<FieldId, FieldDefinition>,
+  field: FieldDefinition,
+): { input: string; requirement: string } {
+  const when = field.showIf ? `erst wenn ${describeCondition(field.showIf, fields)}` : 'immer';
+  if (field.fromRole?.onlyTaken === true) {
+    const input = 'nie gefragt, nur übernommen';
+    return {
+      input: field.showIf ? `${input}, ${when}` : input,
+      requirement: 'keine Eingabe',
+    };
   }
-  const input = field.showIf ? `erst wenn ${describeCondition(field.showIf, fields)}` : 'immer';
+  const input = when;
   let requirement = field.voluntary ? 'freiwillige Angabe' : 'optional';
   if (field.required) requirement = 'Pflicht';
   else if (field.requiredIf)

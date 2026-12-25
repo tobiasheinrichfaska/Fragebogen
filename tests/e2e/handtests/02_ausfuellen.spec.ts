@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import {
   answerUntil,
+  APP,
   download,
+  escape,
   expectQuiet,
   formFields,
   heading,
@@ -56,7 +58,6 @@ const summaryRow = (app: Locator, label: string) =>
   app
     .locator('.summary-row')
     .filter({ has: app.page().locator('dt', { hasText: new RegExp(`^${escape(label)}$`) }) });
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const change = (app: Locator, label: string) =>
   step(app, () => summaryRow(app, label).getByRole('button', { name: 'ändern' }).click());
 const toSummary = async (app: Locator) => {
@@ -121,19 +122,19 @@ test('MT-11: the employer answers one question per screen, the summary normalise
   expect(await type(app, 'Beispiel Bau GmbH')).toBe('Wie lautet die Betriebsnummer?');
   await expect(next).toBeDisabled();
   // The space is the point: the app takes it out.
-  expect(await type(app, '1234 5671')).toBe('In welchem Wirtschaftsbereich arbeitet die Person?');
+  expect(await type(app, '1234 5671')).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
   const options = app.locator('.question [role=radio]');
   await expect(options).toHaveCount(12);
-  await expect(options.last()).toHaveText('keiner dieser Bereiche');
+  await expect(options.last()).toHaveText('Der Betrieb gehört zu keinem dieser Bereiche');
 
   const warning = app.locator('.banner-warning', {
     hasText: 'Für diesen Sonderfall ist der Fragebogen nicht gedacht',
   });
-  expect(await tap(app, 'keiner dieser Bereiche')).toBe(
+  expect(await tap(app, 'Der Betrieb gehört zu keinem')).toBe(
     'Wie lautet der Familienname der beschäftigten Person?',
   );
   await expect(warning).toContainText(
-    'Eine Sofortmeldung ist nur in den genannten Wirtschaftsbereichen vorgeschrieben.',
+    'Eine Sofortmeldung ist nur für Betriebe der genannten Wirtschaftsbereiche vorgeschrieben.',
   );
   await tap(app, 'Zurück');
   await tap(app, 'Baugewerbe');
@@ -160,16 +161,168 @@ test('MT-11: the published version asks the Wirtschaftsbereich only once it has 
   page,
 }) => {
   const { found, app } = await openApp(page);
-  const asked = formFields('sofortmeldung', false).some((field) => field.id === 'agBranche');
+  const branch = formFields('sofortmeldung', false).find((field) => field.id === 'agBranche');
   await press(app, SOFORT);
   await tap(app, 'Ich bin: Arbeitgeber');
   await type(app, 'Beispiel Bau GmbH');
   expect(await type(app, '1234 5671')).toBe(
-    asked
-      ? 'In welchem Wirtschaftsbereich arbeitet die Person?'
-      : 'Wie lautet der Familienname der beschäftigten Person?',
+    branch?.question ?? 'Wie lautet der Familienname der beschäftigten Person?',
   );
   await expectClean(page, found);
+});
+
+// Audit 2026-12-23 (findings 5 and 6, cycle 3 finding 3): with the keyboard or a screen reader the
+// focus was lost on every step, the first included, and only Tab moved between the answers.
+test('MT-11: a new step takes the focus, the arrow keys move between the answers', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page);
+  await press(app, SOFORT);
+  await tap(app, 'Ich bin: Arbeitgeber');
+  const title = app.locator('.card h2').first();
+  // The button pressed went with the overview: the first step takes the lost focus (cycle 3, 3).
+  await expect(title).toBeFocused();
+  expect(await type(app, 'Beispiel Bau GmbH')).toBe('Wie lautet die Betriebsnummer?');
+  await expect(title).toBeFocused();
+  expect(await type(app, '12345671')).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
+  await expect(title).toBeFocused();
+
+  const options = app.locator('.question [role=radio]');
+  const count = await options.count();
+  await expect(options.first()).toHaveAttribute('tabindex', '0');
+  await expect(options.nth(1)).toHaveAttribute('tabindex', '-1');
+  await options.first().focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(options.nth(1)).toBeFocused();
+  // Only the focus moves: a choice moves on at once, so it waits for Space or Enter.
+  await expect(options.nth(1)).toHaveAttribute('aria-checked', 'false');
+  await expect(options.nth(1)).toHaveAttribute('tabindex', '0');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await expect(options.nth(count - 1)).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(options.first()).toBeFocused();
+  expect(await heading(app)).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
+  expect(await step(app, () => page.keyboard.press('Enter'))).toBe(
+    'Wie lautet der Familienname der beschäftigten Person?',
+  );
+  await expect(title).toBeFocused();
+  await tap(app, 'Zurück');
+  await expect(app.getByRole('radio', { name: 'Baugewerbe' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await expect(app.getByRole('radio', { name: 'Baugewerbe' })).toHaveAttribute('tabindex', '0');
+  await expectQuiet(page, found);
+});
+
+// The way of MT-136 with the keyboard alone, read from the accessibility tree Chromium hands to a
+// screen reader (Tobias 2026-12-23). How NVDA or VoiceOver words and orders it stays the manual test.
+test('MT-136: every step gives a screen reader the name, role and state to read out', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'only Chromium hands out its accessibility tree');
+  const { found, app } = await openTestApp(page, 'sofortmeldung-arbeitgeber-zusammenfassung');
+  const cdp = await page.context().newCDPSession(page);
+  /** The focused element as a screen reader gets it. */
+  const read = async () => {
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+    const values = nodes
+      .filter((node) => !node.ignored && node.role?.value !== 'RootWebArea')
+      .map((node) => ({
+        role: node.role?.value as unknown,
+        name: node.name?.value as unknown,
+        description: node.description?.value as unknown,
+        ...Object.fromEntries((node.properties ?? []).map((p) => [p.name, p.value.value])),
+      }));
+    return values.find((node) => 'focused' in node && node.focused === true);
+  };
+  const reads = (wanted: Readonly<Record<string, unknown>>) =>
+    expect.poll(read).toMatchObject(wanted);
+  const reach = (button: Locator) => button.focus();
+  const BRANCH = 'Zu welchem Wirtschaftsbereich gehört der Betrieb?';
+  const NUMBER = 'Wie lautet die Betriebsnummer?';
+  const ERROR = 'Die Betriebsnummer hat genau 8 Ziffern.';
+
+  await reach(summaryRow(app, 'Wirtschaftsbereich').getByRole('button', { name: 'ändern' }));
+  await page.keyboard.press('Enter');
+  await reads({ role: 'heading', name: BRANCH });
+  await page.keyboard.press('Tab');
+  await reads({ role: 'radio', name: 'Baugewerbe', checked: 'true' });
+  // „1 von 12“: the answers form one named group.
+  const group = app.getByRole('radiogroup', { name: BRANCH });
+  await expect(group.getByRole('radio')).toHaveCount(12);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await reads({ role: 'radio', name: 'Personenbeförderungsgewerbe', checked: 'false' });
+  await page.keyboard.press('Space');
+  await reads({ role: 'heading', name: 'Zusammenfassung' });
+
+  await reach(
+    summaryRow(app, 'Betriebsnummer des Arbeitgebers').getByRole('button', { name: 'ändern' }),
+  );
+  await page.keyboard.press('Enter');
+  await reads({ role: 'heading', name: NUMBER });
+  await page.keyboard.press('Tab');
+  await reads({ role: 'textbox', name: NUMBER, invalid: 'false' });
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Enter');
+  // Read out at once (an assertive live region) and again with the field.
+  await expect(app.getByRole('alert')).toHaveText(ERROR);
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await reads({ role: 'textbox', name: NUMBER, invalid: 'true', description: ERROR });
+  await page.keyboard.press('End');
+  await page.keyboard.type('1');
+  await page.keyboard.press('Enter');
+  await reads({ role: 'heading', name: 'Zusammenfassung' });
+
+  await reach(app.getByRole('button', { name: /^Unterbrechen – zur Übersicht/ }));
+  await page.keyboard.press('Enter');
+  await reads({ role: 'heading', name: 'Wer füllt jetzt aus?' });
+  await reach(roleRow(app, 'Arbeitgeber').getByRole('button', { name: 'Weitermachen' }));
+  await page.keyboard.press('Enter');
+  // The first step after opening takes the focus too: the question left open.
+  await reads({ role: 'heading', name: 'Welche Personalnummer hat die Person? (freiwillig)' });
+  await expectQuiet(page, found);
+});
+
+// 2026-12-23: outside the interview the focus was lost with the button pressed, and a screen reader
+// started at the top of the page again.
+test('MT-136: every screen takes the focus lost with the button pressed', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-arbeitgeber-zusammenfassung');
+  const focused = (title: string) =>
+    expect(app.getByRole('heading', { name: title, exact: true })).toBeFocused();
+  const go = async (label: string | RegExp, title: string) => {
+    await app.getByRole('button', { name: label }).focus();
+    await page.keyboard.press('Enter');
+    await focused(title);
+  };
+  await go(/^Unterbrechen – zur Übersicht/, 'Wer füllt jetzt aus?');
+  await go('Weitermachen', 'Welche Personalnummer hat die Person? (freiwillig)');
+  await go(SUMMARY_LINK, 'Zusammenfassung');
+  await go('Weiter zum Abschluss', 'Abschließen: Arbeitgeber');
+  await go('Zurück zur Zusammenfassung', 'Zusammenfassung');
+  await go('Weiter zum Abschluss', 'Abschließen: Arbeitgeber');
+  await press(app, 'Ich bestätige die Angaben des Arbeitgebers.');
+  await press(app, 'Ohne Unterschrift abschließen');
+  await go('Abschließen', 'Arbeitgeber: abgeschlossen');
+  await go(/zur Übersicht$/i, 'Wer füllt jetzt aus?');
+  await go('Fragebogen schließen', 'Neuer Fragebogen');
+  await go(/^Eingänge zusammenführen/, 'Kanzlei: Eingänge zusammenführen');
+  await go('Zur Startseite', 'Neuer Fragebogen');
+  await go(/^Stammdaten-Link erstellen/, 'Stammdaten-Link erstellen oder ändern');
+  await go('Zur Startseite', 'Neuer Fragebogen');
+  await expectQuiet(page, found);
+});
+
+test('MT-136: opening the app leaves the focus at the top of the page', async ({ page }) => {
+  const { found, app } = await openApp(page);
+  await expect(app.getByRole('heading', { name: 'Neuer Fragebogen' })).toBeVisible();
+  await expect(page.locator('body')).toBeFocused();
+  await expectQuiet(page, found);
 });
 
 test('MT-12: invalid input is named at the field, the date mask helps typing', async ({ page }) => {
@@ -182,8 +335,11 @@ test('MT-12: invalid input is named at the field, the date mask helps typing', a
   await input.fill('1234567');
   await press(app, 'Weiter');
   await expect(error).toHaveText('Die Betriebsnummer hat genau 8 Ziffern.');
+  // Audit 2026-12-23 (finding 6): a screen reader reads the message with the field.
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expect(input).toHaveAttribute('aria-describedby', (await error.getAttribute('id')) ?? '-');
   expect(await heading(app)).toBe('Wie lautet die Betriebsnummer?');
-  expect(await type(app, '12345671')).toBe('In welchem Wirtschaftsbereich arbeitet die Person?');
+  expect(await type(app, '12345671')).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
   await expect(error).toHaveCount(0);
 
   await tap(app, 'Baugewerbe');
@@ -197,6 +353,7 @@ test('MT-12: invalid input is named at the field, the date mask helps typing', a
   const mask = app.locator('.question .mask');
   await input.fill('');
   await expect(error).toHaveCount(0);
+  await expect(input).not.toHaveAttribute('aria-invalid');
   await expect(mask).toHaveText('TT.MM.JJJJ');
   // A keypad with digits and a separator on phones (the iPhone offers no dot on its number pad).
   await expect(input).toHaveAttribute('inputmode', 'decimal');
@@ -238,7 +395,9 @@ test('MT-13: notices first, the paper notice may wait, a skipped question waits 
   const { found, app } = await openTestApp(page);
   await press(app, SOFORT);
   expect(await tap(app, 'Ich bin: Beschäftigte Person')).toBe('Datenschutzhinweis');
-  await expect(app.locator('.card').first()).toContainText('höchstens 7 Tage');
+  await expect(app.locator('.card').first()).toContainText(
+    'nach 7 Tagen beim nächsten Öffnen gelöscht',
+  );
   await app.getByLabel('Ich habe den Hinweis gelesen.').check();
   const paper = await tap(app, 'Weiter');
   expect(paper).toMatch(/^Hinweis: Ausweispapiere mitführen/);
@@ -356,7 +515,8 @@ test('MT-15: an interim file names no person and opens again at the first open q
   await tap(app, 'Ich bin: Arbeitgeber');
   await type(app, 'Beispiel Bau GmbH');
   await tap(app, 'Vorerst überspringen');
-  if ((await heading(app)) === 'In welchem Wirtschaftsbereich arbeitet die Person?') {
+  const branch = formFields('sofortmeldung', false).find((field) => field.id === 'agBranche');
+  if ((await heading(app)) === branch?.question) {
     await tap(app, 'Baugewerbe');
   }
   const open = 'Wie lauten die Vornamen der beschäftigten Person?';
@@ -808,7 +968,6 @@ test('MT-27: discarding asks every time, also right after an interim file', asyn
 
 // The hosted app (https) is the only one that keeps an interrupted questionnaire; Playwright serves
 // the public build at that address itself, nothing goes on the network.
-const APP = fileURLToPath(new URL('../../../dist/index.html', import.meta.url));
 const ORIGIN = 'https://fragebogen.test';
 const STORED = 'fragebogen-angefangen';
 

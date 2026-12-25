@@ -35,6 +35,13 @@ describe('the template', () => {
     expect(suggestedText('{unbekannt}', fieldOf, () => 'x')).toBeUndefined();
     expect(suggestedText(' ', fieldOf, () => 'x')).toBeUndefined();
   });
+
+  it('proposes nothing from an answer too long to quote: a cut one would be a wrong answer', () => {
+    const propose = (length: number) =>
+      suggestedText('{nachname}', fieldOf, () => 'x'.repeat(length));
+    expect(propose(1_000)).toBe('x'.repeat(1_000));
+    expect(propose(1_001)).toBeUndefined();
+  });
 });
 
 describe('what the input box shows first', () => {

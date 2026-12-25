@@ -1,5 +1,6 @@
 // One case of an SV assessment through the engine: the answers of person and employer → the
-// proposals Personengruppe, Beitragsgruppen and Übergangsbereich of the Personalfragebogen draft.
+// proposals Personengruppe, Beitragsgruppen and Übergangsbereich of the published Personalfragebogen
+// (1.0.0 unless another version is named).
 import { join } from 'node:path';
 import { derive, type DerivationResult } from '../../src/logic/derivations';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
@@ -16,6 +17,7 @@ export interface Assessment {
   pgr: DerivationResult | undefined;
   bgr: DerivationResult | undefined;
   uebergang: DerivationResult | undefined;
+  taetigkeit: DerivationResult | undefined;
   /** Answers the form does not ask in this case (their precondition never holds). */
   skipped: string[];
 }
@@ -66,6 +68,7 @@ export function assess(
     pgr: results.get('personengruppe'),
     bgr: results.get('beitragsgruppen'),
     uebergang: results.get('uebergangsbereich'),
+    taetigkeit: results.get('taetigkeitsschluessel'),
     skipped,
   };
 }

@@ -1,0 +1,2099 @@
+{
+  "titel": "Ausbildung, Vorpraktikum und Freiwilligendienst im Monat der Regelaltersgrenze und danach",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 5 Abs. 4 S. 1 Nr. 1 SGB VI; DEÜV Anlage 2 und 16; Gemeinsame Grundsätze nach § 28b SGB IV Nr. 1.8"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Rentnerin, Regelaltersgrenze am 14.05.2026": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1960-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "ragErreicht": "ja",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Vor- oder Nachpraktikum, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtVorNach",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Ausbildung mit Vergütung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "ausbildungsverguetung",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false,
+        "agAusbildungsverguetung": [
+          {
+            "rowId": "r1",
+            "avJahr": "1",
+            "avBetrag": "1100.00"
+          }
+        ]
+      }
+    },
+    "Freiwilligendienst": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "freiwilligendienst",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RM-01",
+      "titel": "Freiwilligendienst, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 123 vor.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-02",
+      "titel": "Freiwilligendienst, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 123 vor. Der vermerkte Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-03",
+      "titel": "Freiwilligendienst, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 123 vor. Der Verzicht ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-04",
+      "titel": "Freiwilligendienst, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 123 vor. Der Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-05",
+      "titel": "Freiwilligendienst, Beginn im Monat danach: kein Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-06",
+      "titel": "Freiwilligendienst, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119. Der vermerkte Verzicht (Eingang 20.08.2026) wirkt nur für die Zukunft.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-07",
+      "titel": "Freiwilligendienst, Beginn im Monat danach: mit Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Wegen des Verzichts bleibt die Person rentenversicherungspflichtig, 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-08",
+      "titel": "Freiwilligendienst, Beginn im Monat danach: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Bis der Verzicht am 20.08.2026 eingeht, rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilligendienst",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-09",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, über 325 € bleibt der niedrigere Schlüssel 105.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-10",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, über 325 € bleibt der niedrigere Schlüssel 105. Der vermerkte Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-11",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, über 325 € bleibt der niedrigere Schlüssel 105. Der Verzicht ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-12",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, über 325 € bleibt der niedrigere Schlüssel 105. Der Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-13",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat danach: kein Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-14",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119. Der vermerkte Verzicht (Eingang 20.08.2026) wirkt nur für die Zukunft.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-15",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat danach: mit Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Wegen des Verzichts bleibt die Person rentenversicherungspflichtig, 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-16",
+      "titel": "Vor- oder Nachpraktikum, Beginn im Monat danach: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Bis der Verzicht am 20.08.2026 eingeht, rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-17",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 121 vor.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-18",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 121 vor. Der vermerkte Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agMonatsentgelt": "300.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-19",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 121 vor. Der Verzicht ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-20",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 121 vor. Der Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agMonatsentgelt": "300.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-21",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat danach: kein Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-22",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119. Der vermerkte Verzicht (Eingang 20.08.2026) wirkt nur für die Zukunft.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agMonatsentgelt": "300.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-23",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat danach: mit Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Wegen des Verzichts bleibt die Person rentenversicherungspflichtig, 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-24",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat danach: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Bis der Verzicht am 20.08.2026 eingeht, rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agMonatsentgelt": "300.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-25",
+      "titel": "Ausbildung, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, über 325 € bleibt der niedrigere Schlüssel 102.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-26",
+      "titel": "Ausbildung, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, über 325 € bleibt der niedrigere Schlüssel 102. Der vermerkte Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-27",
+      "titel": "Ausbildung, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, über 325 € bleibt der niedrigere Schlüssel 102. Der Verzicht ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-28",
+      "titel": "Ausbildung, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, über 325 € bleibt der niedrigere Schlüssel 102. Der Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-29",
+      "titel": "Ausbildung, Beginn im Monat danach: kein Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-30",
+      "titel": "Ausbildung, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119. Der vermerkte Verzicht (Eingang 20.08.2026) wirkt nur für die Zukunft.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-31",
+      "titel": "Ausbildung, Beginn im Monat danach: mit Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Wegen des Verzichts bleibt die Person rentenversicherungspflichtig, 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-32",
+      "titel": "Ausbildung, Beginn im Monat danach: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Bis der Verzicht am 20.08.2026 eingeht, rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-33",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 121 vor.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-34",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 121 vor. Der vermerkte Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-35",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 121 vor. Der Verzicht ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-36",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 121 vor. Der Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-37",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat danach: kein Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-38",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119. Der vermerkte Verzicht (Eingang 20.08.2026) wirkt nur für die Zukunft.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-39",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat danach: mit Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Wegen des Verzichts bleibt die Person rentenversicherungspflichtig, 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-40",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat danach: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Bis der Verzicht am 20.08.2026 eingeht, rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-41",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 122 vor.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-42",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 122 vor. Der vermerkte Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusserbetrieblich": true,
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-43",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 122 vor. Der Verzicht ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-44",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, 120 geht 122 vor. Der Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusserbetrieblich": true,
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-45",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat danach: kein Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-46",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119. Der vermerkte Verzicht (Eingang 20.08.2026) wirkt nur für die Zukunft.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusserbetrieblich": true,
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-47",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat danach: mit Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Wegen des Verzichts bleibt die Person rentenversicherungspflichtig, 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusserbetrieblich": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-48",
+      "titel": "Außerbetriebliche Ausbildung, Beginn im Monat danach: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Bis der Verzicht am 20.08.2026 eingeht, rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agAusserbetrieblich": true,
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-49",
+      "titel": "Duales Studium, Beginn im Monat der Regelaltersgrenze: kein Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, über 325 € bleibt der niedrigere Schlüssel 102.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-50",
+      "titel": "Duales Studium, Beginn im Monat der Regelaltersgrenze: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, über 325 € bleibt der niedrigere Schlüssel 102. Der vermerkte Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-51",
+      "titel": "Duales Studium, Beginn im Monat der Regelaltersgrenze: mit Verzicht",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, über 325 € bleibt der niedrigere Schlüssel 102. Der Verzicht ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-52",
+      "titel": "Duales Studium, Beginn im Monat der Regelaltersgrenze: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: bis zum Monatsende noch rentenversicherungspflichtig, über 325 € bleibt der niedrigere Schlüssel 102. Der Verzicht (Eingang 20.08.2026) ändert in diesem Monat noch nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-53",
+      "titel": "Duales Studium, Beginn im Monat danach: kein Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-54",
+      "titel": "Duales Studium, Beginn im Monat danach: kein Verzicht laut Person, Arbeitgeber vermerkt einen späteren Eingang",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: rentenversicherungsfrei, 119. Der vermerkte Verzicht (Eingang 20.08.2026) wirkt nur für die Zukunft.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-55",
+      "titel": "Duales Studium, Beginn im Monat danach: mit Verzicht",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Wegen des Verzichts bleibt die Person rentenversicherungspflichtig, 120.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-56",
+      "titel": "Duales Studium, Beginn im Monat danach: Verzicht geht später ein",
+      "sachverhalt": "Beginn am 01.06.2026, im Monat nach der Regelaltersgrenze: Bis der Verzicht am 20.08.2026 eingeht, rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-06-01",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1500.00"
+              }
+            ],
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-08-20"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-57",
+      "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat davor",
+      "sachverhalt": "Beginn am 30.04.2026, einen Monat vor der Regelaltersgrenze: rentenversicherungspflichtig, 120 geht 121 vor.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "ragErreicht": "nein"
+          },
+          "ohne": ["rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-04-30",
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-58",
+      "titel": "Ausbildung bis 325 €, Beginn im Monat davor",
+      "sachverhalt": "Beginn am 30.04.2026, einen Monat vor der Regelaltersgrenze: rentenversicherungspflichtig, 120 geht 121 vor.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "ragErreicht": "nein"
+          },
+          "ohne": ["rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-04-30",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-59",
+      "titel": "Ausbildung mit genau 325 €, Beginn im Monat der Regelaltersgrenze",
+      "sachverhalt": "Bis 325 € trägt der Arbeitgeber die Beiträge allein (121); 120 geht vor.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "325.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-60",
+      "titel": "Ausbildung mit 325,01 €, Beginn im Monat der Regelaltersgrenze",
+      "sachverhalt": "Einen Cent über 325 € gilt der niedrigere Schlüssel 102.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "325.01"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-61",
+      "titel": "Vor- oder Nachpraktikum im Stundenlohn, 300 € erwartet, Beginn im Monat der Regelaltersgrenze",
+      "sachverhalt": "Auch der erwartete Verdienst zählt für die 325 €: noch rentenversicherungspflichtig, 120 geht 121 vor.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "4.00",
+            "agErwartetMonat": "300.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-62",
+      "titel": "Duales Studium bis 325 €, Beginn im Monat der Regelaltersgrenze",
+      "sachverhalt": "Beginn am 20.05.2026, die Regelaltersgrenze ist am 14.05.2026 erreicht: noch rentenversicherungspflichtig, 120 geht 121 vor.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-20",
+            "agBeschaeftigungsart": "dualesStudium",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-63",
+      "titel": "Ausbildung bis 325 €, Regelaltersgrenze am 1.1.2026, Beginn am 5.1.2026",
+      "sachverhalt": "Geboren am 02.11.1959: Der Monat der Regelaltersgrenze ist noch nicht vorbei, 120 geht 121 vor.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "geburtsdatum": "1959-11-02"
+          },
+          "ohne": ["ragErreicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-01-05",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-64",
+      "titel": "Ausbildung bis 325 €, Regelaltersgrenze am 1.1.2026, Beginn am 1.2.2026",
+      "sachverhalt": "Geboren am 02.11.1959: Im Monat danach ist die Person rentenversicherungsfrei, 119.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
+          "antworten": {
+            "geburtsdatum": "1959-11-02"
+          },
+          "ohne": ["ragErreicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-02-01",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RM-65",
+      "titel": "Ausbildung bis 325 €, Person nennt die Regelaltersgrenze zu früh erreicht",
+      "sachverhalt": "Laut Geburtsdatum ist sie erst am 14.05.2026 erreicht, Beginn ist am 01.03.2026. Das Geburtsdatum entscheidet: 120, zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung mit Vergütung",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111"
+          }
+        }
+      }
+    }
+  ]
+}

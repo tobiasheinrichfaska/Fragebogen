@@ -1,5 +1,5 @@
 // Steps of the publishing jobs in .github/workflows/tests.yml. No dependencies.
-//   node deploy/publish/cli.ts target <live|test>            step outputs (build script, folder)
+//   node deploy/publish/cli.ts target <live|test>            step output (build script)
 //   node deploy/publish/cli.ts companion <from> <to>         copies the private config files
 //   node deploy/publish/cli.ts pack <live|test> <package>    checks the build and seals it (PAKET_SCHLUESSEL)
 //   node deploy/publish/cli.ts upload <live|test> <package>  uploads (BUNNY_ZONE, _HOST, password, key)
@@ -14,7 +14,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { buildProblems, checkStillCurrent, containsMarker, markersOf, targetOf } from './plan.ts';
+import { checkStillCurrent, packProblems, targetOf } from './plan.ts';
 import type { PublishConfig } from './plan.ts';
 import { seal, unseal } from './seal.ts';
 import { publish } from './upload.ts';
@@ -41,25 +41,12 @@ function copy(from: string, to: string, paths: readonly string[]): void {
 
 function pack(name: string, file: string): void {
   const target = targetOf(config, name);
-  const problems = config.needs
-    .filter((need) => !existsSync(need))
-    .map((need) => `Pflichtdatei fehlt (Begleit-Repo nicht geholt?): ${need}`);
   const paths = listFiles(target.outDir);
-  problems.push(...buildProblems(config, paths));
-  for (const source of target.markers) {
-    const markers = existsSync(source.file)
-      ? markersOf(readFileSync(source.file, 'utf8'))
-      : undefined;
-    if (!markers || markers.length === 0) {
-      problems.push(`Markerquelle fehlt oder ist ohne Marker: ${source.label}`);
-      continue;
-    }
-    for (const path of paths) {
-      if (containsMarker(readFileSync(join(target.outDir, path)), markers)) {
-        problems.push(`${path} enthält ${source.label}`);
-      }
-    }
-  }
+  const problems = packProblems(config, target, paths, {
+    exists: existsSync,
+    text: (path) => readFileSync(path, 'utf8'),
+    built: (path) => readFileSync(join(target.outDir, path)),
+  });
   if (problems.length > 0) throw new Error(`Paket abgelehnt: ${problems.join(' ')}`);
   const files = paths.map((path) => ({ path, content: readFileSync(join(target.outDir, path)) }));
   writeFileSync(file, seal(files, process.env.PAKET_SCHLUESSEL ?? ''));

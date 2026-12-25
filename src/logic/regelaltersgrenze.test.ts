@@ -35,6 +35,13 @@ describe('regelaltersgrenze', () => {
     expect(regelaltersgrenze('1960-02-30')).toBeUndefined();
     expect(regelaltersgrenze('15.03.1960')).toBeUndefined();
   });
+
+  it('is unknown where it lies after the year 9999, which no date can hold', () => {
+    expect(regelaltersgrenze('9932-12-31')).toBe('9999-12-30');
+    expect(regelaltersgrenze('9933-01-01')).toBe('9999-12-31');
+    expect(regelaltersgrenze('9933-01-02')).toBeUndefined();
+    expect(regelaltersgrenze('9999-12-31')).toBeUndefined();
+  });
 });
 
 describe('monthAfter', () => {

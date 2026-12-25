@@ -1,0 +1,504 @@
+{
+  "titel": "Austritt: Angaben für die Arbeitsbescheinigung",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 312 SGB III; BEA-Datensatz, Datenbaustein DBKE"
+  },
+  "fassungen": {
+    "ab": "0.1.0"
+  },
+  "vorlagen": {
+    "Kündigung durch den Arbeitgeber": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "kuendigungArbeitgeber",
+        "agSonderfall": "keiner"
+      }
+    },
+    "Aufhebungsvertrag": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "aufhebungsvertrag",
+        "agSonderfall": "keiner"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "AU-AB-01",
+      "titel": "Kündigung durch den Arbeitgeber, sonst nichts bekannt",
+      "sachverhalt": "Form und Grund fehlen noch: Dazu gibt es keinen Vorschlag. Die offenen Urlaubstage fehlen, deshalb bleiben die Leistungen ungewiss.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungArbeitgeber",
+            "agSonderfall": "keiner"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beendigungDurch": {
+            "wert": "1"
+          },
+          "leistungBeiBeendigung": {
+            "wert": "ungewiss"
+          },
+          "kuendigungSchriftlich": {
+            "stand": "keiner"
+          },
+          "sozialauswahl": {
+            "stand": "keiner"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-02",
+      "titel": "Betriebsbedingte Kündigung auf Papier ohne Sozialauswahl",
+      "sachverhalt": "Form und Sozialauswahl stehen fest. Die offenen Urlaubstage fehlen, deshalb bleiben die Leistungen ungewiss.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungArbeitgeber",
+            "agSonderfall": "keiner",
+            "agKuendigungForm": "papier",
+            "agKuendigungsgrund": "betriebsbedingt",
+            "agSozialauswahl": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beendigungDurch": {
+            "wert": "1"
+          },
+          "leistungBeiBeendigung": {
+            "wert": "ungewiss"
+          },
+          "kuendigungSchriftlich": {
+            "wert": "ja"
+          },
+          "sozialauswahl": {
+            "wert": "nein"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-03",
+      "titel": "Kündigung durch die Person, Form offen",
+      "sachverhalt": "Eine Sozialauswahl gibt es nur bei einer Kündigung durch den Arbeitgeber oder einem Aufhebungsvertrag. Die offenen Urlaubstage fehlen, deshalb bleiben die Leistungen ungewiss.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungPerson",
+            "agSonderfall": "keiner"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beendigungDurch": {
+            "wert": "2"
+          },
+          "leistungBeiBeendigung": {
+            "wert": "ungewiss"
+          },
+          "kuendigungSchriftlich": {
+            "stand": "keiner"
+          },
+          "sozialauswahl": {
+            "wert": "entfällt"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-04",
+      "titel": "Kündigung durch die Person auf Papier",
+      "sachverhalt": "Die Form steht fest; eine Sozialauswahl entfällt. Die offenen Urlaubstage fehlen, deshalb bleiben die Leistungen ungewiss.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungPerson",
+            "agSonderfall": "keiner",
+            "agKuendigungForm": "papier"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beendigungDurch": {
+            "wert": "2"
+          },
+          "leistungBeiBeendigung": {
+            "wert": "ungewiss"
+          },
+          "kuendigungSchriftlich": {
+            "wert": "ja"
+          },
+          "sozialauswahl": {
+            "wert": "entfällt"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-05",
+      "titel": "Aufhebungsvertrag, Sozialauswahl offen",
+      "sachverhalt": "Eine Kündigung gibt es nicht; nach der Sozialauswahl fragt die Bescheinigung aber. Die offenen Urlaubstage fehlen, deshalb bleiben die Leistungen ungewiss.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "aufhebungsvertrag",
+            "agSonderfall": "keiner"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beendigungDurch": {
+            "wert": "4"
+          },
+          "leistungBeiBeendigung": {
+            "wert": "ungewiss"
+          },
+          "kuendigungSchriftlich": {
+            "wert": "entfällt"
+          },
+          "sozialauswahl": {
+            "stand": "keiner"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-06",
+      "titel": "Aufhebungsvertrag mit Sozialauswahl",
+      "sachverhalt": "Eine Kündigung gibt es nicht; die Sozialauswahl wurde getroffen. Die offenen Urlaubstage fehlen, deshalb bleiben die Leistungen ungewiss.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "aufhebungsvertrag",
+            "agSonderfall": "keiner",
+            "agSozialauswahl": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beendigungDurch": {
+            "wert": "4"
+          },
+          "leistungBeiBeendigung": {
+            "wert": "ungewiss"
+          },
+          "kuendigungSchriftlich": {
+            "wert": "entfällt"
+          },
+          "sozialauswahl": {
+            "wert": "ja"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-07",
+      "titel": "Ende einer Befristung",
+      "sachverhalt": "Die Bescheinigung nimmt dafür die Angaben zur Befristung; Kündigung und Sozialauswahl entfallen. Die offenen Urlaubstage fehlen, deshalb bleiben die Leistungen ungewiss.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "befristung",
+            "agSonderfall": "keiner"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beendigungDurch": {
+            "wert": "entfällt"
+          },
+          "leistungBeiBeendigung": {
+            "wert": "ungewiss"
+          },
+          "kuendigungSchriftlich": {
+            "wert": "entfällt"
+          },
+          "sozialauswahl": {
+            "wert": "entfällt"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-08",
+      "titel": "Ende einer Ausbildung",
+      "sachverhalt": "Die Ausbildung endet kraft Gesetzes; Kündigung und Sozialauswahl entfallen. Die offenen Urlaubstage fehlen, deshalb bleiben die Leistungen ungewiss.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "ausbildungsende",
+            "agSonderfall": "keiner"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beendigungDurch": {
+            "wert": "6"
+          },
+          "leistungBeiBeendigung": {
+            "wert": "ungewiss"
+          },
+          "kuendigungSchriftlich": {
+            "wert": "entfällt"
+          },
+          "sozialauswahl": {
+            "wert": "entfällt"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-09",
+      "titel": "Ende kraft Gesetzes oder Tarifvertrags",
+      "sachverhalt": "Kündigung und Sozialauswahl entfallen. Die offenen Urlaubstage fehlen, deshalb bleiben die Leistungen ungewiss.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "gesetzTarif",
+            "agSonderfall": "keiner"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beendigungDurch": {
+            "wert": "6"
+          },
+          "leistungBeiBeendigung": {
+            "wert": "ungewiss"
+          },
+          "kuendigungSchriftlich": {
+            "wert": "entfällt"
+          },
+          "sozialauswahl": {
+            "wert": "entfällt"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-10",
+      "titel": "Tod der beschäftigten Person",
+      "sachverhalt": "Nach dem Tod gibt es keine Arbeitsbescheinigung; nichts davon ist zu ermitteln oder zu prüfen.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "tod",
+            "agSonderfall": "keiner"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beendigungDurch": {
+            "wert": "entfällt",
+            "pruefen": false,
+            "nennt": ["Nach dem Tod gibt es keine Arbeitsbescheinigung."]
+          },
+          "leistungBeiBeendigung": {
+            "wert": "entfällt",
+            "pruefen": false,
+            "nennt": ["Nach dem Tod gibt es keine Arbeitsbescheinigung."]
+          },
+          "kuendigungSchriftlich": {
+            "wert": "entfällt",
+            "pruefen": false,
+            "nennt": ["Nach dem Tod gibt es keine Arbeitsbescheinigung."]
+          },
+          "sozialauswahl": {
+            "wert": "entfällt",
+            "pruefen": false,
+            "nennt": ["Nach dem Tod gibt es keine Arbeitsbescheinigung."]
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-11",
+      "titel": "Personenbedingte Kündigung",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Die Sozialauswahl entfällt; das folgt schon aus dem Grund.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agKuendigungsgrund": "personenbedingt"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "sozialauswahl": {
+            "wert": "entfällt"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-12",
+      "titel": "Verhaltensbedingte Kündigung",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Eine Sozialauswahl gibt es dabei nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agKuendigungsgrund": "verhaltensbedingt"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "sozialauswahl": {
+            "wert": "nein"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-13",
+      "titel": "Betriebsbedingte Kündigung mit Sozialauswahl",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Der Arbeitgeber hat die Sozialauswahl getroffen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agKuendigungsgrund": "betriebsbedingt",
+            "agSozialauswahl": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "sozialauswahl": {
+            "wert": "ja"
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-AB-14",
+      "titel": "Aufhebungsvertrag: Sozialauswahl und Zusatzvereinbarung",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Die Bescheinigung fragt beides auch bei einem Aufhebungsvertrag.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag"
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agSozialauswahl", "agZusatzvereinbarung"]
+      }
+    },
+    {
+      "id": "AU-AB-15",
+      "titel": "Sozialauswahl getroffen",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Dann ist zu fragen, ob die Agentur für Arbeit sie geprüft hat.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agSozialauswahl": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agSozialauswahlGeprueft"]
+      }
+    },
+    {
+      "id": "AU-AB-16",
+      "titel": "Sozialauswahl von der Agentur nicht geprüft",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Ohne Prüfung gibt es keine Agentur zu nennen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agSozialauswahl": "ja",
+            "agSozialauswahlGeprueft": false
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agSozialauswahlAgentur"]
+      }
+    },
+    {
+      "id": "AU-AB-17",
+      "titel": "Sozialauswahl von der Agentur geprüft",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Dann ist die Agentur zu nennen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agSozialauswahl": "ja",
+            "agSozialauswahlGeprueft": true
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agSozialauswahlAgentur"]
+      }
+    },
+    {
+      "id": "AU-AB-18",
+      "titel": "Aufhebungsvertrag statt Kündigung wegen Vertragsverstoßes",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Hätte der Arbeitgeber sonst wegen des Verhaltens gekündigt, fragt die Bescheinigung auch nach der Abmahnung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agHaetteGekuendigt": "selberZeitpunkt",
+            "agHaetteVertragswidrig": true
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agAbmahnung"]
+      }
+    }
+  ]
+}

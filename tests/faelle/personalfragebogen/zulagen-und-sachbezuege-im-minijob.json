@@ -1,0 +1,207 @@
+{
+  "titel": "Hinweis auf Zulagen und Sachbezüge im Minijob",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ZS-01",
+      "titel": "Minijob mit 500 € und einer Zulage",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 14 Abs. 1 SGB IV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, dazu Zulage 80 €, 18 Wochenstunden. Zulagen und Sachbezüge neben dem Entgelt eines Minijobs können die Grenze überschreiten; ein Hinweis nennt sie. In einer versicherungspflichtigen Stelle nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agWeitereBezuege": "Zulage 80 €"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeImMinijob": true
+        }
+      }
+    },
+    {
+      "id": "PF-ZS-02",
+      "titel": "Minijob mit 500 € und einem Dienstwagen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 14 Abs. 1 SGB IV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, dazu ein Dienstwagen, 18 Wochenstunden. Zulagen und Sachbezüge neben dem Entgelt eines Minijobs können die Grenze überschreiten; ein Hinweis nennt sie. In einer versicherungspflichtigen Stelle nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "dienstwagen"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeImMinijob": true
+        }
+      }
+    },
+    {
+      "id": "PF-ZS-03",
+      "titel": "Minijob mit 500 € ohne weitere Bezüge",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 14 Abs. 1 SGB IV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Zulagen und Sachbezüge neben dem Entgelt eines Minijobs können die Grenze überschreiten; ein Hinweis nennt sie. In einer versicherungspflichtigen Stelle nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeImMinijob"]
+      }
+    },
+    {
+      "id": "PF-ZS-04",
+      "titel": "Versicherungspflichtige Stelle mit Dienstwagen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 14 Abs. 1 SGB IV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, dazu ein Dienstwagen, 18 Wochenstunden. Zulagen und Sachbezüge neben dem Entgelt eines Minijobs können die Grenze überschreiten; ein Hinweis nennt sie. In einer versicherungspflichtigen Stelle nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "dienstwagen"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeImMinijob"]
+      }
+    },
+    {
+      "id": "PF-ZS-05",
+      "titel": "Minijob im Stundenlohn mit einer Zulage",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 14 Abs. 1 SGB IV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Als Minijob vorgesehen ab 01.03.2026, 14 € die Stunde, erwartet 580 € im Monat, dazu Zulage 40 € im Monat, 18 Wochenstunden. Im erwarteten Monatsverdienst sollen regelmäßige Zulagen schon stecken; der Hinweis sagt das und behauptet nicht, sie seien nicht mitgerechnet.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "14.00",
+            "agErwartetMonat": "580.00",
+            "agWeitereBezuege": "Zulage 40 € im Monat"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeImMinijob": {
+            "nennt": [
+              "Ein festes Monatsentgelt enthält sie nicht",
+              "erwarteten Monatsverdienst (",
+              "sollen sie schon stecken"
+            ],
+            "nenntNicht": ["Der Vorschlag rechnet sie nicht mit"]
+          }
+        }
+      }
+    }
+  ]
+}

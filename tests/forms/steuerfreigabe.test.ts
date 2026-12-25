@@ -2,7 +2,7 @@
 // template): the Kanzlei only prefills client, date of its letter and the returns it sent; one
 // person consents (Einzelveranlagung, firms) or two (Zusammenveranlagung). No tax number, no
 // client number, no further questions. Fixed packages (KSt, GewSt, Zerlegung only with GewSt), one
-// page per return the Kanzlei names, the AGB sent with the returns, and the PDF first once every
+// page per recipient of what the Kanzlei names, the AGB sent with the returns, and the PDF first once every
 // part is done. Published as 1.0.0 on 2026-11-14 (Tobias). Fictitious data.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,6 +35,7 @@ import {
   startNewVersion,
   startSession,
   stepsFor,
+  takeOver,
   type Session,
   type SessionResult,
 } from '../../src/logic/session';
@@ -108,6 +109,39 @@ function consented(base: Session, role: string, name: string, values: Values = {
   const s = confirmAll(answerAll(must(enterRole(base, role)), values));
   return must(sealed(s, role === 'ehegatte' ? 'c3' : 'b2', name));
 }
+
+// Tobias 2026-12-25: a couple's file must not open the spouse's part before the client's part says
+// that it is needed; at an Einzelveranlagung it blocked the PDF.
+describe('answers taken over from another file', () => {
+  const clientSigned = (values: Values) =>
+    consented(kanzleiSealed(values), 'mandant', 'Erika Musterfrau', {
+      unterzeichnerName: 'Erika Musterfrau',
+    });
+  const taken = (base: Session) => {
+    const target = {
+      ...base,
+      questionnaire: {
+        ...base.questionnaire,
+        questionnaireId: '7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
+      },
+    };
+    const couple = consented(clientSigned(ZUSAMMEN), 'ehegatte', 'Max Mustermann').questionnaire;
+    const result = takeOver(target, { questionnaire: couple, form, altered: false });
+    if (!result.ok) throw new Error(result.message);
+    return result;
+  };
+  const spouseOf = (s: Session) => currentPart(s.questionnaire, 'ehegatte');
+
+  it('open the part of the spouse only once it is needed', () => {
+    const { session, lines } = taken(kanzleiSealed(EINZEL));
+    expect(currentPart(session.questionnaire, 'mandant')?.status).toBe('draft');
+    expect(spouseOf(session)).toBeUndefined();
+    expect(session.acknowledged.ehegatte).toBeUndefined();
+    expect(lines.at(-1)).toContain('Ehegatte / Lebenspartner: nicht übernommen (');
+    expect(spouseOf(taken(clientSigned(EINZEL)).session)).toBeUndefined();
+    expect(spouseOf(taken(clientSigned(ZUSAMMEN)).session)?.status).toBe('draft');
+  });
+});
 
 describe('the form after the Kanzlei template', () => {
   it('is a valid definition without tax or client number', () => {
@@ -392,6 +426,10 @@ describe('restrictions as free text', () => {
 });
 
 describe('who consents', () => {
+  it('is not asked while the part of the Kanzlei is still a draft (audit 2026-12-24)', () => {
+    expect(roleToFillNext(kanzleiDraft(EINZEL))).toBeUndefined();
+  });
+
   it('is one person at an Einzelveranlagung, asked only who signs', () => {
     const kanzlei = kanzleiSealed(EINZEL);
     expect(roleToFillNext(kanzlei)).toBe('mandant');

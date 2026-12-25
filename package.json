@@ -7,7 +7,7 @@
   "author": "Tobias Heinrich",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "vite --port 5178 --strictPort",
@@ -18,9 +18,10 @@
     "preview": "vite preview --port 5178 --strictPort",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage --testTimeout=30000",
     "test:e2e": "npm run build && npm run build:test && playwright test",
     "test:e2e:alle": "npm run build && npm run build:test && playwright test -c playwright.alle.config.ts",
-    "catalogue": "node deploy/stampRevised.ts && vitest run tests/forms/catalogue.test.ts tests/forms/flowPlan.test.ts tests/forms/svQualitaet.test.ts tests/forms/svVorgaben.test.ts tests/hilfe/hilfeSeiten.test.ts --update",
+    "catalogue": "node deploy/stampRevised.ts && vitest run tests/forms/catalogue.test.ts tests/forms/flowPlan.test.ts tests/forms/svQualitaet.test.ts tests/forms/svVorgaben.test.ts tests/hilfe/hilfeSeiten.test.ts tests/netz/dokuGegenCode.test.ts --update",
     "hochladen": "powershell -NoProfile -ExecutionPolicy Bypass -File ../../private/Auslieferung/upload.ps1 -Projekt .",
     "tester": "powershell -NoProfile -ExecutionPolicy Bypass -File ../../private/Auslieferung/tester.ps1 -Projekt . -Ziel test",
     "typecheck": "tsc --noEmit",
@@ -40,12 +41,14 @@
     "react-dom": "^19.2.6"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.61.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "@vitest/coverage-v8": "4.1.12",
     "eslint": "^10.3.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -54,7 +57,7 @@
     "prettier": "^3.9.10",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.72.1",
-    "vite": "^8.0.12",
+    "vite": "^8.3.8",
     "vite-plugin-singlefile": "^2.3.3",
     "vitest": "^4.1.12"
   }

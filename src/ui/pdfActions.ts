@@ -14,6 +14,7 @@ import {
   editClues,
   EDIT_CLUE_MESSAGES,
   imageFileToRgba,
+  pageLimitNote,
   passwordIssue,
   readPdfText,
   renderPdfPages,
@@ -24,12 +25,12 @@ import { writeQuestionnairePdf } from '../io/pdfWriter';
 import { writeSheetPdf, type SheetPdfInput } from '../io/sheetPdf';
 import { readQrCodes } from '../io/qr';
 import { decodePackage, ORIGIN_MESSAGES } from '../logic/dataPackage';
-import { DATA_LINES_MESSAGES, decodeDataLines } from '../logic/dataPages';
+import { DATA_LINES_MESSAGES, decodeDataLines, MAX_PACKAGE_BYTES } from '../logic/dataPages';
 import { registryOf, type FormRegistry } from '../logic/formRegistry';
 import { sha256Hex } from '../logic/hash';
 import { pdfPasswordCandidates } from '../logic/passwords';
-import { assembleQrPayloads, QR_MESSAGES } from '../logic/qrParts';
-import { BLOCKER_MESSAGES, transmissionBlockers } from '../logic/requirements';
+import { assembleQrPayloads, printOutOf, QR_MESSAGES } from '../logic/qrParts';
+import { blockerLine, completenessGaps, transmissionBlockers } from '../logic/requirements';
 import { markSaved, sessionFromFile, type Arrival, type Session } from '../logic/session';
 import {
   parseTransferFragment,
@@ -37,7 +38,7 @@ import {
   transferPackageText,
   type TransferLinkIssue,
 } from '../logic/transferLink';
-import { FINDING_MESSAGES, verifyQuestionnaire } from '../logic/verify';
+import { findingLines, verifyQuestionnaire } from '../logic/verify';
 import type { BannerMessage } from './common';
 
 function dataUrlBytes(url: string): Uint8Array {
@@ -60,9 +61,12 @@ function pdfjs(): Promise<PdfJsLike> {
   return pdfjsModule;
 }
 
+const PASSWORD_APART = ' Das Kennwort bitte auf einem anderen Weg weitergeben als die Datei.';
+
+/** `forFiling`: the Kanzlei files the PDF itself; the message then never speaks of passing it on. */
 export async function createPdf(
   session: Session,
-  password?: string,
+  { password, forFiling = false }: { password?: string | undefined; forFiling?: boolean } = {},
 ): Promise<{ session: Session; message: BannerMessage }> {
   const blockers = transmissionBlockers(session.questionnaire, session.form);
   if (blockers.length > 0) {
@@ -71,9 +75,7 @@ export async function createPdf(
       message: {
         tone: 'error',
         text: 'Die PDF kann noch nicht erstellt werden:',
-        detail: blockers.map(
-          (b) => `${BLOCKER_MESSAGES[b.code]}${b.detail.length ? ` (${b.detail.join(', ')})` : ''}`,
-        ),
+        detail: blockers.map(blockerLine),
       },
     };
   }
@@ -91,17 +93,22 @@ export async function createPdf(
       { sans: dataUrlBytes(sansUrl), bold: dataUrlBytes(boldUrl), mono: dataUrlBytes(monoUrl) },
     );
     const file = handOut(result.fileName, result.bytes, 'application/pdf');
+    const open = forFiling ? completenessGaps(session.questionnaire, session.form) : [];
     return {
-      session: markSaved(session),
+      // On a phone nothing is written yet: saved only once shared or stored (Banner, onDelivered).
+      session: file.delivery.download ? markSaved(session) : session,
       message: {
         file,
         tone: 'success',
-        text: result.protected
-          ? `PDF „${result.fileName}“ erstellt, mit Kennwort geschützt – zur Weitergabe an die nächste Station. Das Kennwort bitte auf einem anderen Weg weitergeben als die Datei.`
+        text: forFiling
+          ? `PDF „${result.fileName}“ erstellt${result.complete ? ': vollständig' : ''} – zur Ablage in der Personalakte.`
           : result.complete
-            ? `PDF „${result.fileName}“ erstellt: vollständig. Bitte geben Sie die Datei selbst weiter – an: ${session.form.definition.recipient.label}.`
-            : `PDF „${result.fileName}“ erstellt – zur Weitergabe an die nächste Station. Sie enthält alle bisherigen Teile.`,
+            ? `PDF „${result.fileName}“ erstellt${result.protected ? ', mit Kennwort geschützt' : ''}: vollständig. Bitte geben Sie die Datei selbst weiter – an: ${session.form.definition.recipient.label}.${result.protected ? PASSWORD_APART : ''}`
+            : result.protected
+              ? `PDF „${result.fileName}“ erstellt, mit Kennwort geschützt – zur Weitergabe an die nächste Station.${PASSWORD_APART}`
+              : `PDF „${result.fileName}“ erstellt – zur Weitergabe an die nächste Station. Sie enthält alle bisherigen Teile.`,
         detail: [
+          ...(open.length > 0 ? [`Noch offen: ${open.map(blockerLine).join(' ')}`] : []),
           `${result.pages} Seiten, davon die letzten mit ${result.qrCodes} QR-Codes für den Papierweg.`,
           ...(result.protected ? [PROTECTED_PDF_NOTE] : []),
         ],
@@ -133,7 +140,7 @@ export async function createSheetPdf(
     return {
       file,
       tone: 'success',
-      text: `Erfassungsblatt „${result.fileName}“ erstellt (${result.pages} Seiten) – zur Ablage in der Personalakte.`,
+      text: `Erfassungsblatt „${result.fileName}“ erstellt (${result.pages} ${result.pages === 1 ? 'Seite' : 'Seiten'}) – zur Ablage in der Personalakte.`,
     };
   } catch (error) {
     return {
@@ -144,10 +151,17 @@ export async function createSheetPdf(
   }
 }
 
-export type OpenResult =
+/**
+ * `collected`: the QR codes of photos to keep for the next one — those of a print-out put together,
+ * or whose codes do not fit together, are gone. A file without it leaves them as they are (audit
+ * 2026-12-23). `printOut`: the one the codes of the file belong to (`printOutOf`), once they fit
+ * together or while some are missing.
+ */
+export type OpenResult = { collected?: Uint8Array[]; printOut?: string } & (
   | { kind: 'session'; session: Session; altered: boolean; message: BannerMessage }
   | { kind: 'partial'; collected: Uint8Array[]; message: BannerMessage }
-  | { kind: 'error'; message: BannerMessage };
+  | { kind: 'error'; message: BannerMessage }
+);
 
 /**
  * Decodes and verifies a package text; the message says what was checked and what was found.
@@ -170,6 +184,15 @@ export function fromPackageText(
     };
   }
   const decoded = decodePackage(raw, registry);
+  if (!decoded.ok && decoded.tooMuch !== undefined) {
+    return {
+      kind: 'error',
+      message: {
+        tone: 'error',
+        text: `Die Daten sind umfangreicher, als diese App sie zeigen kann, und werden nicht geöffnet. ${decoded.tooMuch}`,
+      },
+    };
+  }
   if (!decoded.ok) {
     return {
       kind: 'error',
@@ -183,15 +206,15 @@ export function fromPackageText(
   const verdict = verifyQuestionnaire(decoded.questionnaire, {
     registry: registryOf([decoded.form]),
   });
-  const findings = [...verdict.findings, ...verdict.parts.flatMap((part) => part.findings)].map(
-    (f) => `${FINDING_MESSAGES[f.code]}${f.detail.length ? ` (${f.detail.join(', ')})` : ''}`,
-  );
+  const findings = findingLines(verdict);
   const tone =
     verdict.level === 'invalid'
       ? 'error'
       : findings.length > 0 || warnings.length > 0 || decoded.origin === 'embedded'
         ? 'warning'
         : 'success';
+  // An error outside the parts (merge record, receipts, form named) blames no part.
+  const partInvalid = verdict.parts.some((part) => part.level === 'invalid');
   return {
     kind: 'session',
     session: sessionFromFile(decoded, arrival),
@@ -199,9 +222,11 @@ export function fromPackageText(
     message: {
       tone,
       text:
-        verdict.level === 'invalid'
-          ? 'Geprüft: Mindestens ein Teil wurde nach dem Abschluss verändert.'
-          : 'Geprüft: Alle abgeschlossenen Teile sind unverändert seit ihrem Abschluss.',
+        verdict.level !== 'invalid'
+          ? 'Geprüft: Alle abgeschlossenen Teile sind unverändert seit ihrem Abschluss.'
+          : partInvalid
+            ? 'Geprüft: Mindestens ein Teil wurde nach dem Abschluss verändert.'
+            : 'Geprüft: Die abgeschlossenen Teile sind unverändert, aber andere Angaben der Datei passen nicht dazu.',
       detail: [
         ...(decoded.origin === 'embedded' ? [ORIGIN_MESSAGES.embedded] : []),
         ...notes,
@@ -212,37 +237,77 @@ export function fromPackageText(
   };
 }
 
-/** Reassembles QR payloads (with those of earlier photos); missing parts ask for another file. */
+/**
+ * The questionnaire this browser kept, continued: opened like a file. Its sealed parts keep the
+ * `arrivals` they had before the interruption, because the next seal states them (audit 2026-12-24);
+ * a part without one (an older record) counts as from this device, now.
+ */
+export function fromResumeText(
+  text: string,
+  registry: FormRegistry,
+  arrivals: Session['arrivals'],
+): OpenResult {
+  const { local, utc } = deviceNow();
+  const opened = fromPackageText(text, registry, { local, utc, source: 'same-device' }, [
+    'Angefangener Fragebogen aus diesem Browser fortgesetzt.',
+  ]);
+  if (opened.kind !== 'session') return opened;
+  const { session } = opened;
+  return { ...opened, session: { ...session, arrivals: { ...session.arrivals, ...arrivals } } };
+}
+
+/**
+ * Reassembles the QR payloads of a file with those `earlier` photos hold of the same print-out;
+ * missing parts ask for another file. Codes of other print-outs stay collected for their own missing
+ * photos (audit 2026-12-25). `fileNotes` (e.g. the page limit) are said with every outcome.
+ */
 export function fromQr(
   payloads: Uint8Array[],
   registry: FormRegistry,
   arrival: Arrival,
   notFound: string,
+  earlier: readonly Uint8Array[] = [],
+  fileNotes: readonly string[] = [],
 ): OpenResult {
-  const assembled = assembleQrPayloads(payloads);
+  const printOut = payloads.map(printOutOf).find((id) => id !== undefined);
+  if (printOut === undefined) {
+    const kept = earlier.length > 0 ? ['Die QR-Codes der bisherigen Fotos bleiben gemerkt.'] : [];
+    return {
+      kind: 'error',
+      message: { tone: 'error', text: notFound, detail: [...kept, ...fileNotes] },
+    };
+  }
+  const own = earlier.filter((code) => printOutOf(code) === printOut);
+  const others = earlier.filter((code) => printOutOf(code) !== printOut);
+  const assembled = assembleQrPayloads([...own, ...payloads]);
   if (assembled.ok) {
-    return fromPackageText(assembled.text, registry, arrival, [
+    const opened = fromPackageText(assembled.text, registry, arrival, [
       'Gelesen aus den QR-Codes eines Ausdrucks. Das Original bleibt die elektronische Datei.',
       ...(assembled.ignored > 0 ? [QR_MESSAGES.foreignCodes] : []),
+      ...fileNotes,
     ]);
+    return { ...opened, collected: others, printOut };
   }
   if (assembled.issue === 'missing') {
     return {
       kind: 'partial',
-      collected: payloads,
+      collected: [...earlier, ...payloads],
+      printOut,
       message: {
         tone: 'info',
         text: `QR-Codes: ${assembled.found ?? 0} von ${assembled.total ?? '?'} gelesen. Bitte ein weiteres Foto oder einen Scan mit den fehlenden Codes öffnen.`,
-        detail: assembled.detail,
+        detail: [...assembled.detail, ...fileNotes],
       },
     };
   }
   return {
     kind: 'error',
+    // A file that itself mixes print-outs says nothing about the codes read before.
+    ...(assembled.issue === 'mixed' ? {} : { collected: others }),
     message: {
       tone: 'error',
-      text: assembled.issue === 'noCodes' ? notFound : QR_MESSAGES[assembled.issue],
-      detail: assembled.detail,
+      text: QR_MESSAGES[assembled.issue],
+      detail: [...assembled.detail, ...fileNotes],
     },
   };
 }
@@ -346,12 +411,33 @@ export async function openAnyFile(
   const arrival = { local: received.local, utc: received.utc, source: 'file' as const, fileSha256 };
   const isJson = file.name.toLowerCase().endsWith('.json') || file.type === 'application/json';
   const result = isJson
-    ? fromPackageText(new TextDecoder().decode(read.bytes), registry, arrival, [
-        'Zwischenstand geöffnet.',
-      ])
+    ? openJson(read.bytes, registry, arrival)
     : await openPdfOrImage(file, read.bytes, registry, arrival, collected, ask);
   return { result, fileSha256, received };
 }
+
+/**
+ * An interim file, up to the size every other way in takes; a crafted one may fail beyond the
+ * refusals of the decoder.
+ */
+function openJson(bytes: Uint8Array, registry: FormRegistry, arrival: Arrival): OpenResult {
+  if (bytes.length > MAX_PACKAGE_BYTES) {
+    return {
+      kind: 'error',
+      message: { tone: 'error', text: 'Die Datei ist ungewöhnlich groß und wird nicht gelesen.' },
+    };
+  }
+  try {
+    return fromPackageText(new TextDecoder().decode(bytes), registry, arrival, [
+      'Zwischenstand geöffnet.',
+    ]);
+  } catch (error) {
+    return { kind: 'error', message: unreadableFile(error) };
+  }
+}
+
+const DATA_LINES_UNREADABLE =
+  'Die Datenzeilen dieser PDF waren nicht lesbar; gelesen wurden ihre QR-Codes.';
 
 /** A PDF (data pages, else the QR codes of a scan) or an image (QR codes), with earlier photos. */
 export async function openPdfOrImage(
@@ -370,7 +456,7 @@ export async function openPdfOrImage(
       if (huge)
         return { kind: 'error', message: { tone: 'error', text: imageTooLargeMessage(huge) } };
       const image = await imageFileToRgba(file);
-      return fromQr([...collected, ...readQrCodes(image)], registry, arrival, QR_MESSAGES.noCodes);
+      return fromQr(readQrCodes(image), registry, arrival, QR_MESSAGES.noCodes, collected);
     }
     const library = await pdfjs();
     const read = await readPdfAsked(library, bytes, file.name, ask);
@@ -385,6 +471,9 @@ export async function openPdfOrImage(
     }
     const { text, password } = read;
     const lines = decodeDataLines(text.lines);
+    // Pages beyond the limit are not read: said with every outcome (audit 2026-12-23, cycle 9).
+    const limit = pageLimitNote(text.pages);
+    const limitNotes = limit === undefined ? [] : [limit];
     if (lines.ok) {
       const clues = editClues(bytes, text.producer).map((clue) => EDIT_CLUE_MESSAGES[clue]);
       return fromPackageText(
@@ -394,27 +483,39 @@ export async function openPdfOrImage(
         [
           'Geprüft wurden die Datenseiten, nicht der sichtbare Text.',
           ...(password === undefined ? [] : ['Die PDF war mit einem Kennwort geschützt.']),
+          ...limitNotes,
         ],
         clues,
       );
     }
-    if (lines.issue !== 'notFound') {
+    // No readable data lines: a scan (recognised text spoils them) or a print-to-PDF. Look for the QR
+    // codes on the pages.
+    const payloads = (await renderPdfPages(library, bytes, readQrCodes, password)).flat();
+    const printed = lines.issue === 'notFound';
+    if (!printed && !payloads.some((code) => printOutOf(code) !== undefined)) {
       return {
         kind: 'error',
-        message: { tone: 'error', text: DATA_LINES_MESSAGES[lines.issue], detail: lines.detail },
+        message: {
+          tone: 'error',
+          text: DATA_LINES_MESSAGES[lines.issue],
+          detail: [...lines.detail, ...limitNotes],
+        },
       };
     }
-    // No text data pages: a scan or a print-to-PDF. Look for the QR codes on the pages.
-    const payloads = (await renderPdfPages(library, bytes, readQrCodes, password)).flat();
-    return fromQr([...collected, ...payloads], registry, arrival, DATA_LINES_MESSAGES.notFound);
+    return fromQr(payloads, registry, arrival, DATA_LINES_MESSAGES.notFound, collected, [
+      ...(printed ? [] : [DATA_LINES_UNREADABLE]),
+      ...limitNotes,
+    ]);
   } catch (error) {
-    return {
-      kind: 'error',
-      message: {
-        tone: 'error',
-        text: 'Die Datei lässt sich nicht lesen.',
-        detail: [String(error)],
-      },
-    };
+    return { kind: 'error', message: unreadableFile(error) };
   }
+}
+
+/** Whether a message about a file already begins with its name (a protected PDF without its password). */
+export const namesFile = (message: BannerMessage, name: string): boolean =>
+  message.text.startsWith(`„${name}“`);
+
+/** What a reader that failed unexpectedly shows: the file cannot be read, and why. */
+export function unreadableFile(error: unknown): BannerMessage {
+  return { tone: 'error', text: 'Die Datei lässt sich nicht lesen.', detail: [String(error)] };
 }

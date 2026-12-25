@@ -1,0 +1,662 @@
+{
+  "titel": "Vorruhestandsgeld",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Rentnerin, 1955 geboren": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1955-01-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Rentnerin vor der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1963-01-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll"
+      }
+    },
+    "Pensionärin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1962-06-06",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "beamtBeihilfe": true,
+        "rvVerzicht": "nein"
+      }
+    },
+    "Rentnerin mit Altersrente des Versorgungswerks": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1955-01-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "befreit",
+        "rentenart": "versorgungswerkAlter",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Vorruhestandsgeld, 3.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "keines",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "vorruhestand",
+        "agVorruhestandBetrag": "3000.00"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-VR-01",
+      "titel": "Vorruhestandsgeld: privat",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 3, § 6 Abs. 1 Nr. 1 SGB V; § 20 SGB XI"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, privat krankenversichert. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 3.000 € im Monat. Die Pflegeversicherung folgt der Krankenversicherung; freiwillig Versicherte mit Firmenzahlung haben KV 9, Selbstzahler 0.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "KV und PV passten nicht zur Versicherung der Person.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "108",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VR-02",
+      "titel": "Vorruhestandsgeld: über der JAEG, Firmenzahler",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 3, § 6 Abs. 1 Nr. 1 SGB V; § 20 SGB XI"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 7.000 € im Monat. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Firmenzahler). Die Pflegeversicherung folgt der Krankenversicherung; freiwillig Versicherte mit Firmenzahlung haben KV 9, Selbstzahler 0.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agUeberJaeg": true,
+            "agVorruhestandBetrag": "7000.00",
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9101",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "KV und PV passten nicht zur Versicherung der Person.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "108",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VR-03",
+      "titel": "Vorruhestandsgeld: über der JAEG, Selbstzahler",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 3, § 6 Abs. 1 Nr. 1 SGB V; § 20 SGB XI"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 7.000 € im Monat. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Selbstzahler). Die Pflegeversicherung folgt der Krankenversicherung; freiwillig Versicherte mit Firmenzahlung haben KV 9, Selbstzahler 0.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agUeberJaeg": true,
+            "agVorruhestandBetrag": "7000.00",
+            "agFirmenzahler": "selbstzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0101",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "KV und PV passten nicht zur Versicherung der Person.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "108",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VR-04",
+      "titel": "Vorruhestandsgeld: über der JAEG ohne Angabe des Arbeitgebers",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 3, § 6 Abs. 1 Nr. 1 SGB V; § 20 SGB XI"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 7.000 € im Monat. Die Pflegeversicherung folgt der Krankenversicherung; freiwillig Versicherte mit Firmenzahlung haben KV 9, Selbstzahler 0.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "7000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9101",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "KV und PV passten nicht zur Versicherung der Person.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "108",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VR-05",
+      "titel": "Vorruhestandsgeld: Beihilfe, gesetzlich versichert",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 3, § 6 Abs. 1 Nr. 1 SGB V; § 20 SGB XI"
+      },
+      "sachverhalt": "Beamtin, geboren am 17.05.1990, gesetzlich krankenversichert. Beihilfe besteht. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 3.000 € im Monat. Die Pflegeversicherung folgt der Krankenversicherung; freiwillig Versicherte mit Firmenzahlung haben KV 9, Selbstzahler 0.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "status": "beamter",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "KV und PV passten nicht zur Versicherung der Person.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "108",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3100",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VR-06",
+      "titel": "Vorruhestandsgeld: versicherungspflichtig",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 3, § 6 Abs. 1 Nr. 1 SGB V; § 20 SGB XI"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 3.000 € im Monat. Die Pflegeversicherung folgt der Krankenversicherung; freiwillig Versicherte mit Firmenzahlung haben KV 9, Selbstzahler 0. Ohne Rente ist die Personengruppe 108 nicht zweifelhaft.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VR-07",
+      "titel": "Vorruhestandsgeld neben Pension wegen Alters",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 SGB VI; § 28 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 3.000 € im Monat. Neben einer Pension wegen Alters oder, ab der Regelaltersgrenze, einer Altersvollrente ist das Vorruhestandsgeld renten- und arbeitslosenversicherungsfrei, mit Verzicht bleibt RV 1. Ob 108 dann noch passt, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true,
+            "nennt": ["frühestmöglichen Beginn der Altersrente"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VR-08",
+      "titel": "Vorruhestandsgeld neben Altersvollrente nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 SGB VI; § 28 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 3.000 € im Monat. Neben einer Pension wegen Alters oder, ab der Regelaltersgrenze, einer Altersvollrente ist das Vorruhestandsgeld renten- und arbeitslosenversicherungsfrei, mit Verzicht bleibt RV 1. Ob 108 dann noch passt, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3001",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VR-09",
+      "titel": "Vorruhestandsgeld neben der Altersrente eines Versorgungswerks",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 SGB VI; § 28 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 3.000 € im Monat. Neben einer Pension wegen Alters oder, ab der Regelaltersgrenze, einer Altersvollrente ist das Vorruhestandsgeld renten- und arbeitslosenversicherungsfrei, mit Verzicht bleibt RV 1. Ob 108 dann noch passt, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3001",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VR-10",
+      "titel": "Vorruhestandsgeld neben Altersvollrente mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 SGB VI; § 28 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 3.000 € im Monat. Neben einer Pension wegen Alters oder, ab der Regelaltersgrenze, einer Altersvollrente ist das Vorruhestandsgeld renten- und arbeitslosenversicherungsfrei, mit Verzicht bleibt RV 1. Ob 108 dann noch passt, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VR-11",
+      "titel": "Vorruhestandsgeld neben vorgezogener Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 SGB VI; § 28 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 3.000 € im Monat. Vor der Regelaltersgrenze macht die Altersvollrente nicht rentenversicherungsfrei: RV 1. Ob 108 neben der Rente noch passt, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VR-12",
+      "titel": "Übergangsbereich bei 1.500 € Vorruhestandsgeld: Pension wegen Alters",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 1.500 € im Monat. Fällt aus dem Vorruhestandsgeld kein Beitrag an, gibt es keinen Übergangsbereich (0, prüfen); bleibt einer, gilt er.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VR-13",
+      "titel": "Übergangsbereich bei 1.500 € Vorruhestandsgeld: Altersvollrente, privat versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, privat krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 1.500 € im Monat. Fällt aus dem Vorruhestandsgeld kein Beitrag an, gibt es keinen Übergangsbereich (0, prüfen); bleibt einer, gilt er.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VR-14",
+      "titel": "Übergangsbereich bei 1.500 € Vorruhestandsgeld: Pension wegen Alters mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 06.06.1962, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 1.500 € im Monat. Fällt aus dem Vorruhestandsgeld kein Beitrag an, gibt es keinen Übergangsbereich (0, prüfen); bleibt einer, gilt er.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VR-15",
+      "titel": "Übergangsbereich bei 1.500 € Vorruhestandsgeld: Altersvollrente, gesetzlich versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Vorruhestand ab 01.03.2026, Vorruhestandsgeld 1.500 € im Monat. Fällt aus dem Vorruhestandsgeld kein Beitrag an, gibt es keinen Übergangsbereich (0, prüfen); bleibt einer, gilt er.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

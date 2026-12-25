@@ -30,13 +30,13 @@ import-archiv/
 Thumbs.db
 desktop.ini
 
-# Kanzlei configuration with real names/addresses (see config/README.md)
-config/kanzlei.local.json
-# Mappings to payroll programs name the programs' fields (DATEV material) — local only
-config/export.local.json
-# Tests of the test page that name DATEV's wage types or fields — local only (Tobias 2026-11-01)
-config/tests.local.md
+# Every local file of the Kanzlei (see config/README.md), also one added later: kanzlei.local.json
+# (real names/addresses), export.local.json (payroll mappings naming DATEV's fields), tests.local.md
+# (tests of the test page that name DATEV's wage types or fields, Tobias 2026-11-01)
+config/*.local.*
 # SV cases from a licensed commercial specialist portal — Kanzlei-internal, local only (2026-11-03)
 tests/fixtures/sv-vorgaben-lokal/
-# SFTP upload: server, user, pinned host key, DPAPI-encrypted password, upload log — local only
+# Example cases that name fields of the payroll program (tests/faelle/README.md)
+tests/faelle/**/*.local.json
+# Former SFTP upload: old tester list (hashes only), generated .htaccess/.htpasswd — local only
 deploy/.local/

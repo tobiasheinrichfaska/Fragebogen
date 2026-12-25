@@ -102,7 +102,9 @@ const STYLE = `
 :root[data-theme="dark"] { ${DARK} }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--fg);
-  font:17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  font:17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* A long word breaks instead of making the page wider than a phone. */
+  overflow-wrap: anywhere; hyphens: auto; }
 main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 h1 { font-size: 1.55rem; line-height: 1.25; margin: 0 0 .75rem; }
 h2 { font-size: 1.2rem; margin: 2rem 0 .75rem; }

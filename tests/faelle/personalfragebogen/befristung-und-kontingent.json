@@ -1,0 +1,272 @@
+{
+  "titel": "Hinweise: Befristung ohne Sachgrund, Fristen ab Beginn, Kontingent für Kräfte aus Drittstaaten",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 14 Abs. 2 S. 2 TzBfG"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Aushilfe aus Georgien": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "deutscheStaatsangehoerigkeit": false,
+        "andereStaatsangehoerigkeit": "georgisch",
+        "vorbeschJahr": false
+      }
+    },
+    "Teilzeitstelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "ohne Sachgrund befristet, früher schon hier beschäftigt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agFrueherBeschaeftigt": true,
+        "agErsteintritt": "1990-01-01",
+        "agBefristungsart": "kalender",
+        "agBefristetBis": "2027-02-28",
+        "agBefristungsgrund": "ohneSachgrund",
+        "agBefristungSchriftlich": "ja",
+        "agBefristungSchriftlichAm": "2026-02-01"
+      }
+    },
+    "Aushilfe bis Juli": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "90",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BF-01",
+      "titel": "68 Jahre alt, früher schon hier beschäftigt, ohne Sachgrund befristet",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 41 Abs. 2 SGB VI"
+      },
+      "sachverhalt": "Nach der Regelaltersgrenze ist das in Grenzen erlaubt; der Hinweis nennt acht Jahre und zwölf Verträge.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1958-03-10"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "ohne Sachgrund befristet, früher schon hier beschäftigt"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sachgrundlosNachRegelaltersgrenze": {
+            "nennt": ["acht Jahre", "zwölf"]
+          }
+        },
+        "keineHinweise": ["sachgrundlosVorbeschaeftigung"]
+      }
+    },
+    {
+      "id": "PF-BF-02",
+      "titel": "35 Jahre alt, früher schon hier beschäftigt, ohne Sachgrund befristet",
+      "sachverhalt": "Nach einer früheren Beschäftigung ist eine Befristung ohne Sachgrund in der Regel nicht erlaubt; der Hinweis sagt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "ohne Sachgrund befristet, früher schon hier beschäftigt"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sachgrundlosVorbeschaeftigung": true
+        },
+        "keineHinweise": ["sachgrundlosNachRegelaltersgrenze"]
+      }
+    },
+    {
+      "id": "PF-BF-03",
+      "titel": "64 Jahre alt, früher schon hier beschäftigt, ohne Sachgrund befristet",
+      "sachverhalt": "Vor der Regelaltersgrenze gilt die Ausnahme noch nicht: derselbe Hinweis wie bei Jüngeren.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1961-05-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "ohne Sachgrund befristet, früher schon hier beschäftigt"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sachgrundlosVorbeschaeftigung": true
+        },
+        "keineHinweise": ["sachgrundlosNachRegelaltersgrenze"]
+      }
+    },
+    {
+      "id": "PF-BF-04",
+      "titel": "Aushilfe mit abweichendem Vertragsbeginn",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.1; § 44 SGB V"
+      },
+      "sachverhalt": "Der Vertrag beginnt am 27.02.2026, der erste Arbeitstag ist der 01.03.2026. Der Hinweis nennt die Fristen, die vom Beginn an laufen: drei Monate, 90 Kalendertage, zehn Wochen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis Juli",
+          "antworten": {
+            "agVertragsbeginnAbweichend": true,
+            "agVertragsbeginn": "2026-02-27"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kinderNichtGefragtAushilfe": {
+            "nennt": ["drei Monate"]
+          },
+          "vertragsbeginnWeichtAb": {
+            "nennt": ["90 Kalendertage", "zehn Wochen"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BF-05",
+      "titel": "Aushilfe einer Georgierin",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2a SGB IV; § 15d BeschV"
+      },
+      "sachverhalt": "Für kurzfristige Kräfte aus Drittstaaten gibt es eine Zulassung nach Kontingent mit eigenen Regeln; der Hinweis nennt sie.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe aus Georgien"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis Juli"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kurzfristigKontingent": {
+            "nennt": ["Kontingent"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BF-06",
+      "titel": "Feste Stelle einer Georgierin",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2a SGB IV; § 15d BeschV"
+      },
+      "sachverhalt": "Die Zulassung nach Kontingent betrifft nur Aushilfen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe aus Georgien"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["kurzfristigKontingent"]
+      }
+    },
+    {
+      "id": "PF-BF-07",
+      "titel": "Aushilfe einer Deutschen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2a SGB IV; § 15d BeschV"
+      },
+      "sachverhalt": "Kein Hinweis zum Kontingent.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe aus Georgien",
+          "antworten": {
+            "deutscheStaatsangehoerigkeit": true
+          },
+          "ohne": ["andereStaatsangehoerigkeit"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis Juli"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["kurzfristigKontingent"]
+      }
+    }
+  ]
+}

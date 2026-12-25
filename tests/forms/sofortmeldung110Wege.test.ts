@@ -1,5 +1,5 @@
 // Sofortmeldung 1.1.0 played to the end on every side path (check of 2026-11-08: the station tests
-// run on the frozen 0.1.0, which lacks 13 of its 32 fields). Each case fills both parts the way
+// run on the frozen 0.1.0, which lacks many of its fields). Each case fills both parts the way
 // the UI does, seals them, writes the PDF, reads it back and merges it at the Kanzlei. All data
 // invented.
 import { readFileSync } from 'node:fs';

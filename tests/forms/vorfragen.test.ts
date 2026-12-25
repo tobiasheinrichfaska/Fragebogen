@@ -4,7 +4,7 @@
 // (108) and Freiwilligendienst (123) are kinds of employment. Fictitious data.
 import { join } from 'node:path';
 import { dayNumber } from '../../src/logic/dates';
-import { visibleFields } from '../../src/logic/form';
+import { missingRequired, visibleFields } from '../../src/logic/form';
 import { activeExclusions, HINT_TESTS } from '../../src/logic/hints';
 import { applyMasterData, masterDataOf } from '../../src/logic/masterData';
 import { masterDataFragment, parseMasterDataFragment } from '../../src/logic/masterDataLink';
@@ -108,6 +108,14 @@ describe('pre-questions and exclusions', () => {
       agBefristetBis: '08.11.2026',
     });
     expect(excluded(week)).toEqual([]);
+    const household = employer({
+      agPrivathaushalt: true,
+      agBeschaeftigungsbeginn: '02.11.2026',
+      agBeschaeftigungsart: 'kurzfristig',
+      agBefristet: true,
+      agBefristetBis: '04.11.2026',
+    });
+    expect(activeExclusions(household, definition).map((e) => e.id)).toEqual(['haushaltsscheck']);
   });
 
   it('excludes the person answers Nebenerwerbslandwirt and FELEG', () => {
@@ -151,6 +159,21 @@ describe('Vorruhestandsgeld, Freiwilligendienst and Werkstudent', () => {
     for (const id of ['agTaetigkeit', 'agArbeitszeitmodell', 'agUrlaubstage', 'agBav']) {
       expect(ids).not.toContain(id);
     }
+  });
+
+  // Audit 2026-12-23: the hidden question counted as „not keine“, so a contract had to be invented.
+  // The published versions up to 1.2.0 are frozen with it.
+  it('asks for no contracts of a pension scheme for Vorruhestandsgeld (1.3.0)', () => {
+    const latest = registeredFrom(
+      readJson(join(FORMS_DIR, 'personalfragebogen', '1.3.0.json')),
+    ).definition;
+    const contracts = (data: Record<string, FieldValue>) =>
+      missingRequired(latest, 'arbeitgeber', data).includes('agBavVertraege');
+    expect(contracts({ agEntgeltArt: 'keines', agBeschaeftigungsart: 'vorruhestand' })).toBe(false);
+    for (const agBav of ['arbeitgeber', 'umwandlung', 'beides']) {
+      expect(contracts({ agBeschaeftigungsart: 'svpflichtig', agBav })).toBe(true);
+    }
+    expect(contracts({ agBeschaeftigungsart: 'svpflichtig', agBav: 'keine' })).toBe(false);
   });
 
   it('asks a Werkstudent employer about the semester break', () => {

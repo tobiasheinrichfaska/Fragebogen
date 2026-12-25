@@ -1,0 +1,1280 @@
+{
+  "titel": "Minijobs neben Hauptbeschäftigung, Elternzeit, Ausbildung oder Dienst",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "3000.00"
+          },
+          {
+            "rowId": "r2",
+            "jobArbeitgeber": "Betrieb 2",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "300.00"
+          }
+        ]
+      }
+    },
+    "Student": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Person im Freiwilligendienst oder Wehrdienst, sucht einen Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "dienst",
+        "bezugRente": false,
+        "artLautVereinbarung": "minijob",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "dienstBis": "2026-08-31",
+        "rvBefreiungWunsch": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "400.00"
+          }
+        ]
+      }
+    },
+    "Minijob, 200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "feste Stelle, 1.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1000.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Werkstudentenjob mit 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "freiwilliges Praktikum mit 300 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "300.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-MM-01",
+      "titel": "Elternzeit: Minijobs mit 300 € und 200 €, Hauptbeschäftigung mit 0 € eingetragen",
+      "sachverhalt": "Die Hauptbeschäftigung ruht in der Elternzeit und zählt nicht mit. Beide Minijobs bleiben zusammen unter der Geringfügigkeitsgrenze; dass die Hauptbeschäftigung wirklich ruht, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "0.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Zählte den weiteren Minijob zur ruhenden Hauptbeschäftigung: 101 · 1101.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-MM-02",
+      "titel": "Elternzeit: Minijobs mit 300 € und 200 €, Hauptbeschäftigung mit 3.000 € eingetragen",
+      "sachverhalt": "Die Hauptbeschäftigung ruht in der Elternzeit und zählt nicht mit. Beide Minijobs bleiben zusammen unter der Geringfügigkeitsgrenze; dass die Hauptbeschäftigung wirklich ruht, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)",
+          "antworten": {
+            "elternzeitAnderswo": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Zählte den weiteren Minijob zur ruhenden Hauptbeschäftigung: 101 · 1101.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-MM-03",
+      "titel": "Elternzeit: Minijobs mit 300 € und 400 €",
+      "sachverhalt": "Zusammen liegen die Minijobs über der Geringfügigkeitsgrenze: beide sind versicherungspflichtig, auch zur Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "0.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 200 €",
+          "antworten": {
+            "agMonatsentgelt": "400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ließ die Arbeitslosenversicherung frei wie neben einer laufenden Hauptbeschäftigung.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-MM-04",
+      "titel": "Ohne Elternzeit: zweiter Minijob neben der Hauptbeschäftigung",
+      "sachverhalt": "Neben der Hauptbeschäftigung bleibt nur der zuerst aufgenommene Minijob frei. Der zweite ist versicherungspflichtig, aber frei in der Arbeitslosenversicherung.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MM-05",
+      "titel": "Werkstudent im Minijob neben einem anderen Werkstudentenjob",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 2 SGB III"
+      },
+      "sachverhalt": "Der Minijob bleibt in der Arbeitslosenversicherung frei, auch wenn er Werkstudentenjob heißt.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1000.00",
+                "jobStundenWoche": "15.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €",
+          "antworten": {
+            "agVorlesungszeitStunden": "10.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Beitrag zur Arbeitslosenversicherung im Minijob.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6110",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-MM-06",
+      "titel": "Werkstudent im 26. Fachsemester, privat versichert und vom Versorgungswerk befreit, im Minijob",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 2 SGB III"
+      },
+      "sachverhalt": "Ohne Pauschalbeiträge zur Kranken- und Rentenversicherung bleibt nur die Unfallversicherung: 190 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "fachsemester": "26"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Beitrag zur Arbeitslosenversicherung im Minijob.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "190",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0010",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-MM-07",
+      "titel": "Praktikum als zweiter Minijob neben der Hauptbeschäftigung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 2 SGB III"
+      },
+      "sachverhalt": "Wie ein zweiter Minijob: versicherungspflichtig, aber frei in der Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 300 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Beitrag zur Arbeitslosenversicherung im weiteren Minijob.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-MM-08",
+      "titel": "Werkstudent im 26. Fachsemester, zweiter Minijob neben der Hauptbeschäftigung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 2 SGB III"
+      },
+      "sachverhalt": "Wie ein zweiter Minijob: versicherungspflichtig, aber frei in der Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "fachsemester": "26",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Beitrag zur Arbeitslosenversicherung im weiteren Minijob.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-MM-09",
+      "titel": "Freiwilligendienst, anderer Minijob mit 200 €, hier 300 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2 und B 2.2.2.3"
+      },
+      "sachverhalt": "Der Freiwilligendienst ist eine Hauptbeschäftigung. Der zweite Minijob daneben ist versicherungspflichtig und frei in der Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Person im Freiwilligendienst oder Wehrdienst, sucht einen Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "200.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "freiwilligendienst",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "450.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 200 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        },
+        "keineHinweise": ["dienstNebenMinijob"]
+      }
+    },
+    {
+      "id": "PF-MM-10",
+      "titel": "Freiwilligendienst, anderer Minijob mit 400 €, hier 300 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2 und B 2.2.2.3"
+      },
+      "sachverhalt": "Der Freiwilligendienst ist eine Hauptbeschäftigung. Der zweite Minijob daneben ist versicherungspflichtig und frei in der Arbeitslosenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Person im Freiwilligendienst oder Wehrdienst, sucht einen Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "400.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "freiwilligendienst",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "450.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 200 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        },
+        "keineHinweise": ["dienstNebenMinijob"]
+      }
+    },
+    {
+      "id": "PF-MM-11",
+      "titel": "Freiwilligendienst und ein einziger Minijob",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2 und B 2.2.2.3"
+      },
+      "sachverhalt": "Neben dem Freiwilligendienst bleibt der erste Minijob frei.",
+      "antworten": {
+        "person": {
+          "wie": "Person im Freiwilligendienst oder Wehrdienst, sucht einen Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "freiwilligendienst",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "450.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 200 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MM-12",
+      "titel": "Dienst nur als Status genannt, Minijobs mit 400 € und 300 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2 und B 2.2.2.3"
+      },
+      "sachverhalt": "Der Status sagt nicht, ob es ein Freiwilligendienst oder Wehrdienst ist. Beim Wehrdienst zählen nur die Minijobs zusammen (1111), beim Freiwilligendienst wäre die Arbeitslosenversicherung frei (1101): „prüfen“ mit Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Person im Freiwilligendienst oder Wehrdienst, sucht einen Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 200 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["1101"]
+          }
+        },
+        "hinweise": {
+          "dienstNebenMinijob": true
+        }
+      }
+    },
+    {
+      "id": "PF-MM-13",
+      "titel": "Dienst nur als Status genannt, Minijobs mit 200 € und 300 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2 und B 2.2.2.3"
+      },
+      "sachverhalt": "Auch unter der Geringfügigkeitsgrenze fragt der Hinweis, welcher Dienst es ist.",
+      "antworten": {
+        "person": {
+          "wie": "Person im Freiwilligendienst oder Wehrdienst, sucht einen Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "200.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 200 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "dienstNebenMinijob": true
+        }
+      }
+    },
+    {
+      "id": "PF-MM-14",
+      "titel": "Dienst nur als Status genannt, Stelle mit 1.000 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2 und B 2.2.2.3"
+      },
+      "sachverhalt": "Eine Stelle über der Geringfügigkeitsgrenze ist in jedem Fall versicherungspflichtig: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Person im Freiwilligendienst oder Wehrdienst, sucht einen Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MM-15",
+      "titel": "Stelle mit 1.000 € neben einem Freiwilligendienst",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Rundschreiben Übergangsbereich, Tz. 4.3.6.1"
+      },
+      "sachverhalt": "Neben einem Freiwilligendienst gelten die Regeln des Übergangsbereichs nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "freiwilligendienst",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "450.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MM-16",
+      "titel": "Hauptbeschäftigung erst durch den Bonus von 11.000 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 14 Abs. 1, § 20 Abs. 2 SGB IV; Rundschreiben Übergangsbereich, Tz. 4.2.2"
+      },
+      "sachverhalt": "Mit 600 € im Monat und 11.000 € Bonus ist diese Stelle die Hauptbeschäftigung. Der erste Minijob anderswo zählt nicht mit, der Übergangsbereich gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "600.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 1.000 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "bonus",
+                "ezBetrag": "11000.00",
+                "ezMonat": "12",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Verlangt eine Prüfung, obwohl der Übergangsbereich feststeht.",
+          "erwartet": {
+            "vorschlaege": {
+              "uebergangsbereich": {
+                "wert": "1",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-MM-17",
+      "titel": "Hauptbeschäftigung erst durch den Bonus von 1.200 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 14 Abs. 1, § 20 Abs. 2 SGB IV; Rundschreiben Übergangsbereich, Tz. 4.2.2"
+      },
+      "sachverhalt": "600 € im Monat und 1.200 € Bonus ergeben 700 € im Monat, also mehr als einen Minijob. Der erste Minijob anderswo zählt nicht mit; die Begründung zeigt die Rechnung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "600.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 1.000 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "bonus",
+                "ezBetrag": "1200.00",
+                "ezMonat": "12",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false,
+            "nennt": ["12 × 600,00 €", "nicht mitgerechnet: der zuerst aufgenommene"]
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Verlangt eine Prüfung, obwohl der Übergangsbereich feststeht.",
+          "erwartet": {
+            "vorschlaege": {
+              "uebergangsbereich": {
+                "wert": "1",
+                "pruefen": true,
+                "nennt": ["12 × 600,00 €", "nicht mitgerechnet: der zuerst aufgenommene"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-MM-18",
+      "titel": "Ausbildung anderswo in Elternzeit, zweiter Minijob: Minijob mit 500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4"
+      },
+      "sachverhalt": "Die ruhende Ausbildung ist keine Hauptbeschäftigung. Die Minijobs werden nur untereinander zusammengerechnet und bleiben unter der Grenze, wie bei einer ruhenden Stelle.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)",
+          "antworten": {
+            "status": "ausbildungAnderswo",
+            "elternzeitAnderswo": true,
+            "elternzeitBis": "2026-12-31",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-05-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Hauptbeschäftigung: Daneben"]
+        }
+      }
+    },
+    {
+      "id": "PF-MM-19",
+      "titel": "Stelle anderswo in Elternzeit, zweiter Minijob: Minijob mit 500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4"
+      },
+      "sachverhalt": "Zum Vergleich mit der ruhenden Ausbildung: derselbe Vorschlag.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "elternzeitBis": "2026-12-31",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-05-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MM-20",
+      "titel": "Laufende Ausbildung anderswo, zweiter Minijob: Minijob mit 500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4"
+      },
+      "sachverhalt": "Die laufende Ausbildung ist die Hauptbeschäftigung; nur der zuerst aufgenommene Minijob daneben bleibt frei. Die Begründung sagt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)",
+          "antworten": {
+            "status": "ausbildungAnderswo",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-05-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "nennt": ["Hauptbeschäftigung: Daneben"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MM-21",
+      "titel": "Ausbildung anderswo in Elternzeit, zweiter Minijob: Werkstudentenjob mit 400 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4"
+      },
+      "sachverhalt": "Die ruhende Ausbildung ist keine Hauptbeschäftigung. Die Minijobs werden nur untereinander zusammengerechnet und bleiben unter der Grenze, wie bei einer ruhenden Stelle.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)",
+          "antworten": {
+            "status": "ausbildungAnderswo",
+            "elternzeitAnderswo": true,
+            "elternzeitBis": "2026-12-31",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-05-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €",
+          "antworten": {
+            "agMonatsentgelt": "400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Hauptbeschäftigung: Daneben"]
+        }
+      }
+    },
+    {
+      "id": "PF-MM-22",
+      "titel": "Stelle anderswo in Elternzeit, zweiter Minijob: Werkstudentenjob mit 400 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4"
+      },
+      "sachverhalt": "Zum Vergleich mit der ruhenden Ausbildung: derselbe Vorschlag.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "elternzeitBis": "2026-12-31",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-05-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €",
+          "antworten": {
+            "agMonatsentgelt": "400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MM-23",
+      "titel": "Laufende Ausbildung anderswo, zweiter Minijob: Werkstudentenjob mit 400 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4"
+      },
+      "sachverhalt": "Die laufende Ausbildung ist die Hauptbeschäftigung; nur der zuerst aufgenommene Minijob daneben bleibt frei. Die Begründung sagt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit Hauptbeschäftigung (3.000 €) und Minijob (300 €)",
+          "antworten": {
+            "status": "ausbildungAnderswo",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-05-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €",
+          "antworten": {
+            "agMonatsentgelt": "400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "nennt": ["Hauptbeschäftigung: Daneben"]
+          }
+        }
+      }
+    }
+  ]
+}

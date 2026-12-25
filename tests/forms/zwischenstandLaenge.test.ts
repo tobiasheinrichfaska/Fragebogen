@@ -2,8 +2,9 @@
 // The link holds 2,000 characters at most (TRANSFER_LINK_MAX_LENGTH). Each role of the published
 // Personalfragebogen 1.2.0 and Sofortmeldung 1.1.0 is walked with „Weiter“ and invented answers
 // (tests/support/sampleAnswers.ts), the roles before it sealed, and the role itself left as an
-// open draft; the draft goes through `transferOffer` and the measured length is pinned: it
-// documents which drafts fit a link and which are pointed to „Zwischenstand speichern“.
+// open draft; the draft goes through `transferOffer`. Pinned is which
+// drafts fit a link and which are pointed to „Zwischenstand speichern“; the measured lengths are
+// only printed.
 import { join } from 'node:path';
 import { fieldsById } from '../../src/logic/form';
 import { currentPart } from '../../src/logic/questionnaire';

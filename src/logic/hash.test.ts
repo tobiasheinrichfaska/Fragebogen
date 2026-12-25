@@ -1,4 +1,4 @@
-import { canonicalHash, isSha256Hex, sha256Hex } from './hash';
+import { SHA256_HEX, canonicalHash, sha256Hex } from './hash';
 
 describe('sha256Hex — FIPS 180-2 vectors', () => {
   it.each([
@@ -30,19 +30,19 @@ describe('canonicalHash', () => {
     expect(canonicalHash({ b: 1, a: 2 })).toBe(sha256Hex('{"a":2,"b":1}'));
   });
 
-  it('distinguishes values that JSON.stringify would conflate', () => {
+  it('keeps strings and numbers apart and refuses a value JSON.stringify would drop', () => {
     expect(canonicalHash(['1'])).not.toBe(canonicalHash([1]));
     expect(() => canonicalHash({ a: undefined })).toThrow();
   });
 });
 
-describe('isSha256Hex', () => {
+describe('SHA256_HEX', () => {
   it.each([
     ['e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', true],
     ['E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855', false],
     ['e3b0', false],
     ['', false],
   ])('%s → %s', (value, expected) => {
-    expect(isSha256Hex(value)).toBe(expected);
+    expect(SHA256_HEX.test(value)).toBe(expected);
   });
 });

@@ -1,5 +1,5 @@
 // Start: new questionnaire (latest published version of each form), open a file, delete all data.
-import { useRef } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import { APP_CONFIG } from '../config';
 import {
   isTestVersion,
@@ -8,8 +8,10 @@ import {
   type RegisteredForm,
 } from '../logic/formRegistry';
 import { DRAFT_HASHES } from '../io/bundledForms';
+import { offlineStartState, onOfflineStart, openedAsApp } from '../io/webApp';
+import { offlineStartNote } from '../logic/webApp';
 import { describeValidity } from '../logic/validity';
-import { Card } from './common';
+import { Banner, Card, READING_TEXT } from './common';
 import { TEST_AREA } from './testbereich/catalogue';
 import { resumeAllowed } from '../logic/resume';
 
@@ -24,6 +26,8 @@ interface Props {
   registry: FormRegistry;
   onNew: (form: RegisteredForm) => void;
   onOpen: (file: File) => void;
+  /** A file is being read; a scan or photo takes many seconds. */
+  reading: boolean;
   onKanzlei: () => void;
   onMasterDataLink: () => void;
   onClearAll: () => void;
@@ -33,14 +37,20 @@ export function StartScreen({
   registry,
   onNew,
   onOpen,
+  reading,
   onKanzlei,
   onMasterDataLink,
   onClearAll,
 }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const latest = latestForms(registry);
+  const offlineNote = offlineStartNote(
+    openedAsApp(),
+    useSyncExternalStore(onOfflineStart, offlineStartState),
+  );
   return (
     <>
+      {offlineNote !== undefined && <Banner message={{ tone: 'info', text: offlineNote }} />}
       <Card title="Neuer Fragebogen">
         {latest.length === 0 && (
           <p className="muted">Es sind noch keine Formulare veröffentlicht.</p>
@@ -76,6 +86,8 @@ export function StartScreen({
           type="file"
           accept=".pdf,.json,application/pdf,application/json,image/*"
           className="visually-hidden"
+          tabIndex={-1}
+          aria-hidden="true"
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) onOpen(file);
@@ -85,6 +97,10 @@ export function StartScreen({
         <button type="button" onClick={() => input.current?.click()}>
           Datei öffnen …
         </button>
+        {/* The button stays usable: photos of a print-out may be opened one after the other. */}
+        <p role="status" className="muted">
+          {reading ? READING_TEXT : ''}
+        </p>
       </Card>
       <Card title="Stammdaten-Link">
         <p>
@@ -107,7 +123,7 @@ export function StartScreen({
       <Card title="Ihre Daten bleiben auf diesem Gerät">
         <p>
           {resumeAllowed(location.protocol)
-            ? 'Diese Seite sendet keine Daten ins Internet. Einen angefangenen Fragebogen merkt sich dieser Browser, bis die PDF erstellt oder er verworfen ist, höchstens 7 Tage. Ergebnis ist eine Datei, die Sie selbst weitergeben.'
+            ? 'Diese Seite sendet keine Daten ins Internet. Einen angefangenen Fragebogen merkt sich dieser Browser, solange er noch nicht als PDF, Zwischenstand oder Link gesichert, geschlossen oder verworfen ist; nach 7 Tagen wird er beim nächsten Öffnen dieser Seite gelöscht. Ergebnis ist eine Datei, die Sie selbst weitergeben.'
             : 'Diese Seite sendet keine Daten ins Internet und speichert nichts im Browser. Ergebnis ist eine Datei, die Sie selbst weitergeben.'}
         </p>
         <button type="button" className="danger" onClick={onClearAll}>

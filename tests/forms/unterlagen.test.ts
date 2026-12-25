@@ -5,7 +5,7 @@ import { parseFormDefinition } from '../../src/logic/formDefinition';
 import type { PartData } from '../../src/logic/form';
 import type { FieldDefinition } from '../../src/logic/model';
 import { availableOptions } from '../../src/logic/optionConditions';
-import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, formVersion, readJson, registeredFrom } from '../support/formFiles';
 
 const raw = readJson(join(FORMS_DIR, 'personalfragebogen', '1.1.0.json'));
 const { definition } = registeredFrom(raw);
@@ -80,6 +80,70 @@ describe('Personalfragebogen 1.1.0: the documents the employer has', () => {
     );
     expect(offered({ agBeschaeftigungsart: 'werkstudent' }, {})).toContain('immatrikulation');
     expect(offered({}, { deutscheStaatsangehoerigkeit: false })).toContain('aufenthaltstitel');
+  });
+
+  // Audit 2026-12-25: hidden, a ticked document could not be taken out any more.
+  it('keeps offering a document the question was opened with', () => {
+    const employer = { agVwl: false, agUnterlagen: ['vwlVertrag'] };
+    const ids = (held?: string[]) =>
+      availableOptions(definition, field, employer, () => undefined, held).map((o) => o.id);
+    expect(ids(['vwlVertrag'])).toContain('vwlVertrag');
+    expect(ids([])).not.toContain('vwlVertrag');
+    expect(ids()).not.toContain('vwlVertrag');
+  });
+});
+
+// Audit 2026-12-23: offered in a Minijob only, so the signed waiver of a pensioner in a normal job
+// could not be recorded and the hint „liegt noch nicht vor“ never went away.
+describe('Personalfragebogen 1.3.0: the waiver of the pension exemption', () => {
+  const latest = registeredFrom(
+    readJson(join(FORMS_DIR, 'personalfragebogen', '1.3.0.json')),
+  ).definition;
+  const documents = latest.sections
+    .flatMap((s) => s.fields)
+    .find((f) => f.id === 'agUnterlagen') as FieldDefinition;
+  const waiver = (employer: PartData, person?: PartData) =>
+    availableOptions(latest, documents, employer, (role) =>
+      role === 'person' ? person : undefined,
+    )
+      .map((option) => option.id)
+      .includes('rvVerzicht');
+
+  it.each(['svpflichtig', 'minijob'])('follows the person’s answer (%s)', (art) => {
+    const employer = { agBeschaeftigungsart: art };
+    const pensioner = { geburtsdatum: '1958-01-01', bezugRente: true, rentenart: 'altersvoll' };
+    expect(waiver(employer, { ...pensioner, rvVerzicht: 'ja' })).toBe(true);
+    expect(waiver(employer, { ...pensioner, rvVerzicht: 'beratung' })).toBe(true);
+    expect(waiver(employer, { ...pensioner, rvVerzicht: 'nein' })).toBe(false);
+    expect(waiver(employer, { geburtsdatum: '1990-05-17', bezugRente: false })).toBe(false);
+  });
+
+  it('stays offered while the person has not finished', () => {
+    expect(waiver({ agBeschaeftigungsart: 'svpflichtig' })).toBe(true);
+  });
+});
+
+// Audit 2026-12-24: hidden from ordinary employees, who are never asked about earlier jobs of the
+// year — the people whose certificates matter for one-off payments (§ 39b Abs. 3 S. 2 EStG).
+describe('Personalfragebogen 1.4.0: the certificates of earlier employers this year', () => {
+  const { definition: draft } = formVersion('personalfragebogen', '1.4.0');
+  const documents = draft.sections
+    .flatMap((s) => s.fields)
+    .find((f) => f.id === 'agUnterlagen') as FieldDefinition;
+
+  it.each<[string, PartData | undefined, boolean]>([
+    ['the person has not finished', undefined, true],
+    ['feste Stelle, never asked', { artLautVereinbarung: 'festeStelle' }, true],
+    ['Aushilfe with an earlier job', { artLautVereinbarung: 'aushilfe', vorbeschJahr: true }, true],
+    ['Aushilfe without one', { artLautVereinbarung: 'aushilfe', vorbeschJahr: false }, false],
+  ])('%s', (_case, person, expected) => {
+    const ids = availableOptions(
+      draft,
+      documents,
+      { agBeschaeftigungsart: 'svpflichtig' },
+      (role) => (role === 'person' ? person : undefined),
+    ).map((option) => option.id);
+    expect(ids.includes('lstbVorarbeitgeber')).toBe(expected);
   });
 });
 

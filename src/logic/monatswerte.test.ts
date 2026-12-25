@@ -105,7 +105,30 @@ describe('the monthly building blocks in a definition', () => {
       'cannot be required',
     ],
     [
+      'a column named twice in the row title',
+      (d) => {
+        const table = d.sections[0]?.fields.find((field) => field.id === 'kinder');
+        if (table) table.rowTitle = ['kindName', 'kindGeburtsdatum', 'kindName'];
+      },
+      '"kindName" is named twice',
+    ],
+    [
+      'last month of a field that is no column',
+      (d) => {
+        const list = d.sections[0]?.fields.find((field) => field.id === 'liste');
+        if (list) list.carryFrom = 'kindName';
+      },
+      'only table columns have carryFrom',
+    ],
+    [
       'suggestions from a later field',
+      (d) => {
+        column(d, 'kinder', 'kindName').suggestionsFrom = 'liste';
+      },
+      'must be an earlier field',
+    ],
+    [
+      'suggestions from the column’s own table',
       (d) => {
         column(d, 'zeilen', 'zeilePerson').suggestionsFrom = 'zeilen';
       },

@@ -1,0 +1,459 @@
+{
+  "titel": "Arbeitslosengeld: 15 Wochenstunden",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitslose mit Arbeitslosengeld": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitslos",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "leistungArbeitslos": "arbeitslosengeld"
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Ausbildung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-AL-01",
+      "titel": "Arbeitslosengeld: 14,99 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 5, § 138 Abs. 3 SGB III"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert, bezieht Arbeitslosengeld. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.000 € im Monat, 14,99 Wochenstunden. Neben Arbeitslosengeld ist nur eine Beschäftigung unter 15 Wochenstunden arbeitslosenversicherungsfrei, mit den anderen Beschäftigungen zusammen; fehlen Stunden, ist zu prüfen.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00",
+            "agWochenstunden": "14.99"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AL-02",
+      "titel": "Arbeitslosengeld: 15 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 5, § 138 Abs. 3 SGB III"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert, bezieht Arbeitslosengeld. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.000 € im Monat, 15 Wochenstunden. Neben Arbeitslosengeld ist nur eine Beschäftigung unter 15 Wochenstunden arbeitslosenversicherungsfrei, mit den anderen Beschäftigungen zusammen; fehlen Stunden, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Wochenstunden blieben unbeachtet: Es wurde immer AV 0 vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AL-03",
+      "titel": "Arbeitslosengeld: Vollzeit mit 40 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 5, § 138 Abs. 3 SGB III"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert, bezieht Arbeitslosengeld. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 40 Wochenstunden (Vollzeit). Neben Arbeitslosengeld ist nur eine Beschäftigung unter 15 Wochenstunden arbeitslosenversicherungsfrei, mit den anderen Beschäftigungen zusammen; fehlen Stunden, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Wochenstunden blieben unbeachtet: Es wurde immer AV 0 vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AL-04",
+      "titel": "Arbeitslosengeld: Ausbildung mit 40 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 5, § 138 Abs. 3 SGB III"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert, bezieht Arbeitslosengeld. Ausbildung ab 01.03.2026, 2.500 € im Monat, 40 Wochenstunden (Vollzeit). Neben Arbeitslosengeld ist nur eine Beschäftigung unter 15 Wochenstunden arbeitslosenversicherungsfrei, mit den anderen Beschäftigungen zusammen; fehlen Stunden, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Wochenstunden blieben unbeachtet: Es wurde immer AV 0 vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AL-05",
+      "titel": "Arbeitslosengeld: 10 Stunden, 5 in einer anderen Beschäftigung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 5, § 138 Abs. 3 SGB III"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert, bezieht Arbeitslosengeld. Daneben: Minijob mit 400 € im Monat seit 01.02.2025, 5 Wochenstunden. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.000 € im Monat, 10 Wochenstunden. Neben Arbeitslosengeld ist nur eine Beschäftigung unter 15 Wochenstunden arbeitslosenversicherungsfrei, mit den anderen Beschäftigungen zusammen; fehlen Stunden, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Laden",
+                "jobArt": "minijob",
+                "jobSeit": "2025-02-01",
+                "jobEntgeltMonat": "400.00",
+                "jobStundenWoche": "5.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00",
+            "agWochenstunden": "10.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Wochenstunden blieben unbeachtet: Es wurde immer AV 0 vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AL-06",
+      "titel": "Arbeitslosengeld: 10 Stunden, die einer anderen Beschäftigung fehlen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 5, § 138 Abs. 3 SGB III"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert, bezieht Arbeitslosengeld. Daneben: Minijob mit 400 € im Monat seit 01.02.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.000 € im Monat, 10 Wochenstunden. Neben Arbeitslosengeld ist nur eine Beschäftigung unter 15 Wochenstunden arbeitslosenversicherungsfrei, mit den anderen Beschäftigungen zusammen; fehlen Stunden, ist zu prüfen.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Laden",
+                "jobArt": "minijob",
+                "jobSeit": "2025-02-01",
+                "jobEntgeltMonat": "400.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00",
+            "agWochenstunden": "10.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AL-07",
+      "titel": "Arbeitslosengeld: Ausbildung in Vollzeit, Stunden unbekannt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 5, § 138 Abs. 3 SGB III"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert, bezieht Arbeitslosengeld. Ausbildung ab 01.03.2026, 2.500 € im Monat, Vollzeit, Wochenstunden unbekannt. Neben Arbeitslosengeld ist nur eine Beschäftigung unter 15 Wochenstunden arbeitslosenversicherungsfrei, mit den anderen Beschäftigungen zusammen; fehlen Stunden, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung",
+          "antworten": {
+            "agArbeitszeitmodell": "anderes"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Wochenstunden blieben unbeachtet: Es wurde immer AV 0 vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "102",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AL-08",
+      "titel": "Arbeitslosengeld: Teilzeit, Stunden unbekannt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 5, § 138 Abs. 3 SGB III"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert, bezieht Arbeitslosengeld. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, Teilzeit, Wochenstunden unbekannt. Neben Arbeitslosengeld ist nur eine Beschäftigung unter 15 Wochenstunden arbeitslosenversicherungsfrei, mit den anderen Beschäftigungen zusammen; fehlen Stunden, ist zu prüfen.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "anderes"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

@@ -89,9 +89,9 @@ describe('buildFormRegistry', () => {
     expect(message).toContain(canonicalHash(edited));
   });
 
-  it('refuses a published form that was removed', () => {
+  it('refuses a published form whose file was removed without its entry', () => {
     expect(issuesOf(buildFormRegistry([source(v100)], lockFor(v100, v110)))).toEqual([
-      'beispiel 1.1.0: published but missing — published forms are never removed',
+      'beispiel 1.1.0: published but missing — file and entry are only removed together',
     ]);
   });
 
@@ -128,12 +128,15 @@ describe('buildFormRegistry', () => {
 
 describe('checkFieldIdStability', () => {
   it('allows new labels, new fields and removed fields', () => {
-    const relabelled = variant('1.1.0', (raw) => {
-      const field = raw.sections[0]?.fields[0];
-      if (field) field.label = 'Familienname';
-      raw.sections[0]?.fields.splice(5, 1);
+    const changed = variant('1.1.0', (raw) => {
+      const fields = raw.sections[0]?.fields;
+      const field = fields?.[0];
+      if (!fields || !field) throw new Error('fixture changed');
+      fields.splice(5, 1);
+      fields.push({ ...field, id: 'vorname', label: 'Vorname' });
+      field.label = 'Familienname';
     });
-    expect(checkFieldIdStability([decoded(beispiel), decoded(relabelled)])).toEqual([]);
+    expect(checkFieldIdStability([decoded(beispiel), decoded(changed)])).toEqual([]);
   });
 
   it('remembers removed fields: re-adding an id with another role is refused', () => {

@@ -1,7 +1,7 @@
 // Date order in the forms (Tobias 2026-11-13, choice "1": a bound to another field, in new form
 // versions). Found by the walk over every form: the Personalfragebogen 1.0.0 took an end of a fixed
 // term before the start without a word and then called it a term of under a week. Version 1.1.0
-// (draft) refuses it as it is typed; 1.0.0 stays frozen as it was published.
+// refuses it as it is typed; 1.0.0 stays frozen as it was published.
 import { join } from 'node:path';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { dateOrderRules } from '../../src/logic/dateOrder';
@@ -42,7 +42,8 @@ const UNDO_2027: [string, string][] = [
   ],
 ];
 // Rules of 1.1.0 for a further Minijob of a privately insured person next to a main job under the
-// JAEG (audit 2026-11-16, loops 4 to 6; pinned in personalfragebogen2027.test.ts and jaegHinweis.test.ts).
+// JAEG (audit 2026-11-16, loops 4 to 6; pinned in personalfragebogen2027.test.ts and in
+// tests/faelle/personalfragebogen/jaeg-hinweis-*.json).
 const MINIJOB_1_1 = [
   'privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig',
   'und in den letzten fünf Jahren nicht gesetzlich versichert: Die Hauptbeschäftigung',
@@ -100,7 +101,7 @@ describe('Personalfragebogen: the end of a fixed term', () => {
   // B27; tests/forms/chromeEvaluierung.test.ts) — help texts only.
   // And (2026-11-13) the employer's proposed names, the second representative under joint custody,
   // the documents offered only where they fit (option conditions, tests/forms/unterlagen.test.ts).
-  it('1.1.0 differs from 1.0.0 only in its version, its stamp, the date rules, help texts and 2027', () => {
+  it('1.1.0 differs from 1.0.0 only by the changes listed here', () => {
     const SECOND = ['vertretung2', 'vertretungUnterschrift'];
     // 2026-11-15 (Tobias: „ja“): alone, alone with the other parent's consent, or together — the
     // guardian's confirmation says so, a legal note names the consent to the contract.

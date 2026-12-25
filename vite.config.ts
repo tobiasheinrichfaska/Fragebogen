@@ -9,6 +9,7 @@ import type { Plugin } from 'vite';
 import { withCsp } from './src/build/csp';
 import { readHelpContent, writeHelpPages } from './src/build/helpFiles';
 import { writeWebAppFiles } from './src/build/webApp';
+import { privateIssues, readPrivateJson } from './src/build/privateJson';
 import { escapeReplacementChar } from './src/build/replacementChar';
 import { legalLinks, parseAppConfig, type AppConfig } from './src/logic/appConfig';
 import { parseExportMappings } from './src/logic/exportMapping';
@@ -140,23 +141,28 @@ function helpPages(config: AppConfig): Plugin {
 
 // Kanzlei branding stays out of the public repo: config/kanzlei.local.json (gitignored) wins over
 // the neutral example. An invalid file stops the build instead of shipping a broken link.
-const localConfig = new URL('./config/kanzlei.local.json', import.meta.url);
-const configFile = existsSync(localConfig)
-  ? localConfig
-  : new URL('./config/kanzlei.example.json', import.meta.url);
-const kanzleiConfig = parseAppConfig(JSON.parse(readFileSync(configFile, 'utf8')));
+// Neither error quotes the file: the log of a published build is public (privateJson.ts).
+const inCi = Boolean(process.env.CI);
+const LOCAL_CONFIG = 'config/kanzlei.local.json';
+const localConfig = new URL(LOCAL_CONFIG, import.meta.url);
+const kanzleiConfig = parseAppConfig(
+  existsSync(localConfig)
+    ? readPrivateJson(localConfig, LOCAL_CONFIG)
+    : JSON.parse(readFileSync(new URL('./config/kanzlei.example.json', import.meta.url), 'utf8')),
+);
 if (!kanzleiConfig.ok) {
-  throw new Error(`Invalid Kanzlei configuration: ${JSON.stringify(kanzleiConfig.issues)}`);
+  throw new Error(privateIssues('Kanzlei configuration', kanzleiConfig.issues, inCi));
 }
 
 // Mappings to payroll programs name the programs' fields and stay out of the public repo as well:
 // config/export.local.json (gitignored) or none. An invalid file stops the build.
-const localExport = new URL('./config/export.local.json', import.meta.url);
+const LOCAL_EXPORT = 'config/export.local.json';
+const localExport = new URL(LOCAL_EXPORT, import.meta.url);
 const exportMappings = parseExportMappings(
-  existsSync(localExport) ? JSON.parse(readFileSync(localExport, 'utf8')) : [],
+  existsSync(localExport) ? readPrivateJson(localExport, LOCAL_EXPORT) : [],
 );
 if (!exportMappings.ok) {
-  throw new Error(`Invalid export mapping: ${JSON.stringify(exportMappings.issues)}`);
+  throw new Error(privateIssues(LOCAL_EXPORT, exportMappings.issues, inCi));
 }
 
 export default defineConfig(({ mode }) => ({
@@ -177,8 +183,8 @@ export default defineConfig(({ mode }) => ({
     __KANZLEI_CONFIG__: JSON.stringify(kanzleiConfig.config),
     // The hosted builds link their manifest and register the service worker (at https only).
     __WEB_APP__: JSON.stringify(HOSTED_MODES.has(mode)),
-    // Only the Kanzlei build, the review preview and the test folder build (behind IPs or a tester
-    // login, Tobias 2026-11-01) carry the mapping — never the public app.
+    // Only the Kanzlei build, the review preview and the test build (behind the login of the
+    // test zone) carry the mapping — never the public app.
     __EXPORT_MAPPINGS__: JSON.stringify(
       mode === 'kanzlei' || mode === 'drafts' || mode === 'testbereich'
         ? exportMappings.mappings
@@ -214,5 +220,24 @@ export default defineConfig(({ mode }) => ({
     // fails with "Linked modules must use the same context" (2026-10-30).
     pool: 'forks',
     globals: true,
+    // A test that asserts nothing, or a table without rows, is red instead of green unseen.
+    expect: { requireAssertions: true },
+    setupFiles: ['tests/support/strictTests.ts'],
+    // `npm run test:coverage` (the CI; it needs more memory). The UI is left out: it is
+    // run mainly by the end-to-end tests, in the built file, where nothing is measured; a few unit
+    // tests (tests/static/, tests/io/) render single components or call its helpers.
+    // Measured, a test takes several times as long: the script allows 30 instead of 5 seconds.
+    coverage: {
+      provider: 'v8',
+      include: ['src/logic/**/*.ts', 'src/io/**/*.ts', 'src/build/**/*.ts', 'deploy/**/*.ts'],
+      exclude: ['**/*.test.ts'],
+      reporter: ['text', 'text-summary'],
+      // Just below the first measurement in the CI (2026-12-23: 93.46, 88.49, 95.78, 95.68). One part
+      // of the tests (`--shard`, the CI since 2026-12-25) measures only its share: the bounds hold
+      // for the result put together from all parts (`--merge-reports`).
+      thresholds: process.argv.some((argument) => argument.startsWith('--shard'))
+        ? {}
+        : { statements: 93, branches: 88, functions: 95, lines: 95 },
+    },
   },
 }));

@@ -4,7 +4,7 @@
 // such a field is asked at all (showIf, a table's condition for its columns, an answer taken from
 // another role). Pure: the catalogue renders the result for review.
 import { forEachLeaf } from './conditions';
-import { describeRule } from './derivations';
+import { describeRule, onlyDoubts } from './derivations';
 import type { Condition, FieldDefinition, FieldId, FormDefinition } from './model';
 
 export interface DerivationUse {
@@ -58,7 +58,7 @@ export function derivationImpact(definition: FormDefinition): FieldImpact[] {
         const target = owner.get(id)?.table?.id ?? id;
         const uses = direct.get(target) ?? new Map<string, Set<string>>();
         const values = uses.get(derivation.id) ?? new Set<string>();
-        values.add(rule.value ?? `„${rule.valueFrom ?? ''}“`);
+        values.add(onlyDoubts(rule) ? 'nur prüfen' : (rule.value ?? `„${rule.valueFrom ?? ''}“`));
         uses.set(derivation.id, values);
         direct.set(target, uses);
       }

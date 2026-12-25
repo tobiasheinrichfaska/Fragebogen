@@ -1,7 +1,6 @@
 // Former manual tests of manual_tests/12_sepa_mandat.md (SEPA-Mandat 1.1.0), played in the test build;
 // the links passed on to another device are opened at an https address in a fresh browser context,
 // as in flow.spec.ts (Tobias 2026-11-08: only what a virtual browser cannot check stays manual).
-import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import {
@@ -10,14 +9,16 @@ import {
   expectQuiet,
   heading,
   openApp,
+  openHosted,
   openTestApp,
+  ORIGIN,
   pdfPages,
   press,
   requestLink,
   TEST_APP,
   toOverview,
 } from '../app';
-import { expectClean, guard, webAppFile } from '../guards';
+import { expectClean } from '../guards';
 
 const KANZLEI = 'Kanzlei (Zahlungsempfänger)';
 const KANZLEI_PART = `Angaben: ${KANZLEI} (abgeschlossen, nur lesen)`;
@@ -133,45 +134,6 @@ async function copy(
   await scope.getByRole('button', { name: 'Kopieren' }).click();
   await expect(scope).toContainText('Link kopiert.');
   return scope.page().evaluate(() => navigator.clipboard.readText());
-}
-
-const ORIGIN = 'https://fragebogen.test';
-
-/**
- * A build at an https address, served by Playwright itself (anything else is refused), with the
- * guards of console and CSP: a link to pass on needs an address another device can open. `to` is
- * a path or a whole link; a link must be the first address, as a hash change alone does not load it.
- */
-async function openHosted(
-  page: Page,
-  build: string,
-  to = '/',
-): Promise<{ app: Locator; quiet: () => Promise<void> }> {
-  const html = readFileSync(build);
-  const found = await guard(page);
-  const foreign: string[] = [];
-  await page.route('**/*', (route) => {
-    const url = route.request().url().split('#')[0]?.split('?')[0] ?? '';
-    if (url === `${ORIGIN}/`) {
-      return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
-    }
-    const file = webAppFile(url, { [`${ORIGIN}/`]: build });
-    if (file) return route.fulfill(file);
-    if (!/^(data|blob):/.test(url)) foreign.push(url);
-    return route.abort();
-  });
-  await page.goto(to.startsWith(ORIGIN) ? to : `${ORIGIN}${to}`);
-  const app = page.locator(build === TEST_APP ? '.tr-app' : '#root');
-  await expect(app.locator('main')).toBeVisible();
-  return {
-    app,
-    quiet: async () => {
-      expect(foreign).toEqual([]);
-      expect(found.external.filter((url) => !url.startsWith(`${ORIGIN}/`))).toEqual([]);
-      expect(found.errors).toEqual([]);
-      expect(await page.evaluate(() => window.__cspViolations ?? [])).toEqual([]);
-    },
-  };
 }
 
 test('MT-119: the Kanzlei makes a master-data link for the mandate', async ({
@@ -572,13 +534,23 @@ test('MT-124: the Kanzlei part passes on as a link instead of a PDF', async ({
     'Geprüft: Alle abgeschlossenen Teile sind unverändert seit ihrem Abschluss.',
   );
   await expect(main).toContainText('Aus einem Link zur Weitergabe geöffnet.');
-  // Straight into the account holder's part, at the mandate text; the answers leave the address.
+  // Straight into the account holder's part, at the mandate text.
   await at(main, 'SEPA-Basislastschriftmandat');
   await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toHaveCount(0);
-  expect(device.url()).toBe(`${ORIGIN}/`);
+  // Nothing done yet: nothing is kept in the browser, and a reload still finds the link (audit
+  // 2026-12-25: it was stored at once, behind the access notice too).
+  const kept = () => device.evaluate(() => localStorage.getItem('fragebogen-angefangen'));
+  expect(await kept()).toBeNull();
+  expect(device.url()).toBe(link);
+  await device.reload();
+  await at(main, 'SEPA-Basislastschriftmandat');
+  await expect(main).not.toContainText('Angefangener Fragebogen gefunden');
   await main.locator('label.confirm input').check();
   await next(main);
   await at(main, 'Datenschutz');
+  // From the first answer on the browser keeps it, and the answers leave the address.
+  await expect.poll(kept).not.toBeNull();
+  await expect.poll(() => device.url()).toBe(`${ORIGIN}/`);
   await main.locator('label.confirm input').check();
   await next(main);
   await at(main, OWNER_ART);
@@ -598,7 +570,7 @@ test('MT-124: the Kanzlei part passes on as a link instead of a PDF', async ({
   await expect(main.locator('.summary-section.other-role h3')).toHaveText(KANZLEI_PART);
   await expect(main).toContainText(IBAN);
 
-  // Cut off when copied: nothing is taken over halfway (a hash change alone would not reload).
+  // Cut off when copied: nothing is taken over halfway (opened afresh, as from a mail).
   await device.goto('about:blank');
   await device.goto(link.slice(0, -20));
   await expect(device.locator('main')).toContainText(
@@ -869,6 +841,12 @@ test('MT-128: two account holders, each alone — one signature with a name', as
   // Signed again with the other holder's name: valid, but the names no longer match.
   await holder.getByRole('button', { name: 'Unterschrift zurücknehmen' }).click();
   for (let i = 0; i < 20 && (await heading(app)) !== 'Zusammenfassung'; i++) await next(app);
+  // The day belongs to the signature that was taken back, so it is asked again (audit 2026-12-24).
+  await next(app, 'beantworten');
+  await at(app, 'Datum der Unterschrift');
+  await expect(input(app)).not.toHaveValue('');
+  await next(app, 'Zurück zur Zusammenfassung');
+  await at(app, 'Zusammenfassung');
   await signTyped(app, 'Erika Musterfrau');
   await expect(app).toContainText('Kontoinhaberin oder Kontoinhaber: abgeschlossen');
   await expect(app).toContainText(
@@ -934,6 +912,96 @@ test('MT-129: the account holder changes the IBAN the Kanzlei prefilled', async 
     '„IBAN“ geändert: Kanzlei (Zahlungsempfänger) hatte „DE89 3704 0044 0532 0130 00“ vorbelegt, im Teil „Kontoinhaberin oder Kontoinhaber“ steht jetzt „DE02 1203 0000 0000 2020 51“.',
   );
   await expect(app).toContainText('Vollständig und ohne Widersprüche.');
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-23: the links that leave a step took an untouched proposal over as an answer, so the
+// date of the day before was signed after an interruption.
+test('a proposal nobody touched is not answered by leaving the step', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-06T10:00:00+01:00'));
+  const { found, app } = await openTestApp(page, 'sepa-kanzlei-konto-vorbelegt');
+  const proposed = 'Vorschlag aus Ihren Angaben – Sie können ihn ändern.';
+  await asAccountHolder(app);
+  await at(app, OWNER_ART);
+  await next(app);
+  await next(app, 'Nein');
+  await next(app, 'Nein');
+  for (let i = 0; i < 5; i++) await next(app);
+  await at(app, 'Wer unterschreibt das Mandat?');
+  await next(app);
+  await next(app);
+  const date = await heading(app);
+  await expect(input(app)).toHaveValue('06.11.2026');
+  await expect(note(app)).toHaveText(proposed);
+  await press(app, 'Unterbrechen');
+  await page.clock.setFixedTime(new Date('2026-11-07T10:00:00+01:00'));
+  await press(app, 'Weitermachen');
+  await at(app, date);
+  await expect(input(app)).toHaveValue('07.11.2026');
+  await expect(note(app)).toHaveText(proposed);
+
+  await press(app, 'Zur Zusammenfassung');
+  await at(app, 'Zusammenfassung');
+  await expect(app.locator('.summary-section:not(.other-role)').first()).toBeVisible();
+  await expect(app).not.toContainText('07.11.2026');
+
+  // What was typed is still taken over.
+  await backTo(app, date);
+  await input(app).fill('05.11.2026');
+  await press(app, 'Unterbrechen');
+  await press(app, 'Weitermachen');
+  await backTo(app, date);
+  await expect(input(app)).toHaveValue('05.11.2026');
+  await expect(note(app)).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-23: the groups set while typing threw the cursor to the end after every change in
+// the middle, so a wrong digit could not be corrected where it stands. On the iPhone as well.
+test('the cursor stays where a character of the IBAN is corrected @webkit', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sepa-kanzlei-konto-vorbelegt');
+  await asAccountHolder(app);
+  await at(app, OWNER_ART);
+  await next(app);
+  await next(app, 'Nein');
+  await next(app, 'Nein');
+  for (let i = 0; i < 4; i++) await next(app);
+  await at(app, 'Von welchem Konto soll abgebucht werden?');
+  const iban = input(app);
+  await expect(iban).toHaveValue('DE89 3704 0044 0532 0130 00');
+  const caretTo = (position: number) =>
+    iban.evaluate((element, to) => {
+      const field = element as HTMLInputElement;
+      field.focus();
+      field.setSelectionRange(to, to);
+    }, position);
+  const caret = () => iban.evaluate((element) => (element as HTMLInputElement).selectionStart);
+
+  await caretTo('DE89 37'.length);
+  await page.keyboard.press('Backspace');
+  await expect(iban).toHaveValue('DE89 3040 0440 5320 1300 0');
+  expect(await caret()).toBe('DE89 3'.length);
+  await page.keyboard.type('8');
+  await expect(iban).toHaveValue('DE89 3804 0044 0532 0130 00');
+  expect(await caret()).toBe('DE89 38'.length);
+
+  // The space between two groups holds neither Backspace nor Delete.
+  await caretTo('DE89 '.length);
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await expect(iban).toHaveValue('DE83 8040 0440 5320 1300 0');
+  await page.keyboard.type('9');
+  await expect(iban).toHaveValue('DE89 3804 0044 0532 0130 00');
+  await caretTo('DE89'.length);
+  await page.keyboard.press('Delete');
+  await page.keyboard.press('Delete');
+  await expect(iban).toHaveValue('DE89 8040 0440 5320 1300 0');
+
+  // Typed from the start the cursor stays at the end, small letters included.
+  await iban.press('ControlOrMeta+a');
+  await page.keyboard.type('de02120300000000202051');
+  await expect(iban).toHaveValue('DE02 1203 0000 0000 2020 51');
+  expect(await caret()).toBe('DE02 1203 0000 0000 2020 51'.length);
   await expectQuiet(page, found);
 });
 
@@ -1007,7 +1075,12 @@ test('MT-131: the Kanzlei part passes on as a link with a password', async ({
   );
   await expect(main).toContainText('Aus einem geschützten Link zur Weitergabe geöffnet.');
   await at(main, 'SEPA-Basislastschriftmandat');
-  expect(device.url()).toBe(`${ORIGIN}/`);
+  // The link leaves the address with the first thing done, as in MT-124.
+  expect(device.url()).toBe(link);
+  await main.locator('label.confirm input').check();
+  await next(main);
+  await at(main, 'Datenschutz');
+  await expect.poll(() => device.url()).toBe(`${ORIGIN}/`);
 
   await device.goto('about:blank');
   await device.goto(link);
@@ -1018,9 +1091,9 @@ test('MT-131: the Kanzlei part passes on as a link with a password', async ({
   await there.quiet();
   await other.close();
 
-  // The app does not keep the password: back in the overview the box is off again, and a new
-  // protected link gets a new password. (Left by closing the Kanzlei part once more: starting the
-  // account holder's part would leave a draft, and a draft cannot be passed on at all.)
+  // The app does not keep the password: back in the overview no protection is chosen any more, and
+  // a new protected link gets a new password. (Left by closing the Kanzlei part once more: starting
+  // the account holder's part would leave a draft, which only an interim link can pass on.)
   await role(app, KANZLEI).getByRole('button', { name: 'Abschluss zurücknehmen' }).click();
   for (let i = 0; i < 20 && (await heading(app)) !== 'Zusammenfassung'; i++) await next(app);
   await press(app, 'Weiter zum Abschluss');

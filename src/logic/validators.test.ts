@@ -96,7 +96,7 @@ describe('checkTaxId', () => {
   it.each([
     ['86095742719', 'one digit twice'],
     ['65929970489', 'one digit three times, two adjacent'],
-    ['11213456783', 'one digit three times, not adjacent'],
+    ['12131456787', 'one digit three times, not adjacent'],
   ])('accepts %s (%s)', (id) => {
     expect(checkTaxId(id)).toEqual({ ok: true, value: id, warnings: [] });
   });
@@ -170,7 +170,7 @@ describe('checkBetriebsnummer', () => {
   );
 
   it.each(['00012340', '10000004', '10512345', '11000004'])(
-    'rejects the first three digits of %s (001–099 or above 110)',
+    'rejects the first three digits of %s (only 001–099 or above 110 are allowed)',
     (number) => {
       expect(checkBetriebsnummer(number)).toEqual({ ok: false, issue: 'betriebsnummer.prefix' });
     },

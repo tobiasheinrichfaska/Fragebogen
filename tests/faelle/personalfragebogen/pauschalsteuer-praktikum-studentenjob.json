@@ -1,0 +1,735 @@
+{
+  "titel": "Pauschalsteuer, die nicht zum Beitrag passt: Minijob, Praktikum, Studentenjob",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 40a Abs. 2, 2a EStG; Geringfügigkeits-Richtlinien 2026, I 2.2"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin im Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "minijob",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rvBefreiungWunsch": "nein"
+      }
+    },
+    "Arbeitnehmerin im freiwilligen Praktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "praktikumArt": "freiwillig"
+      }
+    },
+    "Arbeitnehmerin mit einem Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "300.00"
+          }
+        ]
+      }
+    },
+    "Student": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Student im freiwilligen Praktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "praktikumArt": "freiwillig"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Werkstudentenjob, 18 Stunden": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "freiwilliges Praktikum bis Jahresende": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-PST-01",
+      "titel": "„Minijob“ mit 700 € und 2 % Pauschalsteuer",
+      "sachverhalt": "Über der Geringfügigkeitsgrenze gibt es diese Pauschalsteuer nicht. Entscheidend ist das Entgelt, nicht die Bezeichnung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "ohne": ["rvBefreiungWunsch"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerUeberGrenze": true
+        }
+      }
+    },
+    {
+      "id": "PF-PST-02",
+      "titel": "„Minijob“ mit 700 € und 20 % Pauschalsteuer",
+      "sachverhalt": "Über der Geringfügigkeitsgrenze gibt es diese Pauschalsteuer nicht. Entscheidend ist das Entgelt, nicht die Bezeichnung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "ohne": ["rvBefreiungWunsch"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerUeberGrenze": true
+        }
+      }
+    },
+    {
+      "id": "PF-PST-03",
+      "titel": "Zwei Minijobs, zusammen über der Grenze, 2 % Pauschalsteuer",
+      "sachverhalt": "Zusammengerechnet fällt der Pauschalbeitrag weg, den die 2 % voraussetzen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerZusammengerechnet": true
+        }
+      }
+    },
+    {
+      "id": "PF-PST-04",
+      "titel": "Studentenjob mit 500 € auf sechs Monate, 20 %",
+      "sachverhalt": "Zahlt der Arbeitgeber die 15 % zur Rentenversicherung, kommen nur 2 % in Frage, nicht 20 %.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBefristet": true,
+            "agBesteuerung": "pauschal20",
+            "agBefristetBis": "2026-08-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuer20MitRentenbeitragBefristet": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PST-05",
+      "titel": "Freiwilliges Praktikum mit 500 € auf sechs Monate, 20 %: Arbeitnehmerin",
+      "sachverhalt": "Es ist ein Minijob mit 15 % Rentenbeitrag des Arbeitgebers. Dann sind 20 % nicht zulässig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-08-31",
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuer20MitRentenbeitragBefristet": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PST-06",
+      "titel": "Freiwilliges Praktikum mit 500 € auf zwei Monate, 20 %: Arbeitnehmerin",
+      "sachverhalt": "Das Praktikum ist kurzfristig, also kein Minijob. Der Hinweis nennt das.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-04-30",
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerKurzfristig": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PST-07",
+      "titel": "Freiwilliges Praktikum mit 500 €, 20 %, im Versorgungswerk befreit: Arbeitnehmerin",
+      "sachverhalt": "Ohne Rentenbeitrag des Arbeitgebers sind 20 % richtig: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-08-31",
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PST-08",
+      "titel": "Freiwilliges Praktikum mit 500 € auf sechs Monate, 2 %: Arbeitnehmerin",
+      "sachverhalt": "Ein Minijob mit Rentenbeitrag des Arbeitgebers und 2 %: alles passt, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-08-31",
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PST-09",
+      "titel": "Freiwilliges Praktikum mit 500 € auf sechs Monate, 20 %: Student",
+      "sachverhalt": "Es ist ein Minijob mit 15 % Rentenbeitrag des Arbeitgebers. Dann sind 20 % nicht zulässig.",
+      "antworten": {
+        "person": {
+          "wie": "Student im freiwilligen Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-08-31",
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuer20MitRentenbeitragBefristet": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PST-10",
+      "titel": "Freiwilliges Praktikum mit 500 € auf zwei Monate, 20 %: Student",
+      "sachverhalt": "Das Praktikum ist kurzfristig, also kein Minijob. Der Hinweis nennt das.",
+      "antworten": {
+        "person": {
+          "wie": "Student im freiwilligen Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-04-30",
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerKurzfristig": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PST-11",
+      "titel": "Freiwilliges Praktikum mit 500 €, 20 %, im Versorgungswerk befreit: Student",
+      "sachverhalt": "Ohne Rentenbeitrag des Arbeitgebers sind 20 % richtig: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Student im freiwilligen Praktikum",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-08-31",
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PST-12",
+      "titel": "Freiwilliges Praktikum mit 500 € auf sechs Monate, 2 %: Student",
+      "sachverhalt": "Ein Minijob mit Rentenbeitrag des Arbeitgebers und 2 %: alles passt, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Student im freiwilligen Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-08-31",
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PST-13",
+      "titel": "Student im freiwilligen Praktikum mit 500 €, Befreiung gewünscht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 172 Abs. 3 Satz 2 SGB VI"
+      },
+      "sachverhalt": "Mit der Befreiung ist für Studenten im Praktikum auch kein Beitrag des Arbeitgebers zur Rentenversicherung fällig: 6000.",
+      "antworten": {
+        "person": {
+          "wie": "Student im freiwilligen Praktikum",
+          "antworten": {
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6000"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PST-14",
+      "titel": "Student im freiwilligen Praktikum, Befreiung gewünscht, 2 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 172 Abs. 3 Satz 2 SGB VI; § 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Ohne Rentenbeitrag des Arbeitgebers sind 2 % nicht zulässig; der Hinweis sagt es.",
+      "antworten": {
+        "person": {
+          "wie": "Student im freiwilligen Praktikum",
+          "antworten": {
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-08-31",
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuer2OhneRentenbeitrag": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PST-15",
+      "titel": "Student im freiwilligen Praktikum, Befreiung gewünscht, 20 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 172 Abs. 3 Satz 2 SGB VI; § 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Ohne Rentenbeitrag des Arbeitgebers sind 20 % richtig: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Student im freiwilligen Praktikum",
+          "antworten": {
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-08-31",
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PST-16",
+      "titel": "Arbeitnehmerin im freiwilligen Praktikum, Befreiung gewünscht, 2 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 172 Abs. 3 Satz 2 SGB VI; § 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Wer nicht studiert, für den zahlt der Arbeitgeber die 15 % trotz der Befreiung. 2 % sind richtig: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-08-31",
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PST-17",
+      "titel": "Arbeitnehmerin im freiwilligen Praktikum, Befreiung gewünscht, 20 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 172 Abs. 3 Satz 2 SGB VI; § 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Der Arbeitgeber zahlt die 15 %, deshalb sind 20 % nicht zulässig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-08-31",
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuer20MitRentenbeitragBefristet": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    }
+  ]
+}

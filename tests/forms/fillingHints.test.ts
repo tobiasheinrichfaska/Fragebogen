@@ -8,13 +8,15 @@ import { parseFormDefinition } from '../../src/logic/formDefinition';
 import { fillingHints, hintFields } from '../../src/logic/hints';
 import {
   answer,
+  deferEmptied,
   enterRole,
   startSession,
   type Session,
   type SessionResult,
 } from '../../src/logic/session';
-import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { QUESTIONNAIRE_ID } from '../support/sample';
+import { employer, form, person as employee, withBoth } from '../support/svRegeln';
 
 const sofort = registeredFrom(readJson(join(FORMS_DIR, 'sofortmeldung', '1.1.0.json')));
 const personal = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.0.0.json')));
@@ -45,6 +47,19 @@ function person(values: Readonly<Record<string, unknown>>): Session {
 }
 
 describe('a hint shown while filling in (Sofortmeldung 1.1.0)', () => {
+  it('warns also when an answer just deleted is skipped, as „Weiter“ does (audit 2026-12-24)', () => {
+    const before = must(
+      answer(
+        person({ ...PERSON, geburtsnameWieFamilienname: false, geburtsname: 'Schmidt' }),
+        'versicherungsnummer',
+        '65 170590 M 520',
+      ),
+    );
+    const emptied = warningsOf(answer(before, 'geburtsdatum', null));
+    expect(emptied).toContain('Anfangsbuchstabe des Geburtsnamens: S.');
+    expect(warningsOf(deferEmptied(before, 'geburtsdatum'))).toBe(emptied);
+  });
+
   it('warns right after the SV number when its letter does not fit the birth name', () => {
     const before = person({
       ...PERSON,
@@ -94,7 +109,17 @@ describe('a hint shown while filling in (Sofortmeldung 1.1.0)', () => {
       'plzAuslandFormat',
       'versicherungsnummerWeichtAb',
     ]);
-    expect(marked).not.toContain('arbeitslosengeld');
+    // The Kanzlei note on Arbeitslosengeld holds for these answers, but the person never sees it.
+    const s = Object.entries({
+      status: 'arbeitslos',
+      leistungArbeitslos: 'arbeitslosengeld',
+    }).reduce(
+      (current, [id, raw]) => must(answer(current, id, raw)),
+      must(enterRole(startSession(personal, QUESTIONNAIRE_ID), 'person')),
+    );
+    const note = personal.definition.checkHints?.find((h) => h.id === 'arbeitslosengeld');
+    expect(note?.when).toEqual({ field: 'leistungArbeitslos', equals: 'arbeitslosengeld' });
+    expect(fillingHints(s.questionnaire, personal.definition, 'person')).toEqual([]);
   });
 });
 
@@ -130,7 +155,7 @@ describe('definition rule for showWhileFilling', () => {
     expect(JSON.stringify(parsed)).toContain('reads the answers of one role only');
   });
 
-  it('names the fields a hint reads, test arguments first', () => {
+  it('names the fields a hint reads, test arguments before those of its condition', () => {
     const hint = base.checkHints?.find((h) => h.id === 'versicherungsnummerWeichtAb');
     expect(hint && hintFields(hint)).toEqual([
       'versicherungsnummer',
@@ -139,5 +164,81 @@ describe('definition rule for showWhileFilling', () => {
       'familienname',
       'geschlecht',
     ]);
+    // „ändern“ at the hint leads to the first of them: the end date, not the kind of employment.
+    expect(
+      hintFields({
+        when: { field: 'agBeschaeftigungsart', equals: 'kurzfristig' },
+        test: { fn: 'spaeterAls', args: ['agBefristetBis', 'agKurzfristigBis'] },
+      }),
+    ).toEqual(['agBefristetBis', 'agKurzfristigBis', 'agBeschaeftigungsart']);
+  });
+});
+
+// Audit 2026-12-25: the reporting month changed from the summary left the absences of the old month in
+// the report; only the calendar page, which is not shown again, named them.
+describe('days marked outside the month of their calendar (draft Monatsmeldung)', () => {
+  const monat = registeredFrom(readJson(join(DRAFTS_DIR, 'lohnmeldung', '0.1.0.json')));
+  const report = (monatswechsel: string) => {
+    const before = Object.entries({
+      abrechnungsmonat: '11.2026',
+      mitarbeitende: [
+        {
+          rowId: 'r1',
+          maName: 'Muster, Mia',
+          maVerguetungsart: 'monatsentgelt',
+          maVerguetung: '2.400',
+          maFehltage: ['2026-11-03:urlaub', '2026-11-04:urlaub', '2026-12-01:krank'],
+        },
+        {
+          rowId: 'r2',
+          maName: 'Beispiel, Max',
+          maVerguetungsart: 'monatsentgelt',
+          maVerguetung: '2.400',
+          maFehltage: ['2026-12-02:krank'],
+        },
+      ],
+    }).reduce(
+      (s, [id, raw]) => must(answer(s, id, raw)),
+      must(enterRole(startSession(monat, QUESTIONNAIRE_ID), 'arbeitgeber')),
+    );
+    return answer(before, 'abrechnungsmonat', monatswechsel);
+  };
+  const hintsOf = (result: SessionResult) =>
+    fillingHints(must(result).questionnaire, monat.definition, 'arbeitgeber');
+
+  it('are named after the change and in the summary, with the way to the table', () => {
+    const changed = report('12.2026');
+    const hints = hintsOf(changed);
+    expect(hints).toEqual([
+      {
+        id: 'calendarOutside:maFehltage',
+        message:
+          '„Urlaub und Krankheit“: Es sind Tage außerhalb des angegebenen Monats markiert (Abrechnungsmonat: Dezember 2026).',
+        detail: ['Muster, Mia: Urlaub (2 Tage): 03.–04.11.2026.'],
+        fields: ['mitarbeitende', 'abrechnungsmonat'],
+      },
+    ]);
+    expect(warningsOf(changed)).toContain(hints[0]?.message);
+  });
+
+  it('are named per person, none once every day lies in the month', () => {
+    expect(hintsOf(report('11.2026')).map((hint) => hint.detail)).toEqual([
+      ['Muster, Mia: krank (1 Tag): 01.12.2026.', 'Beispiel, Max: krank (1 Tag): 02.12.2026.'],
+    ]);
+    const s = must(report('12.2026'));
+    const cleared = answer(s, 'mitarbeitende', [
+      { rowId: 'r1', maName: 'Muster, Mia', maFehltage: ['2026-12-01:krank'] },
+    ]);
+    expect(hintsOf(cleared)).toEqual([]);
+  });
+});
+
+describe('answers of the person that contradict each other (Personalfragebogen 1.4.0)', () => {
+  it('are named before the person signs', () => {
+    const answers = employee({ dienstverhaeltnis: 'erstes', steuerklasse: '2', kinder: false });
+    const q = withBoth(answers, employer(), form);
+    expect(fillingHints(q, form.definition, 'person').map((h) => h.id)).toContain(
+      'kinderFreibetragOhneKinder',
+    );
   });
 });

@@ -1,0 +1,842 @@
+{
+  "titel": "Befreiung für ein Versorgungswerk, auch neben Altersrente oder Pension",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "§ 6 Abs. 1 Satz 1 Nr. 1, Abs. 4 SGB VI"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Mitglied eines Versorgungswerks, befreit": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "befreit"
+      }
+    },
+    "Rentnerin mit Altersrente des Versorgungswerks": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "befreit",
+        "rentenart": "versorgungswerkAlter",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Pensionär wegen Alters, privat versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1963-05-17",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "befreit",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "beamtBeihilfe": true,
+        "rvVerzicht": "nein"
+      }
+    },
+    "Mitglied eines Versorgungswerks mit gesetzlicher Altersvollrente vor der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1962-05-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "befreit",
+        "rentenart": "altersvoll",
+        "renteSeit": "2025-06-01"
+      }
+    },
+    "feste Stelle, 5.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "5000.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "feste Stelle, 3.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "3000.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob mit 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-VW-01",
+      "titel": "Befreiung nur beantragt",
+      "sachverhalt": "Beantragt ist nicht erteilt: Bis zum Bescheid gilt die Rentenversicherungspflicht, mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Mitglied eines Versorgungswerks, befreit",
+          "antworten": {
+            "versorgungswerk": "beantragt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 5.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VW-02",
+      "titel": "Befreiung erteilt",
+      "sachverhalt": "Mit dem Bescheid fällt kein Beitrag zur gesetzlichen Rentenversicherung an. 1.3.0 hat für „beantragt oder erteilt“ nur diese eine Antwort.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Mitglied eines Versorgungswerks, befreit"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 5.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1011",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VW-03",
+      "titel": "Befreiung noch nicht beantragt",
+      "sachverhalt": "Ohne Antrag gilt die Rentenversicherungspflicht; „prüfen“ erinnert an die Frist.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Mitglied eines Versorgungswerks, befreit",
+          "antworten": {
+            "versorgungswerk": "offen"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 5.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VW-04",
+      "titel": "Befreiung beantragt, Minijob, privat versichert",
+      "sachverhalt": "Bis zum Bescheid ist der Minijob rentenversicherungspflichtig, nicht nur unfallversichert.",
+      "antworten": {
+        "person": {
+          "wie": "Mitglied eines Versorgungswerks, befreit",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "versorgungswerk": "beantragt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VW-05",
+      "titel": "Befreiung erteilt, Minijob, privat versichert",
+      "sachverhalt": "Weder Pauschalbeitrag zur Krankenversicherung noch Rentenbeitrag: nur unfallversichert, 190.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Mitglied eines Versorgungswerks, befreit",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VW-06",
+      "titel": "Befreiung beantragt: Hinweis und Name des Versorgungswerks",
+      "sachverhalt": "Ein Hinweis nennt den offenen Antrag, und der Name des Versorgungswerks wird gefragt.",
+      "antworten": {
+        "person": {
+          "wie": "Mitglied eines Versorgungswerks, befreit",
+          "antworten": {
+            "versorgungswerk": "beantragt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 5.000 €",
+          "antworten": {
+            "agMonatsentgelt": "2500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "versorgungswerkBeantragt": true
+        },
+        "gefragt": ["versorgungswerkName"]
+      }
+    },
+    {
+      "id": "PF-VW-07",
+      "titel": "Altersrente des Versorgungswerks nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Die Person ist rentenversicherungsfrei wie andere Altersrentner; der Arbeitgeber zahlt seinen Anteil (3).",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ließ den Arbeitgeberanteil zur Rentenversicherung weg.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3021",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VW-08",
+      "titel": "Altersrente des Versorgungswerks nach der Regelaltersgrenze mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Mit dem Verzicht auf die Rentenversicherungsfreiheit gilt 120 mit vollem Beitrag; ob die alte Befreiung entgegensteht, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Kein Beitrag zur Rentenversicherung trotz Verzichts.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "120",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3021",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VW-09",
+      "titel": "Altersrente des Versorgungswerks nach der Regelaltersgrenze im Minijob",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Im Minijob zahlt der Arbeitgeber nur den Pauschalbeitrag zur Rentenversicherung (5).",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ließ den Pauschalbeitrag zur Rentenversicherung weg.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VW-10",
+      "titel": "Altersrente des Versorgungswerks vor der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Vor der Regelaltersgrenze macht die Rente nicht versicherungsfrei; frei ist die Person durch die Befreiung. Deshalb 101 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "geburtsdatum": "1963-05-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3011",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "119 schon vor der Regelaltersgrenze.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3011",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VW-11",
+      "titel": "Altersrente des Versorgungswerks vor der Regelaltersgrenze mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Der Verzicht führt zu 120 mit Rentenbeitrag, mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "geburtsdatum": "1963-05-17",
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Kein Beitrag zur Rentenversicherung trotz Verzichts.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "120",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3011",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VW-12",
+      "titel": "Pension wegen Alters",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Pensionäre wegen Alters sind rentenversicherungsfrei; der Arbeitgeber zahlt seinen Anteil (3).",
+      "antworten": {
+        "person": {
+          "wie": "Pensionär wegen Alters, privat versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ließ den Arbeitgeberanteil zur Rentenversicherung weg.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0010",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VW-13",
+      "titel": "Pension wegen Alters im Minijob",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Im Minijob bleibt der Pauschalbeitrag des Arbeitgebers zur Rentenversicherung (5): 109, nicht 190.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionär wegen Alters, privat versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob mit 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0500",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ließ den Pauschalbeitrag zur Rentenversicherung weg und meldete nur die Unfallversicherung.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "190",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VW-14",
+      "titel": "Gesetzliche Altersvollrente vor der Regelaltersgrenze, befreit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Vor der Regelaltersgrenze wäre die Beschäftigung rentenversicherungspflichtig (120). Die Befreiung für das Versorgungswerk geht vor: 101 ohne Rentenbeitrag.",
+      "antworten": {
+        "person": {
+          "wie": "Mitglied eines Versorgungswerks mit gesetzlicher Altersvollrente vor der Regelaltersgrenze"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 5.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3011",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "120 ohne Rentenbeitrag passt nicht zu DEÜV Anlage 16.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "120",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3011",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VW-15",
+      "titel": "Gesetzliche Altersvollrente nach der Regelaltersgrenze, befreit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Die Rentenversicherungsfreiheit im Alter geht vor; der Arbeitgeber zahlt seinen Anteil (3).",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 5.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ließ den Arbeitgeberanteil zur Rentenversicherung weg.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3021",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VW-16",
+      "titel": "Nie gesetzlich rentenversichert, nach der Regelaltersgrenze, befreit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Wer bis zur Regelaltersgrenze nie versichert war, ist rentenversicherungsfrei; der Arbeitgeber zahlt seinen Anteil (3).",
+      "antworten": {
+        "person": {
+          "wie": "Mitglied eines Versorgungswerks, befreit",
+          "antworten": {
+            "geburtsdatum": "1958-05-17",
+            "rvNieVersichert": "nieVersichert",
+            "rvVerzicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 3.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1321",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ließ den Arbeitgeberanteil zur Rentenversicherung weg.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1021",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-VW-17",
+      "titel": "Gesetzliche Altersvollrente vor der Regelaltersgrenze, Befreiung beantragt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+      },
+      "sachverhalt": "Bis zum Bescheid bleibt es bei der Rentenversicherungspflicht: 120 mit Rentenbeitrag, „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Mitglied eines Versorgungswerks mit gesetzlicher Altersvollrente vor der Regelaltersgrenze",
+          "antworten": {
+            "versorgungswerk": "beantragt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 5.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

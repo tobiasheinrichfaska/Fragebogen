@@ -4,7 +4,7 @@
 // if that anniversary does not exist in its month, at the end of the month (§ 188 Abs. 3 BGB).
 // Aktivrente (§ 3 Nr. 21 EStG) and freedom from unemployment insurance (§ 28 Abs. 1 Nr. 1 SGB III)
 // start with the month after.
-import { daysInMonth, parseIsoDate } from './dates';
+import { daysInMonth, isIsoDate, parseIsoDate, type DateParts } from './dates';
 import type { IsoDate } from './model';
 
 /** Months the Regelaltersgrenze lies above 65 years for a birth year (§ 235 Abs. 2 SGB VI). */
@@ -19,10 +19,18 @@ const pad = (n: number, width = 2) => String(n).padStart(width, '0');
 const iso = (year: number, month: number, day: number): IsoDate =>
   `${pad(year, 4)}-${pad(month)}-${pad(day)}` as IsoDate;
 
-/** The day on which the Regelaltersgrenze is reached; undefined for a malformed birth date. */
+/**
+ * The day on which the Regelaltersgrenze is reached; undefined for a malformed birth date and where
+ * it lies after the year 9999, which no date can hold (a crafted file, audit 2026-12-24).
+ */
 export function regelaltersgrenze(birthDate: string): IsoDate | undefined {
   const birth = parseIsoDate(birthDate);
   if (!birth) return undefined;
+  const reached = reachedOn(birth);
+  return isIsoDate(reached) ? reached : undefined;
+}
+
+function reachedOn(birth: DateParts): IsoDate {
   const index = birth.year * 12 + birth.month - 1 + 65 * 12 + monthsAboveSixtyFive(birth.year);
   const year = Math.floor(index / 12);
   const month = (index % 12) + 1;

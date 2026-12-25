@@ -1,0 +1,395 @@
+{
+  "titel": "Prüfhinweise in den Grundfällen",
+  "herkunft": {
+    "befund": "2026-10-30",
+    "grundlage": "§ 8 SGB IV; § 6 SGB V"
+  },
+  "fassungen": {
+    "ab": "1.0.0"
+  },
+  "vorlagen": {
+    "feste Stelle ab November, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeschaeftigungsbeginn": "2026-11-02",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agBeschaeftigungsart": "svpflichtig"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-HGF-01",
+      "titel": "Ausbildung mit 550 €: keine Hinweise zum Minijob",
+      "sachverhalt": "Person und Arbeitgeber nennen eine Ausbildung. Das Entgelt unter 603 € ist unerheblich.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "artLautVereinbarung": "ausbildung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "550.00",
+                "avGueltigAb": "2026-09-01"
+              }
+            ],
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": false
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "minijobUeberGrenze",
+          "svpflichtigUnterGrenze",
+          "minijobAusbildung",
+          "artWeichtAb"
+        ]
+      }
+    },
+    {
+      "id": "PF-HGF-02",
+      "titel": "Ausbildung laut Person, Minijob laut Arbeitgeber",
+      "sachverhalt": "Die Angaben widersprechen sich, und eine Ausbildung ist nie ein Minijob: beide Hinweise.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "artLautVereinbarung": "ausbildung"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "550.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAusbildung": true,
+          "artWeichtAb": true
+        }
+      }
+    },
+    {
+      "id": "PF-HGF-03",
+      "titel": "Minijob mit 600 € und 300 € Weihnachtsgeld mit Anspruch",
+      "sachverhalt": "Im Jahr liegt der Verdienst über der Grenze.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agBeschaeftigungsart": "minijob",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "300.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobUeberGrenze": true
+        },
+        "keineHinweise": ["svpflichtigUnterGrenze"]
+      }
+    },
+    {
+      "id": "PF-HGF-04",
+      "titel": "Minijob im Stundenlohn, 700 € erwartet",
+      "sachverhalt": "Der erwartete Monatsverdienst liegt über 603 €.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "15.00",
+            "agErwartetMonat": "700.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobUeberGrenze": true
+        }
+      }
+    },
+    {
+      "id": "PF-HGF-05",
+      "titel": "Feste Stelle mit 500 €",
+      "sachverhalt": "Das Entgelt ist das eines Minijobs.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "svpflichtigUnterGrenze": true
+        },
+        "keineHinweise": ["minijobUeberGrenze"]
+      }
+    },
+    {
+      "id": "PF-HGF-06",
+      "titel": "6.000 €, am 31.12.2002 privat versichert",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 7 SGB V"
+      },
+      "sachverhalt": "72.000 € im Jahr liegen über der besonderen Grenze von 69.750 €.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "6000.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-HGF-07",
+      "titel": "6.000 €, am 31.12.2002 nicht privat versichert",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 6 SGB V"
+      },
+      "sachverhalt": "72.000 € im Jahr liegen unter der allgemeinen Grenze von 77.400 €.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "6000.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaeg"]
+      }
+    },
+    {
+      "id": "PF-HGF-08",
+      "titel": "6.000 € und 6.000 € Weihnachtsgeld mit Anspruch",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Mit dem Weihnachtsgeld sind es 78.000 € im Jahr und damit mehr als 77.400 €.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6000.00",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "6000.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-HGF-09",
+      "titel": "Befreiung von der Krankenversicherung, Bescheid liegt nicht vor",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 8 SGB V"
+      },
+      "sachverhalt": "Der Bescheid gehört zu den Entgeltunterlagen; der Hinweis fordert ihn an.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "kvBefreiung": "ja",
+            "kvBefreiungGrund": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "3000.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kvBefreiungsbescheid": true
+        }
+      }
+    },
+    {
+      "id": "PF-HGF-10",
+      "titel": "Befreiung von der Krankenversicherung, Bescheid liegt vor",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 8 SGB V"
+      },
+      "sachverhalt": "Kein Hinweis nötig.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false,
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "kvBefreiung": "ja",
+            "kvBefreiungGrund": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3000.00",
+            "agUnterlagen": ["kvBefreiungsbescheid"]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["kvBefreiungsbescheid"]
+      }
+    },
+    {
+      "id": "PF-HGF-11",
+      "titel": "Vorruhestandsgeld ohne Arbeitsentgelt",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "DEÜV Anlage 2, Personengruppe 108"
+      },
+      "sachverhalt": "Die Angaben passen zusammen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "keines",
+            "agBeschaeftigungsart": "vorruhestand",
+            "agVorruhestandBis": "2028-12-31",
+            "agVorruhestandBetrag": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["entgeltOhneVorruhestand"]
+      }
+    },
+    {
+      "id": "PF-HGF-12",
+      "titel": "Vorruhestand mit einem Monatsentgelt",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "DEÜV Anlage 2, Personengruppe 108"
+      },
+      "sachverhalt": "Im Vorruhestand wird nicht gearbeitet; ein Arbeitsentgelt passt nicht dazu.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "weitereBeschaeftigung": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "monatsentgelt",
+            "agMonatsentgelt": "1500.00",
+            "agBeschaeftigungsart": "vorruhestand"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "entgeltOhneVorruhestand": true
+        }
+      }
+    }
+  ]
+}

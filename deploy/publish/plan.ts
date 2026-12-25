@@ -21,6 +21,8 @@ export interface Target {
   /** A test area must answer 401 without login, before and after an upload. */
   readonly protected: boolean;
   readonly markers: readonly MarkerSource[];
+  /** Files this build needs besides `PublishConfig.needs`, e.g. the payroll mapping of the test area. */
+  readonly needs?: readonly string[];
 }
 
 export interface PublishConfig {
@@ -61,6 +63,40 @@ export function buildProblems(config: PublishConfig, paths: readonly string[]): 
   return problems;
 }
 
+/** How `packProblems` reads the checkout: the private files and the built ones. */
+export interface PackSource {
+  readonly exists: (path: string) => boolean;
+  /** A marker source, as text. */
+  readonly text: (path: string) => string;
+  /** A built file, relative to the target's `outDir`. */
+  readonly built: (path: string) => Uint8Array;
+}
+
+/** What keeps a built target from being packed; empty when it may be published. */
+export function packProblems(
+  config: PublishConfig,
+  target: Target,
+  paths: readonly string[],
+  source: PackSource,
+): string[] {
+  const problems = [...config.needs, ...(target.needs ?? [])]
+    .filter((need) => !source.exists(need))
+    .map((need) => `Pflichtdatei fehlt (Begleit-Repo nicht geholt?): ${need}`);
+  problems.push(...buildProblems(config, paths));
+  for (const marker of target.markers) {
+    const markers = source.exists(marker.file) ? markersOf(source.text(marker.file)) : undefined;
+    if (!markers || markers.length === 0) {
+      problems.push(`Markerquelle fehlt oder ist ohne Marker: ${marker.label}`);
+      continue;
+    }
+    for (const path of paths) {
+      if (containsMarker(source.built(path), markers))
+        problems.push(`${path} enthält ${marker.label}`);
+    }
+  }
+  return problems;
+}
+
 export const readsBack = (config: PublishConfig, path: string): boolean =>
   ruleFor(config, path)?.readBack === true;
 
@@ -83,9 +119,12 @@ export function containsMarker(content: Uint8Array, markers: readonly string[]):
   return markers.some((marker) => buffer.includes(marker, 0, 'utf8'));
 }
 
-/** Upload order in stages: pages and assets first, then the service worker, then the app. */
+/**
+ * Upload order in stages: pages and assets first, then the app, then the service worker — a worker
+ * stores the app it finds when it is installed, so it must never be online beside the old one.
+ */
 export function stages<T extends { readonly path: string }>(files: readonly T[]): T[][] {
-  const rank = (file: T) => (file.path === 'index.html' ? 2 : file.path === 'sw.js' ? 1 : 0);
+  const rank = (file: T) => (file.path === 'sw.js' ? 2 : file.path === 'index.html' ? 1 : 0);
   return [0, 1, 2].map((stage) => files.filter((file) => rank(file) === stage));
 }
 

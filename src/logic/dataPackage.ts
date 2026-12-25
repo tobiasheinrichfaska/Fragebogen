@@ -8,6 +8,7 @@ import { parseFormDefinition } from './formDefinition';
 import { definitionHash, type FormRegistry, type RegisteredForm } from './formRegistry';
 import { canonicalize } from './jcs';
 import type { FormDefinition, Questionnaire } from './model';
+import { packageExcess } from './packageLimits';
 import { decodeQuestionnaire } from './questionnaireFile';
 
 export const PACKAGE_FORMAT = 'fragebogen-paket';
@@ -53,7 +54,8 @@ export function packageText(pkg: DataPackage): string {
 
 export type PackageResult =
   | { ok: true; questionnaire: Questionnaire; form: RegisteredForm; origin: FormOrigin }
-  | { ok: false; issues: DecodeIssue[] };
+  /** `tooMuch`: the file fits the format, but holds more than the app can show (German). */
+  | { ok: false; issues: DecodeIssue[]; tooMuch?: string };
 
 /**
  * Strictly decodes an untrusted package. The definition must hash to the one the questionnaire
@@ -88,6 +90,8 @@ export function decodePackage(raw: unknown, published: FormRegistry): PackageRes
       ],
     };
   }
+  const tooMuch = packageExcess(questionnaire.questionnaire, definition.definition);
+  if (tooMuch !== undefined) return { ok: false, issues: [], tooMuch };
   const known = published.byHash(hash);
   return known
     ? { ok: true, questionnaire: questionnaire.questionnaire, form: known, origin: 'published' }

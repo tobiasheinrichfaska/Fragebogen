@@ -261,9 +261,10 @@ export function minorWithGuardian(): Questionnaire {
 }
 
 /**
- * In-memory variant of the fixture (never published) that exercises every condition operator:
- * phone or e-mail (at least one), insurer required once an insurance type is chosen, a language
- * certificate only when Polish is selected, and a remark field unavailable for "keine Angabe".
+ * In-memory variant of the fixture (never published) with conditions of the operators `answered`,
+ * `equals`, `in`, `contains` and `not`: phone or e-mail (at least one), the insurer's name required
+ * once an insurance type is chosen and unavailable for "keine Angabe", a language certificate only
+ * when Polish is selected.
  */
 export function logicForm(): RegisteredForm {
   const raw = structuredClone(beispiel) as unknown as {

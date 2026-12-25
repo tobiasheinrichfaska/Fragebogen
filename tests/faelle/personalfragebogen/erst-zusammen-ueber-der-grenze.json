@@ -1,0 +1,455 @@
+{
+  "titel": "Altersversorgung, vermögenswirksame Leistungen, Einmalzahlung und Stundenanspruch führen erst zusammen über eine Grenze",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 14 Abs. 1, § 20 Abs. 2 SGB IV"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Arbeitnehmerin im Minijob": {
+      "rolle": "person",
+      "wie": "Arbeitnehmerin, gesetzlich versichert",
+      "antworten": {
+        "artLautVereinbarung": "minijob",
+        "rvBefreiungWunsch": "nein"
+      }
+    },
+    "feste Stelle, 2.000 €, Pensionskasse und VL": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2000.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "beides",
+        "agVwl": true,
+        "agVwlArbeitgeber": "40.00",
+        "agBavVertraege": [
+          {
+            "rowId": "r1",
+            "bavWeg": "pensionskasse",
+            "bavBeitrag": "40.00"
+          }
+        ]
+      }
+    },
+    "Minijob, 10 Stunden zu 13,90 €, 40 € VL": {
+      "rolle": "arbeitgeber",
+      "wie": "feste Stelle, 2.000 €, Pensionskasse und VL",
+      "antworten": {
+        "agEntgeltArt": "stundenlohn",
+        "agBeschaeftigungsart": "minijob",
+        "agWochenstunden": "10.00",
+        "agBav": "keine",
+        "agStundenlohn": "13.90",
+        "agErwartetMonat": "500.00"
+      },
+      "ohne": ["agMonatsentgelt", "agBavVertraege"]
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-EZG-01",
+      "titel": "2.000 €, Beitrag zur Pensionskasse ohne angegebenen Zuschuss und 40 € VL",
+      "sachverhalt": "Trägt der Arbeitgeber den Beitrag von 40 € ganz, geht nichts vom Verdienst ab; mit den 40 € VL sind es dann 2.040 €. Das Kennzeichen 1 ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.000 €, Pensionskasse und VL"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": true,
+            "nennt": [
+              "Zuschuss nicht angegeben ist ",
+              " und der Arbeitgeberanteil ",
+              "erst zusammen führen sie zu „0"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-EZG-02",
+      "titel": "1.950 €, Beitrag zur Pensionskasse ohne angegebenen Zuschuss und 40 € VL",
+      "sachverhalt": "Auch im ungünstigsten Fall sind es 1.990 €: Übergangsbereich ohne „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.000 €, Pensionskasse und VL",
+          "antworten": {
+            "agMonatsentgelt": "1950.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-EZG-03",
+      "titel": "2.000 €, Pensionskasse mit Zuschuss 0 € und 40 € VL",
+      "sachverhalt": "40 € gehen ab, 40 € kommen dazu: genau 2.000 €, nichts ist offen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.000 €, Pensionskasse und VL",
+          "antworten": {
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "pensionskasse",
+                "bavBeitrag": "40.00",
+                "bavZuschuss": "0.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-EZG-04",
+      "titel": "6.430 €, Direktversicherung ohne angegebenen Zuschuss und 26,59 € VL",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V; § 14 SGB IV"
+      },
+      "sachverhalt": "Trägt der Arbeitgeber den Beitrag ganz, liegt der Verdienst mit den VL über 6.450 € im Monat. Die Krankenversicherung ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.000 €, Pensionskasse und VL",
+          "antworten": {
+            "agMonatsentgelt": "6430.00",
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "40.00",
+            "agVwlArbeitgeber": "26.59",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "40.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["erst zusammen führen sie zu „9"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-EZG-05",
+      "titel": "Minijob mit 10 Stunden zu 13,90 € und 40 € VL",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 1 Nr. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026, B 2.2.1"
+      },
+      "sachverhalt": "Angegeben sind 500 €, die Stunden ergeben aber 602,33 €. Mit den VL ist die Grenze von 603 € überschritten: 109 bleibt, zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 10 Stunden zu 13,90 €, 40 € VL"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true,
+            "nennt": ["Stunden einen Anspruch geben ", "erst zusammen führen sie zu „101"]
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-EZG-06",
+      "titel": "Minijob mit 5 Stunden zu 27 € und 40 € VL",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 1 Nr. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026, B 2.2.1"
+      },
+      "sachverhalt": "Die Stunden ergeben 585 €, mit den VL mehr als 603 €: 109 bleibt, zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 10 Stunden zu 13,90 €, 40 € VL",
+          "antworten": {
+            "agWochenstunden": "5.00",
+            "agStundenlohn": "27.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true,
+            "nennt": ["Stunden einen Anspruch geben ", "erst zusammen führen sie zu „101"]
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-EZG-07",
+      "titel": "Minijob über sechs Monate mit 10 Stunden zu 13,90 € und 6 € Weihnachtsgeld",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 1 Nr. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026, B 2.2.1"
+      },
+      "sachverhalt": "602,33 € aus den Stunden und 1 € im Monat aus der Einmalzahlung liegen zusammen über 603 €: 109 bleibt, zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 10 Stunden zu 13,90 €, 40 € VL",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristungsart": "kalender",
+            "agBefristetBis": "2026-08-31",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "6.00",
+                "ezMonat": "06",
+                "ezAnspruch": true
+              }
+            ]
+          },
+          "ohne": ["agVwl", "agVwlArbeitgeber"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true,
+            "nennt": ["Stunden einen Anspruch geben ", "erst zusammen führen sie zu „101"]
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-EZG-08",
+      "titel": "Minijob mit 11 Stunden zu 13,90 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 1 Nr. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026, B 2.2.1"
+      },
+      "sachverhalt": "Schon die Stunden allein ergeben 662,57 €. Das sagt der Hinweis, die Vorschläge bleiben ohne „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 10 Stunden zu 13,90 €, 40 € VL",
+          "antworten": {
+            "agWochenstunden": "11.00"
+          },
+          "ohne": ["agVwl", "agVwlArbeitgeber"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true
+        }
+      }
+    },
+    {
+      "id": "PF-EZG-09",
+      "titel": "2.000 € bei 40 Stunden, Direktversicherung ohne angegebenen Zuschuss und 26,59 € VL",
+      "sachverhalt": "Schon der Mindestlohn für 40 Stunden liegt über 2.000 €: Hinweis. Der Vorschlag nennt den Beitrag und die VL trotzdem.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.000 €, Pensionskasse und VL",
+          "antworten": {
+            "agWochenstunden": "40.00",
+            "agVwlArbeitgeber": "26.59",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "40.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "entgeltAnspruchUeberUebergangsbereich": true
+        },
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "nennt": ["Nicht mitgerechnet sind der ganze Beitrag ", "VermBG"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-EZG-10",
+      "titel": "40 Stunden zu 40 €, nur 6.000 € erwartet",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V; § 14 SGB IV"
+      },
+      "sachverhalt": "Die Stunden ergeben 6.933,33 € im Monat, mehr als die Jahresarbeitsentgeltgrenze: Die Krankenversicherung ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 10 Stunden zu 13,90 €, 40 € VL",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig",
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "40.00",
+            "agStundenlohn": "40.00",
+            "agErwartetMonat": "6000.00"
+          },
+          "ohne": ["agVwl", "agVwlArbeitgeber"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["Anspruch auf 6.933,33 € im Monat, ", "„9"]
+          }
+        }
+      }
+    }
+  ]
+}

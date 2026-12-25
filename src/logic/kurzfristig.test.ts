@@ -127,20 +127,63 @@ describe('the time limit three months or 70 working days (B 2.3, 2.3.1)', () => 
     ).toBe('eingehalten');
   });
 
-  it('counts only short-term jobs of this year before the start, and only their part in it', () => {
+  it('counts only short-term jobs of this year before the start, and only their time in it', () => {
     const rows = [
       earlier('minijob', '2026-01-01', '2026-06-30', 100),
       earlier('mehr', '2026-01-01', '2026-06-30', 100),
       earlier('kurzfristig', '2025-10-01', '2026-01-15', 40),
       earlier('kurzfristig', '2026-12-01', '2026-12-20', 15),
     ];
-    // Only 01.–15.01. counts (15 days) plus 01.06.–31.08. (90): 105 days, but 40 + 60 = 100 days … over.
-    expect(zeitgrenze(job('2026-06-01', '2026-08-31', 60, { frueher: rows })).status).toBe(
+    // Cut to this year: 01.–15.01. (15 days) plus 01.06.–31.08. (90) = 105 calendar days. At most 15
+    // of the 40 working days can lie in January: 60 to 75 together … open (audit 2026-12-24).
+    const open = zeitgrenze(job('2026-06-01', '2026-08-31', 60, { frueher: rows }));
+    expect(open.status).toBe('offen');
+    expect(open.detail.join(' ')).toContain('105 Kalendertage, 60 bis 75 Arbeitstage');
+    expect(zeitgrenze(job('2026-06-01', '2026-08-31', 71, { frueher: rows })).status).toBe(
       'ueberschritten',
     );
-    expect(zeitgrenze(job('2026-06-01', '2026-08-31', 20, { frueher: rows })).status).toBe(
+    expect(zeitgrenze(job('2026-06-01', '2026-08-31', 55, { frueher: rows })).status).toBe(
       'eingehalten',
     );
+    // 15 + 60 = 75 calendar days keep the limit; with the months of 2025 it would be 165.
+    const cut = zeitgrenze(job('2026-06-01', '2026-07-31', 40, { frueher: rows }));
+    expect(cut.status).toBe('eingehalten');
+    expect(cut.detail.join(' ')).toContain('75 Kalendertage, 40 bis 55 Arbeitstage');
+  });
+
+  // Audit 2026-12-24: all working days of a job running into the next year counted in its start year.
+  describe('a job across the turn of the year: only its time in the start year is added up (B 2.3.2)', () => {
+    const across = (tage: number, vorher: EarlierJob) =>
+      job('2026-12-01', '2027-02-28', tage, { frueher: [vorher] });
+    const summer = (tage: number) => earlier('kurzfristig', '2026-06-01', '2026-08-15', tage);
+
+    it.each<[string, ShortTermJob, string, string]>([
+      // At most 31 of the 50 days can lie in December: 25 + 31 = 56.
+      ['within, whatever December holds', across(50, summer(25)), 'eingehalten', '25 bis 56'],
+      ['depends on December', across(50, summer(45)), 'offen', '45 bis 76'],
+      // At least 85 – 59 = 26 days lie in December: 45 + 26 = 71.
+      ['over in any case', across(85, summer(45)), 'ueberschritten', '71 bis 76'],
+      [
+        'over by the earlier job alone (example 46)',
+        across(61, earlier('kurzfristig', '2026-06-01', '2026-08-31', 78)),
+        'ueberschritten',
+        '80 bis 109',
+      ],
+    ])('%s', (_label, input, status, tage) => {
+      const result = zeitgrenze(input);
+      expect(result.status).toBe(status);
+      expect(result.detail.join(' ')).toContain(`${tage} Arbeitstage`);
+    });
+
+    it('counts the same way for Berufsmäßigkeit from earlier jobs (B 2.3.3.3)', () => {
+      const mehr = (tage: number) => earlier('mehr', '2026-06-01', '2026-08-15', tage);
+      const run = (tage: number, vorher: number) =>
+        berufsmaessigNachVorbeschaeftigungen(across(tage, mehr(vorher)), LIMIT);
+      expect(run(50, 25)).toMatchObject({ holds: false, uncertain: false });
+      // Open: the employer's choice stands, with a check on every proposal.
+      expect(run(50, 45)).toMatchObject({ holds: false, uncertain: true });
+      expect(run(85, 45)).toMatchObject({ holds: true, uncertain: false });
+    });
   });
 
   it('leaves it open when an earlier job lacks its period or its working days', () => {
@@ -166,6 +209,67 @@ describe('the time limit three months or 70 working days (B 2.3, 2.3.1)', () => 
         }),
       ).status,
     ).toBe('offen');
+  });
+});
+
+// Audit 2026-12-24: a short-term job named as a current one counted for the pay only, not for the time.
+describe('current short-term jobs count for the time limit too (B 2.3.2, example 4d)', () => {
+  const current = (von: string, bis?: string) => ({ von, bis });
+  // 01.01.–31.03. = 90 days, 15.03.–30.04. = 17 + 30 = 47 days.
+  const parallel = current('2026-01-01', '2026-03-31');
+  const spring = (more: Partial<ShortTermJob>, tage = 45) =>
+    zeitgrenze(job('2026-03-15', '2026-04-30', tage, more));
+
+  it('leaves it open above 90 days: the working days of a current job are not asked', () => {
+    const result = spring({ laufend: [parallel] });
+    expect(result.status).toBe('offen');
+    expect(result.detail.join(' ')).toContain('137 Kalendertage');
+  });
+
+  it.each<[string, Partial<ShortTermJob>, string]>([
+    ['together within 90 days', { laufend: [current('2026-03-01', '2026-04-10')] }, 'eingehalten'],
+    ['ended before the start', { laufend: [current('2026-01-01', '2026-03-10')] }, 'offen'],
+    [
+      'only its days of this year',
+      { laufend: [current('2025-11-01', '2026-01-31')] },
+      'eingehalten',
+    ],
+    ['not yet begun', { laufend: [current('2026-04-01', '2026-06-30')] }, 'eingehalten'],
+    ['without an end', { laufend: [current('2026-03-01')] }, 'offen'],
+    [
+      'also entered among the earlier jobs: counted once',
+      {
+        frueher: [earlier('kurzfristig', '2026-01-01', '2026-02-10', 20)],
+        laufend: [current('2025-12-01', '2026-02-10')],
+      },
+      'eingehalten',
+    ],
+    [
+      'entered among the earlier jobs up to today only: the rest counts',
+      {
+        frueher: [earlier('kurzfristig', '2026-01-01', '2026-01-20', 14)],
+        laufend: [parallel],
+      },
+      'offen',
+    ],
+    [
+      'entered among the earlier jobs up to the day before the start: the rest counts',
+      {
+        frueher: [earlier('kurzfristig', '2026-03-01', '2026-03-14', 10)],
+        laufend: [current('2026-03-01', '2026-04-30')],
+      },
+      'offen',
+    ],
+    [
+      'exceeded by the earlier jobs alone stays exceeded',
+      {
+        frueher: [earlier('kurzfristig', '2026-01-01', '2026-02-28', 40)],
+        laufend: [current('2026-03-01', '2026-03-31')],
+      },
+      'ueberschritten',
+    ],
+  ])('%s → %s', (_label, more, status) => {
+    expect(spring(more).status).toBe(status);
   });
 });
 

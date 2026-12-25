@@ -1,0 +1,853 @@
+{
+  "titel": "Regelaltersgrenze: ab wann rentenversicherungsfrei",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Rentnerin mit Altersvollrente": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1957-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Rentnerin vor der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1963-01-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll"
+      }
+    },
+    "Rentnerin, Regelaltersgrenze am 14.07.2026": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1960-03-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "ragErreicht": "ja",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Pensionärin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1962-06-06",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "beamtBeihilfe": true,
+        "rvVerzicht": "nein"
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RG-01",
+      "titel": "Regelaltersgrenze: erreicht am 14.07.2026, Beginn 20.07.2026",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 SGB VI; § 28 Abs. 1 Nr. 1 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.03.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 20.07.2026, 2.500 € im Monat, 18 Wochenstunden. Rentenversicherungsfrei macht die Altersvollrente erst nach Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird; eine Pension wegen Alters ist an keinen Monat gebunden. Beginnt die Beschäftigung im Monat, in dem die Regelaltersgrenze erreicht wird, ändern sich die Schlüssel zum nächsten Ersten; ein Hinweis nennt das.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.07.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "regelaltersgrenzeImMonat": true
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Monat, in dem die Regelaltersgrenze erreicht wird, wurde nicht berechnet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RG-02",
+      "titel": "Regelaltersgrenze: erreicht am 01.01.2026, Beginn 02.01.2026",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 SGB VI; § 28 Abs. 1 Nr. 1 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 02.11.1959, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 02.01.2026, 2.500 € im Monat, 18 Wochenstunden. Rentenversicherungsfrei macht die Altersvollrente erst nach Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird; eine Pension wegen Alters ist an keinen Monat gebunden.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "geburtsdatum": "1959-11-02"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-01-02"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Monat, in dem die Regelaltersgrenze erreicht wird, wurde nicht berechnet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RG-03",
+      "titel": "Regelaltersgrenze: Beginn am Ersten des Folgemonats",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 SGB VI; § 28 Abs. 1 Nr. 1 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.03.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.08.2026, 2.500 € im Monat, 18 Wochenstunden. Rentenversicherungsfrei macht die Altersvollrente erst nach Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird; eine Pension wegen Alters ist an keinen Monat gebunden. Beginnt die Beschäftigung im Monat, in dem die Regelaltersgrenze erreicht wird, ändern sich die Schlüssel zum nächsten Ersten; ein Hinweis nennt das.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.07.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-08-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["regelaltersgrenzeImMonat"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Eine Prüfung wurde verlangt, obwohl nichts zweifelhaft ist.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RG-04",
+      "titel": "Regelaltersgrenze: mit Verzicht auf die Rentenversicherungsfreiheit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 SGB VI; § 28 Abs. 1 Nr. 1 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.03.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Verzichtet auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.08.2026, 2.500 € im Monat, 18 Wochenstunden. Rentenversicherungsfrei macht die Altersvollrente erst nach Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird; eine Pension wegen Alters ist an keinen Monat gebunden.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.07.2026",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-08-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Eine Prüfung wurde verlangt, obwohl nichts zweifelhaft ist.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "120",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3121",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RG-05",
+      "titel": "Regelaltersgrenze: Minijob im Monat des Erreichens",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 SGB VI; § 28 Abs. 1 Nr. 1 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.03.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 20.07.2026, 500 € im Monat, 18 Wochenstunden. Rentenversicherungsfrei macht die Altersvollrente erst nach Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird; eine Pension wegen Alters ist an keinen Monat gebunden.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.07.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Monat, in dem die Regelaltersgrenze erreicht wird, wurde nicht berechnet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6500",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RG-06",
+      "titel": "Regelaltersgrenze: Pension wegen Alters ist an keinen Monat gebunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 SGB VI; § 28 Abs. 1 Nr. 1 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.03.1960, gesetzlich krankenversichert. Bezieht eine Pension wegen Alters, ohne Beihilfe. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 20.07.2026, 2.500 € im Monat, 18 Wochenstunden. Rentenversicherungsfrei macht die Altersvollrente erst nach Ablauf des Monats, in dem die Regelaltersgrenze erreicht wird; eine Pension wegen Alters ist an keinen Monat gebunden.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "geburtsdatum": "1960-03-15",
+            "krankenversicherung": "gesetzlich",
+            "beamtBeihilfe": false,
+            "ragErreicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Monat, in dem die Regelaltersgrenze erreicht wird, wurde nicht berechnet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RG-07",
+      "titel": "Angabe zur Regelaltersgrenze: erreicht, Angabe „Nein“",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 35, § 235 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.03.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: nein. Versicherungspflichtig vorgesehene Stelle ab 01.09.2026, 2.500 € im Monat, 18 Wochenstunden. Das Geburtsdatum entscheidet, ob die Regelaltersgrenze erreicht ist; widerspricht die Angabe der Person, steht „bitte prüfen“ dabei.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1960-03-15",
+            "ragErreicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-09-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Angabe der Person ging dem Geburtsdatum vor.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "120",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3121",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RG-08",
+      "titel": "Angabe zur Regelaltersgrenze: erreicht, „Weiß ich nicht“",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 35, § 235 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.03.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: weiß nicht. Versicherungspflichtig vorgesehene Stelle ab 01.09.2026, 2.500 € im Monat, 18 Wochenstunden. Das Geburtsdatum entscheidet, ob die Regelaltersgrenze erreicht ist; widerspricht die Angabe der Person, steht „bitte prüfen“ dabei.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1960-03-15",
+            "ragErreicht": "unbekannt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-09-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Angabe der Person ging dem Geburtsdatum vor.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "120",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3121",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RG-09",
+      "titel": "Angabe zur Regelaltersgrenze: noch nicht erreicht, Angabe „Ja“",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 35, § 235 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.08.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: ja. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.07.2026, 2.500 € im Monat, 18 Wochenstunden. Das Geburtsdatum entscheidet, ob die Regelaltersgrenze erreicht ist; widerspricht die Angabe der Person, steht „bitte prüfen“ dabei.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, Regelaltersgrenze am 14.07.2026",
+          "antworten": {
+            "geburtsdatum": "1960-08-15"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Angabe der Person ging dem Geburtsdatum vor.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3311",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RG-10",
+      "titel": "Angabe zur Regelaltersgrenze: noch nicht erreicht, Angabe „Nein“",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 35, § 235 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.08.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: nein. Versicherungspflichtig vorgesehene Stelle ab 01.07.2026, 2.500 € im Monat, 18 Wochenstunden. Das Geburtsdatum entscheidet, ob die Regelaltersgrenze erreicht ist; widerspricht die Angabe der Person, steht „bitte prüfen“ dabei.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1960-08-15",
+            "ragErreicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RG-11",
+      "titel": "Angabe zur Regelaltersgrenze: Minijob, erreicht, Angabe „Nein“",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 35, § 235 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 15.03.1960, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Regelaltersgrenze erreicht laut Angabe: nein. Keine Befreiung von der Rentenversicherung gewünscht. Als Minijob vorgesehen ab 01.09.2026, 500 € im Monat, 18 Wochenstunden. Das Geburtsdatum entscheidet, ob die Regelaltersgrenze erreicht ist; widerspricht die Angabe der Person, steht „bitte prüfen“ dabei.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1960-03-15",
+            "artLautVereinbarung": "minijob",
+            "ragErreicht": "nein",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-09-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Angabe der Person ging dem Geburtsdatum vor.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RG-12",
+      "titel": "Angabe zur Regelaltersgrenze: ohne Rente, erreicht, Angabe „Nein“: nach früherer Versicherung nicht gefragt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 35, § 235 SGB VI"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 15.03.1960, gesetzlich krankenversichert. Regelaltersgrenze erreicht laut Angabe: nein. Versicherungspflichtig vorgesehene Stelle ab 01.09.2026, 2.500 € im Monat, 18 Wochenstunden. Das Geburtsdatum entscheidet, ob die Regelaltersgrenze erreicht ist; widerspricht die Angabe der Person, steht „bitte prüfen“ dabei.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1960-03-15",
+            "ragErreicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-09-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1121",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RG-13",
+      "titel": "Nach der Regelaltersgrenze ohne Rente: Minijob",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 3 SGB VI"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 01.01.1958, gesetzlich krankenversichert. Ob sie früher rentenversichert war, ist unbekannt. Keine Befreiung von der Rentenversicherung gewünscht. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Ob früher Beiträge gezahlt wurden, ist unbekannt; davon hängt die RV im Minijob ab (prüfen). Mit Befreiung gilt RV 5 in jedem Fall.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1958-01-01",
+            "status": "haushalt",
+            "artLautVereinbarung": "minijob",
+            "rvNieVersichert": "unbekannt",
+            "rvBefreiungWunsch": "nein"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RG-14",
+      "titel": "Nach der Regelaltersgrenze ohne Rente: Befreiung gewünscht: 5 gilt in jedem Fall",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 3 SGB VI"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 01.01.1958, gesetzlich krankenversichert. Ob sie früher rentenversichert war, ist unbekannt. Wünscht die Befreiung von der Rentenversicherung im Minijob. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Ob früher Beiträge gezahlt wurden, ist unbekannt; davon hängt die RV im Minijob ab (prüfen). Mit Befreiung gilt RV 5 in jedem Fall.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1958-01-01",
+            "status": "haushalt",
+            "artLautVereinbarung": "minijob",
+            "rvNieVersichert": "unbekannt",
+            "rvBefreiungWunsch": "ja"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

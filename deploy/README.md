@@ -48,47 +48,51 @@ kommt also nur über einen Pull Request etwas hinein. Regeln als Daten:
 [`publish.json`](publish.json), Code in `publish/`, bewacht von `tests/static/publish.test.ts`.
 
 - Job `package` holt `config/` aus `Fragebogen-privat` (nur lesender Deploy-Key), baut, prüft die
-  Dateiliste und bei der öffentlichen App, dass keine Maske des Lohnprogramms darin steht. Er kennt
-  kein Upload-Passwort. Das Paket an den zweiten Job ist mit `PAKET_SCHLUESSEL` verschlüsselt: Bei
-  einem öffentlichen Repo kann jeder angemeldete GitHub-Nutzer Artefakte herunterladen.
+  Dateiliste und bei der öffentlichen App, dass keine Maske des Lohnprogramms darin steht. Ohne
+  `config/kanzlei.local.json` packt er nichts, für die Testzone auch nicht ohne
+  `config/export.local.json` (`needs` in `publish.json`). Er kennt kein Upload-Passwort. Das Paket an
+  den zweiten Job ist mit `PAKET_SCHLUESSEL` verschlüsselt: Bei einem öffentlichen Repo kann jeder
+  angemeldete GitHub-Nutzer Artefakte herunterladen. Der Schlüssel liegt aber im selben Job wie
+  `npm ci` und der Build; die Verschlüsselung schützt das Paket also nur vor Außenstehenden, nicht
+  vor fremdem Code, der in diesem Job läuft.
 - Job `publish` hat nur das Passwort seiner Speicherzone und führt nur `publish/` aus: Er lädt
-  Geändertes hoch (die App zuletzt), löscht nie etwas und liest das Ergebnis zurück. Die Testzone muss
-  vorher und nachher ohne Anmeldung mit 401 antworten.
+  Geändertes hoch (erst Hilfeseiten, Bilder und Manifest, dann die App, zuletzt `sw.js`), löscht nie
+  etwas und liest das Ergebnis zurück. Die Testzone muss vorher und nachher ohne Anmeldung mit 401
+  antworten.
 - Je Umgebung `live` und `test` in GitHub: Variable `BUNNY_ZONE`, Secrets `BUNNY_STORAGE_PASSWORT`,
   `DEPLOY_KEY_FRAGEBOGEN_PRIVAT`, `BUNNY_HOST` (Hostname der Pull-Zone; steht nicht im Repo) und
-  `PAKET_SCHLUESSEL` (Zufallswert, mindestens 32 Zeichen). Solange sie fehlen, bricht das
-  Veröffentlichen ab; online bleibt der alte Stand.
-
-## Hochladen über Freigabe (15.11. bis 19.12.2026, als Rückweg)
-
-Hochgeladen wird nur noch über das private Repo **Freigabe** (GitHub Actions). Es wird nie an eine
-Cloud-Sitzung gehängt; Cloud-Sitzungen laden nichts hoch.
-
-- **Testzone:** Freigabe baut sie selbst aus `main` dieses Repos und rollt sie aus. Es schaut alle
-  zwei Stunden zwischen 6 und 20 Uhr nach; eine Änderung ist also spätestens zwei Stunden nach dem
-  Merge in der Testzone, sobald ihr Check grün ist. Nach dem Ausrollen prüft der Lauf, dass die
-  Testzone ohne Anmeldung mit 401 antwortet.
-- **Öffentliche App:** nur von Hand in Freigabe, gestartet von Tobias, und nur auf sein
-  ausdrückliches OK.
+  `PAKET_SCHLUESSEL` (Zufallswert, mindestens 32 Zeichen). Alle vier sind gesetzt.
+- **Läuft wirklich (geprüft 20.12.2026):** Lauf 50595882878 (Push auf `test` → Testzone: 10 Dateien
+  hochgeladen, identisch zurückgelesen, die Zone antwortete vorher und nachher mit 401), Läufe
+  50600854167 und 50627753096 (Push auf `main` → öffentliche App, identisch zurückgelesen).
+- **Ablauf:** Eigener Zweig von `test` → Pull Request in `test` (grüner Check, dann Merge) → die
+  Testzone ist aktuell → Tobias probiert → Pull Request `test` → `main`, gemergt nur auf seine
+  Anweisung → die öffentliche App ist aktuell. Einen Pull Request in `main` aus einem anderen Zweig
+  macht der Job „Zweigregel“ rot (eigener Workflow `.github/workflows/zweigregel.yml`; er läuft auch
+  nach dem Umstellen des Ziels und nimmt die Regel aus dem Basis-Commit, nicht aus dem Pull Request).
 - Die Live-Zone sendet `Cache-Control: max-age=0`: Eine neue Fassung ist sofort da, niemand muss den
   Zwischenspeicher des CDN leeren.
-- **Nicht festgehalten, was Freigabe tatsächlich baut:** Sein Auftrag in Testumgebung
-  (`docs/freigabe-auftrag.md`) verlangt für die Testzone nur „im Build-Modus der Testfassung, so wie
-  das Hochladen heute baut“ – beim Fragebogen `npm run build:test`. Er nennt keine privaten Dateien
-  aus `Fragebogen-privat` (`config/kanzlei.local.json`, `config/export.local.json`), keinen Befehl
-  für die öffentliche App und nichts zu `deploy/upload.json`. Die Tabelle oben sagt, was online
-  liegen soll, nicht, wie Freigabe es baut.
+
+## Hochladen über Freigabe (15.11. bis 19.12.2026, abgeschaltet)
+
+Vom 15.11. bis 19.12.2026 lud das private Repo **Freigabe** (GitHub Actions) hoch: die Testzone nach
+Zeitplan aus `main`, die öffentliche App von Hand. **Für den Fragebogen wird Freigabe nicht mehr
+gebraucht.** Sein Zeitplan für die Testzone des Fragebogens ist in Freigabes `testbereiche.yml`
+auskommentiert (geprüft 20.12.2026) und **muss aus bleiben**: Der Workflow dieses Repos ist der
+einzige, der in die beiden Zonen schreibt; zwei Schreiber würden den Stand des anderen
+überschreiben.
+
 - **Ohne die privaten Dateien baut `vite.config.ts` still neutral:** Es nimmt dann
   `config/kanzlei.example.json` und keine Zuordnung, ohne Warnung. Der App fehlen dann der
   Zugangshinweis, Impressum und Datenschutz, die Farben der Kanzlei, die Links „Wo finde ich das?“,
   die App-Adresse in der PDF, der Link „Testbereich (für Tester)“ und in der Testzone die Übergabe an
   Lohn und Gehalt. Die Live-Datei vom 15.11.2026 hat Zugangshinweis, Impressum, Datenschutz und
-  Farben, wurde also mit den privaten Dateien gebaut; wo, ist nicht festgehalten. MT-82 prüft das
-  nach jedem Ausrollen.
-- **Stand 16.11.2026:** Die Live-Datei trägt noch die alte `testAddress` (`test/`). `…/test/` gibt es
-  auf der Live-Zone nicht (404), der Link „Testbereich (für Tester)“ der öffentlichen App führt also
-  auf eine Fehlerseite, bis die nächste Live-Fassung mit der neuen `testAddress` gebaut ist. Eine
-  Weiterleitung alter Links per Edge Rule wirkt nicht oder ist nicht eingerichtet.
+  Farben, wurde also mit den privaten Dateien gebaut. Seit 19.12.2026 verweigert der Job `package`
+  ein Paket ohne sie (siehe oben); MT-82 prüft das Ergebnis nach dem Veröffentlichen.
+- **Alte Links auf `…/test/`:** Auf der Live-Zone gibt es diesen Ordner nicht (404, Stand 16.11.2026);
+  eine Weiterleitung per Edge Rule wirkt nicht oder ist nicht eingerichtet. Der Link „Testbereich (für
+  Tester)“ der öffentlichen App zeigte bis zur nächsten Live-Fassung dorthin; seit dem 20.12.2026
+  baut der Workflow sie mit der neuen `testAddress` (Adresse der Testzone).
 - Handtest: MT-82 in [`manual_tests/08_auslieferung.md`](../manual_tests/08_auslieferung.md).
 
 ### Bis 15.11.2026: Upload-Werkzeug „Auslieferung“ (SFTP zu IONOS)
@@ -111,13 +115,16 @@ Dateien zu jeder Fassung gehören, welche Pfade nie hochgehen (`dist-preview/`, 
 `config/export.local.json`) nur in den geschützten Ordnern erlaubt ist. Abgewiesen hat solche
 Dateien das Werkzeug selbst, nicht der Test. Ob Freigabe die Liste liest, ist nicht dokumentiert.
 
-Dass die Zuordnung zum Lohnprogramm nicht in die öffentliche App kommt, leisten heute zwei Dinge:
+Dass die Zuordnung zum Lohnprogramm nicht in die öffentliche App kommt, leisten heute drei Dinge:
 
 - **Der Build:** Nur `npm run build:kanzlei`, `npm run build:test` und `npm run build:preview`
   bündeln sie (`__EXPORT_MAPPINGS__` in `vite.config.ts`); `npm run build` nie.
 - **Der e2e-Wächter** in `tests/e2e/flow.spec.ts` („the hosted build carries no mapping …“): Er
   sucht in `dist/index.html` nach den Masken aus `config/export.local.json`. Ohne diese Datei hat er
   nichts zu suchen; er greift also nur, wo die privaten Dateien liegen, nicht in der CI.
+- **Der Job `package`** (siehe „Automatisch veröffentlichen“): Er sucht in der CI in jeder Datei der
+  öffentlichen App nach denselben Masken (`markers` in `publish.json`, `packProblems` in
+  `publish/plan.ts`) und packt nichts, wenn er eine findet oder die Quelle der Masken fehlt.
 
 Der Zugang des Werkzeugs (Server, Passwort, IP-Adressen) lag nur im Werkzeug auf dem Kanzlei-PC, nie
 in diesem Repo; das gitignorierte `deploy/.local/` hält die alte Testerliste (nur Hashes) und die
@@ -184,5 +191,5 @@ eingestellt, von Hand auf dem Kanzlei-PC:
 ## Prüfen nach dem Hochladen
 
 Handtests in [`manual_tests/08_auslieferung.md`](../manual_tests/08_auslieferung.md): MT-80 (die
-öffentliche App und ihre Kopfzeilen), MT-82 (Hochladen über Freigabe), MT-83 (Testzone nur mit
+öffentliche App und ihre Kopfzeilen), MT-82 (Veröffentlichen über den Workflow), MT-83 (Testzone nur mit
 Anmeldung).

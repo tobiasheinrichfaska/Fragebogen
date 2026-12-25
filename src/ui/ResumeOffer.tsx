@@ -18,7 +18,7 @@ export function ResumeOffer({ record, onContinue, onDelete }: Props) {
     <Card title="Angefangener Fragebogen gefunden">
       <p>
         Auf diesem Gerät ist ein angefangener Fragebogen „{record.title}“ gemerkt, zuletzt am{' '}
-        {saved}. Er wird höchstens 7 Tage aufbewahrt.
+        {saved}. Nach 7 Tagen wird er beim nächsten Öffnen dieser Seite gelöscht.
       </p>
       <p className="muted">
         Fortsetzen öffnet ihn so, wie er war. Löschen entfernt ihn aus diesem Browser; bereits

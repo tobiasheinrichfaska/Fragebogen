@@ -1,7 +1,7 @@
 // Renders the flow plans (src/logic/flowPlan.ts) of all forms as one self-contained German HTML
 // page, docs/ablaufplan.html — offline, no scripts, no external resources. Kept in sync with the
 // definitions by tests/forms/flowPlan.test.ts (`npm run catalogue` rewrites it).
-import type { FlowPlan, FlowStation, FlowStep } from '../logic/flowPlan';
+import type { FlowPlan, FlowStation, FlowStep, LaterNotice } from '../logic/flowPlan';
 
 export interface FlowPlanEntry {
   plan: FlowPlan;
@@ -81,7 +81,12 @@ function stepHtml(step: FlowStep): string {
   } else if (step.dependsOn.length > 0) {
     lines.push(`<div class="when">Pflicht hängt ab von ${numbers(step.dependsOn)}.</div>`);
   }
-  if (step.fromRole && step.proposed) {
+  if (step.fromRole && step.onlyTaken) {
+    lines.push(
+      `<div class="taken">Wird nie gefragt: Legt die andere Station fest (${esc(step.fromRole)}). ` +
+        'Nur übernommen, sobald ihr abgeschlossener Teil vorliegt; sonst bleibt die Angabe leer.</div>',
+    );
+  } else if (step.fromRole && step.proposed) {
     lines.push(
       `<div class="taken">Belegt die andere Station vor (${esc(step.fromRole)}): Liegt ihr ` +
         'abgeschlossener Teil schon vor, steht die Angabe schon da; sie wird gefragt und bleibt änderbar.</div>',
@@ -100,6 +105,11 @@ function stepHtml(step: FlowStep): string {
   return lines.join('');
 }
 
+function laterNoticeHtml({ title, after, fixed }: LaterNotice): string {
+  const first = fixed ? '; ganz am Anfang, wenn eine andere Station das schon festgelegt hat' : '';
+  return `<li>„${esc(title)}“: nach ${numbers(after)}${first}.</li>`;
+}
+
 function stationHtml(station: FlowStation, anchor: string): string {
   const parts = [
     `<section class="station" id="${anchor}">`,
@@ -110,6 +120,14 @@ function stationHtml(station: FlowStation, anchor: string): string {
   if (station.notices.length > 0) {
     parts.push(
       `<p>Zuerst die Hinweise: ${station.notices.map((title) => `„${esc(title)}“`).join(', ')}.</p>`,
+    );
+  }
+  if (station.laterNotices.length > 0) {
+    parts.push(
+      '<p>Hinweise mit Bedingung, jeweils direkt nach der letzten gestellten Frage, von der sie abhängen:</p>',
+      '<ul>',
+      ...station.laterNotices.map(laterNoticeHtml),
+      '</ul>',
     );
   }
   if (station.sections.length === 0) {

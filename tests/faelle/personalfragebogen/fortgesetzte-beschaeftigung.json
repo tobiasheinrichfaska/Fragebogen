@@ -1,0 +1,747 @@
+{
+  "titel": "Änderung einer laufenden Beschäftigung: Es zählt der erste Eintritt",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Studentin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Studienbewerberin als Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2007-05-17",
+        "status": "studienbewerber",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "planNachSchule": "studium"
+      }
+    },
+    "Studienbewerberin im Praktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2007-05-17",
+        "status": "studienbewerber",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "praktikumArt": "freiwillig",
+        "planNachSchule": "studium"
+      }
+    },
+    "Werkstudententätigkeit, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "Freiwilliges Praktikum": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Praktikum als Änderung, bis Ende März": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "aenderung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-03-31",
+        "agErsteintritt": "2025-10-01"
+      }
+    },
+    "Aushilfe als Änderung, bis Ende März": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "aenderung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-03-31",
+        "agKurzfristigArbeitstage": "22",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-03-31",
+        "agErsteintritt": "2024-03-01"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-FB-01",
+      "titel": "Praktikum über sechs Monate, das Entgelt steigt im letzten",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.10.2025 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Freiwilliges Praktikum geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.10.2025, 1.500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Praktikum",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "status": "haushalt",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hier",
+                "vbVon": "2025-10-01",
+                "vbBis": "2026-02-28",
+                "vbArt": "mehr",
+                "vbEntgeltMonat": "1200.00"
+              }
+            ]
+          },
+          "ohne": ["planNachSchule"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum als Änderung, bis Ende März"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FB-02",
+      "titel": "Praktikum über sechs Monate, die frühere Zeit ist nicht genannt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Freiwilliges Praktikum geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.10.2025, 1.500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Praktikum",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "status": "haushalt"
+          },
+          "ohne": ["planNachSchule"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum als Änderung, bis Ende März"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FB-03",
+      "titel": "Werkstudentin seit 2024, letzter Monat",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Vorher vom 01.03.2024 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Werkstudententätigkeit geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.03.2024, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "rvBefreiungWunsch": "nein",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hier",
+                "vbVon": "2024-03-01",
+                "vbBis": "2026-02-28",
+                "vbArt": "mehr",
+                "vbEntgeltMonat": "1200.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agBefristet": true,
+            "agBefristetBis": "2026-03-31",
+            "agErsteintritt": "2024-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FB-04",
+      "titel": "Werkstudentin seit 2024, die frühere Zeit ist nicht genannt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Werkstudententätigkeit geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.03.2024, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "rvBefreiungWunsch": "nein",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agBefristet": true,
+            "agBefristetBis": "2026-03-31",
+            "agErsteintritt": "2024-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FB-05",
+      "titel": "Werkstudentin im Minijob seit 2024",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Vorher vom 01.03.2024 bis 28.02.2026 schon hier beschäftigt (Minijob, 450 € im Monat). Werkstudententätigkeit geändert zum 01.03.2026 bis 15.05.2026, hier tätig seit 01.03.2024, 500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "rvBefreiungWunsch": "nein",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hier",
+                "vbVon": "2024-03-01",
+                "vbBis": "2026-02-28",
+                "vbArt": "minijob",
+                "vbEntgeltMonat": "450.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agMonatsentgelt": "500.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-05-15",
+            "agErsteintritt": "2024-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FB-06",
+      "titel": "Praktikum, insgesamt drei Monate",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.02.2026 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Freiwilliges Praktikum geändert zum 01.03.2026 bis 30.04.2026, hier tätig seit 01.02.2026, 1.500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Praktikum",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "status": "haushalt",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hier",
+                "vbVon": "2026-02-01",
+                "vbBis": "2026-02-28",
+                "vbArt": "mehr",
+                "vbEntgeltMonat": "1200.00"
+              }
+            ]
+          },
+          "ohne": ["planNachSchule"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum als Änderung, bis Ende März",
+          "antworten": {
+            "agPraktikumBis": "2026-04-30",
+            "agErsteintritt": "2026-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FB-07",
+      "titel": "Neues Praktikum von einem Monat",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Freiwilliges Praktikum ab 01.03.2026 bis 31.03.2026, 1.500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Praktikum",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "status": "haushalt"
+          },
+          "ohne": ["planNachSchule"]
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agPraktikumBis": "2026-03-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FB-08",
+      "titel": "Hinweis zur Jahresarbeitsentgeltgrenze: Praktikum seit sechs Monaten, jetzt 7.000 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.10.2025 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Freiwilliges Praktikum geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.10.2025, 7.000 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Der Hinweis auf die Jahresarbeitsentgeltgrenze kommt nur, wenn das Praktikum mit der Zeit davor nicht mehr kurzfristig ist.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Praktikum",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "status": "haushalt",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hier",
+                "vbVon": "2025-10-01",
+                "vbBis": "2026-02-28",
+                "vbArt": "mehr",
+                "vbEntgeltMonat": "1200.00"
+              }
+            ]
+          },
+          "ohne": ["planNachSchule"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum als Änderung, bis Ende März",
+          "antworten": {
+            "agMonatsentgelt": "7000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-FB-09",
+      "titel": "Kein Hinweis zur Jahresarbeitsentgeltgrenze: neues Praktikum von einem Monat mit 7.000 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.10.2025 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Freiwilliges Praktikum ab 01.03.2026 bis 31.03.2026, 7.000 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Der Hinweis auf die Jahresarbeitsentgeltgrenze kommt nur, wenn das Praktikum mit der Zeit davor nicht mehr kurzfristig ist.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Praktikum",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "status": "haushalt",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hier",
+                "vbVon": "2025-10-01",
+                "vbBis": "2026-02-28",
+                "vbArt": "mehr",
+                "vbEntgeltMonat": "1200.00"
+              }
+            ]
+          },
+          "ohne": ["planNachSchule"]
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum",
+          "antworten": {
+            "agMonatsentgelt": "7000.00",
+            "agPraktikumBis": "2026-03-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaeg"]
+      }
+    },
+    {
+      "id": "PF-FB-10",
+      "titel": "Aushilfe als Änderung einer Beschäftigung seit 2024: vorher Hauptbeschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.03.2024 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Als kurzfristige Aushilfe vorgesehen geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.03.2024, 22 Arbeitstage, 1.200 € im Monat, 18 Wochenstunden. Eine Aushilfe, die eine frühere Beschäftigung hier fortsetzt, ist vielleicht nicht kurzfristig: 110 bleibt, die Begründung nennt 109 und 101 (prüfen). War die frühere Zeit selbst kurzfristig und genannt, nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "status": "haushalt",
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hier",
+                "vbVon": "2024-03-01",
+                "vbBis": "2026-02-28",
+                "vbArt": "mehr",
+                "vbEntgeltMonat": "1200.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe als Änderung, bis Ende März"
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nennt": ["fortgesetzt", "109", "101", "B 2.4"]
+        },
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FB-11",
+      "titel": "Aushilfe als Änderung einer Beschäftigung seit 2024: vorher Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.03.2024 bis 28.02.2026 schon hier beschäftigt (Minijob, 450 € im Monat). Als kurzfristige Aushilfe vorgesehen geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.03.2024, 22 Arbeitstage, 1.200 € im Monat, 18 Wochenstunden. Eine Aushilfe, die eine frühere Beschäftigung hier fortsetzt, ist vielleicht nicht kurzfristig: 110 bleibt, die Begründung nennt 109 und 101 (prüfen). War die frühere Zeit selbst kurzfristig und genannt, nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "status": "haushalt",
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hier",
+                "vbVon": "2024-03-01",
+                "vbBis": "2026-02-28",
+                "vbArt": "minijob",
+                "vbEntgeltMonat": "450.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe als Änderung, bis Ende März"
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nennt": ["fortgesetzt", "109", "101", "B 2.4"]
+        },
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FB-12",
+      "titel": "Aushilfe als Änderung einer Beschäftigung seit 2024: frühere Zeit nicht genannt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Als kurzfristige Aushilfe vorgesehen geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.03.2024, 22 Arbeitstage, 1.200 € im Monat, 18 Wochenstunden. Eine Aushilfe, die eine frühere Beschäftigung hier fortsetzt, ist vielleicht nicht kurzfristig: 110 bleibt, die Begründung nennt 109 und 101 (prüfen). War die frühere Zeit selbst kurzfristig und genannt, nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "status": "haushalt"
+          },
+          "ohne": ["planNachSchule"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe als Änderung, bis Ende März"
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nennt": ["fortgesetzt", "109", "101", "B 2.4"]
+        },
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-FB-13",
+      "titel": "Aushilfe als Änderung einer kurzfristigen Beschäftigung seit Februar",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4"
+      },
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.02.2026 bis 28.02.2026 schon hier beschäftigt (kurzfristig, 20 Arbeitstage, 1.200 € im Monat). Als kurzfristige Aushilfe vorgesehen geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.02.2026, 22 Arbeitstage, 1.200 € im Monat, 18 Wochenstunden. Eine Aushilfe, die eine frühere Beschäftigung hier fortsetzt, ist vielleicht nicht kurzfristig: 110 bleibt, die Begründung nennt 109 und 101 (prüfen). War die frühere Zeit selbst kurzfristig und genannt, nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "status": "haushalt",
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hier",
+                "vbVon": "2026-02-01",
+                "vbBis": "2026-02-28",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "20",
+                "vbEntgeltMonat": "1200.00"
+              }
+            ]
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe als Änderung, bis Ende März",
+          "antworten": {
+            "agErsteintritt": "2026-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

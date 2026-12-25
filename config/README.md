@@ -1,6 +1,6 @@
 # Kanzlei-Konfiguration
 
-Name, offizielle Adresse der App und Adresse der Erklärvideos gehören **nicht** ins öffentliche
+Name, offizielle Adresse der App und Adresse der Hilfeseiten gehören **nicht** ins öffentliche
 Repo. Beim Build liest `vite.config.ts` die Datei `config/kanzlei.local.json`, falls es sie gibt,
 sonst die neutrale `config/kanzlei.example.json` (leer). `kanzlei.local.json` ist per `.gitignore`
 ausgeschlossen.
@@ -9,17 +9,21 @@ ausgeschlossen.
 {
   "kanzleiName": "Musterkanzlei",
   "appAddress": "https://fragebogen.example.org/",
-  "explainerBase": "https://www.example.org/erklaervideos",
+  "explainerBase": "hilfe",
   "testAddress": "test/"
 }
 ```
 
 - Alle Angaben sind freiwillig.
-- Adressen müssen mit `https://` beginnen und dürfen weder Zugangsdaten noch `?` oder `#` enthalten.
-  Eine ungültige Datei bricht den Build ab.
-- `appAddress` wird in jede PDF gedruckt und verlinkt.
-- `explainerBase` und der im Formular eingefrorene Pfad ergeben den Link zum Erklärvideo, zum
-  Beispiel `…/erklaervideos/sofortmeldung/versicherungsnummer`.
+- `appAddress`, `imprintAddress` und `privacyAddress` müssen mit `https://` beginnen. `explainerBase` und
+  `testAddress` dürfen auch ein einfacher relativer Pfad sein (Buchstaben, Ziffern, `-`, `_`, `/`), zum
+  Beispiel `hilfe` oder `test/`. Adressen dürfen weder Zugangsdaten noch `?` oder `#` enthalten. Eine
+  ungültige Datei bricht den Build ab.
+- `appAddress` wird in die PDF des Fragebogens gedruckt und verlinkt, nicht in die des Erfassungsblatts.
+- `explainerBase` ist die Basis der Hilfeseiten: Mit dem im Formular eingefrorenen Pfad ergibt sie den
+  Link „Wo finde ich das?“, zum Beispiel `hilfe/versicherungsnummer`. Ein relativer Pfad gilt ab dem
+  Ordner der App (in einem Testordner `test/` also `test/hilfe/`); der Link erscheint dann nur, wenn die
+  App über https läuft.
 - `colors` (freiwillig) übernimmt die Farben der Kanzlei-Homepage: `accent` (Knöpfe, Links, gewählte
   Antwort; Pflicht, sobald `colors` da ist), `chosenBg` (Hintergrund einer gewählten Antwort),
   `infoBg` (Hinweiskästen), `accentDark` (Hauptfarbe im dunklen Modus), je als `#rrggbb`. Der Build
@@ -56,9 +60,10 @@ hat der Build keine Übergabe. Mit ihr zeigt die Station „Kanzlei“ je Frageb
 in der Reihenfolge der Programmmasken und bietet die Importdatei an (Lohn und Gehalt:
 Kanzleiebene, Extras | Stammdatenimport).
 
-**Nur der Kanzlei-Build** (`npm run build:kanzlei`, Ausgabe `dist-kanzlei/`) und die Prüf-Vorschau
-enthalten die Zuordnung. Die gehostete App für die Mandanten (`npm run build`) enthält sie nie; ein
-E2E-Test prüft das.
+**Nur drei Builds enthalten die Zuordnung:** der Kanzlei-Build (`npm run build:kanzlei`, Ausgabe
+`dist-kanzlei/`), die Prüf-Vorschau (`npm run build:preview`, `dist-preview/`) und die Testfassung
+(`npm run build:test`, `dist-test/`), die nur hinter der Anmeldung der Testzone online liegt. Die gehostete App für die Mandanten (`npm run build`) enthält sie nie; das
+prüfen ein E2E-Test und vor dem Veröffentlichen der Job `package` (`deploy/README.md`).
 
 Aufbau (eine Liste, je Formular eine Zuordnung; `formVersion` beschränkt sie auf eine Fassung, z. B.
 die Sofortmeldung 0.2.0): siehe `src/logic/exportMapping.ts` und das frei erfundene Beispiel
@@ -71,6 +76,12 @@ Besondere Werte:
 - `"blank": true`: Diesen Wert kennt nur die Kanzlei, z. B. die Lohnart des Mandanten. Ist er Teil
   eines Einzelfelds, wird der ganze Datensatz nicht übertragen. Das Erfassungsblatt zeigt ihn mit
   „selbst erfassen“.
+- `"format": "factor"`: ein als Text getippter Steuerfaktor (`0,912` oder `0.912`), geschrieben mit
+  Komma; anderer Text wird nicht übertragen und genannt.
+- `"maxLength": 40`: So viele Zeichen nimmt das Feld im Lohnprogramm; ein längerer Wert wird nicht
+  übertragen und genannt.
+- `"spelling": { "<Wert>": "<Schreibweise>" }`: Werte, die das Programm anders schreibt; jeder andere
+  Wert bleibt, wie er ist (anders als bei `map`, das einen fehlenden Wert als „keine Zuordnung“ nennt).
 - `"companion": true`: Dieser Wert, z. B. der Monat „gültig ab“ eines Historienfelds, zählt nur
   zusammen mit den übrigen Werten des Felds.
 - `"optional": true`: Das Unterfeld darf leer bleiben; das Programm ergänzt es selbst.
@@ -80,11 +91,28 @@ Besondere Werte:
   aus der Liste gewählt hat), `when`, `context` = Antworten, die beim
   Ausfüllen helfen). Beispiele: Lohnart des Mandanten, Betriebsnummer und KK-Nr. der Krankenkasse,
   Kürzel einer „anderen“ Konfession. Gefragt wird nur, solange ein Datensatz sie braucht. Leer zählt wie
-  `blank`; ein Wert, der nicht passt, sperrt die Importdatei.
+  `blank`, auch ein geleertes Feld mit Vorbelegung; ein Wert, der nicht passt, sperrt die Importdatei.
 - `"first": [ … ]`: der erste dieser Werte, der etwas ergibt (z. B. die genaue Zahl der
   Kinderfreibeträge hinter „mehr als 3“, sonst die gewählte Zahl).
+- `"fits": { "derivation": "personengruppe", "when": …, "for": ["101"], "against": ["109", "110"] }`
+  an einem Datensatz, der zu einer Art der Beschäftigung gehört (Krankenkasse, Pauschalsteuer): Er
+  wird geschrieben, solange die Angabe (`when`) ihn verlangt. Steht der Vorschlag der App dagegen
+  (`against`), oder verlangt nur der Vorschlag ihn (`for`), bleibt er weg und wird unter „Nicht
+  übertragen“ genannt. So widerspricht sich die Datei nicht, wenn der Arbeitgeber z. B. „Minijob“
+  gewählt hat, der Vorschlag aber 101 lautet.
 - `"notes": { "<Wert>": "<Hinweis>" }`: Der Wert wird übertragen, aber mit Hinweis „im Importprotokoll
   prüfen“ (z. B. Personengruppe 120, die in der Werteliste der LuG-Feldbeschreibung V16.1 fehlt).
+  Einen Vorschlag, den die App selbst mit „prüfen“ kennzeichnet, nennt sie ohne Eintrag hier unter
+  „Vorschläge der App – bitte prüfen“ mit seiner Begründung.
+- `"note": "<Hinweis>"`: derselbe Hinweis bei jedem Wert, den `notes` nicht nennt (z. B. auf welche
+  Arbeitswoche sich die Urlaubstage beziehen; je Antwort über `first` und `when`).
+- `"sum": ["<Feld>", …]`: die Summe mehrerer Zahlen- oder Betragsfelder mit zwei Nachkommastellen
+  (z. B. die Wochenstunden aus den Stunden der festen Tage); ohne eine Antwort leer.
+
+Einen Datensatz, den das Programm nach einem Datum, Monat oder Jahr auswählt (in der
+Satzbeschreibung hinter „Sel“), immer mit diesem Feld zuordnen. Kann es im Fragebogen leer bleiben,
+gehört dazu ein zweiter Datensatz mit `when` („nicht beantwortet“) und `blank`: So bleibt der
+Datensatz weg und wird genannt.
 
 **Mitarbeiter neu anlegen oder vorhandenen ergänzen** (Pflichtwahl in der Station): „neu anlegen“
 schreibt die spezielle Satzbeschreibung `mitarbeiterNeu`, „vorhandenen ergänzen“ nur `mitarbeiterSel`

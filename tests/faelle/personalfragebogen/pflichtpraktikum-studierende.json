@@ -1,0 +1,539 @@
+{
+  "titel": "Vorgeschriebenes Praktikum während des Studiums, Einstiegsqualifizierung",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Rundschreiben Studenten und Praktikanten; Rundschreiben Übergangsbereich, Tz. 4.3.6.1"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Studentin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Schulabgänger": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2008-02-17",
+        "status": "schulende",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "vorgeschriebenes Praktikum": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtStudium",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Einstiegsqualifizierung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "276.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "einstiegsqualifizierung",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-PP-01",
+      "titel": "Studentin in Vollzeit",
+      "sachverhalt": "Ein vorgeschriebenes Praktikum während des Studiums ist versicherungsfrei: 190, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["werkstudentFraglich"]
+      }
+    },
+    {
+      "id": "PF-PP-02",
+      "titel": "Im Urlaubssemester",
+      "sachverhalt": "Vorgeschriebene Praktika bleiben auch im Urlaubssemester frei: 190, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["werkstudentFraglich"]
+      }
+    },
+    {
+      "id": "PF-PP-03",
+      "titel": "Teilzeitstudium",
+      "sachverhalt": "Ob ein Teilzeitstudium für die Versicherungsfreiheit genügt, ist offen: 190 mit „prüfen“ und Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "werkstudentFraglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-PP-04",
+      "titel": "30. Fachsemester",
+      "sachverhalt": "Nach mehr als 25 Semestern ist zu prüfen, ob noch ein ordentliches Studium vorliegt.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "fachsemester": "30"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "werkstudentFraglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-PP-05",
+      "titel": "Duales Studium",
+      "sachverhalt": "Dual Studierende sind keine ordentlichen Studierenden: 101 mit „prüfen“, kein Übergangsbereich, weil das Praktikum zur Ausbildung gehört.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "dual"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "werkstudentFraglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-PP-06",
+      "titel": "Promotion",
+      "sachverhalt": "Promovierende sind in der Regel keine ordentlichen Studierenden: 101 mit „prüfen“, kein Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "promotion"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "werkstudentFraglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-PP-07",
+      "titel": "Duales Studium, kein Entgelt vereinbart",
+      "sachverhalt": "Ohne Entgelt fallen keine Beiträge an: 190 · 0000 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "dual"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum",
+          "antworten": {
+            "agEntgeltArt": "keines"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PP-08",
+      "titel": "Promotion, kein Entgelt vereinbart",
+      "sachverhalt": "Ohne Entgelt fallen keine Beiträge an: 190 · 0000 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "promotion"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum",
+          "antworten": {
+            "agEntgeltArt": "keines"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PP-09",
+      "titel": "Duales Studium, Entgelt 0 €",
+      "sachverhalt": "0 € als Monatsentgelt eingetragen ist dasselbe wie kein Entgelt: 190 · 0000 mit „prüfen“, kein Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "dual"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum",
+          "antworten": {
+            "agMonatsentgelt": "0.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PP-10",
+      "titel": "Promotion, Entgelt 0 €",
+      "sachverhalt": "0 € als Monatsentgelt eingetragen ist dasselbe wie kein Entgelt: 190 · 0000 mit „prüfen“, kein Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "promotion"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum",
+          "antworten": {
+            "agMonatsentgelt": "0.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PP-11",
+      "titel": "Duales Studium neben einer Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 SGB VI"
+      },
+      "sachverhalt": "Nach der Regelaltersgrenze gilt 119. Ob dual Studierende trotzdem frei sind, bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1955-05-17",
+            "bezugRente": true,
+            "studienArt": "dual",
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PP-12",
+      "titel": "Promotion neben einer Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 SGB VI"
+      },
+      "sachverhalt": "Nach der Regelaltersgrenze gilt 119, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1955-05-17",
+            "bezugRente": true,
+            "studienArt": "promotion",
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PP-13",
+      "titel": "Vollzeitstudium neben einer Altersvollrente",
+      "sachverhalt": "Das vorgeschriebene Praktikum bleibt frei: 190, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1955-05-17",
+            "bezugRente": true,
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PP-14",
+      "titel": "Einstiegsqualifizierung nach der Schule",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 54a SGB III"
+      },
+      "sachverhalt": "Die Einstiegsqualifizierung ist ein Sonderfall, den der Fragebogen ausschließt, statt einen Minijob vorzuschlagen.",
+      "antworten": {
+        "person": {
+          "wie": "Schulabgänger"
+        },
+        "arbeitgeber": {
+          "wie": "Einstiegsqualifizierung"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          },
+          "uebergangsbereich": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "einstiegsqualifizierung": {
+            "nennt": ["Einstiegsqualifizierung"]
+          }
+        }
+      }
+    }
+  ]
+}

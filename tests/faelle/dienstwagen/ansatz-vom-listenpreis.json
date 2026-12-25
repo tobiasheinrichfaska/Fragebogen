@@ -1,0 +1,497 @@
+{
+  "titel": "Dienstwagen: Ansatz vom Listenpreis bei erlaubter Privatnutzung",
+  "herkunft": {
+    "befund": "2026-12-23",
+    "grundlage": "§ 6 Abs. 1 Nr. 4 Satz 2 EStG; BMF-Schreiben vom 05.11.2021 Rz. 22"
+  },
+  "fassungen": {
+    "ab": "1.1.0"
+  },
+  "vorlagen": {
+    "Elektroauto, privat erlaubt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "elektro",
+        "agSonderausstattung": "1000.00",
+        "agPrivatnutzung": true
+      }
+    },
+    "Plug-in-Hybrid, privat erlaubt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAntrieb": "plugin",
+        "agPrivatnutzung": true
+      }
+    },
+    "Elektroauto von 2018, privat erlaubt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agErstzulassung": "2018-03-01",
+        "agListenpreis": "50000.00",
+        "agSonderausstattung": "0.00",
+        "agAntrieb": "elektro",
+        "agAnschaffung": "2018-03-01",
+        "agPrivatnutzung": true,
+        "agErsteTaetigkeitsstaette": "ja",
+        "agFahrtenWohnung": false
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "DW-AN-01",
+      "titel": "Elektroauto für 60.000 €, gekauft am 31.12.2023",
+      "sachverhalt": "Bei Anschaffung vor 2024 liegt die Grenze bei 60.000 €; genau 60.000 € sind noch innerhalb. Zum Listenpreis zählt die Sonderausstattung von 1.000 €.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, privat erlaubt",
+          "antworten": {
+            "agListenpreis": "59000.00",
+            "agAnschaffung": "2023-12-31",
+            "agErstUeberlassung": "2023-12-31",
+            "agErstUeberlassungPrivat": "2023-12-31"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,25 %",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-02",
+      "titel": "Elektroauto für 60.001 €, gekauft am 31.12.2023",
+      "sachverhalt": "Bei Anschaffung vor 2024 liegt die Grenze bei 60.000 €; ein Euro mehr ist zu viel. Zum Listenpreis zählt die Sonderausstattung von 1.000 €.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, privat erlaubt",
+          "antworten": {
+            "agListenpreis": "59001.00",
+            "agAnschaffung": "2023-12-31",
+            "agErstUeberlassung": "2023-12-31",
+            "agErstUeberlassungPrivat": "2023-12-31"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,5 %",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-03",
+      "titel": "Elektroauto für 70.000 €, gekauft am 01.01.2024",
+      "sachverhalt": "Bei Anschaffung ab 2024 liegt die Grenze bei 70.000 €; genau 70.000 € sind noch innerhalb. Zum Listenpreis zählt die Sonderausstattung von 1.000 €.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, privat erlaubt",
+          "antworten": {
+            "agListenpreis": "69000.00",
+            "agAnschaffung": "2024-01-01",
+            "agErstUeberlassung": "2024-01-01",
+            "agErstUeberlassungPrivat": "2024-01-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,25 %",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-04",
+      "titel": "Elektroauto für 70.001 €, gekauft am 30.06.2025",
+      "sachverhalt": "Bis zum 30.06.2025 liegt die Grenze bei 70.000 €; ein Euro mehr ist zu viel. Zum Listenpreis zählt die Sonderausstattung von 1.000 €.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, privat erlaubt",
+          "antworten": {
+            "agListenpreis": "69001.00",
+            "agAnschaffung": "2025-06-30",
+            "agErstUeberlassung": "2025-06-30",
+            "agErstUeberlassungPrivat": "2025-06-30"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,5 %",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-05",
+      "titel": "Elektroauto für 100.000 €, gekauft am 01.07.2025",
+      "sachverhalt": "Bei Anschaffung ab dem 01.07.2025 liegt die Grenze bei 100.000 €; genau 100.000 € sind noch innerhalb. Zum Listenpreis zählt die Sonderausstattung von 1.000 €.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, privat erlaubt",
+          "antworten": {
+            "agListenpreis": "99000.00",
+            "agAnschaffung": "2025-07-01",
+            "agErstUeberlassung": "2025-07-01",
+            "agErstUeberlassungPrivat": "2025-07-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,25 %",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-06",
+      "titel": "Elektroauto für 100.001 €, gekauft am 01.07.2025",
+      "sachverhalt": "Bei Anschaffung ab dem 01.07.2025 liegt die Grenze bei 100.000 €; ein Euro mehr ist zu viel. Zum Listenpreis zählt die Sonderausstattung von 1.000 €.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, privat erlaubt",
+          "antworten": {
+            "agListenpreis": "99001.00",
+            "agAnschaffung": "2025-07-01",
+            "agErstUeberlassung": "2025-07-01",
+            "agErstUeberlassungPrivat": "2025-07-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,5 %",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-07",
+      "titel": "Plug-in-Hybrid mit 51 g CO2 und 40 km Reichweite, überlassen am 31.12.2021",
+      "sachverhalt": "Bis Ende 2021 genügt eine elektrische Reichweite von 40 km, auch wenn der CO2-Ausstoß über 50 g liegt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Plug-in-Hybrid, privat erlaubt",
+          "antworten": {
+            "agCo2": "51",
+            "agReichweite": "40",
+            "agErstUeberlassung": "2021-12-31",
+            "agErstUeberlassungPrivat": "2021-12-31"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,5 %"
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-08",
+      "titel": "Plug-in-Hybrid mit 51 g CO2 und 59 km Reichweite, überlassen am 01.01.2022",
+      "sachverhalt": "Ab 2022 sind 60 km Reichweite nötig; 59 km genügen nicht, und der CO2-Ausstoß liegt über 50 g.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Plug-in-Hybrid, privat erlaubt",
+          "antworten": {
+            "agCo2": "51",
+            "agReichweite": "59",
+            "agErstUeberlassung": "2022-01-01",
+            "agErstUeberlassungPrivat": "2022-01-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "1 %"
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-09",
+      "titel": "Plug-in-Hybrid mit 51 g CO2 und 79 km Reichweite, überlassen am 01.01.2025",
+      "sachverhalt": "Ab 2025 sind 80 km Reichweite nötig; 79 km genügen nicht, und der CO2-Ausstoß liegt über 50 g.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Plug-in-Hybrid, privat erlaubt",
+          "antworten": {
+            "agCo2": "51",
+            "agReichweite": "79",
+            "agErstUeberlassung": "2025-01-01",
+            "agErstUeberlassungPrivat": "2025-01-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "1 %"
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-10",
+      "titel": "Plug-in-Hybrid mit 50 g CO2 und 10 km Reichweite, überlassen am 01.01.2025",
+      "sachverhalt": "Bis 50 g CO2 je km kommt es auf die Reichweite nicht an.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Plug-in-Hybrid, privat erlaubt",
+          "antworten": {
+            "agCo2": "50",
+            "agReichweite": "10",
+            "agErstUeberlassung": "2025-01-01",
+            "agErstUeberlassungPrivat": "2025-01-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,5 %"
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-11",
+      "titel": "Verbrenner",
+      "sachverhalt": "Für einen Verbrenner gibt es keinen ermäßigten Ansatz: 1 % ohne Prüfvermerk.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agAntrieb": "verbrenner",
+            "agPrivatnutzung": true
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "1 %",
+            "pruefen": false,
+            "nennt": ["Kein ermäßigter Ansatz für diesen Antrieb."]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-12",
+      "titel": "Elektroauto, erstmals 2018 überlassen",
+      "sachverhalt": "Vor 2019 galt noch die Minderung um das Batteriesystem. Das deckt der Fragebogen nicht ab.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agAntrieb": "elektro",
+            "agPrivatnutzung": true,
+            "agErstUeberlassung": "2018-12-31",
+            "agErstUeberlassungPrivat": "2018-12-31"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "prüfen"
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-13",
+      "titel": "Elektroauto für 60.000 €, 2018 gekauft, 2019 erstmals überlassen",
+      "sachverhalt": "Bei Beschäftigten zählt für den Beginn der Förderung die erste Überlassung, nicht der Kauf. Die Grenze von 60.000 € gilt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, privat erlaubt",
+          "antworten": {
+            "agListenpreis": "59000.00",
+            "agAnschaffung": "2018-12-31",
+            "agErstUeberlassung": "2019-01-01",
+            "agErstUeberlassungPrivat": "2019-01-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,25 %",
+            "pruefen": true,
+            "nennt": ["innerhalb der Grenze"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-14",
+      "titel": "Elektroauto für 60.001 €, 2018 gekauft, 2019 erstmals überlassen",
+      "sachverhalt": "Bei Beschäftigten zählt für den Beginn der Förderung die erste Überlassung, nicht der Kauf. Die Grenze von 60.000 € gilt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, privat erlaubt",
+          "antworten": {
+            "agListenpreis": "59001.00",
+            "agAnschaffung": "2018-12-31",
+            "agErstUeberlassung": "2019-01-01",
+            "agErstUeberlassungPrivat": "2019-01-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,5 %",
+            "pruefen": true,
+            "nennt": ["über der Grenze"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-15",
+      "titel": "Elektroauto für 41.000 €, gekauft und überlassen am 01.07.2025",
+      "sachverhalt": "Weit unter der Grenze von 100.000 €; die Privatnutzung ist erlaubt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, privat erlaubt",
+          "antworten": {
+            "agListenpreis": "40000.00",
+            "agAnschaffung": "2025-07-01",
+            "agErstUeberlassung": "2025-07-01",
+            "agErstUeberlassungPrivat": "2025-07-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,25 %",
+            "pruefen": true,
+            "nennt": ["innerhalb der Grenze", "100.000 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-16",
+      "titel": "Elektroauto für 41.000 €, gekauft und überlassen am 31.12.2018",
+      "sachverhalt": "Die erste Überlassung liegt vor 2019; der ermäßigte Ansatz gilt dann nicht ohne Weiteres.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto, privat erlaubt",
+          "antworten": {
+            "agListenpreis": "40000.00",
+            "agAnschaffung": "2018-12-31",
+            "agErstUeberlassung": "2018-12-31",
+            "agErstUeberlassungPrivat": "2018-12-31"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "prüfen",
+            "pruefen": true,
+            "nennt": ["Erste Überlassung vor 2019"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-17",
+      "titel": "Elektroauto seit 2018 für den Arbeitsweg, privat erst seit 2024",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "BMF-Schreiben vom 05.11.2021 Rz. 22"
+      },
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "sachverhalt": "Schon die Überlassung nur für den Arbeitsweg zählt als erste Überlassung. Sie lag vor 2019, also ist der Ansatz zu prüfen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto von 2018, privat erlaubt",
+          "antworten": {
+            "agErstUeberlassungPrivat": "2018-04-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "prüfen",
+            "pruefen": true,
+            "nennt": ["Arbeitsweg"]
+          }
+        }
+      }
+    },
+    {
+      "id": "DW-AN-18",
+      "titel": "Elektroauto von 2018, erstmals 2024 für private Fahrten oder den Arbeitsweg überlassen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "BMF-Schreiben vom 05.11.2021 Rz. 22"
+      },
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "sachverhalt": "Vorher gab es keine Überlassung, die zählt. Der ermäßigte Ansatz gilt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Elektroauto von 2018, privat erlaubt",
+          "antworten": {
+            "agErstUeberlassungPrivat": "2024-07-01"
+          }
+        },
+        "person": {}
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "ansatz": {
+            "wert": "0,25 %",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

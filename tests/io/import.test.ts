@@ -1,12 +1,43 @@
 // What the import reports (ui/pdfActions.ts): verified package, altered part, form only in the
 // file, QR codes from several photos. Fictitious data.
-import { fromPackageText, fromQr, openPdfOrImage } from '../../src/ui/pdfActions';
+import {
+  fromPackageText,
+  fromQr,
+  fromResumeText,
+  openAnyFile,
+  openPdfOrImage,
+} from '../../src/ui/pdfActions';
 import { buildPackage, packageText } from '../../src/logic/dataPackage';
-import { encodeDataLines } from '../../src/logic/dataPages';
+import { DATA_LINES_MESSAGES, encodeDataLines, MAX_PACKAGE_BYTES } from '../../src/logic/dataPages';
+import type * as PdfReader from '../../src/io/pdfReader';
 import { registryOf } from '../../src/logic/formRegistry';
-import { qrPayloads } from '../../src/logic/qrParts';
-import type { Arrival } from '../../src/logic/session';
-import { completeSofortmeldung, sofortmeldung } from '../support/sofortmeldungSession';
+import { addToInbox, EMPTY_INBOX, mergeInbox, withKanzleiReceipts } from '../../src/logic/kanzlei';
+import { printOutOf, qrPayloads } from '../../src/logic/qrParts';
+import { latestSealed } from '../../src/logic/questionnaire';
+import { resumeArrivals, resumePackageText, resumeRecord } from '../../src/logic/resume';
+import {
+  acknowledge,
+  answer,
+  enterRole,
+  seal,
+  type Arrival,
+  type Session,
+  type SessionResult,
+} from '../../src/logic/session';
+import { note, NONCE_PERSON, STROKES } from '../support/sample';
+import {
+  completeSofortmeldung,
+  employerOnly,
+  sofortmeldung,
+} from '../support/sofortmeldungSession';
+
+// What a PDF holds, for `openPdfOrImage`: the reader itself is checked in pdf.test.ts.
+const pdf = vi.hoisted(() => ({ lines: [] as string[], codes: [] as Uint8Array[], pages: 1 }));
+vi.mock('../../src/io/pdfReader', async (original) => ({
+  ...(await original<typeof PdfReader>()),
+  readPdfText: () => Promise.resolve({ lines: pdf.lines, pages: pdf.pages }),
+  renderPdfPages: () => Promise.resolve([pdf.codes]),
+}));
 
 const ARRIVAL: Arrival = {
   local: '2026-10-30T12:00:00.000+01:00',
@@ -49,6 +80,57 @@ describe('import report', () => {
       'Geprüft: Mindestens ein Teil wurde nach dem Abschluss verändert.',
     );
     expect(result.message.detail?.join(' ')).toContain('Nach dem Abschluss geändert');
+  });
+
+  // Audit 2026-12-24: the headline blamed a sealed part although every part was unchanged.
+  it('says that the parts are unchanged when only a receipt was altered', () => {
+    const { form } = completeSofortmeldung();
+    const inbox = [employerOnly(), completeSofortmeldung()].reduce(
+      (all, { questionnaire }, i) =>
+        addToInbox(all, {
+          name: `teil${i}.pdf`,
+          fileSha256: String(i).repeat(64),
+          questionnaire,
+          form,
+          origin: 'published',
+          received: { local: ARRIVAL.local, utc: ARRIVAL.utc, timeZone: 'Europe/Berlin' },
+        }).inbox,
+      EMPTY_INBOX,
+    );
+    const [group] = mergeInbox(inbox, published).groups;
+    const merged = group && withKanzleiReceipts(group, inbox, '0.1.0')?.questionnaire;
+    const receipt = merged?.receipts[0];
+    if (!merged || !receipt) throw new Error('no merged questionnaire with a receipt');
+    receipt.station = 'Andere Kanzlei';
+    const result = fromPackageText(packageText(buildPackage(merged, form)), published, ARRIVAL, []);
+    if (result.kind !== 'session') throw new Error(result.message.text);
+    expect(result.altered).toBe(true);
+    expect(result.message.tone).toBe('error');
+    expect(result.message.text).toBe(
+      'Geprüft: Die abgeschlossenen Teile sind unverändert, aber andere Angaben der Datei passen nicht dazu.',
+    );
+    expect(result.message.detail?.join(' ')).toContain('Der Zusammenführungsvermerk passt nicht');
+  });
+
+  // Audit 2026-12-24: such a link of 1,900 characters filled gigabytes when opened.
+  it('stays short when a receipt repeats an endless station name for masses of parts', () => {
+    const s = completeSofortmeldung();
+    const receipt = {
+      station: 'a'.repeat(10_000),
+      receivedAtLocal: ARRIVAL.local,
+      receivedAtUtc: ARRIVAL.utc,
+      timeZone: 'Europe/Berlin',
+      source: 'app' as const,
+      fileName: 'datei.pdf',
+      fileSha256: 'b'.repeat(64),
+      parts: Array.from({ length: 500 }, () => ({ role: 'person', contentHash: 'c'.repeat(64) })),
+      appVersion: '0.1.0',
+    };
+    const q = { ...s.questionnaire, receipts: [receipt] };
+    const result = fromPackageText(packageText(buildPackage(q, s.form)), published, ARRIVAL, []);
+    expect(result.kind).toBe('session');
+    expect(result.message.detail?.at(-1)).toMatch(/^… und \d+ weitere$/);
+    expect(result.message.detail?.join('').length).toBeLessThan(5_000);
   });
 
   it('warns when only the file carries the form', () => {
@@ -105,6 +187,63 @@ describe('import report', () => {
       expect(all.message.detail?.[0]).toContain('QR-Codes eines Ausdrucks');
   });
 
+  // Audit 2026-12-23: a code left over from a photo of another questionnaire made the app refuse a
+  // complete scan as „verschiedene Fragebögen“ and drop its codes.
+  describe('with a code left over from another questionnaire', () => {
+    const codesOf = (s: Session) => {
+      const id = s.questionnaire.questionnaireId;
+      const block = encodeDataLines(packageText(buildPackage(s.questionnaire, s.form)), id);
+      return qrPayloads(block.compressed, id, block.sha256);
+    };
+    const [scan, other] = [codesOf(completeSofortmeldung()), codesOf(employerOnly())];
+    const left = other.slice(0, 1);
+    const read = (payloads: Uint8Array[], earlier: Uint8Array[]) =>
+      fromQr(payloads, published, ARRIVAL, 'nicht gefunden', earlier);
+
+    // The Kanzlei station knows by it a spare photo of a print-out it has read (audit 2026-12-25).
+    it('names the print-out a file belongs to, complete or not', () => {
+      const [id] = scan.map(printOutOf);
+      expect(id).toBeDefined();
+      expect(read(scan.slice(0, 1), left)).toMatchObject({ kind: 'partial', printOut: id });
+      expect(read(scan, left)).toMatchObject({ kind: 'session', printOut: id });
+    });
+
+    it('opens a complete scan and keeps the left-over code', () => {
+      expect(read(scan, left)).toMatchObject({ kind: 'session', collected: left });
+      expect(read(other.slice(1), left)).toMatchObject({ kind: 'session', collected: [] });
+    });
+
+    // Audit 2026-12-25: the first photo of the second print-out dropped the codes of the first one,
+    // whose missing photo then started at the wrong count; read in turns, neither opened.
+    it('collects the photos of two print-outs side by side', () => {
+      const first = read(scan.slice(0, 1), left);
+      expect(first).toMatchObject({ kind: 'partial', collected: [...left, ...scan.slice(0, 1)] });
+      expect(first.message.text).toContain(`1 von ${scan.length} gelesen`);
+      const second = read(other.slice(1), first.collected ?? []);
+      expect(second).toMatchObject({ kind: 'session', collected: scan.slice(0, 1) });
+      expect(read(scan.slice(1), second.collected ?? [])).toMatchObject({
+        kind: 'session',
+        collected: [],
+      });
+    });
+
+    // Audit 2026-12-25: such a file got the count of the earlier photos, as if codes had been read
+    // from it.
+    it('says that a file holds no code, and keeps the codes read before', () => {
+      const result = read([], left);
+      expect(result).toMatchObject({ kind: 'error', message: { text: 'nicht gefunden' } });
+      expect(result.message.detail).toEqual(['Die QR-Codes der bisherigen Fotos bleiben gemerkt.']);
+      expect(result.collected).toBeUndefined();
+    });
+
+    it('still refuses a file that mixes questionnaires itself', () => {
+      expect(read([...scan, ...left], left)).toMatchObject({
+        kind: 'error',
+        message: { text: expect.stringContaining('verschiedenen Fragebögen') as string },
+      });
+    });
+  });
+
   it('says what was not found when a picture holds no code of this app', () => {
     expect(
       fromQr([new TextEncoder().encode('hallo')], published, ARRIVAL, 'nicht gefunden'),
@@ -112,6 +251,65 @@ describe('import report', () => {
       kind: 'error',
       message: { text: 'nicht gefunden' },
     });
+  });
+});
+
+// Audit 2026-12-24: a long scan with only some of the QR codes on the pages read asked for another
+// photo without saying that the pages after the limit were never looked at.
+describe('a PDF with more pages than are read', () => {
+  const id = '3f2b8c1e-5d4a-4b6f-9a1c-2e7d8f9a0b1c';
+  const block = encodeDataLines(text(), id);
+  const page = [...block.header, ...block.lines];
+  const codes = qrPayloads(block.compressed, id, block.sha256);
+  const others = qrPayloads(block.compressed, id.replace('3f', '4f'), block.sha256);
+
+  it.each<[string, string, string[], Uint8Array[]]>([
+    ['the data pages', 'session', page, []],
+    ['some of the data lines', 'error', page.slice(0, -1), []],
+    ['all QR codes', 'session', [], codes],
+    ['some of the QR codes', 'partial', [], codes.slice(1)],
+    ['QR codes of two questionnaires', 'error', [], [...codes, ...others]],
+    ['nothing of this app', 'error', [], []],
+  ])('says so with %s', async (_, kind, lines, payloads) => {
+    Object.assign(pdf, { lines, codes: payloads, pages: 81 });
+    const bytes = new Uint8Array(1);
+    const file = new File([bytes], 'scan.pdf', { type: 'application/pdf' });
+    const result = await openPdfOrImage(file, bytes, published, ARRIVAL, []);
+    expect(result.kind).toBe(kind);
+    expect(result.message.detail).toContain('Gelesen wurden nur die ersten 80 von 81 Seiten.');
+  });
+});
+
+// Audit 2026-12-25: a scanner that adds recognised text makes the header of the data pages readable
+// but not their lines; the scan was refused without a look at its QR codes.
+describe('a scan with recognised text', () => {
+  const id = '3f2b8c1e-5d4a-4b6f-9a1c-2e7d8f9a0b1c';
+  const block = encodeDataLines(text(), id);
+  const garbled = [...block.header, ...block.lines.map((line) => line.replace(/[0O]/g, 'o'))];
+  const codes = qrPayloads(block.compressed, id, block.sha256);
+  const read = (payloads: Uint8Array[], collected: Uint8Array[] = []) => {
+    Object.assign(pdf, { lines: garbled, codes: payloads, pages: 1 });
+    const bytes = new Uint8Array(1);
+    const file = new File([bytes], 'scan.pdf', { type: 'application/pdf' });
+    return openPdfOrImage(file, bytes, published, ARRIVAL, collected);
+  };
+
+  it('is read from its QR codes and says that the data lines were not readable', async () => {
+    const result = await read(codes);
+    expect(result.kind).toBe('session');
+    expect(result.message.detail).toContain(
+      'Die Datenzeilen dieser PDF waren nicht lesbar; gelesen wurden ihre QR-Codes.',
+    );
+    expect((await read(codes.slice(1), codes.slice(0, 1))).kind).toBe('session');
+  });
+
+  it('is refused for its data lines when it holds no QR code of this app', async () => {
+    const result = await read([], codes.slice(0, 1));
+    expect(result).toMatchObject({
+      kind: 'error',
+      message: { text: DATA_LINES_MESSAGES.badLines },
+    });
+    expect(result.collected).toBeUndefined();
   });
 });
 
@@ -140,5 +338,145 @@ describe('a photo that claims a huge picture', () => {
         text: 'Das Bild ist mit 30.000 × 30.000 Pixeln zu groß zum Lesen (höchstens 100 Megapixel). Bitte ein Foto in normaler Auflösung oder einen Scan mit höchstens 600 dpi verwenden.',
       },
     });
+  });
+});
+
+// Audit 2026-12-24: a crafted chain of conditions overflowed the stack of the form check; only the
+// PDF branch caught it, so opening such a .json file showed no message at all.
+describe('a .json file whose reading fails unexpectedly', () => {
+  type Raw = { definition: { sections: { fields: Record<string, unknown>[] }[] } };
+  const opened = async (raw: string, registry = published) =>
+    (await openAnyFile(new File([raw], 'zwischenstand.json'), registry, [])).result;
+
+  it('is reported as unreadable', async () => {
+    // No file is known that gets this far since a form has a limit of fields; it must not be a blank
+    // page all the same.
+    const failing = {
+      ...published,
+      byHash: () => {
+        throw new RangeError('Maximum call stack size exceeded');
+      },
+    };
+    expect(await opened(text(), failing)).toEqual({
+      kind: 'error',
+      message: {
+        tone: 'error',
+        text: 'Die Datei lässt sich nicht lesen.',
+        detail: ['RangeError: Maximum call stack size exceeded'],
+      },
+    });
+  });
+
+  it('is refused by its size where thousands of fields depend on each other', async () => {
+    const raw = JSON.parse(text()) as Raw;
+    const count = 14000;
+    raw.definition.sections[0]?.fields.push(
+      ...Array.from({ length: count }, (_, i) => ({
+        id: `k${i}`,
+        role: 'person',
+        type: 'boolean',
+        label: 'K',
+        required: false,
+        purpose: 'K',
+        ...(i + 1 < count ? { showIf: { field: `k${i + 1}`, equals: true } } : {}),
+      })),
+    );
+    expect(await opened(JSON.stringify(raw))).toMatchObject({
+      kind: 'error',
+      message: {
+        text: 'Die Daten der Datei passen nicht zum Format dieser App.',
+        detail: ['$.definition.sections: 14023 fields, at most 1000'],
+      },
+    });
+  });
+});
+
+// Audit 2026-12-24: data pages, QR codes and links stop at this size, an interim file did not.
+describe('a .json file larger than any package', () => {
+  it('is refused before its content is read', async () => {
+    const padded = (size: number) => {
+      const own = text();
+      return new File(
+        [own + ' '.repeat(size - new TextEncoder().encode(own).length)],
+        'zwischenstand.json',
+      );
+    };
+    const { result } = await openAnyFile(padded(MAX_PACKAGE_BYTES + 1), published, []);
+    expect(result).toEqual({
+      kind: 'error',
+      message: {
+        tone: 'error',
+        text: 'Die Datei ist ungewöhnlich groß und wird nicht gelesen.',
+      },
+    });
+    const { result: atLimit } = await openAnyFile(padded(MAX_PACKAGE_BYTES), published, []);
+    expect(atLimit.kind).toBe('session');
+  });
+});
+
+// Audit 2026-12-23: the arrival of the continued questionnaire carried a UTC time as local time, so
+// the seal of the next part was refused („Ein Eingangsvermerk ist ungültig.“).
+describe('an interrupted questionnaire continued', () => {
+  const must = (result: SessionResult): Session => {
+    if (!result.ok) throw new Error(`${result.message} ${result.detail.join(', ')}`);
+    return result.session;
+  };
+  const continued = (kept: Session): Session => {
+    const record = resumeRecord({
+      title: kept.form.definition.title,
+      definitionHash: kept.form.definitionHash,
+      questionnaire: kept.questionnaire,
+      arrivals: kept.arrivals,
+      savedAt: '2026-10-30T07:40:00.000Z',
+    });
+    const packed = resumePackageText(record, (hash) => published.byHash(hash)?.definition);
+    const opened = fromResumeText(packed ?? '', published, resumeArrivals(record));
+    if (opened.kind !== 'session') throw new Error(opened.message.text);
+    return opened.session;
+  };
+  const signedByPerson = (session: Session): SessionResult => {
+    let s = must(enterRole(session, 'person'));
+    for (const [id, raw] of Object.entries({
+      familienname: 'Musterfrau',
+      vorname: 'Erika',
+      geburtsdatum: '17.05.1990',
+      geburtsort: 'Musterstadt',
+      geburtsland: 'Deutschland',
+      geschlecht: 'weiblich',
+      staatsangehoerigkeit: 'deutsch',
+      strasse: 'Musterweg 1',
+      postleitzahl: '12345',
+      wohnort: 'Musterstadt',
+    })) {
+      s = must(answer(s, id, raw));
+    }
+    s = acknowledge(acknowledge(s, 'datenschutz', true), 'mitfuehrungspflicht', true);
+    const at = { local: '2026-10-30T13:00:00.000+01:00', utc: '2026-10-30T12:00:00.000Z' };
+    return seal(s, {
+      nonce: NONCE_PERSON,
+      systemNote: note(at.local, at.utc, ['touch']),
+      signature: { method: 'drawn', strokes: STROKES },
+      now: at,
+    });
+  };
+  const received = (session: Session) =>
+    latestSealed(session.questionnaire, 'person')?.seal?.payload.receivedParts;
+
+  it('lets the next role sign when another part is sealed already', () => {
+    const sealed = signedByPerson(continued(employerOnly()));
+    expect(sealed.ok ? [] : [sealed.message, ...sealed.detail]).toEqual([]);
+  });
+
+  // Audit 2026-12-24: after "Fortsetzen" the seal said "same-device" at the time of continuing.
+  it('seals the same receipt of the other part as without the interruption', () => {
+    const s = employerOnly();
+    const file = packageText(buildPackage(s.questionnaire, s.form));
+    const opened = fromPackageText(file, published, ARRIVAL, []);
+    if (opened.kind !== 'session') throw new Error(opened.message.text);
+    const straight = received(must(signedByPerson(opened.session)));
+    expect(straight).toMatchObject([
+      { role: 'arbeitgeber', source: 'file', fileSha256: ARRIVAL.fileSha256 },
+    ]);
+    expect(received(must(signedByPerson(continued(opened.session))))).toEqual(straight);
   });
 });

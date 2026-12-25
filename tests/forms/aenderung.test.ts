@@ -7,16 +7,17 @@ import { missingRequired, visibleFields } from '../../src/logic/form';
 import {
   currentPart,
   createQuestionnaire,
+  sealPart,
   setValue,
   startPart,
 } from '../../src/logic/questionnaire';
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { outsideValidity } from '../../src/logic/validity';
-import { ok, QUESTIONNAIRE_ID } from '../support/sample';
+import { note, ok, QUESTIONNAIRE_ID } from '../support/sample';
 import { assess, shownValue, type Answers } from '../support/svCase';
 
-const draft = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.1.0.json')));
-const fields = draft.definition.sections.flatMap((section) => section.fields);
+const form110 = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.1.0.json')));
+const fields = form110.definition.sections.flatMap((section) => section.fields);
 const field = (id: string) => fields.find((f) => f.id === id);
 
 const PERSON: Answers = {
@@ -37,10 +38,28 @@ const EMPLOYER: Answers = {
   agBeschaeftigungsart: 'svpflichtig',
   agBefristet: false,
 };
+/** The other required answers of the employer part, so that it can be sealed. */
+const EMPLOYER_REST: Answers = {
+  agFirma: 'Beispiel Bau GmbH',
+  agBetriebsnummer: '12345671',
+  agFamilienname: 'Musterfrau',
+  agVorname: 'Erika',
+  agArbeitsortBundesland: 'BW',
+  agTaetigkeit: 'Verkauf',
+  agBeziehung: 'keine',
+  agArbeitszeitform: 'teilzeit',
+  agArbeitszeitmodell: 'wechselnd',
+  agWochenstunden: '20',
+  agArbeitstageProWoche: '5',
+  agUrlaubstage: '24',
+  agUrlaubBezug: 'tage5',
+  agBav: 'keine',
+  agSchwerbehinderung: 'nein',
+};
 
 const shown = (employer: Answers) =>
   visibleFields(
-    draft.definition,
+    form110.definition,
     'arbeitgeber',
     employer as Parameters<typeof visibleFields>[2],
   ).map((f) => f.id);
@@ -75,22 +94,31 @@ describe('Personalfragebogen 1.1.0: a change of an existing employment', () => {
   it('seals the employer part of a change from 2027 and proposes 101 with the values of 2027', () => {
     const employer: Answers = {
       ...EMPLOYER,
+      ...EMPLOYER_REST,
       agAnlass: 'aenderung',
       agAenderungWas: 'Wechsel vom Minijob in eine Stelle mit 2.000 € im Monat',
       agErsteintritt: '2019-04-01',
     };
-    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, draft), draft, 'person'));
-    for (const [id, v] of Object.entries(PERSON)) q = ok(setValue(q, draft, 'person', id, v));
-    q = ok(startPart(q, draft, 'arbeitgeber'));
+    let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form110), form110, 'person'));
+    for (const [id, v] of Object.entries(PERSON)) q = ok(setValue(q, form110, 'person', id, v));
+    q = ok(startPart(q, form110, 'arbeitgeber'));
     for (const [id, v] of Object.entries(employer)) {
-      q = ok(setValue(q, draft, 'arbeitgeber', id, v));
+      q = ok(setValue(q, form110, 'arbeitgeber', id, v));
     }
     const data = currentPart(q, 'arbeitgeber')?.data ?? {};
-    expect(outsideValidity(draft.definition, 'arbeitgeber', data)).toBeUndefined();
-    expect(missingRequired(draft.definition, 'arbeitgeber', data)).not.toContain('agAnlass');
-    expect(data.agAnlass).toBe('aenderung');
+    expect(outsideValidity(form110.definition, 'arbeitgeber', data)).toBeUndefined();
+    expect(missingRequired(form110.definition, 'arbeitgeber', data)).toEqual([]);
+    const sealed = ok(
+      sealPart(q, form110, 'arbeitgeber', {
+        nonce: 'd4'.repeat(16),
+        systemNote: note('2026-12-15T09:00:00.000+01:00', '2026-12-15T08:00:00.000Z'),
+        acknowledged: [],
+      }),
+    );
+    expect(currentPart(sealed, 'arbeitgeber')?.status).toBe('sealed');
+    expect(currentPart(sealed, 'arbeitgeber')?.data.agAnlass).toBe('aenderung');
 
-    const r = assess(PERSON, employer, draft);
+    const r = assess(PERSON, employer, form110);
     expect(r.skipped).toEqual([]);
     expect(shownValue(r.pgr)).toMatch(/^101/);
   });
@@ -98,11 +126,11 @@ describe('Personalfragebogen 1.1.0: a change of an existing employment', () => {
   it('assesses a change like a new employment starting at the change date', () => {
     const base = { ...EMPLOYER, agBeschaeftigungsart: 'minijob', agMonatsentgelt: '600.00' };
     const person = { ...PERSON, artLautVereinbarung: 'minijob', rvBefreiungWunsch: 'nein' };
-    const neu = assess(person, { agAnlass: 'neueinstellung', ...base }, draft);
+    const neu = assess(person, { agAnlass: 'neueinstellung', ...base }, form110);
     const aenderung = assess(
       person,
       { agAnlass: 'aenderung', agAenderungWas: 'x', agErsteintritt: '2019-04-01', ...base },
-      draft,
+      form110,
     );
     expect(shownValue(aenderung.pgr)).toBe(shownValue(neu.pgr));
     expect(shownValue(aenderung.bgr)).toBe(shownValue(neu.bgr));
@@ -122,7 +150,7 @@ describe('Personalfragebogen 1.1.0: a change of an existing employment', () => {
           agMonatsentgelt: '620.00',
           agBeschaeftigungsbeginn: start,
         },
-        draft,
+        form110,
       );
     expect(shownValue(change('2027-01-01').pgr)).toMatch(/^109/);
     expect(shownValue(change('2026-12-01').pgr)).not.toMatch(/^109/);

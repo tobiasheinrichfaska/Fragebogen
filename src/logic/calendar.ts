@@ -45,7 +45,8 @@ export function normalizeCalendar(
   if (!Array.isArray(raw) || !raw.every((item) => typeof item === 'string')) {
     return reject('value.type');
   }
-  if (raw.length > MAX_CALENDAR_ENTRIES) return reject('calendar.format');
+  // Also when the month was changed and its old days are still marked (audit 2026-12-25).
+  if (raw.length > MAX_CALENDAR_ENTRIES) return reject('calendar.tooMany');
   const known = new Set(marks.map((mark) => mark.id));
   const days = new Set<string>();
   const entries: string[] = [];

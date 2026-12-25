@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { inflateSync } from 'node:zlib';
 import { imageSize } from '../logic/imageSize';
-import { webAppHere } from '../logic/webApp';
+import { storeForOfflineStart } from '../io/webApp';
+import { OFFLINE_START_FAILED, offlineStartNote, webAppHere } from '../logic/webApp';
 import { cspFor } from './csp';
 import {
   encodePng,
@@ -61,7 +62,7 @@ describe('the icons', () => {
     [512, 'any'],
     [512, 'maskable'],
     [180, 'apple'],
-  ] as const)('%i × %i (%s) has its size', (size, kind) => {
+  ] as const)('%i px (%s) has its size', (size, kind) => {
     expect(imageSize(iconPng(size, ACCENT, kind))).toEqual({ width: size, height: size });
   });
 
@@ -321,5 +322,51 @@ describe('where the app offers installation', () => {
     expect(live).toContain("connect-src 'none'");
     expect(test).toContain("connect-src 'self'");
     expect(test.replace("connect-src 'self'", "connect-src 'none'")).toBe(live);
+  });
+});
+
+// Tobias 2026-12-23: „können wir einen Hinweis zeigen, wenn der Start fehlschlug?“ — the failing
+// start itself shows only the browser's error page, so the app says it while it still runs.
+describe('the note that the app does not start offline', () => {
+  it('comes only in the app opened from the home screen, only after a failure', () => {
+    expect(offlineStartNote(true, 'failed')).toBe(OFFLINE_START_FAILED);
+    expect(offlineStartNote(true, 'unknown')).toBeUndefined();
+    expect(offlineStartNote(true, 'ready')).toBeUndefined();
+    expect(offlineStartNote(false, 'failed')).toBeUndefined();
+  });
+
+  /** A browser's service workers: what registering gives, and what an earlier visit left. */
+  const container = (
+    register: () => Promise<unknown>,
+    earlier: () => Promise<unknown> = () => Promise.resolve(undefined),
+  ) => ({ register, getRegistration: earlier }) as unknown as ServiceWorkerContainer;
+  const worker = (...states: string[]) => {
+    const target = Object.assign(new EventTarget(), { state: 'installing' });
+    queueMicrotask(() => {
+      for (const state of states) {
+        target.state = state;
+        target.dispatchEvent(new Event('statechange'));
+      }
+    });
+    return target;
+  };
+  const refused = () => Promise.reject(new Error('SecurityError'));
+
+  it('is ready once the new copy is active, or an earlier one is', async () => {
+    const fresh = () => Promise.resolve({ installing: worker('installed', 'activated') });
+    expect(await storeForOfflineStart(container(fresh))).toBe('ready');
+    expect(await storeForOfflineStart(container(() => Promise.resolve({ active: {} })))).toBe(
+      'ready',
+    );
+    const kept = () => Promise.resolve({ active: {} });
+    expect(await storeForOfflineStart(container(refused, kept))).toBe('ready');
+  });
+
+  it('fails when the browser refuses, cannot store the copy or knows no service worker', async () => {
+    expect(await storeForOfflineStart(container(refused))).toBe('failed');
+    expect(await storeForOfflineStart(container(refused, refused))).toBe('failed');
+    const full = () => Promise.resolve({ installing: worker('redundant') });
+    expect(await storeForOfflineStart(container(full))).toBe('failed');
+    expect(await storeForOfflineStart(undefined)).toBe('failed');
   });
 });

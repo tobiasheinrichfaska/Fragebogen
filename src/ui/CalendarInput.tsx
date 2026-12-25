@@ -1,6 +1,7 @@
 // Month view of an absence calendar (Tobias 2026-11-01): one row per week, a tap on a day cycles
 // through the field's marks (e.g. Urlaub → krank) and back to empty. Each mark has its colour and
 // its first letter, so it reads without colour too.
+import { useRef } from 'react';
 import {
   calendarEntries,
   cycleDay,
@@ -11,6 +12,7 @@ import {
 } from '../logic/calendar';
 import { formatGermanDate, isIsoMonth, MONTH_NAMES } from '../logic/dates';
 import type { FieldDefinition, FieldValue } from '../logic/model';
+import { contentMoved } from './strayClicks';
 
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
@@ -21,13 +23,16 @@ interface Props {
   /** `YYYY-MM` from the field named by `monthFrom`; undefined while it is unanswered. */
   month: string | undefined;
   onChoose: (raw: string[]) => void;
+  'aria-invalid'?: true;
+  'aria-describedby'?: string;
 }
 
 function letter(label: string): string {
   return label.trim().charAt(0).toLocaleUpperCase('de-DE');
 }
 
-export function CalendarInput({ field, id, value, month, onChoose }: Props) {
+export function CalendarInput({ field, id, value, month, onChoose, ...invalid }: Props) {
+  const table = useRef<HTMLTableElement>(null);
   const marks = field.options ?? [];
   const entries = calendarEntries(value);
   if (month === undefined || !isIsoMonth(month)) {
@@ -44,7 +49,7 @@ export function CalendarInput({ field, id, value, month, onChoose }: Props) {
         Tippen Sie auf einen Tag:{' '}
         {marks.map((mark) => `${letter(mark.label)} ${mark.label}`).join(' → ')} → leer.
       </p>
-      <table aria-labelledby={`${id}-label`}>
+      <table ref={table} tabIndex={-1} aria-labelledby={`${id}-label`} {...invalid}>
         <caption>
           {MONTH_NAMES[Number(monthNumber) - 1]} {year}
         </caption>
@@ -97,7 +102,12 @@ export function CalendarInput({ field, id, value, month, onChoose }: Props) {
           </p>
           <button
             type="button"
-            onClick={() => choose(entries.filter((entry) => entry.date.startsWith(`${month}-`)))}
+            onClick={() => {
+              // The button goes with its message: the focus stays at this calendar.
+              table.current?.focus({ preventScroll: true });
+              contentMoved();
+              choose(entries.filter((entry) => entry.date.startsWith(`${month}-`)));
+            }}
           >
             Diese Tage entfernen
           </button>

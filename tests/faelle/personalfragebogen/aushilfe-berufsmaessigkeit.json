@@ -1,0 +1,901 @@
+{
+  "titel": "Kurzfristige Aushilfe: berufsmäßig oder nicht",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.1, Beispiel 39"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Aushilfe, früher im Jahr mehr als geringfügig beschäftigt": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": true,
+        "vorbeschaeftigungen": [
+          {
+            "rowId": "r1",
+            "vbArbeitgeber": "Früherer Betrieb",
+            "vbVon": "2026-01-01",
+            "vbBis": "2026-05-31",
+            "vbArt": "mehr",
+            "vbArbeitstage": "105",
+            "vbEntgeltMonat": "2500.00"
+          }
+        ]
+      }
+    },
+    "arbeitsuchend gemeldet Januar bis Mai": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": true,
+        "vorbeschaeftigungen": [
+          {
+            "rowId": "r1",
+            "vbVon": "2026-01-01",
+            "vbBis": "2026-05-31",
+            "vbArt": "arbeitsuchend",
+            "vbEntgeltMonat": "900.00"
+          }
+        ]
+      }
+    },
+    "Ruhestand, Beschäftigung von Januar bis März": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1955-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": true,
+        "vorbeschaeftigungen": [
+          {
+            "rowId": "r1",
+            "vbArbeitgeber": "Muster GmbH",
+            "vbVon": "2026-01-01",
+            "vbBis": "2026-03-31",
+            "vbArt": "mehr",
+            "vbArbeitstage": "60"
+          }
+        ],
+        "renteSeit": "2026-04-01",
+        "rentenart": "altersvoll"
+      }
+    },
+    "Aushilfe im Oktober, 1.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-10-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-10-31",
+        "agKurzfristigArbeitstage": "20",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-10-31"
+      }
+    },
+    "Aushilfe ab Juni, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-06-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-31"
+      }
+    },
+    "Aushilfe Mai und Juni, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-05-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-06-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-06-30"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ABM-01",
+      "titel": "Aushilfe neben einer Hauptbeschäftigung",
+      "sachverhalt": "Von Januar bis Mai 2026 war die Person schon mehr als geringfügig beschäftigt, im Oktober hilft sie einen Monat für 1.500 € aus. Seit Juni hat sie eine Hauptbeschäftigung mit 3.000 €: Trotz der früheren Beschäftigung ist die Aushilfe nicht berufsmäßig, sie bleibt kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, früher im Jahr mehr als geringfügig beschäftigt",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-06-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im Oktober, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false,
+            "nennt": ["B 2.3.3.1"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-02",
+      "titel": "Aushilfe neben einer Ausbildung",
+      "sachverhalt": "Von Januar bis Mai 2026 war die Person schon mehr als geringfügig beschäftigt, im Oktober hilft sie einen Monat für 1.500 € aus. Seit Juni macht sie anderswo eine Ausbildung: Trotz der früheren Beschäftigung ist die Aushilfe nicht berufsmäßig, sie bleibt kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, früher im Jahr mehr als geringfügig beschäftigt",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "ausbildung",
+                "jobSeit": "2026-06-01",
+                "jobEntgeltMonat": "1100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im Oktober, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false,
+            "nennt": ["B 2.3.3.1"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-03",
+      "titel": "Aushilfe neben einem Freiwilligendienst (als weitere Beschäftigung genannt)",
+      "sachverhalt": "Von Januar bis Mai 2026 war die Person schon mehr als geringfügig beschäftigt, im Oktober hilft sie einen Monat für 1.500 € aus. Seit Juni leistet sie anderswo einen Freiwilligendienst: Trotz der früheren Beschäftigung ist die Aushilfe nicht berufsmäßig, sie bleibt kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, früher im Jahr mehr als geringfügig beschäftigt",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "freiwilligendienst",
+                "jobSeit": "2026-06-01",
+                "jobEntgeltMonat": "400.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im Oktober, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false,
+            "nennt": ["B 2.3.3.1"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-04",
+      "titel": "Aushilfe neben einem Beamtenverhältnis",
+      "sachverhalt": "Von Januar bis Mai 2026 war die Person schon mehr als geringfügig beschäftigt, im Oktober hilft sie einen Monat für 1.500 € aus. Sie ist Beamtin: Trotz der früheren Beschäftigung ist die Aushilfe nicht berufsmäßig, sie bleibt kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, früher im Jahr mehr als geringfügig beschäftigt",
+          "antworten": {
+            "status": "beamter",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im Oktober, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false,
+            "nennt": ["B 2.3.3.1"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-05",
+      "titel": "Aushilfe neben einem Freiwilligendienst (als Status genannt)",
+      "sachverhalt": "Von Januar bis Mai 2026 war die Person schon mehr als geringfügig beschäftigt, im Oktober hilft sie einen Monat für 1.500 € aus. Sie nennt als Status einen Freiwilligendienst: Trotz der früheren Beschäftigung ist die Aushilfe nicht berufsmäßig, sie bleibt kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, früher im Jahr mehr als geringfügig beschäftigt",
+          "antworten": {
+            "status": "dienst"
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im Oktober, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false,
+            "nennt": ["B 2.3.3.1"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-06",
+      "titel": "Aushilfe neben einer hauptberuflichen Selbständigkeit",
+      "sachverhalt": "Von Januar bis Mai 2026 war die Person schon mehr als geringfügig beschäftigt, im Oktober hilft sie einen Monat für 1.500 € aus. Sie ist mit 40 Stunden hauptberuflich selbständig: Trotz der früheren Beschäftigung ist die Aushilfe nicht berufsmäßig, sie bleibt kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, früher im Jahr mehr als geringfügig beschäftigt",
+          "antworten": {
+            "status": "selbstaendig",
+            "selbstHauptberuf": true,
+            "selbstStunden": "40.00"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im Oktober, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false,
+            "nennt": ["B 2.3.3.1"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-07",
+      "titel": "Berufsmäßig: Aushilfe ohne laufende Hauptbeschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Von Januar bis Mai 2026 war die Person schon mehr als geringfügig beschäftigt, im Oktober hilft sie einen Monat für 1.500 € aus. Daneben läuft nichts anderes. Mit der früheren Beschäftigung ist die Aushilfe berufsmäßig und deshalb versicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, früher im Jahr mehr als geringfügig beschäftigt"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im Oktober, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-08",
+      "titel": "Berufsmäßig: Aushilfe nur neben einem Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Von Januar bis Mai 2026 war die Person schon mehr als geringfügig beschäftigt, im Oktober hilft sie einen Monat für 1.500 € aus. Daneben läuft nur ein Minijob mit 300 €; er ist keine Hauptbeschäftigung. Mit der früheren Beschäftigung ist die Aushilfe berufsmäßig und deshalb versicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, früher im Jahr mehr als geringfügig beschäftigt",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2026-06-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im Oktober, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-09",
+      "titel": "Berufsmäßig: Aushilfe nach dem Ende der Hauptbeschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Von Januar bis Mai 2026 war die Person schon mehr als geringfügig beschäftigt, im Oktober hilft sie einen Monat für 1.500 € aus. Die Hauptbeschäftigung endete am 30.09.2026, am Tag vor der Aushilfe. Mit der früheren Beschäftigung ist die Aushilfe berufsmäßig und deshalb versicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, früher im Jahr mehr als geringfügig beschäftigt",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-06-01",
+                "jobBefristetBis": "2026-09-30",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im Oktober, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-10",
+      "titel": "Berufsmäßig: Aushilfe in der Elternzeit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.4"
+      },
+      "sachverhalt": "Von Januar bis Mai 2026 war die Person schon mehr als geringfügig beschäftigt, im Oktober hilft sie einen Monat für 1.500 € aus. Die Hauptbeschäftigung ruht in der Elternzeit. Dann ist die Aushilfe berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, früher im Jahr mehr als geringfügig beschäftigt",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2026-06-01",
+                "jobEntgeltMonat": "0.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im Oktober, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-11",
+      "titel": "Berufsmäßig: vorher fünf Monate arbeitsuchend gemeldet",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Wer von Januar bis Mai arbeit- oder ausbildungsuchend gemeldet war, ist in der Aushilfe ab Juni mit 1.200 € berufsmäßig beschäftigt.",
+      "antworten": {
+        "person": {
+          "wie": "arbeitsuchend gemeldet Januar bis Mai"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe ab Juni, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["arbeit- oder ausbildungsuchend"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-12",
+      "titel": "Arbeitsuchend gemeldet, Aushilfe nur bis zur Geringfügigkeitsgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3 und B 2.3.3.3"
+      },
+      "sachverhalt": "Mit 500 € kommt es auf die Berufsmäßigkeit nicht an, und die Zeit der Arbeitsuche zählt nicht auf die Zeitgrenze: kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "arbeitsuchend gemeldet Januar bis Mai"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe ab Juni, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-13",
+      "titel": "Aushilfe im Mai und Juni, Altersvollrente seit 01.04.2026",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Die Altersvollrente läuft seit dem 01.04.2026. Die Beschäftigung von Januar bis März lag davor und zählt für die Berufsmäßigkeit nicht mit: kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Ruhestand, Beschäftigung von Januar bis März"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Mai und Juni, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-14",
+      "titel": "Aushilfe im Mai und Juni, Altersvollrente schon seit 2025",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Die Altersvollrente läuft schon seit dem 01.04.2025. Die Beschäftigung von Januar bis März 2026 zählt mit: berufsmäßig, also nicht 110.",
+      "antworten": {
+        "person": {
+          "wie": "Ruhestand, Beschäftigung von Januar bis März",
+          "antworten": {
+            "renteSeit": "2025-04-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Mai und Juni, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["110"]
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-22",
+      "titel": "Aushilfe im Mai und Juni, Altersvollrente seit 2025, Arbeitstage der früheren Beschäftigung fehlen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Wie PF-ABM-14, aber ohne die Arbeitstage von Januar bis März. Waren es wenige, ist der Job kurzfristig (110): „prüfen“ nennt das.",
+      "antworten": {
+        "person": {
+          "wie": "Ruhestand, Beschäftigung von Januar bis März",
+          "antworten": {
+            "renteSeit": "2025-04-01",
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Muster GmbH",
+                "vbVon": "2026-01-01",
+                "vbBis": "2026-03-31",
+                "vbArt": "mehr",
+                "vbArbeitstage": null
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Mai und Juni, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": ["110"]
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-15",
+      "titel": "Aushilfe im Mai und Juni, Altersrente eines Versorgungswerks seit 01.04.2026",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Die Altersrente eines Versorgungswerks läuft seit dem 01.04.2026. Die Beschäftigung von Januar bis März lag davor und zählt für die Berufsmäßigkeit nicht mit: kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Ruhestand, Beschäftigung von Januar bis März",
+          "antworten": {
+            "rentenart": "versorgungswerkAlter"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Mai und Juni, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-16",
+      "titel": "Aushilfe im Mai und Juni, Altersrente eines Versorgungswerks schon seit 2025",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Die Altersrente eines Versorgungswerks läuft schon seit dem 01.04.2025. Die Beschäftigung von Januar bis März 2026 zählt mit: berufsmäßig, also nicht 110.",
+      "antworten": {
+        "person": {
+          "wie": "Ruhestand, Beschäftigung von Januar bis März",
+          "antworten": {
+            "renteSeit": "2025-04-01",
+            "rentenart": "versorgungswerkAlter"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Mai und Juni, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["110"]
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-17",
+      "titel": "Aushilfe im Mai und Juni, voller Altersrente aus dem Ausland seit 01.04.2026",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Die volle Altersrente aus dem Ausland läuft seit dem 01.04.2026. Die Beschäftigung von Januar bis März lag davor und zählt für die Berufsmäßigkeit nicht mit: kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Ruhestand, Beschäftigung von Januar bis März",
+          "antworten": {
+            "rentenart": "ausland",
+            "auslandsrenteArt": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Mai und Juni, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-18",
+      "titel": "Aushilfe im Mai und Juni, voller Altersrente aus dem Ausland schon seit 2025",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Die volle Altersrente aus dem Ausland läuft schon seit dem 01.04.2025. Die Beschäftigung von Januar bis März 2026 zählt mit: berufsmäßig, also nicht 110.",
+      "antworten": {
+        "person": {
+          "wie": "Ruhestand, Beschäftigung von Januar bis März",
+          "antworten": {
+            "renteSeit": "2025-04-01",
+            "rentenart": "ausland",
+            "auslandsrenteArt": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Mai und Juni, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["110"]
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-19",
+      "titel": "Aushilfe im Mai und Juni, Pension wegen Alters seit 01.04.2026",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Die Pension wegen Alters läuft seit dem 01.04.2026. Die Beschäftigung von Januar bis März lag davor und zählt für die Berufsmäßigkeit nicht mit: kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Ruhestand, Beschäftigung von Januar bis März",
+          "antworten": {
+            "bezugRente": false,
+            "bezugPension": true,
+            "beamtBeihilfe": false,
+            "pensionArt": "alter",
+            "pensionSeit": "2026-04-01"
+          },
+          "ohne": ["renteSeit", "rentenart"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Mai und Juni, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-20",
+      "titel": "Aushilfe im Mai und Juni, Pension wegen Alters schon seit 2025",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Die Pension wegen Alters läuft schon seit dem 01.04.2025. Die Beschäftigung von Januar bis März 2026 zählt mit: berufsmäßig, also nicht 110.",
+      "antworten": {
+        "person": {
+          "wie": "Ruhestand, Beschäftigung von Januar bis März",
+          "antworten": {
+            "bezugRente": false,
+            "bezugPension": true,
+            "beamtBeihilfe": false,
+            "pensionArt": "alter",
+            "pensionSeit": "2025-04-01"
+          },
+          "ohne": ["renteSeit", "rentenart"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Mai und Juni, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["110"]
+        }
+      }
+    },
+    {
+      "id": "PF-ABM-21",
+      "titel": "Aushilfe im Mai und Juni, Altersteilrente seit 01.04.2026",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.3"
+      },
+      "sachverhalt": "Eine Teilrente beendet das Erwerbsleben nicht. Die Beschäftigung von Januar bis März zählt mit: berufsmäßig, also nicht 110.",
+      "antworten": {
+        "person": {
+          "wie": "Ruhestand, Beschäftigung von Januar bis März",
+          "antworten": {
+            "rentenart": "altersteil"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe Mai und Juni, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["110"]
+        }
+      }
+    }
+  ]
+}

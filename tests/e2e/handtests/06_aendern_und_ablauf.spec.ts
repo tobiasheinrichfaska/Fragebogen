@@ -1,12 +1,13 @@
 // Former manual tests of manual_tests/06_aendern_und_ablauf.md, played in the test build, the public
 // build and on docs/ablaufplan.html (Tobias 2026-11-08: only what a virtual browser cannot check stays
 // a manual test).
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   APP,
   download,
+  escape,
   expectQuiet,
   formFields,
   heading,
@@ -41,7 +42,6 @@ const FIELDS = formFields('personalfragebogen', true) as (ReturnType<typeof form
 })[];
 type Field = (typeof FIELDS)[number];
 
-const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const fieldById = (id: string): Field => {
   const field = FIELDS.find((f) => f.id === id);
   if (!field) throw new Error(`no field ${id}`);
@@ -56,7 +56,7 @@ const PATTERNS = FIELDS.map((field) => ({
   re: new RegExp(
     `^${(field.question ?? field.label)
       .split(/\{[a-zA-Z0-9]+\}/)
-      .map(escapeRe)
+      .map(escape)
       .join('„[^“]*“')}$`,
   ),
 }));
@@ -145,7 +145,7 @@ async function toSummary(app: Locator): Promise<void> {
 /** A row of the own part in the summary (other roles' parts are shown below, read only). */
 const row = (app: Locator, label: string) =>
   app.locator('.summary-section:not(.other-role) .summary-row').filter({
-    has: app.page().locator('dt', { hasText: new RegExp(`^${escapeRe(label)}$`) }),
+    has: app.page().locator('dt', { hasText: new RegExp(`^${escape(label)}$`) }),
   });
 
 async function change(app: Locator, label: string): Promise<void> {
@@ -154,7 +154,7 @@ async function change(app: Locator, label: string): Promise<void> {
 
 const roleRow = (app: Locator, label: string) =>
   app.locator('li.role').filter({
-    has: app.page().locator('strong', { hasText: new RegExp(`^${escapeRe(label)}$`) }),
+    has: app.page().locator('strong', { hasText: new RegExp(`^${escape(label)}$`) }),
   });
 
 /** A message of the app (the test build always shows its preview note too). */
@@ -375,6 +375,80 @@ test('MT-50: after the signature: taken back while no other part holds it, else 
   await expectQuiet(page, found);
 });
 
+// Tobias 2026-12-24: „Neue Fassung beginnen“ pressed by mistake blocked the PDF for good.
+test('a version begun by mistake is discarded in the overview after a question; the PDF is possible again', async ({
+  page,
+}, testInfo) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const person = roleRow(app, 'Beschäftigte Person');
+  const pause = button(app, 'Unterbrechen – zur Übersicht (Angaben bleiben erhalten)');
+  const discard = button(person, 'Entwurf verwerfen');
+  const pdf = button(app, 'PDF erstellen');
+  const asked: string[] = [];
+  let agree = false;
+  // Instead of the guard, which accepts every question.
+  page.removeAllListeners('dialog');
+  page.on('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void (agree ? dialog.accept() : dialog.dismiss());
+  });
+  await expect(pdf).toBeEnabled();
+  await expect(app.getByRole('button', { name: 'Entwurf verwerfen' })).toHaveCount(0);
+
+  await button(person, 'Neue Fassung beginnen').click();
+  await atHeading(app, 'Zusammenfassung');
+  await change(app, 'Vornamen');
+  await app.locator('.question input').first().fill('Falsch');
+  await step(app, primary(app));
+  await pause.click();
+  await expect(person).toContainText(
+    'neue Fassung begonnen, nicht abgeschlossen (abgeschlossen: Fassung 1)',
+  );
+  await expect(pdf).toBeDisabled();
+
+  await discard.click();
+  expect(asked).toEqual([
+    'Entwurf „Beschäftigte Person“ verwerfen?\n\nAlle Angaben dieser neuen Fassung gehen verloren. Die abgeschlossene Fassung 1 bleibt unverändert und gilt weiter. Das lässt sich nicht rückgängig machen. Bereits gespeicherte Dateien bleiben erhalten.',
+  ]);
+  // Not agreed: the draft and its answer are still there.
+  await expect(person).toContainText('begonnen, nicht abgeschlossen');
+  await button(person, 'Weitermachen').click();
+  await toSummary(app);
+  await expect(row(app, 'Vornamen')).toContainText('Falsch');
+  await pause.click();
+
+  agree = true;
+  await discard.click();
+  await expect(note(app, 'Der Entwurf wurde verworfen.')).toBeVisible();
+  await expect(person).toContainText('unterschrieben (Fassung 1)');
+  await expect(discard).toHaveCount(0);
+  // The pressed button is gone: the overview begins at its heading again.
+  await expect(app.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeFocused();
+  await expect(pdf).toBeEnabled();
+  const path = testInfo.outputPath('verworfen.pdf');
+  await download(page, app, 'PDF erstellen', path);
+  expect((await pdfPages(path)).join(' ')).not.toContain('Falsch');
+
+  // Taken back, a signed part has no version left to go back to, and the question says so.
+  await button(person, 'Unterschrift zurücknehmen').click();
+  await pause.click();
+  await discard.click();
+  expect(asked.at(-1)).toContain(
+    'Achtung: Dieser Teil war schon abgeschlossen. Alle Angaben darin gehen verloren, auch die damals abgeschlossenen. Der Teil ist danach wieder leer.',
+  );
+  await expect(person).toContainText('noch offen');
+
+  // Begun by mistake, a first draft blocks the employer's part as well.
+  await button(person, 'Ich bin: Beschäftigte Person').click();
+  await pause.click();
+  await expect(pdf).toBeDisabled();
+  await discard.click();
+  expect(asked.at(-1)).toContain('Alle Angaben dieses Teils gehen verloren. Der Teil ist');
+  await expect(person).toContainText('noch offen');
+  await expect(pdf).toBeEnabled();
+  await expectQuiet(page, found);
+});
+
 test('MT-53: revising offers "Weiter" and "Zur nächsten fehlenden Angabe"', async ({ page }) => {
   const { found, app } = await openTestApp(page, 'personalfragebogen-person-ab-geburtsdatum');
   const birth = question('geburtsdatum');
@@ -561,7 +635,7 @@ test('MT-52: the flow plan lists each station’s questions in interview order, 
   const link = page.locator('main > ol a', { hasText: FORM });
   const id = (await link.getAttribute('href'))?.slice(1) ?? '';
   await link.click();
-  await expect(page).toHaveURL(new RegExp(`#${escapeRe(id)}$`));
+  await expect(page).toHaveURL(new RegExp(`#${escape(id)}$`));
   await expect(page.locator(`h2[id="${id}"]`)).toBeInViewport();
   const below = (selector: string) => page.locator(`h2[id="${id}"] ~ ${selector}`).first();
   await expect(below('p:has(strong)')).toHaveText(
@@ -571,7 +645,7 @@ test('MT-52: the flow plan lists each station’s questions in interview order, 
   const order = below('.order');
   await expect(order.locator('h3')).toHaveText('Reihenfolge der Stationen');
   await expect(order).toContainText(
-    'Empfohlen: Arbeitgeber zuerst. Dann übernimmt der Fragebogen „Familienname“, „Vornamen“, „Pflichtpraktikum“, „Art der Lohnsteuer“, „Sozialkassenverfahren“ in den Teil „Beschäftigte Person“ und fragt dort nur, was dazu passt.',
+    'Empfohlen: Arbeitgeber zuerst. Dann übernimmt der Fragebogen „Pflichtpraktikum“, „Art der Lohnsteuer“, „Sozialkassenverfahren“ in den Teil „Beschäftigte Person“ und fragt dort nur, was dazu passt.',
   );
 
   const station = page.locator(`section[id="${id}-person"]`);
@@ -584,7 +658,7 @@ test('MT-52: the flow plan lists each station’s questions in interview order, 
 
   const stepOf = (id: string) =>
     steps.filter({
-      has: page.locator('.q', { hasText: new RegExp(`^${escapeRe(question(id))}$`) }),
+      has: page.locator('.q', { hasText: new RegExp(`^${escape(question(id))}$`) }),
     });
   const tax = stepOf('steuerart');
   const kind = stepOf('artLautVereinbarung');
@@ -852,7 +926,7 @@ test('MT-58: firm attributes travel in the master-data link and open their per-p
 /** A master datum on the link page, by its question. */
 const masterEntry = (form: Locator, text: string) =>
   form.locator('.master-entry').filter({
-    has: form.page().locator('.master-question', { hasText: new RegExp(`^${escapeRe(text)}$`) }),
+    has: form.page().locator('.master-question', { hasText: new RegExp(`^${escape(text)}$`) }),
   });
 const linkOf = (form: Locator) => form.getByLabel('Stammdaten-Link');
 
@@ -901,17 +975,28 @@ test('MT-99: the master-data link page shows one form’s data and names what it
   const sea = masterEntry(form, question('agSeeschifffahrt'));
   await radio(household, 'Ja').click();
   await expect(effects).toContainText(
-    'Je nach den Angaben zur Person macht die App keine Vorschläge – Minijob oder kurzfristige Beschäftigung im Privathaushalt',
+    'Je nach den Angaben zur Person lässt sich der Fragebogen nicht abschließen und nicht weitergeben – Minijob oder kurzfristige Beschäftigung im Privathaushalt',
   );
   await radio(kind, option('agBetriebsart', 'knappschaft')).click();
   await expect(effects).toContainText(
-    'Die App macht für diesen Betrieb keine Vorschläge – Beschäftigung in einem knappschaftlichen Betrieb',
+    'Für diesen Betrieb lässt sich der Fragebogen nicht abschließen und nicht weitergeben – Beschäftigung in einem knappschaftlichen Betrieb',
   );
   await radio(sea, 'Ja').click();
   await expect(effects).toContainText('Beschäftigung an Bord eines Seeschiffs');
   await radio(household, 'Nein').click();
   await radio(kind, option('agBetriebsart', 'keine')).click();
   await radio(sea, 'Nein').click();
+  await expect(effects).toHaveCount(0);
+  // The Kassen are only asked after a „Ja“; left empty, that question keeps its preselected „Nein“.
+  await expect(form).toContainText('behalten die Vorbelegung des Formulars');
+  const soka = masterEntry(form, question('agSozialkassen')).getByLabel(
+    option('agSozialkassen', 'sokaBau'),
+  );
+  await soka.check();
+  await expect(effects).toContainText(
+    `Die Angabe zu „${question('agSozialkassen')}“ wird nur eingetragen, wenn bei „${question('agSozialkasse')}“ „Ja“ gewählt ist.`,
+  );
+  await radio(masterEntry(form, question('agSozialkasse')), 'Ja').click();
   await expect(effects).toHaveCount(0);
 
   await opens.selectOption('sepa-mandat');
@@ -1044,10 +1129,27 @@ test('MT-100: the wage tax rules of the link are preset with the question, until
   await expectQuiet(page, found);
 });
 
+/** The master-data link of the start point MT-100 opens, without its „#“. */
+const STAMMDATEN_LINK = (
+  JSON.parse(
+    readFileSync(
+      fileURLToPath(
+        new URL(
+          '../../../manual_tests/startpunkte/personalfragebogen-stammdaten-link.json',
+          import.meta.url,
+        ),
+      ),
+      'utf8',
+    ),
+  ) as { link: string }
+).link;
+
 test('MT-101: the link for next time keeps the other forms’ data; a link of another version is refused', async ({
   page,
 }) => {
-  const { found, app } = await openTestApp(page, 'personalfragebogen-stammdaten-link');
+  const { found, app } = await openTestApp(page);
+  // The link of the start point plus a key that only other forms use, opened like a bookmark.
+  await page.goto(`${page.url()}#${STAMMDATEN_LINK}&mandantennummer=10023`);
   await button(app, 'Ich bin: Arbeitgeber').click();
   await expect(
     note(app, 'Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.'),
@@ -1065,12 +1167,14 @@ test('MT-101: the link for next time keeps the other forms’ data; a link of an
       'Privathaushalt',
     ]),
   );
-  expect(text).toContain('Weitere 4 Angaben aus Ihrem bisherigen Link bleiben erhalten.');
+  // The four rules for Minijobs and short-term jobs (not applied yet) and the other forms' key.
+  expect(text).toContain('Weitere 5 Angaben aus Ihrem bisherigen Link bleiben erhalten.');
   const link = await next.getByLabel('Stammdaten-Link').inputValue();
   const params = new URLSearchParams(fragmentOf(link).slice(1));
   expect(params.get('lohnsteuerMinijob')).toBe('pauschal2');
   expect(params.get('lohnsteuerAushilfe')).toBe('pauschal25');
-  // Master data only: nothing about the person.
+  expect(params.get('mandantennummer')).toBe('10023');
+  // Apart from it only this form's master data: nothing about the person.
   const masterKeys = new Set([
     'stammdaten',
     'formular',
@@ -1079,7 +1183,7 @@ test('MT-101: the link for next time keeps the other forms’ data; a link of an
       ...(field.masterDataCases ?? []).map((c) => c.key),
     ]),
   ]);
-  expect([...params.keys()].filter((key) => !masterKeys.has(key))).toEqual([]);
+  expect([...params.keys()].filter((key) => !masterKeys.has(key))).toEqual(['mandantennummer']);
 
   // The link of another version, typed into the address bar of this tab: the app starts anew
   // (a link the app followed has left the address bar, audit 2026-11-18).
@@ -1120,7 +1224,7 @@ test('MT-109: a bookmark with a form begins a new questionnaire at once; without
   await expect(
     note(
       first.app,
-      `Neuer Fragebogen „${sofort}“ aus Ihrem Lesezeichen. Die Angaben aus dem Link stehen schon im Teil „Arbeitgeber“.`,
+      `Neuer Fragebogen „${sofort}“ aus Ihrem Lesezeichen. Die Angaben aus dem Link werden eingetragen, sobald der Teil „Arbeitgeber“ geöffnet wird.`,
     ),
   ).toBeVisible();
   await expect(roleRow(first.app, 'Arbeitgeber')).toContainText('noch offen');
@@ -1268,17 +1372,18 @@ test('MT-87: one main status brings its own questions; the birth date decides ab
   expect(await step(app, radio(app, option('status', 'schueler')))).toBe(question('bezugRente'));
   await expect(radio(app, 'Nein')).toHaveAttribute('aria-checked', 'true');
   const school = await walk(app, { schulart: 'allgemein' }, { stopAt: 'artLautVereinbarung' });
-  expect(school).toEqual([question('bezugRente'), question('schulart')]);
+  expect(school).toEqual([
+    question('bezugRente'),
+    question('bezugPension'),
+    question('schulart'),
+    question('selbstLandwirtschaft'),
+  ]);
 
   const neverAsked = [question('grundsicherung'), question('elternzeitAnderswo')];
   await toSummary(app);
   await change(app, 'Status zu Beginn der Beschäftigung');
-  const retired = await walk(app, {
-    status: 'ruhestand',
-    bezugPension: 'Nein',
-    felegBezug: 'Nein',
-  });
-  expect(retired).toContain(question('bezugPension'));
+  const retired = await walk(app, { status: 'ruhestand', felegBezug: 'Nein' });
+  expect(retired).toContain(question('felegBezug'));
   for (const text of neverAsked) expect(retired).not.toContain(text);
 
   const answers = {

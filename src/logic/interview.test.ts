@@ -165,6 +165,31 @@ describe('interviewSummary', () => {
     });
     expect(interviewSummary(definition, 'person', draftOf(restored), []).inactive).toEqual([]);
   });
+
+  // Audit 2026-12-24: every inactive answer looked up all fields anew, so a crafted draft held the
+  // page for up to a minute.
+  it('explains thousands of inactive answers at once', () => {
+    const count = 8000;
+    const [section] = definition.sections;
+    const [template] = section?.fields ?? [];
+    if (!section || !template) throw new Error('no field');
+    const own = { ...template, role: 'person', type: 'text' as const, required: false };
+    const fields = Array.from({ length: count }, (_, i) =>
+      i === 0
+        ? { ...own, id: 'f0', type: 'boolean' as const, label: 'Tor' }
+        : { ...own, id: `f${i}`, showIf: { field: 'f0', equals: true } },
+    );
+    const large = { ...definition, infoBlocks: [], sections: [{ ...section, fields }] };
+    const data = Object.fromEntries(fields.map(({ id }, i) => [id, i === 0 ? false : 'x']));
+    const started = performance.now();
+    const { inactive } = interviewSummary(large, 'person', { data }, []);
+    expect(performance.now() - started).toBeLessThan(3000);
+    expect(inactive).toHaveLength(count - 1);
+    expect(inactive[0]).toEqual({
+      fieldId: 'f1',
+      reason: 'erst wenn „Tor“ mit „Ja“ beantwortet ist',
+    });
+  });
 });
 
 // Chrome evaluation 2026-11-13 (B18): „1 von etwa 1 Fragen“, and „36 von etwa 41“ in a summary

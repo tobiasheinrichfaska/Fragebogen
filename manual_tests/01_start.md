@@ -7,7 +7,7 @@ geht (auch offline), die Kontraste im dunklen Modus –, läuft automatisch in
 ## MT-01: Datei per Doppelklick öffnen
 
 **Testbereich:** nein – nur mit der heruntergeladenen Datei; im Testbereich läuft die App vom
-Server (Einstieg dort: die Startseite der App rechts neben dem Testbereich).
+Server (Einstieg dort: die Startseite der App links neben den Tests).
 
 **Voraussetzungen:** Die Datei `index.html` liegt auf dem Rechner, z. B. im Ordner „Downloads“.
 

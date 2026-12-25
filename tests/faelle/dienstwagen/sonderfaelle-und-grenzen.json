@@ -1,0 +1,353 @@
+{
+  "titel": "Dienstwagen: Sonderfälle und unwahrscheinliche Werte",
+  "herkunft": {
+    "befund": "2026-12-20",
+    "grundlage": "Prüfung der App"
+  },
+  "fassungen": {
+    "ab": "1.1.0"
+  },
+  "faelle": [
+    {
+      "id": "DW-SG-01",
+      "titel": "Sonderfall: Fahrtenbuch",
+      "sachverhalt": "Der Fragebogen deckt den Sonderfall nicht ab. Genau ein Hinweis nennt ihn der Kanzlei.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["fahrtenbuch"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallFahrtenbuch": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-SG-02",
+      "titel": "Sonderfall: Einzelbewertung der Fahrten",
+      "sachverhalt": "Der Fragebogen deckt den Sonderfall nicht ab. Genau ein Hinweis nennt ihn der Kanzlei.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["einzelbewertung"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallEinzelbewertung": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-SG-03",
+      "titel": "Sonderfall: Zuzahlung der Person",
+      "sachverhalt": "Der Fragebogen deckt den Sonderfall nicht ab. Genau ein Hinweis nennt ihn der Kanzlei.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["zuzahlung"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallZuzahlung": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-SG-04",
+      "titel": "Sonderfall: Familienheimfahrten",
+      "sachverhalt": "Der Fragebogen deckt den Sonderfall nicht ab. Genau ein Hinweis nennt ihn der Kanzlei.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["heimfahrten"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallHeimfahrten": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-SG-05",
+      "titel": "Sonderfall: Fahrer wird gestellt",
+      "sachverhalt": "Der Fragebogen deckt den Sonderfall nicht ab. Genau ein Hinweis nennt ihn der Kanzlei.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["fahrer"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallFahrer": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-SG-06",
+      "titel": "Sonderfall: Mehrere Personen nutzen das Auto",
+      "sachverhalt": "Der Fragebogen deckt den Sonderfall nicht ab. Genau ein Hinweis nennt ihn der Kanzlei.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["mehrereNutzer"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallMehrereNutzer": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-SG-07",
+      "titel": "Sonderfall: Ladestrom zu Hause",
+      "sachverhalt": "Der Fragebogen deckt den Sonderfall nicht ab. Genau ein Hinweis nennt ihn der Kanzlei.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["ladestrom"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallLadestrom": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-SG-08",
+      "titel": "Sonderfall: Gehaltsumwandlung",
+      "sachverhalt": "Der Fragebogen deckt den Sonderfall nicht ab. Genau ein Hinweis nennt ihn der Kanzlei.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["gehaltsumwandlung"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "sonderfallGehaltsumwandlung": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "DW-SG-09",
+      "titel": "Sonderfall: weniger als fünf Tage vor Ort",
+      "sachverhalt": "Dafür gibt es eigene Hinweise nach den Tagen vor Ort, keinen allgemeinen zum Sonderfall.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["wenigerTage"]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "sonderfallFahrtenbuch",
+          "sonderfallEinzelbewertung",
+          "sonderfallZuzahlung",
+          "sonderfallHeimfahrten",
+          "sonderfallFahrer",
+          "sonderfallMehrereNutzer",
+          "sonderfallLadestrom",
+          "sonderfallGehaltsumwandlung"
+        ]
+      }
+    },
+    {
+      "id": "DW-SG-10",
+      "titel": "Kein Sonderfall",
+      "sachverhalt": "„keiner davon“ allein wird angenommen und bringt keinen Hinweis.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["keine"]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "sonderfallFahrtenbuch",
+          "sonderfallEinzelbewertung",
+          "sonderfallZuzahlung",
+          "sonderfallHeimfahrten",
+          "sonderfallFahrer",
+          "sonderfallMehrereNutzer",
+          "sonderfallLadestrom",
+          "sonderfallGehaltsumwandlung"
+        ]
+      }
+    },
+    {
+      "id": "DW-SG-11",
+      "titel": "„keiner davon“ zusammen mit einem Sonderfall",
+      "herkunft": {
+        "befund": "2026-12-22",
+        "grundlage": "Prüfung der App"
+      },
+      "sachverhalt": "Beides zugleich widerspricht sich und wird abgelehnt.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agSonderfaelle": ["fahrtenbuch", "keine"]
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agSonderfaelle": "Bitte „keiner davon“ nur allein wählen."
+        }
+      }
+    },
+    {
+      "id": "DW-SG-12",
+      "titel": "Listenpreis null",
+      "sachverhalt": "Ein solcher Listenpreis ist meist ein Tippfehler; die Kanzlei bekommt einen Hinweis.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agListenpreis": "0.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "listenpreisUnplausibel": true
+        }
+      }
+    },
+    {
+      "id": "DW-SG-13",
+      "titel": "Listenpreis über 150.000 €",
+      "sachverhalt": "Ein solcher Listenpreis ist meist ein Tippfehler; die Kanzlei bekommt einen Hinweis.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agListenpreis": "150001.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "listenpreisUnplausibel": true
+        }
+      }
+    },
+    {
+      "id": "DW-SG-14",
+      "titel": "Üblicher Listenpreis",
+      "sachverhalt": "Dazu gibt es nichts zu prüfen.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agListenpreis": "48900.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["listenpreisUnplausibel"]
+      }
+    },
+    {
+      "id": "DW-SG-15",
+      "titel": "Listenpreis noch offen",
+      "sachverhalt": "Dazu gibt es nichts zu prüfen.",
+      "antworten": {
+        "arbeitgeber": {}
+      },
+      "erwartet": {
+        "keineHinweise": ["listenpreisUnplausibel"]
+      }
+    },
+    {
+      "id": "DW-SG-16",
+      "titel": "CO2-Ausstoß von 501 g",
+      "sachverhalt": "Mehr als 500 g je km gibt es nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agAntrieb": "plugin",
+            "agCo2": "501"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agCo2": "500"
+        }
+      }
+    },
+    {
+      "id": "DW-SG-17",
+      "titel": "Elektrische Reichweite von 1.501 km",
+      "sachverhalt": "Mehr als 1.500 km werden nicht angenommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agAntrieb": "plugin",
+            "agReichweite": "1501"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agReichweite": "1500"
+        }
+      }
+    },
+    {
+      "id": "DW-SG-18",
+      "titel": "Entfernung von 1.000 km",
+      "sachverhalt": "Mehr als 999 km zur Arbeit werden nicht angenommen.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "entfernungKm": "1000"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "entfernungKm": "999"
+        }
+      }
+    },
+    {
+      "id": "DW-SG-19",
+      "titel": "Entfernung von 999 km",
+      "sachverhalt": "Der höchste Wert wird noch angenommen.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "entfernungKm": "999"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["entfernungKm"]
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 // it rests on (content hashes), what the Kanzlei entered, every value in the order of the program's
 // masks, what was left out and what to check. PDF/A-2u, no script, no attachment, no data pages.
 import fontkit from '@cantoo/fontkit';
-import { PDFDocument } from '@cantoo/pdf-lib';
+import { PDFDocument, type RGB } from '@cantoo/pdf-lib';
 import { APP_VERSION } from '../appInfo';
 import type { AppConfig } from '../logic/appConfig';
 import type { EmployeeMode, ExportMapping } from '../logic/exportMapping';
@@ -12,7 +12,17 @@ import type { LugImport, NeededInput } from '../logic/lugImport';
 import type { FormDefinition, Questionnaire } from '../logic/model';
 import { latestSealed } from '../logic/questionnaire';
 import { formatLocalDateTime } from '../logic/time';
-import { A4, INK, Layout, MARGIN, MUTED, printable, wrap, type PdfFonts } from './pdfWriter';
+import {
+  A4,
+  BOTTOM,
+  INK,
+  Layout,
+  MARGIN,
+  MUTED,
+  printable,
+  wrap,
+  type PdfFonts,
+} from './pdfWriter';
 
 export interface SheetPdfInput {
   questionnaire: Questionnaire;
@@ -31,6 +41,24 @@ export const MODE_TEXT: Readonly<Record<EmployeeMode, string>> = {
   neu: 'neu anlegen',
   vorhanden: 'vorhandenen Mitarbeiter ergänzen',
 };
+
+/** A line on the right of a row: of the value or, smaller, of the note under it. */
+interface SheetLine {
+  text: string;
+  size: number;
+  leading: number;
+  color: RGB;
+}
+
+const LABEL_LEADING = 11.5;
+/** What a row may take under the heading of its mask on a page of its own (`Layout.heading`). */
+const TALLEST_ROW = A4[1] - MARGIN - 8 - BOTTOM - 9.5 * 3;
+
+const rowHeight = (label: readonly string[], valued: readonly SheetLine[]) =>
+  Math.max(
+    valued.reduce((sum, { leading }) => sum + leading, 0),
+    label.length * LABEL_LEADING,
+  ) + 3;
 
 export async function writeSheetPdf(
   input: SheetPdfInput,
@@ -57,6 +85,8 @@ export async function writeSheetPdf(
 
   const layout = new Layout(doc, fonts);
   const small = { size: 8.5, color: MUTED } as const;
+  // A heading takes the first line under it along, so it never ends a page alone.
+  const line = 8.5 * 1.35;
   const { employee } = result;
   layout.text(`Erfassungsblatt ${mapping.title}`, { font: fonts.bold, size: 16, gap: 2 });
   layout.text(
@@ -84,7 +114,7 @@ export async function writeSheetPdf(
     { ...small, gap: 6 },
   );
 
-  layout.heading('Grundlage', 10);
+  layout.heading('Grundlage', 10, line);
   const sealed = definition.roles.filter((role) => latestSealed(questionnaire, role.id)?.seal);
   if (sealed.length === 0) layout.text('Grundlage: noch kein abgeschlossener Teil.', { size: 8.5 });
   for (const role of sealed) {
@@ -95,7 +125,7 @@ export async function writeSheetPdf(
   }
 
   if (input.inputs.length > 0) {
-    layout.heading('Von der Kanzlei eingetragen', 10);
+    layout.heading('Von der Kanzlei eingetragen', 10, line);
     for (const needed of input.inputs) {
       const shown = needed.input.options?.find((o) => o.value === needed.value);
       layout.text(
@@ -110,62 +140,77 @@ export async function writeSheetPdf(
 
   const labelWidth = 220;
   const valueWidth = A4[0] - 2 * MARGIN - labelWidth - 8;
+  const drawRow = (label: readonly string[], valued: readonly SheetLine[]) => {
+    label.forEach((text, i) => {
+      layout.page.drawText(text, {
+        x: MARGIN,
+        y: layout.y - i * LABEL_LEADING,
+        size: 8.5,
+        font: fonts.sans,
+        color: MUTED,
+      });
+    });
+    let y = layout.y;
+    for (const { text, size, leading, color } of valued) {
+      layout.page.drawText(text, { x: MARGIN + labelWidth, y, size, font: fonts.sans, color });
+      y -= leading;
+    }
+    layout.y -= rowHeight(label, valued);
+  };
   let mask: string | undefined;
   for (const row of result.sheet) {
-    if (row.mask !== mask) {
-      mask = row.mask;
-      layout.heading(row.mask.split('|').join(' › '), 9.5);
-    }
     const value = row.problem ? `– (${row.problem})` : row.value || '–';
     const valueLines = wrap(printable(value), fonts.sans, 9, valueWidth);
     const noteLines =
       row.note === undefined
         ? []
         : wrap(printable(`Hinweis: ${row.note}`), fonts.sans, 7.5, valueWidth);
-    const labelLines = wrap(printable(row.field), fonts.sans, 8.5, labelWidth - 6);
-    const height =
-      Math.max(valueLines.length * 12 + noteLines.length * 10, labelLines.length * 11.5) + 3;
-    layout.ensure(height);
-    labelLines.forEach((line, i) => {
-      layout.page.drawText(line, {
-        x: MARGIN,
-        y: layout.y - i * 11.5,
-        size: 8.5,
-        font: fonts.sans,
-        color: MUTED,
-      });
-    });
-    valueLines.forEach((line, i) => {
-      layout.page.drawText(line, {
-        x: MARGIN + labelWidth,
-        y: layout.y - i * 12,
+    const valued: SheetLine[] = [
+      ...valueLines.map((text) => ({
+        text,
         size: 9,
-        font: fonts.sans,
+        leading: 12,
         color: row.problem ? MUTED : INK,
-      });
-    });
-    noteLines.forEach((line, i) => {
-      layout.page.drawText(line, {
-        x: MARGIN + labelWidth,
-        y: layout.y - valueLines.length * 12 - i * 10,
-        size: 7.5,
-        font: fonts.sans,
-        color: MUTED,
-      });
-    });
-    layout.y -= height;
+      })),
+      ...noteLines.map((text) => ({ text, size: 7.5, leading: 10, color: MUTED })),
+    ];
+    const label = (text: string) => wrap(printable(text), fonts.sans, 8.5, labelWidth - 6);
+    const labelLines = label(row.field);
+    // A row stays together; one taller than a page goes on over the next ones, its label repeated
+    // (audit 2026-12-25).
+    const height = rowHeight(labelLines, valued);
+    const start = height > TALLEST_ROW ? rowHeight(labelLines, valued.slice(0, 3)) : height;
+    if (row.mask !== mask) {
+      mask = row.mask;
+      layout.heading(row.mask.split('|').join(' › '), 9.5, start);
+    }
+    layout.ensure(start);
+    let shown = labelLines;
+    for (let at = 0; at < valued.length;) {
+      let end = at + 1;
+      const fits = (to: number) => layout.y - rowHeight(shown, valued.slice(at, to)) >= BOTTOM;
+      while (end < valued.length && fits(end + 1)) end++;
+      drawRow(shown, valued.slice(at, end));
+      at = end;
+      if (at < valued.length) layout.newPage();
+      shown = label(`${row.field} (Fortsetzung)`);
+    }
   }
 
   if (result.problems.length > 0) {
-    layout.heading(`Nicht übertragen – in ${mapping.title} selbst erfassen`, 10);
+    layout.heading(`Nicht übertragen – in ${mapping.title} selbst erfassen`, 10, line);
     for (const problem of result.problems) layout.text(`– ${problem}`, { size: 8.5 });
   }
   if (result.notes.length > 0) {
-    layout.heading('Übertragen, bitte im Importprotokoll prüfen', 10);
+    layout.heading('Übertragen, bitte im Importprotokoll prüfen', 10, line);
     for (const note of result.notes) layout.text(`– ${note}`, { size: 8.5 });
   }
+  if (result.checks.length > 0) {
+    layout.heading('Vorschläge der App – bitte prüfen', 10, line);
+    for (const check of result.checks) layout.text(`– ${check}`, { size: 8.5 });
+  }
   if ((mapping.howTo ?? []).length > 0) {
-    layout.heading('Einspielen', 10);
+    layout.heading('Einspielen', 10, line);
     for (const step of mapping.howTo ?? []) layout.text(step, { size: 8.5 });
   }
 

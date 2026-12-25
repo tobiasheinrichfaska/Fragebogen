@@ -5,6 +5,7 @@ import { describeCondition } from './conditions';
 import { dateOrderProblems, type DateOrderProblem } from './dateOrder';
 import { canonicalize } from './jcs';
 import { Decoder } from './decode';
+import { quotedValue } from './display';
 import {
   activeInfoBlocks,
   fieldStates,
@@ -15,6 +16,8 @@ import {
   missingRequired,
   noticeHash,
   ownerOfField,
+  proposedAsToday,
+  roleLabel,
   roleOf,
   sealableData,
   takenOverValue,
@@ -29,6 +32,7 @@ import { SHA256_HEX } from './hash';
 import type { IssueCode } from './issues';
 import { mergeHashOf } from './mergeRecord';
 import type {
+  FieldDefinition,
   FieldId,
   FieldValue,
   FormDefinition,
@@ -109,7 +113,7 @@ export const TRANSITION_MESSAGES: Readonly<Record<TransitionCode, string>> = {
   invalidReceipt: 'Der Eingangsvermerk ist ungültig.',
   unknownPart: 'Der Eingangsvermerk verweist auf einen Teil, der nicht vorliegt.',
   mustBindPart:
-    'Die gesetzliche Vertretung bestätigt den abgeschlossenen Teil der Person. Dieser Teil fehlt oder ist nicht verknüpft.',
+    'Ihre Unterschrift bestätigt auch den abgeschlossenen Teil der genannten Rolle. Dieser Teil fehlt noch oder ist nicht verknüpft; bitte zuerst dort abschließen.',
   signerNameMissing: 'Der Name der unterschreibenden Person fehlt.',
   fieldNotAvailable:
     'Dieses Feld kann erst ausgefüllt werden, wenn seine Voraussetzung erfüllt ist.',
@@ -214,8 +218,20 @@ function matchesForm(questionnaire: Questionnaire, form: RegisteredForm): boolea
 }
 
 /**
+ * What a sealed version hands to the draft that follows it: every answer but a day proposed as
+ * today — the old date of signing would stand in what is signed anew (audit 2026-12-24).
+ */
+function answersOf(part: Part, form: RegisteredForm): Part['data'] {
+  const data = { ...part.data };
+  for (const field of fieldsOfRole(form.definition, part.role)) {
+    if (proposedAsToday(field)) Reflect.deleteProperty(data, field.id);
+  }
+  return data;
+}
+
+/**
  * Opens a draft for the role. The first version starts with the form's preselected answers; after
- * an earlier seal the draft starts from that version's data (new version).
+ * an earlier seal the draft starts from that version's answers (new version, `answersOf`).
  */
 export function startPart(
   questionnaire: Questionnaire,
@@ -226,9 +242,9 @@ export function startPart(
   if (!roleOf(form.definition, role)) return refuse('unknownRole', [role]);
   if (currentPart(questionnaire, role)?.status === 'draft') return refuse('draftExists', [role]);
   const previous = latestSealed(questionnaire, role);
-  // A new version starts from what the role signed — answers, every one; the first version starts
-  // with the form's preselections, marked as such (Part.preset).
-  const data = previous ? { ...previous.data } : initialData(form.definition, role);
+  // What the role signed are answers, every one; the first version starts with the form's
+  // preselections, marked as such (Part.preset).
+  const data = previous ? answersOf(previous, form) : initialData(form.definition, role);
   const preset = previous ? {} : Object.fromEntries(Object.keys(data).map((id) => [id, 'initial']));
   const draft = withPreset(
     { role, status: 'draft', data },
@@ -345,7 +361,13 @@ export function setValue(
     return refuse('fixedByOtherRole', [fieldId, fixed.from]);
   }
   // Input is only possible once the field's precondition holds; clearing is always allowed.
-  if (value.value !== null && visibility(form.definition, role, draft.data).get(fieldId) !== true) {
+  // Without a condition of its own it is always available: a takeover sets hundreds of fields.
+  const always = field.showIf === undefined && field.fromRole?.onlyTaken !== true;
+  if (
+    value.value !== null &&
+    !always &&
+    visibility(form.definition, role, draft.data).get(fieldId) !== true
+  ) {
     const condition = field.showIf;
     const reason = condition
       ? `erst wenn ${describeCondition(condition, fieldsById(form.definition))}`
@@ -363,7 +385,7 @@ export function setValue(
   const [misordered] = dateOrderProblems(form.definition, role, updated.data, fieldId);
   if (misordered) return refuse('dateOrder', dateOrderDetail(misordered));
   const versions = [...versionsOf(questionnaire, role)];
-  // An answer ends "Weiß ich gerade nicht"; clearing a field keeps the mark.
+  // An answer ends "Vorerst überspringen"; clearing a field keeps the mark.
   versions[versions.length - 1] =
     value.value === null
       ? updated
@@ -407,7 +429,7 @@ export function fixedByOtherRoles(
 
 /**
  * Copies what other roles decide or propose (fromRole) into the role's draft, as the latest sealed
- * part of that role says, and ends "Weiß ich gerade nicht" on them. A copy is marked as such
+ * part of that role says, and ends "Vorerst überspringen" on them. A copy is marked as such
  * (Part.preset `otherRole`) and follows its source while nobody changes it: a newer value replaces
  * it, a value the source no longer gives takes it out again (`withdrawn`) — so a role that took
  * its seal back and changed its answer leaves no stale copy behind. A decision (fixed) replaces
@@ -437,7 +459,9 @@ export function adoptFromOtherRoles(
     const before = data[id];
     const copy = preset[id] === 'otherRole';
     if (source === undefined || source === null) {
-      if (copy) {
+      // A never asked field holds nothing but what was taken over — also in a new version, which
+      // starts from the signed data without the marks.
+      if (copy || (field.fromRole.onlyTaken === true && before !== undefined)) {
         Reflect.deleteProperty(data, id);
         Reflect.deleteProperty(preset, id);
         withdrawn.push(id);
@@ -467,6 +491,40 @@ export function adoptFromOtherRoles(
 }
 
 /**
+ * What an adoption changed in the role's draft, as the person reads it. `data`: the draft as it
+ * stands now — a field changed again since is left out.
+ */
+export function adoptionNotes(
+  adoption: ReturnType<typeof adoptFromOtherRoles>,
+  definition: FormDefinition,
+  role: RoleId,
+  data: Part['data'] | undefined = currentPart(adoption.questionnaire, role)?.data,
+): string[] {
+  const fields = fieldsById(definition);
+  const adopted = currentPart(adoption.questionnaire, role)?.data ?? {};
+  const note = (id: FieldId, text: (field: FieldDefinition) => string): string[] => {
+    const field = fields.get(id);
+    return field && sameValue(data?.[id] ?? null, adopted[id] ?? null) ? [text(field)] : [];
+  };
+  return [
+    ...adoption.replaced.flatMap((id) =>
+      note(
+        id,
+        (field) =>
+          `Aus dem abgeschlossenen Teil der anderen Station übernommen: „${field.label}“ ist jetzt „${quotedValue(field, adopted[id] ?? null)}“.`,
+      ),
+    ),
+    ...adoption.withdrawn.flatMap((id) =>
+      note(id, (field) => {
+        const from = field.fromRole?.role;
+        const label = from === undefined ? '' : roleLabel(definition, from);
+        return `Der Teil „${label}“ gibt „${field.label}“ nicht mehr vor; die übernommene Angabe ist entfernt.`;
+      }),
+    ),
+  ];
+}
+
+/**
  * The role's confirmed notices in its draft (see Part.acknowledged); without a draft nothing
  * changes — a sealed part carries its notices in the seal.
  */
@@ -492,7 +550,7 @@ function withDeferred(part: Part, deferred: readonly FieldId[]): Part {
 }
 
 /**
- * "Weiß ich gerade nicht": puts an available, unanswered question of the role's draft back. The
+ * "Vorerst überspringen": puts an available, unanswered question of the role's draft back. The
  * interview moves on and lists it again before signing; a required question must still be
  * answered then. The mark lives in the draft only (it survives saving the interim state) and is
  * never sealed.
@@ -553,8 +611,8 @@ export function leaveQuestionEmpty(
 
 /**
  * Withdraws the role's latest seal before it was passed on ("Unterschrift zurücknehmen"): the sealed
- * version becomes a draft again with its data, the old signature is dropped and no version chain is
- * created. Refused once anything relies on that version — another part's receipt note or a station's
+ * version becomes a draft again with its answers (`answersOf`), the old signature is dropped and no
+ * version chain is created. Refused once anything relies on that version — another part's receipt note or a station's
  * receipt; a change must then be signed as a new version (startPart).
  */
 export function reopenPart(
@@ -584,7 +642,7 @@ export function reopenPart(
       .map((receipt) => receipt.station),
   ];
   if (users.length > 0) return refuse('versionInUse', users);
-  const draft: Part = { role, status: 'draft', data: { ...last.data } };
+  const draft: Part = { role, status: 'draft', data: answersOf(last, form) };
   return done(withVersions(questionnaire, role, [...versions.slice(0, -1), draft]));
 }
 

@@ -16,6 +16,11 @@ export const QR_ERROR_CORRECTION = 'M';
  */
 export const QR_GAP_MODULES = 12;
 const MAX_CELLS = 60;
+/** Dark or not: below the share of the paper's grey (darkMask), in a second cut below the mid-grey. */
+const MID_GREY = 128;
+const DARK_SHARE = 0.65;
+/** Blocks along the image's shorter side, each with a paper grey of its own. */
+const PAPER_BLOCKS = 12;
 
 /** true = dark module; rows of the square matrix without quiet zone. */
 export function qrMatrix(payload: Uint8Array): boolean[][] {
@@ -44,30 +49,53 @@ interface Box {
 
 /** All distinct QR payloads in an image (RGBA). */
 export function readQrCodes(image: RgbaImage): Uint8Array[] {
-  const dark = darkMask(image);
-  const found: Uint8Array[] = [];
-  const add = (payload: Uint8Array) => {
-    if (!found.some((known) => sameBytes(known, payload))) found.push(payload);
-  };
-  for (const cell of cells(dark, image.width, image.height).slice(0, MAX_CELLS)) {
-    const code = decodeCell(image, dark, cell);
-    if (code) add(code);
-  }
-  if (found.length === 0) {
-    const code = decode(crop(image, { left: 0, top: 0, width: image.width, height: image.height }));
-    if (code) add(code);
-  }
-  return found;
+  const grey = greyOf(image);
+  const dark = darkMask(grey, image.width, image.height);
+  const read = readCells(image, dark, []);
+  // Pale print can lie above the share of the paper's grey and still below the mid-grey, on an
+  // unevenly lit or printed page some codes only. What the first cut read is not read again.
+  const plain = Uint8Array.from(grey, (value) => (value < MID_GREY ? 1 : 0));
+  if (!sameBytes(plain, dark)) read.push(...readCells(image, plain, read));
+  const found = read
+    .map(({ code }) => code)
+    .filter((code, i, all) => all.findIndex((other) => sameBytes(other, code)) === i);
+  if (found.length > 0) return found;
+  const code = decode(crop(image, { left: 0, top: 0, width: image.width, height: image.height }));
+  return code ? [code] : [];
+}
+
+interface ReadCell {
+  box: Box;
+  code: Uint8Array;
+}
+
+/** The codes of the cells the image falls into along the white of `dark`, but for those `known`. */
+function readCells(image: RgbaImage, dark: Uint8Array, known: readonly ReadCell[]): ReadCell[] {
+  return cells(dark, image.width, image.height)
+    .slice(0, MAX_CELLS)
+    .filter((cell) => !known.some(({ box }) => holdsCentre(box, cell)))
+    .flatMap((box) => {
+      const code = decodeCell(image, dark, box);
+      return code ? [{ box, code }] : [];
+    });
+}
+
+/** Whether both boxes show the same code; their margins may overlap those of the codes beside. */
+function holdsCentre(box: Box, cell: Box): boolean {
+  const x = cell.left + cell.width / 2 - box.left;
+  const y = cell.top + cell.height / 2 - box.top;
+  return x >= 0 && x < box.width && y >= 0 && y < box.height;
 }
 
 /**
- * One cell, four ways: as it is (jsQR binarises locally), in black and white by the image's
- * mid-grey, at half size, enlarged by half. On full-page scans at 200, 300 and 600 dpi each of the
+ * One cell, four ways: as it is (jsQR binarises locally), in black and white
+ * (darkMask), at half size, enlarged by half. On full-page scans at 200, 300 and 600 dpi each of the
  * first three alone missed codes, the three together none of 330 (probe 2026-11-08;
  * tests/io/qrScan.test.ts). Photos with about four pixels per module still lost a code now and then
  * (MT-35 on the Kanzlei PC, 2026-11-14: 11 of 12): jsQR samples the modules at a phase that falls
  * on their edges; enlarged by half, all 39 such codes of a sweep from 2 to 4 pixels per point were
- * read (tests/io/qr.test.ts).
+ * read (one-off probe 2026-11-14, not a test). src/io/qr.test.ts keeps six fixed cases and one code
+ * swept from 3.5 to 4.5 pixels per module.
  */
 function decodeCell(image: RgbaImage, dark: Uint8Array, box: Box): Uint8Array | undefined {
   const cell = crop(image, box);
@@ -170,16 +198,57 @@ function enlarged(image: RgbaImage, factor: number): RgbaImage {
   return { data, width, height };
 }
 
-/** 1 for a dark pixel (luminance below the image's mid-grey), 0 otherwise. */
-function darkMask(image: RgbaImage): Uint8Array {
-  const { data, width, height } = image;
-  const mask = new Uint8Array(width * height);
-  for (let i = 0; i < mask.length; i++) {
-    const luminance =
+/** The luminance of every pixel. */
+function greyOf({ data, width, height }: RgbaImage): Float32Array {
+  const grey = new Float32Array(width * height);
+  for (let i = 0; i < grey.length; i++) {
+    grey[i] =
       0.299 * (data[i * 4] ?? 255) +
       0.587 * (data[i * 4 + 1] ?? 255) +
       0.114 * (data[i * 4 + 2] ?? 255);
-    mask[i] = luminance < 128 ? 1 : 0;
+  }
+  return grey;
+}
+
+/**
+ * 1 for a dark pixel, 0 otherwise. Dark is measured against the paper around the pixel: on a dim or
+ * half-shaded photo the paper itself lies below the mid-grey (audit 2026-12-23), so each block takes
+ * its brightest pixel as the paper. At a shadow's edge the darker neighbour block counts. A block
+ * without any paper (ink, a dark table) is measured against half the brightest of the image instead,
+ * so it stays dark. On paper darker than about 197 the limit lies below the mid-grey, so pale print
+ * there may be missed (readQrCodes therefore also cuts at the mid-grey).
+ */
+function darkMask(grey: Float32Array, width: number, height: number): Uint8Array {
+  const side = Math.max(1, Math.ceil(Math.min(width, height) / PAPER_BLOCKS));
+  const columns = Math.ceil(width / side);
+  const rows = Math.ceil(height / side);
+  const paper = new Float32Array(columns * rows);
+  let brightest = 0;
+  for (let y = 0, i = 0; y < height; y++) {
+    const row = Math.floor(y / side) * columns;
+    for (let x = 0; x < width; x++, i++) {
+      const luminance = grey[i] ?? 255;
+      const block = row + Math.floor(x / side);
+      if (luminance > (paper[block] ?? 0)) paper[block] = luminance;
+      if (luminance > brightest) brightest = luminance;
+    }
+  }
+  const limits = paper.map((_, block) => {
+    const [column, row] = [block % columns, Math.floor(block / columns)];
+    let around = brightest;
+    for (let r = Math.max(0, row - 1); r <= Math.min(rows - 1, row + 1); r++) {
+      for (let c = Math.max(0, column - 1); c <= Math.min(columns - 1, column + 1); c++) {
+        around = Math.min(around, paper[r * columns + c] ?? brightest);
+      }
+    }
+    return DARK_SHARE * Math.max(around, brightest / 2);
+  });
+  const mask = new Uint8Array(width * height);
+  for (let y = 0, i = 0; y < height; y++) {
+    const row = Math.floor(y / side) * columns;
+    for (let x = 0; x < width; x++, i++) {
+      mask[i] = (grey[i] ?? 255) < (limits[row + Math.floor(x / side)] ?? MID_GREY) ? 1 : 0;
+    }
   }
   return mask;
 }

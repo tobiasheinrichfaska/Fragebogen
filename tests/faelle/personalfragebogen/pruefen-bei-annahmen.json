@@ -1,0 +1,376 @@
+{
+  "titel": "„Prüfen“, wo ein Vorschlag auf einer Annahme beruht",
+  "herkunft": {
+    "befund": "2026-12-25"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Studentin im Urlaubssemester": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": true,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Werkstudentenjob, 18 Stunden, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "Arbeitnehmerin, 59 Jahre, Abitur, ohne Berufsabschluss": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1966-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "schulabschluss": "abitur",
+        "berufsabschluss": "ohne"
+      }
+    },
+    "Altersteilzeit im Blockmodell, vorher 40 Stunden": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "altersteilzeit",
+        "agBav": "keine",
+        "agKldb": "73282",
+        "agArbeitnehmerueberlassung": false,
+        "agAtzModell": "block",
+        "agAtzVon": "2026-01-01",
+        "agAtzBis": "2030-12-31",
+        "agAtzVorherStunden": "40.00"
+      }
+    },
+    "Arbeitnehmerin in der Elternzeit, Stelle ruht ohne Entgelt, ein Minijob mit 300 €": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": true,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2020-01-01",
+            "jobEntgeltMonat": "0.00"
+          },
+          {
+            "rowId": "r2",
+            "jobArt": "minijob",
+            "jobSeit": "2025-06-01",
+            "jobEntgeltMonat": "300.00"
+          }
+        ]
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ANN-01",
+      "titel": "Werkstudentin im Urlaubssemester",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Rundschreiben Studenten und Praktikanten 2016, Tz. A 1.2.2 und A 1.3"
+      },
+      "sachverhalt": "In der Regel studiert sie in dieser Zeit nicht: 101. Studiert sie doch, gilt 106. „Prüfen“ steht bei Kranken-, Arbeitslosen- und Pflegeversicherung, nicht bei der Rentenversicherung, die in jedem Fall anfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Urlaubssemester"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["klären, ob sie", "nicht studiert; sonst kann 106 gelten"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": [
+              "KV 1: Ob die Werkstudentenregel gilt, ist offen (siehe Personengruppe) – gilt sie, 0; sonst allgemeiner Beitrag. (prüfen)",
+              "RV 1: Rentenversicherungspflichtig: voller Beitrag. AV",
+              "AV 1: Ob die Werkstudentenregel gilt, ist offen (siehe Personengruppe) – gilt sie, 0; sonst voller Beitrag. (prüfen)",
+              "PV 1: Ob die Werkstudentenregel gilt, ist offen (siehe Personengruppe) – gilt sie, 0; sonst voller Beitrag. (prüfen)"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ANN-02",
+      "titel": "Werkstudentin in der Promotion",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Rundschreiben Studenten und Praktikanten 2016, Tz. A 1.2.2 und A 1.3"
+      },
+      "sachverhalt": "Nach dem Abschluss gilt die Werkstudentenregel nicht: 101. Hat sie den Abschluss noch nicht, gilt 106. „Prüfen“ wie im Urlaubssemester.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Urlaubssemester",
+          "antworten": {
+            "studienArt": "promotion",
+            "urlaubssemester": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["klären, ob die Person den Abschluss schon hat", "kann 106 gelten"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": [
+              "KV 1: Ob die Werkstudentenregel gilt, ist offen (siehe Personengruppe) – gilt sie, 0; sonst allgemeiner Beitrag. (prüfen)",
+              "RV 1: Rentenversicherungspflichtig: voller Beitrag. AV",
+              "AV 1: Ob die Werkstudentenregel gilt, ist offen (siehe Personengruppe) – gilt sie, 0; sonst voller Beitrag. (prüfen)",
+              "PV 1: Ob die Werkstudentenregel gilt, ist offen (siehe Personengruppe) – gilt sie, 0; sonst voller Beitrag. (prüfen)"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ANN-03",
+      "titel": "Altersteilzeit im Blockmodell, vorher 40 Stunden",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "BA, Schlüsselverzeichnis zum Tätigkeitsschlüssel, 3.5; DEÜV Anlage 5"
+      },
+      "sachverhalt": "Ob 40 Stunden im Betrieb die volle Arbeitszeit waren, weiß die App nicht: Vollzeit (letzte Stelle 1) mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, 59 Jahre, Abitur, ohne Berufsabschluss"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Blockmodell, vorher 40 Stunden"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "????????1",
+            "pruefen": true,
+            "nennt": [
+              "Ab 40 Wochenstunden vorher ist Vollzeit angenommen",
+              "volle Arbeitszeit war; sonst 2. (prüfen)"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ANN-04",
+      "titel": "Altersteilzeit im Blockmodell, vorher 38 Stunden",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "BA, Schlüsselverzeichnis zum Tätigkeitsschlüssel, 3.5; DEÜV Anlage 5"
+      },
+      "sachverhalt": "Auch 38 Stunden können die volle Arbeitszeit sein: „prüfen“, sonst letzte Stelle 2.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, 59 Jahre, Abitur, ohne Berufsabschluss"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Blockmodell, vorher 40 Stunden",
+          "antworten": {
+            "agAtzVorherStunden": "38.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "????????1",
+            "pruefen": true,
+            "nennt": ["weniger als 40 Wochenstunden", "sonst 2. (prüfen)"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ANN-05",
+      "titel": "Zweiter Minijob mit 200 € in der Elternzeit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4; § 8 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Die ruhende Stelle zählt nicht, die Minijobs mit zusammen 500 € bleiben Minijobs. Arbeitet die Person in der Stelle doch weiter, ändert sich das: „prüfen“ in allen Zweigen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin in der Elternzeit, Stelle ruht ohne Entgelt, ein Minijob mit 300 €"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true,
+            "nennt": [
+              "arbeitet die Person dort in Teilzeit weiter, zählt sie – bitte prüfen",
+              "innerhalb der Geringfügigkeitsgrenze von 603,00 €"
+            ]
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": [
+              "(§ 249b SGB V). (prüfen)",
+              "Befreiung nur auf Antrag). (prüfen)",
+              "(§ 27 Abs. 2 SGB III). (prüfen)",
+              "PV 0: Minijob: keine Beiträge"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ANN-06",
+      "titel": "Zweiter Minijob mit 500 € in der Elternzeit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4; § 8 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Zusammen 800 €: versicherungspflichtig. Arbeitet die Person in der ruhenden Stelle weiter, bleibt dieser Minijob in der Arbeitslosenversicherung frei: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin in der Elternzeit, Stelle ruht ohne Entgelt, ein Minijob mit 300 €"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": [
+              "AV 1: Arbeitslosenversicherungspflichtig: voller Beitrag. (prüfen)",
+              "dann 0 (§ 27 Abs. 2 SGB III)"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ANN-07",
+      "titel": "Einziger Minijob in der Elternzeit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4; § 8 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Der erste Minijob bleibt frei, ob die Stelle ruht oder nicht: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin in der Elternzeit, Stelle ruht ohne Entgelt, ein Minijob mit 300 €",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "0.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

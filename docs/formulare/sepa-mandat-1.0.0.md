@@ -16,11 +16,11 @@
 
 ## Rollen
 
-| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext |
-| --- | --- | --- | --- | --- |
-| Kanzlei (Zahlungsempfänger) (kanzlei) | keine | immer | – | Wir legen das Lastschriftmandat mit diesen Angaben zum Zahlungsempfänger und zum Vertrag vor. |
-| Kontoinhaberin oder Kontoinhaber (kontoinhaber) | Pflicht | immer | – | Ich erteile das SEPA-Basislastschriftmandat mit den Angaben oben. |
-| Zweite Kontoinhaberin oder zweiter Kontoinhaber (mitinhaber) | Pflicht | nur wenn „Zweite Unterschrift nötig“ mit „Ja“ beantwortet ist (nach dem abgeschlossenen Teil, der das angibt)<br>Warum: Dürfen über das Konto nur beide Inhaber gemeinsam verfügen, braucht auch das Mandat beide Unterschriften. | aus „Ihr Vor- und Familienname“ | Ich erteile das SEPA-Basislastschriftmandat mit den Angaben oben. |
+| Rolle | Unterschrift | Erforderlich | Name der unterzeichnenden Person | Bestätigungstext | Überschrift beim Ausfüllen |
+| --- | --- | --- | --- | --- | --- |
+| Kanzlei (Zahlungsempfänger) (kanzlei) | keine | immer | – | Wir legen das Lastschriftmandat mit diesen Angaben zum Zahlungsempfänger und zum Vertrag vor. | Angaben des Zahlungsempfängers |
+| Kontoinhaberin oder Kontoinhaber (kontoinhaber) | Pflicht | immer | – | Ich erteile das SEPA-Basislastschriftmandat mit den Angaben oben. | Mandat der Kontoinhaberin oder des Kontoinhabers |
+| Zweite Kontoinhaberin oder zweiter Kontoinhaber (mitinhaber) | Pflicht | nur wenn „Zweite Unterschrift nötig“ mit „Ja“ beantwortet ist (nach dem abgeschlossenen Teil, der das angibt)<br>Warum: Dürfen über das Konto nur beide Inhaber gemeinsam verfügen, braucht auch das Mandat beide Unterschriften. | aus „Ihr Vor- und Familienname“ | Ich erteile das SEPA-Basislastschriftmandat mit den Angaben oben. | Mandat der zweiten Kontoinhaberin oder des zweiten Kontoinhabers |
 
 ## Felder
 
@@ -124,7 +124,7 @@
 
 ## Abhängigkeiten
 
-Eingerückte Angaben beruhen auf der Angabe darüber und werden direkt nach ihr abgefragt. Fällt die Voraussetzung später weg, bleibt die Antwort bis zur Unterschrift erhalten (sie kommt zurück, wenn die Voraussetzung wieder gilt), wird aber nicht mit unterschrieben.
+Eingerückte Angaben beruhen auf der Angabe darüber und werden erst abgefragt, wenn diese sie öffnet, in der Reihenfolge des Formulars. Fällt die Voraussetzung später weg, bleibt die Antwort bis zur Unterschrift erhalten (sie kommt zurück, wenn die Voraussetzung wieder gilt), wird aber nicht mit unterschrieben.
 
 - Kontoinhaber (Kanzlei (Zahlungsempfänger); unabhängig)
 - Von der Kanzlei eingetragen (Kanzlei (Zahlungsempfänger); unabhängig)

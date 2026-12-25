@@ -1,0 +1,1837 @@
+{
+  "titel": "Schlüssel zur Kranken- und Pflegeversicherung: Selbständige, nicht Versicherte, ohne Krankengeld, unter zehn Wochen",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Selbständige im Hauptberuf": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "selbstaendig",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "selbstHauptberuf": true
+      }
+    },
+    "Rentnerin mit Altersvollrente": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1957-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Rentnerin vor der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1963-01-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll"
+      }
+    },
+    "Pension wegen Dienstunfähigkeit": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "dienstunfaehigkeit",
+        "beamtBeihilfe": false
+      }
+    },
+    "Arbeitslose mit Arbeitslosengeld": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitslos",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "leistungArbeitslos": "arbeitslosengeld"
+      }
+    },
+    "Privat Versicherte mit zweiter Hauptbeschäftigung": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "pkvBestand2002": "nein",
+        "gkvLetzte5Jahre": "ja",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "5000.00"
+          }
+        ]
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Freiwilliges Praktikum": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Vor- oder Nachpraktikum, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtVorNach",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Aushilfe über fünf Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "90",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-31"
+      }
+    },
+    "Erhöhung auf 7.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "aenderung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "7000.00",
+        "agUeberJaeg": true,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agFirmenzahler": "unbekannt"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-KV-01",
+      "titel": "Selbständigkeit neben der Stelle: gesetzlich",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 5 SGB V"
+      },
+      "sachverhalt": "Selbständige im Hauptberuf, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Wer hauptberuflich selbständig ist, ist nicht krankenversicherungspflichtig (KV und PV 0); nebenberuflich ändert sich nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die hauptberufliche Selbständigkeit blieb bei KV und PV unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-02",
+      "titel": "Selbständigkeit neben der Stelle: privat",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 5 SGB V"
+      },
+      "sachverhalt": "Selbständige im Hauptberuf, geboren am 17.05.1990, privat krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Wer hauptberuflich selbständig ist, ist nicht krankenversicherungspflichtig (KV und PV 0); nebenberuflich ändert sich nichts.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KV-03",
+      "titel": "Selbständigkeit neben der Stelle: nur nebenbei selbständig",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 5 SGB V"
+      },
+      "sachverhalt": "Selbständige im Nebenberuf, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Wer hauptberuflich selbständig ist, ist nicht krankenversicherungspflichtig (KV und PV 0); nebenberuflich ändert sich nichts.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf",
+          "antworten": {
+            "selbstHauptberuf": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KV-04",
+      "titel": "Selbständigkeit neben der Stelle: im Minijob bleibt es bei 6",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 5 SGB V"
+      },
+      "sachverhalt": "Selbständige im Hauptberuf, geboren am 17.05.1990, gesetzlich krankenversichert. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Wer hauptberuflich selbständig ist, ist nicht krankenversicherungspflichtig (KV und PV 0); nebenberuflich ändert sich nichts.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KV-05",
+      "titel": "Pension wegen Dienstunfähigkeit: gesetzlich, ohne Beihilfe",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 2, § 243 SGB V"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1990, gesetzlich krankenversichert. Bezieht eine Pension wegen Dienstunfähigkeit, ohne Beihilfe. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Neben einer Pension wegen Dienstunfähigkeit gibt es kein Krankengeld: ermäßigter Beitrag (KV 3). Mit Beihilfe besteht keine KV-Pflicht.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Dienstunfähigkeit"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der ermäßigte Beitrag wurde nicht vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-06",
+      "titel": "Pension wegen Dienstunfähigkeit: mit Beihilfe",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 2, § 243 SGB V"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1990, gesetzlich krankenversichert. Bezieht eine Pension wegen Dienstunfähigkeit, mit Beihilfe. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Neben einer Pension wegen Dienstunfähigkeit gibt es kein Krankengeld: ermäßigter Beitrag (KV 3). Mit Beihilfe besteht keine KV-Pflicht.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Dienstunfähigkeit",
+          "antworten": {
+            "beamtBeihilfe": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KV-07",
+      "titel": "Praktikum unter zehn Wochen: Vorpraktikum, „befristet“ verneint",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Schule beendet, geboren am 17.05.1990, gesetzlich krankenversichert. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 11.04.2026 („befristet“ verneint), 900 € im Monat, 18 Wochenstunden. Endet das Praktikum in weniger als zehn Wochen, gilt der ermäßigte Beitrag (KV 3, prüfen), auch wenn „befristet“ verneint ist; ab zehn Wochen KV 1.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "status": "schulende",
+            "artLautVereinbarung": "praktikum"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agPraktikumBis": "2026-04-11"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Das Ende des Praktikums blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "105",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-08",
+      "titel": "Praktikum unter zehn Wochen: Vorpraktikum, als befristet angegeben",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Schule beendet, geboren am 17.05.1990, gesetzlich krankenversichert. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 11.04.2026, 900 € im Monat, 18 Wochenstunden. Endet das Praktikum in weniger als zehn Wochen, gilt der ermäßigte Beitrag (KV 3, prüfen), auch wenn „befristet“ verneint ist; ab zehn Wochen KV 1.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "status": "schulende",
+            "artLautVereinbarung": "praktikum"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agBefristet": true,
+            "agPraktikumBis": "2026-04-11",
+            "agBefristetBis": "2026-04-11"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KV-09",
+      "titel": "Praktikum unter zehn Wochen: freiwillig, arbeitslos gemeldet",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert. Freiwilliges Praktikum ab 01.03.2026 bis 11.04.2026, 900 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Arbeitslose sind berufsmäßig beschäftigt: Das kurze Praktikum ist nicht kurzfristig (101 statt 110, prüfen); unter zehn Wochen gilt der ermäßigte Beitrag (KV 3).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld",
+          "antworten": {
+            "artLautVereinbarung": "praktikum"
+          },
+          "ohne": ["leistungArbeitslos"]
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum",
+          "antworten": {
+            "agMonatsentgelt": "900.00",
+            "agPraktikumBis": "2026-04-11"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Berufsmäßigkeit blieb unbeachtet: 110 wurde vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-10",
+      "titel": "Praktikum unter zehn Wochen: privat versichert ohne Grund für Versicherungsfreiheit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Schule beendet, geboren am 17.05.1990, privat krankenversichert. In den letzten fünf Jahren gesetzlich versichert. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 11.04.2026 („befristet“ verneint), 900 € im Monat, 18 Wochenstunden. Endet das Praktikum in weniger als zehn Wochen, gilt der ermäßigte Beitrag (KV 3, prüfen), auch wenn „befristet“ verneint ist; ab zehn Wochen KV 1.",
+      "antworten": {
+        "person": {
+          "wie": "Privat Versicherte mit zweiter Hauptbeschäftigung",
+          "antworten": {
+            "status": "schulende",
+            "artLautVereinbarung": "praktikum",
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["elternzeitAnderswo", "weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agPraktikumBis": "2026-04-11"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Das Ende des Praktikums blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "105",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-11",
+      "titel": "Praktikum unter zehn Wochen: genau zehn Wochen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Schule beendet, geboren am 17.05.1990, gesetzlich krankenversichert. Vorgeschriebenes Vor- oder Nachpraktikum ab 01.03.2026 bis 09.05.2026 („befristet“ verneint), 900 € im Monat, 18 Wochenstunden. Endet das Praktikum in weniger als zehn Wochen, gilt der ermäßigte Beitrag (KV 3, prüfen), auch wenn „befristet“ verneint ist; ab zehn Wochen KV 1.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "status": "schulende",
+            "artLautVereinbarung": "praktikum"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agPraktikumBis": "2026-05-09"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KV-12",
+      "titel": "Kein Anspruch auf Krankengeld: Altersvollrente, privat, zuletzt gesetzlich",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 1, § 243 SGB V"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1957, privat krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. In den letzten fünf Jahren gesetzlich versichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Wer eine Altersvollrente, eine volle Erwerbsminderungsrente oder eine Pension bezieht, hat keinen Anspruch auf Krankengeld: ermäßigter Beitrag (KV 3), auch wenn die Versicherungspflicht selbst zu prüfen ist.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "gkvLetzte5Jahre": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der allgemeine statt des ermäßigten Beitrags wurde vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-13",
+      "titel": "Kein Anspruch auf Krankengeld: Altersvollrente, nicht versichert",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 1, § 243 SGB V"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1957, zurzeit nicht krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Wer eine Altersvollrente, eine volle Erwerbsminderungsrente oder eine Pension bezieht, hat keinen Anspruch auf Krankengeld: ermäßigter Beitrag (KV 3), auch wenn die Versicherungspflicht selbst zu prüfen ist.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "krankenversicherung": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der allgemeine statt des ermäßigten Beitrags wurde vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-14",
+      "titel": "Kein Anspruch auf Krankengeld: Altersvollrente, Änderung über die JAEG",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 1, § 243 SGB V"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1957, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Zahlungsweg unbekannt). Wer eine Altersvollrente, eine volle Erwerbsminderungsrente oder eine Pension bezieht, hat keinen Anspruch auf Krankengeld: ermäßigter Beitrag (KV 3), auch wenn die Versicherungspflicht selbst zu prüfen ist.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "Erhöhung auf 7.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der allgemeine statt des ermäßigten Beitrags wurde vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "9321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-15",
+      "titel": "Kein Anspruch auf Krankengeld: Altersvollrente, privat, weiterer Minijob neben der Hauptbeschäftigung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 1, § 243 SGB V"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1957, privat krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. In den letzten fünf Jahren gesetzlich versichert. Daneben: versicherungspflichtige Beschäftigung mit 3.000 € im Monat seit 01.01.2025; Minijob mit 300 € im Monat seit 01.02.2025. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Wer eine Altersvollrente, eine volle Erwerbsminderungsrente oder eine Pension bezieht, hat keinen Anspruch auf Krankengeld: ermäßigter Beitrag (KV 3), auch wenn die Versicherungspflicht selbst zu prüfen ist.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "gkvLetzte5Jahre": "ja",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Laden",
+                "jobArt": "minijob",
+                "jobSeit": "2025-02-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3301",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der allgemeine statt des ermäßigten Beitrags wurde vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "1301",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-16",
+      "titel": "Kein Anspruch auf Krankengeld: Altersvollrente, gesetzlich, weiterer Minijob hebt über die JAEG",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 1, § 243 SGB V"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1957, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Daneben: versicherungspflichtige Beschäftigung mit 6.400 € im Monat seit 01.01.2025; Minijob mit 300 € im Monat seit 01.02.2025. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Wer eine Altersvollrente, eine volle Erwerbsminderungsrente oder eine Pension bezieht, hat keinen Anspruch auf Krankengeld: ermäßigter Beitrag (KV 3), auch wenn die Versicherungspflicht selbst zu prüfen ist.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6400.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Laden",
+                "jobArt": "minijob",
+                "jobSeit": "2025-02-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3301",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der allgemeine statt des ermäßigten Beitrags wurde vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "1301",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-17",
+      "titel": "Kein Anspruch auf Krankengeld: Rente wegen voller Erwerbsminderung, nicht versichert",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 1, § 243 SGB V"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1990, zurzeit nicht krankenversichert. Bezieht eine Rente wegen voller Erwerbsminderung. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Wer eine Altersvollrente, eine volle Erwerbsminderungsrente oder eine Pension bezieht, hat keinen Anspruch auf Krankengeld: ermäßigter Beitrag (KV 3), auch wenn die Versicherungspflicht selbst zu prüfen ist.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "krankenversicherung": "keine",
+            "rentenart": "emVoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der allgemeine statt des ermäßigten Beitrags wurde vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-18",
+      "titel": "Kein Anspruch auf Krankengeld: Pension wegen Dienstunfähigkeit ohne Beihilfe, privat",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 1, § 243 SGB V"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1990, privat krankenversichert. Bezieht eine Pension wegen Dienstunfähigkeit, ohne Beihilfe. In den letzten fünf Jahren gesetzlich versichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Wer eine Altersvollrente, eine volle Erwerbsminderungsrente oder eine Pension bezieht, hat keinen Anspruch auf Krankengeld: ermäßigter Beitrag (KV 3), auch wenn die Versicherungspflicht selbst zu prüfen ist.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Dienstunfähigkeit",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "gkvLetzte5Jahre": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der allgemeine statt des ermäßigten Beitrags wurde vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-19",
+      "titel": "Kein Anspruch auf Krankengeld: ohne Rente, privat: allgemeiner Beitrag",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 1, § 243 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, privat krankenversichert. In den letzten fünf Jahren gesetzlich versichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Wer eine Altersvollrente, eine volle Erwerbsminderungsrente oder eine Pension bezieht, hat keinen Anspruch auf Krankengeld: ermäßigter Beitrag (KV 3), auch wenn die Versicherungspflicht selbst zu prüfen ist.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "gkvLetzte5Jahre": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KV-20",
+      "titel": "Zurzeit nicht versichert: hauptberuflich selbständig",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 5, § 6 SGB V; § 20 Abs. 1 SGB XI"
+      },
+      "sachverhalt": "Selbständige im Hauptberuf, geboren am 17.05.1990, zurzeit nicht krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Die Pflegeversicherung folgt der Krankenversicherung: Ist die Person dort nicht versicherungspflichtig, stehen KV und PV auf 0 (prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf",
+          "antworten": {
+            "krankenversicherung": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "KV und PV passten nicht zusammen, oder die Selbständigkeit blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-21",
+      "titel": "Zurzeit nicht versichert: hauptberuflich selbständig mit Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 5, § 6 SGB V; § 20 Abs. 1 SGB XI"
+      },
+      "sachverhalt": "Selbständige im Hauptberuf, geboren am 17.05.1957, zurzeit nicht krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Die Pflegeversicherung folgt der Krankenversicherung: Ist die Person dort nicht versicherungspflichtig, stehen KV und PV auf 0 (prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "status": "selbstaendig",
+            "grundsicherung": false,
+            "krankenversicherung": "keine",
+            "selbstHauptberuf": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0320",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "KV und PV passten nicht zusammen, oder die Selbständigkeit blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-22",
+      "titel": "Zurzeit nicht versichert: Beamter mit Beihilfe",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 5, § 6 SGB V; § 20 Abs. 1 SGB XI"
+      },
+      "sachverhalt": "Beamtin, geboren am 17.05.1990, zurzeit nicht krankenversichert. Beihilfe besteht. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Die Pflegeversicherung folgt der Krankenversicherung: Ist die Person dort nicht versicherungspflichtig, stehen KV und PV auf 0 (prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "status": "beamter",
+            "krankenversicherung": "keine",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "KV und PV passten nicht zusammen, oder die Selbständigkeit blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-23",
+      "titel": "Zurzeit nicht versichert: über der Jahresarbeitsentgeltgrenze",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 5, § 6 SGB V; § 20 Abs. 1 SGB XI"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, zurzeit nicht krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze. Die Pflegeversicherung folgt der Krankenversicherung: Ist die Person dort nicht versicherungspflichtig, stehen KV und PV auf 0 (prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "7000.00",
+            "agUeberJaeg": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "KV und PV passten nicht zusammen, oder die Selbständigkeit blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-24",
+      "titel": "Zurzeit nicht versichert: nebenbei selbständig",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 5, § 6 SGB V; § 20 Abs. 1 SGB XI"
+      },
+      "sachverhalt": "Selbständige im Nebenberuf, geboren am 17.05.1990, zurzeit nicht krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Die Pflegeversicherung folgt der Krankenversicherung: Ist die Person dort nicht versicherungspflichtig, stehen KV und PV auf 0 (prüfen).",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf",
+          "antworten": {
+            "krankenversicherung": "keine",
+            "selbstHauptberuf": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KV-25",
+      "titel": "Befristet auf weniger als zehn Wochen: nicht krankenversichert",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, zurzeit nicht krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026 bis 08.05.2026, 2.000 € im Monat, 18 Wochenstunden. In einer Beschäftigung unter zehn Wochen gilt der ermäßigte Beitrag (KV 3), auch für bisher nicht gesetzlich Versicherte, aber nicht neben einer Hauptbeschäftigung. Bis drei Monate könnte die Stelle auch kurzfristig sein (110, prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2000.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-05-08"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der ermäßigte Beitrag, die Selbständigkeit oder die mögliche Kurzfristigkeit (110) blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-26",
+      "titel": "Befristet auf weniger als zehn Wochen: anderweitig krankenversichert",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, anderweitig krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026 bis 08.05.2026, 2.000 € im Monat, 18 Wochenstunden. In einer Beschäftigung unter zehn Wochen gilt der ermäßigte Beitrag (KV 3), auch für bisher nicht gesetzlich Versicherte, aber nicht neben einer Hauptbeschäftigung. Bis drei Monate könnte die Stelle auch kurzfristig sein (110, prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "anderweitig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2000.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-05-08"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der ermäßigte Beitrag, die Selbständigkeit oder die mögliche Kurzfristigkeit (110) blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-27",
+      "titel": "Befristet auf weniger als zehn Wochen: privat",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, privat krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026 bis 08.05.2026, 2.000 € im Monat, 18 Wochenstunden. In einer Beschäftigung unter zehn Wochen gilt der ermäßigte Beitrag (KV 3), auch für bisher nicht gesetzlich Versicherte, aber nicht neben einer Hauptbeschäftigung. Bis drei Monate könnte die Stelle auch kurzfristig sein (110, prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2000.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-05-08"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der ermäßigte Beitrag, die Selbständigkeit oder die mögliche Kurzfristigkeit (110) blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-28",
+      "titel": "Befristet auf weniger als zehn Wochen: arbeitslos und nicht versichert, kurzfristig vorgesehen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, zurzeit nicht krankenversichert. Als kurzfristige Aushilfe vorgesehen ab 01.03.2026 bis 25.04.2026, 40 Arbeitstage, 2.000 € im Monat, 18 Wochenstunden. In einer Beschäftigung unter zehn Wochen gilt der ermäßigte Beitrag (KV 3), auch für bisher nicht gesetzlich Versicherte, aber nicht neben einer Hauptbeschäftigung. Bis drei Monate könnte die Stelle auch kurzfristig sein (110, prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld",
+          "antworten": {
+            "krankenversicherung": "keine"
+          },
+          "ohne": ["leistungArbeitslos"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "2000.00",
+            "agKurzfristigBis": "2026-04-25",
+            "agKurzfristigArbeitstage": "40",
+            "agBefristetBis": "2026-04-25"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der ermäßigte Beitrag, die Selbständigkeit oder die mögliche Kurzfristigkeit (110) blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-29",
+      "titel": "Befristet auf weniger als zehn Wochen: genau zehn Wochen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, zurzeit nicht krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026 bis 09.05.2026, 2.000 € im Monat, 18 Wochenstunden. In einer Beschäftigung unter zehn Wochen gilt der ermäßigte Beitrag (KV 3), auch für bisher nicht gesetzlich Versicherte, aber nicht neben einer Hauptbeschäftigung. Bis drei Monate könnte die Stelle auch kurzfristig sein (110, prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "krankenversicherung": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2000.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-05-09"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-30",
+      "titel": "Befristet auf weniger als zehn Wochen: neben einer Hauptbeschäftigung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, zurzeit nicht krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 1.000 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026 bis 08.05.2026, 2.000 € im Monat, 18 Wochenstunden. In einer Beschäftigung unter zehn Wochen gilt der ermäßigte Beitrag (KV 3), auch für bisher nicht gesetzlich Versicherte, aber nicht neben einer Hauptbeschäftigung. Bis drei Monate könnte die Stelle auch kurzfristig sein (110, prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2000.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-05-08"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-KV-31",
+      "titel": "Befristet auf weniger als zehn Wochen: hauptberuflich selbständig",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Selbständige im Hauptberuf, geboren am 17.05.1990, zurzeit nicht krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026 bis 08.05.2026, 2.000 € im Monat, 18 Wochenstunden. In einer Beschäftigung unter zehn Wochen gilt der ermäßigte Beitrag (KV 3), auch für bisher nicht gesetzlich Versicherte, aber nicht neben einer Hauptbeschäftigung. Bis drei Monate könnte die Stelle auch kurzfristig sein (110, prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf",
+          "antworten": {
+            "krankenversicherung": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2000.00",
+            "agBefristet": true,
+            "agBefristetBis": "2026-05-08"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der ermäßigte Beitrag, die Selbständigkeit oder die mögliche Kurzfristigkeit (110) blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1444 @@
+{
+  "titel": "Jahresarbeitsentgeltgrenze: Erhöhung, mehrere Beschäftigungen, Angabe des Arbeitgebers",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Rentnerin, 1955 geboren": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1955-01-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Pension wegen Dienstunfähigkeit": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "dienstunfaehigkeit",
+        "beamtBeihilfe": false
+      }
+    },
+    "Privat Versicherte mit zweiter Hauptbeschäftigung": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "pkvBestand2002": "nein",
+        "gkvLetzte5Jahre": "ja",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "5000.00"
+          }
+        ]
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Erhöhung auf 7.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "aenderung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "7000.00",
+        "agUeberJaeg": true,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agFirmenzahler": "unbekannt"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-JG-01",
+      "titel": "Erhöhung über die Jahresarbeitsentgeltgrenze: Änderung, nicht freiwillig versichert",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (nicht freiwillig versichert). Wird die Grenze erst durch eine Änderung überschritten, bleibt die Person bis zum Jahresende krankenversicherungspflichtig (KV 1, prüfen); bei einer Neueinstellung oder schon freiwilliger Versicherung nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Erhöhung auf 7.000 €",
+          "antworten": {
+            "agFirmenzahler": "nichtFreiwillig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "KV 9 wurde sofort vorgeschlagen, nicht erst nach dem Jahresende.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "9111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-JG-02",
+      "titel": "Erhöhung über die Jahresarbeitsentgeltgrenze: Änderung, Zahlungsweg unbekannt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Zahlungsweg unbekannt). Wird die Grenze erst durch eine Änderung überschritten, bleibt die Person bis zum Jahresende krankenversicherungspflichtig (KV 1, prüfen); bei einer Neueinstellung oder schon freiwilliger Versicherung nicht. Überschreitet erst eine Änderung die Jahresarbeitsentgeltgrenze, nennt ein Hinweis das Ende des Kalenderjahres; bei schon freiwillig Versicherten und bei einer Neueinstellung nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Erhöhung auf 7.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "jaegAenderung": true
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "KV 9 wurde sofort vorgeschlagen, nicht erst nach dem Jahresende.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "9111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-JG-03",
+      "titel": "Erhöhung über die Jahresarbeitsentgeltgrenze: Änderung, schon freiwillig versichert (Firmenzahler)",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Firmenzahler). Wird die Grenze erst durch eine Änderung überschritten, bleibt die Person bis zum Jahresende krankenversicherungspflichtig (KV 1, prüfen); bei einer Neueinstellung oder schon freiwilliger Versicherung nicht. Überschreitet erst eine Änderung die Jahresarbeitsentgeltgrenze, nennt ein Hinweis das Ende des Kalenderjahres; bei schon freiwillig Versicherten und bei einer Neueinstellung nicht.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Erhöhung auf 7.000 €",
+          "antworten": {
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-JG-04",
+      "titel": "Erhöhung über die Jahresarbeitsentgeltgrenze: Neueinstellung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Zahlungsweg unbekannt). Wird die Grenze erst durch eine Änderung überschritten, bleibt die Person bis zum Jahresende krankenversicherungspflichtig (KV 1, prüfen); bei einer Neueinstellung oder schon freiwilliger Versicherung nicht.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Erhöhung auf 7.000 €",
+          "antworten": {
+            "agAnlass": "neueinstellung"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JG-05",
+      "titel": "Zweite Hauptbeschäftigung: privat, 5.000 € und hier 1.500 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, privat krankenversichert. In den letzten fünf Jahren gesetzlich versichert. Daneben: versicherungspflichtige Beschäftigung mit 5.000 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Übersteigen erst beide Beschäftigungen zusammen die Grenze, endet die KV-Pflicht frühestens mit dem Jahr (prüfen). Überschreitet eine davon die Grenze allein oder gibt es einen anderen Grund, bleibt die Person frei.",
+      "antworten": {
+        "person": {
+          "wie": "Privat Versicherte mit zweiter Hauptbeschäftigung"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Erst das Zusammenrechnen beider Beschäftigungen überschritt die Grenze; die Person galt trotzdem als sofort frei.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0110",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-JG-06",
+      "titel": "Zweite Hauptbeschäftigung: anderweitig versichert",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, anderweitig krankenversichert. In den letzten fünf Jahren gesetzlich versichert. Daneben: versicherungspflichtige Beschäftigung mit 6.000 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Übersteigen erst beide Beschäftigungen zusammen die Grenze, endet die KV-Pflicht frühestens mit dem Jahr (prüfen). Überschreitet eine davon die Grenze allein oder gibt es einen anderen Grund, bleibt die Person frei.",
+      "antworten": {
+        "person": {
+          "wie": "Privat Versicherte mit zweiter Hauptbeschäftigung",
+          "antworten": {
+            "krankenversicherung": "anderweitig",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6000.00"
+              }
+            ]
+          },
+          "ohne": ["pkvBestand2002"]
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Erst das Zusammenrechnen beider Beschäftigungen überschritt die Grenze; die Person galt trotzdem als sofort frei.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0110",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-JG-07",
+      "titel": "Zweite Hauptbeschäftigung: zurzeit nicht versichert",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, zurzeit nicht krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 6.000 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Übersteigen erst beide Beschäftigungen zusammen die Grenze, endet die KV-Pflicht frühestens mit dem Jahr (prüfen). Überschreitet eine davon die Grenze allein oder gibt es einen anderen Grund, bleibt die Person frei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "keine",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Erst das Zusammenrechnen beider Beschäftigungen überschritt die Grenze; die Person galt trotzdem als sofort frei.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-JG-08",
+      "titel": "Zweite Hauptbeschäftigung: privat, Pension wegen Dienstunfähigkeit: ohne Krankengeld",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1990, privat krankenversichert. Bezieht eine Pension wegen Dienstunfähigkeit, ohne Beihilfe. In den letzten fünf Jahren gesetzlich versichert. Daneben: versicherungspflichtige Beschäftigung mit 5.000 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Übersteigen erst beide Beschäftigungen zusammen die Grenze, endet die KV-Pflicht frühestens mit dem Jahr (prüfen). Überschreitet eine davon die Grenze allein oder gibt es einen anderen Grund, bleibt die Person frei.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Dienstunfähigkeit",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "krankenversicherung": "privat",
+            "pkvBestand2002": "nein",
+            "gkvLetzte5Jahre": "ja",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "5000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Erst das Zusammenrechnen beider Beschäftigungen überschritt die Grenze; die Person galt trotzdem als sofort frei.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0110",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-JG-09",
+      "titel": "Zweite Hauptbeschäftigung: gesetzlich, nicht freiwillig versichert",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 6.000 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (nicht freiwillig versichert). Übersteigen erst beide Beschäftigungen zusammen die Grenze, endet die KV-Pflicht frühestens mit dem Jahr (prüfen). Überschreitet eine davon die Grenze allein oder gibt es einen anderen Grund, bleibt die Person frei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "nichtFreiwillig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Erst das Zusammenrechnen beider Beschäftigungen überschritt die Grenze; die Person galt trotzdem als sofort frei.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "9111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-JG-10",
+      "titel": "Zweite Hauptbeschäftigung: gesetzlich, Firmenzahler",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 6.000 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Firmenzahler). Übersteigen erst beide Beschäftigungen zusammen die Grenze, endet die KV-Pflicht frühestens mit dem Jahr (prüfen). Überschreitet eine davon die Grenze allein oder gibt es einen anderen Grund, bleibt die Person frei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "9111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-JG-11",
+      "titel": "Zweite Hauptbeschäftigung: gesetzlich, Selbstzahler",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 6.000 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Selbstzahler). Übersteigen erst beide Beschäftigungen zusammen die Grenze, endet die KV-Pflicht frühestens mit dem Jahr (prüfen). Überschreitet eine davon die Grenze allein oder gibt es einen anderen Grund, bleibt die Person frei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "selbstzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-JG-12",
+      "titel": "Zweite Hauptbeschäftigung: hier allein über der Grenze",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, privat krankenversichert. In den letzten fünf Jahren gesetzlich versichert. Daneben: versicherungspflichtige Beschäftigung mit 1.500 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 6.500 € im Monat, 18 Wochenstunden. Übersteigen erst beide Beschäftigungen zusammen die Grenze, endet die KV-Pflicht frühestens mit dem Jahr (prüfen). Überschreitet eine davon die Grenze allein oder gibt es einen anderen Grund, bleibt die Person frei.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Privat Versicherte mit zweiter Hauptbeschäftigung",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JG-13",
+      "titel": "Zweite Hauptbeschäftigung: die andere allein über der Grenze",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, privat krankenversichert. In den letzten fünf Jahren gesetzlich versichert. Daneben: versicherungspflichtige Beschäftigung mit 6.500 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Übersteigen erst beide Beschäftigungen zusammen die Grenze, endet die KV-Pflicht frühestens mit dem Jahr (prüfen). Überschreitet eine davon die Grenze allein oder gibt es einen anderen Grund, bleibt die Person frei.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Privat Versicherte mit zweiter Hauptbeschäftigung",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JG-14",
+      "titel": "Zweite Hauptbeschäftigung: von der Krankenversicherungspflicht befreit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, privat krankenversichert. In den letzten fünf Jahren gesetzlich versichert. Von der Krankenversicherungspflicht befreit. Daneben: versicherungspflichtige Beschäftigung mit 5.000 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Übersteigen erst beide Beschäftigungen zusammen die Grenze, endet die KV-Pflicht frühestens mit dem Jahr (prüfen). Überschreitet eine davon die Grenze allein oder gibt es einen anderen Grund, bleibt die Person frei.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Privat Versicherte mit zweiter Hauptbeschäftigung",
+          "antworten": {
+            "kvBefreiung": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JG-15",
+      "titel": "Zweite Hauptbeschäftigung: hauptberuflich selbständig",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V"
+      },
+      "sachverhalt": "Selbständige im Hauptberuf, geboren am 17.05.1990, privat krankenversichert. In den letzten fünf Jahren gesetzlich versichert. Daneben: versicherungspflichtige Beschäftigung mit 5.000 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Übersteigen erst beide Beschäftigungen zusammen die Grenze, endet die KV-Pflicht frühestens mit dem Jahr (prüfen). Überschreitet eine davon die Grenze allein oder gibt es einen anderen Grund, bleibt die Person frei.",
+      "antworten": {
+        "person": {
+          "wie": "Privat Versicherte mit zweiter Hauptbeschäftigung",
+          "antworten": {
+            "status": "selbstaendig",
+            "selbstHauptberuf": true
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0110",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-JG-16",
+      "titel": "Zweite Hauptbeschäftigung: ab 55 ohne gesetzliche Versicherung in den letzten fünf Jahren",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1966, privat krankenversichert. In den letzten fünf Jahren nicht gesetzlich versichert. Daneben: versicherungspflichtige Beschäftigung mit 5.000 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Übersteigen erst beide Beschäftigungen zusammen die Grenze, endet die KV-Pflicht frühestens mit dem Jahr (prüfen). Überschreitet eine davon die Grenze allein oder gibt es einen anderen Grund, bleibt die Person frei.",
+      "antworten": {
+        "person": {
+          "wie": "Privat Versicherte mit zweiter Hauptbeschäftigung",
+          "antworten": {
+            "geburtsdatum": "1966-05-17",
+            "gkvLetzte5Jahre": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0110",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-JG-17",
+      "titel": "„Über der Jahresarbeitsentgeltgrenze“ laut Arbeitgeber: 6.400 €, Firmenzahler",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 6.400 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Firmenzahler). Die Grenze liegt 2026 bei 77.400 € im Jahr, also 6.450 € im Monat. Liegt das Entgelt darunter, ist die Angabe des Arbeitgebers zu prüfen. Bestätigt die Rechnung „über der Jahresarbeitsentgeltgrenze“ nicht, nennt es ein Hinweis; ohne die Angabe oder über der Grenze nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6400.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "jaegNurAngegeben": true
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-JG-18",
+      "titel": "„Über der Jahresarbeitsentgeltgrenze“ laut Arbeitgeber: 6.500 €, Firmenzahler",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 6.500 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Firmenzahler). Die Grenze liegt 2026 bei 77.400 € im Jahr, also 6.450 € im Monat. Liegt das Entgelt darunter, ist die Angabe des Arbeitgebers zu prüfen. Bestätigt die Rechnung „über der Jahresarbeitsentgeltgrenze“ nicht, nennt es ein Hinweis; ohne die Angabe oder über der Grenze nicht.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6500.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["jaegNurAngegeben"]
+      }
+    },
+    {
+      "id": "PF-JG-19",
+      "titel": "Kein Hinweis: 6.400 € im Monat, „über der Grenze“ verneint",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 6.400 € im Monat, 18 Wochenstunden. Bestätigt die Rechnung „über der Jahresarbeitsentgeltgrenze“ nicht, nennt es ein Hinweis; ohne die Angabe oder über der Grenze nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaegNurAngegeben"]
+      }
+    },
+    {
+      "id": "PF-JG-20",
+      "titel": "Kein Hinweis auf das Jahresende: Neueinstellung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze. Überschreitet erst eine Änderung die Jahresarbeitsentgeltgrenze, nennt ein Hinweis das Ende des Kalenderjahres; bei schon freiwillig Versicherten und bei einer Neueinstellung nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Erhöhung auf 7.000 €",
+          "antworten": {
+            "agAnlass": "neueinstellung"
+          },
+          "ohne": ["agFirmenzahler"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-JG-21",
+      "titel": "Änderung auf 7.000 € im Monat",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes vom 04.12.2026, Nr. 4.2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze. Nach einer Änderung endet die KV-Pflicht erst mit dem Jahr, außer nach einer Werkstudententätigkeit; Vorschlag und Hinweis nennen das.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Erhöhung auf 7.000 €",
+          "ohne": ["agFirmenzahler"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": [
+              "Nr. 4.2",
+              "von Teilzeit in Vollzeit",
+              "die Übernahme nach einer Ausbildung oder einem dualen Studium",
+              "als Werkstudent(in) krankenversicherungsfrei (§ 6 Abs. 1 Nr. 3 SGB V), gilt das sofort",
+              "neuen Vertrag ohne Unterbrechung"
+            ]
+          }
+        },
+        "hinweise": {
+          "jaegAenderung": {
+            "nennt": ["als Werkstudent(in) krankenversicherungsfrei"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JG-22",
+      "titel": "Mehrere Beschäftigungen: andere Beschäftigung mit 7.500 €, hier Änderung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes vom 04.12.2026, Nr. 6.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 7.500 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 2.500 € im Monat, 18 Wochenstunden. Überschreitet schon die andere Beschäftigung allein die Grenze, ist die Person sofort frei (KV 9); erst zusammen oder nur durch die Änderung hier bleibt es bis zum Jahresende bei KV 1.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "7500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agBeschaeftigungsbeginn": "2026-07-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "9111",
+            "nennt": ["Nr. 6.1"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JG-23",
+      "titel": "Mehrere Beschäftigungen: andere Beschäftigung mit 7.500 €, hier Änderung auf 7.000 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes vom 04.12.2026, Nr. 6.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 7.500 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Überschreitet schon die andere Beschäftigung allein die Grenze, ist die Person sofort frei (KV 9); erst zusammen oder nur durch die Änderung hier bleibt es bis zum Jahresende bei KV 1.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "7500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Erhöhung auf 7.000 €",
+          "antworten": {
+            "agUeberJaeg": false
+          },
+          "ohne": ["agFirmenzahler"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "9111",
+            "nennt": ["Nr. 6.1"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JG-24",
+      "titel": "Mehrere Beschäftigungen: andere Beschäftigung mit 7.500 €, hier Neueinstellung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes vom 04.12.2026, Nr. 6.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 7.500 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Überschreitet schon die andere Beschäftigung allein die Grenze, ist die Person sofort frei (KV 9); erst zusammen oder nur durch die Änderung hier bleibt es bis zum Jahresende bei KV 1.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "7500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "9111",
+            "nennt": ["Nr. 6.1"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JG-25",
+      "titel": "Mehrere Beschäftigungen: andere Beschäftigung mit 7.500 €, Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes vom 04.12.2026, Nr. 6.1"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Daneben: versicherungspflichtige Beschäftigung mit 7.500 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 2.500 € im Monat, 18 Wochenstunden. Überschreitet schon die andere Beschäftigung allein die Grenze, ist die Person sofort frei (KV 9); erst zusammen oder nur durch die Änderung hier bleibt es bis zum Jahresende bei KV 1.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin, 1955 geboren",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "7500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agBeschaeftigungsbeginn": "2026-07-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "9321",
+            "nennt": ["Nr. 6.1"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JG-26",
+      "titel": "Mehrere Beschäftigungen: andere Beschäftigung mit 6.000 €, erst zusammen darüber",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes vom 04.12.2026, Nr. 6.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 6.000 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 2.500 € im Monat, 18 Wochenstunden. Überschreitet schon die andere Beschäftigung allein die Grenze, ist die Person sofort frei (KV 9); erst zusammen oder nur durch die Änderung hier bleibt es bis zum Jahresende bei KV 1.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agBeschaeftigungsbeginn": "2026-07-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "nenntNicht": ["Nr. 6.1"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JG-27",
+      "titel": "Mehrere Beschäftigungen: andere Beschäftigung mit 1.500 €, hier Änderung auf 7.000 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes vom 04.12.2026, Nr. 6.1"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 1.500 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Überschreitet schon die andere Beschäftigung allein die Grenze, ist die Person sofort frei (KV 9); erst zusammen oder nur durch die Änderung hier bleibt es bis zum Jahresende bei KV 1.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Erhöhung auf 7.000 €",
+          "antworten": {
+            "agUeberJaeg": false
+          },
+          "ohne": ["agFirmenzahler"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "nenntNicht": ["Nr. 6.1"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JG-28",
+      "titel": "Gehaltserhöhung auf 7.000 €, seit 2020 im Betrieb",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 4 SGB V"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.03.2026, hier tätig seit 01.01.2020, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (nicht freiwillig versichert). Eine Gehaltserhöhung über die Jahresarbeitsentgeltgrenze beendet die KV-Pflicht erst mit dem Jahr (KV 1, prüfen).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Erhöhung auf 7.000 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-03-01",
+            "agErsteintritt": "2020-01-01",
+            "agFirmenzahler": "nichtFreiwillig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

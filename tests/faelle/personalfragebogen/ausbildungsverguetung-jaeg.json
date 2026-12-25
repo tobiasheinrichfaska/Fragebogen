@@ -1,0 +1,517 @@
+{
+  "titel": "Ausbildung neben einer gut bezahlten Stelle: Ausbildungsvergütung an der Jahresarbeitsentgeltgrenze",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 6 Abs. 1 Nr. 1, Abs. 3 Satz 1 SGB V"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin mit einer Stelle für 8.000 €": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "8000.00"
+          }
+        ]
+      }
+    },
+    "Arbeitnehmerin mit einer Stelle für 6.000 €": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "6000.00"
+          }
+        ]
+      }
+    },
+    "Arbeitnehmerin ohne andere Stelle": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Ausbildung ab 01.03.2026, Vergütung nach Jahren: 1.000 €, dann 1.100 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "ausbildungsverguetung",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false,
+        "agAusbildungsverguetung": [
+          {
+            "rowId": "r1",
+            "avJahr": "1",
+            "avBetrag": "1000.00",
+            "avGueltigAb": "2026-03-01"
+          },
+          {
+            "rowId": "r2",
+            "avJahr": "2",
+            "avBetrag": "1100.00",
+            "avGueltigAb": "2027-03-01"
+          }
+        ]
+      }
+    },
+    "Ausbildung ab 01.03.2026, fest 1.000 € im Monat": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1000.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "ausbildung",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAusserbetrieblich": false
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-VJ-01",
+      "titel": "Ausbildung mit Ausbildungsvergütung neben 8.000 €, gesetzlich versichert",
+      "sachverhalt": "Mit der anderen Stelle liegt das Jahresentgelt weit über der Jahresarbeitsentgeltgrenze. Die Person ist freiwillig versichert (9), wie die Vergütung auch angegeben ist. Weil der Arbeitgeber „nicht über der Grenze“ sagt, bittet ein Hinweis um Klärung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einer Stelle für 8.000 €"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung ab 01.03.2026, Vergütung nach Jahren: 1.000 €, dann 1.100 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "jaeg": true,
+          "jaegNichtAngegeben": true
+        },
+        "keineHinweise": ["jaegNurAngegeben", "jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-VJ-02",
+      "titel": "Ausbildung mit Ausbildungsvergütung neben 8.000 €, privat versichert",
+      "sachverhalt": "Über der Jahresarbeitsentgeltgrenze bleibt die Person privat versichert (0), wie die Vergütung auch angegeben ist. Weil der Arbeitgeber „nicht über der Grenze“ sagt, bittet ein Hinweis um Klärung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einer Stelle für 8.000 €",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung ab 01.03.2026, Vergütung nach Jahren: 1.000 €, dann 1.100 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "jaeg": true,
+          "jaegNichtAngegeben": true
+        },
+        "keineHinweise": ["jaegNurAngegeben", "jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-VJ-03",
+      "titel": "Ausbildung mit festem Monatsentgelt neben 8.000 €, gesetzlich versichert",
+      "sachverhalt": "Mit der anderen Stelle liegt das Jahresentgelt weit über der Jahresarbeitsentgeltgrenze. Die Person ist freiwillig versichert (9), wie die Vergütung auch angegeben ist. Weil der Arbeitgeber „nicht über der Grenze“ sagt, bittet ein Hinweis um Klärung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einer Stelle für 8.000 €"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung ab 01.03.2026, fest 1.000 € im Monat"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "jaeg": true,
+          "jaegNichtAngegeben": true
+        },
+        "keineHinweise": ["jaegNurAngegeben", "jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-VJ-04",
+      "titel": "Ausbildung mit festem Monatsentgelt neben 8.000 €, privat versichert",
+      "sachverhalt": "Über der Jahresarbeitsentgeltgrenze bleibt die Person privat versichert (0), wie die Vergütung auch angegeben ist. Weil der Arbeitgeber „nicht über der Grenze“ sagt, bittet ein Hinweis um Klärung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einer Stelle für 8.000 €",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung ab 01.03.2026, fest 1.000 € im Monat"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "jaeg": true,
+          "jaegNichtAngegeben": true
+        },
+        "keineHinweise": ["jaegNurAngegeben", "jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-VJ-05",
+      "titel": "Duales Studium neben 8.000 €, gesetzlich versichert",
+      "sachverhalt": "Für dual Studierende gilt dasselbe wie in einer Ausbildung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einer Stelle für 8.000 €"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung ab 01.03.2026, Vergütung nach Jahren: 1.000 €, dann 1.100 €",
+          "antworten": {
+            "agBeschaeftigungsart": "dualesStudium"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VJ-06",
+      "titel": "500 € Ausbildungsvergütung neben 6.000 €: zusammen über der Grenze",
+      "sachverhalt": "12 × 6.500 € sind 78.000 €, mehr als 77.400 €. Erst beide Stellen zusammen überschreiten die Grenze: Versicherungspflicht bis zum Jahresende, mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einer Stelle für 6.000 €"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung ab 01.03.2026, Vergütung nach Jahren: 1.000 €, dann 1.100 €",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "500.00",
+                "avGueltigAb": "2026-03-01"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VJ-07",
+      "titel": "Vergütung bei Beginn nur noch 400 € neben 6.000 €",
+      "sachverhalt": "Es zählt die bei Beginn gültige Vergütung (400 € seit Februar 2026), nicht die frühere von 500 €. 12 × 6.400 € sind 76.800 € und bleiben unter der Grenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einer Stelle für 6.000 €"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung ab 01.03.2026, Vergütung nach Jahren: 1.000 €, dann 1.100 €",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "500.00",
+                "avGueltigAb": "2025-03-01"
+              },
+              {
+                "rowId": "r2",
+                "avJahr": "2",
+                "avBetrag": "400.00",
+                "avGueltigAb": "2026-02-01"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VJ-08",
+      "titel": "1.000 € Ausbildungsvergütung ohne andere Stelle",
+      "sachverhalt": "Gewöhnliche Ausbildung weit unter der Grenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin ohne andere Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung ab 01.03.2026, Vergütung nach Jahren: 1.000 €, dann 1.100 €",
+          "antworten": {
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1000.00",
+                "avGueltigAb": "2026-03-01"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VJ-09",
+      "titel": "Stelle für 6.200 € unter zehn Wochen neben zwei Minijobs, gesetzlich versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 4, § 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Erst mit dem zweiten Minijob liegt das Entgelt über der Jahresarbeitsentgeltgrenze. Bis zum Jahresende bleibt die Krankenversicherungspflicht (1); weil die Stelle weniger als zehn Wochen dauert, nennt die Begründung auch den ermäßigten Beitrag (3).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einer Stelle für 8.000 €",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung ab 01.03.2026, fest 1.000 € im Monat",
+          "antworten": {
+            "agMonatsentgelt": "6200.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBefristet": true,
+            "agBefristetBis": "2026-05-08"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["weniger als zehn Wochen", "3 statt 1"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VJ-10",
+      "titel": "Stelle für 6.200 € unter zehn Wochen neben zwei Minijobs, privat versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 4, § 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V"
+      },
+      "sachverhalt": "Erst mit dem zweiten Minijob liegt das Entgelt über der Jahresarbeitsentgeltgrenze. Bis zum Jahresende bleibt die Krankenversicherungspflicht (1); weil die Stelle weniger als zehn Wochen dauert, nennt die Begründung auch den ermäßigten Beitrag (3).",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einer Stelle für 8.000 €",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "500.00"
+              }
+            ],
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Ausbildung ab 01.03.2026, fest 1.000 € im Monat",
+          "antworten": {
+            "agMonatsentgelt": "6200.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agBefristet": true,
+            "agBefristetBis": "2026-05-08"
+          },
+          "ohne": ["agAusserbetrieblich"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["weniger als zehn Wochen", "3 statt 1"]
+          }
+        }
+      }
+    }
+  ]
+}

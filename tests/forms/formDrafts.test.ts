@@ -12,13 +12,16 @@ import {
   FORMS_DIR,
   definitionFiles,
   looseFiles,
+  newestPublished,
   readJson,
   registeredFrom,
 } from '../support/formFiles';
 
 const drafts = definitionFiles(DRAFTS_DIR);
-const published = (): FormDefinition[] =>
-  definitionFiles(FORMS_DIR).map(({ path }) => registeredFrom(readJson(path)).definition);
+// Read once: parsing every published version per draft ran into the time limit under coverage.
+const published: FormDefinition[] = definitionFiles(FORMS_DIR).map(
+  ({ path }) => registeredFrom(readJson(path)).definition,
+);
 
 describe('form-drafts/', () => {
   it.each(drafts.map((d) => [`${d.folder}/${d.file}`, d] as const))(
@@ -38,7 +41,7 @@ describe('form-drafts/', () => {
     for (const { folder, file } of drafts) {
       expect(existsSync(join(FORMS_DIR, folder, file))).toBe(false);
       const version = file.slice(0, -'.json'.length);
-      for (const form of published().filter((definition) => definition.id === folder)) {
+      for (const form of published.filter((definition) => definition.id === folder)) {
         expect(compareVersions(version, form.version)).toBeGreaterThan(0);
       }
     }
@@ -46,7 +49,7 @@ describe('form-drafts/', () => {
 
   it('keeps every field id of the published versions', () => {
     const all = [
-      ...published(),
+      ...published,
       ...drafts.map(({ path }) => registeredFrom(readJson(path)).definition),
     ];
     expect(checkFieldIdStability(all)).toEqual([]);
@@ -54,12 +57,20 @@ describe('form-drafts/', () => {
 
   // Tobias 2026-10-30: "abroad?" decides how the postcode is asked, so it opens the address.
   it('asks "Liegt die Anschrift im Ausland?" first in every address section', () => {
-    for (const { path } of drafts) {
-      for (const section of registeredFrom(readJson(path)).definition.sections) {
-        const ids = section.fields.map((field) => field.id);
-        if (ids.includes('anschriftAusland')) expect(ids[0]).toBe('anschriftAusland');
-      }
-    }
+    const publishedIds = [...new Set(definitionFiles(FORMS_DIR).map(({ folder }) => folder))];
+    const current = [
+      ...publishedIds.map((id) => newestPublished(id).definition),
+      ...drafts.map(({ path }) => registeredFrom(readJson(path)).definition),
+    ];
+    const first = current.flatMap(({ id, sections }) =>
+      sections
+        .map((section) => section.fields.map((field) => field.id))
+        .filter((ids) => ids.includes('anschriftAusland'))
+        .map((ids) => [id, ids[0]]),
+    );
+    // Drafts and the newest published versions are both read; a form may have no such section.
+    expect(first.length).toBeGreaterThan(0);
+    expect(first).toEqual(first.map(([id]) => [id, 'anschriftAusland']));
   });
 
   it('contains nothing but definition folders and README.md', () => {

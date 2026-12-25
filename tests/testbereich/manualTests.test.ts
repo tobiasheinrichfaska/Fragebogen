@@ -1,10 +1,9 @@
-// The manual tests as the catalogue of the test page (Tobias 2026-11-01): every file must stay
-// readable, every case keeps its steps and expectations.
+// The manual tests, which the test page shows (Tobias 2026-11-01): every file must stay readable,
+// every case keeps its steps and expectations.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   blocksOf,
-  caseVersion,
   inlineMarkdown,
   parseManualTests,
   stepsOf,
@@ -298,7 +297,7 @@ describe('manual_tests/ as the catalogue', () => {
     );
   });
 
-  // Tobias 2026-11-07: opening a test asks to restart the app with the environment that suits it.
+  // Every offered test names where it begins: a start link or the start page (Tobias 2026-11-07).
   it('knows the environment of every test the test area offers', () => {
     const offered = cases.filter((c) => testAreaOf(c).offered);
     const kinds = offered.map((c) => testEnvironment(c).kind);
@@ -342,24 +341,6 @@ describe('testEnvironment', () => {
       kind: 'elsewhere',
       text: 'Direkt nach MT-68 (Schritt 3 erledigt).',
     });
-  });
-});
-
-describe('caseVersion', () => {
-  const testCase = {
-    title: 'Interview',
-    parts: [{ label: 'Schritte', blocks: [{ kind: 'text' as const, text: 'Eins' }] }],
-  };
-
-  it('is 12 hex digits and the same for the same text', () => {
-    expect(caseVersion(testCase)).toMatch(/^[0-9a-f]{12}$/);
-    expect(caseVersion(structuredClone(testCase))).toBe(caseVersion(testCase));
-  });
-
-  it('changes when the title or a step changes', () => {
-    expect(caseVersion({ ...testCase, title: 'Interview neu' })).not.toBe(caseVersion(testCase));
-    const step = { label: 'Schritte', blocks: [{ kind: 'text' as const, text: 'Zwei' }] };
-    expect(caseVersion({ ...testCase, parts: [step] })).not.toBe(caseVersion(testCase));
   });
 });
 

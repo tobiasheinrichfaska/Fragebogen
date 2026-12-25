@@ -118,12 +118,19 @@ describe('a choice from a list', () => {
   it('finds an entry by id first, then by label', () => {
     expect(listOptionFor(optionsOf(nationality), 'Deutsch')?.id).toBe('000');
     expect(listOptionFor(optionsOf(nationality), 'nix')).toBeUndefined();
+    // An id that is also the label of an entry before it: the id counts.
+    const crafted = [
+      { id: 'B', label: 'A' },
+      { id: 'A', label: 'C' },
+    ];
+    expect(listOptionFor(crafted, 'A')?.id).toBe('A');
+    expect(listOptionFor(crafted, 'a')?.id).toBe('B');
   });
 });
 
 describe('definition rules for optionsFrom', () => {
   // The fixture form with one more person field (section 0 belongs to the person).
-  const problems = (f: Partial<FieldDefinition>) => {
+  const problems = (f: Partial<FieldDefinition>, following: readonly FieldDefinition[] = []) => {
     const parsed = parseFormDefinition(structuredClone(beispiel));
     if (!parsed.ok) throw new Error('fixture');
     const d = parsed.definition;
@@ -133,15 +140,35 @@ describe('definition rules for optionsFrom', () => {
     const probe = { ...field('deuevStaaten2025'), id: 'probeStaat', role, ...f };
     const changed: FormDefinition = {
       ...d,
-      sections: [{ ...first, fields: [...first.fields, probe] }, ...d.sections.slice(1)],
+      sections: [
+        { ...first, fields: [...first.fields, probe, ...following] },
+        ...d.sections.slice(1),
+      ],
     };
     return checkFormDefinition(changed).map((issue) => issue.message);
   };
 
-  it('accepts a known list on a choice field, with quick answers and conditions on keys', () => {
+  it('accepts a known list on a choice field, with quick answers', () => {
     expect(problems({})).toEqual([]);
     expect(problems({ quickAnswers: [{ label: 'Deutschland', value: 'Deutschland' }] })).toEqual(
       [],
+    );
+  });
+
+  it('checks conditions on a list field against the keys of the list', () => {
+    const role = beispiel.sections[0]?.fields[0]?.role ?? 'person';
+    const dependent = (value: string): FieldDefinition => ({
+      id: 'probeFolge',
+      role,
+      type: 'text',
+      label: 'Folge',
+      required: false,
+      purpose: 'Test',
+      showIf: { field: 'probeStaat', equals: value },
+    });
+    expect(problems({}, [dependent('Deutschland')])).toEqual([]);
+    expect(problems({}, [dependent('Atlantis')]).join()).toContain(
+      '"Atlantis" is not an option id',
     );
   });
 
@@ -179,18 +206,66 @@ describe('search lists (filterOptions)', () => {
   it('puts entries starting with the typed text first, by value or label', () => {
     expect(values('is')).toEqual(['is', 'ib']);
     expect(values('Israel')).toEqual(['ib', 'is']);
+    // The entry that only contains the text stands first in the list.
+    const insurers = [
+      { value: '71', label: 'Neue Beispielkasse' },
+      { value: '17', label: 'Beispielkasse West' },
+    ];
+    const found = (query: string) => filterOptions(insurers, query).shown.map((o) => o.value);
+    expect(found('beispiel')).toEqual(['17', '71']);
+    expect(found('1')).toEqual(['17', '71']);
+  });
+
+  // Audit 2026-12-24: a box that shows "number – name" found nothing for its own entry.
+  it('finds an entry by its value and label joined by a dash, and puts it first', () => {
+    const shown = (o: { value: string; label: string }) => `${o.value} – ${o.label}`;
+    const insurers = [
+      { value: '12345671', label: 'Beispielkasse (Nord, früher 1)' },
+      { value: '1', label: 'Beispielkasse' },
+    ];
+    for (const list of [OPTIONS, insurers]) {
+      for (const option of list) {
+        expect(filterOptions(list, shown(option)).shown[0]).toEqual(option);
+      }
+    }
+    expect(values('–')).toEqual(['fb', 'ib', 'is']);
   });
 
   it('shows at most the limit and says how many more match', () => {
     expect(filterOptions(OPTIONS, '', 2)).toEqual({ shown: OPTIONS.slice(0, 2), more: 1 });
   });
 
-  it('works on the DEÜV lists (ß as ss)', () => {
+  it('works on the DEÜV lists', () => {
     const states = optionsOf({ optionsFrom: 'deuevStaaten2025' } as FieldDefinition).map((o) => ({
       value: o.id,
       label: o.label,
     }));
     expect(filterOptions(states, 'deutschl').shown.map((o) => o.label)).toContain('Deutschland');
+  });
+
+  it('finds ß by ss and ss by ß', () => {
+    const suffixes = optionsOf({ optionsFrom: 'deuevNamenszusaetze2006' } as FieldDefinition);
+    for (const typed of ['truchsess', 'truchseß']) {
+      const shown = filterOptions(suffixes, typed).shown.map((o) => o.label);
+      expect(shown).toEqual(expect.arrayContaining(['Truchsess', 'Truchseß']));
+    }
+  });
+
+  // Audit 2026-12-24: "britisch" listed "britisch (BOTC)" first, "Großherzog" the entry with ss —
+  // and Enter takes the first one.
+  it.each(Object.keys(REFERENCE_LISTS))('puts an entry typed in full first (%s)', (id) => {
+    const options = (REFERENCE_LISTS[id]?.options ?? []).map((o) => ({
+      value: o.id,
+      label: o.label,
+      keywords: searchWordsOf(id, o.id),
+    }));
+    for (const typed of [(text: string) => text, (text: string) => text.toLocaleUpperCase('de')]) {
+      const missed = options.filter((option) => {
+        const first = filterOptions(options, typed(option.label)).shown[0]?.label;
+        return typed(first ?? '') !== typed(option.label);
+      });
+      expect(missed.map((option) => option.label)).toEqual([]);
+    }
   });
 });
 

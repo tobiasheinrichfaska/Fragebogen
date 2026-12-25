@@ -1,0 +1,417 @@
+{
+  "titel": "Eigenbeleg und Bewirtungsbeleg: Bewirtung",
+  "herkunft": {
+    "befund": "2026-11-04",
+    "grundlage": "§ 4 Abs. 5 Satz 1 Nr. 2 EStG"
+  },
+  "fassungen": {
+    "ab": "0.1.0"
+  },
+  "vorlagen": {
+    "Bewirtung angekreuzt, Angaben dazu offen": {
+      "rolle": "aussteller",
+      "antworten": {
+        "firma": "Beispiel Malerbetrieb",
+        "mandantennummer": "99999",
+        "ausstellerName": "Erika Musterfrau",
+        "vorgangsart": "ausgabe",
+        "vorgangsdatum": "2026-10-15",
+        "artAusgabe": "bewirtung",
+        "grundOhneOriginal": "einbehalten",
+        "zahlungsempfaenger": "Parkhaus Beispielplatz",
+        "ortDerAusgabe": "Musterstadt, Beispielplatz 1",
+        "leistung": "2 Stunden Parken",
+        "inEuro": true,
+        "betrag": "4.50",
+        "zahlungsart": "bar",
+        "kassenbuch": true
+      }
+    },
+    "Bewirtung in der Gaststätte, Rechnung verloren": {
+      "rolle": "aussteller",
+      "antworten": {
+        "firma": "Beispiel Malerbetrieb",
+        "mandantennummer": "99999",
+        "ausstellerName": "Erika Musterfrau",
+        "vorgangsart": "ausgabe",
+        "vorgangsdatum": "2026-10-15",
+        "artAusgabe": "bewirtung",
+        "grundOhneOriginal": "verloren",
+        "zahlungsempfaenger": "Gasthaus Beispiel",
+        "ortDerAusgabe": "Gasthaus Beispiel, Musterstraße 1, Musterstadt",
+        "leistung": "Mittagessen und Getränke für 3 Personen",
+        "inEuro": true,
+        "betrag": "86.40",
+        "bewirtungHinweis": "verstanden",
+        "bewirtungOrt": "gaststaette",
+        "zweitschrift": "vergeblich",
+        "bewirtungAnlass": "Besprechung des Auftrags Neubau Musterstraße",
+        "bewirtungTeilnehmer": "Erika Musterfrau\nMax Mustermann, Beispiel GmbH",
+        "zahlungsart": "bar",
+        "kassenbuch": true,
+        "belegnummer": "EB-2026-001",
+        "ausstellungsdatum": "2026-10-16"
+      }
+    },
+    "Bewirtungsbeleg zur Rechnung": {
+      "rolle": "aussteller",
+      "antworten": {
+        "firma": "Beispiel Malerbetrieb",
+        "mandantennummer": "99999",
+        "ausstellerName": "Erika Musterfrau",
+        "vorgangsart": "bewirtungsbeleg",
+        "vorgangsdatum": "2026-10-15",
+        "bbGaststaette": "Gasthaus Beispiel, Musterstadt",
+        "bbRechnungsnummer": "4711",
+        "bbAnlass": "Besprechung des Auftrags Neubau Musterstraße mit der Beispiel GmbH",
+        "bbTeilnehmer": "Erika Musterfrau\nMax Mustermann, Beispiel GmbH",
+        "bbRechnungsbetrag": "86.40",
+        "bbTrinkgeld": "8.00",
+        "bbBezahlt": "betrieb"
+      }
+    },
+    "Bewirtungsbeleg zur Rechnung, Beleg fertig": {
+      "rolle": "aussteller",
+      "wie": "Bewirtungsbeleg zur Rechnung",
+      "antworten": {
+        "belegnummer": "EB-2026-001",
+        "ausstellungsdatum": "2026-10-16"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "EB-BW-01",
+      "titel": "Bewirtung angekreuzt",
+      "sachverhalt": "Das Gesetz verlangt Ort, Tag, Teilnehmende, Anlass und Höhe. Der allgemeine Anlass wird dann nicht auch noch gefragt.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtung angekreuzt, Angaben dazu offen"
+        }
+      },
+      "erwartet": {
+        "gefragt": [
+          "bewirtungHinweis",
+          "bewirtungOrt",
+          "ortDerAusgabe",
+          "vorgangsdatum",
+          "bewirtungAnlass",
+          "bewirtungTeilnehmer",
+          "betrag"
+        ],
+        "nichtGefragt": ["betrieblicherAnlass"]
+      }
+    },
+    {
+      "id": "EB-BW-02",
+      "titel": "Bewirtung in der Gaststätte, Rechnung verloren, Warnung nicht bestätigt",
+      "sachverhalt": "Die Bewirtung ist nicht ausgeschlossen; die Warnung muss aber bestätigt sein.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtung in der Gaststätte, Rechnung verloren",
+          "ohne": ["bewirtungHinweis"]
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "fehlend": ["bewirtungHinweis"]
+      }
+    },
+    {
+      "id": "EB-BW-03",
+      "titel": "Bewirtung in der Gaststätte, Rechnung verloren",
+      "sachverhalt": "Der Beleg ist möglich. Die Kanzlei erfährt, dass die Ausgabe ohne Rechnung nicht abziehbar ist.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtung in der Gaststätte, Rechnung verloren"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "nichtFehlend": ["bewirtungHinweis"],
+        "hinweise": {
+          "bewirtung": true,
+          "bewirtungGaststaette": true
+        }
+      }
+    },
+    {
+      "id": "EB-BW-04",
+      "titel": "Bewirtung in der eigenen Wohnung",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "R 4.10 Abs. 6 Satz 8 EStR"
+      },
+      "sachverhalt": "Das sind in der Regel private Kosten; der Hinweis zur Rechnung der Gaststätte passt nicht.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtung in der Gaststätte, Rechnung verloren",
+          "antworten": {
+            "bewirtungOrt": "wohnung"
+          },
+          "ohne": ["belegnummer", "ausstellungsdatum"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "bewirtungWohnung": true
+        },
+        "keineHinweise": ["bewirtungGaststaette"]
+      }
+    },
+    {
+      "id": "EB-BW-05",
+      "titel": "Bewirtungsbeleg zur Rechnung",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "§ 4 Abs. 5 Satz 1 Nr. 2 Satz 3 EStG"
+      },
+      "sachverhalt": "Neben der Rechnung der Gaststätte braucht es nur Anlass und Teilnehmende, nichts über einen fehlenden Beleg.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtungsbeleg zur Rechnung, Beleg fertig"
+        }
+      },
+      "erwartet": {
+        "gefragt": [
+          "firma",
+          "mandantennummer",
+          "ausstellerName",
+          "vorgangsart",
+          "vorgangsdatum",
+          "bbGaststaette",
+          "bbRechnungsnummer",
+          "bbAnlass",
+          "bbTeilnehmer",
+          "bbRechnungsbetrag",
+          "bbTrinkgeld",
+          "bbBezahlt",
+          "belegnummer",
+          "ausstellungsdatum"
+        ],
+        "nichtGefragt": [
+          "rechtsform",
+          "hinweisKapitalgesellschaft",
+          "artAusgabe",
+          "geschenkEmpfaenger",
+          "fahrtenbuch",
+          "bewirtungHinweis",
+          "bewirtungOrt",
+          "grundOhneOriginal",
+          "grundErlaeuterung",
+          "originalRestLiegtBei",
+          "zweitschrift",
+          "zahlungsempfaenger",
+          "ortDerAusgabe",
+          "leistung",
+          "betrieblicherAnlass",
+          "bewirtungAnlass",
+          "bewirtungTeilnehmer",
+          "inEuro",
+          "waehrung",
+          "betragFremdwaehrung",
+          "betrag",
+          "umrechnung",
+          "zahlungsart",
+          "zahlungsnachweis",
+          "kassenbuch",
+          "entnahmeAus",
+          "einlageIn",
+          "geldtransitRichtung",
+          "kassenBezeichnung",
+          "transitKassen",
+          "entnahmePerson",
+          "einlagePerson",
+          "transitPerson",
+          "geldBetrag",
+          "entnahmeZweck",
+          "einlageHerkunft",
+          "transitGrund",
+          "kassenbuchGeld",
+          "bankbeleg"
+        ],
+        "nichtFehlend": [
+          "firma",
+          "ausstellerName",
+          "vorgangsart",
+          "vorgangsdatum",
+          "bbGaststaette",
+          "bbAnlass",
+          "bbTeilnehmer",
+          "bbRechnungsbetrag",
+          "bbBezahlt",
+          "ausstellungsdatum"
+        ]
+      }
+    },
+    {
+      "id": "EB-BW-06",
+      "titel": "Bewirtungsbeleg zur Rechnung über 312 € ohne Trinkgeld",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "§ 4 Abs. 5 Satz 1 Nr. 2 Satz 3 EStG"
+      },
+      "sachverhalt": "Die Rechnung liegt vor: Vorsteuer und Prüfgrenze eines Eigenbelegs passen nicht.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtungsbeleg zur Rechnung, Beleg fertig",
+          "antworten": {
+            "bbRechnungsbetrag": "312.00"
+          },
+          "ohne": ["bbTrinkgeld"]
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "hinweise": {
+          "bewirtungsbeleg": true
+        },
+        "keineHinweise": ["ohneVorsteuer", "hoherBetrag"]
+      }
+    },
+    {
+      "id": "EB-BW-07",
+      "titel": "Bewirtungsbeleg zur Rechnung ohne Rechnungsnummer",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "R 4.10 Abs. 8 EStR; BMF-Schreiben vom 19.11.2025"
+      },
+      "sachverhalt": "Nicht jede Rechnung trägt eine Nummer. Sie wird gefragt, darf aber fehlen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtungsbeleg zur Rechnung, Beleg fertig",
+          "ohne": ["bbRechnungsnummer"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["bbRechnungsnummer"],
+        "nichtFehlend": [
+          "firma",
+          "ausstellerName",
+          "vorgangsart",
+          "vorgangsdatum",
+          "bbGaststaette",
+          "bbRechnungsnummer",
+          "bbAnlass",
+          "bbTeilnehmer",
+          "bbRechnungsbetrag",
+          "bbBezahlt",
+          "ausstellungsdatum"
+        ],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-BW-08",
+      "titel": "Bewirtungsbeleg zur Rechnung ohne Rechnungsnummer, Beleg noch nicht fertig",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "R 4.10 Abs. 8 EStR; BMF-Schreiben vom 19.11.2025"
+      },
+      "sachverhalt": "Die Rechnungsnummer wird gefragt.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtungsbeleg zur Rechnung",
+          "ohne": ["bbRechnungsnummer"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["bbRechnungsnummer"]
+      }
+    },
+    {
+      "id": "EB-BW-09",
+      "titel": "Bewirtungsbeleg zur Rechnung ohne Rechnungsnummer und Trinkgeld",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "R 4.10 Abs. 8 EStR; BMF-Schreiben vom 19.11.2025"
+      },
+      "sachverhalt": "Beides darf fehlen; der Beleg lässt sich abschließen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtungsbeleg zur Rechnung, Beleg fertig",
+          "ohne": ["bbRechnungsnummer", "bbTrinkgeld"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["bbRechnungsnummer"],
+        "nichtFehlend": [
+          "firma",
+          "ausstellerName",
+          "vorgangsart",
+          "vorgangsdatum",
+          "bbGaststaette",
+          "bbRechnungsnummer",
+          "bbAnlass",
+          "bbTeilnehmer",
+          "bbRechnungsbetrag",
+          "bbBezahlt",
+          "ausstellungsdatum"
+        ],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-BW-10",
+      "titel": "Bewirtung privat bezahlt",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "§ 4 Abs. 5 Satz 1 Nr. 2 Satz 3 EStG"
+      },
+      "sachverhalt": "Privat bezahlt ist eine Einlage.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtungsbeleg zur Rechnung",
+          "antworten": {
+            "bbBezahlt": "privat"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "bewirtungsbelegPrivat": true
+        }
+      }
+    },
+    {
+      "id": "EB-BW-11",
+      "titel": "Bewirtung vom Betrieb bezahlt",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "§ 4 Abs. 5 Satz 1 Nr. 2 Satz 3 EStG"
+      },
+      "sachverhalt": "Eine Einlage liegt nicht vor.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtungsbeleg zur Rechnung"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["bewirtungsbelegPrivat"]
+      }
+    },
+    {
+      "id": "EB-BW-12",
+      "titel": "Bewirtungsbeleg zur Rechnung über 0,00 €",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "Prüfung der App"
+      },
+      "sachverhalt": "Eine Rechnung über null Euro ist ein Tippfehler.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtungsbeleg zur Rechnung, Beleg fertig",
+          "antworten": {
+            "bbRechnungsbetrag": "0.00"
+          },
+          "ohne": ["bbRechnungsnummer", "bbTrinkgeld"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "betragNull": true
+        }
+      }
+    }
+  ]
+}

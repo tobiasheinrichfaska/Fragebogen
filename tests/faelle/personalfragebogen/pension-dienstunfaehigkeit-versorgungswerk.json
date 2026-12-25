@@ -1,0 +1,102 @@
+{
+  "titel": "Pension wegen Dienstunfähigkeit neben einer Befreiung für ein Versorgungswerk",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 5 Abs. 4, § 6 Abs. 1 SGB VI"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Pensionär wegen Alters": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-05-05",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "beamtBeihilfe": false
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-PDV-01",
+      "titel": "Pension wegen Dienstunfähigkeit, 70 Jahre alt, im Versorgungswerk befreit",
+      "sachverhalt": "Nach der Regelaltersgrenze kann die Pension eine Versorgung wegen Alters sein. Die Begründung zur Rentenversicherung nennt das.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionär wegen Alters",
+          "antworten": {
+            "geburtsdatum": "1955-05-05",
+            "versorgungswerk": "befreit",
+            "pensionArt": "dienstunfaehigkeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "nennt": [
+              "RV 0: Für diese Beschäftigung zugunsten des Versorgungswerks befreit (§ 6 Abs. 1 S. 1 Nr. 1 SGB VI) – auch im Minijob: kein Pauschalbeitrag zur Rentenversicherung (Geringfügigkeits-Richtlinien B 2.2.4.3, Beispiele 31 und 33). (prüfen) Die Person gibt eine Pension wegen Dienstunfähigkeit an, laut Geburtsdatum hat sie die Regelaltersgrenze aber erreicht: Dann zählt die Pension als Versorgung wegen Alters"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PDV-02",
+      "titel": "Pension wegen Dienstunfähigkeit, 55 Jahre alt, im Versorgungswerk befreit",
+      "sachverhalt": "Vor der Regelaltersgrenze ist alles geklärt: keine Rentenversicherung wegen der Befreiung.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionär wegen Alters",
+          "antworten": {
+            "geburtsdatum": "1970-05-05",
+            "versorgungswerk": "befreit",
+            "pensionArt": "dienstunfaehigkeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3011",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

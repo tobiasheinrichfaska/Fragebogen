@@ -61,8 +61,24 @@ describe('normalizeText', () => {
     expect(value(normalizeText(raw, true))).toBe(expected);
   });
 
+  // Audit 2026-12-24: a run of line breaks inside a text was searched again from each of them, so a
+  // crafted quick answer froze the tab for minutes.
+  it('normalises a text with a long run of empty lines at once', () => {
+    const raw = `\n\na${'\n'.repeat(200_000)}b\n\n`;
+    const started = performance.now();
+    const text = value(normalizeText(raw, true));
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(text === raw.trim()).toBe(true);
+  });
+
   it('removes an invisible character between a letter and its combining mark before composing', () => {
     expect(value(normalizeText('e\u200b\u0301'))).toBe('é');
+  });
+
+  it('rejects a long run of combining marks, also one that invisible characters interrupt', () => {
+    const marks = `${'\u0301'.repeat(20)}\u200b${'\u0316'.repeat(20)}`;
+    expect(normalizeText(`a${marks}`)).toEqual({ ok: false, issue: 'text.illFormed' });
+    expect(normalizeText(`a${'\u0316'.repeat(5)}`).ok).toBe(true);
   });
 
   it('rejects unpaired surrogates', () => {
@@ -195,6 +211,7 @@ describe('normalizeMoney', () => {
     ['1.234', '1234.00'],
     ['1.234,56', '1234.56'],
     ['1.234.567,89', '1234567.89'],
+    ['012.500', '12500.00'],
     ['1 234,56', '1234.56'],
     ['1234,56 €', '1234.56'],
     ['EUR 12', '12.00'],
@@ -214,6 +231,11 @@ describe('normalizeMoney', () => {
     ['1,234.56', 'money.format'],
     ['12.34.56', 'money.format'],
     ['1.23.456', 'money.format'],
+    // Audit 2026-12-24: a group of zeros is no thousands group; "0.500" was read as 500 €.
+    ['0.500', 'money.format'],
+    ['0.125', 'money.format'],
+    ['0.500,00', 'money.format'],
+    ['000.500', 'money.format'],
     ['zwölf', 'money.format'],
     ['', 'money.format'],
     ['1'.repeat(MONEY_MAX_INTEGER_DIGITS + 1), 'money.tooLarge'],
@@ -338,6 +360,8 @@ describe('normalizeFieldValue', () => {
     const inputs: [FieldType, unknown][] = [
       ['text', ' a  b '],
       ['date', '1.2.2026'],
+      ['month', '3/2027'],
+      ['number', '37,5'],
       ['money', '1.234,5'],
       ['iban', 'de89 3704 0044 0532 0130 00'],
       ['taxId', '86 095 742 719'],
@@ -348,7 +372,7 @@ describe('normalizeFieldValue', () => {
       ['boolean', false],
     ];
     for (const [type, raw] of inputs) {
-      const definition = field(type, { options: OPTIONS });
+      const definition = field(type, { options: OPTIONS, decimals: 1 });
       const once = normalizeFieldValue(definition, raw);
       if (!once.ok) throw new Error(`${type} rejected ${String(raw)}`);
       expect(normalizeFieldValue(definition, once.value)).toEqual(once);

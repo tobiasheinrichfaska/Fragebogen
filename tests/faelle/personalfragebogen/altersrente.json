@@ -1,0 +1,562 @@
+{
+  "titel": "Altersvollrente: feste Stelle neben einem Minijob, Verzicht auf die Rentenversicherungsfreiheit",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 8 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026, B 2.2.2"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Rentner nach der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "rentenart": "altersvoll",
+        "renteSeit": "2024-02-01",
+        "rvVerzicht": "nein",
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Rentner nach der Regelaltersgrenze mit einem Minijob": {
+      "rolle": "person",
+      "wie": "Rentner nach der Regelaltersgrenze",
+      "antworten": {
+        "weitereBeschaeftigung": true,
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb",
+            "jobArt": "minijob",
+            "jobEntgeltMonat": "400.00",
+            "jobSeit": "2025-01-01",
+            "jobRvBefreit": "nein"
+          }
+        ]
+      }
+    },
+    "Rentner vor der Regelaltersgrenze mit einem Minijob": {
+      "rolle": "person",
+      "wie": "Rentner nach der Regelaltersgrenze mit einem Minijob",
+      "antworten": {
+        "geburtsdatum": "1962-06-30",
+        "renteSeit": "2025-08-01"
+      },
+      "ohne": ["rvVerzicht"]
+    },
+    "feste Stelle in Teilzeit": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "603.01",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "9.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-AR-01",
+      "titel": "Rentner nach der Regelaltersgrenze, Stelle mit 603,01 € neben einem Minijob",
+      "sachverhalt": "Die Stelle ist schon für sich allein kein Minijob, weil sie über 603 € im Monat liegt. Der andere Minijob ändert nichts; der Fall ist geklärt und gewöhnlich.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner nach der Regelaltersgrenze mit einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        },
+        "selten": false
+      }
+    },
+    {
+      "id": "PF-AR-02",
+      "titel": "Rentner vor der Regelaltersgrenze, Stelle mit 603,01 € neben einem Minijob",
+      "sachverhalt": "Die Stelle ist schon für sich allein kein Minijob. Vor der Regelaltersgrenze ist sie trotz Altersvollrente rentenversicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze mit einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AR-03",
+      "titel": "Rentner nach der Regelaltersgrenze, Stelle mit 620 € neben einem Minijob",
+      "sachverhalt": "Die Stelle ist schon für sich allein kein Minijob, weil sie über 603 € im Monat liegt. Der andere Minijob ändert nichts; der Fall ist geklärt und gewöhnlich.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner nach der Regelaltersgrenze mit einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agMonatsentgelt": "620.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        },
+        "selten": false
+      }
+    },
+    {
+      "id": "PF-AR-04",
+      "titel": "Rentner vor der Regelaltersgrenze, Stelle mit 620 € neben einem Minijob",
+      "sachverhalt": "Die Stelle ist schon für sich allein kein Minijob. Vor der Regelaltersgrenze ist sie trotz Altersvollrente rentenversicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze mit einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agMonatsentgelt": "620.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AR-05",
+      "titel": "Rentner nach der Regelaltersgrenze, Stelle mit 600 € und Weihnachtsgeld neben einem Minijob",
+      "sachverhalt": "Die Stelle ist schon für sich allein kein Minijob, weil sie über 603 € im Monat liegt. Der andere Minijob ändert nichts; der Fall ist geklärt und gewöhnlich.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner nach der Regelaltersgrenze mit einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "600.00",
+                "ezMonat": "06",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        },
+        "selten": false
+      }
+    },
+    {
+      "id": "PF-AR-06",
+      "titel": "Rentner vor der Regelaltersgrenze, Stelle mit 600 € und Weihnachtsgeld neben einem Minijob",
+      "sachverhalt": "Die Stelle ist schon für sich allein kein Minijob. Vor der Regelaltersgrenze ist sie trotz Altersvollrente rentenversicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze mit einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "600.00",
+                "ezMonat": "06",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AR-07",
+      "titel": "Rentner nach der Regelaltersgrenze, Stelle mit erwarteten 620 € im Stundenlohn neben einem Minijob",
+      "sachverhalt": "Die Stelle ist schon für sich allein kein Minijob, weil sie über 603 € im Monat liegt. Der andere Minijob ändert nichts; der Fall ist geklärt und gewöhnlich.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner nach der Regelaltersgrenze mit einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "15.00",
+            "agErwartetMonat": "620.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        },
+        "selten": false
+      }
+    },
+    {
+      "id": "PF-AR-08",
+      "titel": "Rentner vor der Regelaltersgrenze, Stelle mit erwarteten 620 € im Stundenlohn neben einem Minijob",
+      "sachverhalt": "Die Stelle ist schon für sich allein kein Minijob. Vor der Regelaltersgrenze ist sie trotz Altersvollrente rentenversicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze mit einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "15.00",
+            "agErwartetMonat": "620.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AR-09",
+      "titel": "Rentner nach der Regelaltersgrenze, Stelle mit 500 € neben einem Minijob",
+      "sachverhalt": "Erst zusammen mit dem anderen Minijob (400 €) liegt die Stelle über der Geringfügigkeitsgrenze. Ob zusammengerechnet wird, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner nach der Regelaltersgrenze mit einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agWochenstunden": "18.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true,
+            "nennt": ["mit den anderen Beschäftigungen zusammengerechnet"]
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Vorschlag 101 statt 119, obwohl eine Altersvollrente nach der Regelaltersgrenze bezogen wird.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-AR-10",
+      "titel": "Rentner vor der Regelaltersgrenze, Stelle mit 500 € neben einem Minijob",
+      "sachverhalt": "Wie PF-AR-09, vor der Regelaltersgrenze: 120 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner vor der Regelaltersgrenze mit einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agWochenstunden": "18.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AR-11",
+      "titel": "„Minijob“ mit 620 € eines Rentners neben einem anderen Minijob",
+      "sachverhalt": "Der Arbeitgeber nennt einen Minijob, das Entgelt liegt aber über 603 €. Die Angabe passt nicht, deshalb „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner nach der Regelaltersgrenze mit einem Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agMonatsentgelt": "620.00",
+            "agBeschaeftigungsart": "minijob",
+            "agWochenstunden": "18.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AR-12",
+      "titel": "Verzicht auf die Rentenversicherungsfreiheit liegt vor, die Person sagt „Nein“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 SGB VI"
+      },
+      "sachverhalt": "Der Arbeitgeber hat eine unterschriebene Verzichtserklärung, im Fragebogen will die Person aber keine Rentenbeiträge zahlen. Der Widerspruch wird genannt, der Fall gilt als selten.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner nach der Regelaltersgrenze"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agMonatsentgelt": "2500.00",
+            "agWochenstunden": "18.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-02-20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "verzichtOhneWunsch": true
+        },
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-AR-13",
+      "titel": "Verzicht liegt vor, die Person sagt „Nein“, im Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 SGB VI"
+      },
+      "sachverhalt": "Derselbe Widerspruch wie in PF-AR-12 in einem Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner nach der Regelaltersgrenze",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob",
+            "agWochenstunden": "18.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-02-20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "verzichtOhneWunsch": true
+        },
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-AR-14",
+      "titel": "Kein Verzicht: gewöhnlicher Rentner mit fester Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 SGB VI"
+      },
+      "sachverhalt": "Weder ein Papier noch ein Wunsch: kein Hinweis, kein seltener Fall.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner nach der Regelaltersgrenze"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agMonatsentgelt": "2500.00",
+            "agWochenstunden": "18.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["verzichtOhneWunsch"],
+        "selten": false
+      }
+    },
+    {
+      "id": "PF-AR-15",
+      "titel": "Verzicht gewünscht und Papier liegt vor",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 SGB VI"
+      },
+      "sachverhalt": "Wunsch der Person und Erklärung passen zusammen: kein Hinweis auf einen Widerspruch.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner nach der Regelaltersgrenze",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agMonatsentgelt": "2500.00",
+            "agWochenstunden": "18.00",
+            "agUnterlagen": ["rvVerzicht"],
+            "agRvVerzichtEingang": "2026-02-20"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["verzichtOhneWunsch"]
+      }
+    },
+    {
+      "id": "PF-AR-16",
+      "titel": "Hinweis zur Altersvollrente im Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 172 Abs. 3 SGB VI; § 27 Abs. 2 SGB III"
+      },
+      "sachverhalt": "Im Minijob zahlt der Arbeitgeber auch nach der Regelaltersgrenze nur den Pauschalbeitrag zur Rentenversicherung; arbeitslosenversicherungsfrei ist er in jedem Alter. Der Hinweis sagt das.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner nach der Regelaltersgrenze",
+          "antworten": {
+            "artLautVereinbarung": "minijob"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob",
+            "agWochenstunden": "18.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "vollrenteOderPension": {
+            "nennt": [
+              "Arbeitgeberanteile weiter an (",
+              "im Minijob nur der Pauschalbeitrag zur Rentenversicherung"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

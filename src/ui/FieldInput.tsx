@@ -1,6 +1,6 @@
 // One input per field type. Text-like fields keep the typed text locally and hand it over on
 // "Weiter" (normalising every keystroke would fight the person); choices answer immediately.
-import { answerSuggestions } from '../logic/answerSuggestions';
+import type { ChangeEvent } from 'react';
 import type { PartData } from '../logic/form';
 import type {
   ChoiceOption,
@@ -10,7 +10,7 @@ import type {
   FormDefinition,
 } from '../logic/model';
 import { stepHalfSteps } from '../logic/normalize';
-import { TYPED_MASKS, typedText } from '../logic/typing';
+import { caretAfterTyping, TYPED_MASKS, typedText } from '../logic/typing';
 import { ISSUE_MESSAGES } from '../logic/issues';
 import {
   listOptionFor,
@@ -23,8 +23,9 @@ import {
 } from '../logic/options';
 import { CalendarInput } from './CalendarInput';
 import { DateEntry } from './DateEntry';
-import { INPUT_MODE, isTextLike } from './fieldKinds';
-import { SearchSelect } from './SearchSelect';
+import { errorLink, INPUT_MODE, isTextLike, suggestionOptions } from './fieldKinds';
+import { RadioButtons } from './RadioButtons';
+import { SearchSelect, type SearchOption } from './SearchSelect';
 
 // Dates and months show their mask instead (logic/typing.ts); it stays the placeholder for screen readers.
 const PLACEHOLDER: Partial<Record<FieldType, string>> = {
@@ -38,6 +39,24 @@ function numberPlaceholder(field: FieldDefinition): string {
   return decimals === 0 ? '0' : `0,${'0'.repeat(decimals)}`;
 }
 
+/**
+ * Puts the text with its groups or dots into the input at once, with the cursor where it was; set by React
+ * afterwards, the text would throw the cursor to its end (audit 2026-12-23).
+ */
+function keepCaret(
+  type: FieldType,
+  event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  shown: string,
+) {
+  const input = event.target;
+  const typed = input.value;
+  const { inputType } = event.nativeEvent as InputEvent;
+  const forward = inputType === 'deleteContentForward';
+  const caret = caretAfterTyping(type, typed, input.selectionStart ?? typed.length, shown, forward);
+  input.value = shown;
+  input.setSelectionRange(caret, caret);
+}
+
 interface Props {
   field: FieldDefinition;
   id: string;
@@ -48,8 +67,17 @@ interface Props {
   onSubmit: () => void;
   /** The form and the role's answers so far: a calendar's month, suggestions from answers. */
   context?: { definition: FormDefinition; data: PartData };
+  /** The suggestions from earlier answers (`suggestionOptions`), where many inputs share one list. */
+  offered?: readonly SearchOption[];
   /** The answers offered now (optionConditions.ts); all options of the field without it. */
   options?: readonly ChoiceOption[];
+  /** Id of the error message shown for the field, while there is one. */
+  errorId?: string;
+  /**
+   * The arrow keys choose, where a choice does not move on (table cells, the Stammdaten-Link form);
+   * in the interview they only move.
+   */
+  selectOnArrow?: boolean;
 }
 
 export function FieldInput({
@@ -61,8 +89,12 @@ export function FieldInput({
   onChoose,
   onSubmit,
   context,
+  offered,
   options,
+  errorId,
+  selectOnArrow = false,
 }: Props) {
+  const invalid = errorLink(errorId);
   if (field.type === 'calendar') {
     const month = field.monthFrom === undefined ? undefined : context?.data[field.monthFrom];
     return (
@@ -72,6 +104,7 @@ export function FieldInput({
         value={value}
         month={typeof month === 'string' ? month : undefined}
         onChoose={onChoose}
+        {...invalid}
       />
     );
   }
@@ -81,39 +114,34 @@ export function FieldInput({
     !REFERENCE_LISTS[field.suggestionsFrom]
   ) {
     // Offered from earlier answers (e.g. the employees, the Lohnarten); any other text is fine.
-    const offered = context ? answerSuggestions(context.definition, field, context.data) : [];
     return (
       <SearchSelect
         id={id}
-        options={offered.map((label) => ({ value: label, label }))}
+        options={offered ?? (context ? suggestionOptions(field, context) : [])}
         text={text}
         onText={onText}
         onPick={(option) => onText(option.label)}
         onSubmit={onSubmit}
         placeholder="Tippen oder aus der Liste wählen"
         labelledBy={`${id}-label`}
+        {...invalid}
       />
     );
   }
   if (field.type === 'boolean') {
     return (
-      <div className="choices choices-inline" role="radiogroup" aria-labelledby={`${id}-label`}>
-        {[
-          { label: 'Ja', raw: true },
-          { label: 'Nein', raw: false },
-        ].map((option) => (
-          <button
-            key={option.label}
-            type="button"
-            role="radio"
-            aria-checked={value === option.raw}
-            className={value === option.raw ? 'choice chosen' : 'choice'}
-            onClick={() => onChoose(option.raw)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <RadioButtons
+        className="choices choices-inline"
+        aria-labelledby={`${id}-label`}
+        {...invalid}
+        selectOnArrow={selectOnArrow}
+        options={[
+          { key: 'true', label: 'Ja' },
+          { key: 'false', label: 'Nein' },
+        ]}
+        chosen={typeof value === 'boolean' ? String(value) : undefined}
+        onChoose={(key) => onChoose(key === 'true')}
+      />
     );
   }
   if (field.type === 'text' && field.suggestionsFrom !== undefined) {
@@ -141,6 +169,7 @@ export function FieldInput({
           }}
           placeholder="Tippen und aus der Liste wählen"
           labelledBy={`${id}-label`}
+          {...invalid}
         />
         {free && <p className="warning-text">{ISSUE_MESSAGES['list.freeEntry']}</p>}
       </>
@@ -158,31 +187,29 @@ export function FieldInput({
         onSubmit={onSubmit}
         placeholder="Tippen und aus der Liste wählen"
         labelledBy={`${id}-label`}
+        {...invalid}
       />
     );
   }
   if (field.type === 'choice') {
     return (
-      <div className="choices" role="radiogroup" aria-labelledby={`${id}-label`}>
-        {(options ?? field.options ?? []).map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            role="radio"
-            aria-checked={value === option.id}
-            className={value === option.id ? 'choice chosen' : 'choice'}
-            onClick={() => onChoose(option.id)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <RadioButtons
+        aria-labelledby={`${id}-label`}
+        {...invalid}
+        selectOnArrow={selectOnArrow}
+        options={(options ?? field.options ?? []).map((option) => ({
+          key: option.id,
+          label: option.label,
+        }))}
+        chosen={typeof value === 'string' ? value : undefined}
+        onChoose={onChoose}
+      />
     );
   }
   if (field.type === 'multiChoice') {
     const chosen = new Set(Array.isArray(value) ? value.map(String) : []);
     return (
-      <div className="choices" role="group" aria-labelledby={`${id}-label`}>
+      <div className="choices" role="group" aria-labelledby={`${id}-label`} {...invalid}>
         {(options ?? field.options ?? []).map((option) => (
           <label key={option.id} className={chosen.has(option.id) ? 'choice chosen' : 'choice'}>
             <input
@@ -211,10 +238,15 @@ export function FieldInput({
     spellCheck: false,
     autoCorrect: 'off',
     'aria-labelledby': `${id}-label`,
+    ...invalid,
     // The length limit is enforced while typing; normalisation refuses longer text from elsewhere.
     ...(field.maxLength === undefined ? {} : { maxLength: field.maxLength }),
-    onChange: (event: { target: { value: string } }) =>
-      onText(typedText(field.type, event.target.value)),
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const typed = event.target.value;
+      const shown = typedText(field.type, typed);
+      if (shown !== typed) keepCaret(field.type, event, shown);
+      onText(shown);
+    },
   };
   if (field.multiline) return <textarea {...common} rows={4} />;
   if (field.textFormat === 'halbeSchritte') {
