@@ -28,7 +28,7 @@ Testbereich: nach dem Abschluss des Arbeitgebers **„Gerät weitergeben – zur
    - **Danach:** Auch diese Linie folgt ohne Versatz, und die Seite bleibt stehen.
 5. Tippen Sie **„Unterschreiben und abschließen“**.
    - **Danach:** „Beschäftigte Person: abgeschlossen“ mit „Unterschrieben am …“. Im Systemvermerk
-     steht bei „Eingabe“ „touch“ (mit Stift „pen“).
+     steht bei „Eingabe“ „Finger“ (mit Stift „Stift“).
    - **Danach:** _Nicht offensichtlich:_ Weil jetzt alle nötigen Teile fertig sind, ist
      **„PDF erstellen“** der hervorgehobene Knopf, und statt „Gerät weitergeben – zur Übersicht“
      steht nur **„Zur Übersicht“** (seit 12.11.2026).
