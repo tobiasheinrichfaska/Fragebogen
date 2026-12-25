@@ -67,7 +67,7 @@ Arbeitgeber hat alles ausgefüllt, aber noch nicht abgeschlossen.
    - **Danach:** Der Bildschirmleser liest sofort die neue Frage „Zu welchem Wirtschaftsbereich
      gehört der Betrieb?“ vor. _Nicht offensichtlich:_ Die Frage selbst hat den Fokus, aber keinen
      farbigen Rahmen – sie ist kein Knopf.
-2. Einmal <kbd>Tab</kbd> drücken (bei einem Erklärvideo-Link zweimal).
+2. Einmal <kbd>Tab</kbd> drücken.
    - **Danach:** Der Fokus steht auf der gewählten Antwort „Baugewerbe“; der Bildschirmleser sagt
      „Optionsfeld, aktiviert“ (oder ähnlich) und „1 von 12“.
 3. Zweimal <kbd>Pfeil nach unten</kbd> drücken.

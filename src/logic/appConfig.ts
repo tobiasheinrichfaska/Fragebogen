@@ -9,8 +9,8 @@ export interface AppConfig {
   /** Official address of the hosted app, printed and linked in the questionnaire PDF. */
   appAddress?: string;
   /**
-   * Base address of the help pages ("Wo finde ich …?") or explainer videos: https, or a plain
-   * relative path such as "hilfe" next to the hosted app.
+   * Base address of the help pages ("Wo finde ich …?"): https, or a plain relative path such as
+   * "hilfe" next to the hosted app.
    */
   explainerBase?: string;
   /**

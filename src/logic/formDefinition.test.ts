@@ -1137,7 +1137,7 @@ describe('interview texts and order', () => {
   });
 });
 
-describe('explainer video paths', () => {
+describe('explainer paths (help pages)', () => {
   it.each(['versicherungsnummer', 'sofortmeldung/versicherungsnummer', 'a-b/c-d-1'])(
     'accepts %j',
     (path) => {
