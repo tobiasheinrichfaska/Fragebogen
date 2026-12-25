@@ -216,6 +216,34 @@ describe('0,03 % a month or 0,002 % per day driven', () => {
     expect(missing(single(true), before)).toContain('agTageVorOrt');
   });
 
+  // Audit of December 2026: with a logbook neither method applies (§ 8 Abs. 2 Satz 4 EStG).
+  it('says no word on either method with a logbook', () => {
+    const logbook = { agSonderfaelle: ['fahrtenbuch', 'wenigerTage'] };
+    expect(hints({ ...drives(false), ...logbook })).toEqual(['sonderfallFahrtenbuch']);
+    expect(hints({ ...drives(false), ...PRIVATE, agFahrtenWohnung: true, ...logbook })).toEqual([
+      'sonderfallFahrtenbuch',
+    ]);
+  });
+
+  it.each(['tage1', 'tage2', 'tage3', 'tage4'])(
+    'counts the pauschal drives with a logbook and says the monthly rate does not apply (%s)',
+    (agTageVorOrt) => {
+      const values = {
+        ...drives(true),
+        agSonderfaelle: ['fahrtenbuch', 'wenigerTage'],
+        agTageVorOrt,
+      };
+      const found = checkHints(employer(values), form.definition);
+      const id = agTageVorOrt.replace('tage', 'pauschaleTage');
+      expect(found.map((hint) => hint.id)).toEqual(['sonderfallFahrtenbuch', id]);
+      // The text of 1.2.0 with this one addition.
+      const old = before.definition.checkHints?.find((hint) => hint.id === id)?.message;
+      expect(found[1]?.message).toBe(
+        old?.replace(/\.$/, ' (mit einem Fahrtenbuch gelten sie nicht).'),
+      );
+    },
+  );
+
   it('names what the method needs', () => {
     const [hint] = checkHints(employer(single(false)), form.definition);
     expect(hint?.message).toContain('höchstens 180 Fahrten im Jahr');
@@ -274,6 +302,10 @@ describe('Dienstwagen 1.3.0', () => {
       'wenigerTageOhnePauschale',
       'einzelbewertungMoeglich',
       'sonderfallEinzelbewertung',
+      'pauschaleTage1',
+      'pauschaleTage2',
+      'pauschaleTage3',
+      'pauschaleTage4',
     ];
     const others = (definition: FormDefinition) =>
       definition.checkHints?.filter((hint) => !touched.includes(hint.id));
