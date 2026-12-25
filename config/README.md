@@ -19,7 +19,7 @@ ausgeschlossen.
   `testAddress` dürfen auch ein einfacher relativer Pfad sein (Buchstaben, Ziffern, `-`, `_`, `/`), zum
   Beispiel `hilfe` oder `test/`. Adressen dürfen weder Zugangsdaten noch `?` oder `#` enthalten. Eine
   ungültige Datei bricht den Build ab.
-- `appAddress` wird in jede PDF gedruckt und verlinkt.
+- `appAddress` wird in die PDF des Fragebogens gedruckt und verlinkt, nicht in die des Erfassungsblatts.
 - `explainerBase` ist die Basis der Hilfeseiten: Mit dem im Formular eingefrorenen Pfad ergibt sie den
   Link „Wo finde ich das?“, zum Beispiel `hilfe/versicherungsnummer`. Ein relativer Pfad gilt ab dem
   Ordner der App (in einem Testordner `test/` also `test/hilfe/`); der Link erscheint dann nur, wenn die

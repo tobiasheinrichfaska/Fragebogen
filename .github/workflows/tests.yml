@@ -1,6 +1,7 @@
-# A push to main publishes the live app, a push to test the test area - only after every check
-# below is green (jobs „package“ and „publish“ at the end, rules in deploy/publish.json).
-# „Run workflow“ by hand on main or test publishes just the same.
+# A push to main publishes the live app, a push to test the test area - only after the
+# jobs „checks“, „e2e“ and „pdfa“ are green (jobs „package“ and „publish“ at the end, rules in
+# deploy/publish.json). „Run workflow“ by hand on main or test publishes just the same; the jobs
+# „coverage“ and „pdfkit“, which then run too, hold up no publication.
 # Every push to main or test and every pull request runs the checks the Kanzlei PC ran before an upload
 # (Tobias 2026-11-14: in the end the PC only uploads and configures the server). GitHub's runners
 # have Chromium, Firefox and WebKit; the cloud sessions only Chromium. Tests that need the local
