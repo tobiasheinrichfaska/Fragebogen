@@ -1183,7 +1183,8 @@ Key design decisions (details in `docs/plan.md`):
     on the BBG do not read it.
   - The employer's share of the vermögenswirksame Leistungen (`vwlAsPay` in `hints.ts`, every form version) is
     not added to the pay; where it moves a proposal, that says „prüfen“ and names the other value. Benefits in
-    kind and other pay next to a pay within the Minijob limit are only a hint (`weitereBezuegeImMinijob`).
+    kind and other pay next to a pay within the Minijob limit are only a hint (`weitereBezuegeImMinijob`); the expected
+    monthly pay should contain them already, a fixed one does not: the hint says so for both.
   - The description of the status „etwas anderes“ is read by no rule: the hint `situationSonstiges` sends the Kanzlei to
     it, and a short-term job above the Minijob limit is 110 with „prüfen“, as with an open plan after school.
   - The 25 % flat tax of a Werkstudent job or an internship is named (`pauschalsteuerLaufend`) unless the job is fixed to

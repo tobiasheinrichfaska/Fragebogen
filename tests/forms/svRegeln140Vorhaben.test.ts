@@ -224,6 +224,22 @@ describe('the employer pays towards the vermögenswirksame Leistungen', () => {
     expect(hints(mini, minijob())).not.toContain(id);
     expect(hints(main, employer(wagen))).not.toContain(id);
   });
+
+  it('does not call other pay left out where the expected pay should contain it', () => {
+    // The help of the expected monthly pay asks for regular allowances and benefits in kind in it.
+    expect(fields.get('agErwartetMonat')?.help).toContain('Sachbezüge rechnen Sie mit');
+    const stundenlohn = minijob({
+      agEntgeltArt: 'stundenlohn',
+      agStundenlohn: '14.00',
+      agErwartetMonat: '580.00',
+      agWeitereBezuege: 'Zulage 40 € im Monat',
+    });
+    const id = 'weitereBezuegeImMinijob';
+    expect(hints(person({ artLautVereinbarung: 'minijob' }), stundenlohn)).toContain(id);
+    expect(message(id)).toContain('Ein festes Monatsentgelt enthält sie nicht');
+    expect(message(id)).toMatch(/erwarteten Monatsverdienst \(.*\) sollen sie schon stecken/);
+    expect(message(id)).not.toContain('Der Vorschlag rechnet sie nicht mit');
+  });
 });
 
 describe('Landwirtschaftlicher Betrieb (GfR B 2.3.4)', () => {
