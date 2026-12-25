@@ -813,6 +813,26 @@ describe('check hints of 1.4.0 on these questions', () => {
     );
   });
 
+  // GfR 2026 B 2.3.3.2: berufsmäßig is only the time before a betriebliche Berufsbildung.
+  it('tells training in a company from training at a school or another school', () => {
+    const vor = (plan: string) => aushilfe(schulende(plan));
+    expect(proposals(vor('ausbildung'), sommer())).toBe('101 (p) · 3111 (p)');
+    for (const plan of ['studium', 'schule']) {
+      expect(proposals(vor(plan), sommer()), plan).toBe('110 · 0000');
+      expect(hints(vor(plan), sommer()).filter((id) => id.includes('NachSchule'))).toEqual([]);
+    }
+    const labels = fieldsById(form.definition)
+      .get('planNachSchule')
+      ?.options?.map((o) => o.label);
+    expect(labels).toContain(
+      'Betriebliche Ausbildung (mit Ausbildungsvertrag) oder duales Studium',
+    );
+    for (const id of ['kurzfristigNachSchule', 'kurzfristigNachSchuleOffen']) {
+      const hint = form.definition.checkHints?.find((h) => h.id === id);
+      expect(hint?.message, id).toMatch(/betriebliche[rn]? Ausbildung/);
+    }
+  });
+
   it('names an exemption without another Minijob and an open application', () => {
     const said = (more: Answers) =>
       hints(

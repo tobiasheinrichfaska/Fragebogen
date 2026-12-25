@@ -529,8 +529,11 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   _nicht gefunden_; der Vorschlag folgt dem Gesetz und verlangt die Klärung mit der Einzugsstelle.
 - **Berufsmäßigkeit** (nur über der Geringfügigkeitsgrenze, Geringfügigkeits-Richtlinien 2026 B 2.3.3):
   arbeit- oder ausbildungsuchend gemeldet (B 2.3.3.5), Elternzeit oder unbezahlter Urlaub, gleich bei
-  welchem Arbeitgeber (B 2.3.3.4), zwischen Schule und Ausbildung, dualem Studium oder Dienst (B 2.3.3.2)
+  welchem Arbeitgeber (B 2.3.3.4), zwischen Schule und _betrieblicher_ Ausbildung, dualem Studium oder Dienst (B 2.3.3.2)
   → auch ein nicht vorgeschriebenes Praktikum bis drei Monate ist dann nicht kurzfristig (B 2.4) → 101.
+  Vor einem Studium oder einer Fachschulausbildung ist die Aushilfe nicht berufsmäßig (B 2.3.3.2) → eigene Antwort
+  „Schulische Ausbildung … oder eine andere Schule“; für den Wechsel an eine andere allgemeinbildende Schule nennen die
+  Richtlinien keinen eigenen Fall.
   Vor einer geplanten festen Arbeit und im Urlaubssemester nennt es nur die TK (Fachinformation, April
   2026); die Richtlinien nennen beides nicht → 101, prüfen. Vorhaben nach der Schule offen → 110, prüfen.
   Frühere Beschäftigungen zählen bei Personen, die aus dem Berufsleben ausgeschieden sind, erst danach (B
@@ -658,6 +661,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Abs. 4 selbst wurde keine Entscheidung _gefunden_, für duales Studium und Freiwilligendienst keine
   maßgebliche Quelle. Ohne Sachgrund sind zwei Jahre nur die Regel: vier Jahre nach einer Gründung (Abs. 2a), fünf ab dem vollendeten 52. Lebensjahr nach vier Monaten ohne Beschäftigung (Abs. 3), andere Grenzen im Tarifvertrag (Abs. 2 S. 3); das
   sagt der Hilfetext, geprüft wird die Dauer nicht. Eine frühere Ausbildung beim selben Arbeitgeber hindert eine Befristung ohne Sachgrund nicht.
+  Bei der Änderung eines bestehenden Arbeitsverhältnisses kann eine spätere Unterschrift eine rechtzeitige Verlängerung
+  sein → Prüfhinweis zum Klären, keine Feststellung.
 - **Aktivrente** (§ 3 Nr. 21 EStG): nur, wenn der Arbeitgeber Rentenbeiträge nach § 168 Abs. 1 Nr. 1, 1d
   oder Abs. 3, § 172 Abs. 1 oder § 172a SGB VI zahlt, also nicht im Minijob und nicht in einer kurzfristigen
   Beschäftigung.
@@ -699,6 +704,9 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
     Ausbildung oder ein Dienst, nur als Status genannt, neben einem weiteren Minijob → prüfen.
   - Ohne jeden Beitrag gilt 190 (D 1; DEÜV Anlage 2) und Kennzeichen Übergangsbereich 0, im Minijob auch neben einer
     vorgezogenen Altersvollrente bis zum Monat der Regelaltersgrenze.
+  - Zuschuss zur privaten Krankenversicherung (§ 257 Abs. 2 S. 1 SGB V): nur wer allein wegen des Verdienstes über der
+    Jahresarbeitsentgeltgrenze oder nach § 6 Abs. 3a SGB V versicherungsfrei oder befreit ist; nicht mit Beihilfe,
+    hauptberuflich selbständig oder als Werkstudent → Prüfhinweis `pkvZuschussFraglich`.
 
 ## Quellen
 

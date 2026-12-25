@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T02:09",
+  "revised": "2026-12-25T02:26",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -823,7 +823,7 @@
             "field": "status",
             "equals": "schulende"
           },
-          "because": "Zwischen Schule und Ausbildung, Studium oder Dienst kann eine Aushilfe berufsmäßig sein; das Ende der Schulzeit ist dafür der Ausgangspunkt (Geringfügigkeits-Richtlinien B 2.3.3)."
+          "because": "Zwischen der Schule und einer betrieblichen Ausbildung, einem dualen Studium oder einem Dienst kann eine Aushilfe berufsmäßig sein; das Ende der Schulzeit ist dafür der Ausgangspunkt (Geringfügigkeits-Richtlinien B 2.3.3)."
         },
         {
           "id": "planNachSchule",
@@ -837,7 +837,7 @@
             "field": "status",
             "equals": "schulende"
           },
-          "because": "Ob eine Aushilfe oder ein kurzes Praktikum nach der Schule berufsmäßig ist, hängt davon ab, was danach kommt: vor einem Studium nicht, vor einer Ausbildung, einem Dienst oder einer festen Arbeit schon (Geringfügigkeits-Richtlinien B 2.3.3.2; für die feste Arbeit TK Fachinformation, April 2026).",
+          "because": "Ob eine Aushilfe oder ein kurzes Praktikum nach der Schule berufsmäßig ist, hängt davon ab, was danach kommt: vor einem Studium oder einer schulischen Ausbildung nicht, vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit schon (Geringfügigkeits-Richtlinien B 2.3.3.2; für die feste Arbeit TK Fachinformation, April 2026).",
           "options": [
             {
               "id": "studium",
@@ -845,7 +845,11 @@
             },
             {
               "id": "ausbildung",
-              "label": "Ausbildung oder duales Studium"
+              "label": "Betriebliche Ausbildung (mit Ausbildungsvertrag) oder duales Studium"
+            },
+            {
+              "id": "schule",
+              "label": "Schulische Ausbildung (z. B. Fachschule, Berufsfachschule) oder eine andere Schule"
             },
             {
               "id": "freiwilligendienst",
@@ -1507,7 +1511,7 @@
             "field": "status",
             "equals": "dienst"
           },
-          "because": "Während eines Freiwilligen- oder Wehrdienstes kann eine Aushilfe berufsmäßig sein; das Ende des Dienstes zeigt, wie lange."
+          "because": "Neben einem Freiwilligen- oder Wehrdienst ist eine Aushilfe in der Regel nicht berufsmäßig (Geringfügigkeits-Richtlinien B 2.3.3.1). Danach kann sie es sein (B 2.3.3.3); das Ende zeigt, ob der Dienst bei Beginn der Beschäftigung noch läuft."
         },
         {
           "id": "selbstStunden",
@@ -2179,7 +2183,7 @@
           "type": "choice",
           "label": "Bescheinigung für den Arbeitgeberzuschuss",
           "question": "Legen Sie die Bescheinigung Ihrer Versicherung für den Arbeitgeberzuschuss vor?",
-          "help": "Ohne diese Bescheinigung darf Ihr Arbeitgeber keinen Zuschuss zahlen (§ 257 Abs. 2a SGB V). Einen Betrag brauchen Sie nicht anzugeben: Die Beiträge kommen elektronisch.",
+          "help": "Einen Zuschuss gibt es nur, wenn Sie allein wegen der Höhe Ihres Verdienstes oder nach § 6 Abs. 3a SGB V (ab 55 Jahren) nicht gesetzlich versichert sein müssen oder von der Versicherungspflicht befreit sind (§ 257 Abs. 2 SGB V). Mit Anspruch auf Beihilfe oder Heilfürsorge, bei einer hauptberuflichen Selbständigkeit und als Werkstudentin oder Werkstudent besteht in der Regel kein Anspruch; wählen Sie dann „Ich möchte keinen Zuschuss.“ Ohne die Bescheinigung darf Ihr Arbeitgeber keinen Zuschuss zahlen (§ 257 Abs. 2a SGB V). Einen Betrag brauchen Sie nicht anzugeben: Die Beiträge kommen elektronisch.",
           "required": true,
           "purpose": "Beitragszuschuss zur privaten Kranken- und Pflegeversicherung (§ 257 SGB V, § 61 SGB XI) und seine Steuerfreiheit (§ 3 Nr. 62, § 39 Abs. 4 Nr. 4 EStG)",
           "showIf": {
@@ -5143,7 +5147,7 @@
             "field": "agBefristungSchriftlich",
             "equals": "ja"
           },
-          "because": "Die Schriftform muss vor dem ersten Arbeitstag erfüllt sein; das Datum zeigt, ob das so war (§ 14 Abs. 4 TzBfG).",
+          "because": "Die Schriftform muss vor dem ersten Arbeitstag erfüllt sein, bei einer Verlängerung vor dem Ende der bisherigen Befristung; das Datum zeigt, ob das so war (§ 14 Abs. 4 TzBfG).",
           "purpose": "Wirksamkeit der Befristung (§ 14 Abs. 4 TzBfG)"
         },
         {
@@ -5218,7 +5222,7 @@
           "type": "choice",
           "label": "Art der Lohnsteuer",
           "question": "Wie soll die Lohnsteuer erhoben werden?",
-          "help": "2 % gibt es nur im Minijob, für den Sie den Rentenbeitrag für Minijobs zahlen (15 %), 20 % nur in einem Minijob ohne ihn, zum Beispiel wenn mehrere Minijobs zusammengerechnet werden. 25 % sind nur für eine gelegentliche Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen möglich, die nicht regelmäßig wiederkehrt: höchstens 150 € je Arbeitstag (außer bei unvorhersehbarem, sofortigem Bedarf) und höchstens 19 € je Stunde. 5 % gelten nur für typische, nicht ganzjährig anfallende Arbeiten in der Land- und Forstwirtschaft: höchstens 180 Tage im Kalenderjahr und 19 € je Stunde. Sonst wählen Sie die Lohnsteuermerkmale. Bei einer Pauschalsteuer ohne Abruf der Lohnsteuermerkmale ist für die Kirchensteuer gegebenenfalls eine Erklärung der Person nach amtlichem Muster nötig (eigenes Formular).",
+          "help": "2 % gibt es nur im Minijob, für den Sie den Rentenbeitrag für Minijobs zahlen (15 %) oder, wenn die Person für diese Beschäftigung zugunsten eines berufsständischen Versorgungswerks befreit ist, Rentenbeiträge dorthin gehen; 20 % gibt es nur in einem Minijob ohne den Rentenbeitrag für Minijobs, zum Beispiel wenn mehrere Minijobs zusammengerechnet werden. 25 % sind nur für eine gelegentliche Beschäftigung von höchstens 18 zusammenhängenden Arbeitstagen möglich, die nicht regelmäßig wiederkehrt: höchstens 150 € je Arbeitstag (außer bei unvorhersehbarem, sofortigem Bedarf) und höchstens 19 € je Stunde. 5 % gelten nur für typische, nicht ganzjährig anfallende Arbeiten in der Land- und Forstwirtschaft: höchstens 180 Tage im Kalenderjahr und 19 € je Stunde. Sonst wählen Sie die Lohnsteuermerkmale. Bei einer Pauschalsteuer ohne Abruf der Lohnsteuermerkmale ist für die Kirchensteuer gegebenenfalls eine Erklärung der Person nach amtlichem Muster nötig (eigenes Formular).",
           "required": true,
           "purpose": "Lohnsteuerabzug nach ELStAM oder Pauschalierung (§ 40a EStG)",
           "showIf": {
@@ -7187,7 +7191,7 @@
           }
         ]
       },
-      "message": "Zwischen Schule und Ausbildung, Dienst oder fester Arbeit als kurzfristige Aushilfe: berufsmäßig, wenn das Entgelt die Geringfügigkeitsgrenze übersteigt.",
+      "message": "Zwischen der Schule und einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder fester Arbeit als kurzfristige Aushilfe: berufsmäßig, wenn das Entgelt die Geringfügigkeitsgrenze übersteigt. Vor einer schulischen Ausbildung (z. B. Fachschule) ist sie es nicht.",
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2; für die feste Arbeit TK Fachinformation, April 2026"
     },
     {
@@ -7204,7 +7208,7 @@
           }
         ]
       },
-      "message": "Schule beendet, das weitere Vorhaben noch offen, und als kurzfristige Aushilfe vorgesehen: nachfragen, was danach geplant ist und ob die Person arbeit- oder ausbildungsuchend gemeldet ist. Vor Ausbildung, Dienst oder fester Arbeit ist die Aushilfe über der Geringfügigkeitsgrenze berufsmäßig.",
+      "message": "Schule beendet, das weitere Vorhaben noch offen, und als kurzfristige Aushilfe vorgesehen: nachfragen, was danach geplant ist und ob die Person arbeit- oder ausbildungsuchend gemeldet ist. Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder fester Arbeit ist die Aushilfe über der Geringfügigkeitsgrenze berufsmäßig, vor einem anderen Studium oder einer schulischen Ausbildung nicht.",
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.2, 2.3.3.5"
     },
     {
@@ -7426,6 +7430,19 @@
       },
       "message": "Die angegebene Elternzeit bei einem anderen Arbeitgeber endet vor dem Beginn dieser Beschäftigung. Sie macht dann eine Aushilfe oder ein Praktikum nicht berufsmäßig, und die andere Beschäftigung ruht nicht mehr. Die Vorschläge zur Sozialversicherung rechnen aber mit einer laufenden Elternzeit: Bitte die Angabe zur Elternzeit in „Nein“ ändern lassen und die Vorschläge danach ansehen.",
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.2.2.4, B 2.3.3.4"
+    },
+    {
+      "id": "dienstVorBeginnBeendet",
+      "when": {
+        "field": "status",
+        "equals": "dienst"
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agBeschaeftigungsbeginn", "dienstBis"]
+      },
+      "message": "Der angegebene Freiwilligen- oder Wehrdienst endet vor dem Beginn dieser Beschäftigung. Die Vorschläge zur Sozialversicherung rechnen aber mit einem laufenden Dienst, neben dem eine Aushilfe nicht berufsmäßig ist; danach kann sie es sein. Bitte den Status so angeben lassen, wie er bei Beginn der Beschäftigung ist, den Dienst bei den früheren Beschäftigungen eintragen lassen, wenn danach gefragt wird, und die Vorschläge danach ansehen.",
+      "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.1 bis 2.3.3.3"
     },
     {
       "id": "kurzfristigVorbeschaeftigung",
@@ -8312,8 +8329,45 @@
         "field": "pkvBescheinigung",
         "equals": "folgt"
       },
-      "message": "Die Bescheinigung der privaten Krankenversicherung folgt: Zuschuss erst mit Vorlage.",
-      "source": "§ 257 Abs. 2a SGB V"
+      "message": "Die Bescheinigung der privaten Krankenversicherung folgt: Einen Zuschuss gibt es erst mit ihr und nur bei Anspruch (allein wegen des Verdienstes über der Jahresarbeitsentgeltgrenze oder nach § 6 Abs. 3a SGB V versicherungsfrei oder von der Versicherungspflicht befreit).",
+      "source": "§ 257 Abs. 2, 2a SGB V"
+    },
+    {
+      "id": "pkvZuschussFraglich",
+      "when": {
+        "all": [
+          {
+            "field": "pkvBescheinigung",
+            "in": ["liegtBei", "folgt"]
+          },
+          {
+            "any": [
+              {
+                "field": "beamtBeihilfe",
+                "equals": true
+              },
+              {
+                "field": "selbstHauptberuf",
+                "equals": true
+              },
+              {
+                "all": [
+                  {
+                    "field": "status",
+                    "equals": "student"
+                  },
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Privat versichert mit Bescheinigung für den Arbeitgeberzuschuss, aber mit Anspruch auf Beihilfe oder Heilfürsorge, hauptberuflich selbständig oder als Werkstudent(in) beschäftigt: Dann besteht in der Regel kein Anspruch auf den Zuschuss zur privaten Krankenversicherung. Vor einer Zahlung prüfen.",
+      "source": "§ 257 Abs. 2 S. 1, § 5 Abs. 5, § 6 Abs. 1 Nr. 2, 3, 6, Abs. 3 SGB V"
     },
     {
       "id": "kvBefreiungsbescheid",
@@ -9121,20 +9175,66 @@
     {
       "id": "befristungNichtSchriftlich",
       "when": {
-        "field": "agBefristungSchriftlich",
-        "equals": "nein"
+        "all": [
+          {
+            "field": "agBefristungSchriftlich",
+            "equals": "nein"
+          },
+          {
+            "not": {
+              "field": "agAnlass",
+              "equals": "aenderung"
+            }
+          }
+        ]
       },
       "message": "Die Befristung ist noch nicht schriftlich vereinbart: vor dem ersten Arbeitstag nachholen, sonst gilt das Arbeitsverhältnis als unbefristet.",
       "source": "§ 14 Abs. 4, § 16 TzBfG"
     },
     {
+      "id": "befristungNichtSchriftlichAenderung",
+      "when": {
+        "all": [
+          {
+            "field": "agBefristungSchriftlich",
+            "equals": "nein"
+          },
+          {
+            "field": "agAnlass",
+            "equals": "aenderung"
+          }
+        ]
+      },
+      "message": "Das Arbeitsverhältnis besteht schon, die Befristung ist aber noch nicht schriftlich vereinbart. Eine Befristung muss vor dem Beginn, eine Verlängerung vor dem Ende der laufenden Befristung schriftlich vereinbart sein; ist das versäumt, gilt das Arbeitsverhältnis in der Regel als unbefristet. Bitte klären, welcher Fall vorliegt.",
+      "source": "§ 14 Abs. 2, 4, § 16 TzBfG"
+    },
+    {
       "id": "befristungNachBeginn",
+      "when": {
+        "not": {
+          "field": "agAnlass",
+          "equals": "aenderung"
+        }
+      },
       "test": {
         "fn": "spaeterAls",
         "args": ["agBefristungSchriftlichAm", "agBeschaeftigungsbeginn"]
       },
       "message": "Die Befristung wurde erst nach dem ersten Arbeitstag schriftlich vereinbart; sie ist dann in der Regel unwirksam, und das Arbeitsverhältnis gilt als unbefristet.",
       "source": "§ 14 Abs. 4, § 16 TzBfG"
+    },
+    {
+      "id": "befristungNachErsteintritt",
+      "when": {
+        "field": "agAnlass",
+        "equals": "aenderung"
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agBefristungSchriftlichAm", "agErsteintritt"]
+      },
+      "message": "Die Befristung wurde erst nach dem ursprünglichen Beginn der Beschäftigung schriftlich vereinbart. Das ist möglich, zum Beispiel bei einer Verlängerung, die vor dem Ende der bisherigen Befristung vereinbart wurde. War die Befristung aber schon seit dem Beginn gewollt oder die bisherige abgelaufen, ist sie in der Regel unwirksam, und das Arbeitsverhältnis gilt als unbefristet: bitte klären.",
+      "source": "§ 14 Abs. 2, 4, § 16 TzBfG"
     },
     {
       "id": "befristungLaengerAlsAushilfe",
@@ -9523,6 +9623,37 @@
       },
       "message": "Die Person hat noch keine Steuer-Identifikationsnummer: nachreichen lassen, auch für die Meldungen. Beim Lohnsteuerabzug nach den Lohnsteuermerkmalen gelten bis dahin höchstens drei Kalendermonate lang vorläufige Merkmale, danach rückwirkend Steuerklasse VI. Wird keine Nummer zugeteilt, stellt das Finanzamt auf Antrag eine Bescheinigung für den Lohnsteuerabzug aus.",
       "source": "§ 39c Abs. 1, § 39e Abs. 8 EStG"
+    },
+    {
+      "id": "steuerdatenNichtGefragt",
+      "when": {
+        "all": [
+          {
+            "field": "steuerart",
+            "in": ["pauschal2", "pauschal20", "pauschal25", "pauschal5"]
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "answered": true
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "field": "agBesteuerung",
+                  "answered": true
+                }
+              },
+              {
+                "field": "agBesteuerung",
+                "equals": "elstam"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Die Person hat eine Pauschalsteuer angegeben und wurde deshalb nicht nach Dienstverhältnis, Steuerklasse und Kirchensteuer gefragt. Nach den Angaben des Arbeitgebers gelten aber die Lohnsteuermerkmale: Für die erste Abrechnung bei der Person erfragen; ohne ihre Angabe zum Dienstverhältnis gilt Steuerklasse VI.",
+      "source": "§ 39c Abs. 1, § 39e Abs. 4, § 40a EStG"
     },
     {
       "id": "pauschalsteuerArt",
@@ -12107,7 +12238,7 @@
               "status"
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -13451,7 +13582,7 @@
               "status"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -13695,7 +13826,7 @@
               "status"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -19068,7 +19199,7 @@
               "status"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, aber berufsmäßig und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig. Zwischen Schule und Arbeit: Die Geringfügigkeits-Richtlinien nennen nur Ausbildung, duales Studium und Dienst (B 2.3.3.2); nach der TK Fachinformation (April 2026) ist auch eine Beschäftigung vor einer geplanten festen Arbeit berufsmäßig, und „gelegentlich“ ist sie nur ohne absehbare weitere Beschäftigung. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, aber berufsmäßig und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig. Zwischen Schule und Arbeit: Die Geringfügigkeits-Richtlinien nennen nur betriebliche Ausbildung, duales Studium und Dienst (B 2.3.3.2); nach der TK Fachinformation (April 2026) ist auch eine Beschäftigung vor einer geplanten festen Arbeit berufsmäßig, und „gelegentlich“ ist sie nur ohne absehbare weitere Beschäftigung. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
           "check": true
         },
         {
@@ -19154,7 +19285,7 @@
               "status"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, aber berufsmäßig (arbeitslos oder arbeitsuchend gemeldet, in Elternzeit oder unbezahltem Urlaub, zwischen Schule und Ausbildung oder Dienst) und mit einem Entgelt über der Geringfügigkeitsgrenze: nicht kurzfristig, versicherungspflichtig (Geringfügigkeits-Richtlinien B 2.3.3.2 bis 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet, aber berufsmäßig (arbeitslos oder arbeitsuchend gemeldet, in Elternzeit oder unbezahltem Urlaub, zwischen Schule und betrieblicher Ausbildung, dualem Studium oder Dienst) und mit einem Entgelt über der Geringfügigkeitsgrenze: nicht kurzfristig, versicherungspflichtig (Geringfügigkeits-Richtlinien B 2.3.3.2 bis 2.3.3.5).",
           "check": true
         },
         {
@@ -19214,7 +19345,7 @@
               "status"
             ]
           },
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber berufsmäßig und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig. Zwischen Schule und Arbeit: Die Geringfügigkeits-Richtlinien nennen nur Ausbildung, duales Studium und Dienst (B 2.3.3.2); nach der TK Fachinformation (April 2026) ist auch eine Beschäftigung vor einer geplanten festen Arbeit berufsmäßig, und „gelegentlich“ ist sie nur ohne absehbare weitere Beschäftigung. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber berufsmäßig und mit einem Entgelt über der Geringfügigkeitsgrenze: versicherungspflichtig. Zwischen Schule und Arbeit: Die Geringfügigkeits-Richtlinien nennen nur betriebliche Ausbildung, duales Studium und Dienst (B 2.3.3.2); nach der TK Fachinformation (April 2026) ist auch eine Beschäftigung vor einer geplanten festen Arbeit berufsmäßig, und „gelegentlich“ ist sie nur ohne absehbare weitere Beschäftigung. Sieht die Einzugsstelle das anders, gilt 110 · 0000.",
           "check": true
         },
         {
@@ -19969,7 +20100,7 @@
               "status"
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -20542,7 +20673,7 @@
               "status"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -20786,7 +20917,7 @@
               "status"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -24555,7 +24686,7 @@
               "status"
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -24856,7 +24987,7 @@
               "status"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -25100,7 +25231,7 @@
               "status"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -28337,7 +28468,7 @@
               "status"
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -28722,7 +28853,7 @@
               "status"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -28966,7 +29097,7 @@
               "status"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -30695,7 +30826,7 @@
               "status"
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -31147,7 +31278,7 @@
               "status"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -31391,7 +31522,7 @@
               "status"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -33198,7 +33329,7 @@
               "status"
             ]
           },
-          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Werkstudent(in), auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -33442,7 +33573,7 @@
               "status"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Nicht vorgeschriebenes Praktikum, auf höchstens drei Monate befristet: zugleich kurzfristig. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {
@@ -33749,7 +33880,7 @@
               "status"
             ]
           },
-          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer Ausbildung, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem Studium nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
+          "reason": "Kurzfristige Aushilfe laut Arbeitgeber. Die Schule ist gerade beendet, das weitere Vorhaben noch offen: Vor einer betrieblichen Ausbildung, einem dualen Studium, einem Dienst oder einer festen Arbeit wäre die Beschäftigung berufsmäßig und über der Geringfügigkeitsgrenze versicherungspflichtig (dann 101), vor einem anderen Studium oder einer schulischen Ausbildung nicht (Geringfügigkeits-Richtlinien B 2.3.3.2). Bitte nachfragen, auch ob die Person arbeit- oder ausbildungsuchend gemeldet ist (B 2.3.3.5).",
           "check": true
         },
         {

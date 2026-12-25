@@ -1181,7 +1181,13 @@ Key design decisions (details in `docs/plan.md`):
     20 % in a voluntary internship (the contribution depends on the studies) or a Werkstudent job with a fixed term.
   - A flat-rate wage tax that does not fit (§ 40a EStG) is a hint, not refused; the 150 € a day, the 180 days
     a year and the hourly average of a monthly pay are not computed. The person is then not asked for
-    tax class and church tax; the hint names what is missing.
+    tax class and church tax; the hint names what is missing (`steuerdatenNichtGefragt` where the employer
+    names a job taxed by the Lohnsteuermerkmale).
+  - `dienstBis` moves no key either: a service over before the start is named by the hint `dienstVorBeginnBeendet`.
+  - Entitlement to the subsidy for a private health insurance (§ 257 Abs. 2 SGB V) is not decided: a hint
+    (`pkvZuschussFraglich`) names Beihilfe, a main self-employment and Werkstudenten.
+  - In an existing employment (`agAnlass` Änderung) every fixed term signed after the Ersteintritt gives a hint to
+    clear up, also a proper extension: the end of the former term is not asked.
   - The privacy notice names Art. 9 DSGVO for the church membership without the ground of Art. 9 Abs. 2 (no
     source found); § 151 Abs. 4 SGB IX (trainees without a Grad der Behinderung) was confirmed by search results only.
   - Its payroll mapping is a copy of 1.3.0 (local `config/export.local.json`; the private repo needs the

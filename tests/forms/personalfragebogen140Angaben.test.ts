@@ -26,6 +26,7 @@ import {
   person,
   praktikum,
   proposals,
+  selfEmployed,
   shortTerm,
   student,
   training,
@@ -1180,5 +1181,156 @@ describe('hints that read the answer they are about', () => {
     ]);
     expect(status({ agBeziehung: 'keine', agAnlass: 'aenderung' })).toEqual([]);
     expect(fieldOf('agBeziehung').help).toMatch(/Neueinstellung/);
+  });
+});
+
+// § 14 Abs. 4 TzBfG: the written form comes before the period it covers. With a change of an existing
+// job „vor dem ersten Arbeitstag“ is long past, and the day of the change is not the first one.
+describe('the written form of a fixed term in an existing employment', () => {
+  const changed = (more: Answers = {}) =>
+    employer({
+      agAnlass: 'aenderung',
+      agBeschaeftigungsbeginn: '2026-07-01',
+      agErsteintritt: '2025-03-01',
+      agBefristet: true,
+      agBefristungsart: 'kalender',
+      agBefristetBis: '2026-12-31',
+      agBefristungsgrund: 'ohneSachgrund',
+      agBefristungSchriftlich: 'ja',
+      agBefristungSchriftlichAm: '2025-02-20',
+      ...more,
+    });
+  const about = (job: Answers) => hints(person(), job).filter((id) => id.startsWith('befristungN'));
+
+  it('gives no advice that can no longer be followed', () => {
+    const open = changed({ agBefristungSchriftlich: 'nein' });
+    expect(about(open)).toEqual(['befristungNichtSchriftlichAenderung']);
+    expect(said('befristungNichtSchriftlichAenderung', person(), open)).toMatch(
+      /Verlängerung .*unbefristet.*klären/,
+    );
+  });
+
+  it.each([
+    ['before the first day', '2025-02-20', []],
+    ['on the first day', '2025-03-01', []],
+    ['after the first day', '2025-03-10', ['befristungNachErsteintritt']],
+    ['an extension after the change', '2026-08-10', ['befristungNachErsteintritt']],
+  ])('compares the signature with the first entry: %s', (_case, day, expected) => {
+    const job = changed({ agBefristungSchriftlichAm: day });
+    expect(about(job)).toEqual(expected);
+    if (expected.length > 0) {
+      expect(said('befristungNachErsteintritt', person(), job)).toMatch(/Verlängerung/);
+    }
+  });
+});
+
+describe('a person taxed at a flat rate whose job is taxed by Steuerklasse', () => {
+  const HINT = 'steuerdatenNichtGefragt';
+  const flat = (artLautVereinbarung: string, steuerart: string) =>
+    person({ artLautVereinbarung, steuerart });
+  it.each<[string, Answers, Answers, boolean]>([
+    ['Minijob, laut Arbeitgeber eine Stelle', flat('minijob', 'pauschal2'), employer(), true],
+    ['Aushilfe, laut Arbeitgeber eine Stelle', flat('aushilfe', 'pauschal25'), employer(), true],
+    [
+      'Minijob, laut Arbeitgeber ein bezahltes Praktikum',
+      flat('minijob', 'pauschal2'),
+      praktikum({ agMonatsentgelt: '1500.00' }),
+      true,
+    ],
+    [
+      'Minijob, laut Arbeitgeber nach Lohnsteuermerkmalen',
+      flat('minijob', 'pauschal2'),
+      minijob({ agBesteuerung: 'elstam' }),
+      true,
+    ],
+    [
+      'Minijob auch laut Arbeitgeber',
+      flat('minijob', 'pauschal2'),
+      minijob({ agBesteuerung: 'pauschal2' }),
+      false,
+    ],
+    ['nach Lohnsteuermerkmalen gefragt', flat('minijob', 'elstam'), employer(), false],
+    ['feste Stelle', person(), employer(), false],
+  ])('%s', (_case, p, a, expected) => {
+    expect(hints(p, a).includes(HINT)).toBe(expected);
+    if (expected) expect(said(HINT, p, a)).toMatch(/Dienstverhältnis, Steuerklasse und Kirchen/);
+  });
+});
+
+describe('the help on the 2 % wage tax', () => {
+  it('names the contributions to a Versorgungswerk too (GfR 2026 I 2.1)', () => {
+    expect(fieldOf('agBesteuerung').help).toMatch(/2 %[^.]*15 %[^.]*Versorgungswerk/);
+  });
+});
+
+// § 257 Abs. 2 S. 1 SGB V: only who is free by the pay alone (§ 6 Abs. 1 Nr. 1) or by § 6 Abs. 3a, or
+// exempted.
+describe('the subsidy to a private health insurance', () => {
+  const NONE = 'pkvZuschussFraglich';
+  const privat = (more: Answers) =>
+    person({ krankenversicherung: 'privat', pkvBescheinigung: 'folgt', ...more });
+  const beamter = { status: 'beamter', beamtBeihilfe: true };
+  const pension = {
+    geburtsdatum: '1955-05-17',
+    status: 'ruhestand',
+    bezugPension: true,
+    beamtBeihilfe: true,
+  };
+  const studierend = student({ krankenversicherung: 'privat', pkvBescheinigung: 'folgt' });
+  it.each<[string, Answers, Answers, boolean]>([
+    ['Beamter mit Beihilfe', privat(beamter), employer(), true],
+    [
+      'Beamter mit Beihilfe, legt sie vor',
+      privat({ ...beamter, pkvBescheinigung: 'liegtBei' }),
+      employer(),
+      true,
+    ],
+    [
+      'Beamter mit Beihilfe, möchte keinen',
+      privat({ ...beamter, pkvBescheinigung: 'keinZuschuss' }),
+      employer(),
+      false,
+    ],
+    [
+      'Beamter ohne Beihilfe',
+      privat({ status: 'beamter', beamtBeihilfe: false }),
+      employer(),
+      false,
+    ],
+    ['Pension mit Beihilfe', privat(pension), employer(), true],
+    ['hauptberuflich selbständig', privat(selfEmployed), employer(), true],
+    [
+      'nebenbei selbständig',
+      privat({ status: 'selbstaendig', selbstHauptberuf: false }),
+      employer(),
+      false,
+    ],
+    ['Werkstudent', studierend, werkstudent(), true],
+    ['Studentin in einer festen Stelle', studierend, employer(), false],
+    ['Arbeitnehmer über der JAEG', privat({}), employer({ agMonatsentgelt: '9000.00' }), false],
+  ])('%s', (_case, p, a, expected) => {
+    expect(hints(p, a).includes(NONE)).toBe(expected);
+  });
+
+  it('is promised to nobody who is not entitled to it', () => {
+    expect(said('pkvBescheinigungFolgt', privat({}), employer())).toMatch(/nur.*Anspruch/);
+    expect(fieldOf('pkvBescheinigung').help).toMatch(/Beihilfe.*„Ich möchte keinen Zuschuss\.“/);
+  });
+});
+
+describe('a Freiwilligen- or Wehrdienst and a temporary job (GfR 2026 B 2.3.3.1, B 2.3.3.3)', () => {
+  const HINT = 'dienstVorBeginnBeendet';
+  const until = (dienstBis: string) =>
+    person({ artLautVereinbarung: 'aushilfe', status: 'dienst', dienstBis, vorbeschJahr: false });
+
+  it('is not berufsmäßig next to the service: the reason for the question says so', () => {
+    expect(fieldOf('dienstBis').because).toMatch(/neben .* nicht berufsmäßig/i);
+  });
+
+  it('names a service that is over before the start', () => {
+    expect(proposals(until('2026-02-28'), twoMonths())).toBe('110 · 0000');
+    expect(said(HINT, until('2026-02-28'), twoMonths())).toMatch(/Status/);
+    expect(hints(until('2026-03-01'), twoMonths())).not.toContain(HINT);
+    expect(hints(until('2026-08-31'), twoMonths())).not.toContain(HINT);
   });
 });
