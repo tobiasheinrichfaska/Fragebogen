@@ -1120,6 +1120,32 @@ test.describe('on a phone', () => {
     ).toBeInViewport({ ratio: 1 });
     await expectQuiet(page, found);
   });
+
+  // Audit 2026-12-25: „Zurück“ stood in full width above the others, on a wide screen next to them.
+  test('„Zurück“ of the password dialog is on the left, on a phone next to the main action', async ({
+    page,
+  }) => {
+    const { found, app } = await openTestApp(page, 'sofortmeldung-arbeitgeber-abgeschlossen');
+    await press(app, 'PDF erstellen');
+    const ask = page.getByRole('dialog', { name: 'Mit Kennwort schützen?' });
+    await ask.getByRole('button', { name: 'Mit Kennwort schützen', exact: true }).click();
+    const place = async (locator: Locator) => {
+      const box = await locator.boundingBox();
+      if (!box) throw new Error('not shown');
+      return box;
+    };
+    for (const width of [390, 1000]) {
+      await page.setViewportSize({ width, height: 664 });
+      const row = await place(ask.locator('.nav'));
+      const back = await place(ask.getByRole('button', { name: 'Zurück' }));
+      const main = await place(ask.getByRole('button', { name: 'Mit diesem Kennwort weiter' }));
+      expect(Math.abs(back.x - row.x), `${width} px`).toBeLessThan(2);
+      expect(back.x + back.width, `${width} px`).toBeLessThanOrEqual(main.x);
+      // Only the phone promises one row for both (styles.css): the dialog is too narrow for all three.
+      if (width === 390) expect(Math.abs(back.y - main.y)).toBeLessThan(2);
+    }
+    await expectQuiet(page, found);
+  });
 });
 
 test.describe('on a narrow phone', () => {

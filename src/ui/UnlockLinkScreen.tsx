@@ -1,6 +1,6 @@
 // A link passed on with a password (Tobias 2026-11-06) asks for it before anything of the
-// questionnaire is read. The link stays in the address bar until it is opened (then the workspace
-// clears it like an open link) or set aside.
+// questionnaire is read. The link stays in the address bar until something is done with the
+// questionnaire it opened, like an open link (`linkMayLeaveAddressBar`), or until it is set aside.
 import { useState } from 'react';
 import { APP_NAME } from '../appInfo';
 import { lockAvailable, unlockTransfer } from '../io/transferLock';

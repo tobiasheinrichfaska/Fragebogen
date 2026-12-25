@@ -77,7 +77,7 @@ export function ProtectionDialog({
           </div>
           <p className="muted">{PASS_ON}</p>
           <div className="nav">
-            <button type="button" onClick={() => setStep('ask')}>
+            <button type="button" className="back" onClick={() => setStep('ask')}>
               Zurück
             </button>
             <button type="button" onClick={() => setPassword(newPassword())}>
