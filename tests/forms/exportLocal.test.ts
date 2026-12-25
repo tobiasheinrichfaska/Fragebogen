@@ -211,9 +211,10 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     ]);
   });
 
-  /** Every published form version that has a mapping. */
-  const mappedForms = (): RegisteredForm[] => {
-    const targets = definitionFiles(FORMS_DIR)
+  /** Every published form version that has a mapping; on request the drafts too. */
+  const mappedForms = (drafts = false): RegisteredForm[] => {
+    const targets = [FORMS_DIR, ...(drafts ? [DRAFTS_DIR] : [])]
+      .flatMap((dir) => definitionFiles(dir))
       .filter((file) => file.file.endsWith('.json'))
       .map((file) => registeredFrom(readJson(file.path)))
       .filter((target) => mappings.some((m) => mappingFor(m, target.definition)));
@@ -221,14 +222,15 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     return targets;
   };
 
-  /** Runs the example through every published version of the Personalfragebogen. */
+  /** Runs the example through every published version of the Personalfragebogen; on request the draft too. */
   const everyVersion = (
     person: Answers,
     employer: Answers,
     check: (result: LugImport, version: string) => void,
     inputs: Record<string, string> = {},
+    drafts = false,
   ) => {
-    const versions = mappedForms().filter((f) => f.definition.id === 'personalfragebogen');
+    const versions = mappedForms(drafts).filter((f) => f.definition.id === 'personalfragebogen');
     expect(versions.length).toBeGreaterThan(0);
     for (const target of versions) {
       const own = mappings.find((m) => mappingFor(m, target.definition)) as ExportMapping;
@@ -598,6 +600,50 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
       },
       { lohnartVwl: '2100' },
     );
+  });
+
+  // Audit 2026-12-25: the file wrote RV 0, but nobody was told that the Versorgungswerk still has to
+  // be assigned in the program. Without an exemption the contributions go to the RV: nothing to assign.
+  it('names the Versorgungswerk of an exempt person, with its name and the member number', () => {
+    const name = { versorgungswerkName: 'Muster-Versorgungswerk' };
+    const member = { ...name, versorgungswerkNummer: 'VW-4711' };
+    const named = [expect.stringMatching(/Versorgungswerk.*selbst erfassen/)];
+    const run = (person: Answers, check: (result: LugImport, version: string) => void) =>
+      everyVersion(person, {}, check, {}, true);
+    run({ versorgungswerk: 'befreit', ...member }, (result, version) => {
+      expect(result.problems, version).toEqual(named);
+      const values = result.sheet.map((row) => row.value);
+      expect(values, version).toContain('Muster-Versorgungswerk');
+      expect(values, version).toContain('VW-4711');
+      expect(result.text, version).toBeDefined();
+      expect(result.text, version).not.toContain('VW-4711');
+    });
+    // The member number is voluntary: the assignment is named without it too.
+    run({ versorgungswerk: 'befreit', ...name }, (result, version) => {
+      expect(result.problems, version).toEqual(named);
+    });
+    run({ versorgungswerk: 'offen', ...member }, (result, version) => {
+      expect(result.problems, version).toEqual([]);
+    });
+  });
+
+  it('names department and cost centre, which the program knows by its own numbers', () => {
+    const run = (employer: Answers, check: (result: LugImport, version: string) => void) =>
+      everyVersion({}, employer, check, {}, true);
+    run({ agAbteilung: 'Ost', agKostenstelle: 'KST-77' }, (result, version) => {
+      expect(result.problems, version).toEqual([
+        expect.stringMatching(/Abteilung.*selbst erfassen/),
+        expect.stringMatching(/Stammkostenstelle.*selbst erfassen/),
+      ]);
+      const values = result.sheet.map((row) => row.value);
+      expect(values, version).toContain('Ost');
+      expect(values, version).toContain('KST-77');
+      expect(result.text, version).toBeDefined();
+      expect(result.text, version).not.toContain('KST-77');
+    });
+    run({}, (result, version) => {
+      expect(result.problems, version).toEqual([]);
+    });
   });
 
   it('keeps the entry dates in a change of an employment (1.1.0, agAnlass = aenderung)', () => {
