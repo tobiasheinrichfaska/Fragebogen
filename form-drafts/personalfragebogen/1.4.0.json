@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T01:16",
+  "revised": "2026-12-25T01:48",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -755,7 +755,8 @@
           "role": "person",
           "type": "boolean",
           "label": "Elternzeit bei einem anderen Arbeitgeber",
-          "question": "Sind Sie zurzeit in Elternzeit bei einem anderen Arbeitgeber?",
+          "question": "Sind Sie in Elternzeit bei einem anderen Arbeitgeber, wenn diese Beschäftigung beginnt?",
+          "help": "Es zählt der Beginn dieser Beschäftigung, nicht der heutige Tag. Endet Ihre Elternzeit vorher, wählen Sie „Nein“.",
           "required": true,
           "showIf": {
             "field": "status",
@@ -916,7 +917,8 @@
           "role": "person",
           "type": "boolean",
           "label": "Urlaubssemester",
-          "question": "Sind Sie in diesem Semester beurlaubt?",
+          "question": "Sind Sie in dem Semester beurlaubt, in dem diese Beschäftigung beginnt?",
+          "help": "Es zählt das Semester, in dem Sie anfangen zu arbeiten, nicht das heutige.",
           "required": true,
           "purpose": "Werkstudentenregel: Versicherungsfreiheit in KV, PV und AV (§ 6 Abs. 1 Nr. 3 SGB V, § 27 Abs. 4 Nr. 2 SGB III)",
           "showIf": {
@@ -1346,7 +1348,7 @@
           "type": "choice",
           "label": "Rentenbeiträge trotz Versicherungsfreiheit im Alter",
           "question": "Möchten Sie in dieser Beschäftigung trotzdem Rentenbeiträge zahlen, um Ihre Rente zu erhöhen?",
-          "help": "Mit einer Altersvollrente nach der Regelaltersgrenze, einer Versorgung wegen Alters (auch nach Dienstunfähigkeit, sobald die Altersgrenze erreicht ist) oder wenn Sie bis zur Regelaltersgrenze nie versichert waren, sind Sie rentenversicherungsfrei. Sie können darauf verzichten; der Verzicht gilt für die Dauer der Beschäftigung und wird auf Papier mit eigenhändiger Unterschrift erklärt.",
+          "help": "Mit einer Altersvollrente nach der Regelaltersgrenze, einer Versorgung wegen Alters (auch nach Dienstunfähigkeit, sobald die Altersgrenze erreicht ist) oder wenn Sie bis zur Regelaltersgrenze nie versichert waren, sind Sie rentenversicherungsfrei. Sie können darauf verzichten; der Verzicht gilt für die Dauer der Beschäftigung und wird auf Papier mit eigenhändiger Unterschrift erklärt. In einer kurzfristigen Aushilfe fallen keine Rentenbeiträge an; dort wirkt der Verzicht nicht.",
           "required": true,
           "purpose": "Verzicht auf die Versicherungsfreiheit in der Rentenversicherung (§ 5 Abs. 4 Satz 2 SGB VI)",
           "showIf": {
@@ -1463,7 +1465,7 @@
             "field": "elternzeitAnderswo",
             "equals": true
           },
-          "because": "Neben einer Elternzeit kann eine Aushilfe berufsmäßig sein; ihr Ende zeigt, wie lange das gilt (Geringfügigkeits-Richtlinien B 2.3.3)."
+          "because": "Neben einer Elternzeit kann eine Aushilfe berufsmäßig sein, aber nur, solange die Elternzeit dauert; ihr Ende zeigt, ob sie beim Beginn dieser Beschäftigung noch läuft (Geringfügigkeits-Richtlinien B 2.3.3.4)."
         },
         {
           "id": "elternzeitZustimmung",
@@ -1662,7 +1664,7 @@
           "role": "person",
           "type": "choice",
           "label": "Ruhende Beschäftigung",
-          "question": "Ruht zurzeit eine Beschäftigung von Ihnen – bei diesem oder einem anderen Arbeitgeber?",
+          "question": "Ruht eine Beschäftigung von Ihnen, wenn diese Beschäftigung beginnt – bei diesem oder einem anderen Arbeitgeber?",
           "help": "Eine Beschäftigung ruht zum Beispiel in der Elternzeit oder in einem unbezahlten Urlaub: Der Vertrag besteht weiter, Sie arbeiten aber nicht und erhalten kein Gehalt.",
           "required": true,
           "purpose": "Berufsmäßigkeit einer kurzfristigen Beschäftigung (Geringfügigkeits-Richtlinien B 2.3.3.4)",
@@ -2136,7 +2138,7 @@
               }
             ]
           },
-          "because": "Bei privat Versicherten und bei Personen mit Beihilfe oder Heilfürsorge ohne gesetzliche Krankenversicherung gehen die Beiträge zur Renten- und Arbeitslosenversicherung an die zuletzt zuständige gesetzliche Krankenkasse (§ 28i SGB IV). Im Minijob und in der kurzfristigen Aushilfe entfällt die Frage: Die Beiträge gehen dort an die Minijob-Zentrale oder fallen nicht an.",
+          "because": "Bei privat Versicherten und bei Personen mit Beihilfe oder Heilfürsorge ohne gesetzliche Krankenversicherung gehen die Beiträge zur Renten- und Arbeitslosenversicherung an die zuletzt zuständige gesetzliche Krankenkasse (§ 28i SGB IV). Im Minijob und in der kurzfristigen Aushilfe entfällt die Frage: Die Beiträge gehen dort in der Regel an die Minijob-Zentrale oder fallen nicht an. Wird die Beschäftigung doch versicherungspflichtig, weist ein Prüfhinweis die lohnabrechnende Stelle darauf hin.",
           "suggestionsFrom": "gkvKrankenkassen202610"
         },
         {
@@ -2168,7 +2170,7 @@
               }
             ]
           },
-          "because": "Wer zurzeit nicht oder anderweitig versichert ist, wird mit der Beschäftigung in der Regel versicherungspflichtig und nennt dem Arbeitgeber die gewählte Krankenkasse (§ 175 Abs. 3 SGB V). Mit Anspruch auf Beihilfe oder Heilfürsorge besteht in der Krankenversicherung keine Versicherungspflicht; dort wird nur nach der letzten Krankenkasse gefragt, an die die Beiträge zur Renten- und Arbeitslosenversicherung gehen. Im Minijob und in der kurzfristigen Aushilfe entfallen beide Fragen.",
+          "because": "Wer zurzeit nicht oder anderweitig versichert ist, wird mit der Beschäftigung in der Regel versicherungspflichtig und nennt dem Arbeitgeber die gewählte Krankenkasse (§ 175 Abs. 3 SGB V). Mit Anspruch auf Beihilfe oder Heilfürsorge besteht in der Krankenversicherung keine Versicherungspflicht; dort wird nur nach der letzten Krankenkasse gefragt, an die die Beiträge zur Renten- und Arbeitslosenversicherung gehen. Im Minijob und in der kurzfristigen Aushilfe entfallen beide Fragen; wird die Beschäftigung doch versicherungspflichtig, weist ein Prüfhinweis die lohnabrechnende Stelle darauf hin.",
           "suggestionsFrom": "gkvKrankenkassen202610"
         },
         {
@@ -2932,7 +2934,7 @@
           "type": "choice",
           "label": "Aktivrente im Monat des Beginns",
           "question": "Haben Sie im Monat, in dem diese Beschäftigung beginnt, die Aktivrente schon bei einem anderen Arbeitgeber erhalten?",
-          "help": "Die Aktivrente gilt ab dem Monat nach Erreichen der Regelaltersgrenze, auch wenn Sie keine Rente beziehen: Arbeitslohn bis 2.000 € im Monat ist steuerfrei, nicht im Minijob und nur in einem Arbeitsverhältnis zur selben Zeit.",
+          "help": "Die Aktivrente gilt ab dem Monat nach Erreichen der Regelaltersgrenze, auch wenn Sie keine Rente beziehen: Arbeitslohn bis 2.000 € im Monat ist steuerfrei, nicht im Minijob, nicht in einer kurzfristigen Aushilfe und nur in einem Arbeitsverhältnis zur selben Zeit.",
           "required": true,
           "purpose": "Steuerfreiheit nach § 3 Nr. 21 EStG (Aktivrente) nur einmal je Monat",
           "showIf": {
@@ -4927,7 +4929,7 @@
           "type": "choice",
           "label": "Beziehung zum Arbeitgeber (Statuskennzeichen)",
           "question": "Ist die Person mit dem Arbeitgeber verheiratet oder verwandt, oder ist sie geschäftsführende Gesellschafterin oder geschäftsführender Gesellschafter einer GmbH?",
-          "help": "Die Angabe gehört in die Anmeldung zur Sozialversicherung. Ist sie nicht „Nein“, prüft die Deutsche Rentenversicherung von sich aus, ob eine Beschäftigung vorliegt.",
+          "help": "Die Angabe gehört in die Anmeldung zur Sozialversicherung. Ist sie bei einer Neueinstellung nicht „Nein“, prüft die Deutsche Rentenversicherung von sich aus, ob eine Beschäftigung vorliegt; bei einer Änderung eines bestehenden Arbeitsverhältnisses prüft sie nur auf Antrag.",
           "required": true,
           "purpose": "Statuskennzeichen in der Anmeldung (§ 28a Abs. 3 S. 2 Nr. 1 Buchst. d, e SGB IV); Statusfeststellung durch die Deutsche Rentenversicherung (§ 7a Abs. 1 S. 2 SGB IV)",
           "options": [
@@ -7383,21 +7385,47 @@
             "equals": "kurzfristig"
           },
           {
-            "any": [
-              {
-                "field": "elternzeitAnderswo",
-                "equals": true
-              },
-              {
-                "field": "ruhendeBeschaeftigung",
-                "in": ["elternzeitHier", "unbezahlterUrlaub"]
-              }
-            ]
+            "field": "ruhendeBeschaeftigung",
+            "in": ["elternzeitHier", "unbezahlterUrlaub"]
           }
         ]
       },
       "message": "In Elternzeit oder unbezahltem Urlaub und als kurzfristige Aushilfe vorgesehen: berufsmäßig, wenn das Entgelt die Geringfügigkeitsgrenze übersteigt – gleich bei welchem Arbeitgeber.",
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.4"
+    },
+    {
+      "id": "kurzfristigElternzeitAnderswo",
+      "when": {
+        "all": [
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "kurzfristig"
+          },
+          {
+            "field": "elternzeitAnderswo",
+            "equals": true
+          }
+        ]
+      },
+      "test": {
+        "fn": "nichtSpaeterAls",
+        "args": ["agBeschaeftigungsbeginn", "elternzeitBis"]
+      },
+      "message": "In Elternzeit bei einem anderen Arbeitgeber und als kurzfristige Aushilfe vorgesehen: berufsmäßig, wenn das Entgelt die Geringfügigkeitsgrenze übersteigt.",
+      "source": "Geringfügigkeits-Richtlinien 2026 B 2.3.3.4"
+    },
+    {
+      "id": "elternzeitVorBeginnBeendet",
+      "when": {
+        "field": "elternzeitAnderswo",
+        "equals": true
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agBeschaeftigungsbeginn", "elternzeitBis"]
+      },
+      "message": "Die angegebene Elternzeit bei einem anderen Arbeitgeber endet vor dem Beginn dieser Beschäftigung. Sie macht dann eine Aushilfe oder ein Praktikum nicht berufsmäßig, und die andere Beschäftigung ruht nicht mehr. Die Vorschläge zur Sozialversicherung rechnen aber mit einer laufenden Elternzeit: Bitte die Angabe zur Elternzeit in „Nein“ ändern lassen und die Vorschläge danach ansehen.",
+      "source": "Geringfügigkeits-Richtlinien 2026 B 2.2.2.4, B 2.3.3.4"
     },
     {
       "id": "kurzfristigVorbeschaeftigung",
@@ -7561,11 +7589,15 @@
           {
             "field": "agArbeitszeitmodell",
             "equals": "abruf"
+          },
+          {
+            "field": "agAbrufWochenstunden",
+            "greaterThan": "10"
           }
         ]
       },
-      "message": "Minijob mit Arbeit auf Abruf: Ohne vereinbarte Wochenstunden gelten 20 Stunden – das übersteigt die Minijob-Grenze.",
-      "source": "§ 12 Abs. 1 TzBfG"
+      "message": "Minijob mit Arbeit auf Abruf und mehr als 10 Wochenstunden: Schon mit dem gesetzlichen Mindestlohn liegt der Verdienst in der Regel über der Minijob-Grenze. Ohne vereinbarte Wochenstunden gelten 20 Stunden; für einen Minijob ist eine kleinere Zahl zu vereinbaren.",
+      "source": "§ 12 Abs. 1 TzBfG; § 8 Abs. 1a SGB IV"
     },
     {
       "id": "altersteilzeitMinijob",
@@ -8112,6 +8144,31 @@
       "source": "§ 3 Nr. 21 EStG"
     },
     {
+      "id": "aktivrenteKurzfristig",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "geburtsdatum",
+                "onOrBefore": "1959-11-02"
+              },
+              {
+                "field": "ragErreicht",
+                "equals": "ja"
+              }
+            ]
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "kurzfristig"
+          }
+        ]
+      },
+      "message": "Regelaltersgrenze erreicht und kurzfristige Aushilfe: Solange die Beschäftigung kurzfristig ist (Personengruppe 110), gilt die Aktivrente nicht.",
+      "source": "§ 3 Nr. 21 EStG"
+    },
+    {
       "id": "ruhestandOhneRente",
       "when": {
         "all": [
@@ -8147,8 +8204,8 @@
           }
         ]
       },
-      "message": "Altersvollrente oder Pension wegen Alters: Versicherungsfreiheit in der Renten- und Arbeitslosenversicherung prüfen (Arbeitgeberanteile fallen weiter an); einen Wunsch zum Verzicht beachten.",
-      "source": "§ 5 Abs. 4 SGB VI, § 28 Abs. 1 Nr. 1 SGB III"
+      "message": "Altersvollrente oder Pension wegen Alters: Versicherungsfreiheit in der Renten- und Arbeitslosenversicherung prüfen (Arbeitgeberanteile fallen weiter an, außer in einer kurzfristigen Beschäftigung); einen Wunsch zum Verzicht beachten.",
+      "source": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI, § 28 Abs. 1 Nr. 1 SGB III"
     },
     {
       "id": "erwerbsminderung",
@@ -8383,8 +8440,8 @@
           }
         ]
       },
-      "message": "Die Person möchte trotz Vollrente oder Pension Rentenbeiträge zahlen; die unterschriebene Verzichtserklärung auf Papier liegt noch nicht vor.",
-      "source": "§ 5 Abs. 4 Satz 2 SGB VI"
+      "message": "Die Person möchte trotz Vollrente oder Pension Rentenbeiträge zahlen; die unterschriebene Verzichtserklärung auf Papier liegt noch nicht vor. Solange die Beschäftigung kurzfristig ist (Personengruppe 110), braucht es sie nicht: Dort fallen keine Rentenbeiträge an, der Verzicht wirkt nicht.",
+      "source": "§ 5 Abs. 2, Abs. 4 Satz 2 SGB VI"
     },
     {
       "id": "kinderNachweise",
@@ -8553,6 +8610,309 @@
       "source": "§ 20 Abs. 1, § 55 Abs. 3, 3a, § 55a SGB XI"
     },
     {
+      "id": "krankenkasseNichtGefragt",
+      "when": {
+        "all": [
+          {
+            "not": {
+              "field": "pkvLetzteKrankenkasse",
+              "answered": true
+            }
+          },
+          {
+            "not": {
+              "field": "gewaehlteKrankenkasse",
+              "answered": true
+            }
+          },
+          {
+            "field": "krankenversicherung",
+            "in": ["privat", "anderweitig", "keine"]
+          },
+          {
+            "field": "artLautVereinbarung",
+            "in": ["minijob", "aushilfe"]
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "answered": true
+          },
+          {
+            "not": {
+              "field": "agBeschaeftigungsart",
+              "in": ["minijob", "kurzfristig"]
+            }
+          }
+        ]
+      },
+      "message": "Die Person ist nicht gesetzlich krankenversichert und wurde nicht nach einer Krankenkasse gefragt, weil sie einen Minijob oder eine kurzfristige Aushilfe angegeben hat. Der Arbeitgeber nennt eine andere Art der Beschäftigung; ist sie versicherungspflichtig, gehen die Beiträge an eine gesetzliche Krankenkasse: die gewählte oder letzte Krankenkasse erfragen.",
+      "source": "§ 28i SGB IV; § 175 Abs. 3 SGB V"
+    },
+    {
+      "id": "krankenkasseNichtGefragtMinijob",
+      "when": {
+        "all": [
+          {
+            "not": {
+              "field": "pkvLetzteKrankenkasse",
+              "answered": true
+            }
+          },
+          {
+            "not": {
+              "field": "gewaehlteKrankenkasse",
+              "answered": true
+            }
+          },
+          {
+            "field": "krankenversicherung",
+            "in": ["privat", "anderweitig", "keine"]
+          },
+          {
+            "field": "artLautVereinbarung",
+            "in": ["minijob", "aushilfe"]
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "minijob"
+          }
+        ]
+      },
+      "test": {
+        "fn": "nichtGeringfuegigEntlohnt",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "elternzeitAnderswo"
+        ]
+      },
+      "message": "Als Minijob vorgesehen, aber nach den Angaben keiner; die Person ist nicht gesetzlich krankenversichert und wurde nicht nach einer Krankenkasse gefragt. Dann gehen die Beiträge an eine gesetzliche Krankenkasse: die gewählte oder letzte Krankenkasse erfragen.",
+      "source": "§ 28i SGB IV; § 175 Abs. 3 SGB V"
+    },
+    {
+      "id": "krankenkasseNichtGefragtAushilfe",
+      "when": {
+        "all": [
+          {
+            "not": {
+              "field": "pkvLetzteKrankenkasse",
+              "answered": true
+            }
+          },
+          {
+            "not": {
+              "field": "gewaehlteKrankenkasse",
+              "answered": true
+            }
+          },
+          {
+            "field": "krankenversicherung",
+            "in": ["privat", "anderweitig", "keine"]
+          },
+          {
+            "field": "artLautVereinbarung",
+            "in": ["minijob", "aushilfe"]
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "kurzfristig"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "field": "status",
+                  "equals": "arbeitslos"
+                },
+                {
+                  "field": "grundsicherung",
+                  "equals": true
+                },
+                {
+                  "field": "leistungArbeitslos",
+                  "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                },
+                {
+                  "field": "elternzeitAnderswo",
+                  "equals": true
+                },
+                {
+                  "field": "ruhendeBeschaeftigung",
+                  "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                },
+                {
+                  "field": "planNachSchule",
+                  "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                },
+                {
+                  "field": "urlaubssemester",
+                  "equals": true
+                },
+                {
+                  "field": "planNachSchule",
+                  "equals": "offen"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "nichtKurzfristigGegeben",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status"
+        ]
+      },
+      "message": "Als kurzfristige Aushilfe vorgesehen, aber nach den Angaben keine; die Person ist nicht gesetzlich krankenversichert und wurde nicht nach einer Krankenkasse gefragt. Ist die Beschäftigung auch kein Minijob, gehen die Beiträge an eine gesetzliche Krankenkasse: die gewählte oder letzte Krankenkasse erfragen.",
+      "source": "§ 28i SGB IV; § 175 Abs. 3 SGB V"
+    },
+    {
+      "id": "krankenkasseNichtGefragtBerufsmaessig",
+      "when": {
+        "all": [
+          {
+            "not": {
+              "field": "pkvLetzteKrankenkasse",
+              "answered": true
+            }
+          },
+          {
+            "not": {
+              "field": "gewaehlteKrankenkasse",
+              "answered": true
+            }
+          },
+          {
+            "field": "krankenversicherung",
+            "in": ["privat", "anderweitig", "keine"]
+          },
+          {
+            "field": "artLautVereinbarung",
+            "in": ["minijob", "aushilfe"]
+          },
+          {
+            "field": "agBeschaeftigungsart",
+            "equals": "kurzfristig"
+          },
+          {
+            "any": [
+              {
+                "field": "status",
+                "equals": "arbeitslos"
+              },
+              {
+                "field": "grundsicherung",
+                "equals": true
+              },
+              {
+                "field": "leistungArbeitslos",
+                "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+              },
+              {
+                "field": "elternzeitAnderswo",
+                "equals": true
+              },
+              {
+                "field": "ruhendeBeschaeftigung",
+                "in": ["elternzeitHier", "unbezahlterUrlaub"]
+              },
+              {
+                "field": "planNachSchule",
+                "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+              },
+              {
+                "field": "urlaubssemester",
+                "equals": true
+              },
+              {
+                "field": "planNachSchule",
+                "equals": "offen"
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze",
+        "args": [
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status"
+        ]
+      },
+      "message": "Als kurzfristige Aushilfe vorgesehen, aber die Person kann berufsmäßig beschäftigt sein und die Beschäftigung dann versicherungspflichtig; die Person ist nicht gesetzlich krankenversichert und wurde nicht nach einer Krankenkasse gefragt. Ist die Beschäftigung auch kein Minijob, gehen die Beiträge an eine gesetzliche Krankenkasse: die gewählte oder letzte Krankenkasse erfragen.",
+      "source": "§ 28i SGB IV; § 175 Abs. 3 SGB V"
+    },
+    {
       "id": "versorgungswerkOhneBefreiung",
       "when": {
         "field": "versorgungswerk",
@@ -8666,13 +9026,42 @@
     {
       "id": "statusfeststellung",
       "when": {
-        "not": {
-          "field": "agBeziehung",
-          "equals": "keine"
-        }
+        "all": [
+          {
+            "not": {
+              "field": "agBeziehung",
+              "equals": "keine"
+            }
+          },
+          {
+            "not": {
+              "field": "agAnlass",
+              "equals": "aenderung"
+            }
+          }
+        ]
       },
       "message": "Statuskennzeichen gesetzt (Ehegatte, Lebenspartner, Abkömmling oder geschäftsführender GmbH-Gesellschafter): Die Einzugsstelle beantragt die Statusfeststellung bei der Deutschen Rentenversicherung; die Unterlagen dafür bereithalten.",
       "source": "§ 7a Abs. 1 S. 2, § 28a Abs. 3 S. 2 Nr. 1 Buchst. d, e SGB IV"
+    },
+    {
+      "id": "statusfeststellungAenderung",
+      "when": {
+        "all": [
+          {
+            "not": {
+              "field": "agBeziehung",
+              "equals": "keine"
+            }
+          },
+          {
+            "field": "agAnlass",
+            "equals": "aenderung"
+          }
+        ]
+      },
+      "message": "Ehegatte, Lebenspartner, Abkömmling oder geschäftsführender GmbH-Gesellschafter in einem bestehenden Arbeitsverhältnis: Eine Änderung löst keine Statusfeststellung von Amts wegen aus. Ist der Status noch nicht festgestellt, kann sie bei der Deutschen Rentenversicherung Bund beantragt werden.",
+      "source": "§ 7a Abs. 1 S. 1, 2 SGB IV"
     },
     {
       "id": "befristungNichtSchriftlich",
@@ -9150,11 +9539,15 @@
     },
     {
       "id": "pauschalsteuerUeberGrenze",
-      "message": "Werkstudententätigkeit oder Praktikum mit einem Verdienst über der Geringfügigkeitsgrenze im Jahr: kein Minijob, pauschal 2 % und 20 % scheiden aus. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "message": "Minijob, Werkstudententätigkeit oder Praktikum, aber mit einem Verdienst über der Geringfügigkeitsgrenze im Jahr: kein Minijob, pauschal 2 % und 20 % scheiden aus. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
       "when": {
         "all": [
           {
             "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
+              },
               {
                 "field": "agBeschaeftigungsart",
                 "equals": "werkstudent"
@@ -9193,6 +9586,118 @@
         ]
       },
       "source": "§ 40a Abs. 2, 2a EStG; § 8 Abs. 1 Nr. 1 SGB IV"
+    },
+    {
+      "id": "pauschalsteuerZusammengerechnet",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
+              },
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "werkstudent"
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "praktikum"
+                  },
+                  {
+                    "field": "agPraktikumArt",
+                    "in": ["orientierung", "begleitend", "freiwillig"]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "field": "agBesteuerung",
+            "equals": "pauschal2"
+          }
+        ]
+      },
+      "test": {
+        "fn": "nurZusammenKeinMinijob",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "elternzeitAnderswo"
+        ]
+      },
+      "message": "Pauschal 2 %, aber mit den anderen Beschäftigungen zusammengerechnet kein Minijob: Der Arbeitgeber zahlt dann nicht den Rentenbeitrag für Minijobs (15 %), und 2 % scheiden aus. In Frage kommen pauschal 20 %, außer in einer kurzfristigen Beschäftigung, oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "source": "§ 40a Abs. 2, 2a EStG; § 8 Abs. 2 SGB IV"
+    },
+    {
+      "id": "pauschalsteuer20MitRentenbeitrag",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "minijob"
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "not": {
+                      "field": "agBefristet",
+                      "equals": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "field": "agBesteuerung",
+            "equals": "pauschal20"
+          },
+          {
+            "not": {
+              "field": "versorgungswerk",
+              "equals": "befreit"
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "geringfuegigEntlohnt",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "elternzeitAnderswo"
+        ]
+      },
+      "message": "Pauschal 20 %, aber nach den Angaben ein Minijob, für den der Arbeitgeber den Rentenbeitrag für Minijobs (15 %) zahlt, auch wenn die Person befreit ist: 20 % scheiden dann aus. In Frage kommen pauschal 2 % oder die Lohnsteuermerkmale. Gelten stattdessen die Lohnsteuermerkmale, braucht die erste Abrechnung von der Person noch Dienstverhältnis, Steuerklasse und Kirchensteuer.",
+      "source": "§ 40a Abs. 2, 2a EStG; Geringfügigkeits-Richtlinien 2026 I 2.1, I 2.2"
     },
     {
       "id": "pauschalsteuerKurzfristig",

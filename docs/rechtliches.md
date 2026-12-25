@@ -631,7 +631,8 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
 - **Pauschale Lohnsteuer** (§ 40a EStG): 25 % nur gelegentlich, nicht regelmäßig wiederkehrend, höchstens
   18 zusammenhängende Arbeitstage und 150 € je Arbeitstag oder sofort nötiger, unvorhersehbarer Einsatz
   (Abs. 1); 2 % und 20 % nur für geringfügige Beschäftigungen nach § 8 Abs. 1 Nr. 1, § 8a SGB IV, je
-  nachdem, ob der Arbeitgeber die pauschalen Rentenbeiträge zahlt (Abs. 2, 2a); 5 % nur für Aushilfen in
+  nachdem, ob der Arbeitgeber die pauschalen Rentenbeiträge zahlt (Abs. 2, 2a), 2 % nach den
+  Geringfügigkeits-Richtlinien 2026 (I 2.1) auch bei einer Befreiung zugunsten eines Versorgungswerks; 5 % nur für Aushilfen in
   der Land- und Forstwirtschaft, höchstens 180 Tage im Jahr, keine Fachkräfte (Abs. 3); 25 % und 5 %
   höchstens bei 19 € je Stunde (Abs. 4 Nr. 1). Der Fragebogen weist den Arbeitgeber auf einen unpassenden
   Satz hin und sperrt nicht: Einzelne Einsätze von je höchstens 18 Tagen, ein Forstbetrieb oder ein

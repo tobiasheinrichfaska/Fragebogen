@@ -3,7 +3,7 @@
 // F2.11 and later ones). Each case is held against the published 1.3.0; the reasons stand in
 // docs/rechtliches.md § 12. Fictitious persons.
 import { fieldsById, missingRequired, visibleFields } from '../../src/logic/form';
-import { fillingHints } from '../../src/logic/hints';
+import { checkHints, fillingHints } from '../../src/logic/hints';
 import { normalizeFieldValue } from '../../src/logic/normalize';
 import { availableOptions } from '../../src/logic/optionConditions';
 import {
@@ -31,6 +31,7 @@ import {
   training,
   vorruhestand,
   werkstudent,
+  withBoth,
 } from '../support/svRegeln';
 
 /** The part of one role with these answers; an answer whose question is not asked is left out. */
@@ -249,7 +250,6 @@ describe('the kind of flat-rate wage tax (§ 40a EStG)', () => {
       [],
     ],
     ['2 % im Minijob', minijob({ agBesteuerung: 'pauschal2' }), []],
-    ['20 % im Minijob', minijob({ agBesteuerung: 'pauschal20' }), []],
     ['ELStAM bei 62 Arbeitstagen', helper({ agBesteuerung: 'elstam' }), []],
   ])('%s', (_case, answers, expected) => {
     const flat = (ids: string[]) => ids.filter((id) => id.startsWith('pauschalsteuer'));
@@ -265,7 +265,7 @@ describe('the kind of flat-rate wage tax (§ 40a EStG)', () => {
     const flat = (form.definition.checkHints ?? []).filter((h) =>
       h.id.startsWith('pauschalsteuer'),
     );
-    expect(flat).toHaveLength(7);
+    expect(flat).toHaveLength(9);
     for (const hint of flat) expect(hint.message).toMatch(/Steuerklasse und Kirchensteuer/);
   });
 });
@@ -969,5 +969,216 @@ describe('help, reasons and notices say what the law says', () => {
       /während des Studiums.*Vor- oder Nachpraktikum/,
     );
     expect(fieldOf('agFirmenzahler').because).toMatch(/hauptberuflich Selbständige/);
+  });
+});
+
+// Audit 2026-12-25, last round.
+/** What the Kanzlei reads for one hint; empty while it does not hold. */
+const said = (id: string, p: Answers, a: Answers) =>
+  checkHints(withBoth(p, a, form), form.definition).find((h) => h.id === id)?.message ?? '';
+const twoMonths = (more: Answers = {}) =>
+  shortTerm({
+    agKurzfristigBis: '2026-04-30',
+    agBefristetBis: '2026-04-30',
+    agKurzfristigArbeitstage: '40',
+    ...more,
+  });
+const otherJob = (jobArt: string, jobEntgeltMonat: string): Answers => ({
+  weitereBeschaeftigung: true,
+  weitereJobs: [
+    {
+      rowId: 'r1',
+      jobArbeitgeber: 'Bäckerei Muster',
+      jobArt,
+      jobEntgeltMonat,
+      jobStundenWoche: '8.00',
+      jobSeit: '2024-01-01',
+    },
+  ],
+});
+
+describe('a flat-rate wage tax and the pension contribution of a Minijob (§ 40a Abs. 2, 2a EStG)', () => {
+  const told = (p: Answers, a: Answers) =>
+    hints(p, a).filter((id) => id.startsWith('pauschalsteuer'));
+  const flat = (rate: string, more: Answers = {}) =>
+    minijob({ agBesteuerung: `pauschal${rate}`, ...more });
+  const befreit = { versorgungswerk: 'befreit' };
+  it.each<[string, Answers, Answers, string[]]>([
+    ['20 %, ein Minijob', person(), flat('20'), ['pauschalsteuer20MitRentenbeitrag']],
+    [
+      '20 %, befreit',
+      person({ artLautVereinbarung: 'minijob', rvBefreiungWunsch: 'ja' }),
+      flat('20'),
+      ['pauschalsteuer20MitRentenbeitrag'],
+    ],
+    [
+      '20 %, Werkstudent bis zur Grenze',
+      student(),
+      werkstudent({ agMonatsentgelt: '500.00', agBesteuerung: 'pauschal20' }),
+      ['pauschalsteuer20MitRentenbeitrag'],
+    ],
+    [
+      '20 %, Werkstudent, drei Monate: kein Minijob',
+      student(),
+      werkstudent({
+        agMonatsentgelt: '500.00',
+        agBesteuerung: 'pauschal20',
+        agBefristet: true,
+        agBefristetBis: '2026-04-30',
+      }),
+      ['pauschalsteuerKurzfristig'],
+    ],
+    ['20 %, zwei Minijobs über der Grenze', person(otherJob('minijob', '400.00')), flat('20'), []],
+    ['20 %, befreit für das Versorgungswerk', person(befreit), flat('20'), []],
+    ['2 %, ein Minijob', person(), flat('2'), []],
+    [
+      '2 %, erster Minijob neben einer Stelle',
+      person(otherJob('svpflichtig', '3000.00')),
+      flat('2'),
+      [],
+    ],
+    // The guidelines give the 2 % also where the contribution goes to the Versorgungswerk (I 2.1).
+    ['2 %, befreit für das Versorgungswerk', person(befreit), flat('2'), []],
+    [
+      '2 %, zwei Minijobs über der Grenze',
+      person(otherJob('minijob', '400.00')),
+      flat('2'),
+      ['pauschalsteuerZusammengerechnet'],
+    ],
+    [
+      '2 %, über der Grenze',
+      person(),
+      flat('2', { agMonatsentgelt: '700.00' }),
+      ['pauschalsteuerUeberGrenze'],
+    ],
+    [
+      '20 %, über der Grenze',
+      person(),
+      flat('20', { agMonatsentgelt: '700.00' }),
+      ['pauschalsteuerUeberGrenze'],
+    ],
+  ])('%s', (_case, p, a, expected) => {
+    expect(told(p, a)).toEqual(expected);
+  });
+});
+
+describe('the semester and the leave at the start of the job, not on the day of filling in', () => {
+  it('is what the questions ask', () => {
+    expect(fieldOf('urlaubssemester').question).toMatch(/in dem diese Beschäftigung beginnt/);
+    expect(fieldOf('elternzeitAnderswo').question).toMatch(/wenn diese Beschäftigung beginnt/);
+    expect(fieldOf('ruhendeBeschaeftigung').question).toMatch(/wenn diese Beschäftigung beginnt/);
+  });
+
+  it('a parental leave over before the start is named, not called running', () => {
+    const until = (elternzeitBis: string) =>
+      person({ artLautVereinbarung: 'aushilfe', elternzeitAnderswo: true, elternzeitBis });
+    const over = hints(until('2026-02-28'), twoMonths());
+    expect(over).toContain('elternzeitVorBeginnBeendet');
+    expect(over).not.toContain('kurzfristigElternzeitAnderswo');
+    for (const day of ['2026-03-01', '2027-02-28']) {
+      const running = hints(until(day), twoMonths());
+      expect(running).toContain('kurzfristigElternzeitAnderswo');
+      expect(running).not.toContain('elternzeitVorBeginnBeendet');
+    }
+  });
+});
+
+describe('a pensioner in a short-term job (§ 5 Abs. 2, § 172 Abs. 1 S. 2 SGB VI)', () => {
+  const pensioner = person({
+    geburtsdatum: '1955-05-17',
+    status: 'ruhestand',
+    bezugRente: true,
+    rentenart: 'altersvoll',
+    artLautVereinbarung: 'aushilfe',
+    rvVerzicht: 'ja',
+    vorbeschJahr: false,
+  });
+
+  it('hears that waiver and employer contributions do not matter there', () => {
+    expect(proposals(pensioner, twoMonths())).toBe('110 · 0000');
+    expect(said('verzichtFehlt', pensioner, twoMonths())).toMatch(/kurzfristig.*wirkt.* nicht/);
+    expect(said('vollrenteOderPension', pensioner, twoMonths())).toMatch(
+      /außer in einer kurzfristigen Beschäftigung/,
+    );
+    expect(fieldOf('rvVerzicht').help).toMatch(/kurzfristige[nr] Aushilfe/);
+  });
+
+  it('and that the Aktivrente does not apply (§ 3 Nr. 21 EStG)', () => {
+    expect(hints(pensioner, twoMonths())).toContain('aktivrenteKurzfristig');
+    expect(hints(pensioner, twoMonths())).not.toContain('aktivrenteMinijob');
+    expect(hints(pensioner, minijob())).not.toContain('aktivrenteKurzfristig');
+    expect(fieldOf('aktivrenteMonat').help).toMatch(
+      /nicht im Minijob, nicht in einer kurzfristigen/,
+    );
+  });
+});
+
+describe('the Krankenkasse of a person whose Minijob or Aushilfe turns out to be insured', () => {
+  const missing = (p: Answers, a: Answers) =>
+    hints(p, a).filter((id) => id.startsWith('krankenkasseNichtGefragt'));
+  const inMinijob = (more: Answers = {}) =>
+    person({ artLautVereinbarung: 'minijob', krankenversicherung: 'privat', ...more });
+  const helper = person({
+    artLautVereinbarung: 'aushilfe',
+    krankenversicherung: 'keine',
+    status: 'arbeitslos',
+    leistungArbeitslos: 'keine',
+  });
+  it.each<[string, Answers, Answers, string[]]>([
+    ['Minijob', inMinijob(), minijob(), []],
+    [
+      'zwei Minijobs über der Grenze',
+      inMinijob(otherJob('minijob', '400.00')),
+      minijob(),
+      ['krankenkasseNichtGefragtMinijob'],
+    ],
+    [
+      'Minijob über der Grenze',
+      inMinijob(),
+      minijob({ agMonatsentgelt: '900.00' }),
+      ['krankenkasseNichtGefragtMinijob'],
+    ],
+    ['laut Arbeitgeber eine Stelle', inMinijob(), employer(), ['krankenkasseNichtGefragt']],
+    ['berufsmäßige Aushilfe', helper, twoMonths(), ['krankenkasseNichtGefragtBerufsmaessig']],
+    ['berufsmäßige Aushilfe bis zur Grenze', helper, twoMonths({ agMonatsentgelt: '500.00' }), []],
+    [
+      'zu lange Aushilfe',
+      person({ artLautVereinbarung: 'aushilfe', krankenversicherung: 'privat' }),
+      shortTerm(),
+      ['krankenkasseNichtGefragtAushilfe'],
+    ],
+    [
+      'Aushilfe',
+      person({ artLautVereinbarung: 'aushilfe', krankenversicherung: 'privat' }),
+      twoMonths(),
+      [],
+    ],
+    ['gesetzlich versichert', inMinijob({ krankenversicherung: 'gesetzlich' }), employer(), []],
+    ['gefragt', person({ krankenversicherung: 'privat' }), employer(), []],
+  ])('%s', (_case, p, a, expected) => {
+    expect(missing(p, a)).toEqual(expected);
+  });
+});
+
+describe('hints that read the answer they are about', () => {
+  it.each([
+    ['5.00', false],
+    ['10.00', false],
+    ['10.50', true],
+    ['20.00', true],
+  ])('a Minijob on call with %s hours a week', (agAbrufWochenstunden, expected) => {
+    const job = minijob({ agArbeitszeitmodell: 'abruf', agAbrufWochenstunden });
+    expect(hints(person(), job).includes('minijobAbruf')).toBe(expected);
+  });
+
+  it('a change of an existing job starts no Statusfeststellung (§ 7a Abs. 1 S. 2 SGB IV)', () => {
+    const status = (more: Answers) =>
+      hints(person(), employer(more)).filter((id) => id.startsWith('statusfeststellung'));
+    expect(status({ agBeziehung: 'ehegatte' })).toEqual(['statusfeststellung']);
+    expect(status({ agBeziehung: 'ehegatte', agAnlass: 'aenderung' })).toEqual([
+      'statusfeststellungAenderung',
+    ]);
+    expect(status({ agBeziehung: 'keine', agAnlass: 'aenderung' })).toEqual([]);
+    expect(fieldOf('agBeziehung').help).toMatch(/Neueinstellung/);
   });
 });

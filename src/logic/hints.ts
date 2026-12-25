@@ -2614,6 +2614,18 @@ const pluginHalberAnsatz: HintTest = {
   },
 };
 
+const spaeterAls: HintTest = {
+  args: ['date', 'date'],
+  describe: ([later = '', earlier = '']) => `„${later}“ nach „${earlier}“ liegt`,
+  run: ([later, earlier]) =>
+    typeof later === 'string' &&
+    typeof earlier === 'string' &&
+    isIsoDate(later) &&
+    isIsoDate(earlier)
+      ? { holds: later > earlier, detail: [] }
+      : undefined,
+};
+
 // From 2027 the BBG of the Pflegeversicherung (§ 55 Abs. 2 SGB XI) lies below the one of the
 // Krankenversicherung (§ 223 Abs. 4 SGB V): the lower one counts, both are named.
 const ueberBeitragsbemessungsgrenze = overLimit(
@@ -2687,6 +2699,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   mindestens15Wochenstunden: negated(wenigerAls15Wochenstunden),
   geringfuegigEntlohnt,
   nurZusammenKeinMinijob,
+  nichtGeringfuegigEntlohnt: negated(geringfuegigEntlohnt),
   geringfuegigEntlohntNebenBefreitemMinijob: minijobMitAnderem('nebenBefreitem'),
   geringfuegigEntlohntOhneAnderenMinijob: minijobMitAnderem('ohneAnderen'),
   // Free of the RV from the start: the request not received in a later month (inSpaeteremMonat), or
@@ -2899,17 +2912,8 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
       };
     },
   },
-  spaeterAls: {
-    args: ['date', 'date'],
-    describe: ([later = '', earlier = '']) => `„${later}“ nach „${earlier}“ liegt`,
-    run: ([later, earlier]) =>
-      typeof later === 'string' &&
-      typeof earlier === 'string' &&
-      isIsoDate(later) &&
-      isIsoDate(earlier)
-        ? { holds: later > earlier, detail: [] }
-        : undefined,
-  },
+  spaeterAls,
+  nichtSpaeterAls: negated(spaeterAls),
   ueberBeitragsbemessungsgrenze,
   ueberBeitragsbemessungsgrenzeOhneKurzfristige,
   regelaltersgrenzeErreicht: ragTest(

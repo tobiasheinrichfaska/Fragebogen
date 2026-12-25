@@ -1164,6 +1164,12 @@ Key design decisions (details in `docs/plan.md`):
     insured the reason of PV 1) asks the lohnabrechnende Stelle to find out.
   - The chosen Krankenkasse of persons not or otherwise insured (`gewaehlteKrankenkasse`) is voluntary; the
     payroll mapping does not prefill the insurer from it, and its validity at the start is not checked.
+  - `elternzeitBis` moves no key: a parental leave stated as running at the start but ending before it is
+    named by the hint `elternzeitVorBeginnBeendet`; the proposals reckon with it until the answer is corrected.
+  - The Krankenkasse of privately, otherwise or not insured persons is not asked in a Minijob or as an Aushilfe;
+    the hints `krankenkasseNichtGefragt…` name it where the job may turn out to be insured.
+  - No tax hint for 2 % or 20 % in a Minijob exempt for a Versorgungswerk (GfR I 2.1 allows the 2 %), nor for
+    20 % in a voluntary internship (the contribution depends on the studies) or a Werkstudent job with a fixed term.
   - A flat-rate wage tax that does not fit (§ 40a EStG) is a hint, not refused; the 150 € a day, the 180 days
     a year and the hourly average of a monthly pay are not computed. The person is then not asked for
     tax class and church tax; the hint names what is missing.
