@@ -603,8 +603,8 @@ test('a link of another firm does not fill a questionnaire opened from its file'
 // Audit 2026-12-25: the second click closed the message that had just moved up, unread.
 test('a double click on „Schließen“ closes one message, not the next one too', async ({ page }) => {
   await serve(page);
-  await page.goto(`${ORIGIN}/`);
-  await page.evaluate(() => localStorage.setItem('fragebogen-angefangen', '{"x":1}'));
+  // Before the page starts: WebKit may not hand a value written just before a navigation over.
+  await page.addInitScript(() => localStorage.setItem('fragebogen-angefangen', '{"x":1}'));
   await page.goto(`${ORIGIN}/index.html#stammdaten=2&firma=X`);
   const close = page.getByRole('button', { name: 'Meldung schließen' });
   await expect(close).toHaveCount(2);

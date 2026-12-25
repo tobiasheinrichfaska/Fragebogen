@@ -1761,7 +1761,12 @@ test('a double click on „PDF erstellen“ never answers „Mit Kennwort schüt
 // Audit 2026-12-25: „ändern“ after the PDF said „Mit Kennwort geschützt (PDF und Link)“ next to „Die
 // PDF ist erstellt. Geben Sie sie weiter“, though that file had no password or an earlier one.
 test('a password chosen after the PDF asks for a new PDF', async ({ page }) => {
-  const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
+  // At an https address: only there the overview offers the link without the local configuration.
+  const { app, quiet } = await openHosted(
+    page,
+    TEST_APP,
+    '/?startpunkt=sofortmeldung-zum-unterschreiben',
+  );
   await press(app, 'Weiter zum Abschluss');
   await app.locator('label.confirm input').check();
   await app.getByText('Namen tippen').click();
@@ -1805,7 +1810,7 @@ test('a password chosen after the PDF asks for a new PDF', async ({ page }) => {
   await expect(
     app.getByText('Die schon erstellte PDF öffnet sich weiter nur mit ihrem bisherigen Kennwort.'),
   ).toBeVisible();
-  await expectQuiet(page, found);
+  await quiet();
 });
 
 // Audit 2026-12-25: the first entry was marked in an empty box too, so Enter answered with „a“.
