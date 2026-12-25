@@ -122,19 +122,19 @@ test('MT-11: the employer answers one question per screen, the summary normalise
   expect(await type(app, 'Beispiel Bau GmbH')).toBe('Wie lautet die Betriebsnummer?');
   await expect(next).toBeDisabled();
   // The space is the point: the app takes it out.
-  expect(await type(app, '1234 5671')).toBe('In welchem Wirtschaftsbereich arbeitet die Person?');
+  expect(await type(app, '1234 5671')).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
   const options = app.locator('.question [role=radio]');
   await expect(options).toHaveCount(12);
-  await expect(options.last()).toHaveText('keiner dieser Bereiche');
+  await expect(options.last()).toHaveText('Der Betrieb gehört zu keinem dieser Bereiche');
 
   const warning = app.locator('.banner-warning', {
     hasText: 'Für diesen Sonderfall ist der Fragebogen nicht gedacht',
   });
-  expect(await tap(app, 'keiner dieser Bereiche')).toBe(
+  expect(await tap(app, 'Der Betrieb gehört zu keinem')).toBe(
     'Wie lautet der Familienname der beschäftigten Person?',
   );
   await expect(warning).toContainText(
-    'Eine Sofortmeldung ist nur in den genannten Wirtschaftsbereichen vorgeschrieben.',
+    'Eine Sofortmeldung ist nur für Betriebe der genannten Wirtschaftsbereiche vorgeschrieben.',
   );
   await tap(app, 'Zurück');
   await tap(app, 'Baugewerbe');
@@ -161,14 +161,12 @@ test('MT-11: the published version asks the Wirtschaftsbereich only once it has 
   page,
 }) => {
   const { found, app } = await openApp(page);
-  const asked = formFields('sofortmeldung', false).some((field) => field.id === 'agBranche');
+  const branch = formFields('sofortmeldung', false).find((field) => field.id === 'agBranche');
   await press(app, SOFORT);
   await tap(app, 'Ich bin: Arbeitgeber');
   await type(app, 'Beispiel Bau GmbH');
   expect(await type(app, '1234 5671')).toBe(
-    asked
-      ? 'In welchem Wirtschaftsbereich arbeitet die Person?'
-      : 'Wie lautet der Familienname der beschäftigten Person?',
+    branch?.question ?? 'Wie lautet der Familienname der beschäftigten Person?',
   );
   await expectClean(page, found);
 });
@@ -186,7 +184,7 @@ test('MT-11: a new step takes the focus, the arrow keys move between the answers
   await expect(title).toBeFocused();
   expect(await type(app, 'Beispiel Bau GmbH')).toBe('Wie lautet die Betriebsnummer?');
   await expect(title).toBeFocused();
-  expect(await type(app, '12345671')).toBe('In welchem Wirtschaftsbereich arbeitet die Person?');
+  expect(await type(app, '12345671')).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
   await expect(title).toBeFocused();
 
   const options = app.locator('.question [role=radio]');
@@ -204,7 +202,7 @@ test('MT-11: a new step takes the focus, the arrow keys move between the answers
   await expect(options.nth(count - 1)).toBeFocused();
   await page.keyboard.press('Home');
   await expect(options.first()).toBeFocused();
-  expect(await heading(app)).toBe('In welchem Wirtschaftsbereich arbeitet die Person?');
+  expect(await heading(app)).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
   expect(await step(app, () => page.keyboard.press('Enter'))).toBe(
     'Wie lautet der Familienname der beschäftigten Person?',
   );
@@ -243,7 +241,7 @@ test('MT-136: every step gives a screen reader the name, role and state to read 
   const reads = (wanted: Readonly<Record<string, unknown>>) =>
     expect.poll(read).toMatchObject(wanted);
   const reach = (button: Locator) => button.focus();
-  const BRANCH = 'In welchem Wirtschaftsbereich arbeitet die Person?';
+  const BRANCH = 'Zu welchem Wirtschaftsbereich gehört der Betrieb?';
   const NUMBER = 'Wie lautet die Betriebsnummer?';
   const ERROR = 'Die Betriebsnummer hat genau 8 Ziffern.';
 
@@ -341,7 +339,7 @@ test('MT-12: invalid input is named at the field, the date mask helps typing', a
   await expect(input).toHaveAttribute('aria-invalid', 'true');
   await expect(input).toHaveAttribute('aria-describedby', (await error.getAttribute('id')) ?? '-');
   expect(await heading(app)).toBe('Wie lautet die Betriebsnummer?');
-  expect(await type(app, '12345671')).toBe('In welchem Wirtschaftsbereich arbeitet die Person?');
+  expect(await type(app, '12345671')).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
   await expect(error).toHaveCount(0);
 
   await tap(app, 'Baugewerbe');
@@ -397,7 +395,9 @@ test('MT-13: notices first, the paper notice may wait, a skipped question waits 
   const { found, app } = await openTestApp(page);
   await press(app, SOFORT);
   expect(await tap(app, 'Ich bin: Beschäftigte Person')).toBe('Datenschutzhinweis');
-  await expect(app.locator('.card').first()).toContainText('höchstens 7 Tage');
+  await expect(app.locator('.card').first()).toContainText(
+    'nach 7 Tagen beim nächsten Öffnen gelöscht',
+  );
   await app.getByLabel('Ich habe den Hinweis gelesen.').check();
   const paper = await tap(app, 'Weiter');
   expect(paper).toMatch(/^Hinweis: Ausweispapiere mitführen/);
@@ -515,7 +515,8 @@ test('MT-15: an interim file names no person and opens again at the first open q
   await tap(app, 'Ich bin: Arbeitgeber');
   await type(app, 'Beispiel Bau GmbH');
   await tap(app, 'Vorerst überspringen');
-  if ((await heading(app)) === 'In welchem Wirtschaftsbereich arbeitet die Person?') {
+  const branch = formFields('sofortmeldung', false).find((field) => field.id === 'agBranche');
+  if ((await heading(app)) === branch?.question) {
     await tap(app, 'Baugewerbe');
   }
   const open = 'Wie lauten die Vornamen der beschäftigten Person?';

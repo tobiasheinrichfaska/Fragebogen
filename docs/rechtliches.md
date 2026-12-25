@@ -30,6 +30,12 @@ Arbeitgeberfrage „Wirtschaftsbereich“ (`agBranche`); der Hinweis zu den Ausw
 04.11.2026) nennt die Bereiche nicht mehr. In den Fassungen 0.2.0 bis 1.0.0 steht die Liste im
 Hinweistext (Stand 29.10.2026).
 
+**Welcher Bereich zählt:** Ist ein Arbeitgeber nur teilweise in diesen Bereichen tätig, sind der
+Unternehmenszweck und die wirtschaftliche Tätigkeit des überwiegenden Teils der Beschäftigten maßgeblich; bei einem
+Widerspruch entscheidet der Zweck des Betriebs (Gemeinsames Rundschreiben Meldeverfahren, Stand 17.06.2026,
+Tz. 1.1.8, am Text geprüft). Die Sofortmeldung 1.1.0 fragt noch nach dem Bereich, in dem die Person arbeitet; der
+Entwurf 1.2.0 fragt nach dem Betrieb.
+
 Die Sofortmeldung enthält weiterhin nur Familien- und Vornamen, die Versicherungsnummer (sonst Tag
 und Ort der Geburt und Anschrift), die Betriebsnummer des Arbeitgebers und den Tag der
 Beschäftigungsaufnahme.
@@ -106,6 +112,7 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
   Datenübertragbarkeit (Art. 13 Abs. 2 Buchst. b, Art. 20 DSGVO) fehlt noch in Sofortmeldung 1.1.0,
   SEPA-Mandat 1.2.0, Zustimmung 1.1.0 und Dienstwagen 1.2.0 sowie ihren älteren Fassungen; der
   Dienstwagen nennt es ab dem Entwurf 1.3.0, dort auch den Verantwortlichen und seine Kontaktdaten.
+  Auch die Entwürfe Sofortmeldung 1.2.0, SEPA-Mandat 1.3.0 und Zustimmung 1.2.0 nennen es.
 - **Konfession, Steuerklasse, Kinderfreibeträge (geändert 30.10.2026, Tobias):** Maßgeblich sind
   die ELStAM. Für die erste Abrechnung, solange der Abruf nicht klappt, legt der Arbeitgeber die
   voraussichtlichen Merkmale zugrunde, längstens drei Kalendermonate (§ 39c Abs. 1 S. 2 EStG, am

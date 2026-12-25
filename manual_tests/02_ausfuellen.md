@@ -64,8 +64,8 @@ Arbeitgeber hat alles ausgefüllt, aber noch nicht abgeschlossen.
 
 1. Mit <kbd>Tab</kbd> zum Knopf **„ändern“** beim „Wirtschaftsbereich“ gehen und <kbd>Enter</kbd>
    drücken.
-   - **Danach:** Der Bildschirmleser liest sofort die neue Frage „In welchem Wirtschaftsbereich
-     arbeitet die Person?“ vor. _Nicht offensichtlich:_ Die Frage selbst hat den Fokus, aber keinen
+   - **Danach:** Der Bildschirmleser liest sofort die neue Frage „Zu welchem Wirtschaftsbereich
+     gehört der Betrieb?“ vor. _Nicht offensichtlich:_ Die Frage selbst hat den Fokus, aber keinen
      farbigen Rahmen – sie ist kein Knopf.
 2. Einmal <kbd>Tab</kbd> drücken (bei einem Erklärvideo-Link zweimal).
    - **Danach:** Der Fokus steht auf der gewählten Antwort „Baugewerbe“; der Bildschirmleser sagt

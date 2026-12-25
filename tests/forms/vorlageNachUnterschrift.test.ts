@@ -65,7 +65,8 @@ const later = (s: Session, form: RegisteredForm) =>
     hint.id.startsWith('prefilledLater:'),
   );
 
-describe.each(['1.0.0', '1.1.0'])('Zustimmung %s: restrictions the signer never saw', (version) => {
+const VERSIONS = ['1.0.0', '1.1.0', '1.2.0'];
+describe.each(VERSIONS)('Zustimmung %s: restrictions the signer never saw', (version) => {
   const form = formVersion('steuerfreigabe', version);
   const start = startSession(form, QUESTIONNAIRE_ID);
   const client = (s: Session, minute: number, values: Values = {}) =>
@@ -156,12 +157,15 @@ describe.each(['1.0.0', '1.1.0'])('Zustimmung %s: restrictions the signer never 
 // Agreed (Tobias 2026-11-05): the SEPA-Mandat is complete with or without the Mandatsreferenz, which the
 // Kanzlei may add later; the creditor's address is no message to the account holder either.
 describe('SEPA-Mandat: data the Kanzlei adds later is no such text', () => {
-  it.each(['1.1.0', '1.2.0'])('%s has no free text of the Kanzlei for the holder', (version) => {
-    const { sections, roles } = formVersion('sepa-mandat', version).definition;
-    expect(roles.find((role) => role.id === 'kanzlei')?.prefills).toBe(true);
-    const texts = sections
-      .flatMap((section) => section.fields)
-      .filter((field) => field.role === 'kanzlei' && field.multiline === true);
-    expect(texts).toEqual([]);
-  });
+  it.each(['1.1.0', '1.2.0', '1.3.0'])(
+    '%s has no free text of the Kanzlei for the holder',
+    (version) => {
+      const { sections, roles } = formVersion('sepa-mandat', version).definition;
+      expect(roles.find((role) => role.id === 'kanzlei')?.prefills).toBe(true);
+      const texts = sections
+        .flatMap((section) => section.fields)
+        .filter((field) => field.role === 'kanzlei' && field.multiline === true);
+      expect(texts).toEqual([]);
+    },
+  );
 });

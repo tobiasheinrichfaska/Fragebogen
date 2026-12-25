@@ -458,7 +458,7 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
   await expect.poll(() => heading(app)).toBe('Wie lautet die Betriebsnummer?');
   await expect(app.locator('.question input').first()).toHaveValue(/^1234 ?5671$/);
   await press(app, 'Weiter');
-  await expect.poll(() => heading(app)).toBe('In welchem Wirtschaftsbereich arbeitet die Person?');
+  await expect.poll(() => heading(app)).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
   await expect(app.getByRole('radio', { name: 'Baugewerbe' })).toHaveAttribute(
     'aria-checked',
     'true',
