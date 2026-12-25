@@ -1,7 +1,7 @@
 // Sofortmeldung draft 1.2.0 (Tobias 2026-12-25, audit of December 2026) against the published 1.1.0:
 // the sector is that of the business as a whole (Gemeinsames Rundschreiben Meldeverfahren, Stand
-// 17.06.2026, Tz. 1.1.8), a birth date without day or month and the privacy notice as in the
-// Personalfragebogen draft 1.4.0. Fictitious data.
+// 17.06.2026, Tz. 1.1.8), a birth date without day or month, the help texts on names, street and place
+// of birth, and the privacy notice as in the Personalfragebogen draft 1.4.0. Fictitious data.
 import { fieldsById } from '../../src/logic/form';
 import { activeExclusions, checkHints } from '../../src/logic/hints';
 import { applyMasterData } from '../../src/logic/masterData';
@@ -116,6 +116,24 @@ describe('a birth date without day or month', () => {
   });
 });
 
+describe('names, street and place of birth', () => {
+  // The Vorsatzwort has a field of its own only for the family name of the person; a lone „+“ stands
+  // for a missing name (DSME). Without the help two right answers contradicted each other, and
+  // whoever has no such name had no way on.
+  it.each([
+    ['agFamilienname', 'ohne Vorsatzwort wie „von“'],
+    ['vorname', 'nur das Zeichen „+“'],
+    ['agVorname', 'nur das Zeichen „+“'],
+    ['geburtsname', 'Vollständig mit Vorsatzwort'],
+    ['strassenname', 'keinen Straßennamen'],
+    ['geburtsort', 'schreiben Sie „unbekannt“'],
+  ])('%s says what to enter, in the words of the Personalfragebogen', (id, words) => {
+    expect(fieldOf(before, id).help ?? '').not.toContain(words);
+    expect(fieldOf(form, id).help).toContain(words);
+    expect(fieldOf(form, id).help).toBe(fieldOf(personal, id).help);
+  });
+});
+
 describe('the privacy notice', () => {
   it('names the right to data portability in the words of the Personalfragebogen', () => {
     const rights = /Sie haben das Recht auf Auskunft[^\n]*/;
@@ -130,14 +148,23 @@ describe('the privacy notice', () => {
   });
 });
 
-it('differs from 1.1.0 only in the sector, the birth date, its hint and the privacy notice', () => {
+it('differs from 1.1.0 only in the sector, the help texts, the hint and the privacy notice', () => {
   const plain = ({ sections }: FormDefinition) =>
     new Map(sections.flatMap((s) => s.fields).map((f) => [f.id, f]));
   const old = plain(before.definition);
   const now = plain(form.definition);
   expect([...now.keys()]).toEqual([...old.keys()]);
   const changed = [...now].filter(([id, f]) => JSON.stringify(f) !== JSON.stringify(old.get(id)));
-  expect(changed.map(([id]) => id)).toEqual(['geburtsdatum', 'agBranche']);
+  expect(changed.map(([id]) => id)).toEqual([
+    'vorname',
+    'geburtsname',
+    'geburtsdatum',
+    'geburtsort',
+    'strassenname',
+    'agBranche',
+    'agFamilienname',
+    'agVorname',
+  ]);
   const texts = { question: '', help: '', purpose: '', options: [] };
   for (const [id, field] of changed) {
     expect({ ...field, ...texts }, id).toEqual({ ...old.get(id), ...texts });

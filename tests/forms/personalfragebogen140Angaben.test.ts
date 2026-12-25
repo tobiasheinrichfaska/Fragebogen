@@ -1181,6 +1181,23 @@ describe('a pensioner in a short-term job (§ 5 Abs. 2, § 172 Abs. 1 S. 2 SGB V
   });
 });
 
+describe('an old-age pension before the Regelaltersgrenze', () => {
+  // § 5 Abs. 4 S. 1 Nr. 1 SGB VI, § 28 Abs. 1 Nr. 1 SGB III: free only after that month.
+  it('keeps the full contributions, and the hint names the month from which the freedom begins', () => {
+    const early = person({
+      geburtsdatum: '1962-05-17',
+      status: 'ruhestand',
+      bezugRente: true,
+      rentenart: 'altersvoll',
+    });
+    const job = employer({ agMonatsentgelt: '1500.00' });
+    expect(proposals(early, job)).toBe('120 · 3111');
+    expect(said('vollrenteOderPension', early, job)).toMatch(
+      /Altersvollrente beginnt sie .*erst mit dem Monat nach Erreichen der Regelaltersgrenze.*Pension .*in der Rentenversicherung schon vorher/,
+    );
+  });
+});
+
 describe('the Krankenkasse of a person whose Minijob or Aushilfe turns out to be insured', () => {
   const missing = (p: Answers, a: Answers) =>
     hints(p, a).filter((id) => id.startsWith('krankenkasseNichtGefragt'));

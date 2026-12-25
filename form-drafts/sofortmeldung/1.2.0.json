@@ -1,7 +1,7 @@
 {
   "id": "sofortmeldung",
   "version": "1.2.0",
-  "revised": "2026-12-25T08:58",
+  "revised": "2026-12-25T10:11",
   "title": "Personalfragebogen: Angaben für die Sofortmeldung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -83,7 +83,7 @@
           "deuevRule": "vorname",
           "label": "Vornamen",
           "question": "Wie lauten Ihre Vornamen?",
-          "help": "Alle Vornamen, wie in Ihrem Ausweis.",
+          "help": "Alle Vornamen, wie in Ihrem Ausweis. Steht in Ihrem Ausweis nur ein einziger Name, tragen Sie ihn beim Familiennamen ein und hier nur das Zeichen „+“; die Meldungen zur Sozialversicherung lassen es in einem der beiden Felder zu.",
           "required": true,
           "purpose": "Inhalt der Sofortmeldung (§ 28a Abs. 4 SGB IV)",
           "fromRole": {
@@ -190,6 +190,7 @@
           "deuevRule": "familienname",
           "label": "Geburtsname",
           "question": "Wie lautet Ihr Geburtsname?",
+          "help": "Vollständig mit Vorsatzwort und Namenszusatz, zum Beispiel „von der Heide“ – anders als beim Familiennamen fragen wir danach nicht gesondert. Ohne Titel.",
           "required": true,
           "purpose": "Vergabe einer Versicherungsnummer; Stammdaten für die Lohnabrechnung",
           "showIf": {
@@ -245,7 +246,7 @@
           "deuevRule": "geburtsort",
           "label": "Geburtsort (Stadt oder Gemeinde)",
           "question": "In welcher Stadt oder Gemeinde sind Sie geboren?",
-          "help": "Nur der Ort, so wie er in Ihrem Ausweis steht – zum Beispiel „Karlsruhe“.",
+          "help": "Nur der Ort, so wie er in Ihrem Ausweis steht – zum Beispiel „Karlsruhe“. Ist er nicht bekannt, schreiben Sie „unbekannt“.",
           "required": true,
           "purpose": "Inhalt der Sofortmeldung, wenn die Versicherungsnummer fehlt (§ 28a Abs. 4 SGB IV); Stammdaten für die Lohnabrechnung"
         },
@@ -363,7 +364,7 @@
           "question": "In welcher Straße wohnen Sie?",
           "required": true,
           "purpose": "Inhalt der Sofortmeldung, wenn die Versicherungsnummer fehlt (§ 28a Abs. 4 SGB IV); Stammdaten für die Lohnabrechnung",
-          "help": "Nur der Straßenname; die Hausnummer kommt als Nächstes."
+          "help": "Nur der Straßenname; die Hausnummer kommt als Nächstes. Hat Ihre Anschrift keinen Straßennamen, tragen Sie hier den Namen des Orts oder Ortsteils ein."
         },
         {
           "id": "hausnummer",
@@ -608,6 +609,7 @@
           "maxLength": 30,
           "label": "Familienname der beschäftigten Person",
           "question": "Wie lautet der Familienname der beschäftigten Person?",
+          "help": "Ohne Titel wie „Dr.“ und ohne Vorsatzwort wie „von“; danach fragt der Teil der beschäftigten Person gesondert.",
           "required": true,
           "purpose": "Zuordnung zu den Angaben der beschäftigten Person",
           "fromRole": {
@@ -624,6 +626,7 @@
           "maxLength": 30,
           "label": "Vornamen der beschäftigten Person",
           "question": "Wie lauten die Vornamen der beschäftigten Person?",
+          "help": "Alle Vornamen, wie im Ausweis. Steht dort nur ein einziger Name, gehört er zum Familiennamen und hierher nur das Zeichen „+“.",
           "required": true,
           "purpose": "Zuordnung zu den Angaben der beschäftigten Person",
           "fromRole": {

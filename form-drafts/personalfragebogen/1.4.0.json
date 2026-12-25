@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T09:51",
+  "revised": "2026-12-25T10:11",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -9361,7 +9361,7 @@
           }
         ]
       },
-      "message": "Altersvollrente oder Pension wegen Alters: Versicherungsfreiheit in der Renten- und Arbeitslosenversicherung prüfen (Arbeitgeberanteile fallen weiter an, außer in einer kurzfristigen Beschäftigung); einen Wunsch zum Verzicht beachten.",
+      "message": "Altersvollrente oder Pension wegen Alters: Versicherungsfreiheit wegen des Alters in der Renten- und Arbeitslosenversicherung prüfen. Mit einer Altersvollrente beginnt sie in beiden Zweigen erst mit dem Monat nach Erreichen der Regelaltersgrenze; mit einer Pension gilt das nur für die Arbeitslosenversicherung, in der Rentenversicherung schon vorher. Ab dann fallen die Arbeitgeberanteile weiter an (außer in einer kurzfristigen Beschäftigung), und ein Wunsch, auf die Freiheit in der Rentenversicherung zu verzichten, ist zu beachten.",
       "source": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI, § 28 Abs. 1 Nr. 1 SGB III"
     },
     {
