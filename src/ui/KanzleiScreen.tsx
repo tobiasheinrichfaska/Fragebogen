@@ -75,6 +75,11 @@ interface FileReport {
   message: BannerMessage;
 }
 
+/** A report whose file goes into the inbox, if it holds a questionnaire. */
+interface ReadFile extends FileReport {
+  entry?: InboxFile;
+}
+
 /** What writing a group's PDF or JSON led to, and the state of the group it was written from. */
 interface Written {
   questionnaireId: string;
@@ -86,6 +91,11 @@ interface Written {
 const PRINT_OUT_COMPLETE: BannerMessage = {
   tone: 'info',
   text: 'Dieser Ausdruck ist schon vollständig eingelesen; diese Datei wird nicht mehr gebraucht.',
+};
+
+const READ_ALREADY: BannerMessage = {
+  tone: 'info',
+  text: 'Diese Datei ist schon eingelesen; sie zählt einmal.',
 };
 
 const PART_STATUS = {
@@ -103,6 +113,22 @@ function groupState(group: MergeGroup, inbox: Inbox): string {
   ]);
 }
 
+/**
+ * The inbox with the files just read, and their reports. Only a file in this inbox counts as read
+ * already: one removed while the files were read was reported so and was in no inbox (audit
+ * 2026-12-25).
+ */
+function takeIn(inbox: Inbox, added: readonly ReadFile[]) {
+  let next = inbox;
+  const reports = added.map(({ entry, ...report }): FileReport => {
+    if (entry === undefined) return report;
+    const fresh = addToInbox(next, entry);
+    next = fresh.inbox;
+    return fresh.duplicate ? { ...report, message: READ_ALREADY } : report;
+  });
+  return { inbox: next, reports };
+}
+
 export function KanzleiScreen({
   registry,
   remembered,
@@ -113,6 +139,11 @@ export function KanzleiScreen({
   onBack,
 }: Props) {
   const [inbox, setInbox] = useState<Inbox>(initialInbox ?? EMPTY_INBOX);
+  // The inbox as it is now, for files whose reading began earlier.
+  const currentInbox = useRef(inbox);
+  useEffect(() => {
+    currentInbox.current = inbox;
+  }, [inbox]);
   const [reports, setReports] = useState<FileReport[]>(() =>
     (initialInbox?.files ?? []).map((file) => ({
       name: file.name,
@@ -150,10 +181,8 @@ export function KanzleiScreen({
 
   const addFiles = async (files: readonly File[]) => {
     setBusy(true);
-    let next = inbox;
     let codes = collected;
-    const added: FileReport[] = [];
-    const taken: InboxFile[] = [];
+    const added: ReadFile[] = [];
     try {
       // One after the other: photos of one print-out add up their QR codes.
       for (const file of files) {
@@ -170,7 +199,9 @@ export function KanzleiScreen({
         const completedBy = printOuts.current.get(result.printOut ?? '');
         if (
           result.kind === 'partial' &&
-          next.files.some((entry) => entry.fileSha256 === completedBy)
+          [...currentInbox.current.files, ...added.flatMap((report) => report.entry ?? [])].some(
+            (entry) => entry.fileSha256 === completedBy,
+          )
         ) {
           added.push({ name: file.name, message: PRINT_OUT_COMPLETE });
           continue;
@@ -190,24 +221,19 @@ export function KanzleiScreen({
           origin,
           received,
         };
-        const fresh = addToInbox(next, entry);
-        next = fresh.inbox;
         if (result.printOut !== undefined) printOuts.current.set(result.printOut, fileSha256);
-        if (!fresh.duplicate) taken.push(entry);
-        added.push({
-          name: file.name,
-          message: fresh.duplicate
-            ? { tone: 'info', text: 'Diese Datei ist schon eingelesen; sie zählt einmal.' }
-            : result.message,
-        });
+        added.push({ name: file.name, message: result.message, entry });
       }
     } finally {
       // Added to the inbox as it is now: a decision or removal made while the files were read stays
       // (audit 2026-11-14: the inbox of the start was put back).
-      setInbox((current) => taken.reduce((acc, entry) => addToInbox(acc, entry).inbox, current));
+      const taken = takeIn(currentInbox.current, added);
+      setInbox(taken.inbox);
       setCollected(codes);
-      setReports((current) => [...current, ...added]);
-      const toCheck = added.some((r) => r.message.tone === 'error' || r.message.tone === 'warning');
+      setReports((current) => [...current, ...taken.reports]);
+      const toCheck = taken.reports.some(
+        (r) => r.message.tone === 'error' || r.message.tone === 'warning',
+      );
       if (toCheck || codes.length > 0) setReportsOpen(true);
       setBusy(false);
     }

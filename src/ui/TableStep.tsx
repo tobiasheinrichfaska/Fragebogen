@@ -110,12 +110,16 @@ export function TableStep({
     focusAfterChange.current = undefined;
     document.getElementById(target)?.focus();
   }, [rows]);
-  // The button is below the last row: a refused cell is brought into sight and takes the focus.
+  // The button is below the last row: a refused cell is brought into sight and takes the focus. Its
+  // name and message stand at its top, because its options may be higher than a phone's screen
+  // (audit 2026-12-25).
   useEffect(() => {
     if (error?.rowId === undefined || error.column === undefined) return;
     const id = `field-${field.id}-${error.rowId}-${error.column}`;
     const cell = document.getElementById(`${id}-label`)?.parentElement;
-    cell?.scrollIntoView({ block: 'center' });
+    // Something else comes under the pointer of a double click.
+    contentMoved();
+    cell?.scrollIntoView({ block: 'start' });
     const input =
       document.getElementById(id) ??
       cell?.querySelector<HTMLElement>('input, button:not([tabindex="-1"])');
@@ -267,13 +271,23 @@ export function TableStep({
                         {column.required ? '' : ' (freiwillig)'}
                       </span>
                       {column.help !== undefined && <span className="help">{column.help}</span>}
+                      {error?.rowId === row.rowId && error.column === column.id && (
+                        <p className="field-error" role="alert" id={`${id}-error`}>
+                          {error.text}
+                        </p>
+                      )}
                       <FieldInput
                         field={column}
                         id={id}
                         value={cell as FieldValue}
                         text={typeof cell === 'string' ? cell : ''}
                         onText={(text) => update(index, column.id, text)}
-                        onChoose={(value) => update(index, column.id, value)}
+                        onChoose={(value) => {
+                          // The message above goes and the options move up: a double click would
+                          // choose the next one too.
+                          if (error !== undefined) contentMoved();
+                          update(index, column.id, value);
+                        }}
                         onSubmit={next}
                         context={context}
                         selectOnArrow
@@ -281,11 +295,6 @@ export function TableStep({
                           ? { errorId: `${id}-error` }
                           : {})}
                       />
-                      {error?.rowId === row.rowId && error.column === column.id && (
-                        <p className="field-error" role="alert" id={`${id}-error`}>
-                          {error.text}
-                        </p>
-                      )}
                     </div>
                   );
                 })}

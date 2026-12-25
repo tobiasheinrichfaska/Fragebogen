@@ -629,6 +629,12 @@ textarea {
 .table-cell {
   display: grid;
   gap: 0.25rem;
+  /* A refused cell is scrolled to the top of the page, not against its edge. */
+  scroll-margin-top: 3rem;
+}
+
+.table-cell .field-error {
+  margin: 0;
 }
 
 .cell-label {
@@ -758,6 +764,11 @@ textarea {
   display: block;
   font-weight: normal;
   font-size: 0.85rem;
+}
+
+/* The app's own file names among the Eingangsvermerke are one long word. */
+.form-view {
+  overflow-wrap: anywhere;
 }
 
 .form-view dl {

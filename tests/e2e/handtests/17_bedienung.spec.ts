@@ -472,6 +472,42 @@ test('leaving the Kanzlei station while a file is being read asks first', async 
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-25: such a file was said to be read in already and was in no inbox.
+test('Kanzlei: a file removed while it is read in again is taken anew', async ({
+  page,
+}, testInfo) => {
+  await slowReading(page);
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const { path } = await download(
+    page,
+    app,
+    'Zwischenstand speichern',
+    testInfo.outputPath('eingang.json'),
+  );
+  await press(app, 'Fragebogen schließen');
+  await press(app, 'Eingänge zusammenführen');
+  const entry = app.locator('.inbox li').filter({ hasText: 'eingang.json' });
+  const reading = app.getByRole('button', { name: 'Wird gelesen …' });
+  const files = app.locator('input[type=file]').first();
+  await files.setInputFiles(path);
+  await expect(entry).toHaveCount(1);
+  const broken = testInfo.outputPath('kaputt.pdf');
+  writeFileSync(broken, 'keine PDF');
+  await files.setInputFiles([broken, path]);
+  await expect(reading).toBeVisible();
+  await entry.getByRole('button', { name: 'entfernen' }).click();
+  await expect(entry).toHaveCount(0);
+  await expect(reading).toHaveCount(0);
+  await expect(entry).toHaveCount(1);
+  const twice = app.locator('.banner').filter({ hasText: 'schon eingelesen' });
+  await expect(twice).toHaveCount(0);
+  // The same file twice in one go still counts once.
+  await files.setInputFiles([path, path]);
+  await expect(twice).toHaveCount(2);
+  await expect(entry).toHaveCount(1);
+  await expectQuiet(page, found);
+});
+
 test('Kanzlei: a file that could not be read is reported in sight', async ({ page }, testInfo) => {
   const { found, app } = await openTestApp(page);
   await press(app, 'Eingänge zusammenführen');
@@ -1163,6 +1199,47 @@ test.describe('on a phone, a refused answer', () => {
     });
     await options.first().click();
     await inSight();
+    await expectQuiet(page, found);
+  });
+});
+
+test.describe('on a phone, a refused table cell', () => {
+  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true });
+
+  // Audit 2026-12-25: a cell of twelve months is higher than the screen; centred, it hid its name
+  // above and its message behind the row of buttons.
+  test('shows its name and its message, however high it is', async ({ page }) => {
+    const { found, app } = await openTestApp(
+      page,
+      'personalfragebogen-teilzeit-berufskennziffer-offen',
+    );
+    await app.getByRole('button', { name: SUMMARY_LINK }).click();
+    await app
+      .locator('.summary-row')
+      .filter({ has: page.locator('dt', { hasText: 'Einmalzahlungen' }) })
+      .getByRole('button', { name: 'ändern' })
+      .click();
+    await press(app, 'Einmalzahlung hinzufügen');
+    await app.getByRole('radio', { name: 'Weihnachtsgeld' }).click();
+    await app.locator('.table-row input').first().fill('1000');
+    const cell = app.locator('.table-cell').filter({ hasText: 'Monat der Zahlung' });
+    for (let i = 0; i < 2; i++) {
+      await app.locator('.interview .nav .primary').click();
+      await expect(cell.locator('.field-error')).toBeInViewport({ ratio: 1 });
+      await expect(cell.locator('.cell-label')).toBeInViewport({ ratio: 1 });
+      const message = await cell.locator('.field-error').boundingBox();
+      const buttons = await app.locator('.interview .nav').boundingBox();
+      expect((message?.y ?? 0) + (message?.height ?? 0)).toBeLessThanOrEqual(buttons?.y ?? 0);
+      await expect(cell.getByRole('radio', { name: 'Januar' })).toBeFocused();
+    }
+    // The message goes with the answer: the option that moves up is not chosen by a double click.
+    const month = cell.getByRole('radio', { name: 'März' });
+    const at = await month.boundingBox();
+    // Longer than the double click of „Weiter“ is waited for.
+    await page.waitForTimeout(600);
+    await month.dblclick({ position: { x: 20, y: (at?.height ?? 0) - 4 } });
+    await expect(cell.locator('.field-error')).toHaveCount(0);
+    await expect(month).toBeChecked();
     await expectQuiet(page, found);
   });
 });
@@ -2156,6 +2233,28 @@ test.describe('on the narrowest phone', () => {
   });
 
   // Audit 2026-12-25: the box showed 7 of the 14 characters, and the password is read out.
+  // Audit 2026-12-25: the app's own file names are one long word.
+  test('„Formular ansehen“: a file name among the Eingangsvermerke stays in the card', async ({
+    page,
+  }, testInfo) => {
+    const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+    const name = 'Sofortmeldung_3f2b8c1e_vollstaendig_zur_Ablage.json';
+    const first = await download(page, app, 'Zwischenstand speichern', testInfo.outputPath(name));
+    await press(app, 'Fragebogen schließen');
+    await press(app, 'Eingänge zusammenführen');
+    const files = app.locator('input[type=file]').first();
+    await files.setInputFiles(first.path);
+    const merged = testInfo.outputPath('kanzlei.json');
+    await download(page, app, 'Daten speichern (JSON)', merged);
+    await files.setInputFiles(merged);
+    await expect(app.locator('.inbox li')).toHaveCount(2);
+    await press(app, 'Formular ansehen');
+    await expect(app.locator('.form-view li').filter({ hasText: name })).toBeVisible();
+    expect(await sticksOut(app)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await expectQuiet(page, found);
+  });
+
   test('the proposed password is shown in full', async ({ page }) => {
     const { app, quiet } = await openHosted(page, APP);
     await press(app, SOFORT);
