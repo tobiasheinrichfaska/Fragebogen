@@ -301,6 +301,42 @@ describe('workflow', () => {
     expect(job('publish')).toContain('needs: package');
   });
 
+  // Tobias 2026-12-25: the end-to-end tests run on several runners at the same time.
+  describe('end-to-end tests in parts', () => {
+    it('runs every part once', () => {
+      const parts = JSON.parse(/teil: (\[.*\])/.exec(job('e2eteile'))?.[1] ?? '[]') as number[];
+      const total = Number(/--shard=\$\{\{ matrix\.teil \}\}\/(\d+)/.exec(job('e2eteile'))?.[1]);
+      expect(total).toBeGreaterThan(1);
+      expect(parts).toEqual(Array.from({ length: total }, (_, index) => index + 1));
+      expect(job('e2eteile')).toContain('fail-fast: false');
+      expect(job('e2eteile')).not.toMatch(/continue-on-error|^ {4}if:/m);
+    });
+
+    // The branches require the check by its name; a skipped one would count as passed.
+    it('keeps the required check, green only if every part is green', () => {
+      expect(job('e2e')).toContain('name: E2E in Chromium, Firefox und WebKit\n');
+      expect(job('e2e')).toContain('needs: e2eteile\n');
+      expect(job('e2e')).toContain('if: always()\n');
+      expect(job('e2e')).toContain('run: test "$ERGEBNIS" = success\n');
+      expect(job('e2e')).toContain('ERGEBNIS: ${{ needs.e2eteile.result }}\n');
+    });
+  });
+
+  // Files too slow to be measured are left out there only: the job „checks“ runs every test.
+  it('leaves files out of the measurement only', () => {
+    const { scripts } = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+    expect(scripts.test).toBe('vitest run');
+    expect(job('checks')).toContain('- run: npm test\n');
+    const left = [...(scripts['test:coverage'] ?? '').matchAll(/--exclude (\S+)/g)].map(
+      (m) => m[1],
+    );
+    expect(left).toEqual([
+      'tests/io/pdfLongValues.test.ts',
+      'tests/netz/manipulierteDateien.test.ts',
+    ]);
+    for (const file of left) expect(read(file ?? '').length, file).toBeGreaterThan(0);
+  });
+
   // Tobias 2026-12-23: a slow measurement and a macOS runner that is long in coming.
   it('leaves the slow jobs to the pull request', () => {
     for (const name of ['coverage', 'pdfkit']) {

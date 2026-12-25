@@ -41,10 +41,17 @@ jobs:
       - run: npm run format:check
       - run: npm test
 
-  e2e:
-    name: E2E in Chromium, Firefox und WebKit
+  # The end-to-end tests, spread over four runners that work at the same time (Tobias 2026-12-25): one
+  # runner took 10 to 12 minutes. Every test still runs, each in exactly one part.
+  e2eteile:
+    name: E2E Teil ${{ matrix.teil }} von 4
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 45
+    strategy:
+      # one red part must not cut off the others: each says what it found
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,16 +60,29 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --fully-parallel --shard=${{ matrix.teil }}/4
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-fehlschlaege
+          name: e2e-fehlschlaege-${{ matrix.teil }}
           path: |
             test-results/
             .tmp/e2e-fehlschlaege/
           retention-days: 14
           if-no-files-found: ignore
+
+  # The required check of the branches test and main, by this name. It runs whatever the parts did
+  # (a skipped check would count as passed) and is green only if every part is green.
+  e2e:
+    name: E2E in Chromium, Firefox und WebKit
+    needs: e2eteile
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: test "$ERGEBNIS" = success
+        env:
+          ERGEBNIS: ${{ needs.e2eteile.result }}
 
   # PDF/A-2u (Tobias 2026-11-14 „A ja“): the PDFs the app claims as PDF/A, written by the PDF tests
   # from fictitious data, validated with veraPDF in its official image (pinned) on GitHub's runner.
@@ -100,10 +120,11 @@ jobs:
           if-no-files-found: ignore
 
   # The next two run for pull requests and manual runs, not after a push, and hold up no publication
-  # (Tobias 2026-12-23): measuring takes about 14 minutes instead of 3, and a macOS runner may be
-  # long in coming.
+  # (Tobias 2026-12-23): measuring takes longer than testing, and a macOS runner may be long in coming.
 
-  # The unit tests again, measured; red below the thresholds in vite.config.ts.
+  # The unit tests again, measured; red below the thresholds in vite.config.ts. Two files are left out
+  # here (`test:coverage` in package.json), because measuring slows them down many times; the job
+  # „checks“ runs both.
   coverage:
     name: Testabdeckung
     if: github.event_name != 'push'

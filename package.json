@@ -18,7 +18,7 @@
     "preview": "vite preview --port 5178 --strictPort",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage --testTimeout=30000",
+    "test:coverage": "vitest run --coverage --testTimeout=30000 --exclude tests/io/pdfLongValues.test.ts --exclude tests/netz/manipulierteDateien.test.ts",
     "test:e2e": "npm run build && npm run build:test && playwright test",
     "test:e2e:alle": "npm run build && npm run build:test && playwright test -c playwright.alle.config.ts",
     "catalogue": "node deploy/stampRevised.ts && vitest run tests/forms/catalogue.test.ts tests/forms/flowPlan.test.ts tests/forms/svQualitaet.test.ts tests/forms/svVorgaben.test.ts tests/hilfe/hilfeSeiten.test.ts tests/netz/dokuGegenCode.test.ts --update",
