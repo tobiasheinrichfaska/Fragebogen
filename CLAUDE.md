@@ -2021,59 +2021,44 @@ as `__APP_VERSION__`. Workflow: bump `package.json` → `chore: bump version to 
 
 ## Status / next step
 
-**START HERE — hand-over of the cloud session of 2026-12-25 (Tobias: „bereite … die Übergabe an einen
-neuen Chat … vor und halte dann die Arbeiten an“). Everything below this block is older history.**
-Tobias writes German; answer short and plain. **Continued in a new chat on 2026-12-25** on his word.
+**START HERE — state of the audits before the live release (cloud session of 2026-12-25). Everything
+below this block is older history.** Tobias writes German; answer short and plain.
 
-_His answers of 2026-12-25_ (complete in `Fragebogen-privat/recherche/audit-2026-12/offen/entscheidungen-tobias.md`):
-stop rule for F1: the SV proposals are finished when no common case is wrong; a rare case only gets „prüfen“
-or a hint, no new rule or question. The research on RV 3 / AV 2 beside an old-age pension and on § 6 Abs. 4 SGB V came the
-same day and is built into the draft 1.4.0 (`docs/rechtliches.md` § 12). 0,03 % / 0,002 %: the Dienstwagen draft only
-explains both. Rare cases carry „Seltene Fallkonstellation – prüfen“; he confirmed the list of common cases.
+_His decisions of 2026-12-25_ (complete in `Fragebogen-privat/recherche/audit-2026-12/offen/entscheidungen-tobias.md`):
 
-_The task (Tobias, 2026-12-24):_ audits before the takeover into the live app in three areas — Sicherheit,
-Fachebene, Klarheit der Kommentierung und des Codes. His order: findings go to a refuter, then the fix,
-then the re-audit of that area; once the small audits find nothing more, full audits follow. An area is
-finished when two complete audits in a row on the same code state confirm no defect; taste is no defect.
-Keep the main chat lean, fitting agents and models.
+- Stop rule for the SV proposals: finished when no common case is wrong. A rare case only gets „prüfen“ or a
+  hint, no new rule or question, and carries „Seltene Fallkonstellation – prüfen“; he confirmed the list of common cases.
+- „Fehler sollen ausgemerzt sein, insbesondere in den häufigen Fällen. Fehler können auch mit einer Meldung
+  abgefangen werden, dürfen aber nie untergehen.“ Instead of a third reading of every file: tests that
+  compute (safety nets), then audits only of what changed or what no net reaches.
+- Every constellation found wrong becomes an example case, answers and wanted result, in one standard form that keeps growing.
+- 0,03 % / 0,002 %: the Dienstwagen draft only explains both. A drawn flow chart of the Personalfragebogen is put off.
 
 _Where the work is:_ branch `claude/eager-einstein-yvotx2` in both repositories, open as
 [pull request 57](https://github.com/tobiasheinrichfaska/Fragebogen/pull/57) into `test` and
 [Fragebogen-privat pull request 8](https://github.com/tobiasheinrichfaska/Fragebogen-privat/pull/8) into `main`.
-Neither is merged; test zone and live app are unchanged. Continue on that branch.
 
-_State of the full audits (stage 2; the small ones, stage 1, ended on 2026-12-25):_
+_What was done_ (report: `reports/2026-12-25_21-00-00_audit-report.md`):
 
-| Pass           | Read state                         | Result                                                                |
-| -------------- | ---------------------------------- | --------------------------------------------------------------------- |
-| 1 (2026-12-25) | in waves, fixes in between         | 37 defects fixed (2 medium); clean: S1, S2, F2, F4, K4, K5, K9, K10   |
-| 2 (2026-12-25) | every area on one state, `c82703e` | 46 defects fixed (3 medium, all in F1); clean: S2, K1, K2, K4, K6, K7 |
-| 3 and later    | every area on one state            | see `settled/` in Fragebogen-privat („Vollaudit 3“ and later)         |
+| Step                              | Result                                                             |
+| --------------------------------- | ------------------------------------------------------------------ |
+| Full audits 1 and 2 of every area | 37 and 46 defects fixed, 5 of them medium, none high               |
+| Seven safety nets, `tests/netz/`  | 33 defects found by computing: 1 high, 6 medium, 26 low; all fixed |
+| Case collection, `tests/faelle/`  | every finding about answers and results as a case (README there)   |
+| Targeted final check              | see the report: what changed that day and what no net reaches      |
 
-- Rounds 2 and 3 together fixed 131 and 237 confirmed defects, stage 1 before them 285. F1 did not
-  converge (ever rarer combinations), hence the stop rule above.
-- Shared code changed after most areas had passed, so their results do not count as one of the two final
-  audits.
-- Drafts that came out of it: Personalfragebogen 1.4.0, Dienstwagen 1.3.0, Sofortmeldung 1.2.0, SEPA-Mandat 1.3.0
-  and Zustimmung 1.2.0 (`form-drafts/`). Published only on his instruction.
+_How to go on with a defect:_ about answers and their result → first a case in `tests/faelle/` that fails, then
+the fix; anything else → a regression test; a whole kind of constellation missing → widen the net that should have drawn it.
+The nets run with `npm test` (the surface net with `npm run test:e2e`); `NETZ=weit` draws more, by hand.
 
-_Material:_ `Fragebogen-privat/recherche/audit-2026-12/` (README there): files per area, what is settled,
-what is not yet checked (`offen/runde3-ungeprueft.md`), the decisions with his answers
-(`offen/entscheidungen-tobias.md`), and the workflow script for the next round.
+_Open, for Tobias:_
 
-_Next steps:_
-
-1. Both repositories in the session; copy the private files into the checkout (see „Every cloud session
-   checks for the private files first“).
-2. Further full audits of all areas on one state with `teilbereich-audits.js` (it fixes only after the last audit).
-3. After each round: typecheck, lint, format, unit tests, push, CI green. Fixers write new end-to-end tests
-   that sometimes pass only with the local config: such a test needs `openHosted` (`tests/e2e/app.ts`).
-   A changed `config/export.local.json` goes to Fragebogen-privat.
-4. At the end: report in `reports/`, the decisions laid before Tobias, then both pull requests merged
-   together (app builds older than this branch refuse the mapping's new key `spelling`), and the publication
-   of the test zone checked.
-5. `test` → `main` (live app) only on his explicit instruction. The signature pad on a real phone waits for
-   him. [Pull request 58](https://github.com/tobiasheinrichfaska/Fragebogen/pull/58) (weekly checklist, 2027 values) is his
+1. Merge pull request 57 and Fragebogen-privat 8 together (app builds older than this branch refuse the mapping's
+   new keys), then check the publication of the test zone.
+2. Publish the drafts Personalfragebogen 1.4.0, Dienstwagen 1.3.0, Sofortmeldung 1.2.0, SEPA-Mandat 1.3.0 and Zustimmung
+   1.2.0. The published versions keep the defects the drafts correct.
+3. `test` → `main` (live app), only on his explicit instruction. The signature pad on a real phone waits for him.
+4. [Pull request 58](https://github.com/tobiasheinrichfaska/Fragebogen/pull/58) (weekly checklist, 2027 values) is his
    to merge, with or after 57. The weekly „Wochenprüfung“ of 2026-12-20 ended with an error (seen in the task list, not looked into).
 
 **Hand-over of the cloud session of 2026-11-26 (older).**
