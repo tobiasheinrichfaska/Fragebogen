@@ -1,11 +1,11 @@
 // The surface on small screens, measured instead of looked at (2026-12-25): every step of every form
-// and draft, every kind of screen, the dialogs and messages at 320 px (a small or zoomed phone) and
-// 390 px (a usual one), with the longest answers, file names and German words. The rules and how they
-// are measured: layoutNet.ts; the forms with every question open at once: layoutForms.ts. What they
-// demand comes from outside the app: WCAG 2.2 (1.4.10 Reflow — no sideways scrolling at 320 px, 2.4.11
+// and draft, every kind of screen, the dialogs and messages at 320x568 (a small or zoomed phone) and
+// 375x553 (a usual one between the bars of its browser), with the longest answers, file names and
+// German words. The rules, how they are measured and what is not: layoutNet.ts; the forms with every
+// question open at once: layoutForms.ts. What they demand comes from outside the app: WCAG 2.2 (1.4.10 Reflow — no sideways scrolling at 320 px, 2.4.11
 // Focus Not Obscured, 3.3.1 Error Identification) and the promises of CLAUDE.md about the buttons.
-//   npx playwright test netzOberflaeche --project=chromium      about a minute and a half
-//   NETZ=weit …                                                 every published version as well
+//   npx playwright test netzOberflaeche --project=chromium      about a minute
+//   NETZ=weit …                          every version of every form, two more screens
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
@@ -19,31 +19,48 @@ import {
   readJson,
   registeredFrom,
 } from '../support/formFiles';
-import { completeForm, layoutForm } from '../support/layoutForms';
-import { APP, openApp, openHosted, openTestApp, ORIGIN, press, protect } from './app';
+import { completeForm, layoutForm, longLink } from '../support/layoutForms';
+import type { Strategy } from '../support/sampleAnswers';
+import { APP, openApp, openHosted, openTestApp, ORIGIN, press } from './app';
 import { ACCESS_NOTICE } from './guards';
 import { installLayoutNet } from './layoutNet';
+
+const WIDE = process.env.NETZ === 'weit';
 
 test.describe.configure({ mode: 'parallel' });
 // A trace of these long pages would take longer than the measuring; the findings say where.
 test.use({ trace: 'off', actionTimeout: 15_000 });
-test.setTimeout(60_000);
+test.setTimeout(WIDE ? 300_000 : 120_000);
 test.beforeEach(({ browserName }) => {
   test.skip(browserName !== 'chromium', 'one engine is enough; the net compares no pictures');
 });
 
-const WIDE = process.env.NETZ === 'weit';
-/** Without the bars of the browser a phone shows about this much of a page. */
 const SCREENS = [
   { width: 320, height: 568 },
-  { width: 390, height: 664 },
-  ...(WIDE ? [{ width: 360, height: 600 }] : []),
+  { width: 375, height: 553 },
+  ...(WIDE
+    ? [
+        { width: 360, height: 600 },
+        { width: 390, height: 664 },
+      ]
+    : []),
 ];
+const font = (file: string) =>
+  readFileSync(new URL(`../../assets/fonts/${file}.subset.ttf`, import.meta.url)).toString(
+    'base64',
+  );
+const FONTS = {
+  regular: font('NotoSans-Regular'),
+  semiBold: font('NotoSans-SemiBold'),
+  mono: font('NotoSansMono-Regular'),
+};
 
 const FORMS: RegisteredForm[] = [FORMS_DIR, DRAFTS_DIR]
   .flatMap((dir) => definitionFiles(dir).filter((f) => f.file.endsWith('.json')))
   .map((f) => registeredFrom(readJson(f.path)));
 const nameOf = ({ definition }: RegisteredForm) => `${definition.id} ${definition.version}`;
+const roleOf = (definition: RegisteredForm['definition'], id: string) =>
+  definition.roles.find((role) => role.id === id)?.label ?? id;
 const isNewest = (form: RegisteredForm, among: readonly RegisteredForm[]) =>
   among.every(
     ({ definition: { id, version } }) =>
@@ -52,18 +69,33 @@ const isNewest = (form: RegisteredForm, among: readonly RegisteredForm[]) =>
 const PUBLISHED = FORMS.filter(({ definition: { id, version } }) =>
   definitionFiles(FORMS_DIR).some((f) => f.folder === id && f.file === `${version}.json`),
 );
+/** Written out, so that no form drops out unnoticed: „Alle Formulare“ compares them with the folders. */
+const FORM_IDS = [
+  'austritt',
+  'dienstwagen',
+  'eigenbeleg',
+  'lohnmeldung',
+  'personalfragebogen',
+  'sepa-mandat',
+  'sofortmeldung',
+  'steuerfreigabe',
+];
+const NEWEST = FORMS.filter((f) => isNewest(f, FORMS));
+/** What clients fill in today, and what they will: a draft beside the published version. */
+const IN_USE = [...NEWEST, ...PUBLISHED.filter((f) => isNewest(f, PUBLISHED))].filter(
+  (f, i, all) => all.indexOf(f) === i,
+);
 /**
- * The newest of every form, a draft where there is one, at 320 px; at 390 px the newest published
- * ones, so both are seen without walking nearly the same questions twice at each width.
+ * Both at 320 px; at the wider screen a draft only where nothing is published, so nearly the same
+ * questions are not walked twice there (the test names say which version).
  */
 const walkedAt = (width: number): RegisteredForm[] => {
   if (WIDE) return FORMS;
-  const only = FORMS.filter(
-    (f) => isNewest(f, FORMS) && !PUBLISHED.some((p) => p.definition.id === f.definition.id),
-  );
   return width === 320
-    ? FORMS.filter((f) => isNewest(f, FORMS))
-    : [...PUBLISHED.filter((f) => isNewest(f, PUBLISHED)), ...only];
+    ? IN_USE
+    : IN_USE.filter(
+        (f) => PUBLISHED.includes(f) || !PUBLISHED.some((p) => p.definition.id === f.definition.id),
+      );
 };
 
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -97,7 +129,11 @@ class Findings {
     const found = await this.page.evaluate(
       (wanted) => [
         // First, as the person sees it: the measuring scrolls.
-        ...(wanted === undefined ? [] : window.layoutNet.focus(wanted === 'seen')),
+        ...(wanted === undefined
+          ? []
+          : wanted === 'seen'
+            ? window.layoutNet.opened()
+            : window.layoutNet.focus(false)),
         ...window.layoutNet.check(),
       ],
       focus,
@@ -109,7 +145,7 @@ class Findings {
     const kinds = new Map<string, Set<string>>();
     for (const line of this.lines) {
       const [, found = line] = line.split(' – ', 2);
-      const kind = /^(focus|reach)/.test(found)
+      const kind = /^(focus|reach|step)/.test(found)
         ? found.replace(/„[^“]*“|\[.*\]$/g, '')
         : found.replace(/\[.*\]$/, '');
       kinds.set(kind, (kinds.get(kind) ?? new Set()).add(line));
@@ -124,7 +160,7 @@ class Findings {
 
 async function start(page: Page, screen: (typeof SCREENS)[number], root = '#root') {
   await page.setViewportSize(screen);
-  await page.addInitScript(installLayoutNet, root);
+  await page.addInitScript(installLayoutNet, { root, fonts: FONTS });
   return new Findings(page, screen.width);
 }
 
@@ -148,61 +184,96 @@ async function asPhone(page: Page): Promise<void> {
   });
 }
 
+/** A questionnaire every needed role has signed; one that is not would show other screens. */
+function signed(form: RegisteredForm, id: string, strategy: Strategy, turn = 0): string {
+  const { file, complete } = completeForm(form, id, strategy, { turn });
+  expect(complete, `${nameOf(form)} is signed by everyone`).toBe(true);
+  return file;
+}
+
+/** To the summary, where a part with nothing left to answer opens by itself. */
+async function toSummary(app: Locator): Promise<void> {
+  const heading = app.locator('.interview .card h2').first();
+  await expect(heading).toBeVisible();
+  if ((await heading.innerText()) === 'Zusammenfassung') return;
+  await app.getByRole('button', { name: /^Zur Zusammenfassung – / }).click();
+  await expect(heading).toHaveText('Zusammenfassung');
+}
+
 const fileInput = (app: Locator) => app.locator('input[type=file]').first();
 const card = (app: Locator, heading: string | RegExp) =>
   app.locator('.card').filter({ has: app.page().getByRole('heading', { name: heading }) });
+
+test('Alle Formulare', () => {
+  expect([...new Set(FORMS.map((f) => f.definition.id))].sort()).toEqual(FORM_IDS);
+});
 
 for (const screen of SCREENS) {
   test.describe(`${String(screen.width)} px`, () => {
     // Every question once, answered as long as possible, back and forth, refusing an input at each;
     // then every part signed: summary, signature, done screen and overview of every role.
-    for (const source of walkedAt(screen.width)) {
-      test(`Formular ${nameOf(source)}`, async ({ page }) => {
-        const form = layoutForm(source, ID);
+    for (const id of FORM_IDS) {
+      const versions = walkedAt(screen.width).filter((f) => f.definition.id === id);
+      const names = versions.map(
+        (f) => `${f.definition.version} ${PUBLISHED.includes(f) ? 'veröffentlicht' : 'Entwurf'}`,
+      );
+      test(`Formular ${id} (${names.join(', ')})`, async ({ page }) => {
+        expect(versions.length).toBeGreaterThan(0);
         const net = await start(page, screen);
         const { app } = await openApp(page);
-        await fileInput(app).setInputFiles(json(FILE, form.file));
-        const overview = app.getByRole('heading', { name: 'Wer füllt jetzt aus?' });
-        await expect(overview).toBeVisible();
-        await net.look('Übersicht');
-        for (const role of form.roles) {
-          await app
-            .locator('.role')
-            .filter({ has: page.getByText(role.label, { exact: true }) })
-            .getByRole('button', { name: 'Weitermachen' })
-            .click();
-          await net.look(`Zusammenfassung ${role.id}`, { focus: 'seen' });
-          const walked = await page.evaluate(
-            (inputs) => window.layoutNet.walk(inputs),
-            form.inputs,
-          );
-          net.add(role.id, walked.findings);
-          expect(walked.seen, `steps of ${role.id}`).toHaveLength(role.steps.length - 1);
-
-          const change = app.getByRole('button', { name: 'ändern', exact: true });
-          if ((await change.count()) > 0) {
-            await change.last().click();
-            await net.look(`Ändern ${role.id}`, { focus: 'seen' });
-            await press(app, 'Zurück zur Zusammenfassung');
-          }
-          await press(app, 'Weiter zum Abschluss');
-          await net.look(`Abschluss ${role.id}`, { focus: 'seen' });
-          await app.locator('label.confirm input').check();
-          const typed = app.getByRole('radio', { name: 'Namen tippen' });
-          if ((await typed.count()) > 0) {
-            await typed.click();
-            await app.getByLabel('Ihr vollständiger Name').fill('-');
-            await press(app, 'Unterschreiben und abschließen');
-            await inSight(app.locator('.card .banner-error'));
-            await net.look(`Unterschrift abgelehnt ${role.id}`, { focus: 'seen' });
-            await app.getByLabel('Ihr vollständiger Name').fill('Annegret Schmidt-Müller');
-          }
-          await app.locator('.nav .primary').click();
-          await expect(app.getByRole('heading', { name: /: abgeschlossen$/ })).toBeVisible();
-          await net.look(`Abgeschlossen ${role.id}`, { focus: 'seen' });
-          await app.getByRole('button', { name: /zur Übersicht$/i }).click();
+        for (const source of versions) {
+          const form = layoutForm(source, ID);
+          await fileInput(app).setInputFiles(json(FILE, form.file));
+          const overview = app.getByRole('heading', { name: 'Wer füllt jetzt aus?' });
           await expect(overview).toBeVisible();
-          await net.look(`Übersicht nach ${role.id}`, { focus: 'seen' });
+          await net.look(`Übersicht ${nameOf(source)}`);
+          for (const role of form.roles) {
+            await app
+              .locator('.role')
+              .filter({ has: page.getByText(role.label, { exact: true }) })
+              .getByRole('button', { name: 'Weitermachen' })
+              .click();
+            await net.look(`Zusammenfassung ${role.id}`, { focus: 'seen' });
+            const walked = await page.evaluate(
+              (inputs) => window.layoutNet.walk(inputs),
+              form.inputs,
+            );
+            net.add(`${source.definition.version}, ${role.id}`, walked.findings);
+            expect(walked.seen, `steps of ${role.id}`).toHaveLength(role.steps.length - 1);
+            expect(walked.warned, `messages of ${role.id}`).toHaveLength(role.unusual);
+
+            const change = app.getByRole('button', { name: 'ändern', exact: true });
+            const asked = role.steps.some((step) => step.startsWith('question:'));
+            expect((await change.count()) > 0, `„ändern“ of ${role.id}`).toBe(asked);
+            if (asked) {
+              await change.last().click();
+              await net.look(`Ändern ${role.id}`, { focus: 'seen' });
+              await press(app, 'Zurück zur Zusammenfassung');
+            }
+            await press(app, 'Weiter zum Abschluss');
+            await net.look(`Abschluss ${role.id}`, { focus: 'seen' });
+            await app.locator('label.confirm input').check();
+            const typed = app.getByRole('radio', { name: 'Namen tippen' });
+            const signs = source.definition.roles.some(
+              (r) => r.id === role.id && r.signature !== 'none',
+            );
+            await expect(typed).toHaveCount(signs ? 1 : 0);
+            if (signs) {
+              await typed.click();
+              await app.getByLabel('Ihr vollständiger Name').fill('-');
+              await press(app, 'Unterschreiben und abschließen');
+              await inSight(app.locator('.card .banner-error'));
+              await net.look(`Unterschrift abgelehnt ${role.id}`, { focus: 'seen' });
+              await app.getByLabel('Ihr vollständiger Name').fill('Annegret Schmidt-Müller');
+            }
+            await app.locator('.nav .primary').click();
+            await expect(app.getByRole('heading', { name: /: abgeschlossen$/ })).toBeVisible();
+            await net.look(`Abgeschlossen ${role.id}`, { focus: 'seen' });
+            await app.getByRole('button', { name: /zur Übersicht$/i }).click();
+            await expect(overview).toBeVisible();
+            await net.look(`Übersicht nach ${role.id}`, { focus: 'seen' });
+          }
+          await app.getByRole('button', { name: 'Fragebogen schließen' }).click();
         }
         net.none();
       });
@@ -213,7 +284,7 @@ for (const screen of SCREENS) {
       const net = await start(page, screen);
       const { app } = await openApp(page);
       const overview = app.getByRole('heading', { name: 'Wer füllt jetzt aus?' });
-      for (const source of FORMS.filter((f) => isNewest(f, FORMS))) {
+      for (const source of IN_USE) {
         const form = layoutForm(source, ID, { empty: true });
         await fileInput(app).setInputFiles(json(FILE, form.file));
         await expect(overview).toBeVisible();
@@ -223,14 +294,75 @@ for (const screen of SCREENS) {
             .filter({ has: page.getByText(role.label, { exact: true }) })
             .getByRole('button', { name: 'Weitermachen' })
             .click();
-          await app
-            .getByRole('button', { name: /^Zur Zusammenfassung/ })
-            .last()
-            .click();
+          await toSummary(app);
           await net.look(`${nameOf(source)}, ${role.id}, leer`, { focus: 'seen' });
           await app.getByRole('button', { name: 'Unterbrechen' }).click();
         }
         await app.getByRole('button', { name: 'Fragebogen schließen' }).click();
+      }
+      net.none();
+    });
+
+    // The forms as they are, each part in turn left as a draft with much to say: skipped and dropped
+    // answers, dates out of order or out of the validity, hints — and at the questions whose
+    // preselection it is.
+    test('Zusammenfassungen mit Meldungen, vorbelegte Fragen', async ({ page }) => {
+      const net = await start(page, screen);
+      const { app } = await openApp(page);
+      const said = new Map<string, number>();
+      for (const source of NEWEST) {
+        for (const role of source.definition.roles) {
+          const { file, state } = completeForm(source, ID, 'first', { untilRole: role.id });
+          if (Object.values(state).every((count) => count === 0)) continue;
+          for (const [kind, count] of Object.entries(state)) {
+            said.set(kind, (said.get(kind) ?? 0) + count);
+          }
+          const name = `${nameOf(source)}, ${role.id}`;
+          await fileInput(app).setInputFiles(json(FILE, file));
+          await app
+            .locator('.role')
+            .filter({ has: page.getByText(role.label, { exact: true }) })
+            .getByRole('button', { name: 'Weitermachen' })
+            .click();
+          await toSummary(app);
+          const texts: [number, string][] = [
+            [state.inactive, 'Verworfene Angaben'],
+            [state.validity, 'liegt außerhalb der Gültigkeit'],
+            [state.checks, 'Bitte prüfen:'],
+          ];
+          for (const [count, text] of texts.filter(([n]) => n > 0)) {
+            expect(count, name).toBeGreaterThan(0);
+            await expect(app.locator('.card').getByText(text).first()).toBeVisible();
+          }
+          await net.look(name, { focus: 'seen' });
+          net.add(name, (await page.evaluate(() => window.layoutNet.walk())).findings);
+          await app.getByRole('button', { name: 'Unterbrechen' }).click();
+          await app.getByRole('button', { name: 'Fragebogen schließen' }).click();
+        }
+      }
+      // Every kind was there: a changed form or sample must not empty this test unnoticed.
+      expect([...said].filter(([, count]) => count === 0)).toEqual([]);
+      net.none();
+    });
+
+    test('Fragen, vorbelegt aus dem Stammdaten-Link', async ({ page }) => {
+      const net = await start(page, screen);
+      const links = PUBLISHED.filter((f) => isNewest(f, PUBLISHED)).flatMap((f) =>
+        longLink(f).map((link) => ({ ...link, name: nameOf(f), definition: f.definition })),
+      );
+      expect(links.length).toBeGreaterThanOrEqual(3);
+      const { app } = await openApp(page);
+      const address = page.url();
+      for (const link of links) {
+        // Another document each time: a new fragment alone would be a link arriving in the open app.
+        await page.goto('about:blank');
+        await page.goto(`${address}#${link.fragment.replace(/^#/, '')}`);
+        await net.look(`Link ${link.name}`);
+        await press(app, `Ich bin: ${roleOf(link.definition, link.role)}`);
+        await expect(app.getByText('Stammdaten-Link').first()).toBeVisible();
+        await toSummary(app);
+        await net.look(`Zusammenfassung ${link.name}`, { focus: 'seen' });
+        net.add(link.name, (await page.evaluate(() => window.layoutNet.walk())).findings);
       }
       net.none();
     });
@@ -318,7 +450,7 @@ for (const screen of SCREENS) {
       const net = await start(page, screen);
       const { app } = await openApp(page);
       await press(app, 'Eingänge zusammenführen');
-      const files = FORMS.filter((f) => isNewest(f, FORMS)).flatMap((form, i) =>
+      const files = NEWEST.flatMap((form, i) =>
         (['first', 'lastYes'] as const).map((strategy, j) => {
           const id = ID.replace(/^1{8}/, `${String(i + 1)}${String(j + 1)}`.padStart(8, '3'));
           return json(`${FILE}_${nameOf(form)}_${strategy}`, completeForm(form, id, strategy).file);
@@ -329,6 +461,7 @@ for (const screen of SCREENS) {
       await expect(app.locator('.file-reports .banner-error')).toBeVisible();
       await net.look('Eingänge');
       const views = app.getByRole('button', { name: 'Formular ansehen' });
+      await expect(views).toHaveCount(files.length);
       for (let left = await views.count(); left > 0; left--) {
         const name = await app
           .locator('.card')
@@ -337,7 +470,7 @@ for (const screen of SCREENS) {
           .locator('h2')
           .innerText();
         await views.first().click();
-        if (left % 4 === 1) await net.look(`Formular ansehen ${name}`);
+        await net.look(`Formular ansehen ${name}`);
       }
       net.none();
     });
@@ -349,13 +482,14 @@ for (const screen of SCREENS) {
       await press(app, 'Eingänge zusammenführen');
       const form = formVersion('sofortmeldung', '1.1.0');
       const inbox = [
-        json(`${FILE}_Fassung_A`, completeForm(form, ID, 'first').file),
-        json(`${FILE}_Fassung_B`, completeForm(form, ID, 'lastYes', 1).file),
-        json(`${FILE}_andere`, completeForm(form, OTHER_ID, 'first', 2).file),
+        json(`${FILE}_Fassung_A`, signed(form, ID, 'first')),
+        // Its employer names the sector „keiner“, a special case: only the person's part competes.
+        json(`${FILE}_Fassung_B`, completeForm(form, ID, 'lastYes', { turn: 1 }).file),
+        json(`${FILE}_andere`, signed(form, OTHER_ID, 'first', 2)),
       ];
       await fileInput(app).setInputFiles(inbox);
       const choose = app.getByRole('button', { name: 'Diese Fassung gilt' });
-      await expect(choose.first()).toBeVisible();
+      await expect(choose).toHaveCount(2);
       await net.look('Zwei Fassungen');
       while ((await choose.count()) > 0) {
         await choose.first().click();
@@ -412,11 +546,10 @@ for (const screen of SCREENS) {
       await handOver.getByRole('radio').first().check();
       await net.look('Übergabe mit Nummern');
       const file = handOver.getByRole('button', { name: 'Importdatei herunterladen' });
-      if (await file.isEnabled()) {
-        await file.click();
-        await inSight(handOver.getByRole('alertdialog'));
-        await net.look('Sicherheitsfrage', { focus: 'seen' });
-      }
+      await expect(file).toBeEnabled();
+      await file.click();
+      await inSight(handOver.getByRole('alertdialog'));
+      await net.look('Sicherheitsfrage', { focus: 'seen' });
       await press(handOver, 'Erfassungsblatt ansehen');
       await net.look('Erfassungsblatt');
       net.none();
@@ -427,7 +560,7 @@ for (const screen of SCREENS) {
       const net = await start(page, screen);
       const { app } = await openHosted(page, APP);
       const form = newestPublished('sofortmeldung');
-      await fileInput(app).setInputFiles(json(FILE, completeForm(form, ID, 'first').file));
+      await fileInput(app).setInputFiles(json(FILE, signed(form, ID, 'first')));
       await expect(app.getByText('Vollständig').first()).toBeVisible();
       await net.look('Vollständig');
       const dialog = page.getByRole('dialog', { name: 'Mit Kennwort schützen?' });
@@ -447,8 +580,13 @@ for (const screen of SCREENS) {
       ]);
       const pdf = readFileSync(await download.path());
       await press(app, 'ändern');
-      await dialog.getByRole('button', { name: 'Neues Kennwort' }).or(dialog.locator('.primary'));
-      await protect(page, 'Ohne Kennwort');
+      await net.look('Kennwort ändern', { focus: 'seen' });
+      await dialog.getByRole('button', { name: 'Mit Kennwort schützen', exact: true }).click();
+      await dialog.getByRole('button', { name: 'Neues Kennwort' }).click();
+      await expect(dialog.getByLabel('Kennwort', { exact: true })).not.toHaveValue(password);
+      await net.look('Neues Kennwort', { focus: 'held' });
+      await dialog.getByRole('button', { name: 'Zurück', exact: true }).click();
+      await dialog.getByRole('button', { name: 'Ohne Kennwort' }).click();
       await net.look('Kennwort geändert', { focus: 'held' });
       await press(app, 'Neue Fassung beginnen');
       await net.look('Neue Fassung', { focus: 'seen' });
@@ -481,21 +619,19 @@ for (const screen of SCREENS) {
       const form = newestPublished('personalfragebogen');
       // The last answers everywhere lead into a special case the form is not made for.
       const special = completeForm(form, ID, 'lastYes');
+      expect(special.complete, 'ends in a special case').toBe(false);
       await fileInput(app).setInputFiles(json(FILE, special.file));
       await expect(app.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
       await net.look('Übersicht mit Sperre');
-      const draft = app.getByRole('button', { name: 'Weitermachen' }).first();
-      if ((await draft.count()) > 0) {
-        await draft.click();
-        await net.look('Zusammenfassung mit Sonderfall', { focus: 'seen' });
-        await press(app, 'Zurück');
-        await net.look('Frage mit Sonderfall', { focus: 'seen' });
-        await press(app, 'Unterbrechen');
-      }
+      await app.getByRole('button', { name: 'Weitermachen' }).first().click();
+      await expect(app.locator('.interview > .banner-warning')).toBeVisible();
+      await net.look('Zusammenfassung mit Sonderfall', { focus: 'seen' });
+      net.add('Sonderfall', (await page.evaluate(() => window.layoutNet.walk())).findings);
+      await press(app, 'Unterbrechen');
       await press(app, 'Fragebogen schließen');
       await press(app, form.definition.title);
-      const other = completeForm(newestPublished('sofortmeldung'), OTHER_ID, 'first');
-      await fileInput(app).setInputFiles(json(FILE, other.file));
+      const other = signed(newestPublished('sofortmeldung'), OTHER_ID, 'first');
+      await fileInput(app).setInputFiles(json(FILE, other));
       const taken = app.locator('main > .banner').first();
       await expect(taken).toBeVisible();
       await inSight(taken);

@@ -9,11 +9,19 @@
 //   overlap     text lies on other text or on a control
 //   covered     a button cannot be pressed although it is scrolled into sight
 //   nav         „Zurück“ is not on the left or the main action not on the right of the last row
-//   reach       „Weiter“ is not on the screen, or its row takes more than half of it
-//   focus       after a step the focus is lost or its question is out of sight
-//   refused     a refused input does not say so next to its field in sight
+//   reach       „Weiter“ is not on the screen as it stands or at the end of the page, or its row takes
+//               more than half of it
+//   focus       after a step the focus is lost or out of sight
+//   step        a step begins with its heading out of sight, or with a message above it cut off
+//               although both fit on the screen
+//   refused     a refused input does not say so next to its field in sight. The question itself must
+//               be seen too wherever question, box and message fit together; where they do not (a long
+//               help text on a small phone), message and box come first — a decision, not an oversight.
 //   list        the marked entry of a search list, which Enter takes, is out of sight
 //   text        a placeholder, an internal name or a broken value stands in the text
+// All measured in one font (Noto Sans of assets/fonts, a little wider than Arial or Roboto), so the
+// result does not depend on the machine. Not measured: a phone held sideways, one with its on-screen
+// keyboard open, and larger system fonts.
 // It must stay self-contained: Playwright sends its source text to the page.
 import type { LayoutForm } from '../support/layoutForms';
 
@@ -22,8 +30,13 @@ export interface LayoutNet {
   check: () => string[];
   /** Whether the focus is somewhere sensible and its place in sight. */
   focus: (seen?: boolean) => string[];
-  /** From the summary back to the first step and forth again, refusing an input at each question. */
-  walk: (inputs: LayoutForm['inputs']) => Promise<Walked>;
+  /** A screen just opened: focus, heading, a message above it and „Weiter“, without scrolling. */
+  opened: () => string[];
+  /**
+   * From the summary back to the first step and forth again, with a refused and an unusual input at
+   * each question; without `inputs` only back, measuring every step as it is.
+   */
+  walk: (inputs?: LayoutForm['inputs']) => Promise<Walked>;
   /** Presses a button or label as a person does (focus, then click). */
   press: (text: string) => Promise<boolean>;
 }
@@ -32,6 +45,15 @@ export interface Walked {
   findings: string[];
   /** The steps seen, by the question's element id or the notice's title. */
   seen: string[];
+  /** Questions whose unusual answer was taken with a message above the next step. */
+  warned: string[];
+}
+
+/** The fonts of the measurement, base64. */
+export interface NetFonts {
+  regular: string;
+  semiBold: string;
+  mono: string;
 }
 
 declare global {
@@ -40,7 +62,19 @@ declare global {
   }
 }
 
-export function installLayoutNet(root: string): void {
+export function installLayoutNet({ root, fonts }: { root: string; fonts: NetFonts }): void {
+  const face = (family: string, data: string, weight = '100 500') => {
+    const bytes = Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0));
+    document.fonts.add(new FontFace(family, bytes, { weight }));
+  };
+  face('Layout Net', fonts.regular);
+  face('Layout Net', fonts.semiBold, '501 900');
+  // The first family of the style sheet's list a browser knows by name.
+  face('Cascadia Mono', fonts.mono, '100 900');
+  document.addEventListener('DOMContentLoaded', () => {
+    document.documentElement.style.fontFamily = "'Layout Net'";
+  });
+
   // Measured at once, not after an animation.
   const scrollIntoView = Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView = function (options) {
@@ -256,19 +290,19 @@ export function installLayoutNet(root: string): void {
   };
 
   const NEXT = '.interview .nav > .primary';
+  /** On the screen as it stands; half of it is enough to read and press it. */
+  const pressable = (el: Element) => {
+    const rect = el.getBoundingClientRect();
+    return rect.top >= 0 && (rect.top + rect.bottom) / 2 <= window.innerHeight && reachable(el);
+  };
   const checkReach = (found: string[]): void => {
     const next = document.querySelector<HTMLElement>(NEXT);
     if (!next || dialog()) return;
     const at = window.scrollY;
-    for (const y of [0, document.documentElement.scrollHeight]) {
-      window.scrollTo(0, y);
-      const rect = next.getBoundingClientRect();
-      // Half of it is enough to read and press it.
-      const inside = rect.top >= 0 && (rect.top + rect.bottom) / 2 <= window.innerHeight;
-      // The whole page above the row need not be there: at the top the card must hold it.
-      if (!inside || !reachable(next)) {
-        found.push(`reach: „${words(next)}“ is not on the screen when scrolled to ${String(y)}`);
-      }
+    if (!pressable(next)) found.push(`reach: „${words(next)}“ is not on the screen`);
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    if (!pressable(next)) {
+      found.push(`reach: „${words(next)}“ is not on the screen at the end of the page`);
     }
     window.scrollTo(0, at);
     const row = next.parentElement?.getBoundingClientRect();
@@ -280,6 +314,8 @@ export function installLayoutNet(root: string): void {
   const check = (): string[] => {
     boxCache.clear();
     const found: string[] = [];
+    // First, as the person sees it: the rest scrolls.
+    if (!document.querySelector('.search-list')) checkReach(found);
     const { scrollWidth, clientWidth } = document.documentElement;
     if (scrollWidth > clientWidth) {
       found.push(`sideways: the page is ${String(scrollWidth - clientWidth)} px too wide`);
@@ -287,7 +323,6 @@ export function installLayoutNet(root: string): void {
     const pieces = textPieces(found);
     checkOverlap([...pieces, ...checkControls(found)], found);
     checkNav(found);
-    if (!document.querySelector('.search-list')) checkReach(found);
     return [...new Set(found)].map((line) => `${line} [${step()}]`);
   };
 
@@ -314,6 +349,26 @@ export function installLayoutNet(root: string): void {
     return !seen || inSight(active, 1)
       ? []
       : [`focus: ${where(active)} is out of sight [${step()}]`];
+  };
+
+  const opened = (): string[] => {
+    const found = focus();
+    const heading = app().querySelector('.interview .card h2');
+    const button = document.querySelector(NEXT);
+    if (heading === null || button === null || dialog()) return found;
+    if (!inSight(heading, 1)) found.push(`step: the heading is out of sight [${step()}]`);
+    if (!pressable(button)) {
+      found.push(`reach: „${words(button)}“ is not on the screen when the step opens [${step()}]`);
+    }
+    // A message above the step is read first: whole, wherever the heading fits below it.
+    for (const above of app().querySelectorAll('main > .banner, .interview > .banner')) {
+      const top = above.getBoundingClientRect().top;
+      const needed = heading.getBoundingClientRect().bottom - top;
+      if (top < -PX && needed <= lowerEdge() - PX) {
+        found.push(`step: ${where(above)} is cut off although it fits above [${step()}]`);
+      }
+    }
+    return found;
   };
 
   // --- walking -------------------------------------------------------------------------------------
@@ -345,6 +400,9 @@ export function installLayoutNet(root: string): void {
     await drawn();
   };
   const next = () => document.querySelector<HTMLButtonElement>(NEXT);
+  /** Where the page stood when the step at hand was opened. */
+  let startedAt = 0;
+  const openAnew = () => window.scrollTo(0, startedAt);
   const atEnd = () => window.scrollTo(0, document.documentElement.scrollHeight);
   const stepId = () => document.querySelector('.question h2')?.id ?? step();
   type Box = HTMLInputElement | HTMLTextAreaElement;
@@ -368,10 +426,14 @@ export function installLayoutNet(root: string): void {
     ) {
       found.push(`refused: the message is covered at ${here}`);
     }
-    // A question has one box, just typed in; a table has many, so there the name must be seen too.
     const box = boxOf(id);
     if (box && !inSight(box)) found.push(`refused: the box is out of sight at ${here}`);
-    if (name && !inSight(name, 1)) found.push(`refused: the name is out of sight at ${here}`);
+    const height = name
+      ? message.getBoundingClientRect().bottom - name.getBoundingClientRect().top
+      : 0;
+    if (name && height <= lowerEdge() - PX && !inSight(name, 1)) {
+      found.push(`refused: the name is out of sight at ${here}`);
+    }
     found.push(...focus());
     found.push(...check());
   };
@@ -385,16 +447,16 @@ export function installLayoutNet(root: string): void {
     if (box.getAttribute('role') === 'combobox') await probeList(box, found);
     const refused = inputs[id.replace(/^field-/, '')]?.refused;
     if (refused !== undefined) {
-      box.focus({ preventScroll: true });
+      // From where the step began, as a person does: the browser brings the box into sight if need be.
+      openAnew();
+      box.focus();
       await type(box, refused);
-      // Where the page stands after typing: the box in sight.
-      box.scrollIntoView({ block: 'center' });
       const button = next();
       if (button) await click(button);
       if (stepId() !== at) {
         found.push(`refused: „${refused}“ was taken without a word at ${id}`);
         await press('Zurück');
-      } else checkRefused(id, null, found);
+      } else checkRefused(id, document.getElementById(`${id}-label`), found);
     }
     const again = boxOf(id);
     if (again) await type(again, before);
@@ -476,17 +538,32 @@ export function installLayoutNet(root: string): void {
     else await press('Zurück');
   };
 
-  /** A new step: the focus on something of it, and the step seen from its beginning. */
-  const arrived = (found: string[]) => {
-    // A message about the answer just given stands above the step and is read first.
-    const above = document.querySelector('main > .banner');
-    if (above && document.activeElement?.closest('.card') && inSight(above, 1)) return;
-    found.push(...focus());
+  /** An unusual answer is taken; what the app says about it stands above the next step. */
+  const probeUnusual = async (inputs: LayoutForm['inputs'], found: string[]) => {
+    const at = stepId();
+    const id = at.replace(/-label$/, '');
+    const unusual = inputs[id.replace(/^field-/, '')]?.unusual;
+    const box = boxOf(id);
+    const button = next();
+    if (unusual === undefined || !box || !button) return false;
+    const before = box.value;
+    await type(box, unusual);
+    atEnd();
+    await click(button);
+    if (stepId() === at || !document.querySelector('main > .banner-warning')) {
+      found.push(`text: „${unusual}“ is taken without a message at ${id}`);
+    }
+    found.push(...opened(), ...check());
+    if (stepId() !== at) await press('Zurück');
+    const again = boxOf(id);
+    if (again) await type(again, before);
+    return true;
   };
 
-  const walk = async (inputs: LayoutForm['inputs']): Promise<Walked> => {
+  const walk = async (inputs?: LayoutForm['inputs']): Promise<Walked> => {
     const found: string[] = [];
     const seen: string[] = [];
+    const warned: string[] = [];
     for (let i = 0; i < 400; i++) {
       const back = buttonOf('Zurück');
       if (!back) break;
@@ -498,12 +575,14 @@ export function installLayoutNet(root: string): void {
         break;
       }
       seen.push(stepId());
-      arrived(found);
-      found.push(...check());
+      startedAt = window.scrollY;
+      found.push(...opened(), ...check());
+      if (!inputs) continue;
       if (document.querySelector('fieldset.table-row')) await probeTable(inputs, found);
       else await probeQuestion(inputs, found);
     }
-    for (let i = 0; i < seen.length; i++) {
+    for (let i = 0; inputs && i < seen.length; i++) {
+      if (await probeUnusual(inputs, found)) warned.push(stepId());
       const button = next();
       if (!button || button.disabled) {
         found.push(`reach: „Weiter“ is locked at an answered step [${step()}]`);
@@ -511,10 +590,10 @@ export function installLayoutNet(root: string): void {
       }
       atEnd();
       await click(button);
-      arrived(found);
+      found.push(...opened());
     }
-    return { findings: [...new Set(found)], seen };
+    return { findings: [...new Set(found)], seen, warned };
   };
 
-  window.layoutNet = { check, focus, walk, press };
+  window.layoutNet = { check, focus, opened, walk, press };
 }
