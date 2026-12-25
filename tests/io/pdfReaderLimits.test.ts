@@ -1,6 +1,6 @@
 // Limits of the PDF reader, audit 2026-12-23 cycle 9: pages beyond the limit were skipped without
-// a word, and so was a page that could not be drawn. With a stand-in for pdf.js.
-import { readFileSync } from 'node:fs';
+// a word, and so was a page that could not be drawn. With a stand-in for pdf.js. That the import
+// passes the note on with every outcome: import.test.ts.
 import {
   MAX_PDF_PAGES,
   pageLimitNote,
@@ -43,12 +43,6 @@ describe('the page limit of the PDF reader', () => {
     const text = await readPdfText(fake(MAX_PDF_PAGES + 1, opened), new Uint8Array(1));
     expect(opened).toHaveLength(MAX_PDF_PAGES);
     expect(pageLimitNote(text.pages)).toBeDefined();
-  });
-
-  it('is said by the import with every outcome', () => {
-    const actions = readFileSync('src/ui/pdfActions.ts', 'utf8');
-    expect(actions).toContain('const limit = pageLimitNote(text.pages);');
-    expect(actions.match(/\.\.\.limitNotes/g)).toHaveLength(3);
   });
 });
 

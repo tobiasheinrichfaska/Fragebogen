@@ -1,0 +1,485 @@
+{
+  "titel": "Kein Beitrag in einem Versicherungszweig: Personengruppe 190 und kein Übergangsbereich",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 20 Abs. 2 SGB IV; DEÜV Anlage 2"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Student": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Rentner mit Altersvollrente nach der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "renteSeit": "2024-02-01",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Selbständige im Hauptberuf": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "selbstaendig",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "selbstHauptberuf": true
+      }
+    },
+    "Arbeitslose mit Arbeitslosengeld": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitslos",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "leistungArbeitslos": "arbeitslosengeld"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Werkstudentenjob, 18 Stunden": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "Vorruhestandsgeld, 3.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "keines",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "vorruhestand",
+        "agVorruhestandBetrag": "3000.00"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-OBB-01",
+      "titel": "Rente eines Versorgungswerks vor der Regelaltersgrenze, Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 SGB VI; Geringfügigkeits-Richtlinien 2026, D 1"
+      },
+      "sachverhalt": "Ob es die Altersrente nach der Altersgrenze des Versorgungswerks ist, wird nicht gefragt. Der Vorschlag nennt 190 als Alternative.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "rentenart": "versorgungswerkAlter",
+            "pkvBestand2002": "nein"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["190 · 0000 statt 109"]
+        }
+      }
+    },
+    {
+      "id": "PF-OBB-02",
+      "titel": "Student mit Altersvollrente, im Versorgungswerk befreit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Gilt die Werkstudentenregel, ist gar kein Beitrag fällig; dann wäre 190 zu melden. Der Vorschlag nennt das.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "bezugRente": true,
+            "versorgungswerk": "befreit",
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["190 · 0000 statt 106"]
+        }
+      }
+    },
+    {
+      "id": "PF-OBB-03",
+      "titel": "Volle Erwerbsminderungsrente, von der Krankenversicherung befreit und im Versorgungswerk",
+      "sachverhalt": "In keinem Zweig ist ein Beitrag fällig: 190 und kein Übergangsbereich, mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "rentenart": "emVoll",
+            "pkvBestand2002": "nein",
+            "gkvLetzte5Jahre": "teilweise",
+            "kvBefreiung": "ja",
+            "kvBefreiungGrund": "teilzeit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agWochenstunden": "14.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBB-04",
+      "titel": "Volle Erwerbsminderungsrente, nur von der Krankenversicherung befreit",
+      "sachverhalt": "Die Rentenversicherung bleibt; damit gilt auch der Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "krankenversicherung": "privat",
+            "rentenart": "emVoll",
+            "pkvBestand2002": "nein",
+            "gkvLetzte5Jahre": "teilweise",
+            "kvBefreiung": "ja",
+            "kvBefreiungGrund": "teilzeit"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agWochenstunden": "14.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBB-05",
+      "titel": "Arbeitslosengeld, 14 Wochenstunden, von der Krankenversicherung befreit und im Versorgungswerk",
+      "sachverhalt": "In keinem Zweig ist ein Beitrag fällig: 190 und kein Übergangsbereich, mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "pkvBestand2002": "nein",
+            "gkvLetzte5Jahre": "teilweise",
+            "kvBefreiung": "ja",
+            "kvBefreiungGrund": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agWochenstunden": "14.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBB-06",
+      "titel": "Arbeitslosengeld, 14 Wochenstunden, nur von der Krankenversicherung befreit",
+      "sachverhalt": "Die Rentenversicherung bleibt; damit gilt auch der Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "pkvBestand2002": "nein",
+            "gkvLetzte5Jahre": "teilweise",
+            "kvBefreiung": "ja",
+            "kvBefreiungGrund": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agWochenstunden": "14.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBB-07",
+      "titel": "Arbeitslosengeld, 15 Wochenstunden, befreit und im Versorgungswerk",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 5 SGB III; § 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Ab 15 Stunden ist die Beschäftigung in der Arbeitslosenversicherung pflichtig; der Übergangsbereich gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld",
+          "antworten": {
+            "krankenversicherung": "privat",
+            "versorgungswerk": "befreit",
+            "pkvBestand2002": "nein",
+            "gkvLetzte5Jahre": "teilweise",
+            "kvBefreiung": "ja",
+            "kvBefreiungGrund": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agWochenstunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0010",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBB-08",
+      "titel": "Vorruhestandsgeld, hauptberuflich selbständig und im Versorgungswerk",
+      "sachverhalt": "Ohne jeden Beitrag gibt es keinen Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OBB-09",
+      "titel": "Vorruhestandsgeld, hauptberuflich selbständig",
+      "sachverhalt": "Der Beitrag zur Rentenversicherung ist fällig; der Übergangsbereich gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf"
+        },
+        "arbeitgeber": {
+          "wie": "Vorruhestandsgeld, 3.000 €",
+          "antworten": {
+            "agVorruhestandBetrag": "1800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "108",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

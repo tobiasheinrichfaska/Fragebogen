@@ -11,12 +11,13 @@ import { createQuestionnaire, sealPart, setValue, startPart } from './questionna
 import { transmissionBlockers } from './requirements';
 import { contentHashOf, fieldHashesOf } from './seal';
 import { enterRole, sessionFromFile, summaryOf } from './session';
-import { outsideValidity } from './validity';
+import { outsideValidity, versionValidFor } from './validity';
 import { verifyQuestionnaire } from './verify';
 
 const form = registeredFrom(readJson(join(FORMS_DIR, 'sofortmeldung', '1.1.0.json')));
 const NOW = { local: '2026-11-03T10:00:00.000+01:00', utc: '2026-11-03T09:00:00.000Z' };
-const NO_DATES = ['1e999', '-', '0000-00-00'];
+// Some of them sort inside the period (2026) as text, some before or after it.
+const NO_DATES = ['1e999', '-', '0000-00-00', '2026-06-99', '2026-13-45', '2026-06', 'morgen'];
 
 function employerDraft(): Questionnaire {
   const empty = createQuestionnaire(QUESTIONNAIRE_ID, form);
@@ -85,6 +86,14 @@ describe('a reference date that is no date', () => {
     expect(summaryOf(entered.session)?.readyToSign).toBe(false);
   });
 
+  it('is valid for no other version either; a real date is', () => {
+    const older: FormDefinition = { ...form.definition, version: '1.0.0' };
+    expect(versionValidFor([older], form.definition, '2026-06-01')).toBe(older);
+    for (const value of NO_DATES) {
+      expect(versionValidFor([older], form.definition, value)).toBeUndefined();
+    }
+  });
+
   it('shows a month that is none as it stands, a real one in German', () => {
     const monthly: FormDefinition = {
       ...form.definition,
@@ -100,5 +109,8 @@ describe('a reference date that is no date', () => {
     const shown = (monat: string) => outsideValidity(monthly, 'arbeitgeber', { monat });
     expect(shown('2027-03')).toBe('03.2027');
     expect(shown('nie')).toBe('nie');
+    expect(shown('2026-03')).toBeUndefined();
+    expect(shown('2026-13')).toBe('2026-13');
+    expect(shown('2026-03-01')).toBe('2026-03-01');
   });
 });

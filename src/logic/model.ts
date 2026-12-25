@@ -1,5 +1,5 @@
-// Data model. Behaviour lives next to it in src/logic (canon, registry; seal/verify and merge follow
-// in steps 3–4). Keep docs/data-model.html in sync whenever these types change.
+// Data model. Behaviour lives next to it in src/logic (normalize, formRegistry, seal, verify,
+// merge, …). Keep docs/data-model.html in sync whenever these types change.
 // Enumerations are const arrays so that the decoder and the types share one source.
 
 /** Calendar date `YYYY-MM-DD`. Never parsed through `Date` (UTC off-by-one). */
@@ -90,6 +90,7 @@ export const TEXT_FORMATS = [
   'postleitzahlDe',
   'kldb2010',
   'halbeSchritte',
+  'steuerfaktor',
   'telefon',
   'email',
   'bic',
@@ -129,9 +130,13 @@ export interface ChoiceOption {
 }
 
 /**
- * Condition over fields of the same role (see conditions.ts). Leaves: `equals` (yes/no or choice),
- * `in` (choice is one of), `contains` (multiple choice includes), `answered` (has a value / is
- * empty). A hidden field counts as unanswered.
+ * Condition over answers; the leaf operators and the field types they fit: `CONDITION_OPERATORS`
+ * in conditions.ts. A hidden field counts as unanswered. Which fields a leaf may name depends on
+ * where the condition stands (checked in formDefinition.ts):
+ * - `showIf` / `requiredIf` of a field, `showIf` of a notice, `MasterDataCase.when`: the same role;
+ * - `requiredIf` of a role: one other role;
+ * - `showIf` of an option, check hints, exclusions, derivation rules: any role;
+ * - `showIf` of a table column: earlier columns of the same row; `carryRowsIf`: the table's columns.
  */
 export type Condition =
   | { field: FieldId; equals: string | boolean }
@@ -158,7 +163,7 @@ export interface FieldDefinition {
   /** Short help shown with the question, e.g. where to find a number. */
   help?: string;
   /**
-   * Explainer video: path below the configured video address of the Kanzlei homepage (e.g.
+   * Help page ("Wo finde ich …?"): path below the configured address (`explainerBase`, e.g.
    * `sofortmeldung/versicherungsnummer`). Frozen with the form; the host stays configuration.
    */
   explainer?: string;
@@ -166,7 +171,10 @@ export interface FieldDefinition {
   required: boolean;
   /** Required only while this condition holds (and the field is available). */
   requiredIf?: Condition;
-  /** Why the field is collected; feeds the Art. 13 GDPR notice. */
+  /**
+   * Why the field is collected; listed in the field catalogue for the review. The person never sees
+   * it: the Art. 13 GDPR notice is an info block written by hand and must cover it.
+   */
   purpose: string;
   /** Answer is voluntary (e.g. severe disability during the first six months). */
   voluntary?: boolean;
@@ -219,7 +227,10 @@ export interface FieldDefinition {
     map?: Readonly<Record<string, string>>;
     onlyTaken?: boolean;
   };
-  /** Columns of a repeat group (table); v1: same role as the table, no conditions. */
+  /**
+   * Columns of a repeat group (table): same role as the table. The only condition a column may have
+   * is a `showIf` on earlier columns of the same row; while it does not hold, the cell is null.
+   */
   columns?: FieldDefinition[];
   /** Tables only: what one row is called on screen, e.g. "Kind" → "Kind 1", "Kind 2". */
   rowLabel?: string;
@@ -237,7 +248,8 @@ export interface FieldDefinition {
   /**
    * How the answer is taken over from another questionnaire (prefill.ts). Default: as it is, when
    * the other form has the same field id and type. `false`: not at all (e.g. the hours of last
-   * month's payroll report). `nextMonth` (`month` fields only): one month later.
+   * month's payroll report). `nextMonth` (`month` fields only): one month later. A `date` field
+   * proposed as `today` (`suggestedText`) is never taken over.
    */
   carryOver?: false | 'nextMonth';
   /**
@@ -255,7 +267,8 @@ export interface FieldDefinition {
    * `text` fields from earlier answers of the same role, e.g. `{mandantennummer}0000001` for the
    * Mandatsreferenz — proposed only when every `{fieldId}` holds a visible answer; several
    * templates are tried in turn (e.g. the deviating holder's name, else the payer's); `date` fields
-   * only `today`. Stored like typed text once the person moves on, and can be changed or left empty.
+   * only `today`, asked anew in a new version or after the signature was taken back. Stored like
+   * typed text once the person moves on, and can be changed or left empty.
    */
   suggestedText?: string | string[];
   /** `text` only: a named format the answer must have, e.g. a German postcode. */
@@ -313,8 +326,8 @@ export interface FieldDefinition {
    */
   initial?: boolean | string;
   /**
-   * Key of a master datum (e.g. `betriebsnummer`) that a station may remember on its own device and
-   * reuse in every form with the same key. Only for the station's own data, never the person's.
+   * Key of a master datum (e.g. `betriebsnummer`) that a station keeps in its bookmark link
+   * (masterDataLink.ts) and reuses in every form with the same key. Only for the station's own data, never the person's.
    * A conditional field is filled as soon as its question becomes available.
    */
   masterData?: string;
@@ -370,7 +383,7 @@ export interface InfoBlock {
   /** "Stand" of the text. */
   asOf: IsoDate;
   acknowledgement: AcknowledgementKind;
-  /** Explainer video path, as for fields. */
+  /** Path of a help page, as for fields. */
   explainer?: string;
   /**
    * Shown and confirmed only while this condition over the role's own fields holds (Tobias
@@ -412,7 +425,11 @@ export interface CheckHint {
 
 /** One rule of a derivation: the first rule whose condition and test hold gives the value. */
 export interface DerivationRule {
-  /** Proposed value, e.g. "109" — or `valueFrom` instead. */
+  /**
+   * Proposed value, e.g. "109" — or `valueFrom` instead. A rule with neither (then with `check` and
+   * a condition or test) gives no value: the table goes on, and the value of the rule found later is
+   * shown with this reason, to be checked.
+   */
   value?: string;
   /** Instead of `value`: the answer of a top-level text field (e.g. the KldB code); unanswered = no match. */
   valueFrom?: FieldId;
@@ -439,6 +456,26 @@ export interface Derivation {
    * the Tätigkeitsschlüssel). Parts are shown only inside the joined proposal.
    */
   parts?: string[];
+}
+
+/** One entry of `CommonCases`: holds when its condition and named test hold, as in a derivation rule. */
+export interface CommonCase {
+  id: string;
+  /** Name of the case in German (catalogue). */
+  label: string;
+  when?: Condition;
+  test?: { fn: string; args: FieldId[] };
+}
+
+/**
+ * The cases the recipient meets every day (Tobias 2026-12-25): a questionnaire is common while one of
+ * `cases` holds and none of `except`. Every other one with proposals is marked „Seltene
+ * Fallkonstellation – prüfen“, so a combination nobody thought of is marked too (`isRareCase`).
+ */
+export interface CommonCases {
+  cases: CommonCase[];
+  /** Circumstances that make any case rare, so not every case has to rule them out. */
+  except?: CommonCase[];
 }
 
 /** Fields that identify the same person across roles when no shared questionnaire id exists. */
@@ -502,6 +539,8 @@ export interface FormDefinition {
   exclusions?: CheckHint[];
   /** Proposals for the recipient (Personengruppe, Beitragsgruppen), see derivations.ts. */
   derivations?: Derivation[];
+  /** Without it no questionnaire of this form is marked as rare. */
+  commonCases?: CommonCases;
 }
 
 // ---------------------------------------------------------------------------
@@ -602,7 +641,7 @@ export interface Part {
   signatureStrokes?: string;
   seal?: Seal;
   /**
-   * Drafts only: questions put back with "Weiß ich gerade nicht", in form order. Never sealed; a
+   * Drafts only: questions put back with "Vorerst überspringen", in form order. Never sealed; a
    * required one still has to be answered before signing.
    */
   deferred?: FieldId[];
@@ -655,7 +694,10 @@ export type MergeDecision =
   | { kind: 'chooseVersion'; questionnaireId: string; role: RoleId; contentHash: Sha256Hex };
 
 export interface MergeRecord {
-  /** The original files (a merged file contributes its own sources, not itself). */
+  /**
+   * The original files. A merged file contributes its own sources, and itself only where a station
+   * continued it: a version choice settles the versions of the files named here.
+   */
   sources: { fileSha256: Sha256Hex; questionnaireId: string }[];
   decisions: MergeDecision[];
 }
@@ -677,3 +719,8 @@ export interface Questionnaire {
 export const MAX_ROWS = 30;
 /** The most rows a table may name (`maxRows`, 2026-11-15). */
 export const TABLE_ROWS_LIMIT = 100;
+/**
+ * The most roles a form may have (audit 2026-12-24): a file brings its own definition, and a crafted
+ * chain of hundreds of conditional roles froze the tab. The published forms have at most four.
+ */
+export const ROLES_LIMIT = 20;

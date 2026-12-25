@@ -217,25 +217,30 @@ describe('a photographed page in dim light', () => {
     expect(sorted(readQrCodes(slope))).toEqual(sorted(payloads));
   });
 
-  it('does not take a dark table for paper: it stays one dark area', () => {
-    // The table takes the left quarter; a code of its own lies on the sheet beside it.
-    const single = rasterize([qrMatrix(payloads[0] ?? new Uint8Array())], 3);
-    const table = Math.round(single.width / 3);
-    const width = single.width + table;
-    const data = new Uint8ClampedArray(width * single.height * 4).fill(255);
-    for (let y = 0; y < single.height; y++) {
+  it('does not take a dark table for paper: ink beside it stays dark', () => {
+    // A sheet below the mid-grey, so only the cut against the paper finds the codes. The table lies
+    // at its left edge and is darker than the ink: taken for paper, it would make the ink beside it
+    // count as white and cut the left code short. The codes are small against the sheet, so that
+    // what is cut off is more than the margin a cell gets.
+    const small = [1, 2].map((n) =>
+      Uint8Array.from({ length: 300 }, (_, i) => (i * 37 + n) & 0xff),
+    );
+    const codes = small.map(qrMatrix);
+    const [scale, side, table, gap] = [3, 480, 40, 9];
+    const pitch = ((codes[0]?.length ?? 0) + QR_GAP_MODULES) * scale;
+    const width = table + gap + 2 * pitch;
+    const data = new Uint8ClampedArray(width * side * 4).fill(255);
+    for (let y = 0; y < side; y++) {
       for (let x = 0; x < width; x++) {
-        const at = (y * width + x) * 4;
+        const across = x - table - gap;
+        const row = codes[Math.floor(across / pitch)]?.[Math.floor((y - 100) / scale)];
+        const ink = row?.[Math.floor((across % pitch) / scale)] ?? false;
         // Wood grain: stripes of two dark greys.
-        const grey =
-          x < table
-            ? 25 + (y % 9 < 4 ? 0 : 25)
-            : single.data[(y * single.width + x - table) * 4] === 0
-              ? 30
-              : 200;
-        data[at] = data[at + 1] = data[at + 2] = grey;
+        const grain = y % 9 < 4 ? 15 : 30;
+        const at = (y * width + x) * 4;
+        data[at] = data[at + 1] = data[at + 2] = x < table ? grain : ink ? 35 : 120;
       }
     }
-    expect(readQrCodes({ data, width, height: single.height })).toEqual([payloads[0]]);
+    expect(sorted(readQrCodes({ data, width, height: side }))).toEqual(sorted(small));
   });
 });

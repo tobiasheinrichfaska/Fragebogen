@@ -1,0 +1,2671 @@
+{
+  "titel": "Studierende: Wann die Werkstudentenregel gilt",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Studentin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Arbeitslose mit Arbeitslosengeld": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitslos",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "leistungArbeitslos": "arbeitslosengeld"
+      }
+    },
+    "Studentin im Praktikum, privat versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "rvBefreiungWunsch": "nein"
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Werkstudententätigkeit, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "Werkstudententätigkeit in den Ferien": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-10",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2800.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": true,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "38.00",
+        "agArbeitstageProWoche": "6.0",
+        "agBav": "keine",
+        "agNurSemesterferien": true,
+        "agBefristetBis": "2026-10-14"
+      }
+    },
+    "Freiwilliges Praktikum": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Freiwilliges Praktikum, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "15.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Vor- oder Nachpraktikum, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtVorNach",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Aushilfe über fünf Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "90",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-WS-01",
+      "titel": "Werkstudentenregel: berufsbegleitend oder dual",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin (berufsbegleitend oder dual), geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Werkstudentenregel gilt nur für ordentlich Studierende; wo das zweifelhaft ist, steht „bitte prüfen“ dabei. Ein Hinweis nennt, wenn die Werkstudentenregel fraglich ist; bei einem ordentlichen Vollzeitstudium nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "dual"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "werkstudentFraglich": true
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ob die Person ordentlich studiert, blieb unbeachtet oder wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "106",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            },
+            "keineHinweise": ["werkstudentFraglich"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-02",
+      "titel": "Werkstudentenregel: Urlaubssemester",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, im Urlaubssemester, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Werkstudentenregel gilt nur für ordentlich Studierende; wo das zweifelhaft ist, steht „bitte prüfen“ dabei.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ob die Person ordentlich studiert, blieb unbeachtet oder wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "106",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-03",
+      "titel": "Werkstudentenregel: Promotion",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in der Promotion, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Werkstudentenregel gilt nur für ordentlich Studierende; wo das zweifelhaft ist, steht „bitte prüfen“ dabei.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "promotion"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ob die Person ordentlich studiert, blieb unbeachtet oder wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "106",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-04",
+      "titel": "Werkstudentenregel: kein Studium angegeben",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Werkstudentenregel gilt nur für ordentlich Studierende; wo das zweifelhaft ist, steht „bitte prüfen“ dabei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ob die Person ordentlich studiert, blieb unbeachtet oder wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "106",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-05",
+      "titel": "Werkstudentenregel: Teilzeitstudium",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Teilzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Werkstudentenregel gilt nur für ordentlich Studierende; wo das zweifelhaft ist, steht „bitte prüfen“ dabei.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "106",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-06",
+      "titel": "Werkstudentenregel: Teilzeitstudium, 25 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Teilzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 25 Wochenstunden in der Vorlesungszeit. Die Werkstudentenregel gilt nur für ordentlich Studierende; wo das zweifelhaft ist, steht „bitte prüfen“ dabei.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agVorlesungszeitStunden": "25.00",
+            "agRandzeiten": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WS-07",
+      "titel": "Werkstudentenregel: Vollzeitstudium",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Werkstudentenregel gilt nur für ordentlich Studierende; wo das zweifelhaft ist, steht „bitte prüfen“ dabei. Ein Hinweis nennt, wenn die Werkstudentenregel fraglich ist; bei einem ordentlichen Vollzeitstudium nicht.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["werkstudentFraglich"]
+      }
+    },
+    {
+      "id": "PF-WS-08",
+      "titel": "Werkstudentenregel: freiwilliges Praktikum im Urlaubssemester",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, im Urlaubssemester, gesetzlich krankenversichert. Freiwilliges Praktikum ab 01.03.2026 bis 31.12.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Werkstudentenregel gilt nur für ordentlich Studierende; wo das zweifelhaft ist, steht „bitte prüfen“ dabei. Ein Hinweis nennt, wenn die Werkstudentenregel fraglich ist; bei einem ordentlichen Vollzeitstudium nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "werkstudentFraglich": true
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ob die Person ordentlich studiert, blieb unbeachtet oder wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "106",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-09",
+      "titel": "Werkstudentenregel: Urlaubssemester, befreit für das Versorgungswerk",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, im Urlaubssemester, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Werkstudentenregel gilt nur für ordentlich Studierende; wo das zweifelhaft ist, steht „bitte prüfen“ dabei. Mit Werkstudentenregel und Befreiung für das Versorgungswerk fällt kein Beitrag an: kein Übergangsbereich. Bleibt ein Beitrag, gilt er.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "versorgungswerk": "befreit",
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1011",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Ob die Person ordentlich studiert, blieb unbeachtet oder wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "190",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              },
+              "uebergangsbereich": {
+                "wert": "0",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-10",
+      "titel": "Werkstudentenregel: mehr als 25 Fachsemester",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, 26. Fachsemester, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Werkstudentenregel gilt nur für ordentlich Studierende; wo das zweifelhaft ist, steht „bitte prüfen“ dabei.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "fachsemester": "26"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-11",
+      "titel": "Studentin, nicht als Werkstudentin vorgesehen: für das Versorgungswerk befreit, 18 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2.4"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden. Bis 20 Wochenstunden kann die Werkstudentenregel gelten, auch wenn der Arbeitgeber die Stelle anders vorgesehen hat. Bei Schichtarbeit zählt der Durchschnitt; sind die Stunden unbekannt, ist zu prüfen. Mit Werkstudentenregel und Befreiung für das Versorgungswerk fällt kein Beitrag an: kein Übergangsbereich. Bleibt ein Beitrag, gilt er.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Werkstudentenregel oder die unbekannten Wochenstunden blieben unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1011",
+                "pruefen": false
+              },
+              "uebergangsbereich": {
+                "wert": "1",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-12",
+      "titel": "Studentin, nicht als Werkstudentin vorgesehen: befreit, als Minijob über der Grenze vorgesehen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2.4"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Als Minijob vorgesehen ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden. Bis 20 Wochenstunden kann die Werkstudentenregel gelten, auch wenn der Arbeitgeber die Stelle anders vorgesehen hat. Bei Schichtarbeit zählt der Durchschnitt; sind die Stunden unbekannt, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Werkstudentenregel oder die unbekannten Wochenstunden blieben unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "1011",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-13",
+      "titel": "Studentin, nicht als Werkstudentin vorgesehen: Wochenstunden unbekannt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2.4"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.200 € im Monat, Teilzeit, Wochenstunden unbekannt. Bis 20 Wochenstunden kann die Werkstudentenregel gelten, auch wenn der Arbeitgeber die Stelle anders vorgesehen hat. Bei Schichtarbeit zählt der Durchschnitt; sind die Stunden unbekannt, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agArbeitszeitmodell": "anderes"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-14",
+      "titel": "Studentin, nicht als Werkstudentin vorgesehen: Wochenstunden unbekannt, als Minijob über der Grenze vorgesehen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2.4"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Als Minijob vorgesehen ab 01.03.2026, 1.200 € im Monat, Teilzeit, Wochenstunden unbekannt. Bis 20 Wochenstunden kann die Werkstudentenregel gelten, auch wenn der Arbeitgeber die Stelle anders vorgesehen hat. Bei Schichtarbeit zählt der Durchschnitt; sind die Stunden unbekannt, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agArbeitszeitmodell": "anderes"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-15",
+      "titel": "Studentin, nicht als Werkstudentin vorgesehen: Wochenstunden unbekannt, aber Vollzeit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2.4"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, Vollzeit, Wochenstunden unbekannt. Bis 20 Wochenstunden kann die Werkstudentenregel gelten, auch wenn der Arbeitgeber die Stelle anders vorgesehen hat. Bei Schichtarbeit zählt der Durchschnitt; sind die Stunden unbekannt, ist zu prüfen.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "anderes"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WS-16",
+      "titel": "Studentin, nicht als Werkstudentin vorgesehen: Schicht: 72 Stunden in 4 Wochen = 18",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2.4"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.200 € im Monat, Schichtarbeit mit 72 Stunden in 4 Wochen. Bis 20 Wochenstunden kann die Werkstudentenregel gelten, auch wenn der Arbeitgeber die Stelle anders vorgesehen hat. Bei Schichtarbeit zählt der Durchschnitt; sind die Stunden unbekannt, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agArbeitszeitmodell": "schicht",
+            "agZyklusWochen": "4",
+            "agStundenZyklus": "72.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Werkstudentenregel oder die unbekannten Wochenstunden blieben unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-17",
+      "titel": "Studentin, nicht als Werkstudentin vorgesehen: Schicht: 96 Stunden in 4 Wochen = 24",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; Rundschreiben Studenten und Praktikanten Tz. A 1.2.4"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.200 € im Monat, Schichtarbeit mit 96 Stunden in 4 Wochen. Bis 20 Wochenstunden kann die Werkstudentenregel gelten, auch wenn der Arbeitgeber die Stelle anders vorgesehen hat. Bei Schichtarbeit zählt der Durchschnitt; sind die Stunden unbekannt, ist zu prüfen.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agArbeitszeitmodell": "schicht",
+            "agZyklusWochen": "4",
+            "agStundenZyklus": "96.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WS-18",
+      "titel": "Aushilfe im Studium: 18 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; § 6 Abs. 1 Nr. 3 SGB V"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Als kurzfristige Aushilfe vorgesehen ab 01.03.2026 bis 31.07.2026, 90 Arbeitstage, 1.200 € im Monat, 18 Wochenstunden. Ist eine Aushilfe nicht kurzfristig, kann bis 20 Wochenstunden die Werkstudentenregel gelten; kurzfristig bleibt es bei 110.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über fünf Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Werkstudentenregel wurde bei einer nicht kurzfristigen Aushilfe nicht erwogen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-19",
+      "titel": "Aushilfe im Studium: 18 Stunden, befreit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; § 6 Abs. 1 Nr. 3 SGB V"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Als kurzfristige Aushilfe vorgesehen ab 01.03.2026 bis 31.07.2026, 90 Arbeitstage, 1.200 € im Monat, 18 Wochenstunden. Ist eine Aushilfe nicht kurzfristig, kann bis 20 Wochenstunden die Werkstudentenregel gelten; kurzfristig bleibt es bei 110.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über fünf Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Werkstudentenregel wurde bei einer nicht kurzfristigen Aushilfe nicht erwogen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "1011",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-20",
+      "titel": "Aushilfe im Studium: 30 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; § 6 Abs. 1 Nr. 3 SGB V"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Als kurzfristige Aushilfe vorgesehen ab 01.03.2026 bis 31.07.2026, 90 Arbeitstage, 1.200 € im Monat, 30 Wochenstunden. Ist eine Aushilfe nicht kurzfristig, kann bis 20 Wochenstunden die Werkstudentenregel gelten; kurzfristig bleibt es bei 110.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über fünf Monate",
+          "antworten": {
+            "agWochenstunden": "30.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WS-21",
+      "titel": "Aushilfe im Studium: kurzfristig bleibt kurzfristig",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; § 6 Abs. 1 Nr. 3 SGB V"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Als kurzfristige Aushilfe vorgesehen ab 01.03.2026 bis 30.04.2026, 40 Arbeitstage, 1.200 € im Monat, 18 Wochenstunden. Ist eine Aushilfe nicht kurzfristig, kann bis 20 Wochenstunden die Werkstudentenregel gelten; kurzfristig bleibt es bei 110.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe über fünf Monate",
+          "antworten": {
+            "agKurzfristigBis": "2026-04-30",
+            "agKurzfristigArbeitstage": "40",
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WS-22",
+      "titel": "Werkstudent mit dem Entgelt eines Minijobs: berufsbegleitend oder dual",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 2 SGB III"
+      },
+      "sachverhalt": "Studentin (berufsbegleitend oder dual), geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.03.2026, 500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Im Rahmen eines Minijobs besteht keine Pflicht zur Arbeitslosenversicherung, auch wenn die Werkstudentenregel nicht gilt.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "dual"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WS-23",
+      "titel": "Werkstudent mit dem Entgelt eines Minijobs: 25 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 27 Abs. 2 SGB III"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.03.2026, 500 € im Monat, 25 Wochenstunden in der Vorlesungszeit. Im Rahmen eines Minijobs besteht keine Pflicht zur Arbeitslosenversicherung, auch wenn die Werkstudentenregel nicht gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agVorlesungszeitStunden": "25.00",
+            "agRandzeiten": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Für den Minijob wurde Arbeitslosenversicherung vorgeschlagen.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6110",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-24",
+      "titel": "Beschäftigung in den Semesterferien: 181 Tage davor, 97 Tage in den Ferien, Vollzeit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Vom 01.11.2025 bis 30.04.2026 schon 25.00 Wochenstunden gearbeitet, außerhalb der Ferien. Werkstudententätigkeit nur in den Semesterferien ab 10.07.2026 bis 14.10.2026, 2.800 € im Monat, 38 Wochenstunden (Vollzeit) an sechs Tagen in der Woche, also mehr als 70 Arbeitstage. Mehr als 26 Wochen mit über 20 Stunden innerhalb eines Jahres sprechen gegen die Werkstudentenregel (prüfen); darunter gilt sie in den Ferien auch in Vollzeit.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "ueber20hJahr": true,
+            "ueber20hZeiten": [
+              {
+                "rowId": "r1",
+                "ueber20hVon": "2025-11-01",
+                "ueber20hBis": "2026-04-30",
+                "ueber20hStunden": "25.00",
+                "ueber20hFerien": false
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit in den Ferien"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die 26 Wochen wurden nicht gezählt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "106",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-25",
+      "titel": "Beschäftigung in den Semesterferien: nur 31 Tage davor",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Vom 01.12.2025 bis 31.12.2025 schon 25.00 Wochenstunden gearbeitet, außerhalb der Ferien. Werkstudententätigkeit nur in den Semesterferien ab 10.07.2026 bis 14.10.2026, 2.800 € im Monat, 38 Wochenstunden (Vollzeit) an sechs Tagen in der Woche, also mehr als 70 Arbeitstage. Mehr als 26 Wochen mit über 20 Stunden innerhalb eines Jahres sprechen gegen die Werkstudentenregel (prüfen); darunter gilt sie in den Ferien auch in Vollzeit.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "ueber20hJahr": true,
+            "ueber20hZeiten": [
+              {
+                "rowId": "r1",
+                "ueber20hVon": "2025-12-01",
+                "ueber20hBis": "2025-12-31",
+                "ueber20hStunden": "25.00",
+                "ueber20hFerien": false
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit in den Ferien"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Eine Prüfung wurde verlangt, obwohl nichts zweifelhaft ist.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "106",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-26",
+      "titel": "Beschäftigung in den Semesterferien: Ferien ohne frühere Zeiten",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Rundschreiben Studenten und Praktikanten Tz. A 1.2.4 d"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit nur in den Semesterferien ab 10.07.2026 bis 14.10.2026, 2.800 € im Monat, 38 Wochenstunden (Vollzeit) an sechs Tagen in der Woche, also mehr als 70 Arbeitstage. Mehr als 26 Wochen mit über 20 Stunden innerhalb eines Jahres sprechen gegen die Werkstudentenregel (prüfen); darunter gilt sie in den Ferien auch in Vollzeit.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit in den Ferien"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WS-27",
+      "titel": "Orientierungspraktikum: Zeitgrenze durch eine frühere Aushilfe überschritten",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; § 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Vorher vom 01.02.2026 bis 15.04.2026 anderswo beschäftigt (kurzfristig, 50 Arbeitstage, 1.200 € im Monat). Orientierungspraktikum ab 01.07.2026 bis 25.09.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit, 5 Arbeitstage in der Woche. Ist das Praktikum nicht mehr kurzfristig, gilt für ordentlich Studierende bis 20 Wochenstunden die Werkstudentenregel (106, prüfen), sonst 101.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Betrieb",
+                "vbVon": "2026-02-01",
+                "vbBis": "2026-04-15",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "50",
+                "vbEntgeltMonat": "1200.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-01",
+            "agPraktikumArt": "orientierung",
+            "agPraktikumBis": "2026-09-25",
+            "agArbeitstageProWoche": "5.0"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Werkstudentenregel oder die überschrittene Zeitgrenze blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["vorbeschJahr", "vorbeschaeftigungen", "agVorlesungszeitStunden"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-28",
+      "titel": "Orientierungspraktikum: zehn Monate",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; § 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Orientierungspraktikum ab 01.03.2026 bis 31.12.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ist das Praktikum nicht mehr kurzfristig, gilt für ordentlich Studierende bis 20 Wochenstunden die Werkstudentenregel (106, prüfen), sonst 101.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum",
+          "antworten": {
+            "agPraktikumArt": "orientierung"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Werkstudentenregel oder die überschrittene Zeitgrenze blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["agVorlesungszeitStunden"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-29",
+      "titel": "Orientierungspraktikum: Teilzeitstudium",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; § 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "sachverhalt": "Studentin in Teilzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Orientierungspraktikum ab 01.03.2026 bis 31.12.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ist das Praktikum nicht mehr kurzfristig, gilt für ordentlich Studierende bis 20 Wochenstunden die Werkstudentenregel (106, prüfen), sonst 101.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "studienArt": "teilzeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum",
+          "antworten": {
+            "agPraktikumArt": "orientierung"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Werkstudentenregel oder die überschrittene Zeitgrenze blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["agVorlesungszeitStunden"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-30",
+      "titel": "Orientierungspraktikum: für das Versorgungswerk befreit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; § 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Orientierungspraktikum ab 01.03.2026 bis 31.12.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ist das Praktikum nicht mehr kurzfristig, gilt für ordentlich Studierende bis 20 Wochenstunden die Werkstudentenregel (106, prüfen), sonst 101.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum",
+          "antworten": {
+            "agPraktikumArt": "orientierung"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Werkstudentenregel oder die überschrittene Zeitgrenze blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1011",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["agVorlesungszeitStunden"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-31",
+      "titel": "Orientierungspraktikum: 30 Stunden in der Vorlesungszeit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; § 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Orientierungspraktikum ab 01.03.2026 bis 31.12.2026, 1.200 € im Monat, 30 Wochenstunden in der Vorlesungszeit. Ist das Praktikum nicht mehr kurzfristig, gilt für ordentlich Studierende bis 20 Wochenstunden die Werkstudentenregel (106, prüfen), sonst 101.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum",
+          "antworten": {
+            "agPraktikumArt": "orientierung",
+            "agVorlesungszeitStunden": "30.00",
+            "agRandzeiten": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Eine der Fragen wurde noch nicht gestellt; der Vorschlag war derselbe.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["agVorlesungszeitStunden", "agRandzeiten"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-32",
+      "titel": "Orientierungspraktikum: ohne Studium",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V; § 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Orientierungspraktikum ab 01.03.2026 bis 31.12.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ist das Praktikum nicht mehr kurzfristig, gilt für ordentlich Studierende bis 20 Wochenstunden die Werkstudentenregel (106, prüfen), sonst 101.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum",
+          "antworten": {
+            "agPraktikumArt": "orientierung"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Eine der Fragen wurde noch nicht gestellt; der Vorschlag war derselbe.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["agVorlesungszeitStunden"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-33",
+      "titel": "Freiwilliges Praktikum mit dem Entgelt eines Minijobs: privat versichert, Befreiung gewünscht",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 D 1"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, privat krankenversichert. Wünscht die Befreiung von der Rentenversicherung im Minijob. Freiwilliges Praktikum ab 01.03.2026 bis 31.12.2026, 500 € im Monat, 15 Wochenstunden in der Vorlesungszeit. Fällt weder ein KV- noch ein RV-Beitrag an, ist nur die Unfallversicherung zu melden: 190 (prüfen). Fällt einer davon an, bleibt es bei 109.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum, privat versichert",
+          "antworten": {
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Befreiung von der Rentenversicherung blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["rvBefreiungWunsch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-34",
+      "titel": "Freiwilliges Praktikum mit dem Entgelt eines Minijobs: anderweitig versichert, Teilzeitstudium",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 D 1"
+      },
+      "sachverhalt": "Studentin in Teilzeit, geboren am 17.05.2003, anderweitig krankenversichert. Wünscht die Befreiung von der Rentenversicherung im Minijob. Freiwilliges Praktikum ab 01.03.2026 bis 31.12.2026, 500 € im Monat, 15 Wochenstunden in der Vorlesungszeit. Fällt weder ein KV- noch ein RV-Beitrag an, ist nur die Unfallversicherung zu melden: 190 (prüfen). Fällt einer davon an, bleibt es bei 109.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum, privat versichert",
+          "antworten": {
+            "krankenversicherung": "anderweitig",
+            "studienArt": "teilzeit",
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Befreiung von der Rentenversicherung blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["rvBefreiungWunsch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-35",
+      "titel": "Freiwilliges Praktikum mit dem Entgelt eines Minijobs: keine Befreiung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 D 1"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, privat krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Freiwilliges Praktikum ab 01.03.2026 bis 31.12.2026, 500 € im Monat, 15 Wochenstunden in der Vorlesungszeit. Fällt weder ein KV- noch ein RV-Beitrag an, ist nur die Unfallversicherung zu melden: 190 (prüfen). Fällt einer davon an, bleibt es bei 109.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum, privat versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Eine der Fragen wurde noch nicht gestellt; der Vorschlag war derselbe.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["rvBefreiungWunsch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-36",
+      "titel": "Freiwilliges Praktikum mit dem Entgelt eines Minijobs: Antrag erst im Folgemonat eingegangen: bis dahin 109",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 D 1"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, privat krankenversichert. Wünscht die Befreiung von der Rentenversicherung im Minijob. Freiwilliges Praktikum ab 01.03.2026 bis 31.12.2026, 500 € im Monat, 15 Wochenstunden in der Vorlesungszeit. Der Befreiungsantrag geht erst am 02.04.2026 ein. Fällt weder ein KV- noch ein RV-Beitrag an, ist nur die Unfallversicherung zu melden: 190 (prüfen). Fällt einer davon an, bleibt es bei 109.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum, privat versichert",
+          "antworten": {
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum, 500 €",
+          "antworten": {
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-04-02"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["rvBefreiungWunsch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-37",
+      "titel": "Freiwilliges Praktikum mit dem Entgelt eines Minijobs: ein anderer laufender Minijob ist befreit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 D 1"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, privat krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Daneben: Minijob mit 200 € im Monat seit 01.02.2025, dort von der Rentenversicherung befreit. Freiwilliges Praktikum ab 01.03.2026 bis 31.12.2026, 200 € im Monat, 15 Wochenstunden in der Vorlesungszeit. Fällt weder ein KV- noch ein RV-Beitrag an, ist nur die Unfallversicherung zu melden: 190 (prüfen). Fällt einer davon an, bleibt es bei 109.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum, privat versichert",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Laden",
+                "jobArt": "minijob",
+                "jobSeit": "2025-02-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "ja"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Befreiung von der Rentenversicherung blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["rvBefreiungWunsch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-38",
+      "titel": "Freiwilliges Praktikum mit dem Entgelt eines Minijobs: schon befreit, aber kein anderer Minijob",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 D 1"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, privat krankenversichert. Gibt an, in einem anderen Minijob schon befreit zu sein. Freiwilliges Praktikum ab 01.03.2026 bis 31.12.2026, 500 € im Monat, 15 Wochenstunden in der Vorlesungszeit. Fällt weder ein KV- noch ein RV-Beitrag an, ist nur die Unfallversicherung zu melden: 190 (prüfen). Fällt einer davon an, bleibt es bei 109.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum, privat versichert",
+          "antworten": {
+            "rvBefreiungWunsch": "schonBefreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["rvBefreiungWunsch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-39",
+      "titel": "Freiwilliges Praktikum mit dem Entgelt eines Minijobs: Vollrente nach der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 D 1"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 05.05.1955, privat krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Freiwilliges Praktikum ab 01.03.2026 bis 31.12.2026, 500 € im Monat, 15 Wochenstunden in der Vorlesungszeit. Fällt weder ein KV- noch ein RV-Beitrag an, ist nur die Unfallversicherung zu melden: 190 (prüfen). Fällt einer davon an, bleibt es bei 109.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum, privat versichert",
+          "antworten": {
+            "geburtsdatum": "1955-05-05",
+            "bezugRente": true,
+            "rentenart": "altersvoll",
+            "rvVerzicht": "nein"
+          },
+          "ohne": ["rvBefreiungWunsch"]
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Befreiung von der Rentenversicherung blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0300",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-40",
+      "titel": "Freiwilliges Praktikum mit dem Entgelt eines Minijobs: Vollrente vor der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 D 1"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 05.05.1963, privat krankenversichert. Bezieht eine Altersvollrente. Keine Befreiung von der Rentenversicherung gewünscht. Freiwilliges Praktikum ab 01.03.2026 bis 31.12.2026, 500 € im Monat, 15 Wochenstunden in der Vorlesungszeit. Fällt weder ein KV- noch ein RV-Beitrag an, ist nur die Unfallversicherung zu melden: 190 (prüfen). Fällt einer davon an, bleibt es bei 109.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum, privat versichert",
+          "antworten": {
+            "geburtsdatum": "1963-05-05",
+            "bezugRente": true,
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Eine der Fragen wurde noch nicht gestellt; der Vorschlag war derselbe.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["rvBefreiungWunsch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-41",
+      "titel": "Freiwilliges Praktikum mit dem Entgelt eines Minijobs: gesetzlich versichert",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 D 1"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Wünscht die Befreiung von der Rentenversicherung im Minijob. Freiwilliges Praktikum ab 01.03.2026 bis 31.12.2026, 500 € im Monat, 15 Wochenstunden in der Vorlesungszeit. Fällt weder ein KV- noch ein RV-Beitrag an, ist nur die Unfallversicherung zu melden: 190 (prüfen). Fällt einer davon an, bleibt es bei 109.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6000",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Befreiung von der Rentenversicherung blieb unbeachtet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6100",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["rvBefreiungWunsch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-42",
+      "titel": "Übergangsbereich im Studium: ohne Befreiung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 20 Abs. 2 SGB IV; DEÜV Anlage 2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden. Mit Werkstudentenregel und Befreiung für das Versorgungswerk fällt kein Beitrag an: kein Übergangsbereich. Bleibt ein Beitrag, gilt er.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WS-43",
+      "titel": "Pflichtpraktikum während des Studiums, aber kein Studium angegeben: Studienbewerberin",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Teil C"
+      },
+      "sachverhalt": "Studienbewerberin, geboren am 17.05.1990, gesetzlich krankenversichert. Während des Studiums vorgeschriebenes Praktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. 190 gilt nur während eines Studiums. Nennt die Person keines, ist zu prüfen, ob es ein Vor- oder Nachpraktikum mit 105 ist.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "status": "studienbewerber",
+            "artLautVereinbarung": "praktikum"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true,
+            "nennt": ["105"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Dass die Person kein Studium angibt, wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "190",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["grundsicherung"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-44",
+      "titel": "Pflichtpraktikum während des Studiums, aber kein Studium angegeben: Schule beendet",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Teil C"
+      },
+      "sachverhalt": "Schule beendet, geboren am 17.05.1990, gesetzlich krankenversichert. Während des Studiums vorgeschriebenes Praktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. 190 gilt nur während eines Studiums. Nennt die Person keines, ist zu prüfen, ob es ein Vor- oder Nachpraktikum mit 105 ist.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "status": "schulende",
+            "artLautVereinbarung": "praktikum"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true,
+            "nennt": ["105"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Dass die Person kein Studium angibt, wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "190",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-45",
+      "titel": "Pflichtpraktikum während des Studiums, aber kein Studium angegeben: Arbeitnehmerin",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Teil C"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Während des Studiums vorgeschriebenes Praktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. 190 gilt nur während eines Studiums. Nennt die Person keines, ist zu prüfen, ob es ein Vor- oder Nachpraktikum mit 105 ist.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "praktikum"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true,
+            "nennt": ["105"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Dass die Person kein Studium angibt, wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "190",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-46",
+      "titel": "Pflichtpraktikum während des Studiums, aber kein Studium angegeben: arbeitslos",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Teil C"
+      },
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert. Während des Studiums vorgeschriebenes Praktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. 190 gilt nur während eines Studiums. Nennt die Person keines, ist zu prüfen, ob es ein Vor- oder Nachpraktikum mit 105 ist.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld",
+          "antworten": {
+            "artLautVereinbarung": "praktikum"
+          },
+          "ohne": ["leistungArbeitslos"]
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": true,
+            "nennt": ["105"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Dass die Person kein Studium angibt, wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "190",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-WS-47",
+      "titel": "Pflichtpraktikum während des Studiums: Studentin",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Teil C"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Während des Studiums vorgeschriebenes Praktikum ab 01.03.2026 bis 31.12.2026, 900 € im Monat, 18 Wochenstunden. 190 gilt nur während eines Studiums. Nennt die Person keines, ist zu prüfen, ob es ein Vor- oder Nachpraktikum mit 105 ist.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "praktikum"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vor- oder Nachpraktikum, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

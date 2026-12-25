@@ -11,7 +11,7 @@ import { DRAFT_HASHES } from '../io/bundledForms';
 import { offlineStartState, onOfflineStart, openedAsApp } from '../io/webApp';
 import { offlineStartNote } from '../logic/webApp';
 import { describeValidity } from '../logic/validity';
-import { Banner, Card } from './common';
+import { Banner, Card, READING_TEXT } from './common';
 import { TEST_AREA } from './testbereich/catalogue';
 import { resumeAllowed } from '../logic/resume';
 
@@ -26,6 +26,8 @@ interface Props {
   registry: FormRegistry;
   onNew: (form: RegisteredForm) => void;
   onOpen: (file: File) => void;
+  /** A file is being read; a scan or photo takes many seconds. */
+  reading: boolean;
   onKanzlei: () => void;
   onMasterDataLink: () => void;
   onClearAll: () => void;
@@ -35,6 +37,7 @@ export function StartScreen({
   registry,
   onNew,
   onOpen,
+  reading,
   onKanzlei,
   onMasterDataLink,
   onClearAll,
@@ -94,6 +97,10 @@ export function StartScreen({
         <button type="button" onClick={() => input.current?.click()}>
           Datei öffnen …
         </button>
+        {/* The button stays usable: photos of a print-out may be opened one after the other. */}
+        <p role="status" className="muted">
+          {reading ? READING_TEXT : ''}
+        </p>
       </Card>
       <Card title="Stammdaten-Link">
         <p>
@@ -116,7 +123,7 @@ export function StartScreen({
       <Card title="Ihre Daten bleiben auf diesem Gerät">
         <p>
           {resumeAllowed(location.protocol)
-            ? 'Diese Seite sendet keine Daten ins Internet. Einen angefangenen Fragebogen merkt sich dieser Browser, bis die PDF erstellt oder er verworfen ist, höchstens 7 Tage. Ergebnis ist eine Datei, die Sie selbst weitergeben.'
+            ? 'Diese Seite sendet keine Daten ins Internet. Einen angefangenen Fragebogen merkt sich dieser Browser, solange er noch nicht als PDF, Zwischenstand oder Link gesichert, geschlossen oder verworfen ist; nach 7 Tagen wird er beim nächsten Öffnen dieser Seite gelöscht. Ergebnis ist eine Datei, die Sie selbst weitergeben.'
             : 'Diese Seite sendet keine Daten ins Internet und speichert nichts im Browser. Ergebnis ist eine Datei, die Sie selbst weitergeben.'}
         </p>
         <button type="button" className="danger" onClick={onClearAll}>

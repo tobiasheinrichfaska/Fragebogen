@@ -1,14 +1,15 @@
 // When a questionnaire may be passed on ("übermitteln") and what is still missing.
-// Nothing leaves a station half-done: no open draft, every required signature present, no altered
-// part. If the person is under 18 on the day of their signature (the date of their own device),
+// A hand-over (the transmission PDF, the link of a finished part) is never half-done: no open draft,
+// every required signature present, no altered part. The exception on purpose is the interim state:
+// its file and its link ("Zwischenstand", transferLink.ts) carry open drafts as they are. If the person is under 18 on the day of their signature (the date of their own device),
 // the legal guardian must sign with their name and confirm exactly the current version of the
 // person's part. The io layer must refuse to write a transmission PDF while blockers exist.
-import { AGE_OF_MAJORITY, ageOn, compareIsoDates, formatGermanDate, isIsoDate } from './dates';
+import { ageOn, compareIsoDates, formatGermanDate, isIsoDate, isMinorOn } from './dates';
 import { activeExclusions } from './hints';
 import { describeValidity, outsideValidity, validityRole } from './validity';
 import { describeCondition, evaluateCondition } from './conditions';
 import {
-  fieldLabel,
+  fieldLabelIn,
   fieldsById,
   missingRequired,
   roleLabel,
@@ -29,7 +30,7 @@ import type {
 } from './model';
 import { currentPart, latestSealed } from './questionnaire';
 import { verifyQuestionnaire } from './verify';
-import { withDetail } from './issues';
+import { firstNamed, withDetail } from './issues';
 
 export type RequirementReason =
   | 'always'
@@ -97,7 +98,7 @@ export function roleRequirement(
     return { ...base, required: true, reason: 'ageUnknown', signingDate };
   }
   const age = ageOn(birthDate, signingDate);
-  const minor = age < AGE_OF_MAJORITY;
+  const minor = isMinorOn(birthDate, signingDate);
   return { ...base, required: minor, reason: minor ? 'minor' : 'adult', signingDate, age };
 }
 
@@ -194,9 +195,9 @@ export interface Blocker {
   detail: readonly string[];
 }
 
-/** A blocker or gap as people read it: its message, the details in brackets. */
+/** A blocker or gap as people read it: its message, the first details in brackets. */
 export function blockerLine(blocker: Blocker): string {
-  return withDetail(BLOCKER_MESSAGES[blocker.code], blocker.detail);
+  return withDetail(BLOCKER_MESSAGES[blocker.code], firstNamed(blocker.detail));
 }
 
 /** Everything that prevents passing the questionnaire on; empty means it may be transmitted. */
@@ -208,6 +209,7 @@ export function transmissionBlockers(
     throw new RangeError('The form does not belong to this questionnaire');
   }
   const { definition } = form;
+  const fields = fieldsById(definition);
   const blockers: Blocker[] = [];
   const add = (code: BlockerCode, role?: RoleId, detail: readonly string[] = []) => {
     blockers.push({ code, ...(role === undefined ? {} : { role }), detail });
@@ -226,15 +228,21 @@ export function transmissionBlockers(
     }
     const missing = part ? missingRequired(definition, role.id, part.data) : [];
     if (missing.length > 0) {
-      const labels = missing.map((id) => fieldLabel(definition, id));
+      const labels = missing.map((id) => fieldLabelIn(fields, id));
       add('requiredFieldMissing', role.id, [role.label, ...labels]);
     }
   }
   const verdict = verifyQuestionnaire(questionnaire, { registry: registryOf([form]) });
-  for (const part of verdict.parts) {
-    if (part.level === 'invalid') {
-      add('partInvalid', part.role, [label(part.role), `Fassung ${part.version ?? '–'}`]);
-    }
+  // One line per role: a crafted file carries hundreds of altered versions (audit 2026-12-24).
+  const invalidVersions = new Map<RoleId, string[]>();
+  for (const { role, level, version } of verdict.parts) {
+    if (level !== 'invalid') continue;
+    const named = invalidVersions.get(role) ?? [];
+    invalidVersions.set(role, named);
+    named.push(`Fassung ${version ?? '–'}`);
+  }
+  for (const [role, versions] of invalidVersions) {
+    add('partInvalid', role, [label(role), ...versions]);
   }
   for (const role of definition.roles) {
     if (role.requiredIf) conditionalRoleBlockers(definition, questionnaire, role, add);
@@ -314,9 +322,10 @@ function conditionalRoleBlockers(
 }
 
 /**
- * What the recipient still misses: all transmission blockers, required roles without a part, and
- * linked parts (`partLinks`) of which neither confirms the other's current version. A missing part
- * or a missing link does not stop passing the questionnaire on to the next station.
+ * What the recipient still misses: all transmission blockers but `nothingSealed` (then `draftOpen`
+ * or `roleMissing` already names what is missing), required roles without a part, and linked parts
+ * (`partLinks`) of which neither confirms the other's current version. A missing part or a missing
+ * link does not stop passing the questionnaire on to the next station.
  */
 export function completenessGaps(questionnaire: Questionnaire, form: RegisteredForm): Blocker[] {
   const { definition } = form;

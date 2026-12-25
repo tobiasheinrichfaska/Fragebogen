@@ -1,0 +1,100 @@
+{
+  "titel": "Übergangsbereich neben einem Freiwilligendienst oder Wehrdienst",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Rundschreiben Übergangsbereich 2022, Tz. 4.3.6.1"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Selbständige im Hauptberuf": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "selbstaendig",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "selbstHauptberuf": true
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-UED-01",
+      "titel": "1.500 € neben einem Dienst",
+      "sachverhalt": "Neben einem Freiwilligendienst gilt der Übergangsbereich nicht, neben dem Wehrdienst schon. Welcher Dienst es ist, bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf",
+          "antworten": {
+            "status": "dienst"
+          },
+          "ohne": ["grundsicherung", "selbstHauptberuf"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-UED-02",
+      "titel": "3.000 € neben einem Dienst",
+      "sachverhalt": "Über 2.000 € gibt es keinen Übergangsbereich, gleich welcher Dienst es ist.",
+      "antworten": {
+        "person": {
+          "wie": "Selbständige im Hauptberuf",
+          "antworten": {
+            "status": "dienst"
+          },
+          "ohne": ["grundsicherung", "selbstHauptberuf"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 // Former manual tests of manual_tests/06_aendern_und_ablauf.md, played in the test build, the public
 // build and on docs/ablaufplan.html (Tobias 2026-11-08: only what a virtual browser cannot check stays
 // a manual test).
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
@@ -401,7 +401,9 @@ test('a version begun by mistake is discarded in the overview after a question; 
   await app.locator('.question input').first().fill('Falsch');
   await step(app, primary(app));
   await pause.click();
-  await expect(person).toContainText('begonnen, nicht abgeschlossen (Fassung 1)');
+  await expect(person).toContainText(
+    'neue Fassung begonnen, nicht abgeschlossen (abgeschlossen: Fassung 1)',
+  );
   await expect(pdf).toBeDisabled();
 
   await discard.click();
@@ -973,17 +975,28 @@ test('MT-99: the master-data link page shows one form’s data and names what it
   const sea = masterEntry(form, question('agSeeschifffahrt'));
   await radio(household, 'Ja').click();
   await expect(effects).toContainText(
-    'Je nach den Angaben zur Person macht die App keine Vorschläge – Minijob oder kurzfristige Beschäftigung im Privathaushalt',
+    'Je nach den Angaben zur Person lässt sich der Fragebogen nicht abschließen und nicht weitergeben – Minijob oder kurzfristige Beschäftigung im Privathaushalt',
   );
   await radio(kind, option('agBetriebsart', 'knappschaft')).click();
   await expect(effects).toContainText(
-    'Die App macht für diesen Betrieb keine Vorschläge – Beschäftigung in einem knappschaftlichen Betrieb',
+    'Für diesen Betrieb lässt sich der Fragebogen nicht abschließen und nicht weitergeben – Beschäftigung in einem knappschaftlichen Betrieb',
   );
   await radio(sea, 'Ja').click();
   await expect(effects).toContainText('Beschäftigung an Bord eines Seeschiffs');
   await radio(household, 'Nein').click();
   await radio(kind, option('agBetriebsart', 'keine')).click();
   await radio(sea, 'Nein').click();
+  await expect(effects).toHaveCount(0);
+  // The Kassen are only asked after a „Ja“; left empty, that question keeps its preselected „Nein“.
+  await expect(form).toContainText('behalten die Vorbelegung des Formulars');
+  const soka = masterEntry(form, question('agSozialkassen')).getByLabel(
+    option('agSozialkassen', 'sokaBau'),
+  );
+  await soka.check();
+  await expect(effects).toContainText(
+    `Die Angabe zu „${question('agSozialkassen')}“ wird nur eingetragen, wenn bei „${question('agSozialkasse')}“ „Ja“ gewählt ist.`,
+  );
+  await radio(masterEntry(form, question('agSozialkasse')), 'Ja').click();
   await expect(effects).toHaveCount(0);
 
   await opens.selectOption('sepa-mandat');
@@ -1116,10 +1129,27 @@ test('MT-100: the wage tax rules of the link are preset with the question, until
   await expectQuiet(page, found);
 });
 
+/** The master-data link of the start point MT-100 opens, without its „#“. */
+const STAMMDATEN_LINK = (
+  JSON.parse(
+    readFileSync(
+      fileURLToPath(
+        new URL(
+          '../../../manual_tests/startpunkte/personalfragebogen-stammdaten-link.json',
+          import.meta.url,
+        ),
+      ),
+      'utf8',
+    ),
+  ) as { link: string }
+).link;
+
 test('MT-101: the link for next time keeps the other forms’ data; a link of another version is refused', async ({
   page,
 }) => {
-  const { found, app } = await openTestApp(page, 'personalfragebogen-stammdaten-link');
+  const { found, app } = await openTestApp(page);
+  // The link of the start point plus a key that only other forms use, opened like a bookmark.
+  await page.goto(`${page.url()}#${STAMMDATEN_LINK}&mandantennummer=10023`);
   await button(app, 'Ich bin: Arbeitgeber').click();
   await expect(
     note(app, 'Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.'),
@@ -1137,12 +1167,14 @@ test('MT-101: the link for next time keeps the other forms’ data; a link of an
       'Privathaushalt',
     ]),
   );
-  expect(text).toContain('Weitere 4 Angaben aus Ihrem bisherigen Link bleiben erhalten.');
+  // The four rules for Minijobs and short-term jobs (not applied yet) and the other forms' key.
+  expect(text).toContain('Weitere 5 Angaben aus Ihrem bisherigen Link bleiben erhalten.');
   const link = await next.getByLabel('Stammdaten-Link').inputValue();
   const params = new URLSearchParams(fragmentOf(link).slice(1));
   expect(params.get('lohnsteuerMinijob')).toBe('pauschal2');
   expect(params.get('lohnsteuerAushilfe')).toBe('pauschal25');
-  // Master data only: nothing about the person.
+  expect(params.get('mandantennummer')).toBe('10023');
+  // Apart from it only this form's master data: nothing about the person.
   const masterKeys = new Set([
     'stammdaten',
     'formular',
@@ -1151,7 +1183,7 @@ test('MT-101: the link for next time keeps the other forms’ data; a link of an
       ...(field.masterDataCases ?? []).map((c) => c.key),
     ]),
   ]);
-  expect([...params.keys()].filter((key) => !masterKeys.has(key))).toEqual([]);
+  expect([...params.keys()].filter((key) => !masterKeys.has(key))).toEqual(['mandantennummer']);
 
   // The link of another version, typed into the address bar of this tab: the app starts anew
   // (a link the app followed has left the address bar, audit 2026-11-18).
@@ -1192,7 +1224,7 @@ test('MT-109: a bookmark with a form begins a new questionnaire at once; without
   await expect(
     note(
       first.app,
-      `Neuer Fragebogen „${sofort}“ aus Ihrem Lesezeichen. Die Angaben aus dem Link stehen schon im Teil „Arbeitgeber“.`,
+      `Neuer Fragebogen „${sofort}“ aus Ihrem Lesezeichen. Die Angaben aus dem Link werden eingetragen, sobald der Teil „Arbeitgeber“ geöffnet wird.`,
     ),
   ).toBeVisible();
   await expect(roleRow(first.app, 'Arbeitgeber')).toContainText('noch offen');
@@ -1340,17 +1372,18 @@ test('MT-87: one main status brings its own questions; the birth date decides ab
   expect(await step(app, radio(app, option('status', 'schueler')))).toBe(question('bezugRente'));
   await expect(radio(app, 'Nein')).toHaveAttribute('aria-checked', 'true');
   const school = await walk(app, { schulart: 'allgemein' }, { stopAt: 'artLautVereinbarung' });
-  expect(school).toEqual([question('bezugRente'), question('schulart')]);
+  expect(school).toEqual([
+    question('bezugRente'),
+    question('bezugPension'),
+    question('schulart'),
+    question('selbstLandwirtschaft'),
+  ]);
 
   const neverAsked = [question('grundsicherung'), question('elternzeitAnderswo')];
   await toSummary(app);
   await change(app, 'Status zu Beginn der Beschäftigung');
-  const retired = await walk(app, {
-    status: 'ruhestand',
-    bezugPension: 'Nein',
-    felegBezug: 'Nein',
-  });
-  expect(retired).toContain(question('bezugPension'));
+  const retired = await walk(app, { status: 'ruhestand', felegBezug: 'Nein' });
+  expect(retired).toContain(question('felegBezug'));
   for (const text of neverAsked) expect(retired).not.toContain(text);
 
   const answers = {

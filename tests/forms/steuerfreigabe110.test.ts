@@ -1,4 +1,4 @@
-// Zustimmung, draft 1.1.0 (Tobias 2026-11-15: „EÜR: hier sollten mehrere (dann mit Namen) erfasst
+// Zustimmung 1.1.0 (Tobias 2026-11-15: „EÜR: hier sollten mehrere (dann mit Namen) erfasst
 // werden können, oder einfach nur eine, das gleiche gilt für GewSt, USt. und es fehlt die
 // GewSt-Zerlegung“). For the Anlage EÜR, the Gewerbe- and the Umsatzsteuererklärung the Kanzlei
 // says whether it sent one or several; several are named, one per line. With several GewSt it names
@@ -86,7 +86,7 @@ function consented(base: Session, values: Values = {}) {
   return must(sealed(s, 'b2', 'Erika Musterfrau'));
 }
 
-describe('the draft 1.1.0', () => {
+describe('the Zustimmung 1.1.0', () => {
   it('is a valid definition', () => {
     expect(checkFormDefinition(form.definition)).toEqual([]);
   });

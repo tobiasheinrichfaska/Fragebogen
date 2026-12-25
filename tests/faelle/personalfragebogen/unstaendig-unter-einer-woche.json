@@ -1,0 +1,1902 @@
+{
+  "titel": "Beschäftigungen von weniger als einer Woche: unständig (117, 118) oder nicht",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin als Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false
+      }
+    },
+    "Arbeitnehmerin mit fester Stelle": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Student": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Aushilfe, im Jahr schon vier Monate und 80 Arbeitstage beschäftigt": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": true,
+        "vorbeschaeftigungen": [
+          {
+            "rowId": "r1",
+            "vbArbeitgeber": "Betrieb",
+            "vbVon": "2026-01-02",
+            "vbBis": "2026-04-30",
+            "vbArt": "kurzfristig",
+            "vbArbeitstage": "80",
+            "vbEntgeltMonat": "1500.00"
+          }
+        ]
+      }
+    },
+    "arbeitslos, freiwilliges Praktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitslos",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "praktikumArt": "freiwillig",
+        "leistungArbeitslos": "keine"
+      }
+    },
+    "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-02",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1000.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-03-06",
+        "agKurzfristigArbeitstage": "3",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-03-06"
+      }
+    },
+    "Praktikum vom 01. bis 03.03.2026, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-03-03",
+        "agBefristetBis": "2026-03-03"
+      }
+    },
+    "Werkstudentenjob vom 01. bis 03.03.2026, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agBefristetBis": "2026-03-03"
+      }
+    },
+    "„Minijob“ mit 900 €, befristet vom 01. bis 05.03.2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agBefristetBis": "2026-03-05"
+      }
+    },
+    "Art der Beschäftigung offen, 01. bis 06.03.2026, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "pruefen",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agBefristetBis": "2026-03-06"
+      }
+    },
+    "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-05-04",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-05-08"
+      }
+    },
+    "Aushilfe vom 04. bis 08.05.2026, „nicht befristet“, 900 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-05-04",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "900.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-05-08",
+        "agKurzfristigArbeitstage": "5",
+        "agRahmenvereinbarung": false
+      }
+    },
+    "Aushilfe vom 01. bis 03.07.2026, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-03",
+        "agKurzfristigArbeitstage": "3",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-03"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-UW-01",
+      "titel": "Aushilfe unter einer Woche, arbeitsuchend",
+      "sachverhalt": "Berufsmäßig und unter einer Woche: Das ist eine unständige Beschäftigung, die der Fragebogen ausschließt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendigBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-02",
+      "titel": "Aushilfe unter einer Woche in der Elternzeit",
+      "sachverhalt": "Berufsmäßig und unter einer Woche: Das ist eine unständige Beschäftigung, die der Fragebogen ausschließt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "elternzeitAnderswo": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendigBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-03",
+      "titel": "Aushilfe unter einer Woche, Zeitgrenze im Jahr schon verbraucht",
+      "sachverhalt": "Kurzfristig geht nach vier Monaten und 80 Arbeitstagen nicht mehr, ein Minijob ist es mit 1.000 € nicht: unständig, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, im Jahr schon vier Monate und 80 Arbeitstage beschäftigt"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-04",
+            "agKurzfristigBis": "2026-05-08",
+            "agBefristetBis": "2026-05-08"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendigAushilfe": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-04",
+      "titel": "Aushilfe unter einer Woche, Hausfrau",
+      "sachverhalt": "Nicht berufsmäßig: Die Aushilfe ist kurzfristig, kein Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "haushalt"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["unstaendigMoeglich"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-05",
+      "titel": "Aushilfe unter einer Woche, Arbeitnehmerin ohne andere Beschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Ob sie berufsmäßig arbeitet, ist offen: 110 mit „prüfen“ und ein Hinweis auf unständige Beschäftigung, kein Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "unstaendigMoeglich": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-06",
+      "titel": "Aushilfe unter einer Woche für 500 €, arbeitsuchend",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze kommt es auf die Berufsmäßigkeit nicht an: kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-07",
+      "titel": "Aushilfe unter einer Woche für 500 €, Zeitgrenze schon verbraucht",
+      "sachverhalt": "Mit 500 € ist die Aushilfe ein Minijob, kein Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, im Jahr schon vier Monate und 80 Arbeitstage beschäftigt"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-04",
+            "agMonatsentgelt": "500.00",
+            "agKurzfristigBis": "2026-05-08",
+            "agBefristetBis": "2026-05-08"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-08",
+      "titel": "Aushilfe von genau einer Woche, arbeitsuchend",
+      "sachverhalt": "Von Montag bis Sonntag sind sieben Tage, also nicht weniger als eine Woche: berufsmäßig und versicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €",
+          "antworten": {
+            "agKurzfristigBis": "2026-03-08",
+            "agBefristetBis": "2026-03-08"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-09",
+      "titel": "Arbeitgeber füllt zuerst aus: Aushilfe unter einer Woche",
+      "sachverhalt": "Solange die Person noch nichts beantwortet hat, steht nicht fest, ob die Beschäftigung unständig ist: kein Ausschluss.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-10",
+      "titel": "Aushilfe unter einer Woche im Urlaubssemester",
+      "sachverhalt": "Ob die Person berufsmäßig arbeitet, ist offen. Der Fragebogen schließt nichts aus, weist aber auf unständige Beschäftigung hin.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "unstaendigMoeglich": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-11",
+      "titel": "Aushilfe unter einer Woche nach der Schule, Vorhaben offen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Ob die Person berufsmäßig arbeitet, ist offen. Der Fragebogen schließt nichts aus, weist aber auf unständige Beschäftigung hin.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "schulende",
+            "planNachSchule": "offen"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "unstaendigMoeglich": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-12",
+      "titel": "Aushilfe unter einer Woche, Status „etwas anderes“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Ob die Person berufsmäßig arbeitet, ist offen. Der Fragebogen schließt nichts aus, weist aber auf unständige Beschäftigung hin.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "sonstiges"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "unstaendigMoeglich": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-13",
+      "titel": "Aushilfe unter einer Woche neben einer Hauptbeschäftigung",
+      "sachverhalt": "Neben der laufenden Hauptbeschäftigung ist die Aushilfe nicht berufsmäßig: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe von Montag, 02.03., bis Freitag, 06.03.2026, 1.000 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["unstaendigMoeglich"]
+      }
+    },
+    {
+      "id": "PF-UW-14",
+      "titel": "„Minijob“ mit 900 € für fünf Tage, arbeitslos",
+      "sachverhalt": "Mit 900 € ist es kein Minijob, unter einer Woche kommt eine unständige Beschäftigung in Frage: nur ein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "arbeitslos, freiwilliges Praktikum",
+          "antworten": {
+            "artLautVereinbarung": "festeStelle"
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "„Minijob“ mit 900 €, befristet vom 01. bis 05.03.2026"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "unstaendigMoeglich": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-15",
+      "titel": "„Minijob“ mit 900 € für einen Monat, arbeitslos",
+      "sachverhalt": "Länger als eine Woche: kein Hinweis auf eine unständige Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "arbeitslos, freiwilliges Praktikum",
+          "antworten": {
+            "artLautVereinbarung": "festeStelle"
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "„Minijob“ mit 900 €, befristet vom 01. bis 05.03.2026",
+          "antworten": {
+            "agBefristetBis": "2026-03-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["unstaendigMoeglich"]
+      }
+    },
+    {
+      "id": "PF-UW-16",
+      "titel": "Praktikum von drei Tagen, im Studium vorgeschrieben",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Rundschreiben Studenten und Praktikanten 2016"
+      },
+      "sachverhalt": "Ein vorgeschriebenes Praktikum während des Studiums ist frei: 190, nicht unständig.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum vom 01. bis 03.03.2026, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-17",
+      "titel": "Freiwilliges Praktikum von drei Tagen im Studium",
+      "sachverhalt": "Drei Tage sind kurzfristig, nicht unständig.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum vom 01. bis 03.03.2026, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-18",
+      "titel": "Orientierungspraktikum von drei Tagen, Hausfrau",
+      "sachverhalt": "Nicht berufsmäßig: kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle",
+          "antworten": {
+            "status": "haushalt"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum vom 01. bis 03.03.2026, 900 €",
+          "antworten": {
+            "agPraktikumArt": "orientierung"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-19",
+      "titel": "Werkstudentenjob von drei Tagen",
+      "sachverhalt": "Drei Tage sind kurzfristig, nicht unständig: kein Ausschluss, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob vom 01. bis 03.03.2026, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["unstaendigMoeglich"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-20",
+      "titel": "Werkstudentenjob von drei Tagen, frühere Aushilfe über den Jahreswechsel",
+      "sachverhalt": "Die Aushilfe von November bis Februar liegt zum großen Teil im Vorjahr; im neuen Jahr bleibt die Zeitgrenze eingehalten.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Betrieb",
+                "vbVon": "2025-11-01",
+                "vbBis": "2026-02-28",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "80",
+                "vbEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob vom 01. bis 03.03.2026, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-21",
+      "titel": "Werkstudentenjob von drei Tagen im Urlaubssemester",
+      "sachverhalt": "Im Urlaubssemester ist der Job berufsmäßig. Ob er unständig ist, sagt nur ein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob vom 01. bis 03.03.2026, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "unstaendigMoeglich": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-22",
+      "titel": "Studienpraktikum von drei Tagen, Person nicht eingeschrieben",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Rundschreiben Studenten und Praktikanten 2016"
+      },
+      "sachverhalt": "Der Arbeitgeber nennt ein Praktikum während des Studiums, die Person studiert aber nicht: nicht frei, unter einer Woche unständig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum vom 01. bis 03.03.2026, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendigPflichtpraktikum": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-23",
+      "titel": "Vorpraktikum von drei Tagen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Rundschreiben Studenten und Praktikanten 2016"
+      },
+      "sachverhalt": "Ein vorgeschriebenes Praktikum vor dem Studium ist versicherungspflichtig und unter einer Woche unständig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum vom 01. bis 03.03.2026, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtVorNach"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-24",
+      "titel": "Freiwilliges Praktikum von drei Tagen, arbeitsuchend",
+      "sachverhalt": "Berufsmäßig und unter einer Woche: Das ist eine unständige Beschäftigung, die der Fragebogen ausschließt.",
+      "antworten": {
+        "person": {
+          "wie": "arbeitslos, freiwilliges Praktikum",
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum vom 01. bis 03.03.2026, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendigStudentenjobBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-25",
+      "titel": "Freiwilliges Praktikum unter einer Woche, Zeitgrenze schon verbraucht",
+      "sachverhalt": "Kurzfristig geht im selben Jahr nicht mehr, ein Minijob ist es mit 900 € nicht: unständig, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Betrieb",
+                "vbVon": "2026-01-02",
+                "vbBis": "2026-04-30",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "80",
+                "vbEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum vom 01. bis 03.03.2026, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-04",
+            "agPraktikumBis": "2026-05-08",
+            "agBefristetBis": "2026-05-08"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendigStudentenjob": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-26",
+      "titel": "Werkstudentenjob unter einer Woche, Zeitgrenze schon verbraucht",
+      "sachverhalt": "Kurzfristig geht im selben Jahr nicht mehr, ein Minijob ist es mit 900 € nicht: unständig, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Betrieb",
+                "vbVon": "2026-01-02",
+                "vbBis": "2026-04-30",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "80",
+                "vbEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob vom 01. bis 03.03.2026, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-04",
+            "agBefristetBis": "2026-05-08"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendigStudentenjob": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-27",
+      "titel": "Arbeitgeber füllt zuerst aus: Studienpraktikum von drei Tagen",
+      "sachverhalt": "Solange die Person noch nichts beantwortet hat, steht nicht fest, ob die Beschäftigung unständig ist: kein Ausschluss.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Praktikum vom 01. bis 03.03.2026, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-28",
+      "titel": "Arbeitgeber füllt zuerst aus: freiwilliges Praktikum von drei Tagen",
+      "sachverhalt": "Solange die Person noch nichts beantwortet hat, steht nicht fest, ob die Beschäftigung unständig ist: kein Ausschluss.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Praktikum vom 01. bis 03.03.2026, 900 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-29",
+      "titel": "Arbeitgeber füllt zuerst aus: Werkstudentenjob von drei Tagen",
+      "sachverhalt": "Solange die Person noch nichts beantwortet hat, steht nicht fest, ob die Beschäftigung unständig ist: kein Ausschluss.",
+      "antworten": {
+        "person": {},
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob vom 01. bis 03.03.2026, 900 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-30",
+      "titel": "Freiwilliges Praktikum von drei Tagen im Urlaubssemester",
+      "sachverhalt": "Im Urlaubssemester ist auch das Praktikum berufsmäßig: Hinweis auf eine unständige Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum vom 01. bis 03.03.2026, 900 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "unstaendigMoeglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-31",
+      "titel": "Sechs Tage, Art der Beschäftigung offen gelassen",
+      "sachverhalt": "Der Arbeitgeber lässt die Art prüfen. Niemand hat die Beschäftigung versicherungspflichtig genannt: nur ein Hinweis, kein Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "Art der Beschäftigung offen, 01. bis 06.03.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "prüfen",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "unstaendigMoeglich": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-32",
+      "titel": "Sieben Tage, Art der Beschäftigung offen gelassen",
+      "sachverhalt": "Sieben Tage sind nicht weniger als eine Woche: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "Art der Beschäftigung offen, 01. bis 06.03.2026, 2.500 €",
+          "antworten": {
+            "agBefristetBis": "2026-03-07"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["unstaendigMoeglich"]
+      }
+    },
+    {
+      "id": "PF-UW-33",
+      "titel": "Sechs Tage, vom Arbeitgeber „sv-pflichtig“ genannt",
+      "sachverhalt": "Versicherungspflichtig und unter einer Woche: unständig, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "Art der Beschäftigung offen, 01. bis 06.03.2026, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendigVersicherungspflichtig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-34",
+      "titel": "Vorpraktikum: Ende nach fünf Tagen, aber „nicht befristet“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Schon das genannte Ende zeigt, dass die Beschäftigung weniger als eine Woche dauert: unständig, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtVorNach"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-35",
+      "titel": "Vorpraktikum: Ende nach fünf Tagen, Vertrag bis Jahresende",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Es zählt das frühere der beiden Enden: weniger als eine Woche, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €",
+          "antworten": {
+            "agBefristet": true,
+            "agPraktikumArt": "pflichtVorNach",
+            "agBefristetBis": "2026-12-31"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-36",
+      "titel": "Studienpraktikum, Person nicht eingeschrieben: Ende nach fünf Tagen, aber „nicht befristet“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Schon das genannte Ende zeigt, dass die Beschäftigung weniger als eine Woche dauert: unständig, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendigPflichtpraktikum": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-37",
+      "titel": "Studienpraktikum, Person nicht eingeschrieben: Ende nach fünf Tagen, Vertrag bis Jahresende",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Es zählt das frühere der beiden Enden: weniger als eine Woche, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €",
+          "antworten": {
+            "agBefristet": true,
+            "agPraktikumArt": "pflichtStudium",
+            "agBefristetBis": "2026-12-31"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendigPflichtpraktikum": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-38",
+      "titel": "Freiwilliges Praktikum, arbeitsuchend: Ende nach fünf Tagen, aber „nicht befristet“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Schon das genannte Ende zeigt, dass die Beschäftigung weniger als eine Woche dauert: unständig, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "arbeitslos, freiwilliges Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendigStudentenjobBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-39",
+      "titel": "Freiwilliges Praktikum, arbeitsuchend: Ende nach fünf Tagen, Vertrag bis Jahresende",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Es zählt das frühere der beiden Enden: weniger als eine Woche, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "arbeitslos, freiwilliges Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendigStudentenjobBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-40",
+      "titel": "Freiwilliges Praktikum, Zeitgrenze verbraucht: Ende nach fünf Tagen, aber „nicht befristet“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Schon das genannte Ende zeigt, dass die Beschäftigung weniger als eine Woche dauert: unständig, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "freiwillig",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hof",
+                "vbVon": "2026-01-02",
+                "vbBis": "2026-04-30",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "80",
+                "vbEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendigStudentenjob": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-41",
+      "titel": "Freiwilliges Praktikum, Zeitgrenze verbraucht: Ende nach fünf Tagen, Vertrag bis Jahresende",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Es zählt das frühere der beiden Enden: weniger als eine Woche, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "freiwillig",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hof",
+                "vbVon": "2026-01-02",
+                "vbBis": "2026-04-30",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "80",
+                "vbEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendigStudentenjob": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-42",
+      "titel": "Aushilfe, arbeitsuchend: Ende nach fünf Tagen, aber „nicht befristet“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Schon das genannte Ende zeigt, dass die Beschäftigung weniger als eine Woche dauert: unständig, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 04. bis 08.05.2026, „nicht befristet“, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendigBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-43",
+      "titel": "Aushilfe, arbeitsuchend: Ende nach fünf Tagen, Vertrag bis Jahresende",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Es zählt das frühere der beiden Enden: weniger als eine Woche, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 04. bis 08.05.2026, „nicht befristet“, 900 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendigBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-44",
+      "titel": "Aushilfe, Zeitgrenze verbraucht: Ende nach fünf Tagen, aber „nicht befristet“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Schon das genannte Ende zeigt, dass die Beschäftigung weniger als eine Woche dauert: unständig, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, im Jahr schon vier Monate und 80 Arbeitstage beschäftigt",
+          "antworten": {
+            "ruhendeBeschaeftigung": "nein",
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hof",
+                "vbVon": "2026-01-02",
+                "vbBis": "2026-04-30",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "80",
+                "vbEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 04. bis 08.05.2026, „nicht befristet“, 900 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "stand": "ausgeschlossen"
+          },
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        },
+        "ausschluesse": {
+          "unstaendigAushilfe": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-45",
+      "titel": "Aushilfe, Zeitgrenze verbraucht: Ende nach fünf Tagen, Vertrag bis Jahresende",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Es zählt das frühere der beiden Enden: weniger als eine Woche, ausgeschlossen.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, im Jahr schon vier Monate und 80 Arbeitstage beschäftigt",
+          "antworten": {
+            "ruhendeBeschaeftigung": "nein",
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hof",
+                "vbVon": "2026-01-02",
+                "vbBis": "2026-04-30",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "80",
+                "vbEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 04. bis 08.05.2026, „nicht befristet“, 900 €",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendigAushilfe": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-46",
+      "titel": "Studienpraktikum von fünf Tagen, „nicht befristet“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Während des Studiums vorgeschrieben: frei, nicht unständig.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtStudium"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-47",
+      "titel": "Freiwilliges Praktikum von fünf Tagen im Studium, „nicht befristet“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Kurzfristig, nicht unständig.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-48",
+      "titel": "Aushilfe von fünf Tagen, Hausfrau, „nicht befristet“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Nicht berufsmäßig, also kurzfristig: kein Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "haushalt"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 04. bis 08.05.2026, „nicht befristet“, 900 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-49",
+      "titel": "Vorpraktikum von genau sieben Tagen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Eine volle Woche ist nicht weniger als eine Woche: kein Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €",
+          "antworten": {
+            "agPraktikumArt": "pflichtVorNach",
+            "agPraktikumBis": "2026-05-10"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-UW-50",
+      "titel": "Vorpraktikum bis Jahresende, Vertrag nur fünf Tage",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Der Vertrag endet vor dem Praktikum; es zählt das frühere Ende: unständig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit fester Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum vom 01. bis 03.03.2026, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-04",
+            "agPraktikumArt": "pflichtVorNach",
+            "agPraktikumBis": "2026-12-31",
+            "agBefristetBis": "2026-05-08"
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-51",
+      "titel": "Freiwilliges Praktikum bis Jahresende, Vertrag nur fünf Tage, arbeitsuchend",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Der Vertrag endet vor dem Praktikum; es zählt das frühere Ende: unständig.",
+      "antworten": {
+        "person": {
+          "wie": "arbeitslos, freiwilliges Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "Praktikum vom 01. bis 03.03.2026, 900 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-05-04",
+            "agPraktikumBis": "2026-12-31",
+            "agBefristetBis": "2026-05-08"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendigStudentenjobBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-52",
+      "titel": "Freiwilliges Praktikum von fünf Tagen, Status „etwas anderes“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Ob die Person berufsmäßig arbeitet, ist offen. Der Fragebogen schließt nichts aus, weist aber auf unständige Beschäftigung hin.",
+      "antworten": {
+        "person": {
+          "wie": "arbeitslos, freiwilliges Praktikum",
+          "antworten": {
+            "status": "sonstiges"
+          },
+          "ohne": ["leistungArbeitslos"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum vom 04. bis 08.05.2026, „nicht befristet“, 900 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "unstaendigMoeglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-53",
+      "titel": "Aushilfe von fünf Tagen, „nicht befristet“, Status „etwas anderes“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Ob die Person berufsmäßig arbeitet, ist offen. Der Fragebogen schließt nichts aus, weist aber auf unständige Beschäftigung hin.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "status": "sonstiges"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 04. bis 08.05.2026, „nicht befristet“, 900 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "unstaendigMoeglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-UW-54",
+      "titel": "Aushilfe von drei Tagen, nur ein Minijob anderswo",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Ein Minijob ist keine Hauptbeschäftigung. Ob die Person berufsmäßig arbeitet, bleibt offen; ein Hinweis nennt die unständige Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "ruhendeBeschaeftigung": "nein",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 01. bis 03.07.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "unstaendigMoeglichOhneHauptberuf": true
+        },
+        "keineHinweise": ["unstaendigMoeglich"]
+      }
+    },
+    {
+      "id": "PF-UW-55",
+      "titel": "Aushilfe von drei Tagen, keine andere Beschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Ob die Person berufsmäßig arbeitet, ist offen. Der Fragebogen schließt nichts aus, weist aber auf unständige Beschäftigung hin.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "ruhendeBeschaeftigung": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 01. bis 03.07.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "unstaendigMoeglich": true
+        },
+        "keineHinweise": ["unstaendigMoeglichOhneHauptberuf"]
+      }
+    },
+    {
+      "id": "PF-UW-56",
+      "titel": "Aushilfe von drei Tagen, Hauptbeschäftigung läuft",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 3 Nr. 1 SGB III; § 232 SGB V; Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Neben der Hauptbeschäftigung ist die Aushilfe nicht berufsmäßig: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "ruhendeBeschaeftigung": "nein",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 01. bis 03.07.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["unstaendigMoeglich", "unstaendigMoeglichOhneHauptberuf"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,371 @@
+{
+  "titel": "Altersteilzeit: kleines Entgelt, Aushilfe, Blockmodell",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "DEÜV Anlage 2, Personengruppe 103"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, geboren 1964": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1964-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Altersteilzeit im Teilzeitmodell": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "altersteilzeit",
+        "agBav": "keine",
+        "agAtzModell": "teilzeit",
+        "agAtzVorherStunden": "40.00"
+      }
+    },
+    "Aushilfe in Altersteilzeit": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "altersteilzeit",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "30",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30",
+        "agAtzModell": "teilzeit"
+      }
+    },
+    "Altersteilzeit im Blockmodell": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "aenderung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "altersteilzeit",
+        "agBav": "keine",
+        "agErsteintritt": "2001-04-01",
+        "agAtzModell": "block",
+        "agAtzVon": "2023-03-01",
+        "agAtzBis": "2029-02-28"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-AZ-01",
+      "titel": "Altersteilzeit mit 500 €",
+      "sachverhalt": "Das Entgelt liegt unter der Geringfügigkeitsgrenze. Es bleibt bei 103 mit „prüfen“; die Begründung nennt die 109 als andere Lesart. Kein Übergangsbereich, begründet mit dem eigenen Entgelt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, geboren 1964"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Teilzeitmodell",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "103",
+            "pruefen": true,
+            "nennt": ["Geringfügigkeitsgrenze", "109"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false,
+            "nennt": ["500,00 €"],
+            "nenntNicht": ["Arbeitsentgelt über 2.000 €"]
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Arbeitsentgelt über 2.000 €"]
+        }
+      }
+    },
+    {
+      "id": "PF-AZ-02",
+      "titel": "Altersteilzeit mit 2.500 €",
+      "sachverhalt": "Gewöhnliche Altersteilzeit: 103 · 1111, kein Hinweis auf einen Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, geboren 1964"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Teilzeitmodell"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "103",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["altersteilzeitMinijob"]
+      }
+    },
+    {
+      "id": "PF-AZ-03",
+      "titel": "„Minijob“ in Altersteilzeit",
+      "sachverhalt": "Nennt der Arbeitgeber einen Minijob, bleibt es bei 109. Ein Hinweis nennt die Altersteilzeit.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, geboren 1964"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Teilzeitmodell",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "altersteilzeitMinijob": true
+        }
+      }
+    },
+    {
+      "id": "PF-AZ-04",
+      "titel": "Kurzfristige Aushilfe in Altersteilzeit, Hausfrau",
+      "sachverhalt": "Eine kurzfristige Aushilfe bleibt 110, auch wenn das Arbeitszeitmodell Altersteilzeit heißt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, geboren 1964",
+          "antworten": {
+            "status": "haushalt",
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe in Altersteilzeit"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AZ-05",
+      "titel": "Kurzfristige Aushilfe in Altersteilzeit",
+      "sachverhalt": "Der Hinweis nennt, dass Altersteilzeit zu einer Aushilfe nicht passt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, geboren 1964"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe in Altersteilzeit"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "altersteilzeitMinijob": true
+        }
+      }
+    },
+    {
+      "id": "PF-AZ-06",
+      "titel": "Blockmodell genau in der Mitte",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 44 Abs. 2, § 243 SGB V"
+      },
+      "sachverhalt": "Altersteilzeit von März 2023 bis Februar 2029, Änderung am 01.03.2026. Ab der Hälfte beginnt gewöhnlich die Freistellungsphase; dann gilt der ermäßigte Beitrag (KV 3). KV 1 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, geboren 1964"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Blockmodell"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "103",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": [
+              "ermäßigte Beitrag (3; Ab- und Anmeldung",
+              "32 und 12)",
+              "Die Hälfte ist am 01.03.2026 erreicht"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AZ-07",
+      "titel": "Blockmodell ein Jahr nach der Mitte",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 44 Abs. 2, § 243 SGB V"
+      },
+      "sachverhalt": "Wie in der Mitte, Änderung am 01.03.2027. Ab der Hälfte beginnt gewöhnlich die Freistellungsphase; dann gilt der ermäßigte Beitrag (KV 3). KV 1 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, geboren 1964"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Blockmodell",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "103",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": [
+              "ermäßigte Beitrag (3; Ab- und Anmeldung",
+              "32 und 12)",
+              "Die Hälfte ist am 01.03.2026 erreicht"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AZ-08",
+      "titel": "Blockmodell vor der Mitte",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 243 SGB V"
+      },
+      "sachverhalt": "Die Altersteilzeit läuft bis Dezember 2029, die Mitte ist noch nicht erreicht: Die Freistellungsphase wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, geboren 1964"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Blockmodell",
+          "antworten": {
+            "agAtzBis": "2029-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "103",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Freistellungsphase"]
+        }
+      }
+    },
+    {
+      "id": "PF-AZ-09",
+      "titel": "Teilzeitmodell nach der Mitte",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 243 SGB V"
+      },
+      "sachverhalt": "Im Teilzeitmodell gibt es keine Freistellungsphase; sie wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, geboren 1964"
+        },
+        "arbeitgeber": {
+          "wie": "Altersteilzeit im Blockmodell",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-03-01",
+            "agAtzModell": "teilzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "103",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Freistellungsphase"]
+        }
+      }
+    }
+  ]
+}

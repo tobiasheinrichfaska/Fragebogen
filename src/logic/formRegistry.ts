@@ -1,7 +1,8 @@
 // Registry of the bundled form definitions, addressed by (id, version) and by definitionHash.
 // Published definitions are frozen: their hash is recorded in forms/published.json and must never
-// change, published entries are never removed, and a field id keeps its type and role across all
-// versions of a form. Questionnaires reference a definition by hash, so this is what keeps old
+// change, file and entry are only removed together, once no questionnaires with the version
+// circulate (forms/README.md, rule 3), and a field id keeps its type and role across all versions
+// of a form. Questionnaires reference a definition by hash, so this is what keeps old
 // questionnaires verifiable.
 import { Decoder, type DecodeIssue } from './decode';
 import { FORM_ID, SEMVER, parseFormDefinition } from './formDefinition';
@@ -43,9 +44,9 @@ export function definitionHash(definition: FormDefinition): Sha256Hex {
 }
 
 /**
- * Versions 0.x.y are test versions (Tobias, 2026-10-29): frozen like any other, but they may be
- * removed before the app's first release as long as no real questionnaire was filled in with
- * them. From 1.0.0 on a published version stays forever.
+ * Versions 0.x.y are test versions (Tobias, 2026-10-29): frozen like any other and labelled as
+ * such in the app. Any version, 1.0.0 and later included, may be removed (file and entry together)
+ * once no questionnaires with it circulate (Tobias, 2026-11-01; forms/README.md, rule 3).
  */
 export function isTestVersion(version: string): boolean {
   return version.startsWith('0.');
@@ -148,7 +149,7 @@ export function buildFormRegistry(
       if (!form) {
         issues.push({
           path: key,
-          message: 'published but missing — published forms are never removed',
+          message: 'published but missing — file and entry are only removed together',
         });
       } else if (form.definitionHash !== entry.definitionHash) {
         issues.push({
@@ -173,7 +174,6 @@ export function buildFormRegistry(
   return issues.length > 0 ? { ok: false, issues } : { ok: true, registry: registryOf(forms) };
 }
 
-/** Registry over already trusted forms (the bundled ones), without the published-list check. */
 /** The latest version of every form, in the order the forms first appear. */
 export function latestForms(registry: FormRegistry): RegisteredForm[] {
   return [...new Set(registry.forms.map((form) => form.definition.id))]
@@ -181,6 +181,7 @@ export function latestForms(registry: FormRegistry): RegisteredForm[] {
     .filter((form): form is RegisteredForm => form !== undefined);
 }
 
+/** Registry over already trusted forms (the bundled ones), without the published-list check. */
 export function registryOf(forms: readonly RegisteredForm[]): FormRegistry {
   const byHash = new Map(forms.map((form) => [form.definitionHash, form]));
   return {

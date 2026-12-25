@@ -6,7 +6,7 @@
 // seal check like any file. A fragment never reaches the web server, but the link holds every
 // answer, so — like the PDF — it goes to the next station only. With a password (Tobias
 // 2026-11-06: "das sollte beim Weitergeben als Link eine Option sein") the same deflated text is
-// encrypted (version 2); the cipher itself runs in src/io/transferLock.ts.
+// encrypted (version 4); the cipher itself runs in src/io/transferLock.ts.
 //
 // Link versions (the `weitergabe` parameter):
 //   1  open, full questionnaire            2  protected, full questionnaire   (still read, no longer written)
@@ -30,7 +30,7 @@ import { sha256Hex } from './hash';
 import { canonicalize } from './jcs';
 import type { FormDefinition, Questionnaire, SealPayload } from './model';
 import { transmissionBlockers } from './requirements';
-import { fieldHashesOf } from './seal';
+import { fieldHashesOf, NONCE_PATTERN } from './seal';
 
 const MARKER = 'weitergabe';
 /** Open link, compact (written). Version 1 (full) is still read. */
@@ -78,6 +78,10 @@ export const TRANSFER_LINK_MESSAGES: Readonly<Record<TransferLinkIssue, string>>
 export const TRANSFER_LINK_INTERIM_TOO_LONG =
   'Für einen Link sind es zu viele Angaben. Bitte „Zwischenstand speichern“ verwenden.';
 
+/** A form version only the file describes: what passes it on instead of a link. */
+export const TRANSFER_FORM_NOT_CARRIED = (interim: boolean): string =>
+  `Als Link geht dieser Fragebogen nicht: Diese App enthält seine Formularfassung nicht und könnte den Link nicht öffnen. ${interim ? 'Bitte „Zwischenstand speichern“ verwenden.' : 'Bitte die PDF weitergeben.'}`;
+
 /**
  * Key derivation and cipher of a protected link, fixed by its version so a link can never ask for
  * weaker ones: PBKDF2-HMAC-SHA-256 with 600,000 iterations (OWASP Password Storage Cheat Sheet),
@@ -122,8 +126,9 @@ export function compactText(questionnaire: Questionnaire): string {
 
 /**
  * Puts back the field hashes a compact text left out (a part whose seal payload has none, from its
- * nonce and data). Text that is not a questionnaire is returned unchanged for the later checks;
- * the result is untrusted like any link text — the seal check compares it with `contentHash`.
+ * nonce and data). JSON without parts is returned unchanged for the later checks; text that is not
+ * JSON or cannot be hashed or canonicalised gives `undefined`, which the callers report as damaged.
+ * The result is untrusted like any link text — the seal check compares it with `contentHash`.
  */
 export function expandText(text: string): string | undefined {
   let value: unknown;
@@ -145,6 +150,8 @@ export function expandText(text: string): string | undefined {
         payload === null ||
         'fieldHashes' in payload ||
         typeof payload.nonce !== 'string' ||
+        // Hashed once per field below: only a real nonce, never a crafted long text (audit 2026-12-24).
+        !NONCE_PATTERN.test(payload.nonce) ||
         typeof p?.data !== 'object' ||
         p.data === null ||
         Array.isArray(p.data)
@@ -321,6 +328,8 @@ export type TransferOffer =
       interim: boolean;
     }
   | { kind: 'tooLong'; interim: boolean }
+  /** The app at the address knows the form only from the file: it could not open the link. */
+  | { kind: 'formNotCarried'; interim: boolean }
   | { kind: 'noAddress' };
 
 /**
@@ -328,15 +337,18 @@ export type TransferOffer =
  * and `base` is an address another device can open — a page opened from a file on this computer
  * has none unless the app address is configured. While something blocks passing on, as for the
  * PDF, the link is offered as a Zwischenstand (`interim`): it carries the drafts as they are and
- * opens like the interim file.
+ * opens like the interim file. `lacksForm`: the app at `base` is this one, and it does not carry the
+ * form version — a link leaves the form out, so nobody could open it there (audit 2026-12-25).
  */
 export function transferOffer(
   questionnaire: Questionnaire,
   form: RegisteredForm,
   base: string,
+  lacksForm = false,
 ): TransferOffer {
   const interim = transmissionBlockers(questionnaire, form).length > 0;
   if (!/^https?:/.test(base)) return { kind: 'noAddress' };
+  if (lacksForm) return { kind: 'formNotCarried', interim };
   const made = transferFragment(questionnaire);
   return made.ok
     ? { kind: 'link', url: `${base}${made.fragment}`, base, questionnaire, interim }

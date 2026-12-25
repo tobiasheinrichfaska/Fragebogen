@@ -1,0 +1,534 @@
+{
+  "titel": "Zuschläge, Sachbezüge und weitere Bezüge heben den Verdienst über die Jahresarbeitsentgeltgrenze",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V; § 14 SGB IV; Grundsätzliche Hinweise des GKV-Spitzenverbandes zur Jahresarbeitsentgeltgrenze vom 04.12.2026, Nr. 2.2 bis 2.4"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Vollzeitstelle, 6.400 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "6400.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "40.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-WJ-01",
+      "titel": "6.400 € und 10 % Schichtzuschlag",
+      "sachverhalt": "Die Grenze 2026 liegt bei 77.400 € im Jahr (6.450 € im Monat). Mit dem Zuschlag ist sie überschritten: Hinweis, die Schlüssel bleiben.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "schicht",
+                "zuSatz": "10 %"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeAnJaeg": true
+        },
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WJ-02",
+      "titel": "6.400 € und „10 Prozent“ Schichtzuschlag",
+      "sachverhalt": "Auch in Worten geschrieben wird der Zuschlag erkannt: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "schicht",
+                "zuSatz": "10 Prozent"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeAnJaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-WJ-03",
+      "titel": "6.400 € und Erschwerniszuschlag von 2 € je Stunde",
+      "sachverhalt": "Bei 40 Wochenstunden sind das rund 347 € im Monat, zusammen über 6.450 €: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "erschwernis",
+                "zuSatz": "2 € je Stunde"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeAnJaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-WJ-04",
+      "titel": "6.400 € und „Zulage 100 € im Monat“ als weiterer Bezug",
+      "sachverhalt": "Zusammen 6.500 € im Monat, über der Grenze: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agWeitereBezuege": "Zulage 100 € im Monat"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeAnJaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-WJ-05",
+      "titel": "6.400 € und Gutscheine über 100 €",
+      "sachverhalt": "Zusammen 6.500 € im Monat, über der Grenze: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "gutscheine",
+                "sbBetrag": "100.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeAnJaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-WJ-06",
+      "titel": "6.300 € und ein Dienstwagen ohne Betrag",
+      "sachverhalt": "Der geldwerte Vorteil steht nicht fest, kann den Verdienst aber über die Grenze heben: Hinweis, der das sagt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00",
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "dienstwagen"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeAnJaeg": {
+            "nennt": ["(nicht jeder Betrag steht fest)"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WJ-07",
+      "titel": "6.400 €, Gutscheine über 40 € und 40 € vermögenswirksame Leistungen",
+      "sachverhalt": "Erst beides zusammen führt über 6.450 €: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "gutscheine",
+                "sbBetrag": "40.00"
+              }
+            ],
+            "agVwl": true,
+            "agVwlArbeitgeber": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeAnJaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-WJ-08",
+      "titel": "6.450 €, Gutscheine über 20 € und eine Direktversicherung ohne angegebenen Zuschuss",
+      "sachverhalt": "Wie viel der 60 € Beitrag vom Verdienst abgeht, ist offen. Trägt der Arbeitgeber alles, ist die Grenze mit den Gutscheinen überschritten: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agMonatsentgelt": "6450.00",
+            "agBav": "beides",
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "gutscheine",
+                "sbBetrag": "20.00"
+              }
+            ],
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "60.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeAnJaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-WJ-09",
+      "titel": "6.400 € ohne weitere Bezüge",
+      "sachverhalt": "Unter der Grenze und nichts weiter vereinbart: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeAnJaeg"]
+      }
+    },
+    {
+      "id": "PF-WJ-10",
+      "titel": "6.440 € und 26,59 € vermögenswirksame Leistungen",
+      "sachverhalt": "Den Arbeitgeberanteil nennt schon der Vorschlag mit „prüfen“: kein zweiter Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agMonatsentgelt": "6440.00",
+            "agVwl": true,
+            "agVwlArbeitgeber": "26.59"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeAnJaeg"],
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WJ-11",
+      "titel": "6.400 € und 25 % Überstundenzuschlag",
+      "sachverhalt": "Nach Stunden bezahlte Überstunden zählen nicht zum regelmäßigen Verdienst: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "ueberstunden",
+                "zuSatz": "25 %"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeAnJaeg"]
+      }
+    },
+    {
+      "id": "PF-WJ-12",
+      "titel": "6.200 € und Essen für 100 €",
+      "sachverhalt": "Zusammen 6.300 € im Monat, unter der Grenze: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agMonatsentgelt": "6200.00",
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "essen",
+                "sbBetrag": "100.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeAnJaeg"]
+      }
+    },
+    {
+      "id": "PF-WJ-13",
+      "titel": "5.800 € und 10 % Schichtzuschlag",
+      "sachverhalt": "Zusammen 6.380 € im Monat, unter der Grenze: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agMonatsentgelt": "5800.00",
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "schicht",
+                "zuSatz": "10 %"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeAnJaeg"]
+      }
+    },
+    {
+      "id": "PF-WJ-14",
+      "titel": "4.500 € und ein Dienstwagen",
+      "sachverhalt": "Der Verdienst liegt weit unter der Grenze: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agMonatsentgelt": "4500.00",
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "dienstwagen"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeAnJaeg"]
+      }
+    },
+    {
+      "id": "PF-WJ-15",
+      "titel": "6.600 € und ein Dienstwagen",
+      "sachverhalt": "Der Verdienst liegt schon ohne den Dienstwagen über der Grenze: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agMonatsentgelt": "6600.00",
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "dienstwagen"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeAnJaeg"]
+      }
+    },
+    {
+      "id": "PF-WJ-16",
+      "titel": "Minijob mit 500 € und einem Dienstwagen",
+      "sachverhalt": "Im Minijob spielt diese Grenze keine Rolle: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob",
+            "agArbeitszeitform": "teilzeit",
+            "agWochenstunden": "18.00",
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "dienstwagen"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeAnJaeg"]
+      }
+    },
+    {
+      "id": "PF-WJ-17",
+      "titel": "6.700 € ab 1.1.2027 und 25 % Schichtzuschlag",
+      "sachverhalt": "Es gilt die Grenze des Jahres 2027 (84.150 €). Der Hinweis nennt Verdienst, Zuschlag und Grenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-01-01",
+            "agMonatsentgelt": "6700.00",
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "schicht",
+                "zuSatz": "25 %"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeAnJaeg": {
+            "nennt": [
+              "Angegeben sind 6.700,00 € im Monat; gerechnet mit bis zu 1.675,00 € ",
+              "84.150,00 €"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WJ-18",
+      "titel": "Dienstwagen, Verdienst noch nicht angegeben",
+      "sachverhalt": "Ohne den Verdienst lässt sich nichts vergleichen: noch kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeitstelle, 6.400 €",
+          "antworten": {
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "dienstwagen"
+              }
+            ]
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeAnJaeg"]
+      }
+    }
+  ]
+}

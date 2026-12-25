@@ -1,0 +1,565 @@
+{
+  "titel": "Aushilfe, während die Hauptbeschäftigung oder Ausbildung ruht",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.4"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Aushilfe, Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false
+      }
+    },
+    "Aushilfe, Ausbildung anderswo": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "ausbildungAnderswo",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false
+      }
+    },
+    "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-08-31",
+        "agKurzfristigArbeitstage": "43",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-08-31"
+      }
+    },
+    "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    },
+    "feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RB-01",
+      "titel": "Unbezahlter Urlaub in der Hauptbeschäftigung",
+      "sachverhalt": "Die Hauptbeschäftigung ruht, dort fließen 0 €. Die Aushilfe ist berufsmäßig und versicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "ruhendeBeschaeftigung": "unbezahlterUrlaub",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "0.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Vorschlag 110 · 0000: 1.3.0 fragt nicht, ob die andere Beschäftigung ruht.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RB-02",
+      "titel": "Elternzeit bei demselben Arbeitgeber",
+      "sachverhalt": "Die Aushilfe wird während der Elternzeit beim selben Arbeitgeber ausgeübt: berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Arbeitnehmerin",
+          "antworten": {
+            "ruhendeBeschaeftigung": "elternzeitHier"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Vorschlag 110 · 0000: 1.3.0 fragt nicht, ob die andere Beschäftigung ruht.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RB-03",
+      "titel": "Hauptbeschäftigung läuft weiter",
+      "sachverhalt": "Neben einer laufenden Hauptbeschäftigung ist die Aushilfe nicht berufsmäßig.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "ruhendeBeschaeftigung": "nein",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RB-04",
+      "titel": "Unbezahlter Urlaub, die andere Beschäftigung nicht eingetragen",
+      "sachverhalt": "Schon die Antwort „unbezahlter Urlaub“ genügt für den Hinweis auf Berufsmäßigkeit.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Arbeitnehmerin",
+          "antworten": {
+            "ruhendeBeschaeftigung": "unbezahlterUrlaub"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kurzfristigElternzeit": true
+        }
+      }
+    },
+    {
+      "id": "PF-RB-05",
+      "titel": "Nichts ruht",
+      "sachverhalt": "Die Person sagt, dass keine Beschäftigung ruht: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Arbeitnehmerin",
+          "antworten": {
+            "ruhendeBeschaeftigung": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["kurzfristigElternzeit"]
+      }
+    },
+    {
+      "id": "PF-RB-06",
+      "titel": "Ausbildung bei einem anderen Betrieb ruht: Elternzeit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 1 Satz 1 BEEG; Rundschreiben Übergangsbereich, Tz. 4.3.6.1"
+      },
+      "sachverhalt": "Auch eine Ausbildung kann ruhen; die Aushilfe daneben ist dann berufsmäßig. Ob die Ausbildung den Übergangsbereich weiter ausschließt, ist offen: 0 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Ausbildung anderswo",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "elternzeitBis": "2026-12-31"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true,
+            "nennt": ["Die Ausbildung ruht"]
+          }
+        },
+        "gefragt": ["elternzeitAnderswo"]
+      }
+    },
+    {
+      "id": "PF-RB-07",
+      "titel": "Stelle bei einem anderen Betrieb ruht: Elternzeit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 1 Satz 1 BEEG; Rundschreiben Übergangsbereich, Tz. 4.3.6.1"
+      },
+      "sachverhalt": "Zum Vergleich mit der ruhenden Ausbildung: Bei einer Arbeitnehmerin kommt derselbe Vorschlag heraus.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Arbeitnehmerin",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "elternzeitBis": "2026-12-31"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RB-08",
+      "titel": "Ausbildung bei einem anderen Betrieb ruht: unbezahlter Urlaub",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 1 Satz 1 BEEG; Rundschreiben Übergangsbereich, Tz. 4.3.6.1"
+      },
+      "sachverhalt": "Auch eine Ausbildung kann ruhen; die Aushilfe daneben ist dann berufsmäßig. Ob die Ausbildung den Übergangsbereich weiter ausschließt, ist offen: 0 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Ausbildung anderswo",
+          "antworten": {
+            "ruhendeBeschaeftigung": "unbezahlterUrlaub"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true,
+            "nennt": ["Die Ausbildung ruht"]
+          }
+        },
+        "gefragt": ["elternzeitAnderswo"]
+      }
+    },
+    {
+      "id": "PF-RB-09",
+      "titel": "Stelle bei einem anderen Betrieb ruht: unbezahlter Urlaub",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 1 Satz 1 BEEG; Rundschreiben Übergangsbereich, Tz. 4.3.6.1"
+      },
+      "sachverhalt": "Zum Vergleich mit der ruhenden Ausbildung: Bei einer Arbeitnehmerin kommt derselbe Vorschlag heraus.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Arbeitnehmerin",
+          "antworten": {
+            "ruhendeBeschaeftigung": "unbezahlterUrlaub"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RB-10",
+      "titel": "Ausbildung bei einem anderen Betrieb läuft weiter",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 1 Satz 1 BEEG; Rundschreiben Übergangsbereich, Tz. 4.3.6.1"
+      },
+      "sachverhalt": "Neben der laufenden Ausbildung ist die Aushilfe nicht berufsmäßig; nach einer ruhenden Beschäftigung wird gefragt.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Ausbildung anderswo",
+          "antworten": {
+            "ruhendeBeschaeftigung": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "gefragt": ["ruhendeBeschaeftigung"]
+      }
+    },
+    {
+      "id": "PF-RB-11",
+      "titel": "Feste Stelle neben einer laufenden Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 1 Satz 1 BEEG; Rundschreiben Übergangsbereich, Tz. 4.3.6.1"
+      },
+      "sachverhalt": "Neben einer Ausbildung gelten die Regeln des Übergangsbereichs nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Ausbildung anderswo",
+          "antworten": {
+            "artLautVereinbarung": "festeStelle"
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RB-12",
+      "titel": "Aushilfe einer Arbeitnehmerin: nach einer ruhenden Beschäftigung gefragt",
+      "sachverhalt": "Bei einer Aushilfe kommt es darauf an, ob eine andere Beschäftigung ruht.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Arbeitnehmerin",
+          "ohne": ["vorbeschJahr"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["ruhendeBeschaeftigung"]
+      }
+    },
+    {
+      "id": "PF-RB-13",
+      "titel": "Elternzeit anderswo schon genannt: nicht noch einmal gefragt",
+      "sachverhalt": "Mit der Elternzeit steht fest, dass die andere Beschäftigung ruht.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Arbeitnehmerin",
+          "antworten": {
+            "elternzeitAnderswo": true
+          },
+          "ohne": ["vorbeschJahr"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["ruhendeBeschaeftigung"]
+      }
+    },
+    {
+      "id": "PF-RB-14",
+      "titel": "Hausfrau als Aushilfe: nicht nach einer ruhenden Beschäftigung gefragt",
+      "sachverhalt": "Ohne andere Beschäftigung kann keine ruhen.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe, Arbeitnehmerin",
+          "antworten": {
+            "status": "haushalt"
+          },
+          "ohne": ["elternzeitAnderswo", "vorbeschJahr"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["ruhendeBeschaeftigung"]
+      }
+    },
+    {
+      "id": "PF-RB-15",
+      "titel": "Studentin als Aushilfe: nicht nach einer ruhenden Beschäftigung gefragt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 20 Abs. 1 Satz 1 BEEG; Rundschreiben Übergangsbereich, Tz. 4.3.6.1"
+      },
+      "sachverhalt": "Bei Studierenden entscheidet das Studium, nicht eine ruhende Beschäftigung.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "status": "student",
+            "artLautVereinbarung": "aushilfe"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["ruhendeBeschaeftigung"]
+      }
+    }
+  ]
+}

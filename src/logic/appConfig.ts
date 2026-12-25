@@ -6,11 +6,11 @@ import { Decoder, type DecodeIssue } from './decode';
 export interface AppConfig {
   /** Shown in the footer and the PDF, e.g. the Kanzlei's name. */
   kanzleiName?: string;
-  /** Official address of the hosted app, printed and linked in every PDF. */
+  /** Official address of the hosted app, printed and linked in the questionnaire PDF. */
   appAddress?: string;
   /**
-   * Base address of the help pages ("Wo finde ich …?") or explainer videos: https, or a plain
-   * relative path such as "hilfe" next to the hosted app.
+   * Base address of the help pages ("Wo finde ich …?"): https, or a plain relative path such as
+   * "hilfe" next to the hosted app.
    */
   explainerBase?: string;
   /**

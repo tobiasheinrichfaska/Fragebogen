@@ -1,8 +1,9 @@
 // The master-data link screen ("Stammdaten-Link erstellen oder ändern", Tobias 2026-11-03): every
 // key the forms of this app carry, once each, with the question, help and input of its field, and
 // what a set of link values means before any person is asked — which special cases it excludes
-// right away and which it makes possible. Pure; the screen only renders it.
-import { evaluateCondition } from './conditions';
+// right away and which it makes possible, and which values belong to a question that will not be
+// asked. Pure; the screen only renders it.
+import { describeCondition, evaluateCondition, forEachLeaf } from './conditions';
 import { fieldsById, ownerOfField } from './form';
 import type { RegisteredForm } from './formRegistry';
 import { linkValue, masterDataKeysOf, storedValue, type MasterData } from './masterData';
@@ -77,7 +78,7 @@ export function masterDataCatalog(forms: readonly RegisteredForm[]): MasterDataC
       }
       const entry: MasterDataEntry = {
         key,
-        question: label ?? field.question ?? field.label,
+        question: label ?? questionOf(field),
         ...(field.help === undefined ? {} : { help: field.help }),
         field: shape,
         forms: [definition.title],
@@ -91,6 +92,8 @@ export function masterDataCatalog(forms: readonly RegisteredForm[]): MasterDataC
   }
   return { groups: [...groups.values()], conflicts: [...conflicts].sort() };
 }
+
+const questionOf = (field: FieldDefinition) => field.question ?? field.label;
 
 function keysOfForm(definition: FormDefinition) {
   return definition.sections.flatMap((section) =>
@@ -213,7 +216,7 @@ export function masterDataExclusions(
   return forms.flatMap(({ definition }) => {
     const withLink = linkValues(definition, record);
     const without = linkValues(definition, undefined);
-    return (definition.exclusions ?? []).flatMap((exclusion): MasterDataExclusion[] => {
+    const found = (definition.exclusions ?? []).flatMap((exclusion): MasterDataExclusion[] => {
       const holds = (valueOf: (id: FieldId) => Known) => {
         const when = exclusion.when === undefined ? true : partial(exclusion.when, valueOf);
         // A named test needs answers of the person; it can only narrow the case down.
@@ -226,6 +229,59 @@ export function masterDataExclusions(
         return [{ form: definition.title, message: exclusion.message, kind: 'possible' }];
       }
       return [];
+    });
+    // A case told by several tests (the private household) is named once.
+    return found.filter(
+      ({ message, kind }, i) =>
+        found.findIndex((other) => other.message === message && other.kind === kind) === i,
+    );
+  });
+}
+
+export interface MasterDataNotAsked {
+  form: string;
+  /** Heading of the entry, as in the catalogue. */
+  question: string;
+  /** The condition as a subordinate clause that follows "wenn", naming questions as the screen does. */
+  when: string;
+}
+
+/**
+ * Values the link holds for a question that its own other values, or the form's preselections, keep
+ * from being asked — e.g. the Sozialkassen without the „Ja“ before them: they are never entered. One
+ * that rests on questions outside the link is not named, nor one whose condition reads a
+ * value named here: that comes first.
+ */
+export function masterDataNotAsked(
+  forms: readonly RegisteredForm[],
+  record: MasterData,
+): MasterDataNotAsked[] {
+  return forms.flatMap(({ definition }) => {
+    const valueOf = linkValues(definition, record);
+    const asEntered = new Map(
+      [...fieldsById(definition)].map(([id, field]) => [
+        id,
+        { ...field, label: questionOf(field) },
+      ]),
+    );
+    const hidden = new Set<FieldId>();
+    return keysOfForm(definition).flatMap(({ key, field, label }): MasterDataNotAsked[] => {
+      const { showIf } = field;
+      if ((record[key] ?? null) === null || showIf === undefined) return [];
+      if (partial(showIf, valueOf) !== false) return [];
+      let withAnother = false;
+      forEachLeaf(showIf, '', (leaf) => {
+        withAnother ||= hidden.has(leaf.field);
+      });
+      hidden.add(field.id);
+      if (withAnother) return [];
+      return [
+        {
+          form: definition.title,
+          question: label ?? questionOf(field),
+          when: describeCondition(showIf, asEntered),
+        },
+      ];
     });
   });
 }

@@ -1,7 +1,7 @@
 {
   "id": "austritt",
   "version": "0.1.0",
-  "revised": "2026-12-23T16:43",
+  "revised": "2026-12-25T16:36",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht.",
@@ -331,6 +331,7 @@
           },
           "because": "Eine Befristung ist nur mit schriftlicher Vereinbarung wirksam, bei einem Ende mit dem Erreichen der Regelaltersgrenze genügt Textform; sonst gilt das Arbeitsverhältnis als unbefristet (§ 14 Abs. 4, § 16 TzBfG; § 41 Abs. 3 SGB VI).",
           "purpose": "Wirksamkeit der Befristung (§ 14 Abs. 4, § 16 TzBfG; § 41 Abs. 3 SGB VI); Arbeitsbescheinigung (§ 312 SGB III)",
+          "carryOver": false,
           "options": [
             { "id": "ja", "label": "Ja" },
             {
@@ -446,7 +447,7 @@
           "type": "choice",
           "label": "Art der Kündigung",
           "question": "Mit Kündigungsfrist oder fristlos?",
-          "help": "Fristlos kündigen kann man nur innerhalb von zwei Wochen, nachdem man die Gründe erfahren hat (§ 626 Abs. 2 BGB).",
+          "help": "Fristlos kündigen kann man nur innerhalb von zwei Wochen, nachdem man die Gründe erfahren hat (§ 626 Abs. 2 BGB). Eine Kündigung in der Probezeit einer Ausbildung ist ordentlich, auch wenn dort keine Frist gilt (§ 22 Abs. 1 BBiG).",
           "required": true,
           "showIf": {
             "field": "agBeendigungsart",
@@ -466,10 +467,10 @@
           "type": "boolean",
           "label": "Kündigung in der Probezeit",
           "question": "Ging die Kündigung während einer vereinbarten Probezeit zu?",
-          "help": "In einer Probezeit von höchstens sechs Monaten gilt eine Frist von zwei Wochen (§ 622 Abs. 3 BGB).",
+          "help": "In einer Probezeit von höchstens sechs Monaten gilt eine Frist von zwei Wochen (§ 622 Abs. 3 BGB), in der Probezeit einer Ausbildung gar keine (§ 22 Abs. 1 BBiG).",
           "required": true,
           "showIf": { "field": "agKuendigungArt", "equals": "ordentlich" },
-          "because": "Nur bei einer ordentlichen Kündigung kommt es auf die Frist an; in der Probezeit ist sie kürzer (§ 622 Abs. 3 BGB).",
+          "because": "Nur bei einer ordentlichen Kündigung kommt es auf die Frist an; in der Probezeit ist sie kürzer (§ 622 Abs. 3 BGB) oder entfällt bei einer Ausbildung (§ 22 Abs. 1 BBiG).",
           "purpose": "Maßgebende Kündigungsfrist in der Arbeitsbescheinigung (§ 312 SGB III)"
         },
         {
@@ -763,28 +764,12 @@
       "title": "Kündigungsfrist und Sonderregeln",
       "fields": [
         {
-          "id": "agKuendigungsfrist",
-          "role": "arbeitgeber",
-          "type": "number",
-          "label": "Kündigungsfrist des Arbeitgebers (Zahl)",
-          "question": "Welche Frist hätte für eine ordentliche Kündigung durch Sie gegolten? Bitte zuerst nur die Zahl.",
-          "help": "Gemeint ist immer die Frist für Ihre Kündigung als Arbeitgeber – auch wenn die Person gekündigt hat oder Sie einen Aufhebungsvertrag geschlossen haben –, und zwar am Tag der Kündigung oder des Vertrags. Sie ergibt sich aus dem Gesetz, einem Tarifvertrag oder dem Arbeitsvertrag; in einer vereinbarten Probezeit sind es zwei Wochen. War die ordentliche Kündigung ausgeschlossen, tragen Sie die Frist ein, die ohne den Ausschluss gegolten hätte; nach dem Ausschluss fragt der Fragebogen danach. Beispiel „2 Monate zum Monatsende“: Tragen Sie 2 ein. Die App berechnet die Frist nicht.",
-          "required": true,
-          "showIf": {
-            "field": "agBeendigungsart",
-            "in": ["kuendigungArbeitgeber", "kuendigungPerson", "aufhebungsvertrag"]
-          },
-          "because": "Beim Ende einer Befristung oder Ausbildung und beim Tod fragt die Arbeitsbescheinigung keine Kündigungsfrist.",
-          "purpose": "Arbeitsbescheinigung (§ 312 SGB III): maßgebende Kündigungsfrist; Ruhen des Arbeitslosengelds bei einer Abfindung (§ 158 Abs. 1 SGB III)",
-          "decimals": 0,
-          "min": 1
-        },
-        {
           "id": "agKuendigungsfristEinheit",
           "role": "arbeitgeber",
           "type": "choice",
           "label": "Einheit der Kündigungsfrist",
-          "question": "In welcher Einheit ist die Frist bemessen?",
+          "question": "Welche Frist hätte für eine ordentliche Kündigung durch Sie gegolten? Bitte zuerst nur die Einheit.",
+          "help": "Gemeint ist immer die Frist für Ihre Kündigung als Arbeitgeber – auch wenn die Person gekündigt hat oder Sie einen Aufhebungsvertrag geschlossen haben –, und zwar am Tag der Kündigung oder des Vertrags. Sie ergibt sich aus dem Gesetz, einem Tarifvertrag oder dem Arbeitsvertrag; in einer vereinbarten Probezeit sind es zwei Wochen, in der Probezeit einer Ausbildung gilt keine Frist (§ 22 Abs. 1 BBiG). War die ordentliche Kündigung ausgeschlossen, geben Sie die Frist an, die ohne den Ausschluss gegolten hätte; nach dem Ausschluss fragt der Fragebogen später. Beispiel „2 Monate zum Monatsende“: Wählen Sie hier „Monate“; die Zahl 2 und das Monatsende fragt der Fragebogen danach. Die App berechnet die Frist nicht.",
           "required": true,
           "showIf": {
             "field": "agBeendigungsart",
@@ -796,8 +781,25 @@
             { "id": "kalendertage", "label": "Tage (Kalendertage)" },
             { "id": "werktage", "label": "Werktage" },
             { "id": "wochen", "label": "Wochen" },
-            { "id": "monate", "label": "Monate" }
+            { "id": "monate", "label": "Monate" },
+            { "id": "keine", "label": "Keine Frist (Probezeit einer Ausbildung)" }
           ]
+        },
+        {
+          "id": "agKuendigungsfrist",
+          "role": "arbeitgeber",
+          "type": "number",
+          "label": "Kündigungsfrist des Arbeitgebers (Zahl)",
+          "question": "Wie lang wäre diese Frist gewesen? Bitte nur die Zahl, z. B. 2 für zwei Monate.",
+          "required": true,
+          "showIf": {
+            "field": "agKuendigungsfristEinheit",
+            "in": ["kalendertage", "werktage", "wochen", "monate"]
+          },
+          "because": "Nur wenn eine Kündigungsfrist gilt; in der Probezeit einer Ausbildung gibt es keine (§ 22 Abs. 1 BBiG).",
+          "purpose": "Arbeitsbescheinigung (§ 312 SGB III): maßgebende Kündigungsfrist; Ruhen des Arbeitslosengelds bei einer Abfindung (§ 158 Abs. 1 SGB III)",
+          "decimals": 0,
+          "min": 1
         },
         {
           "id": "agKuendigungsfristZum",
@@ -808,10 +810,10 @@
           "help": "Bei der gesetzlichen Grundfrist von vier Wochen sind der 15. und das Monatsende möglich (§ 622 Abs. 1 BGB); maßgeblich ist dann der frühere Termin, zu dem die Frist ab dem Zugang noch gewahrt wäre.",
           "required": true,
           "showIf": {
-            "field": "agBeendigungsart",
-            "in": ["kuendigungArbeitgeber", "kuendigungPerson", "aufhebungsvertrag"]
+            "field": "agKuendigungsfristEinheit",
+            "in": ["kalendertage", "werktage", "wochen", "monate"]
           },
-          "because": "Beim Ende einer Befristung oder Ausbildung und beim Tod fragt die Arbeitsbescheinigung keine Kündigungsfrist.",
+          "because": "Nur wenn eine Kündigungsfrist gilt; in der Probezeit einer Ausbildung gibt es keine (§ 22 Abs. 1 BBiG).",
           "purpose": "Arbeitsbescheinigung (§ 312 SGB III): Termin der Kündigungsfrist",
           "options": [
             { "id": "wochenende", "label": "zum Ende einer Woche" },
@@ -901,7 +903,7 @@
           "type": "choice",
           "label": "Abfindung oder ähnliche Leistung",
           "question": "Erhält die Person wegen des Endes eine Abfindung oder eine ähnliche Leistung?",
-          "help": "Dazu zählen auch Leistungen aus einem Sozialplan oder einem gerichtlichen Vergleich, Sachwerte und Beiträge zur Altersversorgung, die wegen des Endes gezahlt werden. Nicht dazu: Lohn, der noch aussteht, Jubiläumsgeld oder Treueprämien.",
+          "help": "Dazu zählen auch Leistungen aus einem Sozialplan oder einem gerichtlichen Vergleich, Sachwerte und Beiträge zur Altersversorgung, die wegen des Endes gezahlt werden. Nicht dazu: Lohn, der noch aussteht, Jubiläumsgeld oder Treueprämien. Ist die Person beim Ende mindestens 50 (vollendetes 50. Lebensjahr), zählen auch Beiträge nicht, die Sie unmittelbar an die gesetzliche Rentenversicherung (Ausgleich von Rentenabschlägen, § 187a SGB VI) oder an ein berufsständisches Versorgungswerk zahlen. Nennen Sie solche Beiträge mit Betrag am Schluss unter „Bemerkungen“.",
           "required": true,
           "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
           "because": "Nach dem Tod gibt es keine Abfindung wegen des Verlusts des Arbeitsplatzes.",
@@ -924,7 +926,7 @@
           "type": "money",
           "label": "Abfindung brutto",
           "question": "Wie hoch ist die Abfindung brutto?",
-          "help": "Auch bei einer Netto-Vereinbarung den Bruttobetrag. Steht die Höhe noch nicht fest, lassen Sie das Feld leer und tragen sie vor der letzten Abrechnung in der neuen Fassung nach.",
+          "help": "Auch bei einer Netto-Vereinbarung den Bruttobetrag. Beiträge zur Rentenversicherung oder zum Versorgungswerk, die nicht als Abfindung zählen (siehe vorige Frage), bitte nicht mitrechnen. Steht die Höhe noch nicht fest, lassen Sie das Feld leer und tragen sie vor der letzten Abrechnung in der neuen Fassung nach.",
           "required": false,
           "showIf": { "field": "agAbfindung", "equals": "ja" },
           "because": "Nur bei einer Abfindung.",
@@ -1532,14 +1534,14 @@
       "id": "hinweisFristen",
       "role": "arbeitgeber",
       "title": "Kündigungsfristen",
-      "text": "Ohne abweichende Regel beträgt die Frist vier Wochen zum 15. oder zum Ende eines Monats. Kündigen Sie als Arbeitgeber, verlängert sie sich nach zwei Jahren Betriebszugehörigkeit auf einen Monat und steigt bis auf sieben Monate nach zwanzig Jahren, jeweils zum Monatsende. In einer vereinbarten Probezeit von höchstens sechs Monaten gelten zwei Wochen. Ein Tarifvertrag kann andere Fristen vorsehen. Für die beschäftigte Person darf keine längere Frist gelten als für Sie (§ 622 BGB). Eine fristlose Kündigung ist nur innerhalb von zwei Wochen möglich, nachdem Sie die Gründe erfahren haben (§ 626 Abs. 2 BGB).\n\nDas ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.",
-      "asOf": "2026-11-03",
+      "text": "Ohne abweichende Regel beträgt die Frist vier Wochen zum 15. oder zum Ende eines Monats. Kündigen Sie als Arbeitgeber, verlängert sie sich nach zwei Jahren Betriebszugehörigkeit auf einen Monat und steigt bis auf sieben Monate nach zwanzig Jahren, jeweils zum Monatsende. In einer vereinbarten Probezeit von höchstens sechs Monaten gelten zwei Wochen; in der Probezeit einer Ausbildung kann jede Seite jederzeit ohne Frist kündigen (§ 22 Abs. 1 BBiG). Ein Tarifvertrag kann andere Fristen vorsehen. Für die beschäftigte Person darf keine längere Frist gelten als für Sie (§ 622 BGB). Eine fristlose Kündigung ist nur innerhalb von zwei Wochen möglich, nachdem Sie die Gründe erfahren haben (§ 626 Abs. 2 BGB).\n\nDas ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.",
+      "asOf": "2026-12-24",
       "acknowledgement": "read",
       "showIf": {
         "field": "agBeendigungsart",
         "in": ["kuendigungArbeitgeber", "kuendigungPerson", "aufhebungsvertrag"]
       },
-      "because": "Die Kündigungsfristen gelten bei einer Kündigung; beim Aufhebungsvertrag fragt der Fragebogen, ob die Frist eingehalten wurde."
+      "because": "Die Kündigungsfristen gelten bei einer Kündigung; beim Aufhebungsvertrag fragt der Fragebogen nach der Frist, die für eine Kündigung durch den Arbeitgeber gegolten hätte."
     },
     {
       "id": "hinweisBesondererSchutz",
@@ -1616,7 +1618,12 @@
     },
     {
       "id": "befristungNichtSchriftlich",
-      "when": { "field": "agBefristungSchriftlich", "equals": "nein" },
+      "when": {
+        "all": [
+          { "field": "agBeendigungsart", "equals": "befristung" },
+          { "field": "agBefristungSchriftlich", "equals": "nein" }
+        ]
+      },
       "message": "Die Befristung wurde weder schriftlich noch – bei einem Ende mit der Regelaltersgrenze – in Textform vereinbart; dann gilt das Arbeitsverhältnis in der Regel als unbefristet, wenn die Person innerhalb von drei Wochen nach dem vereinbarten Ende klagt. Das Ende mit dem Arbeitgeber klären.",
       "source": "§ 14 Abs. 4, §§ 16, 17 TzBfG; § 41 Abs. 3 SGB VI"
     },
@@ -1624,6 +1631,7 @@
       "id": "textformVor2025",
       "when": {
         "all": [
+          { "field": "agBeendigungsart", "equals": "befristung" },
           { "field": "agBefristungSchriftlich", "equals": "textformRegelaltersgrenze" },
           { "field": "agBefristungAbschluss", "onOrBefore": "2024-12-31" }
         ]
@@ -1643,19 +1651,44 @@
       "source": "§ 130 Abs. 1 BGB"
     },
     {
+      "id": "fristlosMitSpaeteremEnde",
+      "when": {
+        "field": "agKuendigungArt",
+        "equals": "fristlos"
+      },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agEndeArbeitsverhaeltnis", "agKuendigungZugang"]
+      },
+      "message": "Als Art der Kündigung ist „Fristlos“ angegeben, das Arbeitsverhältnis endet aber erst nach dem Zugang der Kündigung. Eine fristlose Kündigung beendet es mit dem Zugang. Bitte klären: Mit einem späteren Ende ist es eine außerordentliche Kündigung mit Auslauffrist oder eine ordentliche. Die Arbeitsbescheinigung und die Abmeldung brauchen das richtige Ende.",
+      "source": "§ 626 Abs. 1, § 130 Abs. 1 BGB; § 312 SGB III",
+      "showWhileFilling": true
+    },
+    {
       "id": "aufhebungNachEnde",
       "test": { "fn": "spaeterAls", "args": ["agAufhebungsvertragAm", "agEndeArbeitsverhaeltnis"] },
       "message": "Der Aufhebungsvertrag wurde erst nach dem angegebenen Ende des Arbeitsverhältnisses geschlossen. Daten prüfen."
     },
     {
       "id": "fristSehrKurz",
-      "when": { "field": "agKuendigungArt", "equals": "ordentlich" },
+      "when": {
+        "all": [
+          { "field": "agKuendigungArt", "equals": "ordentlich" },
+          { "not": { "field": "agKuendigungsfristEinheit", "equals": "keine" } }
+        ]
+      },
       "test": {
         "fn": "kuerzerAlsEineWoche",
         "args": ["agKuendigungZugang", "agEndeArbeitsverhaeltnis"]
       },
       "message": "Ordentliche Kündigung, aber weniger als eine Woche zwischen Zugang und Ende. Kündigungsfrist und Ende prüfen.",
       "source": "§ 622 BGB"
+    },
+    {
+      "id": "ausbildungProbezeitOhneFrist",
+      "when": { "field": "agKuendigungsfristEinheit", "equals": "keine" },
+      "message": "Keine Kündigungsfrist angegeben (Probezeit einer Ausbildung). Prüfen, ob es eine Ausbildung in der Probezeit war. Die Arbeitsbescheinigung verlangt eine Zahl für die Kündigungsfrist und nimmt 0 nicht an: Mit der Agentur für Arbeit klären, was einzutragen ist.",
+      "source": "§ 22 Abs. 1 BBiG; BEA-Datensatz, Datenbaustein DBKE (Fehler DBKE242)"
     },
     {
       "id": "freistellungNachEnde",
@@ -1705,14 +1738,37 @@
       "source": "§ 312 Abs. 1 SGB III; BEA-Datensatz, Datenbaustein DBKE (Fehler DBKE307)"
     },
     {
+      "id": "abfindung1aOhneAngebot",
+      "when": {
+        "all": [
+          {
+            "field": "agAbfindungGrundlage",
+            "equals": "kschg1a"
+          },
+          {
+            "not": {
+              "field": "agAbfindungsangebot1a",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "message": "Als Grundlage der Abfindung ist das Angebot im Kündigungsschreiben (§ 1a KSchG) angegeben, ein solches Angebot aber nicht: Die Frage danach ist mit „Nein“ beantwortet oder war nicht zu stellen, weil es keine betriebsbedingte Kündigung durch den Arbeitgeber ist. Bitte die Grundlage der Abfindung klären; die Arbeitsbescheinigung fragt danach, und davon kann eine Sperrzeit der Person abhängen.",
+      "source": "§ 1a KSchG; § 159 SGB III",
+      "showWhileFilling": true
+    },
+    {
       "id": "abfindungRuhen",
       "when": {
         "all": [
           { "field": "agAbfindung", "equals": "ja" },
-          { "field": "agBeendigungsart", "in": ["aufhebungsvertrag", "kuendigungArbeitgeber"] }
+          {
+            "field": "agBeendigungsart",
+            "in": ["kuendigungArbeitgeber", "kuendigungPerson", "aufhebungsvertrag"]
+          }
         ]
       },
-      "message": "Abfindung bei Aufhebungsvertrag oder Kündigung durch den Arbeitgeber: Prüfen, ob das Ende vor Ablauf der ordentlichen Kündigungsfrist des Arbeitgebers liegt; dann kann das Arbeitslosengeld ruhen. Nur zur Information für die Arbeitsbescheinigung.",
+      "message": "Abfindung bei Kündigung oder Aufhebungsvertrag: Prüfen, ob das Ende vor Ablauf der ordentlichen Kündigungsfrist des Arbeitgebers liegt – auch wenn die Person gekündigt hat; dann kann das Arbeitslosengeld ruhen. Nicht mitzurechnen sind Beiträge des Arbeitgebers unmittelbar an die Rentenversicherung (§ 187a SGB VI) oder an ein berufsständisches Versorgungswerk, wenn das Arbeitsverhältnis frühestens mit Vollendung des 50. Lebensjahres endet. Nur zur Information für die Arbeitsbescheinigung.",
       "source": "§ 158 SGB III"
     },
     {
@@ -1806,7 +1862,7 @@
         "args": ["agEndeArbeitsverhaeltnis", "agBefristungUrspruenglichBis"]
       },
       "message": "Das Ende des Arbeitsverhältnisses liegt nach dem Ende der Befristung laut Vertrag. Bei einer unbefristeten Fortsetzung ist es keine Befristung mehr; Daten prüfen.",
-      "source": "§ 15 Abs. 5 TzBfG"
+      "source": "§ 15 Abs. 6 TzBfG"
     },
     {
       "id": "endeNachBefristungVerlaengert",
@@ -1819,7 +1875,7 @@
       },
       "test": { "fn": "spaeterAls", "args": ["agEndeArbeitsverhaeltnis", "agBefristetBis"] },
       "message": "Das Ende des Arbeitsverhältnisses liegt nach dem Ende der zuletzt verlängerten Befristung. Bei einer unbefristeten Fortsetzung ist es keine Befristung mehr; Daten prüfen.",
-      "source": "§ 15 Abs. 5 TzBfG"
+      "source": "§ 15 Abs. 6 TzBfG"
     },
     {
       "id": "altersteilzeitEnde",
@@ -1951,6 +2007,11 @@
           "when": { "field": "agBeendigungsart", "equals": "befristung" },
           "check": true,
           "reason": "Ende einer Befristung: Es wird über die Angaben zur Befristung bescheinigt."
+        },
+        {
+          "value": "entfällt",
+          "when": { "field": "agBeendigungsart", "equals": "tod" },
+          "reason": "Nach dem Tod gibt es keine Arbeitsbescheinigung."
         }
       ]
     },
@@ -2014,6 +2075,11 @@
           "value": "nein",
           "when": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
           "reason": "Weder Abfindung noch Urlaubsabgeltung, Arbeitsentgelt über das Ende hinaus oder Vorruhestandsleistung."
+        },
+        {
+          "value": "entfällt",
+          "when": { "field": "agBeendigungsart", "equals": "tod" },
+          "reason": "Nach dem Tod gibt es keine Arbeitsbescheinigung."
         }
       ]
     },
@@ -2032,6 +2098,19 @@
           "when": { "field": "agKuendigungForm", "equals": "anders" },
           "check": true,
           "reason": "Ohne Schriftform ist die Kündigung unwirksam (§ 623 BGB); vor der Bescheinigung klären."
+        },
+        {
+          "value": "entfällt",
+          "when": {
+            "field": "agBeendigungsart",
+            "in": ["aufhebungsvertrag", "befristung", "ausbildungsende", "gesetzTarif"]
+          },
+          "reason": "Das Arbeitsverhältnis endet nicht durch eine Kündigung."
+        },
+        {
+          "value": "entfällt",
+          "when": { "field": "agBeendigungsart", "equals": "tod" },
+          "reason": "Nach dem Tod gibt es keine Arbeitsbescheinigung."
         }
       ]
     },
@@ -2069,6 +2148,19 @@
             ]
           },
           "reason": "Kündigung wegen des Verhaltens oder ohne Kündigungsschutzgesetz: keine Sozialauswahl."
+        },
+        {
+          "value": "entfällt",
+          "when": {
+            "field": "agBeendigungsart",
+            "in": ["kuendigungPerson", "befristung", "ausbildungsende", "gesetzTarif"]
+          },
+          "reason": "Die Arbeitsbescheinigung fragt danach nur bei einer Kündigung durch den Arbeitgeber und bei einem Aufhebungsvertrag."
+        },
+        {
+          "value": "entfällt",
+          "when": { "field": "agBeendigungsart", "equals": "tod" },
+          "reason": "Nach dem Tod gibt es keine Arbeitsbescheinigung."
         }
       ]
     }

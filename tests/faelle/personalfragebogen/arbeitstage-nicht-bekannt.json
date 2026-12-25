@@ -1,0 +1,438 @@
+{
+  "titel": "Länger als drei Monate befristet, Zahl der Arbeitstage nicht bekannt",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien 2026, B 2.3.1"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Studentin": {
+      "rolle": "person",
+      "wie": "Arbeitnehmerin, gesetzlich versichert",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      },
+      "ohne": ["grundsicherung", "elternzeitAnderswo"]
+    },
+    "feste Stelle auf Abruf bis 31.8.2026, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "abruf",
+        "agBav": "keine",
+        "agBefristungsart": "kalender",
+        "agBefristetBis": "2026-08-31",
+        "agAbrufWochenstunden": "18.00"
+      }
+    },
+    "Werkstudentenjob auf Abruf bis 31.8.2026, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €",
+      "antworten": {
+        "agMonatsentgelt": "1200.00",
+        "agBeschaeftigungsart": "werkstudent",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "freiwilliges Praktikum auf Abruf bis 31.8.2026, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "wie": "Werkstudentenjob auf Abruf bis 31.8.2026, 1.200 €",
+      "antworten": {
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-08-31"
+      },
+      "ohne": ["agNurSemesterferien", "agBefristungsart", "agBefristetBis"]
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ANB-01",
+      "titel": "Feste Stelle auf Abruf über sechs Monate",
+      "sachverhalt": "Sind es im Voraus höchstens 70 Arbeitstage, ist die Beschäftigung kurzfristig (110). Das geht aus der Vereinbarung nicht hervor: Hinweis, die Schlüssel bleiben.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "arbeitstageNichtBekannt": true
+        }
+      }
+    },
+    {
+      "id": "PF-ANB-02",
+      "titel": "Werkstudentenjob auf Abruf über sechs Monate",
+      "sachverhalt": "Auch hier sind die Arbeitstage nicht bekannt: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob auf Abruf bis 31.8.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitstageNichtBekannt": true
+        }
+      }
+    },
+    {
+      "id": "PF-ANB-03",
+      "titel": "Freiwilliges Praktikum auf Abruf über sechs Monate",
+      "sachverhalt": "Beim Praktikum zählt dessen Ende: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum auf Abruf bis 31.8.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitstageNichtBekanntPraktikum": true
+        }
+      }
+    },
+    {
+      "id": "PF-ANB-04",
+      "titel": "Feste Stelle über sechs Monate, Arbeitszeit „nach Bedarf“",
+      "sachverhalt": "Die Arbeitstage sind nicht bekannt: Hinweis, die Schlüssel bleiben.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "anderes",
+            "agArbeitszeitAnderes": "nach Bedarf"
+          },
+          "ohne": ["agAbrufWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "arbeitstageNichtBekannt": true
+        }
+      }
+    },
+    {
+      "id": "PF-ANB-05",
+      "titel": "Werkstudentenjob über sechs Monate, Arbeitszeit „nach Bedarf“",
+      "sachverhalt": "Auch hier sind die Arbeitstage nicht bekannt: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob auf Abruf bis 31.8.2026, 1.200 €",
+          "antworten": {
+            "agArbeitszeitmodell": "anderes",
+            "agArbeitszeitAnderes": "nach Bedarf"
+          },
+          "ohne": ["agAbrufWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitstageNichtBekannt": true
+        }
+      }
+    },
+    {
+      "id": "PF-ANB-06",
+      "titel": "Freiwilliges Praktikum über sechs Monate, Arbeitszeit „nach Bedarf“",
+      "sachverhalt": "Beim Praktikum zählt dessen Ende: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum auf Abruf bis 31.8.2026, 1.200 €",
+          "antworten": {
+            "agArbeitszeitmodell": "anderes",
+            "agArbeitszeitAnderes": "nach Bedarf"
+          },
+          "ohne": ["agAbrufWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitstageNichtBekanntPraktikum": true
+        }
+      }
+    },
+    {
+      "id": "PF-ANB-07",
+      "titel": "Feste Stelle über sechs Monate, drei Tage je Woche",
+      "sachverhalt": "Die Arbeitstage lassen sich ausrechnen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "wechselnd",
+            "agWochenstunden": "18.00",
+            "agArbeitstageProWoche": "3.0"
+          },
+          "ohne": ["agAbrufWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["arbeitstageNichtBekannt"]
+      }
+    },
+    {
+      "id": "PF-ANB-08",
+      "titel": "Feste Stelle auf Abruf über anderthalb Jahre",
+      "sachverhalt": "Länger als ein Jahr ist nie kurzfristig: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €",
+          "antworten": {
+            "agBefristetBis": "2027-08-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["arbeitstageNichtBekannt"]
+      }
+    },
+    {
+      "id": "PF-ANB-09",
+      "titel": "Feste Stelle auf Abruf über drei Monate",
+      "sachverhalt": "Schon wegen der drei Monate kommt 110 in Betracht, das sagt der Vorschlag: kein Hinweis zu den Arbeitstagen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €",
+          "antworten": {
+            "agBefristetBis": "2026-05-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["arbeitstageNichtBekannt"]
+      }
+    },
+    {
+      "id": "PF-ANB-10",
+      "titel": "Feste Stelle auf Abruf ohne Befristung",
+      "sachverhalt": "Ohne Ende keine kurzfristige Beschäftigung: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €",
+          "antworten": {
+            "agBefristet": false
+          },
+          "ohne": ["agBefristungsart", "agBefristetBis"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["arbeitstageNichtBekannt"]
+      }
+    },
+    {
+      "id": "PF-ANB-11",
+      "titel": "Arbeitslose ohne Leistung, auf Abruf über sechs Monate",
+      "sachverhalt": "Arbeitslose arbeiten berufsmäßig, mit 2.500 € ist die Beschäftigung nie kurzfristig: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["arbeitstageNichtBekannt"]
+      }
+    },
+    {
+      "id": "PF-ANB-12",
+      "titel": "Vollzeit auf Abruf mit 39 Wochenstunden über zwölf Monate",
+      "sachverhalt": "Bei höchstens zehn Stunden am Tag (§ 3 ArbZG) sind das weit mehr als 70 Arbeitstage: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3500.00",
+            "agArbeitszeitform": "vollzeit",
+            "agBefristetBis": "2027-02-28",
+            "agAbrufWochenstunden": "39.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["arbeitstageNichtBekannt"]
+      }
+    },
+    {
+      "id": "PF-ANB-13",
+      "titel": "Vollzeit über zwölf Monate, Arbeitszeit „40 Stunden, 5 Tage“",
+      "sachverhalt": "Auch ohne Stundenzahl ergibt Vollzeit über ein Jahr nie höchstens 70 Arbeitstage: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "anderes",
+            "agMonatsentgelt": "3500.00",
+            "agBefristetBis": "2027-02-28",
+            "agArbeitszeitAnderes": "40 Stunden, 5 Tage"
+          },
+          "ohne": ["agAbrufWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["arbeitstageNichtBekannt"]
+      }
+    },
+    {
+      "id": "PF-ANB-14",
+      "titel": "Vollzeit über dreieinhalb Monate, Arbeitszeit „nach Bedarf“",
+      "sachverhalt": "In einer Viertagewoche sind es gut 60 Arbeitstage: Die Frage bleibt offen, Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle auf Abruf bis 31.8.2026, 2.500 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "anderes",
+            "agMonatsentgelt": "3500.00",
+            "agBefristetBis": "2026-06-15",
+            "agArbeitszeitAnderes": "nach Bedarf"
+          },
+          "ohne": ["agAbrufWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitstageNichtBekannt": true
+        }
+      }
+    },
+    {
+      "id": "PF-ANB-15",
+      "titel": "Freiwilliges Praktikum in Vollzeit über sechs Monate, Arbeitszeit „nach Bedarf“",
+      "sachverhalt": "Auch beim Praktikum ergibt Vollzeit über ein halbes Jahr mehr als 70 Arbeitstage: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum auf Abruf bis 31.8.2026, 1.200 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "anderes",
+            "agArbeitszeitAnderes": "nach Bedarf"
+          },
+          "ohne": ["agAbrufWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["arbeitstageNichtBekanntPraktikum"]
+      }
+    }
+  ]
+}

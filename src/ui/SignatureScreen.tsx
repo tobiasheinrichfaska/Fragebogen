@@ -39,6 +39,16 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
   const [typed, setTyped] = useState('');
   const [message, setMessage] = useState<BannerMessage | undefined>();
   if (!role) return null;
+  /** The message is about the signature that was refused: it goes once that one changes. */
+  const changing =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      set(value);
+      setMessage(undefined);
+    };
+  const changeMethod = changing(setMethod);
+  const changeStrokes = changing(setStrokes);
+  const changeTyped = changing(setTyped);
   const definition = session.form.definition;
 
   const methods: { id: Method; label: string }[] = [
@@ -84,7 +94,6 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
 
   return (
     <Card title={`Abschließen: ${role.label}`}>
-      {message && <Banner message={message} onClose={() => setMessage(undefined)} />}
       {overview && (
         <div className="signing-overview" role="group" aria-label="Was Sie abschließen">
           <p className="muted">Das schließen Sie ab:</p>
@@ -117,7 +126,7 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
           chosen={method}
           onChoose={(key) => {
             const chosen = methods.find((m) => m.id === key);
-            if (chosen) setMethod(chosen.id);
+            if (chosen) changeMethod(chosen.id);
           }}
           selectOnArrow
         />
@@ -125,8 +134,8 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
 
       {method === 'drawn' && (
         <div className="signature">
-          <SignaturePad strokes={strokes} onChange={setStrokes} />
-          <button type="button" className="link" onClick={() => setStrokes([])}>
+          <SignaturePad strokes={strokes} onChange={changeStrokes} />
+          <button type="button" className="link" onClick={() => changeStrokes([])}>
             Unterschrift löschen
           </button>
           {strokesFull(strokes) && (
@@ -145,21 +154,26 @@ export function SignatureScreen({ session, tracker, onSealed, onBack }: Props) {
             maxLength={TYPED_NAME_MAX}
             autoComplete="off"
             spellCheck={false}
-            onChange={(e) => setTyped(e.target.value)}
+            onChange={(e) => changeTyped(e.target.value)}
           />
         </label>
       )}
 
       <p className="muted">
-        Das ist eine einfache elektronische Signatur. Mit dem Abschluss werden Ihre Angaben
-        festgeschrieben: Ein Prüfwert zeigt später, ob etwas geändert wurde. Datum, Uhrzeit und
-        Gerät laut diesem Gerät werden vermerkt. Danach lassen sich die Angaben nur noch als neue
-        Fassung ändern.
+        {method === 'none' ? '' : 'Das ist eine einfache elektronische Signatur. '}Mit dem Abschluss
+        werden Ihre Angaben festgeschrieben: Ein Prüfwert zeigt später, ob etwas geändert wurde.
+        Datum, Uhrzeit und Gerät laut diesem Gerät werden vermerkt. Den Abschluss können Sie
+        zurücknehmen, solange ihn noch keine andere Stelle bestätigt hat; danach lassen sich die
+        Angaben nur noch als neue Fassung ändern.
       </p>
-      <details className="signature-basis">
-        <summary>Warum genügt das?</summary>
-        <p>{definition.signatureBasis ?? SIGNATURE_POLICY_LABELS[definition.signaturePolicy]}</p>
-      </details>
+      {method !== 'none' && (
+        <details className="signature-basis">
+          <summary>Warum genügt das?</summary>
+          <p>{definition.signatureBasis ?? SIGNATURE_POLICY_LABELS[definition.signaturePolicy]}</p>
+        </details>
+      )}
+      {/* At the button that was pressed: the top of the card is out of sight here (audit 2026-12-24). */}
+      {message && <Banner message={message} onClose={() => setMessage(undefined)} />}
       <div className="nav">
         <button type="button" className="back" onClick={onBack}>
           Zurück zur Zusammenfassung

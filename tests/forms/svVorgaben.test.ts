@@ -1,21 +1,24 @@
 // SV assessment against the official examples (Tobias 2026-11-02: "prüfe, ob es Vorgabewerte gibt,
 // nach denen eine SV-Beurteilung abzulaufen hat (mit Beispielkombinationen), und erstelle auf deren
 // Basis Testfälle für automatisierte Tests der Einstufung der BGRS und PGRS"; "möglichst viele Fälle
-// und möglichst viele Tests"). Four parts:
+// und möglichst viele Tests"). Five parts:
 // 1. the cases of tests/fixtures/sv-vorgaben/*.json (Geringfügigkeits-Richtlinien, Rundschreiben,
 //    DEÜV, further sources) — each with source, facts, expected Personengruppe, Beitragsgruppen and
-//    Übergangsbereich — checked in themselves and through the engine;
+//    Übergangsbereich — checked in themselves; whether the app agrees is checked case by case in every
+//    form version by the case collection (tests/faelle/), here as a whole;
 // 2. variations of the official cases whose outcome the law fixes (RV exemption, private KV) or that
 //    must not change anything (hourly wage with the same expected month);
 // 3. limits of 2026 to the cent;
-// 4. docs/sv-vorgaben/: every case with its source, expectation and the app's proposal.
+// 4. cases from the audits of December 2026, each with its reason above it: converted pay (bAV), a
+//    one-off payment in a job of less than twelve months, two short-term jobs subject to insurance,
+//    gaps that left a proposal without a check (Werkstudent, further Minijob that lifts the main job
+//    above the JAEG, voluntary internship without pay);
+// 5. docs/sv-vorgaben/: every case with its source, expectation and the app's proposal.
 // Fictitious persons. Not legal advice.
-import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { ANLAGE_16 } from '../support/anlage16';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
-import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, formVersion, readJson, registeredFrom } from '../support/formFiles';
 import {
   actual,
   assess,
@@ -30,32 +33,18 @@ import {
   type Assessment,
   type Expected,
 } from '../support/svCase';
+import {
+  DEVIATION_GROUPS,
+  EXAMPLE_FILES,
+  EXAMPLES,
+  KNOWN_DEVIATIONS,
+  type Example,
+} from '../support/svExamples';
 
-const FIXTURE_DIR = fileURLToPath(new URL('../fixtures/sv-vorgaben/', import.meta.url));
 const PROOF = ['am Original geprüft', 'abgeleitet', 'nicht verifiziert'] as const;
 
-interface Case {
-  file: string;
-  id: string;
-  titel: string;
-  quelle: { dokument: string; fundstelle: string; kurz: string; url?: string };
-  sachverhalt: string;
-  pruefstatus: Record<string, string>;
-  erwartet: Expected;
-  person: Answers;
-  arbeitgeber: Answers;
-  nichtAbbildbar?: string;
-  angepasst?: string;
-  hinweis?: string;
-}
-
-const FILES = readdirSync(FIXTURE_DIR)
-  .filter((name) => name.endsWith('.json'))
-  .sort();
-const CASES: Case[] = FILES.flatMap((file) => {
-  const raw = readJson(join(FIXTURE_DIR, file)) as { faelle: Omit<Case, 'file'>[] };
-  return raw.faelle.map((c) => ({ ...c, file }));
-});
+type Case = Example;
+const CASES = EXAMPLES;
 const MAPPABLE = CASES.filter((c) => c.nichtAbbildbar === undefined);
 const RESULTS = new Map(CASES.map((c) => [c.id, assess(c.person, c.arbeitgeber)] as const));
 const resultOf = (c: Case): Assessment => {
@@ -63,29 +52,6 @@ const resultOf = (c: Case): Assessment => {
   if (!found) throw new Error(c.id);
   return found;
 };
-
-interface Deviation {
-  /** What the app proposes today. */
-  app: Partial<Record<Aspect, string>>;
-  gruppe: keyof typeof GROUPS;
-}
-
-// Why the app differs from an official example; open for Tobias' decision (2026-11-02). A fix of
-// the definition makes the test fail until the entry is removed here.
-const GROUPS = {
-  A: 'Kurzfristige Aushilfe: Zeitgrenzen, Regelmäßigkeit und Vorbeschäftigungen wirken nicht auf den Vorschlag',
-  B: 'Berufsmäßigkeit: Entgelte anderer kurzfristiger Beschäftigungen werden nicht mitgerechnet',
-  C: 'Werkstudenten und freiwillige Praktika: 20-Stunden-Grenze und Vorrang von 109/110 fehlen',
-  D: 'Versorgungswerk im Minijob: Minijob-Regel der RV steht vor der Versorgungswerk-Regel',
-  E: 'JAEG bei mehreren Beschäftigungen: erster Minijob wird mitgezählt, KV im zweiten Minijob',
-  F: 'Summe für den Übergangsbereich: zählt nicht nur versicherungspflichtige Entgelte, Ausschlüsse fehlen',
-  G: 'Entgeltumwandlung senkt das Entgelt für die Minijob-Grenze nicht',
-  H: 'Ausbildung oder Praktikum ohne Arbeitsentgelt: keine Antwort „ohne Entgelt“',
-  I: 'Eingang des Befreiungsantrags nach dem Beginnmonat verschiebt die Befreiung nicht',
-  K: 'Studierende in einer als Minijob oder versicherungspflichtig gewählten Beschäftigung: Werkstudentenprivileg nicht geprüft (Wochenstunden nur bei „Werkstudent“ gefragt)',
-} as const;
-
-const KNOWN_DEVIATIONS: Record<string, Deviation> = {};
 
 /** The aspects in which the app differs from the expectation, with the app's value. */
 function deviationsOf(c: Case): Partial<Record<Aspect, string>> {
@@ -102,7 +68,7 @@ function deviationsOf(c: Case): Partial<Record<Aspect, string>> {
 
 describe('the official cases themselves', () => {
   it('come from at least one file and have unique ids', () => {
-    expect(FILES.length).toBeGreaterThan(0);
+    expect(EXAMPLE_FILES.length).toBeGreaterThan(0);
     const ids = CASES.map((c) => c.id);
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
@@ -155,10 +121,11 @@ describe('the official cases themselves', () => {
     },
   );
 
-  // Builds a questionnaire per case (248+); flaked at 5 s in parallel full runs (2026-11-03).
-  it('records every known deviation for an existing, mappable case', { timeout: 30_000 }, () => {
+  it('records every known deviation for an existing, mappable case', () => {
     const ids = new Set(MAPPABLE.map((c) => c.id));
     expect(Object.keys(KNOWN_DEVIATIONS).filter((id) => !ids.has(id))).toEqual([]);
+    const causes = Object.values(KNOWN_DEVIATIONS).map((d) => d.gruppe);
+    expect(causes.filter((gruppe) => !(gruppe in DEVIATION_GROUPS))).toEqual([]);
   });
 
   // A household Minijob (GFR-29) and an unständige Beschäftigung (BA-01) are excluded, not guessed.
@@ -172,48 +139,19 @@ describe('the official cases themselves', () => {
 });
 
 describe('the app on the official cases', () => {
-  const cases = MAPPABLE.map((c) => [c.id, c.titel, c] as const);
-
-  it.each(cases)('%s (%s): proposes Personengruppe and Beitragsgruppen', (_id, _t, c) => {
-    const r = resultOf(c);
-    expect(r.pgr?.status, r.pgr?.reason).toBe('proposed');
-    expect(r.bgr?.status, r.bgr?.reason).toBe('proposed');
-  });
-
-  // An answer the form does not ask would silently leave the case incomplete.
-  it.each(cases)('%s (%s): the form asks every answer of the case', (_id, _t, c) => {
-    expect(resultOf(c).skipped).toEqual([]);
-  });
-
-  for (const [aspect, label] of [
-    ['pgr', 'Personengruppe'],
-    ['bgr', 'Beitragsgruppen'],
-    ['uebergang', 'Übergangsbereich'],
-  ] as const) {
-    const withAspect = cases.filter(([, , c]) => wanted(c.erwartet)[aspect] !== undefined);
-    it.each(withAspect)(`%s (%s): ${label} as in the source`, (id, _t, c) => {
-      const known = KNOWN_DEVIATIONS[id]?.app[aspect];
-      const app = actual(resultOf(c))[aspect];
-      if (known === undefined) {
-        const expected = wanted(c.erwartet)[aspect] ?? '';
-        expect(aspect === 'bgr' ? masked(app, expected) : app).toBe(expected);
-      } else {
-        // Known and open: the app must still say exactly this, so any change is noticed.
-        expect(app).toBe(known);
-      }
-    });
-  }
-
   it.each(CASES.map((c) => [c.id, c] as const))(
     '%s: the app proposes keys DEÜV Anlage 16 allows',
     (_id, c) => {
       const { pgr, bgr } = actual(resultOf(c));
-      if (pgr === '–' || bgr.includes('?')) return;
-      const allowed = ANLAGE_16[pgr];
-      expect(allowed, `Personengruppe ${pgr}`).toBeDefined();
-      [...bgr].forEach((digit, i) => {
-        expect(allowed?.[i], `${DIGITS[i] ?? ''} ${digit} bei ${pgr}`).toContain(digit);
-      });
+      // Without a proposed Personengruppe there is nothing to compare; an open digit is left out.
+      const allowed = pgr === '–' ? [] : ANLAGE_16[pgr];
+      expect(allowed, `Personengruppe ${pgr} not in the table`).toBeDefined();
+      const wrong = [...bgr].flatMap((digit, i) =>
+        allowed?.length === 0 || digit === '?' || allowed?.[i]?.includes(digit)
+          ? []
+          : [`${DIGITS[i] ?? ''} ${digit} bei ${pgr}`],
+      );
+      expect(wrong).toEqual([]);
     },
   );
 
@@ -873,7 +811,8 @@ describe('bAV "beides" with two contracts', () => {
 });
 
 // Audit 2026-12-23: the same blank subsidy at the JAEG. The rule „über der JAEG“ did not hold with
-// the contract taken off, and its doubt was lost: KV 1 without a check instead of 9.
+// the contract taken off, and its doubt was lost: KV 1 without a check, although it is 9 when the
+// subsidy covers the whole contribution. Now KV 1 asks for a check.
 describe('bAV "beides" with a blank subsidy near the JAEG', () => {
   const personalfragebogen120 = registeredFrom(
     readJson(join(FORMS_DIR, 'personalfragebogen', '1.2.0.json')),
@@ -1175,6 +1114,225 @@ describe('bAV at the Geringverdienergrenze', () => {
   });
 });
 
+// Audit 2026-12-24: a job fixed in advance to less than twelve months has the limit of its months only
+// (GfR 2026 B 2.2.1, example 7c); the pay tests spread a one-off payment over twelve months. Where
+// the shorter time gives another value, the proposal asks for a check and names that value.
+describe('a one-off payment in a job of less than twelve months', () => {
+  const NOTE = 'auf die Monate der Beschäftigung verteilt';
+  const urlaubsgeld = (betrag: string): Answers => ({
+    agEinmalzahlungen: [
+      { rowId: 'r1', ezArt: 'urlaubsgeld', ezBetrag: betrag, ezMonat: '07', ezAnspruch: true },
+    ],
+  });
+  const until = (bis: string): Answers => ({ agBefristet: true, agBefristetBis: bis });
+  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0'].map((version) =>
+    formVersion('personalfragebogen', version),
+  );
+
+  it.each(FORMS.map((form) => [form.definition.version, form] as const))(
+    'asks for a check above the limit of the months (Personalfragebogen %s)',
+    (_version, form) => {
+      // 5 × 590 + 150 = 3.100 € against 5 × 603 = 3.015 €; over twelve months 7.230 € against 7.236 €.
+      const r = assess(
+        person('minijob'),
+        employer('minijob', monthly('590.00'), {
+          ...urlaubsgeld('150.00'),
+          ...until('2026-07-31'),
+        }),
+        form,
+      );
+      expect(r.pgr).toMatchObject({ value: '109', check: true });
+      expect(r.pgr?.detail.join(' ')).toContain(`${NOTE} (5 Monate`);
+      expect(r.pgr?.detail.join(' ')).toContain('ergibt sich „101“');
+      expect(r.bgr).toMatchObject({ value: '6100', check: true });
+      expect(r.uebergang).toMatchObject({ value: '0', check: true });
+      expect(r.uebergang?.detail.join(' ')).toContain('ergibt sich „1“');
+    },
+  );
+
+  it('asks for a check at the upper edge of the Übergangsbereich', () => {
+    // (5 × 1.950 + 500) / 5 = 2.050 €.
+    const r = assess(
+      person('festeStelle'),
+      employer('svpflichtig', monthly('1950.00'), {
+        ...urlaubsgeld('500.00'),
+        ...until('2026-07-31'),
+      }),
+    );
+    expect(r.uebergang).toMatchObject({ value: '1', check: true });
+    expect(r.pgr).toMatchObject({ value: '101', check: false });
+  });
+
+  it.each([
+    ['exactly the limit of five months', '590.00', '65.00', '2026-07-31'],
+    ['twelve months', '590.00', '150.00', '2027-02-28'],
+    ['no one-off payment', '603.00', '0.00', '2026-07-31'],
+  ])('asks for no check: %s', (_label, pay, betrag, bis) => {
+    const r = assess(
+      person('minijob'),
+      employer('minijob', monthly(pay), { ...urlaubsgeld(betrag), ...until(bis) }),
+    );
+    expect(r.pgr).toMatchObject({ value: '109', check: false });
+    expect(r.uebergang).toMatchObject({ value: '0', check: false });
+  });
+
+  it('leaves the JAEG in the yearly view', () => {
+    // 12 × 6.400 + 400 = 77.200 € stays below 77.400 €; spread over five months it would not.
+    const r = assess(
+      person('festeStelle'),
+      employer('svpflichtig', monthly('6400.00'), {
+        ...urlaubsgeld('400.00'),
+        ...until('2026-07-31'),
+      }),
+    );
+    expect(r.bgr).toMatchObject({ value: '1111', check: false });
+  });
+});
+
+// Audit 2026-12-24, GfR 2026 example 4d, employer B: two short-term jobs of a person who is berufsmäßig,
+// 440 € and 600 €. Both are subject to insurance, so their 1.040 € lie in the Übergangsbereich; the app
+// left the other one out and said 0 for „über 2.000 €“, without a check.
+describe('two short-term jobs that are subject to insurance together', () => {
+  const official = CASES.find((c) => c.id === 'GFR-04dB');
+  const withOther = (pay: string) =>
+    assess(
+      {
+        ...official?.person,
+        weitereJobs: (official?.person?.weitereJobs as Answers[]).map((row) => ({
+          ...row,
+          jobEntgeltMonat: pay,
+        })),
+      },
+      official?.arbeitgeber ?? {},
+    );
+
+  it('proposes the Übergangsbereich with a check', () => {
+    const { pgr, uebergang } = withOther('600.00');
+    expect(pgr).toMatchObject({ value: '101', check: true });
+    expect(uebergang).toMatchObject({ value: '1', check: true });
+    expect(uebergang?.detail.join(' ')).toContain('1.040,00 € im Monat');
+  });
+
+  it('says 0 above 2.000 € together and for a job that is short-term after all', () => {
+    expect(withOther('1600.00').uebergang).toMatchObject({ value: '0' });
+    // 440 + 100 € stay within the Minijob limit: 110.
+    const within = withOther('100.00');
+    expect(within.pgr).toMatchObject({ value: '110' });
+    expect(within.uebergang).toMatchObject({ value: '0' });
+  });
+});
+
+// Audit 2026-12-24: proposals that rested on something not looked at stood without „prüfen“.
+describe('gaps that left a proposal without a check', () => {
+  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0'].map((version) =>
+    formVersion('personalfragebogen', version),
+  );
+  const eachForm = it.each(FORMS.map((form) => [form.definition.version, form] as const));
+  const job = (rowId: string, jobArt: string, pay: string, more: Answers = {}): Answers => ({
+    rowId,
+    jobArbeitgeber: 'Anderer Betrieb',
+    jobArt,
+    jobSeit: '2025-01-01',
+    jobEntgeltMonat: pay,
+    ...more,
+  });
+
+  eachForm(
+    'semester breaks only, but over 20 hours elsewhere this year (RS Studenten Tz. A 1.2.4 b, d; Personalfragebogen %s)',
+    (_version, form) => {
+      const breaks = (ueber20hJahr: boolean) =>
+        assess(
+          { ...STUDENT, ueber20hJahr },
+          employer('werkstudent', monthly('2800.00'), {
+            agBeschaeftigungsbeginn: '2026-07-10',
+            agNurSemesterferien: true,
+            agBefristet: true,
+            agBefristetBis: '2026-10-14',
+          }),
+          form,
+        );
+      // The rule of the Personengruppe has no test in the frozen versions: only the digits can ask.
+      const { pgr, bgr } = breaks(true);
+      expect(pgr).toMatchObject({ value: '106' });
+      expect(bgr).toMatchObject({ value: '0100', check: true });
+      expect(bgr?.detail.join(' ')).toContain('mehr als 26 Wochen im Jahr beenden es');
+      expect(breaks(false).bgr).toMatchObject({ value: '0100', check: false });
+    },
+  );
+
+  eachForm(
+    'a Werkstudent whose other job names no hours (RS Studenten Tz. A 1.2.4 a; Personalfragebogen %s)',
+    (_version, form) => {
+      const next = (more: Answers) =>
+        assess(
+          {
+            ...STUDENT,
+            weitereBeschaeftigung: true,
+            weitereJobs: [job('r1', 'svpflichtig', '1500.00', more)],
+          },
+          werkstudent('15', { agMonatsentgelt: '1100.00' }),
+          form,
+        );
+      const open = next({});
+      expect(open.pgr).toMatchObject({ value: '106', check: true });
+      expect(open.bgr).toMatchObject({ value: '0100', check: true });
+      expect(open.pgr?.detail.join(' ')).toContain('Stunden einer anderen Beschäftigung fehlen');
+      expect(next({ jobStundenWoche: '5.00' }).pgr).toMatchObject({ value: '106', check: false });
+      expect(next({ jobStundenWoche: '10.00' }).pgr).toMatchObject({ value: '101' });
+    },
+  );
+
+  eachForm(
+    'a further Minijob that lifts the main job above the JAEG only with its bonus (GfR B 2.2.2.8; Personalfragebogen %s)',
+    (_version, form) => {
+      const further = (betrag: string) =>
+        assess(
+          {
+            ...person('minijob'),
+            weitereBeschaeftigung: true,
+            weitereJobs: [
+              job('r1', 'svpflichtig', '6300.00', { jobSeit: '2020-01-01' }),
+              job('r2', 'minijob', '20.00'),
+            ],
+          },
+          employer('minijob', monthly('100.00'), {
+            ...weihnachtsgeld(betrag, true),
+            agUeberJaeg: true,
+            agFirmenzahler: 'firmenzahler',
+          }),
+          form,
+        );
+      // 75.600 + 1.200 + 1.000 = 77.800 € > 77.400 €; the first Minijob does not count.
+      expect(further('1000.00').bgr).toMatchObject({ value: '1101', check: true });
+      expect(further('1000.00').bgr?.detail.join(' ')).toContain('77.800,00 € im Jahr');
+      // 77.400 € exactly is not above the JAEG.
+      expect(further('600.00').bgr?.detail.join(' ')).not.toContain('erst mit diesem Minijob');
+    },
+  );
+
+  eachForm(
+    'a voluntary internship without pay is no Minijob to report (RS Studenten, overview 4; Personalfragebogen %s)',
+    (_version, form) => {
+      const praktikum = (betrag: string) =>
+        assess(
+          { ...person('praktikum'), status: 'schulende' },
+          employer('praktikum', monthly(betrag), {
+            agPraktikumArt: 'freiwillig',
+            agBefristet: true,
+            agBefristetBis: '2026-08-31',
+          }),
+          form,
+        );
+      const unpaid = praktikum('0.00');
+      expect(unpaid.pgr).toMatchObject({ value: '109', check: true });
+      expect(unpaid.bgr).toMatchObject({ value: '6100', check: true });
+      expect(unpaid.pgr?.detail.join(' ')).toContain('Kein Arbeitsentgelt');
+      expect(praktikum('300.00').pgr).toMatchObject({ value: '109', check: false });
+      expect(praktikum('300.00').bgr).toMatchObject({ value: '6100', check: false });
+    },
+  );
+});
+
 const PROOF_SHORT: Record<string, string> = {
   'am Original geprüft': 'O',
   abgeleitet: 'A',
@@ -1219,7 +1377,7 @@ function report(): string {
   const mappable = MAPPABLE.length;
   const open = Object.keys(KNOWN_DEVIATIONS).length;
   lines.push(
-    `${CASES.length} Fälle aus ${FILES.length} Datei(en): ${mappable} abbildbar, ${CASES.length - mappable} nicht abbildbar; ` +
+    `${CASES.length} Fälle aus ${EXAMPLE_FILES.length} Datei(en): ${mappable} abbildbar, ${CASES.length - mappable} nicht abbildbar; ` +
       `${mappable - open} gleich, ${open} abweichend. ${VARIANTS.length} abgeleitete Varianten, ${LIMITS.length} Grenzfälle.`,
     '',
     '| ID | Quelle | Sachverhalt | Erwartet | Belegt | App | Ergebnis |',
@@ -1239,7 +1397,7 @@ function report(): string {
   }
   lines.push('', '## Abweichungen', '');
   if (open === 0) lines.push('Keine.');
-  for (const [gruppe, text] of Object.entries(GROUPS)) {
+  for (const [gruppe, text] of Object.entries(DEVIATION_GROUPS)) {
     const ids = Object.entries(KNOWN_DEVIATIONS).filter(([, d]) => d.gruppe === gruppe);
     if (ids.length === 0) continue;
     lines.push(`- **${gruppe} – ${text}:** ${ids.map(([id]) => id).join(', ')}`);

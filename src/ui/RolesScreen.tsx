@@ -8,10 +8,16 @@ import {
   requirementText,
   transmissionBlockers,
 } from '../logic/requirements';
-import { roleStates, takeOverOffered, type RoleState, type Session } from '../logic/session';
+import {
+  allPartsDone,
+  roleStates,
+  takeOverOffered,
+  type RoleState,
+  type Session,
+} from '../logic/session';
 import type { TransferOffer } from '../logic/transferLink';
-import { Banner, Card, FormScope } from './common';
-import { useProtection } from './useProtection';
+import { Banner, Card, FormScope, READING_TEXT } from './common';
+import { useProtection, type MadePdf } from './useProtection';
 import { TransferLinkSection } from './TransferLinkSection';
 
 interface Props {
@@ -22,8 +28,13 @@ interface Props {
   onDiscardDraft: (role: string) => void;
   onSaveInterim: () => void;
   onTakeOver: (file: File) => void;
+  /** A file for the takeover is being read. */
+  takingOver: boolean;
   onPdf: (password: string | undefined) => void;
   pdfBusy: boolean;
+  /** The PDF of exactly this state, once it has been made and while it is at hand. */
+  madePdf: MadePdf | undefined;
+  onProtectionChosen: (password: string | undefined) => void;
   onClose: () => void;
   onDiscard: () => void;
   transfer: TransferOffer;
@@ -45,6 +56,16 @@ const PREFILL_LABEL: Readonly<Record<RoleState['state'], string>> = {
   signed: 'vorbelegt',
 };
 
+/** A role's state in words; a draft over a completed version is the new one, not that version. */
+function stateText({ role, state, version }: RoleState): string {
+  const prefills = role.prefills === true;
+  if (state === 'draft' && version !== undefined) {
+    return `neue ${prefills ? 'Vorbelegung' : 'Fassung'} begonnen, nicht abgeschlossen (abgeschlossen: Fassung ${version})`;
+  }
+  const label = (prefills ? PREFILL_LABEL : STATE_LABEL)[state];
+  return version === undefined ? label : `${label} (Fassung ${version})`;
+}
+
 export function RolesScreen(props: Props) {
   const {
     session,
@@ -54,15 +75,18 @@ export function RolesScreen(props: Props) {
     onDiscardDraft,
     onSaveInterim,
     onTakeOver,
+    takingOver,
     onPdf,
     pdfBusy,
+    madePdf,
+    onProtectionChosen,
     onClose,
     onDiscard,
     transfer,
     onLinkCopied,
   } = props;
   const input = useRef<HTMLInputElement>(null);
-  const protection = useProtection();
+  const protection = useProtection(madePdf, onProtectionChosen);
   const states = roleStates(session);
   const blockers = transmissionBlockers(session.questionnaire, session.form);
   const gaps = completenessGaps(session.questionnaire, session.form).filter(
@@ -74,8 +98,9 @@ export function RolesScreen(props: Props) {
     <>
       <Card title="Wer füllt jetzt aus?">
         <p className="muted">
-          Wählen Sie Ihre Rolle. Ein abgeschlossener Teil lässt sich danach nur noch als neue
-          Fassung ändern.
+          Wählen Sie Ihre Rolle. Einen abgeschlossenen Teil können Sie zurücknehmen, solange ihn
+          noch keine andere Stelle bestätigt hat; danach lässt er sich nur noch als neue Fassung
+          ändern.
         </p>
         <ul className="roles">
           {states.map((state) => {
@@ -90,8 +115,7 @@ export function RolesScreen(props: Props) {
                     {/* Only once decided: while it depends on another part it is still open. */}
                     {notNeeded && state.requirement.reason !== 'pending'
                       ? 'nicht nötig'
-                      : (state.role.prefills === true ? PREFILL_LABEL : STATE_LABEL)[state.state]}
-                    {state.version !== undefined ? ` (Fassung ${state.version})` : ''}
+                      : stateText(state)}
                   </span>
                   {note && <p className="muted">{note}</p>}
                 </div>
@@ -138,8 +162,8 @@ export function RolesScreen(props: Props) {
           <div className="take-over">
             <p className="muted">
               Liegt schon ein anderer Fragebogen mit denselben Angaben vor? Seine Angaben lassen
-              sich in die noch offenen Teile übernehmen – nur in leere Felder, und alles bleibt zu
-              prüfen und zu unterschreiben.
+              sich in die noch offenen Teile übernehmen – nur in Felder, die leer oder nur vorbelegt
+              sind, und alles bleibt zu prüfen und zu unterschreiben.
             </p>
             <input
               ref={input}
@@ -157,6 +181,9 @@ export function RolesScreen(props: Props) {
             <button type="button" onClick={() => input.current?.click()}>
               Angaben aus einer anderen Datei übernehmen …
             </button>
+            <p role="status" className="muted">
+              {takingOver ? READING_TEXT : ''}
+            </p>
           </div>
         )}
       </Card>
@@ -196,8 +223,9 @@ export function RolesScreen(props: Props) {
           <button
             type="button"
             className="primary"
-            disabled={!anySealed || blockers.length > 0 || pdfBusy}
-            onClick={() => protection.withProtection(onPdf)}
+            disabled={!anySealed || blockers.length > 0}
+            aria-disabled={pdfBusy}
+            onClick={() => !pdfBusy && protection.withProtection(onPdf)}
           >
             {pdfBusy ? 'PDF wird erstellt …' : 'PDF erstellen'}
           </button>
@@ -210,6 +238,7 @@ export function RolesScreen(props: Props) {
         </div>
         <TransferLinkSection
           transfer={transfer}
+          recipient={allPartsDone(session) ? session.form.definition.recipient.label : undefined}
           choice={protection.choice}
           onRequest={() => protection.withProtection(() => undefined)}
           onLinkCopied={onLinkCopied}

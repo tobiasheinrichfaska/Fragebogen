@@ -1,0 +1,733 @@
+{
+  "titel": "Studierende: 20 Stunden in der Woche",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Rundschreiben Studenten und Praktikanten, Tz. A 1.2.4"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Studentin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Studentin mit einer anderen Stelle": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Firma 1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2020-01-01",
+            "jobEntgeltMonat": "400.00",
+            "jobStundenWoche": "7.00"
+          }
+        ]
+      }
+    },
+    "Werkstudentenjob": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "freiwilliges Praktikum bis Dezember": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    },
+    "Teilzeitstelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe März und April": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-SW-01",
+      "titel": "Werkstudentin mit 18 Stunden",
+      "sachverhalt": "Ob die Studentin daneben selbständig arbeitet, fragt der Fragebogen nicht. Die Stunden zählen aber für die 20-Stunden-Grenze; der Hinweis sagt es.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "studierendeSelbstaendig": {
+            "nennt": ["selbständigen Tätigkeit"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SW-02",
+      "titel": "Freiwilliges Praktikum einer Studentin mit 18 Stunden",
+      "sachverhalt": "Ob die Studentin daneben selbständig arbeitet, fragt der Fragebogen nicht. Die Stunden zählen aber für die 20-Stunden-Grenze; der Hinweis sagt es.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Dezember"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "studierendeSelbstaendig": {
+            "nennt": ["selbständigen Tätigkeit"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SW-03",
+      "titel": "Versicherungspflichtig genannte Stelle einer Studentin mit 18 Stunden",
+      "sachverhalt": "Ob die Studentin daneben selbständig arbeitet, fragt der Fragebogen nicht. Die Stunden zählen aber für die 20-Stunden-Grenze; der Hinweis sagt es.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "studierendeSelbstaendigArbeitszeit": {
+            "nennt": ["selbständigen Tätigkeit"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SW-04",
+      "titel": "Werkstudentin nur in den Semesterferien",
+      "sachverhalt": "In den Semesterferien kommt es auf die Stunden nicht an: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob",
+          "antworten": {
+            "agNurSemesterferien": true
+          },
+          "ohne": ["agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106"
+          }
+        },
+        "keineHinweise": ["studierendeSelbstaendig", "studierendeSelbstaendigArbeitszeit"]
+      }
+    },
+    {
+      "id": "PF-SW-05",
+      "titel": "Studentin im Minijob",
+      "sachverhalt": "Im Minijob kommt es auf die Stunden nicht an: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          }
+        },
+        "keineHinweise": ["studierendeSelbstaendig", "studierendeSelbstaendigArbeitszeit"]
+      }
+    },
+    {
+      "id": "PF-SW-06",
+      "titel": "Arbeitnehmerin, keine Studentin",
+      "sachverhalt": "Der Hinweis zu den Stunden einer selbständigen Tätigkeit gilt nur für Studierende: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false,
+            "nennt": ["2.500,00 €"]
+          }
+        },
+        "keineHinweise": [
+          "weitereBeschaeftigungAusland",
+          "studierendeSelbstaendig",
+          "studierendeSelbstaendigArbeitszeit"
+        ]
+      }
+    },
+    {
+      "id": "PF-SW-07",
+      "titel": "Werkstudentin mit 600 € und 600 € Bonus im Jahr",
+      "sachverhalt": "Mit dem Bonus liegt das Entgelt über der Geringfügigkeitsgrenze: kein Minijob, der Hinweis kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "bonus",
+                "ezBetrag": "600.00",
+                "ezMonat": "12",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "studierendeSelbstaendig": true
+        },
+        "keineHinweise": ["studierendeSelbstaendigArbeitszeit"]
+      }
+    },
+    {
+      "id": "PF-SW-08",
+      "titel": "Stelle einer Studentin mit 600 € und 600 € Bonus im Jahr",
+      "sachverhalt": "Wie bei der Werkstudentin, mit dem Hinweis für andere Stellen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "bonus",
+                "ezBetrag": "600.00",
+                "ezMonat": "12",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "studierendeSelbstaendigArbeitszeit": true
+        },
+        "keineHinweise": ["studierendeSelbstaendig"]
+      }
+    },
+    {
+      "id": "PF-SW-09",
+      "titel": "Werkstudentin ab März 2027 mit 620 €",
+      "sachverhalt": "2027 liegt die Geringfügigkeitsgrenze bei 633 €: ein Minijob, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-03-01",
+            "agMonatsentgelt": "620.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          }
+        },
+        "keineHinweise": ["studierendeSelbstaendig", "studierendeSelbstaendigArbeitszeit"]
+      }
+    },
+    {
+      "id": "PF-SW-10",
+      "titel": "Stelle einer Studentin ab März 2027 mit 620 €",
+      "sachverhalt": "2027 liegt die Geringfügigkeitsgrenze bei 633 €: ein Minijob, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-03-01",
+            "agMonatsentgelt": "620.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          }
+        },
+        "keineHinweise": ["studierendeSelbstaendig", "studierendeSelbstaendigArbeitszeit"]
+      }
+    },
+    {
+      "id": "PF-SW-11",
+      "titel": "Werkstudentin für zwei Monate",
+      "sachverhalt": "Kurzfristig: Auf die Stunden kommt es nicht an, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110"
+          }
+        },
+        "keineHinweise": ["studierendeSelbstaendig", "studierendeSelbstaendigArbeitszeit"]
+      }
+    },
+    {
+      "id": "PF-SW-12",
+      "titel": "Aushilfe einer Studentin für zwei Monate",
+      "sachverhalt": "Kurzfristig: Auf die Stunden kommt es nicht an, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März und April"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110"
+          }
+        },
+        "keineHinweise": ["studierendeSelbstaendig", "studierendeSelbstaendigArbeitszeit"]
+      }
+    },
+    {
+      "id": "PF-SW-13",
+      "titel": "Werkstudentenjob bis 31.07., erst mit einer anderen Stelle über 20 Stunden",
+      "sachverhalt": "18 Stunden hier und 7 in einer anderen Stelle sind zusammen 25. Liegen die Stunden über 20 am Wochenende, abends oder nachts, bleibt es bei 106. Wann sie liegen, ist offen: 101 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit einer anderen Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["erst mit einer anderen Beschäftigung; wann diese Stunden liegen"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["nicht überwiegend"]
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Begründung behauptete außerdem „nicht überwiegend am Wochenende“, obwohl das niemand gefragt wurde.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true,
+                "nennt": ["erst mit einer anderen Beschäftigung; wann diese Stunden liegen"]
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-SW-14",
+      "titel": "Freiwilliges Praktikum bis 31.07., erst mit einer anderen Stelle über 20 Stunden",
+      "sachverhalt": "18 Stunden hier und 7 in einer anderen Stelle sind zusammen 25. Auch im Praktikum ist zu klären, wann sie liegen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit einer anderen Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Dezember",
+          "antworten": {
+            "agBefristet": true,
+            "agPraktikumBis": "2026-07-31",
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SW-15",
+      "titel": "Unbefristet, erst mit einer anderen Stelle über 20 Stunden",
+      "sachverhalt": "18 Stunden hier und 7 in einer anderen Stelle sind zusammen 25. Unbefristet gilt die Ausnahme für höchstens 26 Wochen nicht: 101, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit einer anderen Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SW-16",
+      "titel": "Bis Dezember befristet, erst mit einer anderen Stelle über 20 Stunden",
+      "sachverhalt": "18 Stunden hier und 7 in einer anderen Stelle sind zusammen 25. Mehr als 26 Wochen: Die Ausnahme gilt nicht, 101 ohne „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit einer anderen Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SW-17",
+      "titel": "18 Stunden hier und 2 anderswo",
+      "sachverhalt": "Genau 20 Stunden sind noch erlaubt: 106, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit einer anderen Stelle",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Firma 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "400.00",
+                "jobStundenWoche": "2.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SW-18",
+      "titel": "25 Stunden hier, nicht am Wochenende oder abends",
+      "sachverhalt": "Der Arbeitgeber sagt, dass die Stunden nicht überwiegend in Randzeiten liegen: 101, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob",
+          "antworten": {
+            "agBefristet": true,
+            "agVorlesungszeitStunden": "25.00",
+            "agRandzeiten": false,
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SW-19",
+      "titel": "25 Stunden hier, die über 20 in Randzeiten",
+      "sachverhalt": "Bis 31.07. befristet und in Randzeiten: 106, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob",
+          "antworten": {
+            "agBefristet": true,
+            "agVorlesungszeitStunden": "25.00",
+            "agRandzeiten": true,
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-SW-20",
+      "titel": "25 Stunden hier in Randzeiten, dazu 7 anderswo",
+      "sachverhalt": "Das Rundschreiben beschreibt die Ausnahme nur für eine einzelne Beschäftigung: 106 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit einer anderen Stelle"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob",
+          "antworten": {
+            "agBefristet": true,
+            "agVorlesungszeitStunden": "25.00",
+            "agRandzeiten": true,
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["beschreibt das Rundschreiben für eine"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

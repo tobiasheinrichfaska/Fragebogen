@@ -1,139 +1,33 @@
 // Austritt draft 0.1.0, audit findings of 2026-12-02: the date of a Kündigung only on paper, further
-// check hints, a reference and the bounds of the end date. Fictitious data.
+// references and the bounds of the end date; later audit findings follow. The cases stand in
+// tests/faelle/austritt/; here are the texts, the definition and the takeover from another form.
 import { join } from 'node:path';
 import { missingRequired } from '../../src/logic/form';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
-import { checkHints } from '../../src/logic/hints';
 import type { Questionnaire } from '../../src/logic/model';
+import { prefillFrom } from '../../src/logic/prefill';
 import {
   createQuestionnaire,
   currentPart,
   setValue,
   startPart,
 } from '../../src/logic/questionnaire';
-import { DRAFTS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
 const form: RegisteredForm = registeredFrom(readJson(join(DRAFTS_DIR, 'austritt', '0.1.0.json')));
 const ROLE = 'arbeitgeber';
 
-function draftWith(values: Record<string, unknown>): Questionnaire {
-  return Object.entries(values).reduce(
-    (q, [id, value]) => ok(setValue(q, form, ROLE, id, value)),
-    ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, ROLE)),
-  );
-}
 const data = (q: Questionnaire) => currentPart(q, ROLE)?.data ?? {};
-const hintIds = (q: Questionnaire) => checkHints(q, form.definition).map((h) => h.id);
 const fieldOf = (id: string) =>
   form.definition.sections.flatMap((s) => s.fields).find((f) => f.id === id);
 const missing = (q: Questionnaire) => missingRequired(form.definition, ROLE, data(q));
 
-const KUENDIGUNG = {
-  agBeendigungsart: 'kuendigungArbeitgeber',
-  agSonderfall: 'keiner',
-  agEndeArbeitsverhaeltnis: '31.12.2026',
-};
-const BEFRISTUNG = {
-  agBeendigungsart: 'befristung',
-  agSonderfall: 'keiner',
-  agEndeArbeitsverhaeltnis: '31.12.2026',
-};
-
-describe('date of the Kündigung only for a paper one', () => {
-  it('is required only when the Kündigung was on paper', () => {
-    expect(missing(draftWith({ ...KUENDIGUNG, agKuendigungForm: 'papier' }))).toContain(
-      'agKuendigungDatum',
-    );
-    expect(missing(draftWith({ ...KUENDIGUNG, agKuendigungForm: 'anders' }))).not.toContain(
-      'agKuendigungDatum',
-    );
-  });
-
-  it('says in the texts what to enter and when to leave it empty', () => {
-    const field = fieldOf('agKuendigungDatum');
-    expect(field?.question).toBe('Datum der Kündigung (des Schreibens, sonst der Erklärung)');
-    expect(field?.help).toBe('Bei mündlicher Kündigung leer lassen');
-    expect(field?.required).toBe(false);
-  });
-
-  it('keeps the follow-up rules quiet while the date is empty', () => {
-    const q = draftWith({
-      ...KUENDIGUNG,
-      agKuendigungForm: 'anders',
-      agKuendigungZugang: '20.11.2026',
-    });
-    expect(hintIds(q)).not.toContain('schreibenNachZugang');
-    expect(hintIds(q)).not.toContain('abmahnungNachKuendigung');
-  });
-});
-
-describe('a new version is needed also for the open answers of the end', () => {
-  const settled = { ...KUENDIGUNG, agResturlaubTage: '0', agUrlaubGenommenTage: '0' };
-  it('stays quiet when everything else is settled', () => {
-    expect(hintIds(draftWith(settled))).not.toContain('neueFassungNoetig');
-  });
-  it.each(['agEntgeltUeberEnde', 'agVorruhestand'])('%s = offen', (id) => {
-    expect(hintIds(draftWith({ ...settled, [id]: 'offen' }))).toContain('neueFassungNoetig');
-  });
-});
-
-describe('the end later than the end of the fixed term', () => {
-  it('hints when the end lies after the original end (no extension)', () => {
-    const base = { ...BEFRISTUNG, agBefristungVerlaengert: false };
-    expect(hintIds(draftWith({ ...base, agBefristungUrspruenglichBis: '30.11.2026' }))).toContain(
-      'endeNachBefristung',
-    );
-    expect(
-      hintIds(draftWith({ ...base, agBefristungUrspruenglichBis: '31.12.2026' })),
-    ).not.toContain('endeNachBefristung');
-  });
-
-  it('hints against the extended end after an extension', () => {
-    const base = {
-      ...BEFRISTUNG,
-      agBefristungUrspruenglichBis: '30.06.2026',
-      agBefristungVerlaengert: true,
-      agBefristungAbschluss: '01.01.2026',
-      agBefristungVerlaengertAm: '01.05.2026',
-    };
-    const late = hintIds(draftWith({ ...base, agBefristetBis: '30.11.2026' }));
-    expect(late).toContain('endeNachBefristungVerlaengert');
-    expect(late).not.toContain('endeNachBefristung');
-    expect(hintIds(draftWith({ ...base, agBefristetBis: '31.12.2026' }))).not.toContain(
-      'endeNachBefristungVerlaengert',
-    );
-  });
-
-  // Audit 2026-12-23: the contract names only the expected end there, a later one is normal.
-  it('says nothing for a term fixed by its purpose', () => {
-    const zweck = { ...BEFRISTUNG, agBefristungsart: 'zweck' };
-    expect(
-      hintIds(
-        draftWith({
-          ...zweck,
-          agBefristungUrspruenglichBis: '30.11.2026',
-          agBefristungVerlaengert: false,
-        }),
-      ),
-    ).not.toContain('endeNachBefristung');
-    expect(
-      hintIds(
-        draftWith({
-          ...zweck,
-          agBefristungUrspruenglichBis: '30.06.2026',
-          agBefristungVerlaengert: true,
-          agBefristungAbschluss: '01.01.2026',
-          agBefristungVerlaengertAm: '01.05.2026',
-          agBefristetBis: '30.11.2026',
-        }),
-      ),
-    ).not.toContain('endeNachBefristungVerlaengert');
-  });
-
-  it('says nothing for another kind of ending', () => {
-    expect(hintIds(draftWith(KUENDIGUNG))).not.toContain('endeNachBefristung');
-  });
+it('says in the texts what to enter and when to leave it empty', () => {
+  const field = fieldOf('agKuendigungDatum');
+  expect(field?.question).toBe('Datum der Kündigung (des Schreibens, sonst der Erklärung)');
+  expect(field?.help).toBe('Bei mündlicher Kündigung leer lassen');
+  expect(field?.required).toBe(false);
 });
 
 it('cites the Drittschuldnererklärung and the Pfändungsschutz correctly', () => {
@@ -144,16 +38,63 @@ it('cites the Drittschuldnererklärung and the Pfändungsschutz correctly', () =
 });
 
 it('bounds the end date to 2000 until 2036', () => {
-  const q = draftWith({ agBeendigungsart: 'befristung' });
   expect(fieldOf('agEndeArbeitsverhaeltnis')).toMatchObject({
     minDate: '2000-01-01',
     maxDate: '2036-12-31',
   });
-  expect(setValue(q, form, ROLE, 'agEndeArbeitsverhaeltnis', '31.12.1999')).toMatchObject({
-    ok: false,
-  });
-  expect(setValue(q, form, ROLE, 'agEndeArbeitsverhaeltnis', '01.01.2037')).toMatchObject({
-    ok: false,
-  });
-  expect(setValue(q, form, ROLE, 'agEndeArbeitsverhaeltnis', '31.12.2036').ok).toBe(true);
 });
+
+// Audit 2026-12-24: at hiring „nein“ reads „Noch nicht“, here „Nein“ — taken over, the fixed term
+// counted as never agreed in writing.
+it('asks the form of the fixed term anew instead of taking the answer given at hiring', () => {
+  const hiringForm = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.3.0.json')));
+  const hiring = Object.entries({ agBefristet: true, agBefristungSchriftlich: 'nein' }).reduce(
+    (q, [id, value]) => ok(setValue(q, hiringForm, ROLE, id, value)),
+    ok(
+      startPart(
+        createQuestionnaire('7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f', hiringForm),
+        hiringForm,
+        ROLE,
+      ),
+    ),
+  );
+  const { questionnaire } = prefillFrom(
+    createQuestionnaire(QUESTIONNAIRE_ID, form),
+    form,
+    hiring,
+    hiringForm,
+  );
+  expect(data(questionnaire).agBefristet).toBe(true);
+  expect(data(questionnaire).agBefristungSchriftlich).toBeUndefined();
+  expect(missing(questionnaire)).toContain('agBefristungSchriftlich');
+});
+
+// Audit 2026-12-24: § 22 Abs. 1 BBiG — in the probation of a training either side may give notice at
+// any time without a period; the form demanded a period of at least 1.
+describe('a dismissal in the probation of a training has no notice period', () => {
+  // A new unit needs its case in tests/faelle/austritt/kuendigung.json.
+  it('knows the units with a case of their own', () => {
+    const units = fieldOf('agKuendigungsfristEinheit')?.options?.map((o) => o.id);
+    expect(units).toEqual(['kalendertage', 'werktage', 'wochen', 'monate', 'keine']);
+  });
+
+  it('says so wherever the two weeks of an agreed probation are named', () => {
+    const notice = form.definition.infoBlocks.find((b) => b.id === 'hinweisFristen')?.text;
+    for (const text of [
+      fieldOf('agKuendigungProbezeit')?.help,
+      fieldOf('agKuendigungsfristEinheit')?.help,
+      notice,
+    ]) {
+      expect(text).toContain('§ 22 Abs. 1 BBiG');
+    }
+  });
+});
+
+// Audit 2026-12-24: Abs. 5 is the right to terminate a contract for life or over five years.
+it.each(['endeNachBefristung', 'endeNachBefristungVerlaengert'])(
+  'cites the continuation after a fixed term correctly: %s',
+  (id) => {
+    const hint = form.definition.checkHints?.find((h) => h.id === id);
+    expect(hint?.source).toBe('§ 15 Abs. 6 TzBfG');
+  },
+);

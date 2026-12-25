@@ -19,7 +19,3 @@ export function sha256Hex(data: Uint8Array | string): Sha256Hex {
 export function canonicalHash(value: unknown): Sha256Hex {
   return sha256Hex(canonicalize(value));
 }
-
-export function isSha256Hex(value: string): value is Sha256Hex {
-  return SHA256_HEX.test(value);
-}

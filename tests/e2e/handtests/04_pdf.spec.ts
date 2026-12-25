@@ -212,6 +212,18 @@ function codesBelow(maker: CanvasMaker, image: Raster, scale: number, top: numbe
   return strip(maker, image, Math.max(top, first[0] - margin(scale)), last[1] + margin(scale));
 }
 
+/**
+ * Photos of the QR pages: one per row of codes on the first page, then every further page whole.
+ * Cut by rows, so there are several photos even when all codes fit on one page (12 or 13 codes).
+ */
+function photosOf(maker: CanvasMaker, pages: readonly Raster[]): Raster[] {
+  const [firstPage, ...furtherPages] = pages;
+  if (!firstPage) throw new Error('no QR page');
+  const cuts = codeRows(firstPage, PHOTO).map(([, bottom]) => bottom + margin(PHOTO));
+  const ends = [...cuts.slice(0, -1), firstPage.height];
+  return [...ends.map((end, i) => strip(maker, firstPage, ends[i - 1] ?? 0, end)), ...furtherPages];
+}
+
 /** A "scanned" PDF: every image on a page of its own, as large as the scanned area. */
 async function scanPdf(images: readonly Raster[], scale: number, path: string): Promise<string> {
   const doc = await PDFDocument.create();
@@ -318,6 +330,19 @@ test('MT-30: the complete PDF — file name, first page, footer on every page, o
   ].map((marker) => [marker, all.indexOf(marker)] as const);
   for (const [marker, at] of order) expect(at, marker).toBeGreaterThan(-1);
   expect(order.map(([, at]) => at)).toEqual([...order.map(([, at]) => at)].sort((a, b) => a - b));
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-24: with a password it spoke of the next station and named no recipient.
+test('MT-30: the message on the complete PDF with a password names the recipient too', async ({
+  page,
+}, testInfo) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const { name } = await createPdf(page, app, testInfo, 'Mit Kennwort schützen');
+  expect(name).toMatch(/_vollstaendig\.pdf$/);
+  await expect(app.locator('.banner-success').filter({ hasText: 'PDF „' })).toContainText(
+    `PDF „${name}“ erstellt, mit Kennwort geschützt: vollständig. Bitte geben Sie die Datei selbst weiter – an: Lohnabrechnende Stelle. Das Kennwort bitte auf einem anderen Weg weitergeben als die Datei.`,
+  );
   await expectQuiet(page, found);
 });
 
@@ -585,21 +610,15 @@ test('MT-35: photos of the codes are collected until all are read', async ({ pag
   const { path } = await createPdf(page, app, testInfo);
   keepOnFailure(testInfo, path);
   const { pages, maker } = await qrPageImages(path, PHOTO);
-  const [firstPage, ...furtherPages] = pages;
-  if (!firstPage) throw new Error('no QR page');
-  const cut = belowFirstCodeRow(firstPage, PHOTO);
-  // First the top row only, then the rest: the remainder of that page and any further QR page.
-  const photos = [
-    strip(maker, firstPage, 0, cut),
-    strip(maker, firstPage, cut, firstPage.height),
-    ...furtherPages,
-  ].map((image, i) =>
+  const photos = photosOf(maker, pages).map((image, i) =>
     keepOnFailure(testInfo, savePng(image, testInfo.outputPath(`foto-${i + 1}.png`))),
   );
 
   await press(stand(app), 'Fragebogen schließen');
   const [topRow, ...rest] = photos;
   if (!topRow) throw new Error('no photo');
+  // The top row is awaited; at least two more have to follow for two reads at a time.
+  expect(rest.length).toBeGreaterThan(1);
   await openFile(page, app, topRow);
   const first = await qrProgress(app);
   expect(first.found).toBeGreaterThan(0);
@@ -620,14 +639,7 @@ test('photos of a print-out stay collected when another file comes in between', 
   const { path } = await createPdf(page, app, testInfo);
   keepOnFailure(testInfo, path);
   const { pages, maker } = await qrPageImages(path, PHOTO);
-  const [firstPage, ...furtherPages] = pages;
-  if (!firstPage) throw new Error('no QR page');
-  const cut = belowFirstCodeRow(firstPage, PHOTO);
-  const [topRow = '', ...rest] = [
-    strip(maker, firstPage, 0, cut),
-    strip(maker, firstPage, cut, firstPage.height),
-    ...furtherPages,
-  ].map((image, i) =>
+  const [topRow = '', ...rest] = photosOf(maker, pages).map((image, i) =>
     keepOnFailure(testInfo, savePng(image, testInfo.outputPath(`foto-${i + 1}.png`))),
   );
   const broken = testInfo.outputPath('kaputt.png');
@@ -638,6 +650,9 @@ test('photos of a print-out stay collected when another file comes in between', 
   await qrProgress(app);
   await openFile(page, app, broken);
   await expect(app.locator('.banner-error')).toContainText('Die Datei lässt sich nicht lesen.');
+  // A PDF that opens a questionnaire without the codes leaves them as well (audit 2026-12-24).
+  await openFile(page, app, path);
+  await press(stand(app), 'Fragebogen schließen');
   for (const photo of rest) await openFile(page, app, photo);
   await expect(app.locator('.banner').filter({ hasText: VERIFIED })).toContainText(FROM_PAPER);
 
@@ -647,13 +662,111 @@ test('photos of a print-out stay collected when another file comes in between', 
   await app
     .locator('input[type=file]')
     .first()
-    .setInputFiles([topRow, path, ...rest]);
-  await expect(app.locator('ul.inbox > li')).toHaveCount(2);
+    .setInputFiles([topRow, path, ...rest, topRow]);
+  const inbox = app.locator('ul.inbox > li');
+  await expect(inbox).toHaveCount(2);
+  // One photo too many adds nothing (audit 2026-12-25: it asked for the codes read before).
+  const reports = app.locator('.file-reports .banner');
+  const missing = reports.filter({ hasText: /QR-Codes: \d+ von/ });
+  await expect(reports.last()).toContainText('Dieser Ausdruck ist schon vollständig eingelesen');
+  await expect(missing).toHaveCount(rest.length);
+  // Once its questionnaire is taken out of the inbox, the print-out is read anew.
+  await inbox.filter({ hasText: 'foto-' }).getByRole('button', { name: 'entfernen' }).click();
+  await app.locator('input[type=file]').first().setInputFiles(topRow);
+  await expect(missing).toHaveCount(rest.length + 1);
 
   // A print-out read completely is done: the next one starts without its codes.
   await press(app, 'Zur Startseite');
   await openFile(page, app, topRow);
   await qrProgress(app);
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: the last photo was read while something else was begun; the message asked for that
+// file only, but the codes of all photos before were gone.
+test('the last photo of a print-out, refused because something was begun, completes it later', async ({
+  page,
+}, testInfo) => {
+  test.slow();
+  await page.addInitScript(() => {
+    const decode = window.createImageBitmap.bind(window) as (file: Blob) => Promise<ImageBitmap>;
+    window.createImageBitmap = (async (file: Blob) => {
+      if (file instanceof File && file.name.startsWith('langsam')) {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
+      return decode(file);
+    }) as typeof window.createImageBitmap;
+  });
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const { path } = await createPdf(page, app, testInfo);
+  keepOnFailure(testInfo, path);
+  const { pages, maker } = await qrPageImages(path, PHOTO);
+  const photos = photosOf(maker, pages).map((image, i) =>
+    keepOnFailure(testInfo, savePng(image, testInfo.outputPath(`foto-${i + 1}.png`))),
+  );
+  const last = photos.pop();
+  if (last === undefined || photos.length === 0) throw new Error('no photos');
+  const slow = testInfo.outputPath('langsam.png');
+  copyFileSync(last, slow);
+  const newOne = 'Personalfragebogen: Angaben für die Sofortmeldung';
+  const readSoFar = async () => {
+    let read = 0;
+    for (const photo of photos) {
+      await openFile(page, app, photo);
+      await expect.poll(async () => (await qrProgress(app)).found).toBeGreaterThan(read);
+      read = (await qrProgress(app)).found;
+    }
+  };
+
+  // On the start page.
+  await press(stand(app), 'Fragebogen schließen');
+  await readSoFar();
+  await openFile(page, app, slow);
+  await press(app, newOne);
+  const warning = (text: string) => app.locator('.banner-warning').filter({ hasText: text });
+  await expect(warning('„langsam.png“ wurde gelesen, aber nicht geöffnet')).toBeVisible();
+  await press(stand(app), 'Fragebogen schließen');
+  await openFile(page, app, last);
+  await expect(app.locator('.banner').filter({ hasText: VERIFIED })).toContainText(FROM_PAPER);
+
+  // Taken over into another questionnaire: a part entered meanwhile stands against it.
+  await press(stand(app), 'Fragebogen schließen');
+  await readSoFar();
+  await press(app, newOne);
+  await app.locator('input[type=file]').setInputFiles(slow);
+  await app.getByRole('button', { name: 'Ich bin: Arbeitgeber' }).click();
+  await expect(warning('Bitte die Datei noch einmal übernehmen.')).toBeVisible();
+  await app.getByRole('button', { name: /^Unterbrechen/ }).click();
+  await app.locator('input[type=file]').setInputFiles(last);
+  await expect(app.locator('.banner').filter({ hasText: /^Angaben aus „/ })).toBeVisible();
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-24: the codes read so far went without a question.
+test('leaving the Kanzlei station with photos of a print-out only partly read asks first', async ({
+  page,
+}, testInfo) => {
+  test.slow();
+  const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+  const { path } = await createPdf(page, app, testInfo);
+  const { pages, maker } = await qrPageImages(path, PHOTO);
+  const [first] = photosOf(maker, pages);
+  if (!first) throw new Error('no photo');
+  const photo = savePng(first, testInfo.outputPath('foto-1.png'));
+  await press(stand(app), 'Fragebogen schließen');
+  await press(app, 'Eingänge zusammenführen');
+  const asked: string[] = [];
+  page.removeAllListeners('dialog');
+  page.on('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await app.locator('input[type=file]').first().setInputFiles(photo);
+  const progress = app.locator('.file-reports .banner').filter({ hasText: /QR-Codes: \d+ von/ });
+  await expect(progress).toBeVisible();
+  await press(app, 'Zur Startseite');
+  await expect.poll(() => asked).toEqual([expect.stringContaining('gehen verloren')]);
+  await expect(progress).toBeVisible();
   await expectQuiet(page, found);
 });
 

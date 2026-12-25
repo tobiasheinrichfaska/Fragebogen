@@ -36,6 +36,8 @@ import {
 import {
   resumeAction,
   resumeAllowed,
+  resumeArrivals,
+  resumeMasterData,
   resumePackageText,
   resumeRecord,
   type ResumeRead,
@@ -58,25 +60,34 @@ import {
 } from '../logic/session';
 import { Banner, Card, type BannerMessage } from './common';
 import { DoneScreen } from './DoneScreen';
-import { focusHeading, focusIsLost } from './focus';
+import { focusHeading, focusIsLost, showAboveButtons, useReplacedFocus } from './focus';
 import { InterviewScreen } from './InterviewScreen';
 import { KanzleiScreen } from './KanzleiScreen';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
+import { LINK_TYPED_LOST } from './pendingCommit';
 import { RolesScreen } from './RolesScreen';
 import { SignatureScreen } from './SignatureScreen';
 import { StartScreen } from './StartScreen';
+import { contentMoved, useStrayClicks } from './strayClicks';
 import {
   createPdf,
   fromResumeText,
   fromTransferLink,
   fromTransferText,
+  namesFile,
   openAnyFile,
   type OpenResult,
 } from './pdfActions';
 import { linkMayLeaveAddressBar } from '../logic/linkArrival';
 import { ResumeOffer } from './ResumeOffer';
-import { masterDataRolesText } from '../logic/masterData';
+import {
+  holdsOtherMasterData,
+  joinedMasterData,
+  masterDataForRole,
+  masterDataRolesText,
+} from '../logic/masterData';
 import { parseTransferFragment, transferOffer } from '../logic/transferLink';
+import type { MadePdf } from './useProtection';
 import { UnlockLinkScreen } from './UnlockLinkScreen';
 import { usePasswordDialog } from './usePasswordDialog';
 import { describeRevised } from '../logic/validity';
@@ -95,7 +106,7 @@ const tracker = new InputTracker();
 const RESUME_NOTES: Partial<Record<ResumeRead['kind'], BannerMessage>> = {
   expired: {
     tone: 'info',
-    text: 'Ein angefangener Fragebogen war länger als 7 Tage in diesem Browser gemerkt und wurde gelöscht.',
+    text: 'Ein angefangener Fragebogen war länger als 7 Tage in diesem Browser gemerkt und wurde jetzt beim Öffnen gelöscht.',
   },
   outdated: {
     tone: 'info',
@@ -107,7 +118,7 @@ const RESUME_NOTES: Partial<Record<ResumeRead['kind'], BannerMessage>> = {
   },
 };
 
-/** A questionnaire prepared by a start link of the test area, opened in its interview. */
+/** What a start point of the test area opens, prepared for the test. */
 export interface PreparedStart {
   title: string;
   /** The interview of the open role, the overview „Wer füllt jetzt aus?“ or the Kanzlei station. */
@@ -148,7 +159,41 @@ export function App({ start }: { start?: PreparedStart }) {
   );
 }
 
-/** A link protected by a password asks for it first (Tobias 2026-11-06); all else goes on. */
+/** Whether the access notice of the local configuration is still to be confirmed in this visit. */
+const accessNeeded = (): boolean =>
+  !accessConfirmedThisVisit() &&
+  accessGateNeeded({
+    notice: APP_CONFIG.accessNotice,
+    protocol: location.protocol,
+    remembered: loadAccess(),
+  });
+
+/** The access notice as a page of its own; confirmed once per visit unless remembered. */
+function AccessPage({ notice, onConfirmed }: { notice: string; onConfirmed: () => void }) {
+  return (
+    <main className="shell">
+      <header className="app-header">
+        <div>
+          <h1>{APP_NAME}</h1>
+        </div>
+      </header>
+      <AccessGate
+        notice={notice}
+        onConfirm={(remember) => {
+          if (remember) saveAccess(accessToken(notice));
+          confirmAccessForVisit();
+          onConfirmed();
+        }}
+      />
+      <LegalFooter />
+    </main>
+  );
+}
+
+/**
+ * A link protected by a password asks for it first (Tobias 2026-11-06), but not before the access
+ * notice (audit 2026-12-24); all else goes on.
+ */
 function LinkGate({ registry }: { registry: FormRegistry }) {
   const [locked] = useState(() => {
     const parsed = parseTransferFragment(location.hash);
@@ -156,7 +201,20 @@ function LinkGate({ registry }: { registry: FormRegistry }) {
   });
   const [unlocked, setUnlocked] = useState<string | undefined>();
   const [skipped, setSkipped] = useState(false);
-  if (locked && unlocked === undefined && !skipped) {
+  const [accessOpen, setAccessOpen] = useState(accessNeeded);
+  const asksPassword = locked !== undefined && unlocked === undefined && !skipped;
+  const page = asksPassword ? `password|${accessOpen}` : 'workspace';
+  useReplacedFocus(page);
+  const strayClicks = useStrayClicks(page);
+  const shown = () => {
+    if (!asksPassword) {
+      return <Workspace registry={registry} {...(unlocked === undefined ? {} : { unlocked })} />;
+    }
+    if (accessOpen && APP_CONFIG.accessNotice !== undefined) {
+      return (
+        <AccessPage notice={APP_CONFIG.accessNotice} onConfirmed={() => setAccessOpen(false)} />
+      );
+    }
     return (
       <UnlockLinkScreen
         locked={locked}
@@ -167,8 +225,8 @@ function LinkGate({ registry }: { registry: FormRegistry }) {
         }}
       />
     );
-  }
-  return <Workspace registry={registry} {...(unlocked === undefined ? {} : { unlocked })} />;
+  };
+  return <div {...strayClicks}>{shown()}</div>;
 }
 
 /** The banner a fresh start shows: start point, bookmark link that opened a form, or a link error. */
@@ -191,10 +249,16 @@ function startBanner(
     };
   }
   if (remembered.form === undefined) return undefined;
+  // Neither every form nor every link carries master data; a part takes them once it is entered.
+  const roles = linked ? masterDataRolesText(linked.definition, remembered.data ?? {}) : '';
+  const filled =
+    roles === ''
+      ? ''
+      : ` Die Angaben aus dem Link werden eingetragen, sobald der Teil ${roles} geöffnet wird.`;
   return linked
     ? {
         tone: 'info',
-        text: `Neuer Fragebogen „${linked.definition.title}“ aus Ihrem Lesezeichen. Die Angaben aus dem Link stehen schon im Teil ${masterDataRolesText(linked.definition)}.`,
+        text: `Neuer Fragebogen „${linked.definition.title}“ aus Ihrem Lesezeichen.${filled}`,
       }
     : {
         tone: 'warning',
@@ -227,11 +291,15 @@ function Workspace({
     [registry, start, unlocked],
   );
   const received = useMemo(() => {
-    const session = transferred?.kind === 'session' ? transferred.session : undefined;
+    const session =
+      transferred?.kind === 'session' ? { ...transferred.session, onlyInLink: true } : undefined;
     // Only prefilled so far (the Kanzlei in the SEPA-Mandat): straight into the role left to fill.
     const role = session && roleToFillNext(session);
     const entered = session && role !== undefined ? enterRole(session, role) : undefined;
-    return entered?.ok ? { session: entered.session, entered: true } : session && { session };
+    // Nothing to keep or to warn about before the person does something (audit 2026-12-25).
+    return entered?.ok
+      ? { session: { ...entered.session, dirty: false }, entered: true }
+      : session && { session };
   }, [transferred]);
   const remembered = useMemo(() => parseMasterDataFragment(location.hash), []);
   // A bookmark link that names a form opens a new questionnaire of its newest version at once.
@@ -258,6 +326,11 @@ function Workspace({
       ? { kind: START_SCREENS[start.screen] }
       : { kind: received?.entered ? 'interview' : received || linked ? 'roles' : 'start' },
   );
+  // Likewise the screen: only the start page opens a file (audit 2026-12-24).
+  const currentScreen = useRef(screen);
+  useLayoutEffect(() => {
+    currentScreen.current = screen;
+  }, [screen]);
   // An interrupted questionnaire of this browser (hosted app only); read once at the start.
   const storage = useMemo(() => resumeAllowed(location.protocol), []);
   const [resumeRead] = useState<ResumeRead>(() =>
@@ -276,31 +349,36 @@ function Workspace({
   const [readInTurn] = useState(inTurn);
   // Whether the Kanzlei station holds files read in, kept nowhere else.
   const [inboxFilled, setInboxFilled] = useState(false);
+  // The questionnaire opened from a file or with „Fortsetzen“: the link the app was opened with may be
+  // another firm's, so it fills this one only where nothing there contradicts it (audit 2026-12-25).
+  const [broughtIn, setBroughtIn] = useState<string | undefined>();
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   // The access notice of the local configuration, asked once per visit unless remembered.
-  const [accessOpen, setAccessOpen] = useState(
-    () =>
-      !accessConfirmedThisVisit() &&
-      accessGateNeeded({
-        notice: APP_CONFIG.accessNotice,
-        protocol: location.protocol,
-        remembered: loadAccess(),
-      }),
-  );
+  const [accessOpen, setAccessOpen] = useState(accessNeeded);
   const [banner, setBanner] = useState<BannerMessage | undefined>(
     () => transferred?.message ?? startBanner(start, remembered, linked),
   );
+  /**
+   * A message that answers a click: brought into sight, the button may be far below it. It moves the
+   * cards, so the second click of a double click would press another button (audit 2026-12-25).
+   */
+  const report = (message: BannerMessage) => {
+    contentMoved();
+    setBanner({ ...message, reveal: true });
+  };
 
   // The answers of a link stay out of the address bar once read: a reload does not read them again.
   // A master-data link that was read goes too (audit 2026-11-18): the same link opened again in
   // this tab then moves the fragment, and main.tsx starts anew; so does a link the app could not
   // follow (an error, a form it lacks) — its message was shown once. Not before the access notice
-  // is confirmed and the offer of an interrupted questionnaire is answered (`linkMayLeaveAddressBar`):
-  // until then a reload must still find the link.
+  // is confirmed and the offer of an interrupted questionnaire is answered (`linkMayLeaveAddressBar`),
+  // nor before something is done with a questionnaire passed on: until then a reload must still find
+  // the link.
   const linkMayLeave = linkMayLeaveAddressBar({
     hash: location.hash,
     accessOpen: accessOpen && APP_CONFIG.accessNotice !== undefined,
     offerOpen: offer !== undefined,
+    untouched: received !== undefined && session?.questionnaire === received.session.questionnaire,
   });
   useEffect(() => {
     if (linkMayLeave) history.replaceState(null, '', location.pathname + location.search);
@@ -318,6 +396,9 @@ function Workspace({
   const page = `${screen.kind}|${session?.role ?? ''}|${session?.stepKey ?? ''}|${draftsDropped}`;
   const shownPage = useRef(page);
   const shownScreen = useRef<HTMLDivElement>(null);
+  // For a double click the workspace behind the access notice is a new page too, and so is an
+  // overview that moves up once the offer above it is gone (audit 2026-12-25).
+  const strayClicks = useStrayClicks(`${accessOpen}|${offer !== undefined}|${page}`);
   useEffect(() => {
     if (shownPage.current === page) return;
     shownPage.current = page;
@@ -325,7 +406,12 @@ function Workspace({
     // A screen that replaced the pressed button begins at its heading, as the steps of the interview
     // do (which has taken the focus itself by now); never on opening the app (2026-12-23).
     if (focusIsLost()) focusHeading(shownScreen.current);
+    // On a phone the title and a message about the last answer fill the screen: the page then begins
+    // just far enough down for its heading above the button row (audit 2026-12-25).
+    showAboveButtons(shownScreen.current?.querySelector<HTMLElement>('.card h2'));
   }, [page]);
+  // The access notice and the offer of an interrupted questionnaire are no pages of their own.
+  useReplacedFocus(`${accessOpen}|${offer !== undefined}`);
 
   useEffect(() => {
     if (resumeRead.kind !== 'none' && resumeRead.kind !== 'found') clearResume();
@@ -334,7 +420,7 @@ function Workspace({
   const storageRefused = useRef(false);
   // Keeps unsaved changes in this browser, written at once on every change (a delayed save lost the
   // last answer when the page closed, 2026-11-04); a PDF, an interim file, closing or discarding
-  // removes them. Only the questionnaire is written — the form comes from the app by its hash.
+  // removes them. The form is not written — it comes from the app by its hash.
   useEffect(() => {
     const action = resumeAction({ allowed: storage, offerOpen: offer !== undefined, session });
     if (action === 'none') return;
@@ -348,6 +434,8 @@ function Workspace({
         title: session.form.definition.title,
         definitionHash: session.form.definitionHash,
         questionnaire: session.questionnaire,
+        arrivals: session.arrivals,
+        masterData: session.masterData,
         ...(carried ? {} : { definition: session.form.definition }),
         savedAt: new Date().toISOString(),
       }),
@@ -366,7 +454,11 @@ function Workspace({
 
   // The inbox counts only while its station is open: leaving the station drops it.
   const losesInbox = screen.kind === 'kanzlei' && inboxFilled;
-  const unsaved = session?.dirty === true || losesInbox;
+  // Input typed in the open question or table, not yet taken over into the session.
+  const [stepTyped, setStepTyped] = useState(false);
+  // Entries of the Stammdaten-Link form (its page or the Kanzlei station) in no copied link yet.
+  const [linkTyped, setLinkTyped] = useState(false);
+  const unsaved = session?.dirty === true || stepTyped || losesInbox || linkTyped;
   useEffect(() => {
     if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -378,7 +470,7 @@ function Workspace({
 
   const apply = (result: SessionResult, next: Screen): boolean => {
     if (!result.ok) {
-      setBanner({ tone: 'error', text: result.message, detail: result.detail });
+      report({ tone: 'error', text: result.message, detail: result.detail });
       return false;
     }
     setSession(result.session);
@@ -397,9 +489,27 @@ function Workspace({
 
   /** Fills the link's master data into the role just entered; later answers fill the rest. */
   const withLink = (next: Session): { session: Session; info?: BannerMessage } => {
-    if (!remembered.ok || !remembered.data) return { session: next };
-    const filled = fillMasterData(next, remembered.data);
+    // The data this questionnaire is filled from already, also those kept with one continued.
+    const data = next.masterData?.record ?? (remembered.ok ? remembered.data : undefined);
+    if (!data) return { session: next };
+    const filled = fillMasterData(next, data);
     if (!filled.ok) return { session: next };
+    // Asked only until the link has filled it: an answer changed since is no other firm's.
+    const foreign =
+      next.questionnaire.questionnaireId === broughtIn &&
+      next.masterData === undefined &&
+      holdsOtherMasterData(next.questionnaire, next.form, data);
+    if (foreign) {
+      // Said also when there is nothing to fill right now: a question opened later stays empty as well.
+      if (!masterDataForRole(next.form.definition, next.role ?? '', data)) return { session: next };
+      return {
+        session: next,
+        info: {
+          tone: 'info',
+          text: 'Die Stammdaten aus Ihrem Lesezeichen wurden nicht übernommen, weil in diesem Fragebogen schon andere stehen. Bitte füllen Sie offene Angaben selbst aus.',
+        },
+      };
+    }
     if (filled.applied.length === 0 && filled.skipped.length === 0) {
       return { session: filled.session };
     }
@@ -416,40 +526,37 @@ function Workspace({
     };
   };
 
-  const enter = (role: string) => {
-    if (!session) return;
-    const result = enterRole(session, role);
+  /**
+   * Opens a role's part, also a new version or a reopened one: the link fills what is still empty
+   * there. One message says both what changed (in `tone`) and what the link did.
+   */
+  const continueRole = (result: SessionResult, tone: 'info' | 'warning' = 'warning') => {
     if (!result.ok) return apply(result, screen);
     tracker.reset();
     const { session: next, info } = withLink(result.session);
     setSession(next);
     setScreen({ kind: 'interview' });
+    if (result.warnings.length === 0) return setBanner(info);
+    const changed = result.warnings.join(' ');
     setBanner(
-      info ??
-        (result.warnings.length > 0
-          ? { tone: 'info', text: result.warnings.join(' ') }
-          : undefined),
+      info
+        ? {
+            ...info,
+            tone: info.tone === 'warning' ? 'warning' : tone,
+            text: `${changed} ${info.text}`,
+          }
+        : { tone, text: changed },
     );
   };
 
-  /** A new version or a reopened part: the link fills what is still empty there as well. */
-  const continueRole = (result: SessionResult) => {
-    if (!result.ok) return apply(result, screen);
-    tracker.reset();
-    const { session: next, info } = withLink(result.session);
-    setSession(next);
-    setScreen({ kind: 'interview' });
-    setBanner(
-      info ??
-        (result.warnings.length > 0
-          ? { tone: 'warning', text: result.warnings.join(' ') }
-          : undefined),
-    );
+  const enter = (role: string) => {
+    if (session) continueRole(enterRole(session, role), 'info');
   };
 
   /**
-   * A written file reached the person ("Teilen", "Speichern"): the questionnaire it shows counts as
-   * saved — not one that was changed or opened since.
+   * A written file reached the person ("Teilen", "Speichern"), or the clipboard took the link, which
+   * may answer late (audit 2026-12-25): the questionnaire it shows counts as saved — not one that
+   * was changed or opened since.
    */
   const delivered = (written: Session) => () =>
     setSession((now) =>
@@ -466,9 +573,10 @@ function Workspace({
     );
     const { download } = file.delivery;
     if (download) setSession(markSaved(session));
-    setBanner({
+    report({
       file,
       onDelivered: delivered(session),
+      about: questionnaire,
       tone: 'success',
       text: download
         ? 'Zwischenstand gespeichert. Die Datei enthält alle Angaben – bitte sicher aufbewahren.'
@@ -476,78 +584,141 @@ function Workspace({
     });
   };
 
-  /** Reads a PDF, interim file or photo; photos of a print-out are collected until complete. */
-  const readOpened = (file: File): Promise<OpenResult | undefined> =>
-    readInTurn(async () => {
+  /**
+   * Reads a PDF, interim file or photo; photos of a print-out are collected until complete. `use`
+   * says whether it took the questionnaire: if not, the codes of its print-out stay, so opening the
+   * last photo again completes it (audit 2026-12-25). Any other outcome is said only while the file is
+   * still `wanted`, and names the file once the person has gone on to something else.
+   */
+  const readOpened = (
+    file: File,
+    wanted: () => boolean,
+    use: (opened: Extract<OpenResult, { kind: 'session' }>) => boolean,
+  ): Promise<void> => {
+    const chosenOn = currentScreen.current.kind;
+    return readInTurn(async () => {
       const { result: opened } = await openAnyFile(file, registry, collected.current, askPassword);
-      if (opened.kind === 'partial') {
-        collected.current = opened.collected;
-        setBanner(opened.message);
-        return undefined;
+      if (opened.kind === 'session') {
+        if (!use(opened)) return;
+      } else if (wanted()) {
+        const { message } = opened;
+        const named = currentScreen.current.kind === chosenOn || namesFile(message, file.name);
+        report(named ? message : { ...message, text: `„${file.name}“: ${message.text}` });
       }
-      if (opened.codesDone || opened.kind === 'session') collected.current = [];
-      if (opened.kind === 'error') {
-        setBanner(opened.message);
-        return undefined;
-      }
-      return opened;
+      collected.current = opened.collected ?? collected.current;
     });
-
-  const open = async (file: File) => {
-    const opened = await readOpened(file);
-    if (opened?.kind !== 'session') return;
-    setSession(opened.session);
-    setScreen({ kind: 'roles' });
-    setBanner(opened.message);
   };
 
+  // How many files opened on the start page are still being read.
+  const [reading, setReading] = useState(0);
+  const open = async (file: File) => {
+    setReading((count) => count + 1);
+    const wanted = () => true;
+    await readOpened(file, wanted, (opened) => {
+      // Whatever was begun while the file was read is never replaced by it.
+      if (currentScreen.current.kind !== 'start') {
+        report({
+          tone: 'warning',
+          text: `„${file.name}“ wurde gelesen, aber nicht geöffnet, weil Sie inzwischen etwas anderes begonnen haben. Bitte die Datei später auf der Startseite noch einmal öffnen.`,
+        });
+        return false;
+      }
+      setSession(opened.session);
+      setBroughtIn(opened.session.questionnaire.questionnaireId);
+      setScreen({ kind: 'roles' });
+      setBanner(opened.message);
+      return true;
+    }).finally(() => setReading((count) => count - 1));
+  };
+
+  // Likewise of the files read for a takeover, said at its own button (audit 2026-12-24).
+  const [takingOver, setTakingOver] = useState(0);
   const takeOverFile = async (file: File) => {
     if (!session) return;
-    const opened = await readOpened(file);
-    if (opened?.kind !== 'session') return;
-    if (currentSession.current !== session) {
-      return setBanner({
-        tone: 'warning',
-        text: 'Der Fragebogen wurde geändert, während die Datei gelesen wurde. Bitte die Datei noch einmal übernehmen.',
+    setTakingOver((count) => count + 1);
+    // Closed meanwhile: whatever is open now has nothing to do with that file (audit 2026-12-25).
+    const stillOpen = () =>
+      currentSession.current?.questionnaire.questionnaireId ===
+      session.questionnaire.questionnaireId;
+    await readOpened(file, stillOpen, (opened) => {
+      // Only what was answered or begun meanwhile stands against it: saving an interim file or
+      // copying the link leaves the questionnaire as it was (audit 2026-12-24).
+      const now = currentSession.current;
+      if (!now || !stillOpen()) return false;
+      if (now.questionnaire !== session.questionnaire || now.role !== session.role) {
+        report({
+          tone: 'warning',
+          text: 'Der Fragebogen wurde geändert, während die Datei gelesen wurde. Bitte die Datei noch einmal übernehmen.',
+        });
+        return false;
+      }
+      const result = takeOver(now, {
+        questionnaire: opened.session.questionnaire,
+        form: opened.session.form,
+        altered: opened.altered,
       });
-    }
-    const result = takeOver(session, {
-      questionnaire: opened.session.questionnaire,
-      form: opened.session.form,
-      altered: opened.altered,
-    });
-    if (!result.ok) return setBanner({ tone: 'error', text: result.message });
-    setSession(result.session);
-    setBanner({
-      tone: result.applied === 0 ? 'warning' : 'info',
-      text:
-        result.applied === 0
-          ? `Aus „${opened.session.form.definition.title}“ ließ sich nichts übernehmen.`
-          : `Angaben aus „${opened.session.form.definition.title}“ übernommen. Bitte im Interview alles prüfen – unterschrieben ist damit noch nichts.`,
-      detail: result.lines,
-    });
+      if (!result.ok) {
+        report({ tone: 'error', text: result.message });
+        return false;
+      }
+      setSession(result.session);
+      report({
+        tone: result.applied === 0 ? 'warning' : 'info',
+        text:
+          result.applied === 0
+            ? `Aus „${opened.session.form.definition.title}“ ließ sich nichts übernehmen.`
+            : `Angaben aus „${opened.session.form.definition.title}“ übernommen. Bitte im Interview alles prüfen – unterschrieben ist damit noch nichts.`,
+        detail: result.lines,
+      });
+      return true;
+    }).finally(() => setTakingOver((count) => count - 1));
   };
 
   // While the PDF is written the page stands still for seconds: the button says so and is locked
-  // (Chrome evaluation 2026-11-13, part 3 B26). The session it was made for marks it as made (B11).
+  // (Chrome evaluation 2026-11-13, part 3 B26). The questionnaire it was made of marks it as made (B11).
   const [pdfBusy, setPdfBusy] = useState(false);
-  const [pdfMadeFor, setPdfMadeFor] = useState<Questionnaire | undefined>();
+  const [pdfMade, setPdfMade] = useState<
+    { questionnaire: Questionnaire; file: BannerMessage['file']; handedOver: boolean } & MadePdf
+  >();
   const pdf = async (password?: string) => {
     if (!session || pdfBusy) return;
     setPdfBusy(true);
     // Paint „PDF wird erstellt …“ before the work blocks the page.
     await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
     try {
-      const result = await createPdf(session, password);
-      setBanner({ ...result.message, onDelivered: delivered(session) });
+      const result = await createPdf(session, { password });
+      const { tone, file } = result.message;
+      report({
+        ...result.message,
+        onDelivered: () => {
+          delivered(session)();
+          setPdfMade((now) => (now && now.file === file ? { ...now, handedOver: true } : now));
+        },
+      });
+      if (tone === 'success') {
+        const handedOver = file?.delivery.download === true;
+        setPdfMade({ questionnaire: session.questionnaire, password, file, handedOver });
+      }
       // Something done while the page stood still wins; the PDF shows the state it was made for.
       if (currentSession.current !== session) return;
       setSession(result.session);
-      if (result.message.tone === 'success') setPdfMadeFor(session.questionnaire);
     } finally {
       setPdfBusy(false);
     }
   };
+  // On a phone nothing is downloaded: until it is shared or stored, the PDF is only in its message.
+  const madePdf =
+    pdfMade?.questionnaire === session?.questionnaire &&
+    (pdfMade?.handedOver === true || (banner !== undefined && banner.file === pdfMade?.file))
+      ? pdfMade
+      : undefined;
+  // The message of a PDF that opens another way than chosen now goes: its „Teilen“ would hand it out.
+  const onProtectionChosen = (password: string | undefined) =>
+    setBanner((now) =>
+      now?.file !== undefined && now.file === pdfMade?.file && pdfMade.password !== password
+        ? undefined
+        : now,
+    );
 
   // Always asked (second test report, Tobias 2026-11-01: "hier kam keine Warnmeldung").
   const clearAll = () => {
@@ -599,31 +770,26 @@ function Workspace({
     setBanner({ tone: 'success', text: 'Der Entwurf wurde verworfen.' });
   };
 
-  const leaveKanzlei = () => {
-    if (
-      losesInbox &&
-      !confirm('Die eingelesenen Eingänge und Ihre Entscheidungen gehen verloren. Zur Startseite?')
-    ) {
-      return;
-    }
-    setScreen({ kind: 'start' });
+  /** Asks before the Kanzlei station or the page of the Stammdaten-Link goes with what it holds. */
+  const mayLeaveStation = (question: string): boolean => {
+    const losses = [
+      ...(losesInbox ? ['Die eingelesenen Eingänge und Ihre Entscheidungen gehen verloren.'] : []),
+      ...(linkTyped ? [LINK_TYPED_LOST] : []),
+    ];
+    return losses.length === 0 || confirm(`${losses.join(' ')} ${question}`);
+  };
+
+  const leaveStation = () => {
+    if (mayLeaveStation('Zur Startseite?')) setScreen({ kind: 'start' });
   };
 
   const continueResumed = () => {
     if (!offer) return;
     // The offer stays above every screen: answers given meanwhile are kept nowhere yet, nor is the
-    // inbox of the Kanzlei station. What a link opened and nobody touched may go.
+    // inbox of the Kanzlei station or an uncopied Stammdaten-Link.
+    if (!mayLeaveStation('Den angefangenen Fragebogen fortsetzen?')) return;
     if (
-      losesInbox &&
-      !confirm(
-        'Die eingelesenen Eingänge und Ihre Entscheidungen gehen verloren. Den angefangenen Fragebogen fortsetzen?',
-      )
-    ) {
-      return;
-    }
-    if (
-      session?.dirty &&
-      session !== received?.session &&
+      (session?.dirty || stepTyped) &&
       !confirm(
         'Nicht gespeicherte Angaben des geöffneten Fragebogens gehen verloren. Den angefangenen Fragebogen fortsetzen?',
       )
@@ -640,7 +806,7 @@ function Workspace({
       });
       return;
     }
-    const opened = fromResumeText(text, registry);
+    const opened = fromResumeText(text, registry, resumeArrivals(offer));
     setOffer(undefined);
     setResumeNote(undefined);
     if (opened.kind !== 'session') {
@@ -648,8 +814,16 @@ function Workspace({
       setBanner(opened.message);
       return;
     }
+    // The link it was begun with, which the reload took away; one of this visit that contradicts it
+    // goes first (withLink).
+    const kept = resumeMasterData(offer);
+    const visit = (remembered.ok ? remembered.data : undefined) ?? {};
+    const { questionnaire, form } = opened.session;
+    const record = kept && joinedMasterData(kept.record, visit, questionnaire, form);
+    const masterData = kept && record ? { masterData: { ...kept, record } } : {};
     // Still saved nowhere else: kept in the browser until a PDF or an interim file exists.
-    setSession({ ...opened.session, dirty: true });
+    setSession({ ...opened.session, dirty: true, ...masterData });
+    setBroughtIn(opened.session.questionnaire.questionnaireId);
     setScreen({ kind: 'roles' });
     setBanner(opened.message);
   };
@@ -668,6 +842,14 @@ function Workspace({
     setBanner({ tone: 'success', text: 'Der angefangene Fragebogen wurde gelöscht.' });
   };
 
+  /** The link offered besides the PDF; none that this app itself could not open. */
+  const transferOf = ({ questionnaire, form }: Session) => {
+    const base = masterDataLinkBase(location.href, APP_CONFIG.appAddress);
+    const here = base === location.href.split('#')[0];
+    const lacksForm = here && registry.byHash(form.definitionHash) === undefined;
+    return transferOffer(questionnaire, form, base, lacksForm);
+  };
+
   const role = session?.role;
   // Stays undefined without a role: the line below shows the label only when there is one.
   const roleLabel =
@@ -677,29 +859,11 @@ function Workspace({
 
   // Clients only (Tobias 2026-11-13): nothing of the app before the notice is confirmed.
   if (accessOpen && APP_CONFIG.accessNotice !== undefined) {
-    const notice = APP_CONFIG.accessNotice;
-    return (
-      <main className="shell">
-        <header className="app-header">
-          <div>
-            <h1>{APP_NAME}</h1>
-          </div>
-        </header>
-        <AccessGate
-          notice={notice}
-          onConfirm={(remember) => {
-            if (remember) saveAccess(accessToken(notice));
-            confirmAccessForVisit();
-            setAccessOpen(false);
-          }}
-        />
-        <LegalFooter />
-      </main>
-    );
+    return <AccessPage notice={APP_CONFIG.accessNotice} onConfirmed={() => setAccessOpen(false)} />;
   }
 
   return (
-    <main className="shell">
+    <main className="shell" {...strayClicks}>
       {DRAFT_PREVIEW && (
         <Banner
           message={{
@@ -725,7 +889,9 @@ function Workspace({
         <ResumeOffer record={offer} onContinue={continueResumed} onDelete={deleteResumed} />
       )}
       {resumeNote && <Banner message={resumeNote} onClose={() => setResumeNote(undefined)} />}
-      {banner && <Banner message={banner} onClose={() => setBanner(undefined)} />}
+      {banner && (banner.about === undefined || banner.about === session?.questionnaire) && (
+        <Banner message={banner} onClose={() => setBanner(undefined)} />
+      )}
       {passwordDialog}
 
       <div ref={shownScreen}>
@@ -734,6 +900,7 @@ function Workspace({
             registry={registry}
             onNew={startNew}
             onOpen={(f) => void open(f)}
+            reading={reading > 0}
             onKanzlei={() => {
               setBanner(undefined);
               setScreen({ kind: 'kanzlei' });
@@ -750,19 +917,22 @@ function Workspace({
             registry={registry}
             {...(start?.inbox ? { initialInbox: start.inbox } : {})}
             {...(remembered.ok && remembered.data ? { remembered: remembered.data } : {})}
+            {...(remembered.ok && remembered.form ? { rememberedForm: remembered.form } : {})}
             onFilled={setInboxFilled}
-            onBack={leaveKanzlei}
+            onLinkTyped={setLinkTyped}
+            onBack={leaveStation}
           />
         )}
         {screen.kind === 'stammdaten' && (
           <Card title="Stammdaten-Link erstellen oder ändern">
             <MasterDataLinkForm
               registry={registry}
+              onTyped={setLinkTyped}
               {...(remembered.ok && remembered.data ? { initial: remembered.data } : {})}
               {...(remembered.ok && remembered.form ? { initialForm: remembered.form } : {})}
             />
             <div className="nav">
-              <button type="button" className="link" onClick={() => setScreen({ kind: 'start' })}>
+              <button type="button" className="link" onClick={leaveStation}>
                 Zur Startseite
               </button>
             </div>
@@ -770,6 +940,8 @@ function Workspace({
         )}
         {session && screen.kind === 'roles' && (
           <RolesScreen
+            // „Fortsetzen“ may put another questionnaire here: the password choice is not its own.
+            key={session.questionnaire.questionnaireId}
             session={session}
             onEnter={enter}
             onNewVersion={(r) => continueRole(startNewVersion(session, r))}
@@ -777,16 +949,15 @@ function Workspace({
             onDiscardDraft={discardOneDraft}
             onSaveInterim={saveInterim}
             onTakeOver={(f) => void takeOverFile(f)}
+            takingOver={takingOver > 0}
             onPdf={(password) => void pdf(password)}
             pdfBusy={pdfBusy}
+            madePdf={madePdf}
+            onProtectionChosen={onProtectionChosen}
             onClose={close}
             onDiscard={discard}
-            transfer={transferOffer(
-              session.questionnaire,
-              session.form,
-              masterDataLinkBase(location.href, APP_CONFIG.appAddress),
-            )}
-            onLinkCopied={() => setSession(markSaved(session))}
+            transfer={transferOf(session)}
+            onLinkCopied={delivered(session)}
           />
         )}
         {session && screen.kind === 'interview' && (
@@ -795,6 +966,7 @@ function Workspace({
             forms={registry.forms.map((form) => form.definition)}
             onSession={setSession}
             onBanner={setBanner}
+            onTyped={setStepTyped}
             onSign={() => setScreen({ kind: 'sign' })}
             onPause={(current) => {
               setSession(leaveRole(current));
@@ -826,13 +998,10 @@ function Workspace({
             onSaveInterim={saveInterim}
             onPdf={(password) => void pdf(password)}
             pdfBusy={pdfBusy}
-            pdfMade={pdfMadeFor === session.questionnaire}
-            transfer={transferOffer(
-              session.questionnaire,
-              session.form,
-              masterDataLinkBase(location.href, APP_CONFIG.appAddress),
-            )}
-            onLinkCopied={() => setSession(markSaved(session))}
+            madePdf={madePdf}
+            onProtectionChosen={onProtectionChosen}
+            transfer={transferOf(session)}
+            onLinkCopied={delivered(session)}
           />
         )}
       </div>

@@ -3,7 +3,7 @@
 // once, from the BMAS Merkblatt über Beitragsverpflichtungen zu tariflichen Sozialkassenverfahren
 // (Stand Mai 2026); „Eine andere Sozialkasse“ asks its name. The choice travels in the master-data
 // link as the option ids joined by commas („Mehrfachauswahl passt in einen Link, indem alle Werte
-// aufgezählt werden“). The Dienstwagen draft proposes the names both ways like the
+// aufgezählt werden“). The Dienstwagen 1.1.0 proposes the names both ways like the
 // Personalfragebogen (check of 2026-11-26: every field asked of two roles). Fictitious data.
 import { join } from 'node:path';
 import {
@@ -168,7 +168,7 @@ describe('a multiple choice in the master-data link (Tobias 2026-11-26)', () => 
   });
 });
 
-describe('Dienstwagen draft: the names are proposed both ways (check 2026-11-26)', () => {
+describe('Dienstwagen 1.1.0: the names are proposed both ways (check 2026-11-26)', () => {
   const dienstwagen = registeredFrom(
     readJson(join(FORMS_DIR, 'dienstwagen', '1.1.0.json')),
   ).definition;

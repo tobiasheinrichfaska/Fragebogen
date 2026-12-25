@@ -1,11 +1,19 @@
-// Check hints (Prüfhinweise): definition rules on a fixture and the hints of the Personalfragebogen
-// draft for combined answers of person and employer. Fictitious data.
+// Check hints (Prüfhinweise): the hints of the Personalfragebogen 1.0.0 for combined answers of person
+// and employer, and the definition rules on changed copies of that form. Fictitious data.
 import { join } from 'node:path';
 import { visibleFields } from '../../src/logic/form';
 import { checkFormDefinition } from '../../src/logic/formDefinition';
 import { derive, describeRule } from '../../src/logic/derivations';
-import { checkHints, describeHint, HINT_TESTS } from '../../src/logic/hints';
-import type { FormDefinition, Questionnaire } from '../../src/logic/model';
+import { contradictions } from '../../src/logic/consistency';
+import {
+  activeExclusions,
+  checkHints,
+  describeHint,
+  hintLine,
+  HINT_TESTS,
+  OTHER_READINGS,
+} from '../../src/logic/hints';
+import type { FieldValue, FormDefinition, Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import { regelaltersgrenze } from '../../src/logic/regelaltersgrenze';
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
@@ -32,7 +40,7 @@ function answers(
 
 const ids = (q: Questionnaire) => checkHints(q, form.definition).map((hint) => hint.id);
 
-describe('check hints of the Personalfragebogen draft', () => {
+describe('check hints of the Personalfragebogen 1.0.0', () => {
   // Audit 2026-11-14: a birth date after the start of work (a typo, or "010526" read as 2026) made
   // ageOn throw inside the KV rules of a privately insured person — no PDF, and the Kanzlei merge
   // crashed. The age is then unknown, as elsewhere.
@@ -55,6 +63,17 @@ describe('check hints of the Personalfragebogen draft', () => {
         agBeschaeftigungsart: 'svpflichtig',
       },
     );
+    expect(() => derive(q, form.definition)).not.toThrow();
+  });
+
+  // Audit 2026-12-24: the Regelaltersgrenze of a crafted birth date fell into the year 10066, which
+  // no date can hold, and the Kanzlei page went blank. The app itself refuses such a birth date.
+  it('stands a birth date of the year 9999 from a crafted file', () => {
+    const q = answers({ geburtsdatum: '17.05.1990' }, { agBeschaeftigungsbeginn: '02.01.2026' });
+    const data = q.parts.person?.[0]?.data;
+    if (!data) throw new Error('no person part');
+    data.geburtsdatum = '9999-12-31';
+    expect(() => checkHints(q, form.definition)).not.toThrow();
     expect(() => derive(q, form.definition)).not.toThrow();
   });
 
@@ -180,7 +199,7 @@ describe('check hints — definition rules', () => {
     return checkFormDefinition(d).map((issue) => issue.message);
   };
 
-  it('accepts the draft', () => {
+  it('accepts the published version', () => {
     expect(problems(() => undefined)).toEqual([]);
   });
 
@@ -232,44 +251,119 @@ describe('check hints — definition rules', () => {
   it('knows the tests the forms use', () => {
     expect(Object.keys(HINT_TESTS).sort()).toEqual([
       'ab55Jahren',
+      'abMitteDesZeitraums',
+      'andereAlsEinMinijob',
+      'andereAlsEineHauptbeschaeftigung',
       'andereBeschaeftigungAusbildung',
+      'andereBeschaeftigungAusland',
+      'andereBeschaeftigungBeamtenverhaeltnis',
+      'andereBeschaeftigungFreiwilligendienst',
+      'andereBeschaeftigungUeberMassgeblicherJahresarbeitsentgeltgrenze',
       'anderesKalenderjahr',
+      'arbeitsentgeltVorhanden',
       'belegSpaeterErstellt',
       'bicPasstNichtZurIban',
+      'einmalzahlungAusserhalb',
+      'einzelnUeberMassgeblicherJahresarbeitsentgeltgrenze',
       'geringfuegigEntlohnt',
+      'geringfuegigEntlohntBefreiungRechtzeitig',
+      'geringfuegigEntlohntBefreiungVerspaetet',
+      'geringfuegigEntlohntBisRegelaltersgrenze',
+      'geringfuegigEntlohntNachRegelaltersgrenze',
+      'geringfuegigEntlohntNebenBefreitemMinijob',
+      'geringfuegigEntlohntNurNebenMinijobs',
+      'geringfuegigEntlohntOhneAnderenMinijob',
+      'geringfuegigEntlohntVerzichtNachBeginn',
       'geringfuegigNebenKurzfristigen',
+      'geringfuegigNebenKurzfristigenBefreiungVerspaetet',
+      'geringfuegigNebenKurzfristigenBisRegelaltersgrenze',
+      'geringfuegigNebenKurzfristigenOhneAnderenMinijob',
+      'geringfuegigNebenKurzfristigenUndBefreitemMinijob',
+      'geringfuegigNebenKurzfristigenVerzichtNachBeginn',
+      'hoechstensDreiMonate',
       'hoechstensGeringfuegigkeitsgrenze',
       'hoechstensGeringverdienergrenze',
       'imUebergangsbereich',
+      'imUebergangsbereichMitAnderenBeschaeftigungen',
       'inSpaeteremMonat',
       'keinArbeitsentgelt',
+      'keineAndereBeschaeftigungFreiwilligendienst',
+      'keineAusbildungsverguetung',
       'kuerzerAlsEineWoche',
+      'kuerzerAlsEineWocheOhneHauptberuf',
+      'kuerzerAlsEineWocheOhneMinijob',
       'kuerzerAlsZehnWochen',
       'kurzfristigBefristetBisDreiMonate',
+      'kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze',
+      'kurzfristigBefristetBisDreiMonateOhneHauptberuf',
+      'kurzfristigBisAufBefristung',
       'kurzfristigGegeben',
       'kurzfristigGegebenBisGeringfuegigkeitsgrenze',
+      'kurzfristigGegebenBisGeringfuegigkeitsgrenzeOderGeringfuegig',
+      'kurzfristigGegebenOderGeringfuegig',
+      'kurzfristigJeNachArbeitstagen',
+      'kurzfristigNachArbeitstagen',
       'listeneintragNichtGueltig',
+      'mehrAls26WochenUeber20Stunden',
+      'mehrArbeitstageAlsKalendertage',
+      'mindestens15Wochenstunden',
+      'mindestens40Wochenstunden',
+      'minijobNebenAnderemMinijob',
       'minijobNebenHauptbeschaeftigung',
+      'minijobNebenRuhenderHauptbeschaeftigung',
+      'minijobStattKurzfristig',
+      'monatserster',
+      'nachDemMonat',
+      'nichtGeringfuegigEntlohnt',
+      'nichtHoechstensVierWochen',
+      'nichtImUebergangsbereich',
       'nichtKurzfristigGegeben',
       'nichtKurzfristigGegebenBisGeringfuegigkeitsgrenze',
+      'nichtSpaeterAls',
+      'nichtUeberMassgeblicheJahresarbeitsentgeltgrenze',
+      'nurZusammenKeinMinijob',
+      'nurZusammenUeberMassgeblicherJahresarbeitsentgeltgrenze',
+      'ohneLaufendenHauptberuf',
       'pluginHalberAnsatz',
       'plzAuslandFormat',
+      'rechtsanspruchUeberGeringfuegigkeitsgrenze',
+      'rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige',
+      'rechtsanspruchUeberUebergangsbereich',
+      'rechtsanspruchUeberUebergangsbereichOhneKurzfristige',
+      'regelaltersgrenzeBisMonatsende',
       'regelaltersgrenzeErreicht',
+      'regelaltersgrenzeImMonat',
       'regelaltersgrenzeInnerhalbEinesJahres',
+      'regelaltersgrenzeNachMonatsende',
       'regelaltersgrenzeNichtErreicht',
+      'ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze',
       'spaeterAls',
       'ueberBeitragsbemessungsgrenze',
+      'ueberBeitragsbemessungsgrenzeOhneKurzfristige',
       'ueberGeringfuegigkeitsgrenze',
+      'ueberGeringfuegigkeitsgrenzeOhneHauptberuf',
       'ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung',
+      'ueberJahresarbeitsentgeltgrenzeMitWeiterenBezuegen',
       'ueberMassgeblicheJahresarbeitsentgeltgrenze',
+      'unstaendigStattKurzfristig',
+      'unstaendigStattKurzfristigUeberGeringfuegigkeitsgrenze',
+      'unter60Jahren',
       'versicherungsnummerWeichtAb',
+      'verzichtNachBeginn',
+      'verzichtNachBeginnUndRegelaltersgrenze',
       'viertelAnsatz',
       'weitererMinijobNebenHauptbeschaeftigung',
       'weitererMinijobNebenJaegFreierHauptbeschaeftigung',
       'weitererMinijobNebenJaegFreierHauptbeschaeftigungBisGrenze',
       'weitererMinijobUeberJaeg',
+      'wenigerAls15Wochenstunden',
+      'wenigerAls35Wochenstunden',
       'werkstudentenprivileg',
+      'werkstudentenprivilegMitZeiten',
       'werkstudentenprivilegNachArbeitszeit',
+      'werkstudentenprivilegNachArbeitszeitMoeglich',
+      'werkstudentenprivilegNachArbeitszeitOhneGeringfuegige',
+      'werkstudentenprivilegOhneGeringfuegige',
     ]);
   });
 });
@@ -337,10 +431,14 @@ describe('the Minijob test with other jobs', () => {
     expect(
       run(['svpflichtig', 'minijob'], ['3000.00', '100.00'], ['2020-01-01', '2027-01-01'])?.holds,
     ).toBe(true);
-    // Started the same day: not earlier, this one counts as the first.
+    // Started the same day: this one counts as the first, but which one was is to be asked.
     expect(
-      run(['svpflichtig', 'minijob'], ['3000.00', '100.00'], ['2020-01-01', '2026-11-02'])?.holds,
-    ).toBe(true);
+      run(['svpflichtig', 'minijob'], ['3000.00', '100.00'], ['2020-01-01', '2026-11-02']),
+    ).toMatchObject({
+      holds: true,
+      uncertain: true,
+      detail: [expect.any(String), expect.stringMatching(/beginnt am selben Tag/)],
+    });
     expect(
       run(['svpflichtig', 'minijob'], ['3000.00', '100.00'], ['2020-01-01', null])?.uncertain,
     ).toBe(true);
@@ -512,6 +610,24 @@ describe('training without pay', () => {
     expect(none(['300.00'])?.holds).toBe(false);
     expect(none(null, null)).toBeUndefined();
   });
+
+  // Audit 2026-12-24: with the column of the dates the row valid on the day counts.
+  it('takes the row valid on the start day, before the first one the earliest', () => {
+    const lowOn = (pay: (string | null)[], from: (string | null)[], on = '2026-08-01') =>
+      HINT_TESTS.hoechstensGeringverdienergrenze?.run([pay, on, null, null, null, from])?.holds;
+    const noneOn = (pay: (string | null)[], from: (string | null)[], on = '2026-08-01') =>
+      HINT_TESTS.keineAusbildungsverguetung?.run([pay, from, on])?.holds;
+    const years = ['2025-08-01', '2026-08-01', '2027-08-01'];
+    expect(lowOn(['300.00', '900.00', '1000.00'], years)).toBe(false);
+    expect(lowOn(['300.00', '900.00', '1000.00'], years, '2026-07-31')).toBe(true);
+    expect(lowOn(['900.00', '300.00'], ['2027-08-01', '2026-08-01'])).toBe(true);
+    expect(lowOn(['900.00', '300.00'], ['2028-08-01', '2027-08-01'])).toBe(true);
+    expect(noneOn(['0.00', '900.00'], years.slice(0, 2))).toBe(false);
+    expect(noneOn(['0.00', '900.00'], years.slice(0, 2), '2026-07-31')).toBe(true);
+    // Without a date the first row, as in the versions before 1.4.0.
+    expect(noneOn(['0.00', '900.00'], [null, null])).toBe(true);
+    expect(noneOn([], [])).toBeUndefined();
+  });
 });
 
 // 2026-11-02, GfR 2026 B 2.2.4.1 and example 36 (official example GFR-36b).
@@ -563,13 +679,38 @@ describe('limited in advance to less than ten weeks', () => {
   });
 });
 
+// § 5 Abs. 4 S. 1 Nr. 1 SGB VI, § 28 Abs. 1 Nr. 1 SGB III: free only after the month in which the
+// Regelaltersgrenze is reached. Born 15.03.1960 → reached on 14.07.2026.
+describe('the month of the Regelaltersgrenze', () => {
+  it.each([
+    ['2026-06-30', true, false, false],
+    ['2026-07-01', true, true, false],
+    ['2026-07-31', true, true, false],
+    ['2026-08-01', false, false, true],
+  ])('%s', (on, until, within, after) => {
+    const holds = (fn: string) => HINT_TESTS[fn]?.run(['1960-03-15', on])?.holds;
+    expect(holds('regelaltersgrenzeBisMonatsende')).toBe(until);
+    expect(holds('regelaltersgrenzeImMonat')).toBe(within);
+    expect(holds('regelaltersgrenzeNachMonatsende')).toBe(after);
+  });
+
+  it('says nothing without a birth date', () => {
+    expect(HINT_TESTS.regelaltersgrenzeBisMonatsende?.run([null, '2026-07-01'])).toBeUndefined();
+  });
+});
+
 // 2026-11-03, group K (TK FI Studierende 2026, Beispiel 6 = KK-TK-04): a student whose job the
 // employer chose as Minijob or "sv-pflichtig" is a Werkstudent at most 20 hours a week with the other
 // jobs; the hours come from the working-time answers. Arguments: model, weekly hours, Monday–Sunday,
 // on-call weekly hours, monthly hours, yearly hours, fixed term, start, until, over 20 in the last 12
 // months, hours of the other jobs.
 describe('the Werkstudentenprivileg after the working time', () => {
-  const run = (model: string, hours: Record<string, string>, others: string[] = []) => {
+  const run = (
+    model: string,
+    hours: Record<string, string>,
+    others: string[] = [],
+    cycle: (string | null)[] = [],
+  ) => {
     const at = (key: string) => hours[key] ?? null;
     return HINT_TESTS.werkstudentenprivilegNachArbeitszeit?.run([
       model,
@@ -583,6 +724,7 @@ describe('the Werkstudentenprivileg after the working time', () => {
       null,
       false,
       others,
+      ...cycle,
     ] as never);
   };
 
@@ -605,12 +747,59 @@ describe('the Werkstudentenprivileg after the working time', () => {
     expect(run('gleitzeit', { woche: '20.50' })?.holds).toBe(false);
   });
 
-  it('gives no proposal without hours, and none for shifts or partial retirement', () => {
+  // Since the Personalfragebogen 1.4.0: hours and weeks of a shift cycle as the last two arguments.
+  it('reads the average of a shift cycle where the form hands it over', () => {
+    expect(run('schicht', {}, [], ['80.00', '4'])?.detail[0]).toMatch(/^20 /);
+    expect(run('schicht', {}, [], ['80.00', '4'])?.holds).toBe(true);
+    expect(run('schicht', {}, [], ['84.00', '4'])?.holds).toBe(false);
+    expect(run('schicht', {}, ['7.00'], ['60.00', '4'])?.holds).toBe(false);
+    expect(run('schicht', {}, [], [null, '4'])).toBeUndefined();
+    expect(run('schicht', {}, [], ['80.00', '0'])).toBeUndefined();
+  });
+
+  it('gives no proposal without hours, for shifts without a cycle or for partial retirement', () => {
     expect(run('wechselnd', {})).toBeUndefined();
     expect(run('festeTage', {})).toBeUndefined();
     expect(run('schicht', { woche: '10.00' })).toBeUndefined();
     expect(run('altersteilzeit', { woche: '10.00' })).toBeUndefined();
     expect(run('', { woche: '10.00' })).toBeUndefined();
+  });
+});
+
+// Arbeitslosengeld (§ 27 Abs. 5, § 138 Abs. 3 SGB III), since the Personalfragebogen 1.4.0.
+describe('the 15 hours a week next to Arbeitslosengeld', () => {
+  const none = Array<null>(10).fill(null);
+  const args = (woche: string | null, others: (string | null)[] | null) =>
+    ['wechselnd', woche, ...none, others, null, null] as never;
+  const less = (woche: string | null, others: (string | null)[] | null = null) =>
+    HINT_TESTS.wenigerAls15Wochenstunden?.run(args(woche, others));
+
+  it('ends at 15 hours, with the other jobs together', () => {
+    expect(less('14.99')).toEqual({ holds: true, detail: ['14,99 Wochenstunden.'] });
+    expect(less('15.00')?.holds).toBe(false);
+    expect(less('10.10', ['4.80'])).toEqual({
+      holds: true,
+      detail: ['10,1 + 4,8 Stunden anderer Beschäftigungen = 14,9 Wochenstunden.'],
+    });
+    expect(less('10.00', ['5.00'])?.holds).toBe(false);
+  });
+
+  it('asks for a check where the hours of another job are missing', () => {
+    expect(less('10.00', [null])).toMatchObject({ holds: true, uncertain: true });
+    expect(less('10.00', ['5.00', null])).not.toHaveProperty('uncertain');
+  });
+
+  it('says nothing without the own hours, unless the other jobs reach 15 alone', () => {
+    expect(less(null)).toBeUndefined();
+    expect(less(null, ['8.00'])).toBeUndefined();
+    expect(less(null, ['20.00'])?.holds).toBe(false);
+  });
+
+  it('has its opposite as a test of its own', () => {
+    const atLeast = HINT_TESTS.mindestens15Wochenstunden;
+    expect(atLeast?.run(args('15.00', null))?.holds).toBe(true);
+    expect(atLeast?.run(args('14.99', null))?.holds).toBe(false);
+    expect(atLeast?.run(args(null, null))).toBeUndefined();
   });
 });
 
@@ -684,12 +873,16 @@ describe('the short-term tests', () => {
     };
     expect(run('kurzfristigGegebenBisGeringfuegigkeitsgrenze', parallel)).toEqual(no);
     expect(run('geringfuegigNebenKurzfristigen', parallel)).toEqual(no);
-    // Ended before this one began: it does not count.
+    // Ended before this one began: its pay does not count, its time in the calendar year does (B 2.3.2)
+    // – without its working days the choice stands with a check (audit 2026-12-24).
     const ended: Facts = {
       ...parallel,
       jobs: [['kurzfristig', '600.00', '2026-01-01', '2026-03-31']],
     };
-    expect(run('kurzfristigGegebenBisGeringfuegigkeitsgrenze', ended)).toEqual(yes);
+    const outcome = HINT_TESTS.kurzfristigGegebenBisGeringfuegigkeitsgrenze?.run(args(ended));
+    expect(outcome).toMatchObject({ holds: true, uncertain: true });
+    expect(outcome?.detail.join(' ')).not.toContain('€');
+    expect(outcome?.detail.join(' ')).toContain('Arbeitstage der laufenden sind nicht bekannt');
   });
 
   it('is berufsmäßig from earlier jobs only with pay above the limit (example 48)', () => {
@@ -791,17 +984,25 @@ describe('Minijobs next to a main job above the JAEG', () => {
 // 2026-11-02, Geringfügigkeits-Richtlinien 2026 example 14 (GFR-14): Entgeltumwandlung up to 4 % of
 // the BBG RV (2026: 338,00 € a month) is no Arbeitsentgelt.
 describe('Entgeltumwandlung in the pay tests', () => {
-  const within = (pay: string, kind: string | null, beitrag: string[], zuschuss: string[]) =>
-    HINT_TESTS.hoechstensGeringfuegigkeitsgrenze?.run([
-      pay,
-      null,
-      null,
-      null,
-      '2026-06-01',
-      kind as never,
-      beitrag as never,
-      zuschuss as never,
-    ]);
+  const test = HINT_TESTS.hoechstensGeringfuegigkeitsgrenze;
+  type Contracts = [pay: string, kind: string | null, beitrag: string[], zuschuss: string[]];
+  const argsOf = (...[pay, kind, beitrag, zuschuss]: Contracts): FieldValue[] => [
+    pay,
+    null,
+    null,
+    null,
+    '2026-06-01',
+    kind,
+    beitrag,
+    zuschuss,
+  ];
+  const within = (...contracts: Contracts) => test?.run(argsOf(...contracts));
+  /** Whether an open answer about the bAV decides: then the proposal asks for a check. */
+  const open = (...contracts: Contracts) =>
+    OTHER_READINGS.some(
+      ({ read }) =>
+        test?.run(read(test.args, argsOf(...contracts)))?.holds !== within(...contracts)?.holds,
+    );
 
   it('lowers the pay by the converted amount (example 14: 720 € − 120 €)', () => {
     const result = within('720.00', 'umwandlung', ['120.00'], ['0.00']);
@@ -815,14 +1016,18 @@ describe('Entgeltumwandlung in the pay tests', () => {
   });
 
   // Audit 2026-12-23: a contract the employer pays, its subsidy left blank, was taken off without a
-  // word, and a job of 615 € became a certain Minijob.
-  it('is uncertain with "beides" when a contract names no employer subsidy', () => {
-    const blank = within('700.00', 'beides', ['100.00', '100.00'], ['15.00', null as never]);
-    expect(blank).toMatchObject({ holds: true, uncertain: true });
+  // word, and a job of 615 € became a certain Minijob. Since 2026-12-25 only where it decides.
+  it('is open with "beides" when a contract without an employer subsidy decides', () => {
+    const missing = ['15.00', null as never];
+    const blank = within('700.00', 'beides', ['100.00', '100.00'], missing);
+    expect(blank?.holds).toBe(true);
+    expect(open('700.00', 'beides', ['100.00', '100.00'], missing)).toBe(true);
+    expect(open('600.00', 'beides', ['100.00', '100.00'], missing)).toBe(false);
     expect(blank?.detail.join(' ')).toContain('ohne Angabe zum Zuschuss des Arbeitgebers');
     const stated = within('700.00', 'beides', ['100.00', '100.00'], ['15.00', '0.00']);
     expect(stated?.holds).toBe(true);
     expect(stated?.uncertain).toBeUndefined();
+    expect(open('700.00', 'beides', ['100.00', '100.00'], ['15.00', '0.00'])).toBe(false);
     expect(stated?.detail.join(' ')).not.toContain('ohne Angabe');
     // Only converted pay: a blank subsidy means none.
     expect(within('700.00', 'umwandlung', ['100.00'], [null as never])?.uncertain).toBeUndefined();
@@ -834,11 +1039,23 @@ describe('Entgeltumwandlung in the pay tests', () => {
     expect(within('600.00', null, [], [])?.holds).toBe(true);
   });
 
-  it('caps the free part at 4 % of the BBG RV and marks more as uncertain', () => {
+  it('caps the free part at 4 % of the BBG RV; several contracts above it are open where they decide', () => {
     const capped = within('940.00', 'umwandlung', ['400.00'], ['0.00']);
-    // 940 € − 338 € = 602 €: within; the 62 € above the cap stay Arbeitsentgelt.
-    expect(capped).toMatchObject({ holds: true, uncertain: true });
+    // 940 € − 338 € = 602 €: within; the 62 € above the cap stay Arbeitsentgelt. One contract with
+    // known amounts has one limit, so nothing is open (audit of December 2026).
+    expect(capped?.holds).toBe(true);
+    expect(capped?.uncertain).toBeUndefined();
     expect(within('942.00', 'umwandlung', ['400.00'], ['0.00'])?.holds).toBe(false);
+    // Two contracts may each have a limit of their own: 942 € − 400 € would be within, too.
+    const two: [string[], string[]] = [
+      ['200.00', '200.00'],
+      ['0.00', '0.00'],
+    ];
+    expect(within('942.00', 'umwandlung', ...two)?.holds).toBe(false);
+    expect(open('942.00', 'umwandlung', ...two)).toBe(true);
+    expect(within('940.00', 'umwandlung', ...two)?.holds).toBe(true);
+    expect(open('940.00', 'umwandlung', ...two)).toBe(false);
+    expect(open('940.00', 'beides', ['400.00'], [null as never])).toBe(true);
   });
 
   it('is uncertain when a contribution is missing', () => {
@@ -1045,6 +1262,11 @@ describe('the Versicherungsnummer against the person (Tobias 2026-11-03: only a 
     // No day or month in the passport.
     expect(run('65000590M520', '1990-05-17', null, 'Muster', 'weiblich')?.holds).toBe(false);
     expect(run('65000090M520', '1990-05-17', null, 'Muster', 'weiblich')?.holds).toBe(false);
+    // Neither day nor month: the day is that of the allocation, if need be raised by 32 or 64.
+    for (const number of ['65230090M520', '65950090M520']) {
+      expect(run(number, '1990-01-01', null, 'Muster', 'weiblich')?.holds).toBe(false);
+      expect(run(number, '1991-01-01', null, 'Muster', 'weiblich')?.holds).toBe(true);
+    }
   });
 
   it('takes the Geburtsname, else the Familienname, with umlauts resolved', () => {
@@ -1062,6 +1284,25 @@ describe('the Versicherungsnummer against the person (Tobias 2026-11-03: only a 
     );
     // Not a Latin letter: nothing to compare.
     expect(run('65170590M520', '1990-05-17', 'Øster', 'Schulz', 'weiblich')?.holds).toBe(false);
+  });
+
+  it.each([
+    ["d'Angelo", '65170590A014'],
+    ['d\u2019Angelo', '65170590A014'],
+    ["dell'Orto", '65170590O010'],
+    ["O'Brien", '65170590O010'],
+    ["O'Brien", '65170590B010'],
+    // One first letter is not a Latin one: the letter of the number may stand for it.
+    ['Østergaard Jensen', '65170590O010'],
+    ['Łukasz-Nowak', '65170590L017'],
+  ])('is quiet about the initial of %s in %s', (birthName, number) => {
+    expect(run(number, '1990-05-17', birthName, 'Muster', 'maennlich')?.detail).toEqual([]);
+  });
+
+  it('still names another letter than those of a name with an apostrophe', () => {
+    expect(run('65170590M014', '1990-05-17', "d'Angelo", 'Muster', 'maennlich')?.detail).toEqual([
+      'Buchstabe in der Versicherungsnummer: M; Anfangsbuchstabe des Geburtsnamens: D.',
+    ]);
   });
 
   it('compares the serial with the gender (Tz. 3.1.1.4)', () => {
@@ -1163,4 +1404,146 @@ it('names table columns by their table and label in the catalogue, never by thei
   const ids = texts.flatMap((text) => columns.filter((id) => text.includes(`„${id}“`)));
   expect([...new Set(ids)]).toEqual([]);
   expect(texts.join(' ')).toContain('„Andere Beschäftigungen: Art“');
+});
+
+// Audit 2026-12-24: every value read looked through all fields for its owner, so a crafted file
+// below the package limit held the Kanzlei station about ten seconds at every change of its inbox.
+it('finds the owners of thousands of fields at once', () => {
+  const fieldCount = 11_000;
+  const { definition } = form;
+  const [section] = definition.sections;
+  if (!section) throw new Error('no section');
+  const fields = Array.from({ length: fieldCount }, (_, i) => ({
+    id: `f${i}`,
+    role: 'person',
+    type: 'text' as const,
+    label: 'F',
+    required: false,
+    purpose: 'F',
+  }));
+  const last = { field: `f${fieldCount - 1}`, answered: true } as const;
+  const hint = { id: 'viele', when: { any: Array.from({ length: 28_000 }, () => last) } };
+  const large: FormDefinition = {
+    ...definition,
+    sections: [{ ...section, fields }],
+    checkHints: [{ ...hint, message: 'Hinweis' }],
+    exclusions: [{ ...hint, message: 'Sonderfall' }],
+    consistencyRules: Array.from({ length: 8000 }, (_, i) => ({
+      kind: 'equal',
+      fields: [`f${fieldCount - 1 - i}`, `f${fieldCount - 2 - i}`],
+      message: 'Widerspruch',
+    })),
+  };
+  const q = answers({});
+  const part = q.parts.person?.at(-1);
+  if (!part) throw new Error('no part');
+  part.data = { f0: 'x' };
+  const timed = (run: () => unknown[]): number => {
+    const started = performance.now();
+    expect(run()).toEqual([]);
+    return performance.now() - started;
+  };
+  const sealedLike = { ...q, parts: { person: [{ ...part, status: 'sealed' as const }] } };
+  expect(timed(() => activeExclusions(q, large))).toBeLessThan(1000);
+  expect(timed(() => checkHints(q, large))).toBeLessThan(1000);
+  expect(timed(() => contradictions(sealedLike, large))).toBeLessThan(1000);
+});
+
+// The same audit: every rule made both answers comparable again, seconds at every inbox change.
+it('compares two long answers once, however many rules name them', () => {
+  const q = answers({});
+  const part = q.parts.person?.at(-1);
+  if (!part) throw new Error('no part');
+  const { definition } = form;
+  const [section] = definition.sections;
+  if (!section) throw new Error('no section');
+  const ids = ['f0', 'f1', 'f2'];
+  const fields = ids.map((id) => ({
+    id,
+    role: 'person',
+    type: 'text' as const,
+    label: 'F',
+    required: false,
+    purpose: 'F',
+  }));
+  const rule = (a: string, b: string) => ({
+    kind: 'equal' as const,
+    fields: [a, b] as [string, string],
+    message: `${a} ${b}`,
+  });
+  const large: FormDefinition = {
+    ...definition,
+    sections: [{ ...section, fields }],
+    consistencyRules: [
+      ...Array.from({ length: 8000 }, () => rule('f0', 'f1')),
+      rule('f0', 'f2'),
+      rule('f2', 'f1'),
+    ],
+  };
+  // Equal but for the case; the third differs at its end only.
+  const data = {
+    f0: 'A'.repeat(450_000),
+    f1: 'a'.repeat(450_000),
+    f2: `${'a'.repeat(449_999)}b`,
+  };
+  const sealedLike = {
+    ...q,
+    parts: { person: [{ ...part, data, status: 'sealed' as const, seal: {} as never }] },
+  };
+  const started = performance.now();
+  const found = contradictions(sealedLike, large);
+  expect(performance.now() - started).toBeLessThan(1000);
+  expect(found.map((c) => c.message)).toEqual(['f0 f2', 'f2 f1']);
+});
+
+describe('hints on answers another role decides, in a crafted file (audit 2026-12-25)', () => {
+  // One long answer proposed to a thousand fields: each hint repeated it in full, and the Kanzlei
+  // station stood still for over a minute.
+  const crafted = (count: number, length: number) => {
+    const { definition } = form;
+    const [section] = definition.sections;
+    if (!section) throw new Error('no section');
+    const text = { type: 'text' as const, label: 'F'.repeat(500), required: false, purpose: 'F' };
+    const large: FormDefinition = {
+      ...definition,
+      sections: [
+        {
+          ...section,
+          fields: [
+            { ...text, id: 'quelle', role: 'arbeitgeber' },
+            ...Array.from({ length: count }, (_, i) => ({
+              ...text,
+              id: `f${i}`,
+              role: 'person',
+              fromRole: { role: 'arbeitgeber', field: 'quelle', changeable: true as const },
+            })),
+          ],
+        },
+      ],
+      checkHints: [],
+      exclusions: [],
+    };
+    const q = answers({}, {});
+    const [person] = q.parts.person ?? [];
+    const [employer] = q.parts.arbeitgeber ?? [];
+    if (!person || !employer) throw new Error('no parts');
+    person.data = Object.fromEntries(Array.from({ length: count }, (_, i) => [`f${i}`, 'y']));
+    employer.data = { quelle: 'x'.repeat(length) };
+    return checkHints(q, large);
+  };
+
+  it('are cut and counted', () => {
+    const hints = crafted(1000, 200_000);
+    expect(hints).toHaveLength(21);
+    expect(hints.at(-1)?.message).toBe(
+      'Weitere Prüfhinweise dieser Art, hier nicht einzeln genannt: 980.',
+    );
+    expect(hints.map(hintLine).join('').length).toBeLessThan(100_000);
+  });
+
+  it('name every field and the whole answer within the usual size', () => {
+    const hints = crafted(18, 1000);
+    expect(hints).toHaveLength(18);
+    expect(hints.every((hint) => hint.message.includes('x'.repeat(1000)))).toBe(true);
+  });
 });

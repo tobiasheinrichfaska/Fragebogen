@@ -1,0 +1,202 @@
+{
+  "titel": "Studium, das vor dem ersten Arbeitstag endet",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Rundschreiben Studenten und Praktikanten 2016, Tz. A 1.2.2 a"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Student": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Werkstudentenjob ab 01.03.2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-SE-01",
+      "titel": "Studienende im Monat vor dem Beginn",
+      "sachverhalt": "Das Studium endet im Februar, der Job beginnt am 01.03.2026. Am ersten Tag studiert die Person nicht mehr; der Vorschlag bleibt, ein Hinweis fragt nach.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "studienendeErwartet": "2026-02"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob ab 01.03.2026"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "studiumVorBeginnBeendet": true
+        }
+      }
+    },
+    {
+      "id": "PF-SE-02",
+      "titel": "Studienende im Monat des Beginns",
+      "sachverhalt": "Das Studium läuft bis zum Ende des Monats, also noch am ersten Tag: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "studienendeErwartet": "2026-03"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob ab 01.03.2026"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["studiumVorBeginnBeendet"]
+      }
+    },
+    {
+      "id": "PF-SE-03",
+      "titel": "Studienende erst im nächsten Jahr",
+      "sachverhalt": "Das Studium läuft weiter: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "studienendeErwartet": "2027-09"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob ab 01.03.2026"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["studiumVorBeginnBeendet"]
+      }
+    },
+    {
+      "id": "PF-SE-04",
+      "titel": "Studienende nicht angegeben",
+      "sachverhalt": "Ohne Angabe gibt es nichts zu vergleichen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob ab 01.03.2026"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["studiumVorBeginnBeendet"]
+      }
+    },
+    {
+      "id": "PF-SE-05",
+      "titel": "Zum Vergleich: Arbeitnehmerin, Studienende von früher",
+      "sachverhalt": "Eine Arbeitnehmerin wird nach dem Studienende nicht gefragt; eine Antwort aus einem früheren Status zählt nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "studienendeErwartet": "2026-02"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob ab 01.03.2026",
+          "antworten": {
+            "agMonatsentgelt": "2500.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          },
+          "ohne": ["agNurSemesterferien", "agVorlesungszeitStunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["studiumVorBeginnBeendet"],
+        "nichtGefragt": ["studienendeErwartet"]
+      }
+    }
+  ]
+}

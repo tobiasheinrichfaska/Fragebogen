@@ -7,8 +7,8 @@ Grundlage der Liste `gkvKrankenkassen202610` (`src/logic/data/krankenkassen.ts`,
 - **Betriebsnummern:** je Kasse von ihrer eigenen Website (Seiten für Arbeitgeber, Impressum,
   Arbeitgeberinformationen), wörtlich im Text bestätigt; abgerufen am 31.10.2026. Keine Vergleichsportale.
 - **Leer** bleibt die Nummer, wenn eine Kasse mehrere Einzugsstellen-Nummern hat (SVLFG nach Region,
-  BKK PFAFF nach Rechtskreis) oder keine belegt ist (BMW BKK: Website nicht erreichbar). Dann wählt die
-  Kanzlei die Nummer.
+  BKK PFAFF nach Rechtskreis). Dann wählt die Kanzlei die Nummer.
+- **BMW BKK** von Hand geprüft: 87271125 ist die Einzugsstelle, nicht die Datenannahmestelle.
 - **Nicht aufgenommen:** Nummern der Pflegekassen, der Datenannahmestellen und veraltete Nummern.
 - **Gültigkeit (Stand 14.11.2026):** Angekündigt sind Fusionen zum 01.01.2027 – BKK Rieker • RICOSTA •
   Weisser in die BKK firmus (Name bleibt BKK firmus; Pressemitteilung BKK firmus 02.10.2026) und BKK Pfalz
@@ -17,7 +17,7 @@ Grundlage der Liste `gkvKrankenkassen202610` (`src/logic/data/krankenkassen.ts`,
   beide „vorbehaltlich der Genehmigung durch das Bundesamt für Soziale Sicherung“, sowie zum 01.07.2027
   Heimat Krankenkasse und BKK firmus (bisher nur angekündigt, 21.08.2026). Abgesagt: BKK firmus mit BKK
   PFAFF, vivida bkk mit BKK Scheufelen. Erst wenn eine Fusion genehmigt ist, bekommen die Einträge ein
-  Gültig-bis bzw. Gültig-ab (der Personalfragebogen-Entwurf 1.1.0 gilt auch für einen Beginn 2027, der
+  Gültig-bis bzw. Gültig-ab (der Personalfragebogen gilt ab 1.1.0 auch für einen Beginn 2027, der
   Hinweis `listeneintragNichtGueltig` greift dann). Die Liste zum Jahreswechsel neu prüfen.
 - Keine Rechtsberatung, keine Gewähr; der GKV-Spitzenverband erlaubt unverändertes Zitieren mit
   Quellenangabe.

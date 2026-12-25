@@ -1,0 +1,1024 @@
+{
+  "titel": "Beitragsgruppen und Übergangsbereich: einfache Fälle",
+  "herkunft": {
+    "befund": "2026-10-30",
+    "grundlage": "DEÜV Anlagen 1 und 16"
+  },
+  "fassungen": {
+    "ab": "1.0.0"
+  },
+  "vorlagen": {
+    "gesetzlich Versicherte": {
+      "rolle": "person",
+      "antworten": {
+        "weitereBeschaeftigung": false,
+        "geburtsdatum": "1990-05-17",
+        "krankenversicherung": "gesetzlich",
+        "krankenkasse": "Muster-BKK"
+      }
+    },
+    "privat Versicherte": {
+      "rolle": "person",
+      "antworten": {
+        "weitereBeschaeftigung": false,
+        "geburtsdatum": "1990-05-17",
+        "krankenversicherung": "privat",
+        "versicherungsunternehmen": "Muster-PKV"
+      }
+    },
+    "feste Stelle, 7.000 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeschaeftigungsbeginn": "2026-11-02",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "7000.00",
+        "agBeschaeftigungsart": "svpflichtig"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BGR-01",
+      "titel": "Ausbildung mit 550 €",
+      "sachverhalt": "Über 325 €: alle Zweige, jeder zahlt seinen Teil.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "550.00",
+                "avGueltigAb": "2026-09-01"
+              }
+            ],
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-02",
+      "titel": "Ausbildung mit 300 €",
+      "sachverhalt": "Geringverdiener: alle Zweige, der Arbeitgeber trägt die Beiträge allein.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00",
+                "avGueltigAb": "2026-09-01"
+              }
+            ],
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121"
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-03",
+      "titel": "Feste Stelle mit 2.500 €",
+      "sachverhalt": "Alle Zweige.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "2500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-04",
+      "titel": "Minijob mit 520 €, gesetzlich versichert, ohne Befreiung",
+      "sachverhalt": "Pauschalbeitrag zur Krankenversicherung, Rentenversicherung mit Eigenanteil; kein Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "520.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false,
+            "nennt": ["KV"]
+          },
+          "uebergangsbereich": {
+            "wert": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-05",
+      "titel": "Minijob mit 520 €, gesetzlich versichert, mit Befreiung",
+      "sachverhalt": "Rentenversicherung nur pauschal: 5.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "520.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-06",
+      "titel": "Minijob mit 520 €, privat versichert, mit Befreiung",
+      "sachverhalt": "Bei privat Versicherten kein Pauschalbeitrag zur Krankenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "privat Versicherte",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "520.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          },
+          "beitragsgruppen": {
+            "wert": "0500",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-07",
+      "titel": "„Minijob“ mit 600 € und 300 € Weihnachtsgeld",
+      "sachverhalt": "Mit dem Weihnachtsgeld sind es 625 € im Monat: kein Minijob, sondern Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agBeschaeftigungsart": "minijob",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "300.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false,
+            "nennt": ["KV"]
+          },
+          "uebergangsbereich": {
+            "wert": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-08",
+      "titel": "Aushilfe bis Jahresende, 40 Arbeitstage",
+      "sachverhalt": "Kurzfristig: keine Beiträge.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agKurzfristigBis": "2026-12-31",
+            "agKurzfristigArbeitstage": "40",
+            "agRahmenvereinbarung": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110"
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-09",
+      "titel": "Pflichtpraktikum während des Studiums",
+      "sachverhalt": "Nur unfallversichert: keine Beiträge.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte",
+          "antworten": {
+            "status": "student",
+            "studienArt": "vollzeit",
+            "urlaubssemester": false,
+            "fachsemester": "3"
+          }
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "pflichtStudium"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190"
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-10",
+      "titel": "Werkstudent mit 1.200 € und 15 Stunden",
+      "sachverhalt": "Nur Rentenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte",
+          "antworten": {
+            "status": "student",
+            "studienArt": "vollzeit",
+            "urlaubssemester": false,
+            "fachsemester": "3"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "werkstudent",
+            "agNurSemesterferien": false,
+            "agVorlesungszeitStunden": "15.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106"
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-11",
+      "titel": "Privat versichert, 7.000 € im Monat",
+      "sachverhalt": "Über der Jahresarbeitsentgeltgrenze: keine Kranken- und Pflegeversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "privat Versicherte",
+          "antworten": {
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-12",
+      "titel": "Freiwillig gesetzlich versichert, 7.000 € im Monat",
+      "sachverhalt": "Ob der Arbeitgeber die Beiträge abführt, ist nicht angegeben: Firmenzahler (9) angenommen, „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          },
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": true,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-13",
+      "titel": "Privat versichert, 3.000 €, ohne Grund für die Freiheit",
+      "sachverhalt": "Unter der Grenze versicherungspflichtig: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "privat Versicherte",
+          "antworten": {
+            "pkvBestand2002": "nein",
+            "kvBefreiung": "nein",
+            "gkvLetzte5Jahre": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "3000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-14",
+      "titel": "Altersvollrente nach der Regelaltersgrenze, 1.200 €",
+      "sachverhalt": "Renten- und Arbeitslosenversicherung nur mit Arbeitgeberanteil, ermäßigte Krankenversicherung.",
+      "fassungen": {
+        "ab": "1.4.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte",
+          "antworten": {
+            "geburtsdatum": "1958-03-01",
+            "status": "ruhestand",
+            "bezugRente": true,
+            "rentenart": "altersvoll",
+            "renteSeit": "2024-04-01",
+            "rvVerzicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119"
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.0.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "„Prüfen“ ohne Grund: Der Monat der Regelaltersgrenze wurde nicht berechnet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119"
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BGR-15",
+      "titel": "Schüler einer allgemeinbildenden Schule mit 700 €",
+      "sachverhalt": "Arbeitslosenversicherungsfrei.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte",
+          "antworten": {
+            "status": "schueler",
+            "schulart": "allgemein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-16",
+      "titel": "Beamter mit Beihilfe, Nebenbeschäftigung mit 1.000 €",
+      "sachverhalt": "Kranken- und pflegeversicherungsfrei.",
+      "antworten": {
+        "person": {
+          "wie": "privat Versicherte",
+          "antworten": {
+            "status": "beamter",
+            "beamtBeihilfe": true,
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "1000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-17",
+      "titel": "Nur der Teil des Arbeitgebers liegt vor",
+      "sachverhalt": "Ohne den Teil der Person gibt es noch keinen Vorschlag.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "2500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "stand": "unvollstaendig"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-18",
+      "titel": "Vorstand einer Aktiengesellschaft",
+      "sachverhalt": "Ein Sonderfall, den der Fragebogen nicht abdeckt: kein Vorschlag.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "2500.00",
+            "agSonderstatus": "vorstandAg"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "stand": "ausgeschlossen"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-19",
+      "titel": "Feste Stelle mit 1.500 €",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Zwischen 603 € und 2.000 €: Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-20",
+      "titel": "Feste Stelle mit genau 2.000 €",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Die Obergrenze gehört noch dazu.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "2000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-21",
+      "titel": "Feste Stelle mit 2.000,01 €",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Ein Cent darüber: kein Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "2000.01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-22",
+      "titel": "Ausbildung mit 900 €",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "In der Ausbildung gibt es keinen Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-11-02",
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "900.00",
+                "avGueltigAb": "2026-09-01"
+              }
+            ],
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-23",
+      "titel": "1.500 € und 300 € in einer weiteren Stelle",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Zusammen 1.800 €: im Übergangsbereich, „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00",
+                "jobStundenWoche": "10.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-24",
+      "titel": "1.500 € und 1.000 € in einer weiteren Stelle",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Zusammen 2.500 €: kein Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1000.00",
+                "jobStundenWoche": "10.00",
+                "jobRvBefreit": "nein"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-25",
+      "titel": "7.000 €, der Arbeitgeber führt die Beiträge ab",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, § 253 SGB V"
+      },
+      "sachverhalt": "Firmenzahler: 9. Der Verdienst über der Grenze ist angegeben: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": false
+          }
+        },
+        "gefragt": ["agFirmenzahler"],
+        "keineHinweise": ["jaegNichtAngegeben"]
+      }
+    },
+    {
+      "id": "PF-BGR-26",
+      "titel": "7.000 €, die Person zahlt selbst",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, § 253 SGB V"
+      },
+      "sachverhalt": "Selbstzahler: 0.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agUeberJaeg": true,
+            "agFirmenzahler": "selbstzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "0111",
+            "pruefen": false,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-27",
+      "titel": "7.000 €, noch nicht bekannt, wer zahlt",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, § 253 SGB V"
+      },
+      "sachverhalt": "Firmenzahler angenommen, „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agUeberJaeg": true,
+            "agFirmenzahler": "unbekannt"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "9111",
+            "pruefen": true,
+            "nennt": ["KV"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BGR-28",
+      "titel": "7.000 €, der Arbeitgeber verneint den Verdienst über der Grenze",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, § 253 SGB V"
+      },
+      "sachverhalt": "Der Verdienst liegt über der Jahresarbeitsentgeltgrenze: Der Hinweis nennt den Widerspruch.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agUeberJaeg": false
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaegNichtAngegeben": true
+        },
+        "nichtGefragt": ["agFirmenzahler"]
+      }
+    },
+    {
+      "id": "PF-BGR-29",
+      "titel": "3.000 €",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, § 253 SGB V"
+      },
+      "sachverhalt": "Unter der Grenze: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "gesetzlich Versicherte"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agMonatsentgelt": "3000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaegNichtAngegeben"]
+      }
+    },
+    {
+      "id": "PF-BGR-30",
+      "titel": "Privat versichert, 7.000 €, „Selbstzahler“",
+      "herkunft": {
+        "befund": "2026-10-30",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, § 253 SGB V"
+      },
+      "sachverhalt": "Wer privat versichert ist, ist weder Firmen- noch Selbstzahler: Der Hinweis nennt es.",
+      "antworten": {
+        "person": {
+          "wie": "privat Versicherte",
+          "antworten": {
+            "pkvBestand2002": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 7.000 €",
+          "antworten": {
+            "agUeberJaeg": true,
+            "agFirmenzahler": "selbstzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "firmenzahlerOhnePflicht": true
+        }
+      }
+    }
+  ]
+}

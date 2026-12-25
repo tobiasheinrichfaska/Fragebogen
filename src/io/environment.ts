@@ -1,6 +1,6 @@
-// Device facts for sealing: random ids and nonces (crypto.getRandomValues — randomUUID needs a
-// secure context, which file:// is not), the device clock as local time with offset plus UTC, and
-// the self-reported platform for the system note. Everything here is what the device says.
+// Device facts for sealing: random ids and nonces (all from crypto.getRandomValues), the device
+// clock as local time with offset plus UTC, and the self-reported platform for the system note.
+// Everything here is what the device says.
 import { APP_VERSION } from '../appInfo';
 import type { InputType, SystemNote } from '../logic/model';
 import { PASSWORD_LENGTH, proposedPassword } from '../logic/passwords';

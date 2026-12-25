@@ -25,8 +25,13 @@ export default defineConfig([
     },
   },
   {
+    // Hooks also live in .ts files of the UI (focus.ts, pendingCommit.ts).
+    files: ['src/ui/**/*.{ts,tsx}', 'src/main.tsx'],
+    extends: [reactHooks.configs.flat.recommended],
+  },
+  {
     files: ['src/ui/**/*.tsx', 'src/main.tsx'],
-    extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
+    extends: [reactRefresh.configs.vite],
   },
   {
     // Workspace rule: the logic layer runs and is testable without any UI, browser or IO.

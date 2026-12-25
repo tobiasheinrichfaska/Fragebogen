@@ -1,0 +1,318 @@
+{
+  "titel": "Privat versichert: Gründe für die Freiheit, nach denen niemand gefragt wurde",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 6 Abs. 3a, § 8 SGB V"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin als Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false
+      }
+    },
+    "Arbeitnehmerin mit einem Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "300.00"
+          }
+        ]
+      }
+    },
+    "Arbeitnehmerin, privat versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "pkvBestand2002": "nein",
+        "kvBefreiung": "nein",
+        "gkvLetzte5Jahre": "ja"
+      }
+    },
+    "Rentner mit Altersvollrente nach der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "renteSeit": "2024-02-01",
+        "rvVerzicht": "nein"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe auf fünf Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "90",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-PKG-01",
+      "titel": "Altersvollrente, „Minijob“ mit 700 €",
+      "sachverhalt": "Mit 700 € ist es kein Minijob mehr. Wer einen Minijob oder eine Aushilfe vereinbart hat, wird nach einer Befreiung und den letzten fünf Jahren nicht gefragt. Der Vorschlag sagt das und behauptet nicht, es sei kein Grund erkennbar.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1956-01-10",
+            "artLautVereinbarung": "minijob",
+            "krankenversicherung": "privat"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["wird danach nicht gefragt", "§ 6 Abs. 3a SGB V"],
+          "nenntNicht": ["erkennbar"]
+        }
+      }
+    },
+    {
+      "id": "PF-PKG-02",
+      "titel": "59 Jahre alt, zwei Minijobs",
+      "sachverhalt": "Zusammengerechnet sind es keine Minijobs mehr. Wer einen Minijob oder eine Aushilfe vereinbart hat, wird nach einer Befreiung und den letzten fünf Jahren nicht gefragt. Der Vorschlag sagt das und behauptet nicht, es sei kein Grund erkennbar.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "geburtsdatum": "1967-01-10",
+            "status": "haushalt",
+            "artLautVereinbarung": "minijob",
+            "krankenversicherung": "privat",
+            "pkvBestand2002": "nein"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["wird danach nicht gefragt", "§ 6 Abs. 3a SGB V"],
+          "nenntNicht": ["erkennbar"]
+        }
+      }
+    },
+    {
+      "id": "PF-PKG-03",
+      "titel": "59 Jahre alt, Aushilfe über sechs Monate",
+      "sachverhalt": "Sechs Monate sind für eine kurzfristige Beschäftigung zu lang. Wer einen Minijob oder eine Aushilfe vereinbart hat, wird nach einer Befreiung und den letzten fünf Jahren nicht gefragt. Der Vorschlag sagt das und behauptet nicht, es sei kein Grund erkennbar.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "geburtsdatum": "1967-01-10",
+            "status": "haushalt",
+            "krankenversicherung": "privat"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe auf fünf Monate",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agKurzfristigBis": "2026-08-31",
+            "agBefristetBis": "2026-08-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["wird danach nicht gefragt", "§ 6 Abs. 3a SGB V"],
+          "nenntNicht": ["erkennbar"]
+        }
+      }
+    },
+    {
+      "id": "PF-PKG-04",
+      "titel": "6.300 €, laut Arbeitgeber über der Jahresarbeitsentgeltgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Der Arbeitgeber nennt den Verdienst „über der Grenze“, 6.300 € im Monat liegen aber darunter. Der Vorschlag nennt den Widerspruch.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "gkvLetzte5Jahre": "teilweise"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00",
+            "agUeberJaeg": true,
+            "agBeschaeftigungsart": "svpflichtig",
+            "agFirmenzahler": "nichtFreiwillig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Laut Arbeitgeber liegt der Verdienst über der"],
+          "nenntNicht": ["wird danach nicht gefragt"]
+        }
+      }
+    },
+    {
+      "id": "PF-PKG-05",
+      "titel": "2.500 €, laut Arbeitgeber nicht über der Jahresarbeitsentgeltgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V"
+      },
+      "sachverhalt": "Die Angaben passen zusammen; der Vorschlag beruft sich nicht auf den Arbeitgeber.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "gkvLetzte5Jahre": "teilweise"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Laut Arbeitgeber"]
+        }
+      }
+    }
+  ]
+}

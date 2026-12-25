@@ -3,29 +3,38 @@
 // a box on the screen, 2026-11-06). The choice holds for the screen — one password for the PDF and
 // the link — and can be changed there; it lives in the screen's state only, never in the
 // questionnaire or the browser memory.
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { newPassword } from '../io/environment';
+import { useModalDialog } from './focus';
 import { MasterDataLink } from './MasterDataLink';
+import { contentMoved } from './strayClicks';
 
 export const PASS_ON =
   'Geben Sie das Kennwort auf einem anderen Weg weiter als die PDF oder den Link – zum Beispiel am Telefon oder per SMS, nicht in derselben Mail oder Nachricht. In der App spielen Groß- und Kleinschreibung, Leerzeichen und Bindestriche keine Rolle; ein PDF-Programm will es genau so, klein und mit Bindestrichen. Die App merkt sich das Kennwort nicht.';
 
 export function ProtectionDialog({
+  ref,
   current,
   onChoose,
   onCancel,
 }: {
+  ref: RefObject<HTMLDialogElement | null>;
   current: { password?: string } | undefined;
   onChoose: (choice: { password?: string }) => void;
   onCancel: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const [password, setPassword] = useState<string | undefined>(current?.password);
   const [step, setStep] = useState<'ask' | 'password'>('ask');
-  useEffect(() => {
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
+  useModalDialog(ref);
+  // Each step begins at its main point: „Ohne Kennwort“, then the password, which is read out. After
+  // showModal, which takes the first button; the pressed button goes with its step (audit 2026-12-24).
+  const without = useRef<HTMLButtonElement>(null);
+  const shownPassword = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    contentMoved();
+    if (step === 'ask') without.current?.focus();
+    else shownPassword.current?.querySelector('input')?.focus();
+  }, [step]);
   return (
     <dialog
       ref={ref}
@@ -56,19 +65,19 @@ export function ProtectionDialog({
             >
               Mit Kennwort schützen
             </button>
-            <button type="button" className="primary" autoFocus onClick={() => onChoose({})}>
+            <button ref={without} type="button" className="primary" onClick={() => onChoose({})}>
               Ohne Kennwort
             </button>
           </div>
         </>
       ) : (
         <>
-          <div className="password-field">
+          <div ref={shownPassword} className="password-field">
             <MasterDataLink url={password ?? ''} label="Kennwort" copiedText="Kennwort kopiert." />
           </div>
           <p className="muted">{PASS_ON}</p>
           <div className="nav">
-            <button type="button" onClick={() => setStep('ask')}>
+            <button type="button" className="back" onClick={() => setStep('ask')}>
               Zurück
             </button>
             <button type="button" onClick={() => setPassword(newPassword())}>

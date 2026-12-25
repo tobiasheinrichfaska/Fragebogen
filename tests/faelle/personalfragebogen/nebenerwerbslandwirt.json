@@ -1,0 +1,626 @@
+{
+  "titel": "Landwirtschaft im Nebenerwerb (Personengruppen 113, 114) und Betriebe der Landwirtschaft",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "DEÜV Anlage 2"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-NLW-01",
+      "titel": "Arbeitnehmerin mit eigener Landwirtschaft, feste Stelle",
+      "sachverhalt": "Die Landwirtschaft führt zu einer besonderen Personengruppe, die der Fragebogen nicht abdeckt: Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "selbstLandwirtschaft": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "nebenerwerbslandwirt": true
+        }
+      }
+    },
+    {
+      "id": "PF-NLW-02",
+      "titel": "Arbeitnehmerin ohne eigene Landwirtschaft, feste Stelle",
+      "sachverhalt": "Gefragt wird jede Person. „Nein“ ist vorbelegt, niemand muss etwas eintragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "gefragt": ["selbstLandwirtschaft"],
+        "nichtFehlend": ["selbstLandwirtschaft"]
+      }
+    },
+    {
+      "id": "PF-NLW-03",
+      "titel": "Beamter mit eigener Landwirtschaft, feste Stelle",
+      "sachverhalt": "Die Landwirtschaft führt zu einer besonderen Personengruppe, die der Fragebogen nicht abdeckt: Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "krankenversicherung": "privat",
+            "beamtBeihilfe": true,
+            "selbstLandwirtschaft": true
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "nebenerwerbslandwirt": true
+        }
+      }
+    },
+    {
+      "id": "PF-NLW-04",
+      "titel": "Beamter ohne eigene Landwirtschaft, feste Stelle",
+      "sachverhalt": "Gefragt wird jede Person. „Nein“ ist vorbelegt, niemand muss etwas eintragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "beamter",
+            "krankenversicherung": "privat",
+            "beamtBeihilfe": true
+          },
+          "ohne": ["grundsicherung"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "gefragt": ["selbstLandwirtschaft"],
+        "nichtFehlend": ["selbstLandwirtschaft"]
+      }
+    },
+    {
+      "id": "PF-NLW-05",
+      "titel": "Person im Ruhestand mit eigener Landwirtschaft, feste Stelle",
+      "sachverhalt": "Die Landwirtschaft führt zu einer besonderen Personengruppe, die der Fragebogen nicht abdeckt: Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "ruhestand",
+            "bezugPension": false,
+            "felegBezug": false,
+            "selbstLandwirtschaft": true
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "nebenerwerbslandwirt": true
+        }
+      }
+    },
+    {
+      "id": "PF-NLW-06",
+      "titel": "Person im Ruhestand ohne eigene Landwirtschaft, feste Stelle",
+      "sachverhalt": "Gefragt wird jede Person. „Nein“ ist vorbelegt, niemand muss etwas eintragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "ruhestand",
+            "bezugPension": false,
+            "felegBezug": false
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "gefragt": ["selbstLandwirtschaft"],
+        "nichtFehlend": ["selbstLandwirtschaft"]
+      }
+    },
+    {
+      "id": "PF-NLW-07",
+      "titel": "Hausfrau mit eigener Landwirtschaft, feste Stelle",
+      "sachverhalt": "Die Landwirtschaft führt zu einer besonderen Personengruppe, die der Fragebogen nicht abdeckt: Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "haushalt",
+            "selbstLandwirtschaft": true
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "nebenerwerbslandwirt": true
+        }
+      }
+    },
+    {
+      "id": "PF-NLW-08",
+      "titel": "Hausfrau ohne eigene Landwirtschaft, feste Stelle",
+      "sachverhalt": "Gefragt wird jede Person. „Nein“ ist vorbelegt, niemand muss etwas eintragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "haushalt"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "gefragt": ["selbstLandwirtschaft"],
+        "nichtFehlend": ["selbstLandwirtschaft"]
+      }
+    },
+    {
+      "id": "PF-NLW-09",
+      "titel": "Arbeitslose mit eigener Landwirtschaft, feste Stelle",
+      "sachverhalt": "Die Landwirtschaft führt zu einer besonderen Personengruppe, die der Fragebogen nicht abdeckt: Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine",
+            "selbstLandwirtschaft": true
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "nebenerwerbslandwirt": true
+        }
+      }
+    },
+    {
+      "id": "PF-NLW-10",
+      "titel": "Arbeitslose ohne eigene Landwirtschaft, feste Stelle",
+      "sachverhalt": "Gefragt wird jede Person. „Nein“ ist vorbelegt, niemand muss etwas eintragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "gefragt": ["selbstLandwirtschaft"],
+        "nichtFehlend": ["selbstLandwirtschaft"]
+      }
+    },
+    {
+      "id": "PF-NLW-11",
+      "titel": "Person im Sabbatjahr mit eigener Landwirtschaft, feste Stelle",
+      "sachverhalt": "Die Landwirtschaft führt zu einer besonderen Personengruppe, die der Fragebogen nicht abdeckt: Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "sonstiges",
+            "situationSonstiges": "Sabbatjahr",
+            "selbstLandwirtschaft": true
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "nebenerwerbslandwirt": true
+        }
+      }
+    },
+    {
+      "id": "PF-NLW-12",
+      "titel": "Person im Sabbatjahr ohne eigene Landwirtschaft, feste Stelle",
+      "sachverhalt": "Gefragt wird jede Person. „Nein“ ist vorbelegt, niemand muss etwas eintragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "sonstiges",
+            "situationSonstiges": "Sabbatjahr"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "gefragt": ["selbstLandwirtschaft"],
+        "nichtFehlend": ["selbstLandwirtschaft"]
+      }
+    },
+    {
+      "id": "PF-NLW-13",
+      "titel": "Studentin mit eigener Landwirtschaft, feste Stelle",
+      "sachverhalt": "Die Landwirtschaft führt zu einer besonderen Personengruppe, die der Fragebogen nicht abdeckt: Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "student",
+            "studienArt": "vollzeit",
+            "urlaubssemester": false,
+            "fachsemester": "5",
+            "selbstLandwirtschaft": true
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "nebenerwerbslandwirt": true
+        }
+      }
+    },
+    {
+      "id": "PF-NLW-14",
+      "titel": "Studentin ohne eigene Landwirtschaft, feste Stelle",
+      "sachverhalt": "Gefragt wird jede Person. „Nein“ ist vorbelegt, niemand muss etwas eintragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "student",
+            "studienArt": "vollzeit",
+            "urlaubssemester": false,
+            "fachsemester": "5"
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "gefragt": ["selbstLandwirtschaft"],
+        "nichtFehlend": ["selbstLandwirtschaft"]
+      }
+    },
+    {
+      "id": "PF-NLW-15",
+      "titel": "Selbständige mit Landwirtschaft, Arbeitgeber noch ohne Angaben",
+      "sachverhalt": "Bei Selbständigen steht der Ausschluss schon fest, bevor der Arbeitgeber antwortet.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "selbstaendig",
+            "selbstLandwirtschaft": true
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {}
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "nebenerwerbslandwirt": true
+        }
+      }
+    },
+    {
+      "id": "PF-NLW-16",
+      "titel": "Selbständige mit Landwirtschaft im Minijob",
+      "sachverhalt": "Auch im Minijob bleibt der Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "selbstaendig",
+            "selbstLandwirtschaft": true
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "nebenerwerbslandwirt": true
+        }
+      }
+    },
+    {
+      "id": "PF-NLW-17",
+      "titel": "Minijob einer Arbeitnehmerin mit Landwirtschaft",
+      "sachverhalt": "Kein Ausschluss: 109 geht vor. Der Hinweis nennt der Kanzlei den möglichen Sonderfall.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "selbstLandwirtschaft": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109"
+          }
+        },
+        "hinweise": {
+          "nebenerwerbslandwirtMoeglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-NLW-18",
+      "titel": "Minijob einer Arbeitnehmerin ohne Landwirtschaft",
+      "sachverhalt": "Kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["nebenerwerbslandwirtMoeglich"]
+      }
+    },
+    {
+      "id": "PF-NLW-19",
+      "titel": "Aushilfe im März einer Arbeitnehmerin mit Landwirtschaft",
+      "sachverhalt": "Kein Ausschluss: 110 geht vor. Der Hinweis nennt der Kanzlei den möglichen Sonderfall.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "selbstLandwirtschaft": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBefristet": true,
+            "agKurzfristigBis": "2026-03-31",
+            "agKurzfristigArbeitstage": "18",
+            "agRahmenvereinbarung": false,
+            "agBefristetBis": "2026-03-31"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110"
+          }
+        },
+        "hinweise": {
+          "nebenerwerbslandwirtMoeglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-NLW-20",
+      "titel": "Aushilfe im März einer Arbeitnehmerin ohne Landwirtschaft",
+      "sachverhalt": "Kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBefristet": true,
+            "agKurzfristigBis": "2026-03-31",
+            "agKurzfristigArbeitstage": "18",
+            "agRahmenvereinbarung": false,
+            "agBefristetBis": "2026-03-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["nebenerwerbslandwirtMoeglich"]
+      }
+    },
+    {
+      "id": "PF-NLW-21",
+      "titel": "Arbeitnehmerin mit Landwirtschaft, Arbeitgeber noch ohne Angaben",
+      "sachverhalt": "Erst die Art der Beschäftigung entscheidet: noch kein Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "selbstLandwirtschaft": true
+          }
+        },
+        "arbeitgeber": {}
+      },
+      "erwartet": {
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-NLW-22",
+      "titel": "Arbeitnehmerin mit Landwirtschaft in einem landwirtschaftlichen Betrieb",
+      "sachverhalt": "Die Personengruppen 113 und 114 gelten nur für eine Beschäftigung außerhalb der Landwirtschaft: kein Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "selbstLandwirtschaft": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agLandwirtschaft": true
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-NLW-23",
+      "titel": "Arbeitnehmerin mit Landwirtschaft, Betrieb ausdrücklich keine Landwirtschaft",
+      "sachverhalt": "Ausschluss wie bei jeder anderen festen Stelle.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "selbstLandwirtschaft": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agLandwirtschaft": false
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "nebenerwerbslandwirt": true
+        }
+      }
+    },
+    {
+      "id": "PF-NLW-24",
+      "titel": "„Minijob“ mit 900 € in der Landwirtschaft",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.4"
+      },
+      "sachverhalt": "Der Hinweis nennt die längeren Zeitgrenzen der Landwirtschaft für eine kurzfristige Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "900.00",
+            "agLandwirtschaft": true
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobUeberGrenze": {
+            "nennt": ["in der Landwirtschaft 15 Wochen oder 90 Arbeitstage"]
+          }
+        }
+      }
+    }
+  ]
+}

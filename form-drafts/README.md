@@ -3,7 +3,10 @@
 Hier liegen Formulardefinitionen, die noch **fachlich geprüft** werden. Der Aufbau ist derselbe
 wie in [`forms/`](../forms/README.md): `form-drafts/<id>/<version>.json`.
 
-- Ein Entwurf wird **nie in die App eingebaut**. Er dient nur der Prüfung.
+- Ein Entwurf wird **nie in die öffentliche App eingebaut**. Er dient nur der Prüfung: Enthalten ist er
+  allein in der lokalen Vorschau (`npm run build:preview`) und in der Testfassung
+  (`npm run build:test`). Ein Push nach `test` veröffentlicht die Testfassung im Testbereich, dort
+  sehen Tester jeden Entwurf.
 - Zu jedem Entwurf erzeugt `npm run catalogue` den lesbaren Feldkatalog in
   [`docs/formulare/`](../docs/formulare/). Er nennt den `definitionHash`, damit die Freigabe genau
   diese Fassung betrifft. Ein Test schlägt fehl, wenn Katalog und Definition auseinanderlaufen.

@@ -6,12 +6,25 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { MasterDataEntry } from '../../src/logic/masterDataCatalog';
+import { createQuestionnaire, currentPart } from '../../src/logic/questionnaire';
 import { answer, enterRole, startSession, stepsFor, type Session } from '../../src/logic/session';
 import { copyFeedback, keyedLines, rowAfterRemoval, typedSince } from '../../src/ui/fieldKinds';
+import { InterviewScreen } from '../../src/ui/InterviewScreen';
 import { EntryInput } from '../../src/ui/MasterDataLinkForm';
 import { unreadableFile } from '../../src/ui/pdfActions';
 import { TableStep } from '../../src/ui/TableStep';
+import { TransferLinkSection } from '../../src/ui/TransferLinkSection';
+import { registeredFrom } from '../support/formFiles';
 import { QUESTIONNAIRE_ID, tableForm } from '../support/sample';
+
+// Keeps what the calendar was given, so that a test can tap a day.
+const calendar = vi.hoisted(() => ({ tap: undefined as ((raw: string[]) => void) | undefined }));
+vi.mock('../../src/ui/CalendarInput', () => ({
+  CalendarInput: (props: { onChoose: (raw: string[]) => void }) => {
+    calendar.tap = props.onChoose;
+    return null;
+  },
+}));
 
 const source = (name: string) => readFileSync(`src/ui/${name}`, 'utf8');
 const noop = () => undefined;
@@ -33,6 +46,32 @@ describe('copy feedback (finding 4)', () => {
     expect(link).toContain("setCopied({ text: url, outcome: 'ok' })");
     expect(link).toContain("setCopied({ text: url, outcome: 'manual' })");
     expect(link).not.toMatch(/copied === '/);
+  });
+});
+
+// Audit 2026-12-25: with every part done the link still went to „die Person, die als Nächstes ausfüllt“.
+describe('whom a link to pass on is for', () => {
+  const markup = (recipient: string | undefined) =>
+    renderToStaticMarkup(
+      createElement(TransferLinkSection, {
+        transfer: {
+          kind: 'link',
+          url: 'https://fragebogen.test/#x',
+          base: 'https://fragebogen.test/',
+          questionnaire: createQuestionnaire(QUESTIONNAIRE_ID, tableForm()),
+          interim: false,
+        },
+        recipient,
+        choice: undefined,
+        onRequest: noop,
+        onLinkCopied: noop,
+      }),
+    );
+
+  it('is the next person while someone fills in, then the recipient of the form', () => {
+    expect(markup(undefined)).toContain('nur an die Person, die als Nächstes ausfüllt.');
+    expect(markup('Lohnabrechnende Stelle')).toContain('nur an: Lohnabrechnende Stelle.');
+    expect(markup('Lohnabrechnende Stelle')).not.toContain('als Nächstes');
   });
 });
 
@@ -93,12 +132,20 @@ describe('focus after removing a table row (finding 6)', () => {
     const step = stepsFor(session).find((candidate) => candidate.key === 'question:kinder');
     if (!field || step?.kind !== 'question') throw new Error('fixture changed');
     const shown = renderToStaticMarkup(
-      createElement(TableStep, { session, field, step, steps: stepsFor(session), onSession: noop }),
+      createElement(TableStep, {
+        session,
+        field,
+        step,
+        steps: stepsFor(session),
+        onSession: noop,
+        onWarnings: noop,
+        onTyped: noop,
+      }),
     );
     expect(shown).toMatch(/<fieldset[^>]*id="field-kinder-r1-row"[^>]*tabindex="-1"/);
     expect(shown).toMatch(/<h2[^>]*id="field-kinder-main-label"[^>]*tabindex="-1"/);
     const table = source('TableStep.tsx');
-    expect(table).toContain('focusAfterRemoval.current =');
+    expect(table).toContain('focusAfterChange.current =');
     expect(table).toContain('document.getElementById(target)?.focus()');
   });
 });
@@ -185,5 +232,75 @@ describe('radio keys outside the interview, cycle 11', () => {
       expect(source(name)).toMatch(/^\s+selectOnArrow$/m);
     }
     expect(source('InterviewScreen.tsx')).not.toContain('selectOnArrow');
+  });
+});
+
+// Audit 2026-12-24: a calendar as a question of its own moved on with the first day tapped.
+describe('a calendar as a question of its own', () => {
+  it('stays on its step after a tap, so that further days can be marked', () => {
+    const raw = structuredClone(tableForm().definition);
+    const owned = { role: 'person', required: false, purpose: 'Test' };
+    raw.sections[0]?.fields.push(
+      { ...owned, id: 'monat', type: 'month', label: 'Monat' },
+      {
+        ...owned,
+        id: 'abwesenheit',
+        type: 'calendar',
+        label: 'Abwesenheit',
+        monthFrom: 'monat',
+        options: [{ id: 'urlaub', label: 'Urlaub' }],
+      },
+    );
+    const started = enterRole(startSession(registeredFrom(raw), QUESTIONNAIRE_ID), 'person');
+    if (!started.ok) throw new Error(started.message);
+    const filled = answer(started.session, 'monat', '11.2026');
+    if (!filled.ok) throw new Error(filled.message);
+    let session: Session = { ...filled.session, stepKey: 'question:abwesenheit' };
+    const tap = (days: string[]) => {
+      calendar.tap = undefined;
+      renderToStaticMarkup(
+        createElement(InterviewScreen, {
+          session,
+          forms: [],
+          onSession: (next: Session) => {
+            session = next;
+          },
+          onBanner: noop,
+          onTyped: noop,
+          onSign: noop,
+          onPause: noop,
+          onSaveInterim: noop,
+          onDiscard: noop,
+        }),
+      );
+      if (!calendar.tap) throw new Error('no calendar shown');
+      (calendar.tap as (raw: string[]) => void)(days);
+    };
+    tap(['2026-11-03:urlaub']);
+    expect(session.stepKey).toBe('question:abwesenheit');
+    tap(['2026-11-03:urlaub', '2026-11-04:urlaub']);
+    expect(session.stepKey).toBe('question:abwesenheit');
+    expect(currentPart(session.questionnaire, 'person')?.data['abwesenheit']).toEqual([
+      '2026-11-03:urlaub',
+      '2026-11-04:urlaub',
+    ]);
+  });
+});
+
+describe('what the start page says about the browser memory', () => {
+  it('names every way the kept questionnaire goes (resume.ts), not only the PDF and discarding', () => {
+    const text = /'([^']*merkt sich dieser Browser[^']*)'/.exec(source('StartScreen.tsx'))?.[1];
+    for (const word of ['7 Tage', 'PDF', 'Zwischenstand', 'Link', 'geschlossen', 'verworfen'])
+      expect(text).toContain(word);
+  });
+
+  // Tobias 2026-12-25: „höchstens 7 Tage“ was untrue for whoever never opens the app again.
+  it('promises the deletion only for the next opening after 7 days', () => {
+    for (const file of ['StartScreen.tsx', 'ResumeOffer.tsx'])
+      expect(source(file).toLowerCase()).toContain(
+        'nach 7 tagen wird er beim nächsten öffnen dieser seite gelöscht',
+      );
+    for (const file of ['StartScreen.tsx', 'ResumeOffer.tsx', 'App.tsx'])
+      expect(source(file)).not.toContain('höchstens 7 Tage');
   });
 });

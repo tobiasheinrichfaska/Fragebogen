@@ -1,0 +1,525 @@
+{
+  "titel": "Kurzfristig: drei Monate oder 70 Arbeitstage, mit früheren Beschäftigungen im Jahr",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.1 und B 2.3.2"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Studentin mit Aushilfe im Januar": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "artLautVereinbarung": "werkstudent",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "ueber20hJahr": false,
+        "vorbeschJahr": true,
+        "vorbeschaeftigungen": [
+          {
+            "rowId": "r1",
+            "vbArbeitgeber": "Hof 1",
+            "vbArt": "kurzfristig",
+            "vbVon": "2026-01-02",
+            "vbBis": "2026-01-31",
+            "vbArbeitstage": "20",
+            "vbEntgeltMonat": "900.00"
+          }
+        ]
+      }
+    },
+    "Hausfrau": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "haushalt",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Werkstudentenjob März bis Mai, zwei Tage je Woche": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "16.00",
+        "agBefristet": true,
+        "agBefristungsart": "kalender",
+        "agBefristetBis": "2026-05-31",
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "16.00",
+        "agArbeitstageProWoche": "2.0",
+        "agBav": "keine"
+      }
+    },
+    "feste Stelle März bis Mai, zwei Tage je Woche": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": true,
+        "agBefristungsart": "kalender",
+        "agBefristetBis": "2026-05-31",
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "16.00",
+        "agArbeitstageProWoche": "2.0",
+        "agBav": "keine"
+      }
+    },
+    "freiwilliges Praktikum März bis Mai, zwei Tage je Woche": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agVorlesungszeitStunden": "16.00",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "16.00",
+        "agArbeitstageProWoche": "2.0",
+        "agBav": "keine",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-05-31"
+      }
+    },
+    "Aushilfe März bis Mai, 26 Arbeitstage": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agBefristungsart": "kalender",
+        "agBefristetBis": "2026-05-31",
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-05-31",
+        "agKurzfristigArbeitstage": "26",
+        "agRahmenvereinbarung": false
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ZG-01",
+      "titel": "Drei Monate nach einer Aushilfe, zwei Tage je Woche",
+      "sachverhalt": "Die Zeitgrenze von drei Monaten ist mit der Aushilfe im Januar überschritten. Mit rund 46 Arbeitstagen zusammen bleiben die 70 Arbeitstage aber eingehalten; der Job kann kurzfristig sein. Auch die Fassung 1.3.0 fragt seit dem 25.12.2026 nach den Arbeitstagen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Aushilfe im Januar"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob März bis Mai, zwei Tage je Woche"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["Rund 26 Arbeitstage bis zum 31.05.2026", "nicht berufsmäßig"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZG-02",
+      "titel": "Drei Monate nach einer Aushilfe, drei Tage je Woche",
+      "sachverhalt": "Wie PF-ZG-01 mit rund 39 Arbeitstagen: zusammen mit den 20 aus dem Januar noch unter 70.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Aushilfe im Januar"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob März bis Mai, zwei Tage je Woche",
+          "antworten": {
+            "agArbeitstageProWoche": "3.0"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["Rund 39 Arbeitstage bis zum 31.05.2026", "nicht berufsmäßig"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZG-03",
+      "titel": "Drei Monate nach einer Aushilfe, Arbeit auf Abruf",
+      "sachverhalt": "Bei Arbeit auf Abruf stehen die Arbeitstage nicht fest. Ob die 70 Arbeitstage eingehalten sind, bleibt offen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Aushilfe im Januar"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob März bis Mai, zwei Tage je Woche",
+          "antworten": {
+            "agArbeitszeitmodell": "abruf",
+            "agAbrufWochenstunden": "16.00"
+          },
+          "ohne": ["agWochenstunden", "agArbeitstageProWoche"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["Wie viele Arbeitstage es werden"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZG-04",
+      "titel": "Drei Monate nach einer Aushilfe, fünf Tage je Woche",
+      "sachverhalt": "Mit fünf Tagen je Woche sind auch die 70 Arbeitstage überschritten. Kurzfristig scheidet aus, zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Aushilfe im Januar"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob März bis Mai, zwei Tage je Woche",
+          "antworten": {
+            "agArbeitstageProWoche": "5.0"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZG-05",
+      "titel": "Drei Monate ohne frühere Aushilfe im Jahr",
+      "sachverhalt": "Ohne eine frühere Beschäftigung im Jahr sind die drei Monate eingehalten. Der Werkstudentenjob ist kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Aushilfe im Januar",
+          "antworten": {
+            "vorbeschJahr": false
+          },
+          "ohne": ["vorbeschaeftigungen"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob März bis Mai, zwei Tage je Woche"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZG-06",
+      "titel": "Feste Stelle auf drei Monate befristet, Vorzeiten nicht gefragt",
+      "sachverhalt": "Wer eine feste Stelle nennt, wird nicht nach früheren Beschäftigungen im Jahr gefragt. Die auf drei Monate befristete Stelle einer Hausfrau kann deshalb kurzfristig sein; es bleibt bei 101 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle März bis Mai, zwei Tage je Woche"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Nach diesen fragen"]
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "nichtGefragt": ["vorbeschJahr"]
+      }
+    },
+    {
+      "id": "PF-ZG-07",
+      "titel": "Freiwilliges Praktikum nach einer Aushilfe, zwei Tage je Woche",
+      "sachverhalt": "Wie PF-ZG-01 bei einem nicht vorgeschriebenen Praktikum: Drei Monate sind überschritten, 70 Arbeitstage nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Aushilfe im Januar",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum März bis Mai, zwei Tage je Woche"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true,
+            "nennt": ["Beide Zeitgrenzen gelten gleichwertig"]
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZG-08",
+      "titel": "Freiwilliges Praktikum nach einer Aushilfe, fünf Tage je Woche",
+      "sachverhalt": "Mit fünf Tagen je Woche sind auch die 70 Arbeitstage überschritten; die Begründung spricht nicht mehr davon.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Aushilfe im Januar",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "freiwillig"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum März bis Mai, zwei Tage je Woche",
+          "antworten": {
+            "agArbeitstageProWoche": "5.0"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Beide Zeitgrenzen gelten gleichwertig"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZG-09",
+      "titel": "70 Arbeitstage schon vor dem Sommerjob verbraucht",
+      "sachverhalt": "Zwei Aushilfen mit zusammen 76 Arbeitstagen und vier Monaten: Kurzfristig ist im selben Jahr nichts mehr möglich, gleich wie viele Tage der neue Job hat.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Aushilfe im Januar",
+          "antworten": {
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hof 1",
+                "vbArt": "kurzfristig",
+                "vbVon": "2026-01-01",
+                "vbBis": "2026-02-28",
+                "vbArbeitstage": "38",
+                "vbEntgeltMonat": "500.00"
+              },
+              {
+                "rowId": "r2",
+                "vbArbeitgeber": "Hof 2",
+                "vbArt": "kurzfristig",
+                "vbVon": "2026-03-01",
+                "vbBis": "2026-04-30",
+                "vbArbeitstage": "38",
+                "vbEntgeltMonat": "500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob März bis Mai, zwei Tage je Woche",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-06",
+            "agBefristetBis": "2026-08-31",
+            "agArbeitstageProWoche": "3.0"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZG-10",
+      "titel": "38 Arbeitstage vor dem Sommerjob: offen",
+      "sachverhalt": "Mit der Aushilfe von Januar bis März sind drei Monate überschritten, 70 Arbeitstage vielleicht nicht. Der Vorschlag bleibt kurzfristig und sagt, was fehlt.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Aushilfe im Januar",
+          "antworten": {
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hof 1",
+                "vbArt": "kurzfristig",
+                "vbVon": "2026-01-01",
+                "vbBis": "2026-03-31",
+                "vbArbeitstage": "38",
+                "vbEntgeltMonat": "500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob März bis Mai, zwei Tage je Woche",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-07-06",
+            "agBefristetBis": "2026-08-31",
+            "agArbeitstageProWoche": "3.0"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["146 Kalendertage, mindestens 38 Arbeitstage", "sind es zusammen mehr als 70"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZG-11",
+      "titel": "Aushilfe mit angegebenen Arbeitstagen",
+      "sachverhalt": "Bei einer Aushilfe gibt der Arbeitgeber die Arbeitstage an: 20 im Januar und 26 jetzt sind zusammen 46. Sie ist kurzfristig, zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Hof 1",
+                "vbArt": "kurzfristig",
+                "vbVon": "2026-01-02",
+                "vbBis": "2026-01-31",
+                "vbArbeitstage": "20",
+                "vbEntgeltMonat": "900.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe März bis Mai, 26 Arbeitstage"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

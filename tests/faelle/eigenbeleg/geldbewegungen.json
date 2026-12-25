@@ -1,0 +1,623 @@
+{
+  "titel": "Eigenbeleg: Privatentnahme, Einlage und Geldtransit",
+  "herkunft": {
+    "befund": "2026-11-04",
+    "grundlage": "§ 4 Abs. 1 EStG; GoBD Rz. 41"
+  },
+  "fassungen": {
+    "ab": "0.1.0"
+  },
+  "vorlagen": {
+    "Privatentnahme aus der Kasse": {
+      "rolle": "aussteller",
+      "antworten": {
+        "firma": "Beispiel Malerbetrieb",
+        "mandantennummer": "99999",
+        "ausstellerName": "Erika Musterfrau",
+        "vorgangsart": "privatentnahme",
+        "rechtsform": "einzelunternehmen",
+        "vorgangsdatum": "2026-10-15",
+        "entnahmeAus": "kasse",
+        "entnahmePerson": "Erika Musterfrau",
+        "geldBetrag": "200.00",
+        "kassenbuchGeld": true
+      }
+    },
+    "Privatentnahme aus der Kasse, Beleg fertig": {
+      "rolle": "aussteller",
+      "wie": "Privatentnahme aus der Kasse",
+      "antworten": {
+        "belegnummer": "EB-2026-001",
+        "ausstellungsdatum": "2026-10-16"
+      }
+    },
+    "Einlage in die Kasse": {
+      "rolle": "aussteller",
+      "antworten": {
+        "firma": "Beispiel Malerbetrieb",
+        "mandantennummer": "99999",
+        "ausstellerName": "Erika Musterfrau",
+        "vorgangsart": "einlage",
+        "rechtsform": "personengesellschaft",
+        "vorgangsdatum": "2026-10-15",
+        "einlageIn": "kasse",
+        "kassenBezeichnung": "Kasse Filiale Nord",
+        "einlagePerson": "Max Mustermann",
+        "geldBetrag": "150.00",
+        "einlageHerkunft": "vom privaten Girokonto abgehoben, als Wechselgeld",
+        "kassenbuchGeld": true
+      }
+    },
+    "Einlage in die Kasse, Beleg fertig": {
+      "rolle": "aussteller",
+      "wie": "Einlage in die Kasse",
+      "antworten": {
+        "belegnummer": "EB-2026-001",
+        "ausstellungsdatum": "2026-10-16"
+      }
+    },
+    "Geld aus der Kasse zur Bank": {
+      "rolle": "aussteller",
+      "antworten": {
+        "firma": "Beispiel Malerbetrieb",
+        "mandantennummer": "99999",
+        "ausstellerName": "Erika Musterfrau",
+        "vorgangsart": "geldtransit",
+        "vorgangsdatum": "2026-10-15",
+        "geldtransitRichtung": "kasseZuBank",
+        "transitPerson": "Max Mustermann",
+        "geldBetrag": "1250.00",
+        "transitGrund": "Tageseinnahmen zur Bank gebracht",
+        "kassenbuchGeld": true,
+        "bankbeleg": true
+      }
+    },
+    "Geld aus der Kasse zur Bank, Beleg fertig": {
+      "rolle": "aussteller",
+      "wie": "Geld aus der Kasse zur Bank",
+      "antworten": {
+        "belegnummer": "EB-2026-001",
+        "ausstellungsdatum": "2026-10-16"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "EB-GB-01",
+      "titel": "Privatentnahme aus der Kasse",
+      "sachverhalt": "Vollständig. Gefragt wird, wer wie viel genommen hat, nichts zu einer Ausgabe.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Privatentnahme aus der Kasse, Beleg fertig"
+        }
+      },
+      "erwartet": {
+        "gefragt": [
+          "firma",
+          "mandantennummer",
+          "ausstellerName",
+          "vorgangsart",
+          "rechtsform",
+          "vorgangsdatum",
+          "entnahmeAus",
+          "kassenBezeichnung",
+          "entnahmePerson",
+          "geldBetrag",
+          "entnahmeZweck",
+          "kassenbuchGeld",
+          "belegnummer",
+          "ausstellungsdatum"
+        ],
+        "nichtGefragt": [
+          "hinweisKapitalgesellschaft",
+          "bbGaststaette",
+          "bbRechnungsnummer",
+          "bbAnlass",
+          "bbTeilnehmer",
+          "bbRechnungsbetrag",
+          "bbTrinkgeld",
+          "bbBezahlt",
+          "artAusgabe",
+          "geschenkEmpfaenger",
+          "fahrtenbuch",
+          "bewirtungHinweis",
+          "bewirtungOrt",
+          "grundOhneOriginal",
+          "grundErlaeuterung",
+          "originalRestLiegtBei",
+          "zweitschrift",
+          "zahlungsempfaenger",
+          "ortDerAusgabe",
+          "leistung",
+          "betrieblicherAnlass",
+          "bewirtungAnlass",
+          "bewirtungTeilnehmer",
+          "inEuro",
+          "waehrung",
+          "betragFremdwaehrung",
+          "betrag",
+          "umrechnung",
+          "zahlungsart",
+          "zahlungsnachweis",
+          "kassenbuch",
+          "einlageIn",
+          "geldtransitRichtung",
+          "transitKassen",
+          "einlagePerson",
+          "transitPerson",
+          "einlageHerkunft",
+          "transitGrund",
+          "bankbeleg"
+        ],
+        "nichtFehlend": [
+          "firma",
+          "ausstellerName",
+          "vorgangsart",
+          "rechtsform",
+          "vorgangsdatum",
+          "entnahmeAus",
+          "entnahmePerson",
+          "geldBetrag",
+          "kassenbuchGeld",
+          "ausstellungsdatum"
+        ],
+        "ausschluesse": {},
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "EB-GB-02",
+      "titel": "Privatentnahme mit dem Betrag einer Ausgabe",
+      "sachverhalt": "Der Betrag einer Ausgabe lässt sich bei einer Privatentnahme gar nicht eintragen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Privatentnahme aus der Kasse, Beleg fertig",
+          "antworten": {
+            "betrag": "10.00"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["betrag"]
+      }
+    },
+    {
+      "id": "EB-GB-03",
+      "titel": "Einlage in die Kasse",
+      "sachverhalt": "Vollständig. Gefragt wird, woher das Geld kommt.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Einlage in die Kasse, Beleg fertig"
+        }
+      },
+      "erwartet": {
+        "gefragt": [
+          "firma",
+          "mandantennummer",
+          "ausstellerName",
+          "vorgangsart",
+          "rechtsform",
+          "vorgangsdatum",
+          "einlageIn",
+          "kassenBezeichnung",
+          "einlagePerson",
+          "geldBetrag",
+          "einlageHerkunft",
+          "kassenbuchGeld",
+          "belegnummer",
+          "ausstellungsdatum"
+        ],
+        "nichtGefragt": [
+          "hinweisKapitalgesellschaft",
+          "bbGaststaette",
+          "bbRechnungsnummer",
+          "bbAnlass",
+          "bbTeilnehmer",
+          "bbRechnungsbetrag",
+          "bbTrinkgeld",
+          "bbBezahlt",
+          "artAusgabe",
+          "geschenkEmpfaenger",
+          "fahrtenbuch",
+          "bewirtungHinweis",
+          "bewirtungOrt",
+          "grundOhneOriginal",
+          "grundErlaeuterung",
+          "originalRestLiegtBei",
+          "zweitschrift",
+          "zahlungsempfaenger",
+          "ortDerAusgabe",
+          "leistung",
+          "betrieblicherAnlass",
+          "bewirtungAnlass",
+          "bewirtungTeilnehmer",
+          "inEuro",
+          "waehrung",
+          "betragFremdwaehrung",
+          "betrag",
+          "umrechnung",
+          "zahlungsart",
+          "zahlungsnachweis",
+          "kassenbuch",
+          "entnahmeAus",
+          "geldtransitRichtung",
+          "transitKassen",
+          "entnahmePerson",
+          "transitPerson",
+          "entnahmeZweck",
+          "transitGrund",
+          "bankbeleg"
+        ],
+        "nichtFehlend": [
+          "firma",
+          "ausstellerName",
+          "vorgangsart",
+          "rechtsform",
+          "vorgangsdatum",
+          "einlageIn",
+          "einlagePerson",
+          "geldBetrag",
+          "einlageHerkunft",
+          "kassenbuchGeld",
+          "ausstellungsdatum"
+        ],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-GB-04",
+      "titel": "Geld aus der Kasse zur Bank",
+      "sachverhalt": "Vollständig. Gefragt wird der Beleg der Bank; die Kanzlei soll das Geld nur einmal buchen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Geld aus der Kasse zur Bank, Beleg fertig"
+        }
+      },
+      "erwartet": {
+        "gefragt": [
+          "firma",
+          "mandantennummer",
+          "ausstellerName",
+          "vorgangsart",
+          "vorgangsdatum",
+          "geldtransitRichtung",
+          "kassenBezeichnung",
+          "transitPerson",
+          "geldBetrag",
+          "transitGrund",
+          "kassenbuchGeld",
+          "bankbeleg",
+          "belegnummer",
+          "ausstellungsdatum"
+        ],
+        "nichtGefragt": [
+          "rechtsform",
+          "hinweisKapitalgesellschaft",
+          "bbGaststaette",
+          "bbRechnungsnummer",
+          "bbAnlass",
+          "bbTeilnehmer",
+          "bbRechnungsbetrag",
+          "bbTrinkgeld",
+          "bbBezahlt",
+          "artAusgabe",
+          "geschenkEmpfaenger",
+          "fahrtenbuch",
+          "bewirtungHinweis",
+          "bewirtungOrt",
+          "grundOhneOriginal",
+          "grundErlaeuterung",
+          "originalRestLiegtBei",
+          "zweitschrift",
+          "zahlungsempfaenger",
+          "ortDerAusgabe",
+          "leistung",
+          "betrieblicherAnlass",
+          "bewirtungAnlass",
+          "bewirtungTeilnehmer",
+          "inEuro",
+          "waehrung",
+          "betragFremdwaehrung",
+          "betrag",
+          "umrechnung",
+          "zahlungsart",
+          "zahlungsnachweis",
+          "kassenbuch",
+          "entnahmeAus",
+          "einlageIn",
+          "transitKassen",
+          "entnahmePerson",
+          "einlagePerson",
+          "entnahmeZweck",
+          "einlageHerkunft"
+        ],
+        "nichtFehlend": [
+          "firma",
+          "ausstellerName",
+          "vorgangsart",
+          "vorgangsdatum",
+          "geldtransitRichtung",
+          "transitPerson",
+          "geldBetrag",
+          "transitGrund",
+          "kassenbuchGeld",
+          "bankbeleg",
+          "ausstellungsdatum"
+        ],
+        "ausschluesse": {},
+        "hinweise": {
+          "geldtransitBuchen": true
+        },
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "EB-GB-05",
+      "titel": "Geld von einer Kasse in die andere",
+      "sachverhalt": "Beide Kassen sind zu nennen; einen Beleg der Bank gibt es nicht.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Geld aus der Kasse zur Bank, Beleg fertig",
+          "antworten": {
+            "geldtransitRichtung": "kasseZuKasse",
+            "transitKassen": "Hauptkasse → Kasse Filiale Nord"
+          },
+          "ohne": ["bankbeleg"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["transitKassen", "kassenbuchGeld"],
+        "nichtGefragt": ["bankbeleg", "kassenBezeichnung"],
+        "nichtFehlend": ["transitKassen"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-GB-06",
+      "titel": "Geldtransit: Rechtsform",
+      "sachverhalt": "Bei einem Geldtransit kommt es auf die Rechtsform nicht an.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Geld aus der Kasse zur Bank"
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["rechtsform"]
+      }
+    },
+    {
+      "id": "EB-GB-07",
+      "titel": "Privatentnahme vom Bankkonto",
+      "sachverhalt": "Der Kontoauszug zeigt die Zahlung; Kasse und Kassenbuch werden nicht gefragt.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Privatentnahme aus der Kasse, Beleg fertig",
+          "antworten": {
+            "entnahmeAus": "konto"
+          },
+          "ohne": ["kassenbuchGeld"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["kassenbuchGeld", "kassenBezeichnung"],
+        "hinweise": {
+          "geldUeberKonto": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "EB-GB-08",
+      "titel": "Privatentnahme nicht am selben Tag im Kassenbuch",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "§ 146 Abs. 1 Satz 2 AO"
+      },
+      "sachverhalt": "Bargeld gehört täglich ins Kassenbuch; die Kanzlei muss es prüfen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Privatentnahme aus der Kasse",
+          "antworten": {
+            "kassenbuchGeld": false
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "kassenbuchGeldFehlt": true
+        }
+      }
+    },
+    {
+      "id": "EB-GB-09",
+      "titel": "Geld zur Bank gebracht, kein Beleg der Bank",
+      "sachverhalt": "Die Kanzlei muss mit dem Kontoauszug abgleichen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Geld aus der Kasse zur Bank",
+          "antworten": {
+            "bankbeleg": false
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "keinBankbeleg": true
+        }
+      }
+    },
+    {
+      "id": "EB-GB-10",
+      "titel": "5.000 € zur Bank gebracht",
+      "sachverhalt": "Die Prüfgrenze von 250 € gilt nur für Ausgaben.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Geld aus der Kasse zur Bank",
+          "antworten": {
+            "geldBetrag": "5000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["hoherBetrag"]
+      }
+    },
+    {
+      "id": "EB-GB-11",
+      "titel": "Privatentnahme aus einer GmbH, Hinweis nicht bestätigt",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "§ 8 Abs. 3 KStG"
+      },
+      "sachverhalt": "Eine GmbH kennt keine Privatentnahme. Wer den Beleg schreibt, muss den Hinweis bestätigen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Privatentnahme aus der Kasse, Beleg fertig",
+          "antworten": {
+            "rechtsform": "kapitalgesellschaft"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["hinweisKapitalgesellschaft"],
+        "fehlend": ["hinweisKapitalgesellschaft"]
+      }
+    },
+    {
+      "id": "EB-GB-12",
+      "titel": "Privatentnahme aus einer GmbH, Hinweis bestätigt",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "§ 8 Abs. 3 KStG"
+      },
+      "sachverhalt": "Der Beleg ist möglich, die Kanzlei muss den Vorgang aber klären.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Privatentnahme aus der Kasse, Beleg fertig",
+          "antworten": {
+            "rechtsform": "kapitalgesellschaft",
+            "hinweisKapitalgesellschaft": "verstanden"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {},
+        "nichtFehlend": ["hinweisKapitalgesellschaft"],
+        "hinweise": {
+          "privatentnahmeKapitalgesellschaft": true
+        }
+      }
+    },
+    {
+      "id": "EB-GB-13",
+      "titel": "Einlage in eine GmbH",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "§ 8 Abs. 3 KStG"
+      },
+      "sachverhalt": "Auch eine Einlage gibt es dort nicht wie beim Einzelunternehmen; der Hinweis zur Entnahme passt nicht.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Einlage in die Kasse",
+          "antworten": {
+            "rechtsform": "kapitalgesellschaft",
+            "hinweisKapitalgesellschaft": "verstanden"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "einlageKapitalgesellschaft": true
+        },
+        "keineHinweise": ["privatentnahmeKapitalgesellschaft"]
+      }
+    },
+    {
+      "id": "EB-GB-14",
+      "titel": "Einlage in ein Einzelunternehmen",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "§ 8 Abs. 3 KStG"
+      },
+      "sachverhalt": "Das ist der übliche Fall, ohne Hinweis zur Rechtsform.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Einlage in die Kasse",
+          "antworten": {
+            "rechtsform": "einzelunternehmen"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["hinweisKapitalgesellschaft"],
+        "keineHinweise": ["einlageKapitalgesellschaft", "privatentnahmeKapitalgesellschaft"]
+      }
+    },
+    {
+      "id": "EB-GB-15",
+      "titel": "Einlage in eine Personengesellschaft",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "§ 8 Abs. 3 KStG"
+      },
+      "sachverhalt": "Das ist der übliche Fall, ohne Hinweis zur Rechtsform.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Einlage in die Kasse"
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["hinweisKapitalgesellschaft"],
+        "keineHinweise": ["einlageKapitalgesellschaft", "privatentnahmeKapitalgesellschaft"]
+      }
+    },
+    {
+      "id": "EB-GB-16",
+      "titel": "Einlage in einen Verein oder eine Genossenschaft",
+      "herkunft": {
+        "befund": "2026-11-04",
+        "grundlage": "§ 8 Abs. 3 KStG"
+      },
+      "sachverhalt": "Eine Einlage passt dort meist nicht; der Vorgang ist zu klären.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Einlage in die Kasse",
+          "antworten": {
+            "rechtsform": "andere"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "rechtsformAndere": true
+        }
+      }
+    },
+    {
+      "id": "EB-GB-17",
+      "titel": "Einlage über 0,00 €",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "Prüfung der App"
+      },
+      "sachverhalt": "Ein Beleg über null Euro ist ein Tippfehler.",
+      "antworten": {
+        "aussteller": {
+          "antworten": {
+            "firma": "Beispiel Malerbetrieb",
+            "mandantennummer": "99999",
+            "ausstellerName": "Erika Musterfrau",
+            "vorgangsart": "einlage",
+            "rechtsform": "personengesellschaft",
+            "geldBetrag": "0.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "betragNull": true
+        }
+      }
+    }
+  ]
+}

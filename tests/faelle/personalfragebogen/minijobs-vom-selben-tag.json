@@ -1,0 +1,642 @@
+{
+  "titel": "Mehrere Minijobs, die am selben Tag beginnen",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-MT-01",
+      "titel": "Stelle mit 1.500 €, Minijobs mit 100 € und 550 € vom selben Tag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 100 € im Monat seit 01.01.2025; Minijob mit 550 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Neben der Hauptbeschäftigung bleibt nur der zuerst begonnene Minijob frei, die weiteren zählen mit. Beginnen mehrere am selben Tag und kommt es auf die Reihenfolge an, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "550.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nennt": ["Mehrere andere Minijobs beginnen am selben Tag"]
+        },
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MT-02",
+      "titel": "Stelle mit 1.500 €, Minijobs mit 550 € und 100 € vom selben Tag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 550 € im Monat seit 01.01.2025; Minijob mit 100 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Neben der Hauptbeschäftigung bleibt nur der zuerst begonnene Minijob frei, die weiteren zählen mit. Beginnen mehrere am selben Tag und kommt es auf die Reihenfolge an, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "550.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MT-03",
+      "titel": "Stelle mit 1.500 €, drei Minijobs vom selben Tag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 100 € im Monat seit 01.01.2025; Minijob mit 120 € im Monat seit 01.01.2025; Minijob mit 550 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Neben der Hauptbeschäftigung bleibt nur der zuerst begonnene Minijob frei, die weiteren zählen mit. Beginnen mehrere am selben Tag und kommt es auf die Reihenfolge an, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "120.00"
+              },
+              {
+                "rowId": "r3",
+                "jobArbeitgeber": "Betrieb 3",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "550.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MT-04",
+      "titel": "Stelle mit 2.200 €, Minijobs mit 100 € und 550 € vom selben Tag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 100 € im Monat seit 01.01.2025; Minijob mit 550 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.200 € im Monat, 18 Wochenstunden. Neben der Hauptbeschäftigung bleibt nur der zuerst begonnene Minijob frei, die weiteren zählen mit. Beginnen mehrere am selben Tag und kommt es auf die Reihenfolge an, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "550.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MT-05",
+      "titel": "Stelle mit 2.200 €, Minijobs mit 550 € und 100 € vom selben Tag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 550 € im Monat seit 01.01.2025; Minijob mit 100 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.200 € im Monat, 18 Wochenstunden. Neben der Hauptbeschäftigung bleibt nur der zuerst begonnene Minijob frei, die weiteren zählen mit. Beginnen mehrere am selben Tag und kommt es auf die Reihenfolge an, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "550.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MT-06",
+      "titel": "Stelle mit 1.200 €, Minijobs mit 100 € und 550 € vom selben Tag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 100 € im Monat seit 01.01.2025; Minijob mit 550 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden. Neben der Hauptbeschäftigung bleibt nur der zuerst begonnene Minijob frei, die weiteren zählen mit. Beginnen mehrere am selben Tag und kommt es auf die Reihenfolge an, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "550.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["am selben Tag"]
+        }
+      }
+    },
+    {
+      "id": "PF-MT-07",
+      "titel": "Stelle mit 1.200 €, Minijobs mit 550 € und 100 € vom selben Tag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 550 € im Monat seit 01.01.2025; Minijob mit 100 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden. Neben der Hauptbeschäftigung bleibt nur der zuerst begonnene Minijob frei, die weiteren zählen mit. Beginnen mehrere am selben Tag und kommt es auf die Reihenfolge an, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "550.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["am selben Tag"]
+        }
+      }
+    },
+    {
+      "id": "PF-MT-08",
+      "titel": "Stelle mit 1.500 €, der Minijob mit 550 € beginnt einen Tag später",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 100 € im Monat seit 01.01.2025; Minijob mit 550 € im Monat seit 02.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Neben der Hauptbeschäftigung bleibt nur der zuerst begonnene Minijob frei, die weiteren zählen mit. Beginnen mehrere am selben Tag und kommt es auf die Reihenfolge an, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-02",
+                "jobEntgeltMonat": "550.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-MT-09",
+      "titel": "Stelle mit 1.500 €, der Minijob mit 100 € beginnt einen Tag später",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 100 € im Monat seit 02.01.2025; Minijob mit 550 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.500 € im Monat, 18 Wochenstunden. Neben der Hauptbeschäftigung bleibt nur der zuerst begonnene Minijob frei, die weiteren zählen mit. Beginnen mehrere am selben Tag und kommt es auf die Reihenfolge an, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-02",
+                "jobEntgeltMonat": "100.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "550.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["am selben Tag"]
+        }
+      }
+    },
+    {
+      "id": "PF-MT-10",
+      "titel": "Hinweis zur Jahresarbeitsentgeltgrenze: 6.300 €, Minijobs mit 100 € und 550 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V; Geringfügigkeits-Richtlinien 2026 B 2.2.2.8"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 100 € im Monat seit 01.01.2025; Minijob mit 550 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 6.300 € im Monat, 18 Wochenstunden. Zählt der Minijob mit 550 € mit, liegt das Jahresentgelt über 77.400 €, mit 100 € nicht. Der Hinweis kommt in beiden Reihenfolgen, aber nicht bei 5.000 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "550.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-MT-11",
+      "titel": "Hinweis zur Jahresarbeitsentgeltgrenze: 6.300 €, Minijobs mit 550 € und 100 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V; Geringfügigkeits-Richtlinien 2026 B 2.2.2.8"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 550 € im Monat seit 01.01.2025; Minijob mit 100 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 6.300 € im Monat, 18 Wochenstunden. Zählt der Minijob mit 550 € mit, liegt das Jahresentgelt über 77.400 €, mit 100 € nicht. Der Hinweis kommt in beiden Reihenfolgen, aber nicht bei 5.000 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "550.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-MT-12",
+      "titel": "Kein Hinweis zur Jahresarbeitsentgeltgrenze: 5.000 €, Minijobs mit 550 € und 100 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V; Geringfügigkeits-Richtlinien 2026 B 2.2.2.8"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 550 € im Monat seit 01.01.2025; Minijob mit 100 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 5.000 € im Monat, 18 Wochenstunden. Zählt der Minijob mit 550 € mit, liegt das Jahresentgelt über 77.400 €, mit 100 € nicht. Der Hinweis kommt in beiden Reihenfolgen, aber nicht bei 5.000 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "550.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "5000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaeg"]
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // Taking answers over from another questionnaire: the Sofortmeldung into the Personalfragebogen
-// (draft), and last month's values into a new questionnaire of the same form with month values
+// 1.0.0, and last month's values into a new questionnaire of the same form with month values
 // left empty. Fictitious data.
 import { join } from 'node:path';
 import {
@@ -10,6 +10,8 @@ import {
   setValue,
   startPart,
 } from '../../src/logic/questionnaire';
+import { fieldsById } from '../../src/logic/form';
+import { initialInput } from '../../src/logic/interview';
 import { describePrefill, prefillFrom } from '../../src/logic/prefill';
 import {
   answer,
@@ -17,18 +19,25 @@ import {
   markSaved,
   seal,
   startSession,
+  stepsFor,
   takeOver,
   type SessionResult,
 } from '../../src/logic/session';
+import { transmissionBlockers } from '../../src/logic/requirements';
+import type { Questionnaire } from '../../src/logic/model';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { definitionHash } from '../../src/logic/formRegistry';
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import {
+  guardianForm,
+  minorSigned,
+  minorWithGuardian,
   NONCE_EMPLOYER,
   NONCE_PERSON,
   note,
   ok,
   personSealInput,
+  personSigned,
   PERSON_VALUES,
   tableForm,
 } from '../support/sample';
@@ -366,6 +375,79 @@ describe('describePrefill and takeOver', () => {
   });
 });
 
+// Audit 2026-12-24: the day the old mandate was signed counted as the answer of the new one; the
+// question never came and the new mandate was sealed with the old date.
+describe('prefillFrom — a day proposed as today', () => {
+  const sepa = registeredFrom(readJson(join(FORMS_DIR, 'sepa-mandat', '1.2.0.json')));
+
+  it('leaves the date of signing open and takes over the rest', () => {
+    let source = ok(startPart(createQuestionnaire(OTHER_ID, sepa), sepa, 'kontoinhaber'));
+    source = ok(setValue(source, sepa, 'kontoinhaber', 'unterschriftOrt', 'Musterstadt'));
+    source = ok(setValue(source, sepa, 'kontoinhaber', 'unterschriftDatum', '05.01.2026'));
+    const target = startSession(sepa, '8d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a');
+    const taken = takeOver(target, { questionnaire: source, form: sepa, altered: false });
+    if (!taken.ok) throw new Error('refused');
+    const holder = must(enterRole(taken.session, 'kontoinhaber'));
+    const data = currentPart(holder.questionnaire, 'kontoinhaber')?.data ?? {};
+    expect(data.unterschriftOrt).toBe('Musterstadt');
+    expect(data.unterschriftDatum).toBeUndefined();
+    expect(stepsFor(holder)).toContainEqual(
+      expect.objectContaining({ fieldId: 'unterschriftDatum', state: 'open' }),
+    );
+    const field = fieldsById(sepa.definition).get('unterschriftDatum');
+    if (!field) throw new Error('form changed');
+    expect(initialInput(sepa.definition, field, data, '2026-12-01')).toEqual({
+      text: '01.12.2026',
+      suggested: true,
+    });
+  });
+});
+
+// Tobias 2026-12-25: a takeover opened a draft for the guardian of an adult and for a spouse nobody
+// asks; it blocked the PDF until "Entwurf verwerfen".
+describe('prefillFrom — a role that is not always needed', () => {
+  const form = guardianForm();
+  const into = (target: Questionnaire) => {
+    const { questionnaire, reports } = prefillFrom(target, form, minorWithGuardian(), form);
+    return { questionnaire, lines: describePrefill(reports, form.definition).lines, reports };
+  };
+
+  it('gets no draft when it is not needed; the report names what was left out', () => {
+    const target = personSigned(form);
+    const { questionnaire, lines, reports } = into(target);
+    expect(questionnaire).toBe(target);
+    expect(transmissionBlockers(questionnaire, form)).toEqual([]);
+    expect(reports.find((r) => r.role === 'vertretung')).toMatchObject({
+      applied: [],
+      leftOut: { fields: ['vertretungName'], reason: 'notNeeded' },
+    });
+    expect(lines.at(-1)).toMatch(
+      /^Gesetzliche.*: nicht übernommen \(.+\), weil dieser Teil hier nicht nötig ist\.$/,
+    );
+  });
+
+  it('gets none while that is open, and the report asks to take the file over again', () => {
+    const { questionnaire, lines } = into(createQuestionnaire(OTHER_ID, form));
+    expect(currentPart(questionnaire, 'person')?.status).toBe('draft');
+    expect(currentPart(questionnaire, 'vertretung')).toBeUndefined();
+    expect(lines.at(-1)).toMatch(
+      /weil noch nicht feststeht, ob dieser Teil nötig ist\. Wird er nötig, übernehmen Sie die Datei bitte noch einmal\.$/,
+    );
+  });
+
+  it('is filled once it is needed, and where its draft was begun before', () => {
+    const needed = into(minorSigned());
+    expect(currentPart(needed.questionnaire, 'vertretung')).toMatchObject({
+      status: 'draft',
+      data: { vertretungName: 'Max Musterfrau' },
+    });
+    const begun = into(ok(startPart(createQuestionnaire(OTHER_ID, form), form, 'vertretung')));
+    expect(currentPart(begun.questionnaire, 'vertretung')?.data.vertretungName).toBe(
+      'Max Musterfrau',
+    );
+  });
+});
+
 describe('prefillFrom — month fields move on by one month', () => {
   function withMonths(): RegisteredForm {
     const definition = structuredClone(tableForm().definition);
@@ -420,5 +502,91 @@ describe('prefillFrom — month fields move on by one month', () => {
         kindBisMonat: '2027-01',
       },
     ]);
+  });
+});
+
+// Audit 2026-12-25: the draft a takeover began did not hold yet what the employer's sealed part
+// decides. The old "Weiß ich nicht" was refused, and with it the answers the employer's "Ja" opens.
+describe('prefillFrom — what another role has already decided', () => {
+  const form = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.3.0.json')));
+  const TARGET_ID = '8d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a';
+  const personData = (q: Questionnaire) => currentPart(q, 'person')?.data ?? {};
+
+  const personFile = (values: Record<string, unknown>) => {
+    let q = ok(startPart(createQuestionnaire(OTHER_ID, form), form, 'person'));
+    for (const [id, raw] of Object.entries(values)) q = ok(setValue(q, form, 'person', id, raw));
+    return { questionnaire: q, form, altered: false };
+  };
+  const oldFile = () =>
+    personFile({
+      sozialkasseBetrieb: 'unbekannt',
+      sozialkasseNummer: '123456',
+      brancheSeit: '03.2019',
+    });
+
+  /** The employer's part as sealed; only its data are read here, so the seal is a stand-in. */
+  const employerDecided = (data: Record<string, string>, own?: Questionnaire) => {
+    const [part] = employerOnly().questionnaire.parts.arbeitgeber ?? [];
+    if (!part) throw new Error('fixture changed');
+    const target = own ?? createQuestionnaire(TARGET_ID, form);
+    return {
+      ...startSession(form, TARGET_ID),
+      questionnaire: { ...target, parts: { ...target.parts, arbeitgeber: [{ ...part, data }] } },
+    };
+  };
+  const taken = (target: ReturnType<typeof startSession>, source = oldFile()) => {
+    const result = takeOver(target, source);
+    if (!result.ok) throw new Error(result.message);
+    return result;
+  };
+
+  it('opens its follow-ups for the answers of the other file', () => {
+    const { session, applied, lines } = taken(employerDecided({ agSozialkasse: 'ja' }));
+    expect(applied).toBe(2);
+    expect(personData(session.questionnaire)).toMatchObject({
+      sozialkasseBetrieb: 'ja',
+      sozialkasseNummer: '123456',
+      brancheSeit: '2019-03',
+    });
+    expect(lines.filter((line) => line.includes('nicht übernommen'))).toEqual([
+      expect.stringContaining('hat eine andere Rolle'),
+    ]);
+  });
+
+  it('still starts no draft when nothing is taken over', () => {
+    const target = employerDecided({ agSozialkasse: 'ja' });
+    const { session, applied } = taken(target, personFile({ sozialkasseBetrieb: 'unbekannt' }));
+    expect(applied).toBe(0);
+    expect(session.questionnaire).toBe(target.questionnaire);
+  });
+
+  it('counts an answer equal to a decision as taken over, as an answer', () => {
+    const { session, applied } = taken(
+      employerDecided({ agSozialkasse: 'ja' }),
+      personFile({ sozialkasseBetrieb: 'ja' }),
+    );
+    expect(applied).toBe(1);
+    const part = currentPart(session.questionnaire, 'person');
+    expect(part?.data.sozialkasseBetrieb).toBe('ja');
+    expect(presetOf(part, 'sozialkasseBetrieb')).toBeUndefined();
+  });
+
+  it('names an own answer of a begun draft that the decision replaces', () => {
+    let own = ok(startPart(createQuestionnaire(TARGET_ID, form), form, 'person'));
+    own = ok(setValue(own, form, 'person', 'sozialkasseBetrieb', 'nein'));
+    const target = employerDecided({ agSozialkasse: 'ja' }, own);
+    const { session, applied, lines } = taken(target);
+    expect(applied).toBe(2);
+    expect(personData(session.questionnaire).sozialkasseBetrieb).toBe('ja');
+    expect(lines).toContainEqual(expect.stringMatching(/anderen Station übernommen: .* „Ja/));
+
+    // Nothing taken over: the draft stays as it is, entering it copies and names the decision.
+    const untouched = taken(target, personFile({ sozialkasseBetrieb: 'unbekannt' }));
+    expect(untouched.session.questionnaire).toBe(target.questionnaire);
+    expect(untouched.session.dirty).toBe(false);
+    expect(untouched.lines.join(' ')).not.toContain('anderen Station übernommen');
+    expect(enterRole(untouched.session, 'person')).toMatchObject({
+      warnings: [expect.stringContaining('anderen Station übernommen')],
+    });
   });
 });

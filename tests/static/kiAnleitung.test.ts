@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { CONDITION_OPERATORS } from '../../src/logic/conditions';
 import {
   CHECK_HINT_KEYS,
+  COMMON_CASE_KEYS,
+  COMMON_CASES_KEYS,
   DERIVATION_KEYS,
   DERIVATION_RULE_KEYS,
   FIELD_KEYS,
@@ -56,6 +58,8 @@ describe('docs/ki-anleitung-formulare.md', () => {
     ['check hint keys', CHECK_HINT_KEYS],
     ['derivation keys', DERIVATION_KEYS],
     ['derivation rule keys', DERIVATION_RULE_KEYS],
+    ['common cases keys', COMMON_CASES_KEYS],
+    ['common case keys', COMMON_CASE_KEYS],
     ['validity keys', VALIDITY_KEYS],
     ['notice keys', INFO_BLOCK_KEYS],
     ['table page keys', PAGE_KEYS],

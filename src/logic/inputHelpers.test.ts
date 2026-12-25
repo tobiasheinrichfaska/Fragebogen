@@ -59,6 +59,7 @@ describe('German postcode (textFormat postleitzahlDe)', () => {
     ['Erika.Muster@Beispiel.DE', 'Erika.Muster@beispiel.de'],
     [' erika@mail.beispiel-firma.com ', 'erika@mail.beispiel-firma.com'],
     ['jörg@müller.de', 'jörg@müller.de'],
+    ['erika @ beispiel.de', 'erika@beispiel.de'],
   ])('e-mail %j → %s', (raw, stored) => {
     const mail: FieldDefinition = { ...plain, textFormat: 'email' };
     expect(normalizeFieldValue(mail, raw)).toEqual({ ok: true, value: stored, warnings: [] });
@@ -76,6 +77,11 @@ describe('German postcode (textFormat postleitzahlDe)', () => {
     'erika@-beispiel.de',
     'eri(ka)@beispiel.de',
     'erika@beispiel.de1',
+    // Audit 2026-12-24: joined to another address without a word.
+    'erika muster@beispiel.de',
+    'Erika Musterfrau erika@beispiel.de',
+    'erika@beispiel.de oder',
+    'erika@beispiel.de. Danke',
   ])('e-mail %j is refused', (raw) => {
     const mail: FieldDefinition = { ...plain, textFormat: 'email' };
     expect(normalizeFieldValue(mail, raw)).toEqual({ ok: false, issue: 'email.format' });
@@ -148,6 +154,12 @@ describe('placeholders in question texts', () => {
     );
   });
 
+  it('shortens an answer of any length: a crafted form may name it many times', () => {
+    const long = fillPlaceholders(text, fieldOf, () => 'x'.repeat(100_000));
+    expect(long.length).toBeLessThan(1_100);
+    expect(long).toContain('…');
+  });
+
   // Chrome evaluation 2026-11-13 (part 3 B1): „Erika“ „Musterfrau“.
   it('quotes two answers side by side once, as one name', () => {
     const first: FieldDefinition = { ...plain, id: 'vorname', label: 'Vorname' };
@@ -184,7 +196,9 @@ describe('definition rules for placeholders, quick answers and formats', () => {
   );
 
   it('has the fields the cases below use', () => {
-    expect(ids).toEqual(expect.arrayContaining(['person:nachname:text']));
+    expect(ids).toEqual(
+      expect.arrayContaining(['person:nachname:text', 'person:bemerkungen:text']),
+    );
   });
 
   it('accepts a placeholder of an earlier field of the same role', () => {
@@ -195,12 +209,16 @@ describe('definition rules for placeholders, quick answers and formats', () => {
     expect(checkFormDefinition(d)).toEqual([]);
   });
 
-  it('refuses a placeholder of an unknown or later field', () => {
+  it.each([
+    ['an unknown field', 'gibtEsNicht'],
+    ['a later field', 'bemerkungen'],
+    ['the field itself', 'nachname'],
+  ])('refuses a placeholder of %s', (_case, id) => {
     expect(
       problems((d) => {
-        field(d, 'nachname').question = 'Wie heißen Sie, {nachname}?';
+        field(d, 'nachname').question = `Wie heißen Sie, {${id}}?`;
       }),
-    ).toEqual([expect.stringContaining('must name an earlier field')]);
+    ).toEqual([expect.stringContaining(`"{${id}}" must name an earlier field`)]);
   });
 
   it('refuses an invalid quick answer, an empty one on a required field and one on a choice', () => {

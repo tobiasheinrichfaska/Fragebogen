@@ -165,32 +165,63 @@ export function optionsOf(
   return field.optionsFrom === undefined ? [] : (REFERENCE_LISTS[field.optionsFrom]?.options ?? []);
 }
 
-/** The list entry typed by a person: its id, or its label in any case. */
+const LABELS = new WeakMap<readonly ChoiceOption[], ReadonlyMap<string, string>>();
+
+/**
+ * The field's option ids with their labels, in the order of the options. Built once per option
+ * list: a file may bring a form with tens of thousands of options and as many ids to look up.
+ */
+export function optionLabelsOf(
+  field: Pick<FieldDefinition, 'options' | 'optionsFrom'>,
+): ReadonlyMap<string, string> {
+  const options = optionsOf(field);
+  let labels = LABELS.get(options);
+  if (!labels) {
+    labels = new Map(options.map((option) => [option.id, option.label]));
+    LABELS.set(options, labels);
+  }
+  return labels;
+}
+
+const lower = (text: string): string => text.toLocaleLowerCase('de');
+
 /** Lower case without accents, ß as ss: "Müller" and "muller" find each other. */
 function fold(text: string): string {
-  return text.toLocaleLowerCase('de').replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
+  return lower(text).replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+/** The words of a text; signs standing alone, like the dash of "number – name", are none. */
+function wordsOf(text: string): string[] {
+  return text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
 }
 
 /**
- * Search list: entries containing every typed word (in label or value); an exact value first,
- * then those starting with the typed text; at most `limit`, `more` = how many matched beyond that.
+ * Search list: entries containing every typed word (in value, label or `keywords`; a dash alone is
+ * none); an exact value or "value – label", as a box shows a chosen entry, first, then an exact label — as
+ * typed before without accents, so "Großherzog" is not "Grossherzog" —, then those starting with the
+ * typed text; at most `limit`, `more` = how many matched beyond that.
  */
 export function filterOptions<T extends { label: string; value?: string; keywords?: string }>(
   options: readonly T[],
   query: string,
   limit = 50,
 ): { shown: T[]; more: number } {
-  const words = fold(query).split(/\s+/).filter(Boolean);
+  const words = wordsOf(fold(query));
   const start = fold(query.trim());
   const matches = options.filter((option) => {
     const text = fold(`${option.value ?? ''} ${option.label} ${option.keywords ?? ''}`);
     return words.every((word) => text.includes(word));
   });
-  // An exact value (e.g. a typed code) first, then entries starting with the text, then the rest.
+  const exact = lower(query.trim());
+  const typed = words.join(' ');
+  // Enter takes the first entry, so one typed in full must come first (audit 2026-12-24).
   const rank = (option: T) => {
-    const value = fold(option.value ?? '');
-    if (value === start) return 0;
-    return fold(option.label).startsWith(start) || value.startsWith(start) ? 1 : 2;
+    const [value, label] = [option.value ?? '', option.label];
+    if (lower(value) === exact || wordsOf(fold(`${value} ${label}`)).join(' ') === typed) return 0;
+    if (lower(label) === exact) return 1;
+    if (fold(value) === start) return 2;
+    if (fold(label) === start) return 3;
+    return fold(label).startsWith(start) || fold(value).startsWith(start) ? 4 : 5;
   };
   const sorted = start === '' ? matches : [...matches].sort((a, b) => rank(a) - rank(b));
   return { shown: sorted.slice(0, limit), more: Math.max(0, sorted.length - limit) };
@@ -226,6 +257,7 @@ export function listEntryOf(
     : suggestionsOf(field).find((option) => option.label === stored)?.id;
 }
 
+/** The list entry typed by a person: its id, or its label in any case. */
 export function listOptionFor(
   options: readonly ChoiceOption[],
   typed: string,

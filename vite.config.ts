@@ -183,8 +183,8 @@ export default defineConfig(({ mode }) => ({
     __KANZLEI_CONFIG__: JSON.stringify(kanzleiConfig.config),
     // The hosted builds link their manifest and register the service worker (at https only).
     __WEB_APP__: JSON.stringify(HOSTED_MODES.has(mode)),
-    // Only the Kanzlei build, the review preview and the test folder build (behind IPs or a tester
-    // login, Tobias 2026-11-01) carry the mapping — never the public app.
+    // Only the Kanzlei build, the review preview and the test build (behind the login of the
+    // test zone) carry the mapping — never the public app.
     __EXPORT_MAPPINGS__: JSON.stringify(
       mode === 'kanzlei' || mode === 'drafts' || mode === 'testbereich'
         ? exportMappings.mappings
@@ -220,15 +220,24 @@ export default defineConfig(({ mode }) => ({
     // fails with "Linked modules must use the same context" (2026-10-30).
     pool: 'forks',
     globals: true,
-    // `npm run test:coverage` (the CI; it needs more memory). The UI is left out: only the
-    // end-to-end tests run it, in the built file, where nothing is measured.
+    // A test that asserts nothing, or a table without rows, is red instead of green unseen.
+    expect: { requireAssertions: true },
+    setupFiles: ['tests/support/strictTests.ts'],
+    // `npm run test:coverage` (the CI; it needs more memory). The UI is left out: it is
+    // run mainly by the end-to-end tests, in the built file, where nothing is measured; a few unit
+    // tests (tests/static/, tests/io/) render single components or call its helpers.
+    // Measured, a test takes several times as long: the script allows 30 instead of 5 seconds.
     coverage: {
       provider: 'v8',
       include: ['src/logic/**/*.ts', 'src/io/**/*.ts', 'src/build/**/*.ts', 'deploy/**/*.ts'],
       exclude: ['**/*.test.ts'],
       reporter: ['text', 'text-summary'],
-      // Just below the first measurement in the CI (2026-12-23: 93.46, 88.49, 95.78, 95.68).
-      thresholds: { statements: 93, branches: 88, functions: 95, lines: 95 },
+      // Just below the first measurement in the CI (2026-12-23: 93.46, 88.49, 95.78, 95.68). One part
+      // of the tests (`--shard`, the CI since 2026-12-25) measures only its share: the bounds hold
+      // for the result put together from all parts (`--merge-reports`).
+      thresholds: process.argv.some((argument) => argument.startsWith('--shard'))
+        ? {}
+        : { statements: 93, branches: 88, functions: 95, lines: 95 },
     },
   },
 }));

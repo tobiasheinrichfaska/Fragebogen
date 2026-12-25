@@ -5,7 +5,6 @@
 // worker's own requests through Playwright, so the offline start runs there.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { OFFLINE_START_FAILED, WEB_APP_FILES } from '../../src/logic/webApp';
 import { APP, openApp, TEST_APP } from './app';
@@ -190,6 +189,5 @@ test('both hosted builds carry their files; the test build its own name', () => 
       readFileSync(index, 'utf8'),
     )?.[1];
     expect(csp).toContain(index === TEST_APP ? "connect-src 'self'" : "connect-src 'none'");
-    expect(pathToFileURL(index).href).toMatch(/index\.html$/);
   }
 });

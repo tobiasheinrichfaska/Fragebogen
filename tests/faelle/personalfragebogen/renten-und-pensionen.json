@@ -1,0 +1,1332 @@
+{
+  "titel": "Renten und Pensionen: Beginn und Ende, Ausland, Versorgungswerk, Teilrente, Dienstunfähigkeit",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 5 Abs. 4 S. 1 SGB VI"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "volle Erwerbsminderungsrente": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "sonstiges",
+        "grundsicherung": false,
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "emVoll",
+        "renteSeit": "2024-01-01",
+        "emBefristetBis": "2028-12-31"
+      }
+    },
+    "Altersvollrente ab Juli": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1962-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "renteSeit": "2026-07-01"
+      }
+    },
+    "Pension wegen Alters": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "pensionSeit": "2026-01-01"
+      }
+    },
+    "volle Altersrente aus dem Ausland": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1956-03-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "ausland",
+        "auslandsrenteArt": "altersvoll",
+        "rvNieVersichert": "nein"
+      }
+    },
+    "vorgezogene Altersrente eines Versorgungswerks": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1964-03-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "versorgungswerkAlter",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Altersteilrente": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersteil",
+        "teilrenteUeberZweiDrittel": "ja"
+      }
+    },
+    "andere Rente eines Versorgungswerks": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "versorgungswerkAndere"
+      }
+    },
+    "Pension wegen Dienstunfähigkeit": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1957-05-17",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "dienstunfaehigkeit",
+        "beamtBeihilfe": true,
+        "rvNieVersichert": "nein"
+      }
+    },
+    "Teilzeitstelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RUP-01",
+      "titel": "Volle Erwerbsminderungsrente",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 28 Abs. 1 Nr. 2 SGB III; § 50 SGB V"
+      },
+      "sachverhalt": "Wer sie bezieht, ist in der Arbeitslosenversicherung frei und hat keinen Anspruch auf Krankengeld: 3101, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Altersteilrente",
+          "antworten": {
+            "rentenart": "emVoll"
+          },
+          "ohne": ["teilrenteUeberZweiDrittel"]
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-02",
+      "titel": "Volle Erwerbsminderungsrente, am Tag vor dem Beginn abgelaufen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 SGB V"
+      },
+      "sachverhalt": "Die Rente war bis 28.02.2026 befristet, die Stelle beginnt am 01.03.2026. Wird sie nicht verlängert, gilt KV 1: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "volle Erwerbsminderungsrente",
+          "antworten": {
+            "emBefristetBis": "2026-02-28"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true,
+            "nennt": [
+              "Wird sie nicht verlängert, gilt der allgemeine Beitrag (1).",
+              "01.03.2026 liegt nach dem 28.02.2026"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-03",
+      "titel": "Volle Erwerbsminderungsrente beginnt erst im Juli",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 SGB V"
+      },
+      "sachverhalt": "Die Stelle beginnt im März, die Rente im Juli: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "volle Erwerbsminderungsrente",
+          "antworten": {
+            "renteSeit": "2026-07-01"
+          },
+          "ohne": ["emBefristetBis"]
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-04",
+      "titel": "Volle Erwerbsminderungsrente läuft bis 2028",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 SGB V"
+      },
+      "sachverhalt": "Die Rente läuft am ersten Tag und länger: nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "volle Erwerbsminderungsrente"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-05",
+      "titel": "Altersvollrente beginnt erst im Juli",
+      "sachverhalt": "Die Stelle beginnt am 01.03.2026, die Rente am 01.07.2026: 120 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente ab Juli"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true,
+            "nennt": ["01.07.2026 liegt nach dem 01.03.2026"]
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-06",
+      "titel": "Altersvollrente beginnt am ersten Arbeitstag",
+      "sachverhalt": "Rente und Stelle beginnen am 01.03.2026: 120, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Altersvollrente ab Juli",
+          "antworten": {
+            "renteSeit": "2026-03-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-07",
+      "titel": "Pension wegen Alters beginnt erst im Juli",
+      "sachverhalt": "Die Stelle beginnt am 01.03.2026, die Pension am 01.07.2026: 119 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Alters",
+          "antworten": {
+            "pensionSeit": "2026-07-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-08",
+      "titel": "Pension wegen Alters läuft schon",
+      "sachverhalt": "Die Pension läuft seit Januar: 119, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Alters"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-09",
+      "titel": "Volle Altersrente aus dem Ausland, feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "VO (EG) Nr. 883/2004; § 5 Abs. 4 S. 1 Nr. 1 SGB VI"
+      },
+      "sachverhalt": "Kommt die Rente aus der EU, dem EWR oder der Schweiz, kann sie rentenversicherungsfrei machen. Der Staat wird nicht gefragt: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "volle Altersrente aus dem Ausland"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-10",
+      "titel": "Volle Altersrente aus dem Ausland, Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "VO (EG) Nr. 883/2004; § 5 Abs. 4 S. 1 Nr. 1 SGB VI"
+      },
+      "sachverhalt": "Auch im Minijob kann die Rente rentenversicherungsfrei machen: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "volle Altersrente aus dem Ausland"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-11",
+      "titel": "Volle Altersrente aus dem Ausland vor der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "VO (EG) Nr. 883/2004; § 5 Abs. 4 S. 1 Nr. 1 SGB VI"
+      },
+      "sachverhalt": "Vor der Regelaltersgrenze macht auch eine solche Rente nicht rentenversicherungsfrei; die Verordnung wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "volle Altersrente aus dem Ausland",
+          "antworten": {
+            "geburtsdatum": "1965-03-01"
+          },
+          "ohne": ["rvNieVersichert"]
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "?1??",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["883/2004"]
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-12",
+      "titel": "Vorgezogene Altersrente eines Versorgungswerks, keine Befreiung, feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Vor der Regelaltersgrenze kommt es auf die Altersgrenze des Versorgungswerks an, die der Fragebogen nicht kennt: 119 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "vorgezogene Altersrente eines Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": true,
+            "nennt": ["Altersgrenze des Versorgungs"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-13",
+      "titel": "Vorgezogene Altersrente eines Versorgungswerks, keine Befreiung, Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Auch im Minijob hängt die Freiheit von der Altersgrenze des Versorgungswerks ab: RV 5 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "vorgezogene Altersrente eines Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-14",
+      "titel": "Vorgezogene Altersrente eines Versorgungswerks, Befreiung offen, feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Vor der Regelaltersgrenze kommt es auf die Altersgrenze des Versorgungswerks an, die der Fragebogen nicht kennt: 119 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "vorgezogene Altersrente eines Versorgungswerks",
+          "antworten": {
+            "versorgungswerk": "offen"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": true,
+            "nennt": ["Altersgrenze des Versorgungs"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-15",
+      "titel": "Vorgezogene Altersrente eines Versorgungswerks, Befreiung offen, Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Auch im Minijob hängt die Freiheit von der Altersgrenze des Versorgungswerks ab: RV 5 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "vorgezogene Altersrente eines Versorgungswerks",
+          "antworten": {
+            "versorgungswerk": "offen"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-16",
+      "titel": "Vorgezogene Altersrente eines Versorgungswerks, Befreiung beantragt, feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Vor der Regelaltersgrenze kommt es auf die Altersgrenze des Versorgungswerks an, die der Fragebogen nicht kennt: 119 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "vorgezogene Altersrente eines Versorgungswerks",
+          "antworten": {
+            "versorgungswerk": "beantragt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": true,
+            "nennt": ["Altersgrenze des Versorgungs"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-17",
+      "titel": "Vorgezogene Altersrente eines Versorgungswerks, Befreiung beantragt, Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Auch im Minijob hängt die Freiheit von der Altersgrenze des Versorgungswerks ab: RV 5 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "vorgezogene Altersrente eines Versorgungswerks",
+          "antworten": {
+            "versorgungswerk": "beantragt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-18",
+      "titel": "Altersrente eines Versorgungswerks nach der Regelaltersgrenze, feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Mit 70 Jahren ist jede Altersgrenze erreicht: 119, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "vorgezogene Altersrente eines Versorgungswerks",
+          "antworten": {
+            "geburtsdatum": "1956-03-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-19",
+      "titel": "Altersrente eines Versorgungswerks nach der Regelaltersgrenze, Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Mit 70 Jahren ist jede Altersgrenze erreicht: RV 5, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "vorgezogene Altersrente eines Versorgungswerks",
+          "antworten": {
+            "geburtsdatum": "1956-03-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-20",
+      "titel": "Teilrente über zwei Dritteln, Beginn Februar 2027",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 1 SGB V in der Fassung ab 01.01.2027"
+      },
+      "sachverhalt": "Ab 2027 schließt eine Teilrente über zwei Dritteln der Vollrente das Krankengeld aus: KV 3.",
+      "antworten": {
+        "person": {
+          "wie": "Altersteilrente"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-21",
+      "titel": "Teilrente über zwei Dritteln nach der Regelaltersgrenze, Beginn Februar 2027",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 1 SGB V in der Fassung ab 01.01.2027; § 346 Abs. 3 SGB III"
+      },
+      "sachverhalt": "Wie zuvor; nach der Regelaltersgrenze zahlt zur Arbeitslosenversicherung nur der Arbeitgeber (AV 2).",
+      "antworten": {
+        "person": {
+          "wie": "Altersteilrente",
+          "antworten": {
+            "geburtsdatum": "1955-05-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-22",
+      "titel": "Teilrente bis zu zwei Dritteln, Beginn Februar 2027",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 1 SGB V in der Fassung ab 01.01.2027"
+      },
+      "sachverhalt": "Das Krankengeld bleibt: KV 1.",
+      "antworten": {
+        "person": {
+          "wie": "Altersteilrente",
+          "antworten": {
+            "teilrenteUeberZweiDrittel": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-23",
+      "titel": "Höhe der Teilrente unbekannt, Beginn Februar 2027",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 1 SGB V in der Fassung ab 01.01.2027"
+      },
+      "sachverhalt": "Ob das Krankengeld entfällt, ist offen: KV 1 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Altersteilrente",
+          "antworten": {
+            "teilrenteUeberZweiDrittel": "unbekannt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-24",
+      "titel": "Teilrente über zwei Dritteln, Beginn 31.12.2026",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 1 SGB V in der Fassung ab 01.01.2027"
+      },
+      "sachverhalt": "Am letzten Tag des alten Rechts gilt noch KV 1.",
+      "antworten": {
+        "person": {
+          "wie": "Altersteilrente"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-25",
+      "titel": "Teilrente über zwei Dritteln, Beginn 01.01.2027",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 1 SGB V in der Fassung ab 01.01.2027"
+      },
+      "sachverhalt": "Am ersten Tag des neuen Rechts gilt KV 3.",
+      "antworten": {
+        "person": {
+          "wie": "Altersteilrente"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-26",
+      "titel": "Teilrente über zwei Dritteln, bisher nicht versichert, Beginn Februar 2027",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 1 SGB V in der Fassung ab 01.01.2027"
+      },
+      "sachverhalt": "Die Versicherung beginnt erst mit dieser Stelle und ist zu prüfen; auch dann ohne Krankengeld.",
+      "antworten": {
+        "person": {
+          "wie": "Altersteilrente",
+          "antworten": {
+            "krankenversicherung": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-02-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-27",
+      "titel": "Teilrente über zwei Dritteln, Beginn März 2026",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 1 SGB V in der Fassung ab 01.01.2027"
+      },
+      "sachverhalt": "Zunächst KV 1; die Begründung nennt die Änderung zum 01.01.2027.",
+      "antworten": {
+        "person": {
+          "wie": "Altersteilrente"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false,
+            "nennt": ["01.01.2027"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-28",
+      "titel": "Höhe der Teilrente unbekannt, Beginn März 2026",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 1 SGB V in der Fassung ab 01.01.2027"
+      },
+      "sachverhalt": "Zunächst KV 1; die Begründung nennt die mögliche Änderung zum 01.01.2027.",
+      "antworten": {
+        "person": {
+          "wie": "Altersteilrente",
+          "antworten": {
+            "teilrenteUeberZweiDrittel": "unbekannt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false,
+            "nennt": ["01.01.2027"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-29",
+      "titel": "Teilrente bis zu zwei Dritteln, Beginn März 2026",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 1 SGB V in der Fassung ab 01.01.2027"
+      },
+      "sachverhalt": "2027 ändert sich nichts; der 01.01.2027 wird nicht genannt.",
+      "antworten": {
+        "person": {
+          "wie": "Altersteilrente",
+          "antworten": {
+            "teilrenteUeberZweiDrittel": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["01.01.2027"]
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-30",
+      "titel": "Andere Rente eines Versorgungswerks, gesetzlich versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 4 SGB V"
+      },
+      "sachverhalt": "Neben einer solchen Rente kann der Anspruch auf Krankengeld entfallen: KV 3 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "andere Rente eines Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true,
+            "nennt": ["§ 44 Abs. 2"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-31",
+      "titel": "Andere Rente eines Versorgungswerks, von der Rentenversicherung befreit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 4 SGB V"
+      },
+      "sachverhalt": "KV 3 mit „prüfen“, RV 0 wegen der Befreiung.",
+      "antworten": {
+        "person": {
+          "wie": "andere Rente eines Versorgungswerks",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3011",
+            "pruefen": true,
+            "nennt": ["§ 44 Abs. 2"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-32",
+      "titel": "Andere Rente eines Versorgungswerks, bisher nicht versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 4 SGB V"
+      },
+      "sachverhalt": "KV 3 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "andere Rente eines Versorgungswerks",
+          "antworten": {
+            "krankenversicherung": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true,
+            "nennt": ["§ 44 Abs. 2"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-33",
+      "titel": "Pension nach der Altersgrenze als „wegen Alters“ angegeben",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI; BSG vom 17.06.1999, B 12 KR 18/98 R"
+      },
+      "sachverhalt": "Nach der Regelaltersgrenze zählt auch eine frühere Dienstunfähigkeitspension als Versorgung wegen Alters: 119 · 0320.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Dienstunfähigkeit",
+          "antworten": {
+            "pensionArt": "alter",
+            "rvVerzicht": "nein"
+          },
+          "ohne": ["rvNieVersichert"]
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0320",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-34",
+      "titel": "Pension wegen Dienstunfähigkeit nach der Regelaltersgrenze, feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI; BSG vom 17.06.1999, B 12 KR 18/98 R"
+      },
+      "sachverhalt": "Steht noch die alte Antwort da, ist zu klären, dass die Pension jetzt als Versorgung wegen Alters zählt: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Dienstunfähigkeit"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Dienstunfähigkeit", "altersgrenze", "Versorgung wegen Alters"]
+          },
+          "beitragsgruppen": {
+            "wert": "0120",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-35",
+      "titel": "Pension wegen Dienstunfähigkeit nach der Regelaltersgrenze, Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI; BSG vom 17.06.1999, B 12 KR 18/98 R"
+      },
+      "sachverhalt": "Auch im Minijob ist die alte Antwort zu klären: RV 1 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Dienstunfähigkeit"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true,
+            "nennt": ["Dienstunfähigkeit", "altersgrenze", "Versorgung wegen Alters"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-36",
+      "titel": "Pension wegen Dienstunfähigkeit, „Weiß ich nicht“ zur Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI; BSG vom 17.06.1999, B 12 KR 18/98 R"
+      },
+      "sachverhalt": "Geboren am 17.12.1959: Das Geburtsdatum zeigt, dass die Regelaltersgrenze am ersten Arbeitstag erreicht ist. Die alte Antwort ist zu klären.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Dienstunfähigkeit",
+          "antworten": {
+            "geburtsdatum": "1959-12-17",
+            "ragErreicht": "unbekannt"
+          },
+          "ohne": ["rvNieVersichert"]
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["Dienstunfähigkeit", "altersgrenze", "Versorgung wegen Alters"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RUP-37",
+      "titel": "Pension wegen Dienstunfähigkeit mit 35 Jahren",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI; BSG vom 17.06.1999, B 12 KR 18/98 R"
+      },
+      "sachverhalt": "Vor der Altersgrenze bleibt es bei 101 · 0110, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Pension wegen Dienstunfähigkeit",
+          "antworten": {
+            "geburtsdatum": "1990-05-17"
+          },
+          "ohne": ["rvNieVersichert"]
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

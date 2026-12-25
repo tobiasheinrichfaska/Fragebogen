@@ -16,6 +16,7 @@ const TEXT_BY_FORMAT: Readonly<Record<TextFormat, readonly string[]>> = {
   postleitzahlDe: ['12345'],
   kldb2010: ['71402', '12345'],
   halbeSchritte: ['1', '1,5', '2'],
+  steuerfaktor: ['0,912'],
   telefon: ['0721 123456'],
   email: ['erika@example.org'],
   bic: ['COBADEFFXXX'],
@@ -30,18 +31,27 @@ const TEXT_BY_FORMAT: Readonly<Record<TextFormat, readonly string[]>> = {
 // The date that dates a version (e.g. the start of employment) must lie in its validity; every
 // form so far is valid in November 2026, and these days lie before any test run.
 const VALIDITY_DATES = ['01.11.2026', '12.11.2026', '01.01.2026'];
+// The birth date decides who is walked, whatever the day of the run: an adult, and in "last" on
+// purpose someone of 16 (on the day the walk signs), so that the legal guardian is walked too.
+const BIRTH_DATES: Readonly<Record<Strategy, readonly string[]>> = {
+  first: ['17.05.1990'],
+  last: ['15.06.2010'],
+  lastYes: ['17.05.1990'],
+};
 // 31.12.2026 first: an end of a fixed term well after the start of 01.11.2026 (a term of under a
 // week is a special case the forms refuse; the Personalfragebogen 1.0.0 still takes an end before
-// the start). A field that allows no future day (a birth date) takes 17.05.1990. A date bound to
-// another one (notBefore/notAfter) tries that one's day last (the same day as a start would be a
-// fixed term of under a week).
-const ADULT = ['31.12.2026', '17.05.1990', '01.11.2026', '01.01.2026', '12.11.2026', '01.01.2000'];
+// the start). A field that allows no future day (maxDate "today") never gets it, also once that day
+// has passed. A date bound to another one (notBefore/notAfter) tries that one's day last (the same
+// day as a start would be a fixed term of under a week).
+const FUTURE = '31.12.2026';
+const PAST = ['17.05.1990', '01.11.2026', '01.01.2026', '12.11.2026', '01.01.2000'];
 const RECENT = ['01.11.2026', '17.05.1990', '01.01.2026', '12.11.2026', '01.01.2000'];
-const DATES: Readonly<Record<Strategy, readonly string[]>> = {
-  first: ADULT,
-  last: RECENT,
-  lastYes: ADULT,
-};
+
+function dates(field: FieldDefinition, strategy: Strategy): readonly string[] {
+  if (field.id === 'geburtsdatum') return BIRTH_DATES[strategy];
+  if (strategy === 'last') return RECENT;
+  return field.maxDate === 'today' ? PAST : [FUTURE, ...PAST];
+}
 
 const ordered = <T>(items: readonly T[], strategy: Strategy): T[] =>
   strategy === 'first' ? [...items] : [...items].reverse();
@@ -69,7 +79,10 @@ export function candidates(
     case 'boolean':
       return strategy === 'last' ? [false, true] : [true, false];
     case 'date':
-      return [...(field.id === validityField ? VALIDITY_DATES : DATES[strategy]), ...boundDays];
+      return [
+        ...(field.id === validityField ? VALIDITY_DATES : dates(field, strategy)),
+        ...boundDays,
+      ];
     case 'month':
       return field.id === validityField ? ['11.2026'] : ['11.2026', '01.2026', '12.2025'];
     case 'money':

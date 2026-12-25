@@ -28,9 +28,14 @@ export interface InboxFile {
 export interface Inbox {
   files: readonly InboxFile[];
   decisions: readonly MergeDecision[];
+  /**
+   * The files each version choice was made among: a version only a later file brings is asked about
+   * again (audit 2026-12-24).
+   */
+  compared: readonly { decision: MergeDecision; files: readonly Sha256Hex[] }[];
 }
 
-export const EMPTY_INBOX: Inbox = { files: [], decisions: [] };
+export const EMPTY_INBOX: Inbox = { files: [], decisions: [], compared: [] };
 
 /** The same file (same SHA-256) is taken once; the caller says so. */
 export function addToInbox(inbox: Inbox, file: InboxFile): { inbox: Inbox; duplicate: boolean } {
@@ -52,21 +57,50 @@ export function removeFromInbox(inbox: Inbox, fileSha256: Sha256Hex): Inbox {
       ? d.questionnaireIds.filter((id) => ids.has(id)).length >= 2
       : ids.has(d.questionnaireId),
   );
-  return { files, decisions };
+  return withDecisions({ ...inbox, files }, decisions);
 }
 
 const sameDecision = (a: MergeDecision, b: MergeDecision) => canonicalize(a) === canonicalize(b);
 
+/** The inbox with these decisions; what a dropped one was made among goes with it. */
+function withDecisions(inbox: Inbox, decisions: readonly MergeDecision[]): Inbox {
+  const compared = inbox.compared.filter((c) => decisions.some((d) => sameDecision(d, c.decision)));
+  return { ...inbox, decisions, compared };
+}
+
+/** A version choice with the id of a questionnaire of the group whose file holds that version. */
+function atItsQuestionnaire(
+  inbox: Inbox,
+  decision: MergeDecision,
+  group: readonly string[],
+): MergeDecision {
+  if (decision.kind !== 'chooseVersion') return decision;
+  const { role, contentHash } = decision;
+  const holders = inbox.files
+    .map((file) => file.questionnaire)
+    .filter((q) => (q.parts[role] ?? []).some((part) => part.seal?.contentHash === contentHash))
+    .map((q) => q.questionnaireId)
+    .filter((id) => group.includes(id));
+  const [first = decision.questionnaireId] = holders;
+  return holders.includes(decision.questionnaireId)
+    ? decision
+    : { ...decision, questionnaireId: first };
+}
+
 /**
  * Records a human decision; a new version choice replaces an earlier one for the same role — in
  * every questionnaire of `group` (the ids the choice is made for, e.g. a joined group's
- * `sourceIds`), so choices made before questionnaires were joined do not compete with it.
+ * `sourceIds`), so choices made before questionnaires were joined do not compete with it. The files
+ * of the group are recorded with it: the choice settles only their versions. It is kept under the
+ * questionnaire that holds the version, so it stays there when a joining is taken back (audit
+ * 2026-12-25).
  */
 export function decide(
   inbox: Inbox,
-  decision: MergeDecision,
-  group: readonly string[] = decision.kind === 'chooseVersion' ? [decision.questionnaireId] : [],
+  made: MergeDecision,
+  group: readonly string[] = made.kind === 'chooseVersion' ? [made.questionnaireId] : [],
 ): Inbox {
+  const decision = atItsQuestionnaire(inbox, made, group);
   const others = inbox.decisions.filter(
     (d) =>
       !sameDecision(d, decision) &&
@@ -77,11 +111,23 @@ export function decide(
         d.role === decision.role
       ),
   );
-  return { ...inbox, decisions: [...others, decision] };
+  const kept = withDecisions(inbox, others);
+  if (decision.kind !== 'chooseVersion') return { ...kept, decisions: [...others, decision] };
+  const files = inbox.files
+    .filter((file) => group.includes(file.questionnaire.questionnaireId))
+    .map((file) => file.fileSha256);
+  return {
+    ...kept,
+    decisions: [...others, decision],
+    compared: [...kept.compared, { decision, files }],
+  };
 }
 
 export function withdraw(inbox: Inbox, decision: MergeDecision): Inbox {
-  return { ...inbox, decisions: inbox.decisions.filter((d) => !sameDecision(d, decision)) };
+  return withDecisions(
+    inbox,
+    inbox.decisions.filter((d) => !sameDecision(d, decision)),
+  );
 }
 
 /** Published forms plus the forms files only describe themselves — for labels, rules and gaps. */
@@ -99,7 +145,12 @@ export function mergeInbox(inbox: Inbox, published: FormRegistry): MergeResult {
       questionnaire: file.questionnaire,
       fileSha256: file.fileSha256,
     })),
-    { registry: inboxRegistry(published, inbox), decisions: inbox.decisions },
+    {
+      registry: inboxRegistry(published, inbox),
+      decisions: inbox.decisions,
+      comparedFiles: (decision) =>
+        inbox.compared.find((c) => sameDecision(c.decision, decision))?.files,
+    },
   );
 }
 
@@ -118,13 +169,49 @@ export function filesOfGroup(group: MergeGroup, inbox: Inbox): InboxFile[] {
     );
 }
 
-/** The human decisions that concern a group: a link naming one of its questionnaires, a choice in one. */
+/**
+ * The human decisions that concern a group: a link naming one of its questionnaires, a choice in one —
+ * not while the role's versions are asked about (again): then no choice holds, a new one replaces it.
+ */
 export function decisionsOfGroup(group: MergeGroup, inbox: Inbox): MergeDecision[] {
   return inbox.decisions.filter((d) =>
     d.kind === 'link'
       ? d.questionnaireIds.some((id) => group.sourceIds.includes(id))
-      : group.sourceIds.includes(d.questionnaireId),
+      : group.sourceIds.includes(d.questionnaireId) &&
+        !group.conflicts.some((c) => c.code === 'versionConflict' && c.role === d.role),
   );
+}
+
+/** What the Kanzlei typed per group of questionnaires (`MergeGroup.sourceIds`). */
+export type TypedPerGroup<T> = Readonly<Record<string, T>>;
+
+type Joined = Pick<MergeGroup, 'sourceIds'>;
+
+const ID_SEPARATOR = '|';
+const groupKey = ({ sourceIds }: Joined) => sourceIds.join(ID_SEPARATOR);
+
+/** What was typed for a group; it leaves alone what was typed for its questionnaires before. */
+export function withTyped<T>(
+  typed: TypedPerGroup<T> | undefined,
+  group: Joined,
+  value: T,
+): TypedPerGroup<T> {
+  return { ...typed, [groupKey(group)]: value };
+}
+
+/**
+ * What was typed for exactly this group. Questionnaires just joined go on with what was typed for the
+ * most of them; taken apart again, each has what was typed for it alone (audit 2026-12-25).
+ */
+export function typedForGroup<T>(
+  typed: TypedPerGroup<T> | undefined,
+  group: Joined,
+): T | undefined {
+  const within = Object.entries(typed ?? {})
+    .map(([key, value]) => ({ ids: key.split(ID_SEPARATOR), value }))
+    .filter(({ ids }) => ids.every((id) => group.sourceIds.includes(id)))
+    .sort((a, b) => b.ids.length - a.ids.length);
+  return within[0]?.value;
 }
 
 /** A decision as the Kanzlei reads it under „Ihre Entscheidungen“; `definition`: the group's form. */
@@ -146,6 +233,14 @@ export function describeDecision(
   return first?.signed === undefined
     ? `${role}: Es gilt die Fassung ${decision.contentHash.slice(0, 12)} …`
     : `${role}: Es gilt die Fassung vom ${formatLocalDateTime(first.signed)} (aus ${from.map((f) => f.file).join(', ')}).`;
+}
+
+/**
+ * A file's name as a receipt takes it: composed characters (a Mac writes „ü“ as u and a combining
+ * diaeresis) and well-formed text. It is only a label; the SHA-256 identifies the file.
+ */
+function recordedName(name: string): string {
+  return name.replace(/\p{Surrogate}/gu, '\u{FFFD}').normalize('NFC');
 }
 
 /**
@@ -196,7 +291,7 @@ export function withKanzleiReceipts(
       receivedAtUtc: file.received.utc,
       timeZone: file.received.timeZone,
       source: 'app',
-      fileName: file.name,
+      fileName: recordedName(file.name),
       fileSha256: file.fileSha256,
       parts,
       appVersion,

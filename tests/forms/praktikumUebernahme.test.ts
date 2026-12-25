@@ -149,7 +149,7 @@ describe('definition rules for a translation (fromRole.map)', () => {
     freiwillig: 'freiwillig',
   };
 
-  it('accepts the draft', () => {
+  it('accepts the published version', () => {
     expect(issues(definition)).toEqual([]);
   });
 

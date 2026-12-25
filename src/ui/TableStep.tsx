@@ -5,13 +5,14 @@
 // of the first page and adds or removes none; a column whose row condition does not hold is not
 // shown, and last month's value (carryFrom) is shown, never typed.
 import { useEffect, useRef, useState } from 'react';
-import { displayValue, editValue } from '../logic/display';
+import { displayValue, editValue, rowName, titleColumns } from '../logic/display';
 import { pageColumns, type InterviewStep } from '../logic/interview';
 import { issueMessage } from '../logic/issues';
 import type { FieldDefinition, FieldValue } from '../logic/model';
 import {
   canAddRow,
   columnShown,
+  maxRowsOf,
   missingCells,
   nextRowId,
   normalizeFieldValue,
@@ -21,7 +22,7 @@ import {
 import { currentPart } from '../logic/questionnaire';
 import {
   answer,
-  defer,
+  deferEmptied,
   nextChoice,
   nextStep,
   previousStep,
@@ -29,9 +30,10 @@ import {
   type Session,
 } from '../logic/session';
 import { Card, Explainer } from './common';
-import { isTextLike, rowAfterRemoval } from './fieldKinds';
+import { isTextLike, rowAfterRemoval, suggestionOptions } from './fieldKinds';
 import { FieldInput } from './FieldInput';
-import { usePendingCommit, type PendingRef } from './pendingCommit';
+import { usePendingCommit, useTyped, type PendingRef } from './pendingCommit';
+import { contentMoved } from './strayClicks';
 
 interface Row {
   rowId: string;
@@ -45,6 +47,10 @@ interface Props {
   /** The interview's steps, computed once per render of the screen (stepsFor). */
   steps: readonly InterviewStep[];
   onSession: (session: Session) => void;
+  /** The warnings of an answer taken over (none: a message of an earlier answer goes). */
+  onWarnings: (session: Session, warnings: readonly string[]) => void;
+  /** Whether rows were changed here and not taken over yet. */
+  onTyped: (typed: boolean) => void;
   /** Where the screen's links find the table's commit (B1). */
   pending?: PendingRef;
 }
@@ -76,25 +82,63 @@ function storedCells(field: FieldDefinition, row: Row): Record<string, FieldValu
   );
 }
 
-export function TableStep({ session, field, step, steps, onSession, pending }: Props) {
+export function TableStep({
+  session,
+  field,
+  step,
+  steps,
+  onSession,
+  onWarnings,
+  onTyped,
+  pending,
+}: Props) {
   const part =
     session.role === undefined ? undefined : currentPart(session.questionnaire, session.role);
-  const [rows, setRows] = useState<Row[]>(() => rowsOf(field, part?.data[field.id]));
+  const answered = part?.data[field.id];
+  const [rows, setRows] = useState<Row[]>(() => rowsOf(field, answered));
   // The rows the step began with: every change sets a new list.
   const [untouched] = useState(rows);
-  const [error, setError] = useState<{ row?: number; column?: string; text: string } | undefined>();
-  // The pressed "entfernen" goes with its row; without this the focus would fall to the page.
-  const focusAfterRemoval = useRef<string | undefined>(undefined);
+  const [error, setError] = useState<
+    { rowId?: string; column?: string; text: string } | undefined
+  >();
+  // The pressed "entfernen" goes with its row, "Weitere Zeile" with the last row the table takes;
+  // without this the focus would fall to the page.
+  const focusAfterChange = useRef<string | undefined>(undefined);
   useEffect(() => {
-    const target = focusAfterRemoval.current;
+    const target = focusAfterChange.current;
     if (target === undefined) return;
-    focusAfterRemoval.current = undefined;
+    focusAfterChange.current = undefined;
     document.getElementById(target)?.focus();
   }, [rows]);
+  // The button is below the last row: a refused cell is brought into sight and takes the focus. Its
+  // name and message stand at its top, because its options may be higher than a phone's screen
+  // (audit 2026-12-25).
+  useEffect(() => {
+    if (error?.rowId === undefined || error.column === undefined) return;
+    const id = `field-${field.id}-${error.rowId}-${error.column}`;
+    const cell = document.getElementById(`${id}-label`)?.parentElement;
+    // Something else comes under the pointer of a double click.
+    contentMoved();
+    cell?.scrollIntoView({ block: 'start' });
+    const input =
+      document.getElementById(id) ??
+      cell?.querySelector<HTMLElement>('input, button:not([tabindex="-1"])');
+    input?.focus({ preventScroll: true });
+  }, [error, field.id]);
   const page = field.pages?.find((candidate) => candidate.id === step.page);
   const columns = pageColumns(field, step.page);
   const label = field.rowLabel ?? 'Zeile';
   const context = { definition: session.form.definition, data: part?.data ?? {} };
+  // One list per source, not per cell: a crafted answer has any number of lines (audit 2026-12-25).
+  const offered = new Map<string, ReturnType<typeof suggestionOptions>>();
+  for (const column of columns) {
+    const source = column.suggestionsFrom;
+    if (source !== undefined && !offered.has(source)) {
+      offered.set(source, suggestionOptions(column, context));
+    }
+  }
+  // Only the first page can be left without rows; a skipped question may stay without an answer.
+  const mustAnswer = !page && step.required && step.state !== 'deferred';
 
   const raw = () =>
     rows.map((row) => ({
@@ -121,13 +165,15 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
 
   /**
    * The rows checked and answered; undefined when refused (the table shows where). "Weiter" also
-   * wants every cell of this page; a link that leaves keeps a half-filled row for the summary.
+   * wants every required cell of this page, and an answer where the table must have one: rows left
+   * entirely empty are none. A link that leaves keeps a half-filled row for the summary.
    */
   const commitRows = (requireCells = true): Session | undefined => {
     const check = normalizeRows(field, raw());
     if (!check.ok) {
+      const rowId = check.row === undefined ? undefined : rows[check.row]?.rowId;
       setError({
-        ...(check.row === undefined ? {} : { row: check.row }),
+        ...(rowId === undefined ? {} : { rowId }),
         ...(check.column === undefined ? {} : { column: check.column }),
         text: issueMessage(
           check.issue,
@@ -140,13 +186,14 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
     }
     // Only the cells this page asks for must be filled here.
     const asked = new Set(columns.map((column) => column.id));
+    const emptyRow = mustAnswer && check.value === null ? rows[0] : undefined;
+    const checkedRows = emptyRow ? [{ [ROW_ID_KEY]: emptyRow.rowId }] : check.value;
     const firstGap = requireCells
-      ? missingCells(field, check.value).find((gap) => asked.has(gap.column))
+      ? missingCells(field, checkedRows).find((gap) => asked.has(gap.column))
       : undefined;
     if (firstGap) {
-      const index = rows.findIndex((row) => row.rowId === firstGap.rowId);
       setError({
-        row: index,
+        rowId: firstGap.rowId,
         column: firstGap.column,
         text: page ? 'Bitte ausfüllen.' : 'Bitte ausfüllen oder die Zeile entfernen.',
       });
@@ -157,30 +204,26 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
       setError({ text: result.message });
       return undefined;
     }
+    onWarnings(result.session, result.warnings);
     return result.session;
   };
-  usePendingCommit(pending, () => commitRows(false));
+  // The rows typed here, half-filled ones too; an untouched table stays as it is (cycle 8).
+  const typedRows = () => (rows === untouched ? session : commitRows(false));
+  usePendingCommit(pending, typedRows);
+  useTyped(onTyped, rows !== untouched);
   const leave = (move: (s: Session) => Session) => {
     const committed = commitRows();
     if (committed) onSession(move(committed));
   };
   const next = () => leave(nextStep);
-  // "Zurück" keeps the rows typed here, half-filled ones too (audit 2026-12-23, cycle 8).
   const back = () => {
-    const committed = rows === untouched ? session : commitRows(false);
+    const committed = typedRows();
     if (committed) onSession(previousStep(committed));
   };
   const choice = nextChoice(session, steps);
 
-  const titleOf = (row: Row) => {
-    const stored = storedCells(field, row);
-    const parts = (field.rowTitle ?? []).flatMap((id) => {
-      const column = field.columns?.find((candidate) => candidate.id === id);
-      const value = stored[id] ?? null;
-      return column && value !== null ? [displayValue(column, value)] : [];
-    });
-    return parts.join(' · ');
-  };
+  const naming = titleColumns(field);
+  const titleOf = (row: Row) => rowName(naming, storedCells(field, row));
 
   const first = steps[0]?.key === session.stepKey;
   const headingId = `field-${field.id}-${step.page ?? 'main'}-label`;
@@ -229,25 +272,31 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
                         {column.required ? '' : ' (freiwillig)'}
                       </span>
                       {column.help !== undefined && <span className="help">{column.help}</span>}
+                      {error?.rowId === row.rowId && error.column === column.id && (
+                        <p className="field-error" role="alert" id={`${id}-error`}>
+                          {error.text}
+                        </p>
+                      )}
                       <FieldInput
                         field={column}
                         id={id}
                         value={cell as FieldValue}
                         text={typeof cell === 'string' ? cell : ''}
                         onText={(text) => update(index, column.id, text)}
-                        onChoose={(value) => update(index, column.id, value)}
+                        onChoose={(value) => {
+                          // The message above goes and the options move up: a double click would
+                          // choose the next one too.
+                          if (error !== undefined) contentMoved();
+                          update(index, column.id, value);
+                        }}
                         onSubmit={next}
                         context={context}
+                        offered={offered.get(column.suggestionsFrom ?? '') ?? []}
                         selectOnArrow
-                        {...(error?.row === index && error.column === column.id
+                        {...(error?.rowId === row.rowId && error.column === column.id
                           ? { errorId: `${id}-error` }
                           : {})}
                       />
-                      {error?.row === index && error.column === column.id && (
-                        <p className="field-error" role="alert" id={`${id}-error`}>
-                          {error.text}
-                        </p>
-                      )}
                     </div>
                   );
                 })}
@@ -261,8 +310,10 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
                       remaining.map((candidate) => candidate.rowId),
                       index,
                     );
-                    focusAfterRemoval.current =
+                    focusAfterChange.current =
                       neighbour === undefined ? headingId : `field-${field.id}-${neighbour}-row`;
+                    // The next row moves up under the pointer.
+                    contentMoved();
                     setRows(remaining);
                     setError(undefined);
                   }}
@@ -276,12 +327,23 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
         {!page && canAddRow(field, rows.length) && (
           <button
             type="button"
-            onClick={() => setRows([...rows, { rowId: nextRowId(rows), cells: {} }])}
+            onClick={() => {
+              const rowId = nextRowId(rows);
+              if (!canAddRow(field, rows.length + 1)) {
+                focusAfterChange.current = `field-${field.id}-${rowId}-row`;
+              }
+              // The new row comes where the button was.
+              contentMoved();
+              setRows([...rows, { rowId, cells: {} }]);
+            }}
           >
             {rows.length === 0
               ? `${label} hinzufügen`
               : `Weitere Zeile: ${label} ${rows.length + 1}`}
           </button>
+        )}
+        {!page && !canAddRow(field, rows.length) && (
+          <p className="muted">Mehr als {maxRowsOf(field)} Zeilen sind hier nicht möglich.</p>
         )}
         {error && error.column === undefined && (
           <p className="field-error" role="alert">
@@ -297,9 +359,13 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
           <button
             type="button"
             onClick={() => {
-              const result = defer(session, field.id);
-              if (result.ok) onSession(nextStep(result.session));
-              else setError({ text: result.message });
+              const result = deferEmptied(session, field.id);
+              if (!result.ok) return setError({ text: result.message });
+              // As in a question: only deleted rows end the message of an earlier answer.
+              if (answered !== undefined && answered !== null) {
+                onWarnings(result.session, result.warnings);
+              }
+              onSession(nextStep(result.session));
             }}
           >
             Vorerst überspringen
@@ -308,7 +374,7 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
         <button
           type="button"
           className="primary"
-          disabled={!page && step.required && rows.length === 0 && step.state !== 'deferred'}
+          disabled={mustAnswer && rows.length === 0}
           onClick={next}
         >
           {choice.backToSummary ? 'Zurück zur Zusammenfassung' : 'Weiter'}
@@ -316,7 +382,7 @@ export function TableStep({ session, field, step, steps, onSession, pending }: P
         {choice.skip && (
           <button
             type="button"
-            disabled={!page && step.required && rows.length === 0 && step.state !== 'deferred'}
+            disabled={mustAnswer && rows.length === 0}
             onClick={() => leave(skipToMissing)}
           >
             {choice.skip.kind === 'summary'

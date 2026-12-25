@@ -4,11 +4,12 @@
 import { describeInputTypes } from '../logic/display';
 import { roleLabel } from '../logic/form';
 import { latestSealed } from '../logic/questionnaire';
+import { blockerLine, transmissionBlockers } from '../logic/requirements';
 import { allPartsDone, type Session } from '../logic/session';
 import { formatLocalDateTime } from '../logic/time';
 import type { TransferOffer } from '../logic/transferLink';
 import { Card } from './common';
-import { useProtection } from './useProtection';
+import { useProtection, type MadePdf } from './useProtection';
 import { TransferLinkSection } from './TransferLinkSection';
 
 interface Props {
@@ -19,8 +20,9 @@ interface Props {
   onPdf: (password: string | undefined) => void;
   /** The PDF is being written (the page stands still for seconds). */
   pdfBusy: boolean;
-  /** The PDF of exactly this state has been made. */
-  pdfMade: boolean;
+  /** The PDF of exactly this state, once it has been made and while it is at hand. */
+  madePdf: MadePdf | undefined;
+  onProtectionChosen: (password: string | undefined) => void;
   transfer: TransferOffer;
   onLinkCopied: () => void;
 }
@@ -32,22 +34,29 @@ export function DoneScreen({
   onSaveInterim,
   onPdf,
   pdfBusy,
-  pdfMade,
+  madePdf,
+  onProtectionChosen,
   transfer,
   onLinkCopied,
 }: Props) {
   const part = latestSealed(session.questionnaire, role);
   const note = part?.seal?.payload.systemNote;
-  const protection = useProtection();
+  const protection = useProtection(madePdf, onProtectionChosen);
+  // One that opens another way than chosen since has to be made again.
+  const pdfMade = madePdf !== undefined && !protection.outdated;
   const done = allPartsDone(session);
+  // The PDF waits for the open parts, as in the overview (audit 2026-12-24).
+  const blockers = transmissionBlockers(session.questionnaire, session.form);
+  const blocked = blockers.length > 0;
   // Once the PDF is made, „Zur Übersicht“ leads on; a second PDF stays possible (part 3 B11).
   const pdfFirst = done && !pdfMade;
   const pdfButton = (
     <button
       type="button"
       className={pdfFirst ? 'primary' : undefined}
-      disabled={pdfBusy}
-      onClick={() => protection.withProtection(onPdf)}
+      disabled={blocked}
+      aria-disabled={pdfBusy}
+      onClick={() => !pdfBusy && protection.withProtection(onPdf)}
     >
       {pdfBusy ? 'PDF wird erstellt …' : 'PDF erstellen'}
     </button>
@@ -80,7 +89,9 @@ export function DoneScreen({
         <p>
           Füllt noch jemand auf diesem Gerät aus? Dann geben Sie das Gerät weiter und wählen dort
           die eigene Rolle. Sonst geben Sie {transfer.kind === 'link' ? 'den Link unten oder ' : ''}
-          die PDF weiter.
+          {blocked ? 'den gespeicherten Zwischenstand' : 'die PDF'} weiter.
+          {blocked &&
+            ` Die PDF lässt sich noch nicht erstellen: ${blockers.map(blockerLine).join(' ')}`}
         </p>
       )}
       {protection.status}
@@ -106,6 +117,7 @@ export function DoneScreen({
       </div>
       <TransferLinkSection
         transfer={transfer}
+        recipient={done ? session.form.definition.recipient.label : undefined}
         choice={protection.choice}
         onRequest={() => protection.withProtection(() => undefined)}
         onLinkCopied={onLinkCopied}

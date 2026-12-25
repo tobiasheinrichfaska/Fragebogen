@@ -1,10 +1,8 @@
-// The manual tests (manual_tests/*.md) as data for the test page of the hosted test folder
-// (Tobias 2026-11-01: "manual_tests als Quelle"): one case per "## MT-xx: title", its labelled parts
-// ("**Schritte:**", "**Erwartet:**", …) as paragraphs, lists and code. Inline Markdown stays in the
-// strings; inlineMarkdown() splits it for a renderer that never uses HTML.
-
-import { sha256Hex } from './hash';
-import { canonicalize } from './jcs';
+// The manual tests (manual_tests/*.md) as data for the automated tests, which check their content and
+// their start points. The app does not use this module: since 2026-11-15 the shared test page
+// (testrahmen/) reads the same files with its own parser, so a change here does not change the page.
+// One case per "## MT-xx: title", its labelled parts ("**Schritte:**", "**Erwartet:**", …) as
+// paragraphs, lists and code. Inline Markdown stays in the strings; inlineMarkdown() splits it.
 
 export type Block =
   | { kind: 'text'; text: string }
@@ -168,19 +166,11 @@ export function parseManualTests(markdown: string, source: string): ManualTestFi
   };
 }
 
-/**
- * A fingerprint of what the tester reads (title and parts, 12 hex digits): a result keeps it, so the
- * test page can say "geändert seit Ihrem Test" when the manual test is rewritten later.
- */
-export function caseVersion(testCase: Pick<ManualTestCase, 'title' | 'parts'>): string {
-  return sha256Hex(canonicalize({ title: testCase.title, parts: testCase.parts })).slice(0, 12);
-}
-
 export type InlineToken =
-  /** `code`: a value to enter (copyable in the steps); `kbd`: one to type by hand (`<kbd>…</kbd>`). */
+  /** `code`: a value to enter; `kbd`: one to type by hand (`<kbd>…</kbd>`). */
   | { kind: 'text' | 'strong' | 'em' | 'code' | 'kbd'; text: string }
   | { kind: 'link'; text: string; href: string }
-  /** A reference to another test ("MT-10", "MT-83/84" gives two), clickable on the test page. */
+  /** A reference to another test ("MT-10"); in "MT-83/84" only the first is one, so write both ids. */
   | { kind: 'ref'; text: string; id: string }
   /** `[text](start:<id>)`: opens a prepared start point in the app (test area only). */
   | { kind: 'start'; text: string; id: string };
@@ -268,8 +258,8 @@ export type TestEnvironment =
 const HOME = /App neu starten|Startseite der App/;
 
 /**
- * Where a test begins, from its "Einstieg" (Tobias 2026-11-07: asked when a test is opened, so the
- * app restarts with the environment that suits it).
+ * Where a test begins, from its "Einstieg" (Tobias 2026-11-07: every test starts in its own
+ * environment) — the automated tests check that each one names it.
  */
 export function testEnvironment(testCase: ManualTestCase): TestEnvironment {
   const part = testCase.parts.find((p) => p.label === 'Einstieg');

@@ -1,21 +1,24 @@
 // Merging questionnaires at the Kanzlei (rules decided with the user, 2026-10-29):
-// - Every source is verified first; altered versions and open drafts are left out, with a note. A
-//   source whose merge record was altered contributes nothing.
+// - Every source is verified first; altered versions and open drafts are left out, with a note (one
+//   per role and file for drafts). A source whose merge record was altered contributes nothing.
 // - Identical versions (same contentHash) from several files are collapsed, with a note.
 // - Different versions of a role are accepted only as a supersedes chain — the person re-signed at
 //   the employer. The newer version wins, with a note naming the changed fields.
 // - Anything else (competing versions, a missing predecessor, different form versions) is a
 //   conflict. The app never picks: a human decides (`chooseVersion`), and the decision goes into
-//   the merge record.
+//   the merge record. A choice carried in a file that was read in settles only the versions of the
+//   files that merge knew, the human's own one only those it was made among (`comparedFiles`); a
+//   version arriving later is a conflict again (audit 2026-12-24).
 // - Questionnaires without a shared id are joined only by a human `link` decision; the app proposes
 //   candidates via the form's matchKeys.
 // The result is again a questionnaire, so merging is associative: merging a merged file with
 // further files equals merging all original files at once.
-import { comparable, contradictions, type Contradiction } from './consistency';
-import { fieldLabel, roleLabel } from './form';
+import { answerComparison, contradictions, type Contradiction } from './consistency';
+import { fieldLabelIn, fieldsById, roleLabel } from './form';
 import type { FormRegistry } from './formRegistry';
-import { derive, type DerivationResult } from './derivations';
+import { derive, isRareCase, type DerivationResult } from './derivations';
 import { checkHints, type HintResult } from './hints';
+import { firstNamed, shortLabel } from './issues';
 import { canonicalize } from './jcs';
 import { linkedQuestionnaireIds, mergeHashOf } from './mergeRecord';
 import type {
@@ -33,7 +36,7 @@ import { latestSealed } from './questionnaire';
 import { FORMAT, FORMAT_VERSION } from './questionnaireFile';
 import { completenessGaps, type Blocker } from './requirements';
 import { formatLocalDateTime } from './time';
-import { verifyQuestionnaire, type Verdict } from './verify';
+import { findingInShort, verifyQuestionnaire, type PartVerdict, type Verdict } from './verify';
 
 export interface MergeSource {
   questionnaire: Questionnaire;
@@ -44,6 +47,8 @@ export interface MergeSource {
 export interface MergeOptions {
   registry: FormRegistry;
   decisions?: readonly MergeDecision[];
+  /** The files among which one of `decisions` chose a version; undefined where that is not known. */
+  comparedFiles?: (decision: MergeDecision) => readonly Sha256Hex[] | undefined;
 }
 
 export type MergeNoteCode =
@@ -117,6 +122,8 @@ export interface MergeGroup {
   hints: HintResult[];
   /** Proposals such as the Personengruppe (derivations.ts) — never decided by the app. */
   derivations: DerivationResult[];
+  /** The case is none of the form's common ones (`isRareCase`): said once above the proposals. */
+  rareCase: boolean;
   gaps: Blocker[];
 }
 
@@ -163,7 +170,14 @@ class IdSets {
     ) {
       root = next;
     }
-    this.parent.set(id, root);
+    // Every id on the way points to the root now: a crafted record listing its ids from the largest
+    // to the smallest would else build a chain walked anew for each of them (audit 2026-12-24).
+    for (let at = id; at !== root;) {
+      const next = this.parent.get(at) ?? root;
+      this.parent.set(at, root);
+      at = next;
+    }
+    this.parent.set(root, root);
     return root;
   }
 
@@ -206,13 +220,58 @@ export function mergeSources(sources: readonly MergeSource[], options: MergeOpti
     const group = ids.find(item.source.questionnaire.questionnaireId);
     members.set(group, [...(members.get(group) ?? []), item]);
   }
+  const freshKeys = new Set(fresh.map((d) => canonicalize(d)));
+  const isFresh = (d: MergeDecision) => freshKeys.has(canonicalize(d));
+  const comparedFor: ComparedFor = (choice, items) => {
+    if (!isFresh(choice)) return filesComparedFor(choice, items);
+    const files = options.comparedFiles?.(choice);
+    return files && new Set(files);
+  };
   const groups = [...members.entries()]
     .sort(([a], [b]) => byText(a, b))
-    .map(([groupId, items]) => mergeGroup(groupId, items, decisions, fresh, ids, registry));
+    .map(([groupId, items]) => {
+      const group = mergeGroup(groupId, items, decisions, isFresh, comparedFor, ids, registry);
+      return { ...group, notes: boundedNotes(group.notes) };
+    });
   return { groups, proposals: proposeLinks(groups, registry) };
 }
 
+/** How many notes of one kind a role gets; a crafted file carries hundreds of versions. */
+const MAX_NOTES_PER_ROLE = 20;
+
+/**
+ * Per kind and role only the last notes — of a chain the newest versions —, led by one that says how
+ * many more there are: every version of a file may bring its own (audit 2026-12-24).
+ */
+function boundedNotes(notes: readonly MergeNote[]): MergeNote[] {
+  const byKind = new Map<string, MergeNote[]>();
+  for (const note of notes) {
+    const kind = `${note.code}@${note.role ?? ''}`;
+    const known = byKind.get(kind);
+    if (known) known.push(note);
+    else byKind.set(kind, [note]);
+  }
+  const replaced = new Map<MergeNote, MergeNote[]>();
+  for (const ofKind of byKind.values()) {
+    const left = ofKind.slice(0, -MAX_NOTES_PER_ROLE);
+    left.forEach((note, i) => {
+      const more = `${left.length} weitere, hier nicht einzeln genannt`;
+      replaced.set(note, i === 0 ? [{ ...note, detail: [...note.detail.slice(0, 1), more] }] : []);
+    });
+  }
+  return notes.flatMap((note) => replaced.get(note) ?? [note]);
+}
+
 type VersionChoice = Extract<MergeDecision, { kind: 'chooseVersion' }>;
+
+/** Whether a decision is one of the human's in this merge, not only carried in a merged file. */
+type IsFresh = (decision: MergeDecision) => boolean;
+
+/** The files whose versions a choice settles; undefined: every version. */
+type ComparedFor = (
+  choice: VersionChoice,
+  items: readonly Checked[],
+) => ReadonlySet<Sha256Hex> | undefined;
 
 /**
  * The version choice that holds for a role (audit 2026-11-14): the human's choices in this merge
@@ -222,23 +281,51 @@ type VersionChoice = Extract<MergeDecision, { kind: 'chooseVersion' }>;
 function choiceFor(
   role: RoleId,
   choices: readonly VersionChoice[],
-  fresh: readonly MergeDecision[],
+  isFresh: IsFresh,
 ): VersionChoice | undefined {
   const own = choices.filter((d) => d.role === role);
-  const isFresh = (d: VersionChoice) => fresh.some((f) => canonicalize(f) === canonicalize(d));
   // The human's choices rule; differing ones hold none. A choice for a joined group replaces the
   // earlier ones of its members where it is made (kanzlei `decide`), not here: the group takes the
   // smallest id, so a member's earlier choice would look like one for the group (loop 3).
-  const ruling = own.some(isFresh) ? own.filter(isFresh) : own;
+  const made = own.filter(isFresh);
+  const ruling = made.length > 0 ? made : own;
   const [first] = ruling;
   return first && ruling.every((d) => d.contentHash === first.contentHash) ? first : undefined;
+}
+
+/** The files among which the group's merged files record this choice: only their versions it settles. */
+function filesComparedFor(choice: VersionChoice, items: readonly Checked[]): Set<Sha256Hex> {
+  const records = items.flatMap(({ source, trusted }) => {
+    const record = trusted ? source.questionnaire.mergeRecord : undefined;
+    const made = record?.decisions.some(
+      (d) =>
+        d.kind === 'chooseVersion' &&
+        d.role === choice.role &&
+        d.contentHash === choice.contentHash,
+    );
+    return record && made ? [record] : [];
+  });
+  return new Set(records.flatMap((record) => record.sources.map((s) => s.fileSha256)));
+}
+
+/** The files, and each merged file made only of them: it brings no version they did not have. */
+function withMergedFiles(
+  files: ReadonlySet<Sha256Hex>,
+  items: readonly Checked[],
+): ReadonlySet<Sha256Hex> {
+  const madeOfThem = items.filter(({ source: { questionnaire }, trusted }) => {
+    const sources = trusted && !isContinued(questionnaire) && questionnaire.mergeRecord?.sources;
+    return sources && sources.every((s) => files.has(s.fileSha256));
+  });
+  return new Set([...files, ...madeOfThem.map((item) => item.source.fileSha256)]);
 }
 
 function mergeGroup(
   groupId: string,
   items: readonly Checked[],
   decisions: readonly MergeDecision[],
-  fresh: readonly MergeDecision[],
+  isFresh: IsFresh,
+  comparedFor: ComparedFor,
   ids: IdSets,
   registry: FormRegistry,
 ): MergeGroup {
@@ -247,14 +334,6 @@ function mergeGroup(
     d.kind === 'link' ? d.questionnaireIds.some(inGroup) : inGroup(d.questionnaireId),
   );
   const choices = relevant.filter((d): d is VersionChoice => d.kind === 'chooseVersion');
-  const ruling = uniqueSorted(
-    choices.flatMap((d) => {
-      const holds = choiceFor(d.role, choices, fresh);
-      return holds ? [holds] : [];
-    }),
-  );
-  /** Links, and per role only the choice that holds — what the new merge record lists. */
-  const groupDecisions = uniqueSorted([...relevant.filter((d) => d.kind === 'link'), ...ruling]);
   const notes: MergeNote[] = [];
   const conflicts: MergeConflict[] = [];
   const containerIds = uniqueSorted(items.map((item) => item.source.questionnaire.questionnaireId));
@@ -273,6 +352,7 @@ function mergeGroup(
     contradictions: [],
     hints: [],
     derivations: [],
+    rareCase: false,
     gaps: [],
   };
 
@@ -289,26 +369,51 @@ function mergeGroup(
   }
   const registered = registry.byHash(form.definitionHash);
   const definition = registered?.definition;
-  const label = (role: RoleId) => (definition ? roleLabel(definition, role) : role);
+  const label = (role: RoleId) => shortLabel(definition ? roleLabel(definition, role) : role);
   if (containerIds.length > 1) notes.push({ code: 'linked', detail: containerIds });
 
   const versions = collectVersions(items, notes, label);
+  const ruling = uniqueSorted(
+    // Once per role, not per choice: a file may carry thousands for one role (audit 2026-12-24).
+    [...new Set(choices.map((d) => d.role))].flatMap((role) => {
+      const holds = choiceFor(role, choices, isFresh);
+      // A carried choice whose version is not here (e.g. left out as altered) settles nothing; only
+      // the human's own one is reported (audit 2026-12-24).
+      const usable = holds && (isFresh(holds) || versions.get(role)?.has(holds.contentHash));
+      return usable ? [holds] : [];
+    }),
+  );
+  /** Links, and per role only the choice that holds — what the new merge record lists. */
+  const groupDecisions = uniqueSorted([...relevant.filter((d) => d.kind === 'link'), ...ruling]);
   const parts: Record<RoleId, Part[]> = {};
   for (const role of roleOrder(definition, [...versions.keys()])) {
     const entries = versions.get(role) ?? new Map<Sha256Hex, Entry>();
     const choice = ruling.find((d) => d.role === role);
-    const resolved = resolveChain(entries, choice?.contentHash);
+    const carried = choice !== undefined && !isFresh(choice);
+    let resolved = resolveChain(entries, choice?.contentHash);
+    const compared = choice && comparedFor(choice, items);
+    const known = compared && withMergedFiles(compared, items);
+    const unknown =
+      known !== undefined &&
+      'chain' in resolved &&
+      resolved.dropped.some((entry) => ![...entry.sources].some((sha) => known.has(sha)));
+    if (unknown) resolved = resolveChain(entries, undefined);
     if ('conflict' in resolved) {
       conflicts.push({
         code: resolved.conflict,
         role,
-        detail: [label(role)],
+        detail: [
+          label(role),
+          ...(unknown && !carried
+            ? ['seit Ihrer Auswahl ist eine weitere Fassung dazugekommen']
+            : []),
+        ],
         candidates: resolved.candidates.map(candidateOf),
         comparison: compareFields(resolved.candidates),
       });
       continue;
     }
-    describeChain(resolved, role, label, definition, notes);
+    describeChain(resolved, role, label, definition, notes, carried);
     parts[role] = resolved.chain.map((entry) => entry.part);
   }
   if (conflicts.length > 0) return group;
@@ -317,13 +422,15 @@ function mergeGroup(
   const receipts = uniqueSorted(trusted.flatMap((item) => item.source.questionnaire.receipts)).sort(
     (a, b) => byText(a.receivedAtUtc, b.receivedAtUtc),
   );
+  // A merged file stands for its own sources — unless a station continued it: then it is an original
+  // file of the versions signed since (December 2026: a choice against one of them was asked again).
   const recordSources = uniqueSorted(
-    trusted.flatMap(
-      ({ source }) =>
-        source.questionnaire.mergeRecord?.sources ?? [
-          { fileSha256: source.fileSha256, questionnaireId: source.questionnaire.questionnaireId },
-        ],
-    ),
+    trusted.flatMap(({ source: { questionnaire, fileSha256 } }) => {
+      const itself = { fileSha256, questionnaireId: questionnaire.questionnaireId };
+      const { mergeRecord } = questionnaire;
+      if (!mergeRecord) return [itself];
+      return isContinued(questionnaire) ? [...mergeRecord.sources, itself] : mergeRecord.sources;
+    }),
   );
   const withRecord = recordSources.length > 1 || groupDecisions.length > 0;
   const merged: Questionnaire = {
@@ -342,9 +449,19 @@ function mergeGroup(
     group.contradictions = contradictions(group.questionnaire, definition);
     group.hints = checkHints(group.questionnaire, definition);
     group.derivations = derive(group.questionnaire, definition);
+    group.rareCase = isRareCase(group.questionnaire, definition, group.derivations);
     group.gaps = completenessGaps(group.questionnaire, registered);
   }
   return group;
+}
+
+/** The Kanzlei's receipts name every version of a merged file; one they lack was signed later. */
+function isContinued({ parts, receipts }: Questionnaire): boolean {
+  if (receipts.length === 0) return false;
+  const received = new Set(receipts.flatMap((r) => r.parts.map((part) => part.contentHash)));
+  return Object.values(parts).some((versions) =>
+    versions.some(({ seal }) => seal !== undefined && !received.has(seal.contentHash)),
+  );
 }
 
 function collectVersions(
@@ -354,19 +471,27 @@ function collectVersions(
 ): Map<RoleId, Map<Sha256Hex, Entry>> {
   const versions = new Map<RoleId, Map<Sha256Hex, Entry>>();
   for (const { source, verdict, trusted } of items) {
+    // Looked up by role and position once per file: a crafted one carries tens of thousands of parts.
+    const verdictsOf = new Map<RoleId, PartVerdict[]>();
+    for (const partVerdict of verdict.parts) {
+      const verdicts = verdictsOf.get(partVerdict.role) ?? [];
+      verdictsOf.set(partVerdict.role, verdicts);
+      verdicts[partVerdict.position] = partVerdict;
+    }
     for (const [role, parts] of Object.entries(source.questionnaire.parts)) {
       parts.forEach((part, position) => {
-        const partVerdict = verdict.parts.find((v) => v.role === role && v.position === position);
-        const version = part.seal ? `Fassung ${part.seal.payload.version}` : 'Entwurf';
-        if (!part.seal) {
-          notes.push({ code: 'draftIgnored', role, detail: [label(role)] });
-          return;
-        }
+        if (!part.seal) return;
+        const partVerdict = verdictsOf.get(role)?.[position];
+        const version = `Fassung ${part.seal.payload.version}`;
         if (!trusted || partVerdict?.level === 'invalid') {
           const reasons = trusted
             ? (partVerdict?.findings ?? []).filter((f) => f.severity === 'error').map((f) => f.code)
-            : ['mergeAltered'];
-          notes.push({ code: 'invalidExcluded', role, detail: [label(role), version, ...reasons] });
+            : (['mergeAltered'] as const);
+          notes.push({
+            code: 'invalidExcluded',
+            role,
+            detail: [label(role), version, ...new Set(reasons.map(findingInShort))],
+          });
           return;
         }
         const entries = versions.get(role) ?? new Map<Sha256Hex, Entry>();
@@ -375,6 +500,8 @@ function collectVersions(
         if (existing) existing.sources.add(source.fileSha256);
         else entries.set(part.seal.contentHash, { part, sources: new Set([source.fileSha256]) });
       });
+      if (parts.some((part) => !part.seal))
+        notes.push({ code: 'draftIgnored', role, detail: [label(role)] });
     }
   }
   return versions;
@@ -388,6 +515,7 @@ function roleOrder(definition: FormDefinition | undefined, roles: readonly RoleI
   ];
 }
 
+/** With a `versionConflict` the candidates are the newest versions of the competing lines. */
 type Resolution =
   { chain: Entry[]; dropped: Entry[] } | { conflict: MergeConflictCode; candidates: Entry[] };
 
@@ -411,12 +539,32 @@ function resolveChain(
   if (missing.length > 0) return { conflict: 'chainIncomplete', candidates: missing };
   const successors = (hash: Sha256Hex | undefined) =>
     all.filter((entry) => predecessorOf(entry) === hash);
+  // Where each line has got to: an older version would be compared with values its signer has
+  // corrected since (audit 2026-12-25). A line that forks again is there with every end.
+  const newestOf = (competing: readonly Entry[]): Resolution => {
+    const followed = new Map<Sha256Hex, Entry[]>();
+    for (const entry of all) {
+      const predecessor = predecessorOf(entry);
+      if (predecessor === undefined) continue;
+      const next = followed.get(predecessor);
+      if (next) next.push(entry);
+      else followed.set(predecessor, [entry]);
+    }
+    const candidates: Entry[] = [];
+    const lines = [...competing].reverse();
+    for (let entry = lines.pop(); entry; entry = lines.pop()) {
+      const next = followed.get(hashOf(entry));
+      if (!next) candidates.push(entry);
+      else for (const later of [...next].reverse()) lines.push(later);
+    }
+    return { conflict: 'versionConflict', candidates };
+  };
 
   let chain: Entry[];
   if (chosen === undefined) {
     const roots = successors(undefined);
     const [root] = roots;
-    if (!root || roots.length > 1) return { conflict: 'versionConflict', candidates: roots };
+    if (!root || roots.length > 1) return newestOf(roots);
     chain = [root];
   } else {
     const pick = entries.get(chosen);
@@ -430,7 +578,7 @@ function resolveChain(
   }
   for (let last = chain.at(-1); last;) {
     const next = successors(hashOf(last));
-    if (next.length > 1) return { conflict: 'versionConflict', candidates: next };
+    if (next.length > 1) return newestOf(next);
     last = next[0];
     if (last) chain.push(last);
   }
@@ -444,8 +592,10 @@ function describeChain(
   label: (role: RoleId) => string,
   definition: FormDefinition | undefined,
   notes: MergeNote[],
+  carried: boolean,
 ): void {
-  const labelOf = (id: FieldId) => (definition ? fieldLabel(definition, id) : id);
+  const fields = definition ? fieldsById(definition) : new Map();
+  const labelOf = (id: FieldId) => shortLabel(fieldLabelIn(fields, id));
   for (const entry of resolved.chain) {
     if (entry.sources.size > 1) {
       notes.push({
@@ -477,7 +627,8 @@ function describeChain(
       detail: [
         label(role),
         kept ? `gilt: ${versionText(kept)}` : '',
-        ...resolved.dropped.map((entry) => `verworfen: ${versionText(entry)}`),
+        ...firstNamed(resolved.dropped.map((entry) => `verworfen: ${versionText(entry)}`)),
+        ...(carried ? ['ausgewählt in einer eingelesenen Datei'] : []),
       ],
     });
   }
@@ -523,6 +674,7 @@ function compareFields(candidates: readonly Entry[]): FieldComparison[] {
  */
 function proposeLinks(groups: readonly MergeGroup[], registry: FormRegistry): LinkProposal[] {
   const proposals: LinkProposal[] = [];
+  const same = answerComparison();
   groups.forEach((a, i) => {
     groups.slice(i + 1).forEach((b) => {
       const qa = a.questionnaire;
@@ -538,7 +690,7 @@ function proposeLinks(groups: readonly MergeGroup[], registry: FormRegistry): Li
         const pair = matchPair(key.fields, qa, qb);
         if (!pair) continue;
         const [left, right] = pair;
-        if (left !== null && right !== null && comparable(left) === comparable(right)) {
+        if (left !== null && right !== null && same(left, right)) {
           matched.push(key.label);
         } else {
           mismatch = true;

@@ -1,0 +1,198 @@
+{
+  "titel": "Tätigkeitsschlüssel: Berufskennziffer und die vier letzten Stellen",
+  "herkunft": {
+    "befund": "2026-10-30",
+    "grundlage": "DEÜV Anlage 5"
+  },
+  "fassungen": {
+    "ab": "1.0.0"
+  },
+  "vorlagen": {
+    "Bachelor mit Abitur": {
+      "rolle": "person",
+      "antworten": {
+        "weitereBeschaeftigung": false,
+        "geburtsdatum": "1990-05-17",
+        "krankenversicherung": "gesetzlich",
+        "krankenkasse": "Muster-BKK",
+        "schulabschluss": "abitur",
+        "berufsabschluss": "bachelor"
+      }
+    },
+    "unbefristet in Teilzeit, Büro (71402)": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeschaeftigungsbeginn": "2026-11-02",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agBeschaeftigungsart": "svpflichtig",
+        "agArbeitnehmerueberlassung": false,
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agKldb": "71402"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-TTS-01",
+      "titel": "Unbefristet in Teilzeit",
+      "sachverhalt": "Abitur 4, Bachelor 4, keine Überlassung 1, unbefristet in Teilzeit 2.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur"
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714024412",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-02",
+      "titel": "Berufskennziffer fehlt",
+      "sachverhalt": "Die ersten fünf Stellen bleiben offen: „prüfen“. Die übrigen vier stehen fest.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur"
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)",
+          "ohne": ["agKldb"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "?????4412",
+            "pruefen": true,
+            "nennt": ["Stellen 1–5"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-03",
+      "titel": "Unbefristet in Vollzeit",
+      "sachverhalt": "Letzte Stelle 1.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur"
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714024411"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-04",
+      "titel": "Befristet in Vollzeit",
+      "sachverhalt": "Letzte Stelle 3.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur"
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)",
+          "antworten": {
+            "agBefristet": true,
+            "agArbeitszeitform": "vollzeit",
+            "agBefristungsart": "kalender",
+            "agBefristetBis": "2027-06-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714024413"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-05",
+      "titel": "Altersteilzeit mit Enddatum",
+      "sachverhalt": "Altersteilzeit gilt als unbefristet: letzte Stelle 1.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur"
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)",
+          "antworten": {
+            "agBefristet": true,
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "altersteilzeit",
+            "agBefristungsart": "kalender",
+            "agBefristetBis": "2029-06-30"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714024411"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-06",
+      "titel": "Arbeitnehmerüberlassung",
+      "sachverhalt": "Vorletzte Stelle 2.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur"
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)",
+          "antworten": {
+            "agArbeitnehmerueberlassung": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714024422"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-07",
+      "titel": "Berufskennziffer mit vier Stellen",
+      "sachverhalt": "Die Berufskennziffer hat fünf Stellen: abgelehnt.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agKldb": "7140"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agKldb": "hat 5 Ziffern"
+        }
+      }
+    }
+  ]
+}

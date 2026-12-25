@@ -99,12 +99,12 @@ export type ParsedMasterDataLink =
  */
 export function parseMasterDataFragment(hash: string): ParsedMasterDataLink {
   const body = hash.startsWith('#') ? hash.slice(1) : hash;
-  if (body.length + 1 > MASTER_DATA_LINK_MAX_LENGTH) {
-    return { ok: false, issue: 'tooLong', detail: [String(body.length + 1)] };
-  }
   const params = new URLSearchParams(body);
   const versions = params.getAll(MARKER);
   if (versions.length === 0) return { ok: true, data: undefined };
+  if (body.length + 1 > MASTER_DATA_LINK_MAX_LENGTH) {
+    return { ok: false, issue: 'tooLong', detail: [String(body.length + 1)] };
+  }
   if (versions.length > 1 || versions[0] !== MASTER_DATA_LINK_VERSION) {
     return { ok: false, issue: 'unknownVersion', detail: versions };
   }

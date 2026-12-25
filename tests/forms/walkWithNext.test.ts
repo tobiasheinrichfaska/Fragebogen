@@ -1,12 +1,13 @@
 // Every form and draft played through as a person does (2026-11-13, after the bug of 2026-11-12:
 // a confirmation page lay before the start of a role and only turned up as missing in the
 // summary). Each role in turn is entered fresh and walked with "Weiter" only, answering with
-// invented values (tests/support/sampleAnswers.ts), in two variants of the choices. Whatever the
+// invented values (tests/support/sampleAnswers.ts), in three variants of the choices. Whatever the
 // summary then reports as missing must have been shown on the way, and the chain must reach every
 // role the questionnaire needs — so a new form is covered the day it is added.
 import { fieldsById } from '../../src/logic/form';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import type { FieldDefinition, RoleDefinition } from '../../src/logic/model';
+import { normalizeFieldValue } from '../../src/logic/normalize';
 import { currentPart } from '../../src/logic/questionnaire';
 import {
   acknowledge,
@@ -198,4 +199,55 @@ it('walks the published forms and the drafts', () => {
   expect(FORMS.map(([name]) => name)).toEqual(
     expect.arrayContaining(['personalfragebogen 1.0.0', 'steuerfreigabe 1.0.0', 'austritt 0.1.0']),
   );
+});
+
+// Who is walked must not depend on the day the tests run (audit 2026-12-24): from 31.12.2026 on
+// every variant took that day as the birth date, and nobody of age was walked any more.
+describe('who the walks play', () => {
+  const guardianForms = new Set(
+    FORMS.filter(([, form]) => form.definition.roles.some((r) => r.id === 'vertretung')).map(
+      ([name]) => name,
+    ),
+  );
+  const withGuardian = WALKS_BY_FORM.filter(([name]) => guardianForms.has(name));
+
+  it('finds the forms with a guardian', () => {
+    expect(withGuardian.map(([name]) => name)).toEqual(
+      expect.arrayContaining([
+        'personalfragebogen 1.3.0',
+        'personalfragebogen 1.4.0',
+        'sofortmeldung 1.1.0',
+      ]),
+    );
+  });
+
+  it.each(withGuardian)(
+    '%s: an adult without the guardian and a minor with them',
+    (_name, walks) => {
+      const guardianWalked = walks.map((walk) => walk.roles.some((r) => r.role === 'vertretung'));
+      const [first, last] = walks; // STRATEGIES: the adult, the minor
+      expect([guardianWalked[0], first && complete(first)]).toEqual([false, true]);
+      expect([guardianWalked[1], last?.open]).toEqual([true, []]);
+    },
+  );
+
+  it.each(['2026-12-24', '2027-01-05', '2030-06-01'])('birth dates taken on %s', (today) => {
+    vi.useFakeTimers({ now: new Date(`${today}T12:00:00`), toFake: ['Date'] });
+    try {
+      for (const [name, form] of FORMS) {
+        const field = fieldsById(form.definition).get('geburtsdatum');
+        if (!field) continue;
+        const taken = STRATEGIES.map((strategy) => {
+          const results = candidates(form.definition, field, strategy).map((raw) =>
+            normalizeFieldValue(field, raw),
+          );
+          const ok = results.find((r) => r.ok);
+          return ok?.ok ? ok.value : undefined;
+        });
+        expect([name, taken]).toEqual([name, ['1990-05-17', '2010-06-15', '1990-05-17']]);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

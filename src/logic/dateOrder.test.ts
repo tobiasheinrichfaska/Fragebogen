@@ -72,23 +72,31 @@ describe('the order of two dates of one role (2026-11-13)', () => {
 
   it.each<[string, RawField, string]>([
     [
-      'a field that is no date',
+      'a rule on a field that is no date',
       employer('x', { type: 'text', notBefore: 'eintritt' }),
       'only date fields have notBefore',
     ],
-    ['an unknown field', employer('x', { notBefore: 'nirgends' }), 'unknown field "nirgends"'],
-    ['itself', employer('x', { notAfter: 'x' }), 'a field cannot be compared with itself'],
     [
-      'a field that is no date',
+      'a rule naming an unknown field',
+      employer('x', { notBefore: 'nirgends' }),
+      'unknown field "nirgends"',
+    ],
+    [
+      'a rule naming its own field',
+      employer('x', { notAfter: 'x' }),
+      'a field cannot be compared with itself',
+    ],
+    [
+      'a rule naming a field that is no date',
       employer('x', { notBefore: 'bruttoMonat' }),
       '"bruttoMonat" is not a date field',
     ],
     [
-      'a field of another role',
+      'a rule naming a field of another role',
       employer('x', { notBefore: 'geburtsdatum' }),
       '"geburtsdatum" belongs to another role',
     ],
-  ])('refuses a rule naming %s', (_what, field, message) => {
+  ])('refuses %s', (_what, field, message) => {
     const parsed = parseFormDefinition(orderedRaw([field]));
     expect(parsed.ok ? [] : parsed.issues.map((issue) => issue.message)).toContain(message);
   });

@@ -1,0 +1,241 @@
+{
+  "titel": "Vorgeschriebenes Praktikum „vor oder nach dem Studium“ einer eingeschriebenen Person",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Rundschreiben Studenten und Praktikanten 2016, Tz. 3.3 und 3.4.1"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Student im Pflichtpraktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "praktikumArt": "pflicht"
+      }
+    },
+    "Schülerin im Schulpraktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2010-05-17",
+        "status": "schueler",
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "schulart": "allgemein",
+        "praktikumArt": "pflicht"
+      }
+    },
+    "vorgeschriebenes Praktikum vor oder nach dem Studium": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "pflichtVorNach",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ZWP-01",
+      "titel": "Student, „vor oder nach dem Studium“, 1.500 €",
+      "sachverhalt": "Wer eingeschrieben ist, macht eher ein Zwischenpraktikum. Der Vorschlag folgt dem Arbeitgeber und nennt die andere Meldung.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Pflichtpraktikum"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Zwischenpraktikum: 190 · 0000", "Tz. 3.3", "Tz. 3.4.1"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZWP-02",
+      "titel": "Student, „vor oder nach dem Studium“, 300 €",
+      "sachverhalt": "Wie bei 1.500 €, als Geringverdiener.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Pflichtpraktikum"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Zwischenpraktikum: 190 · 0000", "Tz. 3.3", "Tz. 3.4.1"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZWP-03",
+      "titel": "Student im Urlaubssemester, ohne Entgelt",
+      "sachverhalt": "Auch im Urlaubssemester ist die Person eingeschrieben; ob es ein Zwischenpraktikum ist, bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Student im Pflichtpraktikum",
+          "antworten": {
+            "urlaubssemester": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium",
+          "antworten": {
+            "agEntgeltArt": "keines"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Zwischenpraktikum: 190 · 0000", "Tz. 3.3", "Tz. 3.4.1"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZWP-04",
+      "titel": "Fachschüler, „vor oder nach dem Studium“",
+      "sachverhalt": "Schüler einer beruflichen Schule können ebenso ein Zwischenpraktikum machen.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin im Schulpraktikum",
+          "antworten": {
+            "geburtsdatum": "2007-05-17",
+            "schulart": "beruflich"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Zwischenpraktikum: 190 · 0000", "Tz. 3.3", "Tz. 3.4.1"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZWP-05",
+      "titel": "Studienbewerber: ein echtes Vorpraktikum",
+      "sachverhalt": "Vor der Einschreibung ist es ein Vorpraktikum. Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin im Schulpraktikum",
+          "antworten": {
+            "geburtsdatum": "2007-05-17",
+            "status": "studienbewerber",
+            "grundsicherung": false
+          },
+          "ohne": ["schulart"]
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZWP-06",
+      "titel": "Schüler einer allgemeinbildenden Schule: kein Zwischenpraktikum",
+      "sachverhalt": "An einer allgemeinbildenden Schule gibt es kein Zwischenpraktikum; die Begründung spricht nicht davon.",
+      "antworten": {
+        "person": {
+          "wie": "Schülerin im Schulpraktikum",
+          "antworten": {
+            "geburtsdatum": "2007-05-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Praktikum vor oder nach dem Studium"
+        }
+      },
+      "erwartet": {
+        "begruendung": {
+          "nenntNicht": ["Zwischenpraktikum"]
+        }
+      }
+    }
+  ]
+}

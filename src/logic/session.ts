@@ -1,8 +1,9 @@
 // The working session of one device: the questionnaire being filled, which role is at the device
 // (device mode), where its interview stands, which notices it confirmed and when each sealed part
 // arrived here — the receipt notes of the next seal come from that. Pure functions over an
-// immutable Session; time, nonce and device data come from the io layer. Nothing is persisted:
-// the user saves files.
+// immutable Session; time, nonce and device data come from the io layer. The session itself
+// is never saved: the user saves files, and the hosted app keeps an unsaved questionnaire in the
+// browser; after 7 days it goes at the next opening (resume.ts).
 import type { FormOrigin } from './dataPackage';
 import { dateOrderMessage } from './dateOrder';
 import { isIsoDate } from './dates';
@@ -46,6 +47,7 @@ import { describePrefill, prefillFrom } from './prefill';
 import {
   TRANSITION_MESSAGES,
   adoptFromOtherRoles,
+  adoptionNotes,
   createQuestionnaire,
   currentPart,
   deferQuestion,
@@ -99,17 +101,25 @@ export interface Session {
   role?: RoleId;
   /** Current interview step of that role. */
   stepKey?: string;
-  /** Answer being changed from the summary: "Weiter" returns there after its follow-ups. */
-  editing?: FieldId;
+  /**
+   * Answer being changed from the summary, and every question gone back to from there: "Weiter"
+   * returns to the summary after their follow-ups.
+   */
+  editing?: readonly FieldId[];
   /** Notices confirmed per role in this session (the seal needs them). */
   acknowledged: Readonly<Record<RoleId, readonly string[]>>;
   /** When this device got each sealed part, by contentHash. */
   arrivals: Readonly<Record<Sha256Hex, Arrival>>;
   /** Changes since the last saved file. */
   dirty: boolean;
+  /**
+   * Opened by a link and in no file since: the link leaves the address bar with the first change, so
+   * a state gone back to is held nowhere else (audit 2026-12-25).
+   */
+  onlyInLink?: boolean;
   /** Origin of the drafts begun or reopened on this device, per role (never saved). */
   drafts?: Readonly<Record<RoleId, DraftOrigin>>;
-  /** The master-data link of this visit and what it filled per role (never saved). */
+  /** The master-data link of this visit and what it filled per role (in no file, only resume.ts). */
   masterData?: {
     record: MasterData;
     fills: Readonly<Record<RoleId, MasterDataFills>>;
@@ -153,6 +163,12 @@ export function transitionMessage(
     return {
       message: TRANSITION_MESSAGES.fixedByOtherRole,
       detail: [label(fieldId), roleLabel(form.definition, from)],
+    };
+  }
+  if (result.code === 'mustBindPart') {
+    return {
+      message: TRANSITION_MESSAGES.mustBindPart,
+      detail: result.detail.map((role) => roleLabel(form.definition, role)),
     };
   }
   const detail =
@@ -338,14 +354,17 @@ export function allPartsDone(session: Session): boolean {
 
 /**
  * The role a questionnaire passed on opens in at once (Tobias 2026-11-05): when every part so far
- * only prefills (`prefills`, e.g. the Kanzlei in the SEPA-Mandat) and exactly one unconditional
- * role has no part yet; otherwise undefined and the overview asks who fills in.
+ * only prefills (`prefills`, e.g. the Kanzlei in the SEPA-Mandat) and is completed, and exactly one
+ * unconditional role has no part yet; otherwise undefined and the overview asks who fills in — also
+ * for a Zwischenstand, whose open draft is continued there (audit 2026-12-24).
  */
 export function roleToFillNext(session: Session): RoleId | undefined {
   const { questionnaire, form } = session;
   const roles = form.definition.roles;
   const withPart = roles.filter((role) => currentPart(questionnaire, role.id));
-  if (withPart.length === 0 || withPart.some((role) => role.prefills !== true)) return undefined;
+  const passedOn = (role: RoleDefinition) =>
+    role.prefills === true && currentPart(questionnaire, role.id)?.status !== 'draft';
+  if (withPart.length === 0 || !withPart.every(passedOn)) return undefined;
   const open = roles.filter(
     (role) => role.prefills !== true && !role.requiredIf && !currentPart(questionnaire, role.id),
   );
@@ -374,28 +393,9 @@ function withAdopted(result: SessionResult, role: RoleId): SessionResult {
   const { session } = result;
   const adoption = adoptFromOtherRoles(session.questionnaire, session.form, role);
   if (adoption.adopted.length === 0 && adoption.withdrawn.length === 0) return result;
-  const { definition } = session.form;
-  const fields = fieldsById(definition);
-  const after = currentPart(adoption.questionnaire, role)?.data ?? {};
-  const notes = [
-    ...adoption.replaced.map((id) => {
-      const field = fields.get(id);
-      return field
-        ? `Aus dem abgeschlossenen Teil der anderen Station übernommen: „${field.label}“ ist jetzt „${displayValue(field, after[id] ?? null)}“.`
-        : id;
-    }),
-    ...adoption.withdrawn.map((id) => {
-      const field = fields.get(id);
-      const from = field?.fromRole?.role;
-      const label = from === undefined ? '' : roleLabel(definition, from);
-      return field
-        ? `Der Teil „${label}“ gibt „${field.label}“ nicht mehr vor; die übernommene Angabe ist entfernt.`
-        : id;
-    }),
-  ];
   return ok({ ...session, questionnaire: adoption.questionnaire, dirty: true }, [
     ...result.warnings,
-    ...notes,
+    ...adoptionNotes(adoption, session.form.definition, role),
   ]);
 }
 
@@ -509,7 +509,10 @@ export function dropDraft(session: Session, role: RoleId): SessionResult {
       known && versionsOf(known.questionnaire, role).length === versionsOf(q, role).length
         ? known
         : undefined;
-    const saved = before?.dirty === false && canonicalize(before.questionnaire) === canonicalize(q);
+    const saved =
+      before?.dirty === false &&
+      base.onlyInLink !== true &&
+      canonicalize(before.questionnaire) === canonicalize(q);
     return {
       dirty: !saved,
       acknowledged: withEntry(base.acknowledged, role, before?.acknowledged),
@@ -600,7 +603,7 @@ export function goTo(session: Session, key: string): Session {
 
 /** "ändern" in the summary: after this answer and the follow-ups it opens, back to the summary. */
 export function editFromSummary(session: Session, fieldId: FieldId): Session {
-  return { ...session, stepKey: `question:${fieldId}`, editing: fieldId };
+  return { ...session, stepKey: `question:${fieldId}`, editing: [fieldId] };
 }
 
 /** Where "Weiter" leads from the current step (after a summary edit: its follow-ups, then back). */
@@ -641,17 +644,17 @@ export function nextChoice(
 ): NextChoice {
   const next = nextTarget(session, steps);
   const backToSummary = session.editing !== undefined && next?.kind === 'summary';
-  if (backToSummary) {
+  if (!backToSummary && (next?.kind !== 'question' || next.state !== 'answered')) {
+    return { ...(next ? { next } : {}), backToSummary };
+  }
+  if (session.editing !== undefined) {
     // Catching up from the summary: on to the next missing answer or notice, wherever it is.
     const missing = missingStepAround(steps, session.stepKey ?? '', unconfirmedNotices(session));
     return {
-      ...(next ? { next } : {}),
+      next,
       backToSummary,
-      ...(missing.kind === 'summary' ? {} : { skip: missing }),
+      ...(backToSummary && missing.kind === 'summary' ? {} : { skip: missing }),
     };
-  }
-  if (next?.kind !== 'question' || next.state !== 'answered') {
-    return { ...(next ? { next } : {}), backToSummary };
   }
   return { next, backToSummary, skip: nextMissingStep(steps, session.stepKey ?? '') };
 }
@@ -668,7 +671,7 @@ export function skipToMissing(session: Session): Session {
     // The step itself, so a further page of a table stays that page (audit 2026-11-14: the field
     // alone led to the table's first page, again and again).
     if (target.kind === 'question') {
-      return { ...session, stepKey: target.key, editing: target.fieldId };
+      return { ...session, stepKey: target.key, editing: [target.fieldId] };
     }
     if (target.kind === 'notice') return noticeFromSummary(session, target.infoBlockId);
     return goTo(session, target.key);
@@ -691,12 +694,17 @@ function unconfirmedNotices(session: Session): ReadonlySet<string> {
 
 /** "bestätigen" in the summary: to that notice, and from there back to the summary. */
 export function noticeFromSummary(session: Session, infoBlockId: string): Session {
-  return { ...session, stepKey: `notice:${infoBlockId}`, editing: infoBlockId };
+  return { ...session, stepKey: `notice:${infoBlockId}`, editing: [infoBlockId] };
 }
 
 export function previousStep(session: Session): Session {
   const previous = stepBefore(stepsFor(session), session.stepKey ?? '');
-  return previous ? { ...session, stepKey: previous.key } : session;
+  if (!previous) return session;
+  const back = { ...session, stepKey: previous.key };
+  // Changed there, that answer opens follow-ups of its own (audit 2026-12-24: never asked).
+  return session.editing !== undefined && previous.kind === 'question'
+    ? { ...back, editing: [...new Set([...session.editing, previous.fieldId])] }
+    : back;
 }
 
 function activeRole(session: Session): RoleId | SessionResult {
@@ -730,6 +738,20 @@ export function defer(session: Session, fieldId: string): SessionResult {
   return fromTransition(session, deferQuestion(session.questionnaire, session.form, role, fieldId));
 }
 
+/**
+ * "Vorerst überspringen" while the question's box or table is empty: an answer still stored was just
+ * deleted there and goes first (audit 2026-12-24); a question never answered stays unanswered.
+ */
+export function deferEmptied(session: Session, fieldId: string): SessionResult {
+  const { role } = session;
+  const stored = role && currentPart(session.questionnaire, role)?.data[fieldId];
+  if (stored === undefined || stored === null) return defer(session, fieldId);
+  const emptied = answer(session, fieldId, null);
+  if (!emptied.ok) return emptied;
+  const deferred = defer(emptied.session, fieldId);
+  return deferred.ok ? ok(deferred.session, [...emptied.warnings, ...deferred.warnings]) : deferred;
+}
+
 /** "Leer lassen" for a skipped voluntary question (see leaveQuestionEmpty). */
 export function leaveEmpty(session: Session, fieldId: string): SessionResult {
   const role = activeRole(session);
@@ -738,6 +760,17 @@ export function leaveEmpty(session: Session, fieldId: string): SessionResult {
     session,
     leaveQuestionEmpty(session.questionnaire, session.form, role, fieldId),
   );
+}
+
+/**
+ * A quick answer. One that stores nothing („Kenne ich nicht“) settles the question too: it ends the
+ * mark of a skipped one, as "leer lassen" does (audit 2026-12-25).
+ */
+export function quickAnswer(session: Session, fieldId: string, raw: string | null): SessionResult {
+  const given = answer(session, fieldId, raw);
+  if (!given.ok || raw !== null) return given;
+  const settled = leaveEmpty(given.session, fieldId);
+  return settled.ok ? ok(settled.session, given.warnings) : given;
 }
 
 export function acknowledge(session: Session, infoBlockId: string, confirmed: boolean): Session {
@@ -884,13 +917,14 @@ export function seal(session: Session, request: SealRequest): SessionResult {
 }
 
 export function markSaved(session: Session): Session {
-  return { ...session, dirty: false };
+  return { ...session, dirty: false, ...(session.onlyInLink ? { onlyInLink: false } : {}) };
 }
 
 /**
  * Fills remembered master data (bookmark link) into the active role's draft and keeps the record
  * in the session, so later answers fill the questions they open. Refused values come back as
- * German lines ("Feld: Grund").
+ * German lines ("Feld: Grund"). Where the fills take away the step the role stands at (a corrected
+ * link closes a follow-up), the interview goes on at the first open one (audit 2026-12-24).
  */
 export function fillMasterData(
   session: Session,
@@ -910,14 +944,17 @@ export function fillMasterData(
     return `${detail[0] ?? skip.fieldId}: ${message}`;
   });
   const changed = result.applied.length > 0 || result.cleared.length > 0;
+  const filled: Session = {
+    ...session,
+    questionnaire: result.questionnaire,
+    dirty: changed || session.dirty,
+    masterData: { record: stored, fills: { ...fills, [role]: result.fills } },
+  };
+  const stands = (at: Session) => stepsFor(at).some((step) => step.key === session.stepKey);
+  const stepGone = changed && stands(session) && !stands(filled);
   return {
     ok: true,
-    session: {
-      ...session,
-      questionnaire: result.questionnaire,
-      dirty: changed || session.dirty,
-      masterData: { record: stored, fills: { ...fills, [role]: result.fills } },
-    },
+    session: stepGone ? { ...filled, ...atResume(filled, role) } : filled,
     applied: result.applied,
     skipped,
   };
@@ -925,13 +962,18 @@ export function fillMasterData(
 
 /**
  * The role whose proposal (`fromRole.changeable`) the field still holds unchanged, e.g. the IBAN
- * the Kanzlei prefilled; undefined once the answer was changed.
+ * the Kanzlei prefilled; undefined once the answer was changed. `fields`: the index of the form, for
+ * a page that asks about every field.
  */
-export function proposedBy(session: Session, fieldId: FieldId): string | undefined {
+export function proposedBy(
+  session: Session,
+  fieldId: FieldId,
+  fields = fieldsById(session.form.definition),
+): string | undefined {
   const role = session.role;
   if (role === undefined) return undefined;
   const { definition } = session.form;
-  const from = fieldsById(definition).get(fieldId)?.fromRole;
+  const from = fields.get(fieldId)?.fromRole;
   if (from?.changeable !== true) return undefined;
   if (presetOf(currentPart(session.questionnaire, role), fieldId) !== 'otherRole') return undefined;
   return roleLabel(definition, from.role);

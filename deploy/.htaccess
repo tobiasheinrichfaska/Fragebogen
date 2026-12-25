@@ -1,6 +1,9 @@
-# Fragebogen – Auslieferung auf einer eigenen Subdomain (Apache, z. B. IONOS).
-# Diese Datei gehört in den Ordner der Subdomain, neben index.html (und ggf. den Ordner hilfe/).
-# Sie beschränkt den Zugriff NICHT: jeder darf die Seite aufrufen. Sie sagt dem Browser nur,
+# Fragebogen – Quelle der Kopfzeilen für die gehostete App (siehe deploy/README.md, „Auf bunny.net“).
+# Seit dem 15.11.2026 wird diese Datei NICHT mehr hochgeladen: bunny.net liest keine .htaccess. Wer hier
+# eine Kopfzeile ändert, muss sie auch in der Edge Rule „Sicherheits-Header“ der Pull Zone ändern, die
+# Cache-Zeit in „Kein Zwischenspeicher“; sonst ändert sich online nichts.
+# Nur auf einem Apache-Server (bis 15.11.2026: IONOS) gehört sie in den Ordner der Subdomain, neben
+# index.html. Sie beschränkt den Zugriff NICHT: jeder darf die Seite aufrufen. Sie sagt dem Browser nur,
 # wie er die Seite behandeln soll. Bei einem Update der App muss sie nicht geändert werden.
 
 # Nur HTTPS: jede http-Anfrage wird dauerhaft auf https umgeleitet.

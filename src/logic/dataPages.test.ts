@@ -60,6 +60,17 @@ describe('encodeDataLines / decodeDataLines', () => {
     }
   });
 
+  // Audit 2026-12-25: the PDF of the Kanzlei prints the name of every file it read in, and a name can
+  // hold a header; the intact data pages then counted as damaged.
+  it('takes the header of the data pages, not one repeated in the readable part before them', () => {
+    const fake = encodeDataLines('{}', ID);
+    const before = [`FRAGEBOGEN-DATEN 7 ID ${ID} ZEILEN 1 BYTES 1`, ...fake.header, ...fake.lines];
+    expect(decodeDataLines([...before, 'Eingang', ...allLines()])).toMatchObject({
+      ok: true,
+      text: TEXT,
+    });
+  });
+
   it('names a damaged and a missing line', () => {
     const lines = allLines();
     const damaged = lines.map((line, i) =>

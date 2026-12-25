@@ -1,0 +1,140 @@
+{
+  "titel": "Schulende oder Arbeitslosmeldung liegt nach dem ersten Tag der Beschäftigung",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 27 Abs. 4 S. 1 Nr. 1 SGB III"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Schulabgängerin, Schule endet am 1.3.2026": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2007-05-17",
+        "status": "schulende",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "schulendeDatum": "2026-03-01"
+      }
+    },
+    "Arbeitslose, gemeldet seit 1.3.2026": {
+      "rolle": "person",
+      "wie": "Schulabgängerin, Schule endet am 1.3.2026",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitslos",
+        "arbeitsuchendSeit": "2026-03-01"
+      },
+      "ohne": ["schulendeDatum"]
+    },
+    "feste Stelle in Teilzeit, 2.500 €, Beginn 1.3.2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-NB-01",
+      "titel": "Schule endet einen Tag nach dem Beginn",
+      "sachverhalt": "Am ersten Tag geht die Person noch zur Schule, die Vorschläge rechnen aber mit beendeter Schule: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Schulabgängerin, Schule endet am 1.3.2026",
+          "antworten": {
+            "schulendeDatum": "2026-03-02"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €, Beginn 1.3.2026"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "schulendeNachBeginn": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-NB-02",
+      "titel": "Schule endet am ersten Tag",
+      "sachverhalt": "Kein Widerspruch, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Schulabgängerin, Schule endet am 1.3.2026"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €, Beginn 1.3.2026"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["schulendeNachBeginn"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-NB-03",
+      "titel": "Arbeitslos gemeldet einen Tag nach dem Beginn",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.5"
+      },
+      "sachverhalt": "Am ersten Tag war die Person noch nicht gemeldet, die Vorschläge rechnen aber mit der Meldung: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose, gemeldet seit 1.3.2026",
+          "antworten": {
+            "arbeitsuchendSeit": "2026-03-02"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €, Beginn 1.3.2026"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitsuchendNachBeginn": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-NB-04",
+      "titel": "Arbeitslos gemeldet am ersten Tag",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.5"
+      },
+      "sachverhalt": "Kein Widerspruch, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose, gemeldet seit 1.3.2026"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €, Beginn 1.3.2026"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["arbeitsuchendNachBeginn"],
+        "ausschluesse": {}
+      }
+    }
+  ]
+}

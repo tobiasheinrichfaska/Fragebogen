@@ -1,0 +1,742 @@
+{
+  "titel": "Pauschale Lohnsteuer bei Werkstudierenden und freiwilligen Praktika",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 40a Abs. 1 EStG"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Studentin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Studentin im Praktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Werkstudentenjob mit 500 €, 25 %": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agBesteuerung": "pauschal25"
+      }
+    },
+    "freiwilliges Praktikum mit 500 €, 25 %": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31",
+        "agBesteuerung": "pauschal25"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-PS-01",
+      "titel": "Werkstudentenjob mit 500 €, unbefristet, 25 %",
+      "sachverhalt": "25 % gibt es nur bei gelegentlicher Beschäftigung; der Job läuft auf Dauer: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €, 25 %"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerLaufend": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-02",
+      "titel": "Freiwilliges Praktikum bis Dezember, 25 %",
+      "sachverhalt": "25 % gibt es nur bei gelegentlicher Beschäftigung; zehn Monate sind zu lang: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €, 25 %"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerLaufend": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-03",
+      "titel": "Werkstudentenjob mit 620 €, 2 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2 EStG"
+      },
+      "sachverhalt": "Über der Geringfügigkeitsgrenze gibt es die 2 % nicht: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €, 25 %",
+          "antworten": {
+            "agMonatsentgelt": "620.00",
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerUeberGrenze": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-04",
+      "titel": "Werkstudentenjob für zwei Monate, 2 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2 EStG"
+      },
+      "sachverhalt": "Eine kurzfristige Beschäftigung hat keinen pauschalen Rentenbeitrag, deshalb keine 2 %: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €, 25 %",
+          "antworten": {
+            "agBefristet": true,
+            "agBesteuerung": "pauschal2",
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerKurzfristig": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-05",
+      "titel": "Freiwilliges Praktikum für zwei Monate, 20 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2a EStG; Geringfügigkeits-Richtlinien 2026, C 3.3.2"
+      },
+      "sachverhalt": "Auch die 20 % passen nicht zu einer kurzfristigen Beschäftigung: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €, 25 %",
+          "antworten": {
+            "agPraktikumBis": "2026-04-30",
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerKurzfristig": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-06",
+      "titel": "Werkstudentenjob mit 500 €, 2 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2 EStG"
+      },
+      "sachverhalt": "Ein gewöhnlicher Minijob: Die 2 % passen, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €, 25 %",
+          "antworten": {
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-07",
+      "titel": "Freiwilliges Praktikum mit 500 €, von der Rentenversicherung befreit, 20 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2a EStG; Geringfügigkeits-Richtlinien 2026, C 3.3.2"
+      },
+      "sachverhalt": "Ohne Rentenbeitrag des Arbeitgebers sind die 20 % richtig: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum",
+          "antworten": {
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €, 25 %",
+          "antworten": {
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "6000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-08",
+      "titel": "Freiwilliges Praktikum mit 500 €, nicht befreit, 20 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2a EStG; Geringfügigkeits-Richtlinien 2026, C 3.3.2"
+      },
+      "sachverhalt": "Der Arbeitgeber zahlt Rentenbeiträge, also gelten 2 % und nicht 20 %: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €, 25 %",
+          "antworten": {
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuer20MitRentenbeitragBefristet": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-09",
+      "titel": "Freiwilliges Praktikum vom 01.03. bis 18.03.2026, 25 %",
+      "sachverhalt": "Bis zu vier Wochen kann die Beschäftigung in 18 zusammenhängende Arbeitstage passen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €, 25 %",
+          "antworten": {
+            "agPraktikumBis": "2026-03-18"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-10",
+      "titel": "Werkstudentenjob vom 01.03. bis 18.03.2026, 25 %",
+      "sachverhalt": "Bis zu vier Wochen kann die Beschäftigung in 18 zusammenhängende Arbeitstage passen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €, 25 %",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-03-18"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-11",
+      "titel": "Freiwilliges Praktikum vom 01.03. bis 28.03.2026, 25 %",
+      "sachverhalt": "Bis zu vier Wochen kann die Beschäftigung in 18 zusammenhängende Arbeitstage passen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €, 25 %",
+          "antworten": {
+            "agPraktikumBis": "2026-03-28"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-12",
+      "titel": "Werkstudentenjob vom 01.03. bis 28.03.2026, 25 %",
+      "sachverhalt": "Bis zu vier Wochen kann die Beschäftigung in 18 zusammenhängende Arbeitstage passen: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €, 25 %",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-03-28"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-13",
+      "titel": "Freiwilliges Praktikum vom 01.03. bis 29.03.2026, 25 %",
+      "sachverhalt": "Mehr als vier Wochen am Stück sind mehr als 18 zusammenhängende Arbeitstage: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €, 25 %",
+          "antworten": {
+            "agPraktikumBis": "2026-03-29"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerLaufend": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-14",
+      "titel": "Werkstudentenjob vom 01.03. bis 29.03.2026, 25 %",
+      "sachverhalt": "Mehr als vier Wochen am Stück sind mehr als 18 zusammenhängende Arbeitstage: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €, 25 %",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-03-29"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerLaufend": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-15",
+      "titel": "Freiwilliges Praktikum vom 01.03. bis 30.04.2026, 25 %",
+      "sachverhalt": "Mehr als vier Wochen am Stück sind mehr als 18 zusammenhängende Arbeitstage: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €, 25 %",
+          "antworten": {
+            "agPraktikumBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerLaufend": {
+            "nennt": [
+              "nicht auf höchstens vier Wochen begrenzt",
+              "Einsätze von jeweils höchstens 18 Arbeitstagen"
+            ]
+          }
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-16",
+      "titel": "Werkstudentenjob vom 01.03. bis 30.04.2026, 25 %",
+      "sachverhalt": "Mehr als vier Wochen am Stück sind mehr als 18 zusammenhängende Arbeitstage: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €, 25 %",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerLaufend": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-17",
+      "titel": "Freiwilliges Praktikum vom 01.03. bis 31.05.2026, 25 %",
+      "sachverhalt": "Mehr als vier Wochen am Stück sind mehr als 18 zusammenhängende Arbeitstage: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin im Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum mit 500 €, 25 %",
+          "antworten": {
+            "agPraktikumBis": "2026-05-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerLaufend": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-18",
+      "titel": "Werkstudentenjob vom 01.03. bis 31.05.2026, 25 %",
+      "sachverhalt": "Mehr als vier Wochen am Stück sind mehr als 18 zusammenhängende Arbeitstage: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €, 25 %",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-05-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerLaufend": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PS-19",
+      "titel": "Werkstudentenjob vom 01.03. bis 31.12.2026, 25 %",
+      "sachverhalt": "Mehr als vier Wochen am Stück sind mehr als 18 zusammenhängende Arbeitstage: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob mit 500 €, 25 %",
+          "antworten": {
+            "agBefristet": true,
+            "agBefristetBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerLaufend": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    }
+  ]
+}

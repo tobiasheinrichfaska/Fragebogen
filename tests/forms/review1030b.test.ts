@@ -69,7 +69,7 @@ describe('payment way and BIC', () => {
   it('refuses "startsWith" on a field that is not text-like and an IBAN prefix in small letters', () => {
     const d = structuredClone(definition);
     const bic = d.sections.flatMap((s) => s.fields).find((f) => f.id === 'bic');
-    if (!bic) throw new Error('draft changed');
+    if (!bic) throw new Error('form changed');
     bic.showIf = { not: { field: 'iban', startsWith: 'de' } };
     expect(checkFormDefinition(d).map((i) => i.message)).toEqual([
       'IBANs are stored in capitals without spaces',
@@ -102,9 +102,15 @@ describe('preliminary tax data for the first payroll', () => {
   });
 
   it('asks nothing of it with a flat-rate tax', () => {
-    const ids = shown('person', { artLautVereinbarung: 'minijob', steuerart: 'pauschal2' });
-    expect(ids).not.toContain('steuerklasse');
-    expect(ids).not.toContain('kirchensteuer');
+    // „dienstverhaeltnis“ is answered, so only the kind of tax can hide the questions after it.
+    const asked = (steuerart: string) =>
+      shown('person', {
+        artLautVereinbarung: 'minijob',
+        steuerart,
+        dienstverhaeltnis: 'erstes',
+      }).filter((id) => ['dienstverhaeltnis', 'steuerklasse', 'kirchensteuer'].includes(id));
+    expect(asked('elstam')).toEqual(['dienstverhaeltnis', 'steuerklasse', 'kirchensteuer']);
+    expect(asked('pauschal2')).toEqual([]);
   });
 
   it('has no child allowances in tax class V', () => {

@@ -1,0 +1,163 @@
+{
+  "titel": "Aushilfe eines Rentners mit einem Ende, aber „befristet: Nein“",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; Geringfügigkeits-Richtlinien 2026, B 2.3"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Rentner mit Altersvollrente nach der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "renteSeit": "2024-02-01",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Aushilfe im März und April, 40 Arbeitstage": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RAB-01",
+      "titel": "Rentner als Aushilfe bis zum 20. Mai, befristet",
+      "sachverhalt": "Drei Monate sind eingehalten, die Aushilfe ist befristet: kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1955-05-05",
+            "artLautVereinbarung": "aushilfe",
+            "renteSeit": "2022-01-01",
+            "vorbeschJahr": false
+          },
+          "ohne": ["rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agKurzfristigBis": "2026-05-20",
+            "agBefristetBis": "2026-07-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RAB-02",
+      "titel": "Rentner als Aushilfe bis zum 20. Mai, „befristet: Nein“",
+      "sachverhalt": "Das genannte Ende und „befristet: Nein“ widersprechen sich. Der Vorschlag bleibt bei 119 und nennt 110 · 0000.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1955-05-05",
+            "artLautVereinbarung": "aushilfe",
+            "renteSeit": "2022-01-01",
+            "vorbeschJahr": false
+          },
+          "ohne": ["rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agBefristet": false,
+            "agKurzfristigBis": "2026-05-20"
+          },
+          "ohne": ["agBefristetBis"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        },
+        "begruendung": {
+          "nennt": ["110 · 0000"]
+        }
+      }
+    },
+    {
+      "id": "PF-RAB-03",
+      "titel": "Rentner als Aushilfe bis zum 20. Dezember, „befristet: Nein“",
+      "sachverhalt": "Die Zeitgrenzen sind ohnehin überschritten. Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1955-05-05",
+            "artLautVereinbarung": "aushilfe",
+            "renteSeit": "2022-01-01",
+            "vorbeschJahr": false
+          },
+          "ohne": ["rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agBefristet": false,
+            "agKurzfristigBis": "2026-12-20",
+            "agKurzfristigArbeitstage": "150"
+          },
+          "ohne": ["agBefristetBis"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

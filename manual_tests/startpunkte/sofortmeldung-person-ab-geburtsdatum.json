@@ -1,6 +1,6 @@
 {
   "id": "sofortmeldung-person-ab-geburtsdatum",
-  "title": "Sofortmeldung – Arbeitgeber abgeschlossen, Person bis zum Namen ausgefüllt",
+  "title": "Sofortmeldung – Arbeitgeber abgeschlossen, bei der Person fehlen Geburtsdatum, Geschlecht, Versicherungsnummer und Anschrift",
   "form": "sofortmeldung",
   "parts": [
     {

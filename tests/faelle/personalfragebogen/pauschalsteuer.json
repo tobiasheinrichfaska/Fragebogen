@@ -1,0 +1,1458 @@
+{
+  "titel": "Pauschale Lohnsteuer: passt der Satz zur Beschäftigung, und welche Steuerdaten fehlen",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "§ 40a EStG"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Studentin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe, zwei Monate, 62 Arbeitstage": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "62",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    },
+    "Werkstudentenjob, 18 Stunden, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-PSL-01",
+      "titel": "Minijob mit 25 %",
+      "sachverhalt": "Die 25 % gelten nur für kurzfristig Beschäftigte.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBesteuerung": "pauschal25"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerArt": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": [
+              "pauschalsteuerArt",
+              "pauschalsteuerLaufend",
+              "pauschalsteuerUeberGrenze",
+              "pauschalsteuerZusammengerechnet",
+              "pauschalsteuer20MitRentenbeitrag",
+              "pauschalsteuer20MitRentenbeitragBefristet",
+              "pauschalsteuer2OhneRentenbeitrag",
+              "pauschalsteuerKurzfristig",
+              "pauschalsteuerArbeitstage",
+              "pauschalsteuerStundenlohn",
+              "pauschalsteuerLandwirtschaft"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-PSL-02",
+      "titel": "Aushilfe mit 2 %",
+      "sachverhalt": "Die 2 % gelten nur im Minijob mit Pauschalbeitrag zur Rentenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "antworten": {
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerArt": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": [
+              "pauschalsteuerArt",
+              "pauschalsteuerLaufend",
+              "pauschalsteuerUeberGrenze",
+              "pauschalsteuerZusammengerechnet",
+              "pauschalsteuer20MitRentenbeitrag",
+              "pauschalsteuer20MitRentenbeitragBefristet",
+              "pauschalsteuer2OhneRentenbeitrag",
+              "pauschalsteuerKurzfristig",
+              "pauschalsteuerArbeitstage",
+              "pauschalsteuerStundenlohn",
+              "pauschalsteuerLandwirtschaft"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-PSL-03",
+      "titel": "Aushilfe mit 20 %",
+      "sachverhalt": "Die 20 % gelten nur im Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "antworten": {
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerArt": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": [
+              "pauschalsteuerArt",
+              "pauschalsteuerLaufend",
+              "pauschalsteuerUeberGrenze",
+              "pauschalsteuerZusammengerechnet",
+              "pauschalsteuer20MitRentenbeitrag",
+              "pauschalsteuer20MitRentenbeitragBefristet",
+              "pauschalsteuer2OhneRentenbeitrag",
+              "pauschalsteuerKurzfristig",
+              "pauschalsteuerArbeitstage",
+              "pauschalsteuerStundenlohn",
+              "pauschalsteuerLandwirtschaft"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-PSL-04",
+      "titel": "Aushilfe mit 25 % und 62 Arbeitstagen",
+      "sachverhalt": "Die 25 % gelten nur bis 18 zusammenhängende Arbeitstage.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "antworten": {
+            "agBesteuerung": "pauschal25"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerArbeitstage": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": [
+              "pauschalsteuerArt",
+              "pauschalsteuerLaufend",
+              "pauschalsteuerUeberGrenze",
+              "pauschalsteuerZusammengerechnet",
+              "pauschalsteuer20MitRentenbeitrag",
+              "pauschalsteuer20MitRentenbeitragBefristet",
+              "pauschalsteuer2OhneRentenbeitrag",
+              "pauschalsteuerKurzfristig",
+              "pauschalsteuerArbeitstage",
+              "pauschalsteuerStundenlohn",
+              "pauschalsteuerLandwirtschaft"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-PSL-05",
+      "titel": "Aushilfe mit 25 % und 19 Arbeitstagen",
+      "sachverhalt": "Ein Tag zu viel.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "antworten": {
+            "agKurzfristigArbeitstage": "19",
+            "agBesteuerung": "pauschal25"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerArbeitstage": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": [
+              "pauschalsteuerArt",
+              "pauschalsteuerLaufend",
+              "pauschalsteuerUeberGrenze",
+              "pauschalsteuerZusammengerechnet",
+              "pauschalsteuer20MitRentenbeitrag",
+              "pauschalsteuer20MitRentenbeitragBefristet",
+              "pauschalsteuer2OhneRentenbeitrag",
+              "pauschalsteuerKurzfristig",
+              "pauschalsteuerArbeitstage",
+              "pauschalsteuerStundenlohn",
+              "pauschalsteuerLandwirtschaft"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-PSL-06",
+      "titel": "Aushilfe mit 25 % und 18 Arbeitstagen",
+      "sachverhalt": "Genau 18 Arbeitstage sind erlaubt.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "antworten": {
+            "agKurzfristigArbeitstage": "18",
+            "agBesteuerung": "pauschal25"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-07",
+      "titel": "Aushilfe mit 25 % und 19,01 € je Stunde",
+      "sachverhalt": "Der Stundenlohn darf im Durchschnitt höchstens 19 € betragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agKurzfristigArbeitstage": "18",
+            "agBesteuerung": "pauschal25",
+            "agStundenlohn": "19.01"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerStundenlohn": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": [
+              "pauschalsteuerArt",
+              "pauschalsteuerLaufend",
+              "pauschalsteuerUeberGrenze",
+              "pauschalsteuerZusammengerechnet",
+              "pauschalsteuer20MitRentenbeitrag",
+              "pauschalsteuer20MitRentenbeitragBefristet",
+              "pauschalsteuer2OhneRentenbeitrag",
+              "pauschalsteuerKurzfristig",
+              "pauschalsteuerArbeitstage",
+              "pauschalsteuerStundenlohn",
+              "pauschalsteuerLandwirtschaft"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-PSL-08",
+      "titel": "Aushilfe mit 25 % und 19,00 € je Stunde",
+      "sachverhalt": "Genau 19 € je Stunde sind erlaubt.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agKurzfristigArbeitstage": "18",
+            "agBesteuerung": "pauschal25",
+            "agStundenlohn": "19.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-09",
+      "titel": "Aushilfe mit 5 % außerhalb der Landwirtschaft",
+      "sachverhalt": "Die 5 % gelten nur für Aushilfen in der Land- und Forstwirtschaft.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "antworten": {
+            "agBesteuerung": "pauschal5",
+            "agLandwirtschaft": false
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerLandwirtschaft": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn"
+        ]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Hinweis fehlte.",
+          "erwartet": {
+            "keineHinweise": [
+              "pauschalsteuerArt",
+              "pauschalsteuerLaufend",
+              "pauschalsteuerUeberGrenze",
+              "pauschalsteuerZusammengerechnet",
+              "pauschalsteuer20MitRentenbeitrag",
+              "pauschalsteuer20MitRentenbeitragBefristet",
+              "pauschalsteuer2OhneRentenbeitrag",
+              "pauschalsteuerKurzfristig",
+              "pauschalsteuerArbeitstage",
+              "pauschalsteuerStundenlohn",
+              "pauschalsteuerLandwirtschaft"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-PSL-10",
+      "titel": "Aushilfe mit 5 % in der Landwirtschaft",
+      "sachverhalt": "Der Satz passt.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "antworten": {
+            "agBesteuerung": "pauschal5",
+            "agLandwirtschaft": true
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-11",
+      "titel": "Minijob mit 2 %",
+      "sachverhalt": "Der übliche Fall: kein Hinweis.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-12",
+      "titel": "Aushilfe nach Lohnsteuermerkmalen, 62 Arbeitstage",
+      "sachverhalt": "Ohne Pauschalsteuer gibt es nichts zu prüfen.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "antworten": {
+            "agBesteuerung": "elstam"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-13",
+      "titel": "Minijob mit 20 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Zahlt der Arbeitgeber Rentenbeiträge für den Minijob, gelten 2 % statt 20 %.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuer20MitRentenbeitrag": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-14",
+      "titel": "Minijob mit 20 %, von der Rentenversicherung befreit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Der Pauschalbeitrag des Arbeitgebers fällt auch nach der Befreiung an: 2 % statt 20 %.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuer20MitRentenbeitrag": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-15",
+      "titel": "Werkstudentin mit 500 € und 20 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Mit 500 € ist der Werkstudentenjob ein Minijob mit Rentenbeitrag: 2 % statt 20 %.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuer20MitRentenbeitrag": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-16",
+      "titel": "Werkstudentin mit 500 € und 20 %, auf zwei Monate befristet",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Der Job ist kurzfristig und kein Minijob: Die 20 % passen nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBefristet": true,
+            "agBesteuerung": "pauschal20",
+            "agBefristetBis": "2026-04-30"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerKurzfristig": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-17",
+      "titel": "Zwei Minijobs mit zusammen 900 €, 20 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Zusammengerechnet kein Minijob in der Sozialversicherung: Hier sind die 20 % richtig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Bäckerei Muster",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "400.00",
+                "jobStundenWoche": "8.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-18",
+      "titel": "Minijob mit 20 %, für das Versorgungswerk befreit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Kein Rentenbeitrag an die Minijob-Zentrale: Die 20 % sind möglich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-19",
+      "titel": "Erster Minijob neben einer Stelle, 2 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Der erste Minijob neben der Hauptbeschäftigung bleibt einer: Die 2 % passen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Bäckerei Muster",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "3000.00",
+                "jobStundenWoche": "8.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-20",
+      "titel": "Zwei Minijobs mit zusammen 900 €, 2 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Zusammengerechnet versicherungspflichtig: Die 2 % gelten nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Bäckerei Muster",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "400.00",
+                "jobStundenWoche": "8.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerZusammengerechnet": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-21",
+      "titel": "„Minijob“ mit 700 €, 2 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Über der Geringfügigkeitsgrenze gibt es keine Pauschalsteuer für Minijobs.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerUeberGrenze": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-22",
+      "titel": "„Minijob“ mit 700 €, 20 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Über der Geringfügigkeitsgrenze gibt es keine Pauschalsteuer für Minijobs.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBesteuerung": "pauschal20"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerUeberGrenze": true
+        },
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-23",
+      "titel": "Minijob mit 2 %, für das Versorgungswerk befreit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, I 2.1"
+      },
+      "sachverhalt": "Die Geringfügigkeits-Richtlinien lassen die 2 % auch zu, wenn der Beitrag an das Versorgungswerk geht: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "pauschalsteuerArt",
+          "pauschalsteuerLaufend",
+          "pauschalsteuerUeberGrenze",
+          "pauschalsteuerZusammengerechnet",
+          "pauschalsteuer20MitRentenbeitrag",
+          "pauschalsteuer20MitRentenbeitragBefristet",
+          "pauschalsteuer2OhneRentenbeitrag",
+          "pauschalsteuerKurzfristig",
+          "pauschalsteuerArbeitstage",
+          "pauschalsteuerStundenlohn",
+          "pauschalsteuerLandwirtschaft"
+        ]
+      }
+    },
+    {
+      "id": "PF-PSL-24",
+      "titel": "Werkstudentin mit 25 %, Steuerdaten liegen vor",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 40a EStG"
+      },
+      "sachverhalt": "Die 25 % passen nicht zu einem laufenden Job. Weil die Person ihre Steuerdaten schon angegeben hat, behauptet der Hinweis nicht, dass sie fehlen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "dienstverhaeltnis": "erstes",
+            "steuerklasse": "1",
+            "kirchensteuer": "keine"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBesteuerung": "pauschal25"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "pauschalsteuerLaufend": {
+            "nennt": ["was davon hier fehlt, bitte erfragen"],
+            "nenntNicht": ["von der Person noch"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PSL-25",
+      "titel": "Person nennt Minijob mit 2 %, Arbeitgeber eine feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 39c, § 40a EStG"
+      },
+      "sachverhalt": "Die Person wurde nicht nach der Steuerklasse gefragt, die Stelle braucht sie: erfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "steuerart": "pauschal2"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "steuerdatenNichtGefragt": {
+            "nennt": ["Dienstverhältnis, Steuerklasse und Kirchensteuer"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PSL-26",
+      "titel": "Person nennt Aushilfe mit 25 %, Arbeitgeber eine feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 39c, § 40a EStG"
+      },
+      "sachverhalt": "Auch hier fehlen die Steuerdaten.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "steuerart": "pauschal25"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "steuerdatenNichtGefragt": {
+            "nennt": ["Dienstverhältnis, Steuerklasse und Kirchensteuer"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PSL-27",
+      "titel": "Person nennt Minijob mit 2 %, Arbeitgeber ein Praktikum mit 1.500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 39c, § 40a EStG"
+      },
+      "sachverhalt": "Das bezahlte Praktikum wird nach Lohnsteuermerkmalen abgerechnet: erfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "steuerart": "pauschal2"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agBeschaeftigungsart": "praktikum",
+            "agVorlesungszeitStunden": "18.00",
+            "agPraktikumArt": "freiwillig",
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "steuerdatenNichtGefragt": {
+            "nennt": ["Dienstverhältnis, Steuerklasse und Kirchensteuer"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PSL-28",
+      "titel": "Person nennt 2 %, Arbeitgeber rechnet nach Lohnsteuermerkmalen ab",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 39c, § 40a EStG"
+      },
+      "sachverhalt": "Auch ein Minijob braucht dann die Steuerklasse: erfragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "steuerart": "pauschal2"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBesteuerung": "elstam"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "steuerdatenNichtGefragt": {
+            "nennt": ["Dienstverhältnis, Steuerklasse und Kirchensteuer"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PSL-29",
+      "titel": "Beide nennen den Minijob mit 2 %",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 39c, § 40a EStG"
+      },
+      "sachverhalt": "Die Steuerdaten werden nicht gebraucht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "steuerart": "pauschal2"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBesteuerung": "pauschal2"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["steuerdatenNichtGefragt"]
+      }
+    },
+    {
+      "id": "PF-PSL-30",
+      "titel": "Person nennt Minijob nach Lohnsteuermerkmalen, Arbeitgeber eine feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 39c, § 40a EStG"
+      },
+      "sachverhalt": "Nach der Steuerklasse wurde gefragt: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "steuerart": "elstam"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["steuerdatenNichtGefragt"]
+      }
+    },
+    {
+      "id": "PF-PSL-31",
+      "titel": "Feste Stelle auf beiden Seiten",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 39c, § 40a EStG"
+      },
+      "sachverhalt": "Nach der Steuerklasse wird immer gefragt: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["steuerdatenNichtGefragt"]
+      }
+    },
+    {
+      "id": "PF-PSL-32",
+      "titel": "Wohnung in Österreich, Steuerklasse III angegeben",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 1 Abs. 4, § 38b Abs. 1 S. 2 Nr. 1 EStG"
+      },
+      "sachverhalt": "Ist die Person nur beschränkt steuerpflichtig, gilt Steuerklasse I. Das entscheidet nicht die App; die Kanzlei klärt es.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "anschriftAusland": true,
+            "anschriftStaat": "Österreich",
+            "dienstverhaeltnis": "erstes",
+            "steuerklasse": "3"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "wohnsitzAuslandLohnsteuer": {
+            "nennt": ["klären", "Steuerklasse I,", "Doppelbesteuerungsabkommen"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-PSL-33",
+      "titel": "Wohnung in Österreich, Minijob mit 2 %",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 1 Abs. 4, § 38b Abs. 1 S. 2 Nr. 1 EStG"
+      },
+      "sachverhalt": "Mit der Pauschalsteuer spielt die Steuerklasse keine Rolle.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "anschriftAusland": true,
+            "anschriftStaat": "Österreich",
+            "steuerart": "pauschal2"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["wohnsitzAuslandLohnsteuer"]
+      }
+    },
+    {
+      "id": "PF-PSL-34",
+      "titel": "Wohnung in Deutschland, Steuerklasse III",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 1 Abs. 4, § 38b Abs. 1 S. 2 Nr. 1 EStG"
+      },
+      "sachverhalt": "Kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "anschriftAusland": false,
+            "dienstverhaeltnis": "erstes",
+            "steuerklasse": "3"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["wohnsitzAuslandLohnsteuer"]
+      }
+    }
+  ]
+}

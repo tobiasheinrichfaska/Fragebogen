@@ -1,0 +1,818 @@
+{
+  "titel": "Minijob: Befreiung von der Rentenversicherung, wer gefragt wird und was ein Antrag bewirkt",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "§ 6 Abs. 1b SGB VI"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Werkstudentin, möchte befreit werden": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "werkstudent",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "rvBefreiungWunsch": "ja"
+      }
+    },
+    "Arbeitnehmerin, gesetzlich versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Werkstudentenjob, 18 Stunden, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "freiwilliges Praktikum bis Jahresende, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RVA-01",
+      "titel": "Werkstudentin wird nach der Befreiung gefragt",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze ist auch ein Werkstudentenjob ein Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden",
+          "ohne": ["rvBefreiungWunsch"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["rvBefreiungWunsch"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Frage fehlte.",
+          "erwartet": {
+            "nichtGefragt": ["rvBefreiungWunsch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RVA-02",
+      "titel": "Freiwilliges Praktikum: Frage nach der Befreiung",
+      "sachverhalt": "Auch ein freiwilliges Praktikum kann ein Minijob sein.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "freiwillig"
+          },
+          "ohne": ["rvBefreiungWunsch"]
+        }
+      },
+      "erwartet": {
+        "gefragt": ["rvBefreiungWunsch"]
+      }
+    },
+    {
+      "id": "PF-RVA-03",
+      "titel": "Vorgeschriebenes Praktikum: keine Frage nach der Befreiung",
+      "sachverhalt": "Ein Pflichtpraktikum ist kein Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "praktikumArt": "pflicht"
+          },
+          "ohne": ["rvBefreiungWunsch"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["rvBefreiungWunsch"]
+      }
+    },
+    {
+      "id": "PF-RVA-04",
+      "titel": "Studentin in einer festen Stelle: keine Frage nach der Befreiung",
+      "sachverhalt": "Hier geht es nicht um einen Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden",
+          "antworten": {
+            "artLautVereinbarung": "festeStelle"
+          },
+          "ohne": ["rvBefreiungWunsch"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["rvBefreiungWunsch"]
+      }
+    },
+    {
+      "id": "PF-RVA-05",
+      "titel": "Werkstudentin mit 500 €, möchte befreit werden",
+      "sachverhalt": "Ein Minijob mit Befreiung: Rentenversicherung 5.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Nach der Befreiung wurde nicht gefragt; der Vorschlag war 6100.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "109",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "6100",
+                "pruefen": false
+              }
+            },
+            "nichtGefragt": ["rvBefreiungWunsch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RVA-06",
+      "titel": "Werkstudentin mit 500 €, möchte nicht befreit werden",
+      "sachverhalt": "Ein Minijob mit Eigenanteil: Rentenversicherung 1.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden",
+          "antworten": {
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RVA-07",
+      "titel": "Werkstudentin mit 1.200 €, möchte befreit werden",
+      "sachverhalt": "Über der Grenze gibt es die Befreiung nicht: Der Wunsch ändert nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RVA-08",
+      "titel": "Werkstudentin mit 1.200 €, möchte nicht befreit werden",
+      "sachverhalt": "Derselbe Vorschlag wie mit dem Wunsch.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden",
+          "antworten": {
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RVA-09",
+      "titel": "Werkstudentenjob mit 500 €: Fragen zur Lohnsteuer",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Ein Minijob: Der Arbeitgeber wählt die Steuer und nennt seine Steuernummer.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agBesteuerung"],
+        "fehlend": ["agSteuernummer"]
+      }
+    },
+    {
+      "id": "PF-RVA-10",
+      "titel": "Werkstudentenjob mit 633 €: Fragen zur Lohnsteuer",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Bis zur Grenze des Jahres 2027 wird gefragt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "633.00"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agBesteuerung"],
+        "fehlend": ["agSteuernummer"]
+      }
+    },
+    {
+      "id": "PF-RVA-11",
+      "titel": "Werkstudentenjob mit 633,01 €: Fragen zur Lohnsteuer",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Darüber ist es sicher kein Minijob: keine Frage.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "633.01"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agBesteuerung"],
+        "nichtFehlend": ["agSteuernummer"]
+      }
+    },
+    {
+      "id": "PF-RVA-12",
+      "titel": "Werkstudentenjob im Stundenlohn, 900 € erwartet: Fragen zur Lohnsteuer",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Der erwartete Verdienst liegt über der Grenze: keine Frage.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "15.00",
+            "agErwartetMonat": "900.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agBesteuerung"],
+        "nichtFehlend": ["agSteuernummer"]
+      }
+    },
+    {
+      "id": "PF-RVA-13",
+      "titel": "Freiwilliges Praktikum mit 500 €: Fragen zur Lohnsteuer",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Ein Minijob: Es wird gefragt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agBesteuerung"],
+        "fehlend": ["agSteuernummer"]
+      }
+    },
+    {
+      "id": "PF-RVA-14",
+      "titel": "Pflichtpraktikum im Studium mit 500 €: Fragen zur Lohnsteuer",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Kein Minijob: keine Frage.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "pflichtStudium",
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agBesteuerung"],
+        "nichtFehlend": ["agSteuernummer"]
+      }
+    },
+    {
+      "id": "PF-RVA-15",
+      "titel": "Feste Stelle mit 500 €: Fragen zur Lohnsteuer",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Als versicherungspflichtig angegeben: keine Frage.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agBesteuerung"],
+        "nichtFehlend": ["agSteuernummer"]
+      }
+    },
+    {
+      "id": "PF-RVA-16",
+      "titel": "Minijob: Fragen zur Lohnsteuer",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Im Minijob wird immer gefragt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agBesteuerung"],
+        "fehlend": ["agSteuernummer"]
+      }
+    },
+    {
+      "id": "PF-RVA-17",
+      "titel": "Werkstudentin mit 500 € und einem weiteren Minijob",
+      "sachverhalt": "Die Befreiung gilt für alle Minijobs einheitlich: Der Hinweis erinnert daran.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobBefreiungEinheitlich": true
+        }
+      }
+    },
+    {
+      "id": "PF-RVA-18",
+      "titel": "Werkstudentin mit 1.200 € und einem weiteren Minijob",
+      "sachverhalt": "Der Werkstudentenjob ist kein Minijob: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobBefreiungEinheitlich"]
+      }
+    },
+    {
+      "id": "PF-RVA-19",
+      "titel": "603 € ab März 2026 neben Stelle und Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Genau die Grenze des Jahres 2026: Der Hinweis zur einheitlichen Befreiung kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2027-04-01",
+                "jobEntgeltMonat": "300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2027-04-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "603.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobBefreiungEinheitlich": true
+        }
+      }
+    },
+    {
+      "id": "PF-RVA-20",
+      "titel": "626 € ab März 2026 neben Stelle und Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Über der Grenze des Jahres 2026: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2027-04-01",
+                "jobEntgeltMonat": "300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2027-04-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "626.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["minijobBefreiungEinheitlich"]
+      }
+    },
+    {
+      "id": "PF-RVA-21",
+      "titel": "626 € ab März 2027 neben Stelle und Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Im Jahr 2027 liegt die Grenze bei 633 €: Der Hinweis kommt.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2027-04-01",
+                "jobEntgeltMonat": "300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2027-04-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-03-01",
+            "agMonatsentgelt": "626.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobBefreiungEinheitlich": true
+        }
+      }
+    },
+    {
+      "id": "PF-RVA-22",
+      "titel": "Befreiungsantrag liegt vor, die Person wurde nicht gefragt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Die Person nennt eine feste Stelle, der Arbeitgeber einen Minijob mit Antrag. Es bleibt beim Eigenanteil, aber mit „prüfen“: Maßgeblich ist der unterschriebene Antrag.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": ["Ein Befreiungsantrag liegt dem Arbeitgeber vor"]
+          }
+        },
+        "hinweise": {
+          "befreiungsantragNichtGefragt": true
+        }
+      }
+    },
+    {
+      "id": "PF-RVA-23",
+      "titel": "Kein Befreiungsantrag, die Person wurde nicht gefragt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Ohne Antrag ist nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["befreiungsantragNichtGefragt"]
+      }
+    },
+    {
+      "id": "PF-RVA-24",
+      "titel": "Befreiungsantrag liegt vor, die Person sagt „Nein“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Antrag und Angabe widersprechen sich: „prüfen“ und ein eigener Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "befreiungsantragOhneWunsch": true
+        },
+        "keineHinweise": ["befreiungsantragNichtGefragt"]
+      }
+    },
+    {
+      "id": "PF-RVA-25",
+      "titel": "Befreiungsantrag liegt vor, die Person sagt „Ja“",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1b SGB VI"
+      },
+      "sachverhalt": "Alles passt: Rentenversicherung 5.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

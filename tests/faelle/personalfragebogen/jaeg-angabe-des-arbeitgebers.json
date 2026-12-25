@@ -1,0 +1,687 @@
+{
+  "titel": "Jahresarbeitsentgeltgrenze: Angabe des Arbeitgebers und Entgelt passen nicht zusammen",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Arbeitnehmerin, privat versichert": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "pkvBestand2002": "nein",
+        "kvBefreiung": "nein",
+        "gkvLetzte5Jahre": "ja"
+      }
+    },
+    "Rentner mit Altersvollrente nach der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-01-15",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "renteSeit": "2024-02-01",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Pensionär wegen Alters": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1958-05-05",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "beamtBeihilfe": false
+      }
+    },
+    "feste Stelle in Teilzeit, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-JAA-01",
+      "titel": "Arbeitnehmerin: 6.300 €, laut Arbeitgeber über der Grenze, Firmenzahler",
+      "sachverhalt": "6.300 € im Monat liegen unter der Jahresarbeitsentgeltgrenze (2026: 77.400 €). Der Vorschlag folgt dem Entgelt und nennt, was sonst gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["9 als Firmenzahler oder 0 als Selbstzahler"]
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-02",
+      "titel": "Arbeitnehmerin: 6.300 €, laut Arbeitgeber über der Grenze, Selbstzahler",
+      "sachverhalt": "6.300 € im Monat liegen unter der Jahresarbeitsentgeltgrenze (2026: 77.400 €). Der Vorschlag folgt dem Entgelt und nennt, was sonst gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "selbstzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["9 als Firmenzahler oder 0 als Selbstzahler"]
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-03",
+      "titel": "Arbeitnehmerin: 6.300 €, laut Arbeitgeber nicht über der Grenze",
+      "sachverhalt": "Angabe und Entgelt passen zusammen. Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-04",
+      "titel": "Volle Erwerbsminderungsrente: 6.300 €, laut Arbeitgeber über der Grenze, Firmenzahler",
+      "sachverhalt": "6.300 € im Monat liegen unter der Jahresarbeitsentgeltgrenze (2026: 77.400 €). Der Vorschlag folgt dem Entgelt und nennt, was sonst gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "bezugRente": true,
+            "rentenart": "emVoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["9 als Firmenzahler oder 0 als Selbstzahler"]
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-05",
+      "titel": "Volle Erwerbsminderungsrente: 6.300 €, laut Arbeitgeber über der Grenze, Selbstzahler",
+      "sachverhalt": "6.300 € im Monat liegen unter der Jahresarbeitsentgeltgrenze (2026: 77.400 €). Der Vorschlag folgt dem Entgelt und nennt, was sonst gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "bezugRente": true,
+            "rentenart": "emVoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "selbstzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["9 als Firmenzahler oder 0 als Selbstzahler"]
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-06",
+      "titel": "Volle Erwerbsminderungsrente: 6.300 €, laut Arbeitgeber nicht über der Grenze",
+      "sachverhalt": "Angabe und Entgelt passen zusammen. Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "bezugRente": true,
+            "rentenart": "emVoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-07",
+      "titel": "Altersvollrente nach der Regelaltersgrenze: 6.300 €, laut Arbeitgeber über der Grenze, Firmenzahler",
+      "sachverhalt": "6.300 € im Monat liegen unter der Jahresarbeitsentgeltgrenze (2026: 77.400 €). Der Vorschlag folgt dem Entgelt und nennt, was sonst gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1955-05-05"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["9 als Firmenzahler oder 0 als Selbstzahler"]
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-08",
+      "titel": "Altersvollrente nach der Regelaltersgrenze: 6.300 €, laut Arbeitgeber über der Grenze, Selbstzahler",
+      "sachverhalt": "6.300 € im Monat liegen unter der Jahresarbeitsentgeltgrenze (2026: 77.400 €). Der Vorschlag folgt dem Entgelt und nennt, was sonst gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1955-05-05"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "selbstzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["9 als Firmenzahler oder 0 als Selbstzahler"]
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-09",
+      "titel": "Altersvollrente nach der Regelaltersgrenze: 6.300 €, laut Arbeitgeber nicht über der Grenze",
+      "sachverhalt": "Angabe und Entgelt passen zusammen. Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentner mit Altersvollrente nach der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1955-05-05"
+          },
+          "ohne": ["renteSeit", "rvVerzicht"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-10",
+      "titel": "Pension wegen Dienstunfähigkeit: 6.300 €, laut Arbeitgeber über der Grenze, Firmenzahler",
+      "sachverhalt": "6.300 € im Monat liegen unter der Jahresarbeitsentgeltgrenze (2026: 77.400 €). Der Vorschlag folgt dem Entgelt und nennt, was sonst gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionär wegen Alters",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "pensionArt": "dienstunfaehigkeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "firmenzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["9 als Firmenzahler oder 0 als Selbstzahler"]
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-11",
+      "titel": "Pension wegen Dienstunfähigkeit: 6.300 €, laut Arbeitgeber über der Grenze, Selbstzahler",
+      "sachverhalt": "6.300 € im Monat liegen unter der Jahresarbeitsentgeltgrenze (2026: 77.400 €). Der Vorschlag folgt dem Entgelt und nennt, was sonst gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionär wegen Alters",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "pensionArt": "dienstunfaehigkeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00",
+            "agUeberJaeg": true,
+            "agFirmenzahler": "selbstzahler"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["9 als Firmenzahler oder 0 als Selbstzahler"]
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-12",
+      "titel": "Pension wegen Dienstunfähigkeit: 6.300 €, laut Arbeitgeber nicht über der Grenze",
+      "sachverhalt": "Angabe und Entgelt passen zusammen. Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionär wegen Alters",
+          "antworten": {
+            "geburtsdatum": "1990-05-17",
+            "pensionArt": "dienstunfaehigkeit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "6300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-13",
+      "titel": "Alte Befreiung von der Krankenversicherung, 8.000 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 1, § 8 SGB V"
+      },
+      "sachverhalt": "Das Entgelt liegt allein schon über der Grenze. Auf den alten Bescheid kommt es nicht an.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "kvBefreiung": "ja",
+            "kvBefreiungGrund": "jaeg"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "8000.00",
+            "agUeberJaeg": true
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-14",
+      "titel": "Alte Befreiung von der Krankenversicherung, 3.000 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 SGB V"
+      },
+      "sachverhalt": "Unter der Grenze entscheidet, ob die Befreiung noch wirkt: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, privat versichert",
+          "antworten": {
+            "kvBefreiung": "ja",
+            "kvBefreiungGrund": "jaeg"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-JAA-15",
+      "titel": "Pensionär mit Beihilfe: 7.000 €, laut Arbeitgeber nicht über der Grenze, Neueinstellung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 6, § 257 SGB V"
+      },
+      "sachverhalt": "Mit Beihilfe ist die Person ohnehin versicherungsfrei und bekommt keinen Beitragszuschuss: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionär wegen Alters",
+          "antworten": {
+            "beamtBeihilfe": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "7000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaeg", "jaegNichtAngegeben", "jaegNurAngegeben", "jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-JAA-16",
+      "titel": "Pensionär mit Beihilfe: 7.000 €, laut Arbeitgeber nicht über der Grenze, Änderung einer bestehenden Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 6, § 257 SGB V"
+      },
+      "sachverhalt": "Mit Beihilfe ist die Person ohnehin versicherungsfrei und bekommt keinen Beitragszuschuss: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionär wegen Alters",
+          "antworten": {
+            "beamtBeihilfe": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agMonatsentgelt": "7000.00",
+            "agErsteintritt": "2020-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["jaeg", "jaegNichtAngegeben", "jaegNurAngegeben", "jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-JAA-17",
+      "titel": "Pensionär ohne Beihilfe: 7.000 €, laut Arbeitgeber nicht über der Grenze, Neueinstellung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 6, § 257 SGB V"
+      },
+      "sachverhalt": "Ohne Beihilfe erscheinen die Hinweise zur Jahresarbeitsentgeltgrenze.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionär wegen Alters"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "7000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": true,
+          "jaegNichtAngegeben": true
+        },
+        "keineHinweise": ["jaegNurAngegeben", "jaegAenderung"]
+      }
+    },
+    {
+      "id": "PF-JAA-18",
+      "titel": "Pensionär ohne Beihilfe: 7.000 €, laut Arbeitgeber nicht über der Grenze, Änderung einer bestehenden Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 Nr. 6, § 257 SGB V"
+      },
+      "sachverhalt": "Ohne Beihilfe erscheinen die Hinweise zur Jahresarbeitsentgeltgrenze.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionär wegen Alters"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agMonatsentgelt": "7000.00",
+            "agErsteintritt": "2020-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jaeg": true,
+          "jaegNichtAngegeben": true,
+          "jaegAenderung": true
+        },
+        "keineHinweise": ["jaegNurAngegeben"]
+      }
+    }
+  ]
+}

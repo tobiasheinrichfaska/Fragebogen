@@ -7,7 +7,7 @@ import { APP_VERSION } from '../appInfo';
 import { EXPORT_MAPPINGS } from '../config';
 import { downloadFile } from '../io/files';
 import { buildPackage, packageText } from '../logic/dataPackage';
-import { proposalLine } from '../logic/derivations';
+import { proposalLine, RARE_CASE } from '../logic/derivations';
 import { displayValue } from '../logic/display';
 import { mappingFor } from '../logic/exportMapping';
 import { fileNameFor } from '../logic/fileNames';
@@ -24,10 +24,13 @@ import {
   inboxRegistry,
   mergeInbox,
   removeFromInbox,
+  typedForGroup,
   withdraw,
   withKanzleiReceipts,
+  withTyped,
   type Inbox,
   type InboxFile,
+  type TypedPerGroup,
 } from '../logic/kanzlei';
 import {
   MERGE_CONFLICT_MESSAGES,
@@ -42,20 +45,28 @@ import { sessionFromFile } from '../logic/session';
 import { formatLocalDateTime } from '../logic/time';
 import { Banner, Card, type BannerMessage } from './common';
 import { FormView } from './FormView';
-import { LugExport } from './LugExport';
+import { LugExport, type HandOverEntries } from './LugExport';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
+import { useCardFocus } from './focus';
 import { usePasswordDialog } from './usePasswordDialog';
-import { createPdf, openAnyFile, unreadableFile } from './pdfActions';
+import { createPdf, namesFile, openAnyFile, unreadableFile } from './pdfActions';
 import { withDetail } from '../logic/issues';
 
 interface Props {
   registry: FormRegistry;
   /** The master-data link the app was opened with, as the start of a Mandant's link. */
   remembered?: MasterData;
+  /** The form that link opens. */
+  rememberedForm?: string;
   /** Inputs prepared by a start point of the test area. */
   initialInbox?: Inbox;
-  /** Whether the inbox holds files of this visit: they are lost when the station is left. */
+  /**
+   * Whether files of this visit are read in, partly read (photos of a print-out) or still being
+   * read: they are lost when the station is left.
+   */
   onFilled: (filled: boolean) => void;
+  /** Whether the form of the Stammdaten-Link holds entries that are in no copied link yet. */
+  onLinkTyped: (typed: boolean) => void;
   onBack: () => void;
 }
 
@@ -64,14 +75,75 @@ interface FileReport {
   message: BannerMessage;
 }
 
+/** A report whose file goes into the inbox, if it holds a questionnaire. */
+interface ReadFile extends FileReport {
+  entry?: InboxFile;
+}
+
+/** What writing a group's PDF or JSON led to, and the state of the group it was written from. */
+interface Written {
+  questionnaireId: string;
+  state: string;
+  kind: 'pdf' | 'json';
+  message: BannerMessage;
+}
+
+const PRINT_OUT_COMPLETE: BannerMessage = {
+  tone: 'info',
+  text: 'Dieser Ausdruck ist schon vollständig eingelesen; diese Datei wird nicht mehr gebraucht.',
+};
+
+const READ_ALREADY: BannerMessage = {
+  tone: 'info',
+  text: 'Diese Datei ist schon eingelesen; sie zählt einmal.',
+};
+
 const PART_STATUS = {
   signed: 'unterschrieben',
   sealed: 'abgeschlossen',
   draft: 'Entwurf',
 } as const;
 
-export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, onBack }: Props) {
+/** What a group consists of: its files and the decisions that concern it. */
+function groupState(group: MergeGroup, inbox: Inbox): string {
+  return JSON.stringify([
+    group.questionnaireId,
+    filesOfGroup(group, inbox).map((file) => file.fileSha256),
+    decisionsOfGroup(group, inbox),
+  ]);
+}
+
+/**
+ * The inbox with the files just read, and their reports. Only a file in this inbox counts as read
+ * already: one removed while the files were read was reported so and was in no inbox (audit
+ * 2026-12-25).
+ */
+function takeIn(inbox: Inbox, added: readonly ReadFile[]) {
+  let next = inbox;
+  const reports = added.map(({ entry, ...report }): FileReport => {
+    if (entry === undefined) return report;
+    const fresh = addToInbox(next, entry);
+    next = fresh.inbox;
+    return fresh.duplicate ? { ...report, message: READ_ALREADY } : report;
+  });
+  return { inbox: next, reports };
+}
+
+export function KanzleiScreen({
+  registry,
+  remembered,
+  rememberedForm,
+  initialInbox,
+  onFilled,
+  onLinkTyped,
+  onBack,
+}: Props) {
   const [inbox, setInbox] = useState<Inbox>(initialInbox ?? EMPTY_INBOX);
+  // The inbox as it is now, for files whose reading began earlier.
+  const currentInbox = useRef(inbox);
+  useEffect(() => {
+    currentInbox.current = inbox;
+  }, [inbox]);
   const [reports, setReports] = useState<FileReport[]>(() =>
     (initialInbox?.files ?? []).map((file) => ({
       name: file.name,
@@ -81,25 +153,36 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
       },
     })),
   );
+  // Folded while every file was read; what needs a look is never hidden (audit 2026-12-24).
+  const [reportsOpen, setReportsOpen] = useState(false);
   const [collected, setCollected] = useState<Uint8Array[]>([]);
+  // The print-outs put together from photos, with the file that completed each.
+  const printOuts = useRef(new Map<string, string>());
   const [viewing, setViewing] = useState<string | undefined>();
-  const [banner, setBanner] = useState<BannerMessage | undefined>();
+  // What writing a group's files led to, shown in its card at the pressed button (audit 2026-12-24).
+  // Only for the state of the group it was written from: a refusal is over once the missing part came.
+  // One per card and kind of file: on a touch device a PDF is only in its message (audit 2026-12-25).
+  const [written, setWritten] = useState<readonly Written[]>([]);
+  // What was typed for the hand-over, per mapping and group.
+  const [entries, setEntries] = useState<Readonly<Record<string, TypedPerGroup<HandOverEntries>>>>(
+    {},
+  );
   const [busy, setBusy] = useState(false);
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
+  const keepFocus = useCardFocus();
   const input = useRef<HTMLInputElement>(null);
   const merged = useMemo(() => mergeInbox(inbox, registry), [inbox, registry]);
   const forms = useMemo(() => inboxRegistry(registry, inbox), [inbox, registry]);
   const fileName = (sha: string) => inbox.files.find((f) => f.fileSha256 === sha)?.name ?? sha;
 
-  const filled = inbox !== initialInbox && inbox.files.length > 0;
+  // Leaving also loses the QR codes of photos read so far and a file still being read.
+  const filled = (inbox !== initialInbox && inbox.files.length > 0) || collected.length > 0 || busy;
   useEffect(() => onFilled(filled), [onFilled, filled]);
 
   const addFiles = async (files: readonly File[]) => {
     setBusy(true);
-    let next = inbox;
     let codes = collected;
-    const added: FileReport[] = [];
-    const taken: InboxFile[] = [];
+    const added: ReadFile[] = [];
     try {
       // One after the other: photos of one print-out add up their QR codes.
       for (const file of files) {
@@ -112,14 +195,20 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
           continue;
         }
         const { result, fileSha256, received } = opened;
-        if (result.kind === 'partial') {
-          codes = result.collected;
-          added.push({ name: file.name, message: result.message });
+        // A spare photo of a print-out whose questionnaire is in the inbox adds nothing.
+        const completedBy = printOuts.current.get(result.printOut ?? '');
+        if (
+          result.kind === 'partial' &&
+          [...currentInbox.current.files, ...added.flatMap((report) => report.entry ?? [])].some(
+            (entry) => entry.fileSha256 === completedBy,
+          )
+        ) {
+          added.push({ name: file.name, message: PRINT_OUT_COMPLETE });
           continue;
         }
         // A file between two photos of one print-out leaves their codes (audit 2026-12-23).
-        if (result.codesDone) codes = [];
-        if (result.kind === 'error' || fileSha256 === undefined) {
+        codes = result.collected ?? codes;
+        if (result.kind !== 'session' || fileSha256 === undefined) {
           added.push({ name: file.name, message: result.message });
           continue;
         }
@@ -132,22 +221,20 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
           origin,
           received,
         };
-        const fresh = addToInbox(next, entry);
-        next = fresh.inbox;
-        if (!fresh.duplicate) taken.push(entry);
-        added.push({
-          name: file.name,
-          message: fresh.duplicate
-            ? { tone: 'info', text: 'Diese Datei ist schon eingelesen; sie zählt einmal.' }
-            : result.message,
-        });
+        if (result.printOut !== undefined) printOuts.current.set(result.printOut, fileSha256);
+        added.push({ name: file.name, message: result.message, entry });
       }
     } finally {
       // Added to the inbox as it is now: a decision or removal made while the files were read stays
       // (audit 2026-11-14: the inbox of the start was put back).
-      setInbox((current) => taken.reduce((acc, entry) => addToInbox(acc, entry).inbox, current));
+      const taken = takeIn(currentInbox.current, added);
+      setInbox(taken.inbox);
       setCollected(codes);
-      setReports((current) => [...current, ...added]);
+      setReports((current) => [...current, ...taken.reports]);
+      const toCheck = taken.reports.some(
+        (r) => r.message.tone === 'error' || r.message.tone === 'warning',
+      );
+      if (toCheck || codes.length > 0) setReportsOpen(true);
       setBusy(false);
     }
   };
@@ -158,6 +245,15 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
   const [writing, setWriting] = useState<string | undefined>();
   const write = async (group: MergeGroup, kind: 'pdf' | 'json') => {
     if (writing !== undefined) return;
+    const { questionnaireId } = group;
+    const state = groupState(group, inbox);
+    const setBanner = (message: BannerMessage) =>
+      setWritten((now) => [
+        ...now.filter(
+          (w) => w.questionnaireId !== questionnaireId || (w.state === state && w.kind !== kind),
+        ),
+        { questionnaireId, state, kind, message },
+      ]);
     const result = withKanzleiReceipts(group, inbox, APP_VERSION);
     const form = result && forms.byHash(result.questionnaire.form.definitionHash);
     if (!result || !form) {
@@ -192,7 +288,7 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
     try {
       // Paint „PDF wird erstellt …“ before the work blocks the page.
       await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
-      const created = await createPdf(session);
+      const created = await createPdf(session, { forFiling: true });
       setBanner({
         ...created.message,
         detail: [...(created.message.detail ?? []), ...refused],
@@ -204,7 +300,6 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
 
   return (
     <>
-      {banner && <Banner message={banner} onClose={() => setBanner(undefined)} />}
       {passwordDialog}
       <Card title="Kanzlei: Eingänge zusammenführen">
         <p>
@@ -233,19 +328,29 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
           <button
             type="button"
             className="primary"
-            disabled={busy}
-            onClick={() => input.current?.click()}
+            aria-disabled={busy}
+            onClick={() => {
+              if (!busy) input.current?.click();
+            }}
           >
             {busy ? 'Wird gelesen …' : 'Dateien hinzufügen …'}
           </button>
         </div>
         {reports.length > 0 && (
-          <details className="file-reports">
+          <details
+            className="file-reports"
+            open={reportsOpen}
+            onToggle={(event) => setReportsOpen(event.currentTarget.open)}
+          >
             <summary>Prüfergebnis je Datei ({reports.length})</summary>
             {reports.map((report, i) => (
               <Banner
                 key={`${report.name}-${i}`}
-                message={{ ...report.message, text: `${report.name}: ${report.message.text}` }}
+                message={
+                  namesFile(report.message, report.name)
+                    ? report.message
+                    : { ...report.message, text: `${report.name}: ${report.message.text}` }
+                }
               />
             ))}
           </details>
@@ -266,7 +371,10 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                 <button
                   type="button"
                   className="link"
-                  onClick={() => setInbox(removeFromInbox(inbox, file.fileSha256))}
+                  onClick={(event) => {
+                    keepFocus(event.currentTarget);
+                    setInbox(removeFromInbox(inbox, file.fileSha256));
+                  }}
                 >
                   entfernen
                 </button>
@@ -281,7 +389,9 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
           <summary>Stammdaten-Link erstellen oder ändern</summary>
           <MasterDataLinkForm
             registry={registry}
+            onTyped={onLinkTyped}
             {...(remembered ? { initial: remembered } : {})}
+            {...(rememberedForm === undefined ? {} : { initialForm: rememberedForm })}
           />
         </details>
       </Card>
@@ -301,14 +411,15 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                 </span>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={(event) => {
+                    keepFocus(event.currentTarget);
                     setInbox(
                       decide(inbox, {
                         kind: 'link',
                         questionnaireIds: [...proposal.questionnaireIds],
                       }),
-                    )
-                  }
+                    );
+                  }}
                 >
                   Zusammenführen
                 </button>
@@ -324,6 +435,7 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
         const definition = forms.byHash(groupFiles[0]?.form.definitionHash ?? '')?.definition;
         const title = definition?.title ?? 'Fragebogen';
         const decisions = decisionsOfGroup(group, inbox);
+        const state = groupState(group, inbox);
         const { questionnaire } = group;
         const ready = questionnaire !== undefined;
         return (
@@ -344,7 +456,10 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                 group={group}
                 definition={definition}
                 fileName={fileName}
-                onChoose={(decision) => setInbox(decide(inbox, decision, group.sourceIds))}
+                onChoose={(decision, pressed) => {
+                  keepFocus(pressed);
+                  setInbox(decide(inbox, decision, group.sourceIds));
+                }}
               />
             ))}
             {group.notes.length > 0 && (
@@ -367,6 +482,7 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                 }}
               />
             )}
+            {group.rareCase && <Banner message={{ tone: 'warning', text: RARE_CASE }} />}
             {group.derivations.length > 0 && (
               <Banner
                 message={{
@@ -407,7 +523,10 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                       <button
                         type="button"
                         className="link"
-                        onClick={() => setInbox(withdraw(inbox, decision))}
+                        onClick={(event) => {
+                          keepFocus(event.currentTarget);
+                          setInbox(withdraw(inbox, decision));
+                        }}
                       >
                         zurücknehmen
                       </button>
@@ -416,6 +535,15 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                 </ul>
               </div>
             )}
+            {written
+              .filter((w) => w.state === state)
+              .map((w) => (
+                <Banner
+                  key={w.kind}
+                  message={w.message}
+                  onClose={() => setWritten((now) => now.filter((other) => other !== w))}
+                />
+              ))}
             {ready && (
               <div className="nav">
                 <button
@@ -438,7 +566,7 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                 <button
                   type="button"
                   className="primary"
-                  disabled={writing !== undefined}
+                  aria-disabled={writing !== undefined}
                   onClick={() => void write(group, 'pdf')}
                 >
                   {writing === group.questionnaireId
@@ -459,6 +587,13 @@ export function KanzleiScreen({ registry, remembered, initialInbox, onFilled, on
                     questionnaire={questionnaire}
                     definition={definition}
                     mapping={mapping}
+                    entries={typedForGroup(entries[mapping.title], group)}
+                    onEntries={(typed) =>
+                      setEntries({
+                        ...entries,
+                        [mapping.title]: withTyped(entries[mapping.title], group, typed),
+                      })
+                    }
                   />
                 ),
               )}
@@ -480,7 +615,7 @@ function ConflictView({
   group: MergeGroup;
   definition: FormDefinition | undefined;
   fileName: (sha: string) => string;
-  onChoose: (decision: MergeDecision) => void;
+  onChoose: (decision: MergeDecision, pressed: HTMLElement) => void;
 }) {
   const fields = definition ? fieldsById(definition) : new Map();
   const role = conflict.role;
@@ -498,9 +633,10 @@ function ConflictView({
           <thead>
             <tr>
               <th>Angabe</th>
-              {conflict.candidates.map((candidate, i) => (
+              {/* The version's own number, as the note after the choice names it. */}
+              {conflict.candidates.map((candidate) => (
                 <th key={candidate.contentHash}>
-                  Fassung {i + 1}: {PART_STATUS[candidate.status]} am{' '}
+                  Fassung {candidate.version}: {PART_STATUS[candidate.status]} am{' '}
                   {formatLocalDateTime(candidate.signedAtLocal)}
                   <span className="muted"> aus {candidate.sources.map(fileName).join(', ')}</span>
                 </th>
@@ -528,13 +664,16 @@ function ConflictView({
                   <td key={candidate.contentHash}>
                     <button
                       type="button"
-                      onClick={() =>
-                        onChoose({
-                          kind: 'chooseVersion',
-                          questionnaireId: group.questionnaireId,
-                          role,
-                          contentHash: candidate.contentHash,
-                        })
+                      onClick={(event) =>
+                        onChoose(
+                          {
+                            kind: 'chooseVersion',
+                            questionnaireId: group.questionnaireId,
+                            role,
+                            contentHash: candidate.contentHash,
+                          },
+                          event.currentTarget,
+                        )
                       }
                     >
                       Diese Fassung gilt

@@ -69,7 +69,15 @@ describe('arrow keys in a choice', () => {
     const step = stepsFor(session).find((candidate) => candidate.key === 'question:kinder');
     if (!field || step?.kind !== 'question') throw new Error('fixture changed');
     const markup = renderToStaticMarkup(
-      createElement(TableStep, { session, field, step, steps: stepsFor(session), onSession: noop }),
+      createElement(TableStep, {
+        session,
+        field,
+        step,
+        steps: stepsFor(session),
+        onSession: noop,
+        onWarnings: noop,
+        onTyped: noop,
+      }),
     );
     expect(markup).toContain('data-select-on-arrow="true"');
     expect(markup).not.toContain('data-select-on-arrow="false"');

@@ -14,6 +14,7 @@ import {
   masterDataCatalog,
   masterDataExclusions,
   masterDataInput,
+  masterDataNotAsked,
   unknownMasterDataKeys,
   type MasterDataCatalog,
   type MasterDataEntry,
@@ -31,6 +32,7 @@ import { Banner, type BannerMessage } from './common';
 import { FieldInput } from './FieldInput';
 import { hasChoice, isTextLike } from './fieldKinds';
 import { MasterDataLink } from './MasterDataLink';
+import { LINK_TYPED_LOST, useTyped } from './pendingCommit';
 
 interface Props {
   registry: FormRegistry;
@@ -38,6 +40,8 @@ interface Props {
   initial?: MasterData;
   /** The form that link opens. */
   initialForm?: string;
+  /** Whether it holds entries that are in no copied link yet (stable: a state setter). */
+  onTyped: (typed: boolean) => void;
 }
 
 /** Typed text for text-like entries, the chosen option or yes/no otherwise; null = no answer. */
@@ -70,6 +74,12 @@ const isEmpty = (raw: unknown) =>
   (typeof raw === 'string' && raw.trim() === '') ||
   (Array.isArray(raw) && raw.length === 0);
 
+/** Whether every entry holds the same in both; an emptied one is as good as one never filled. */
+const sameInputs = (a: Inputs, b: Inputs) => {
+  const held = (raw: unknown = null) => (isEmpty(raw) ? 'null' : JSON.stringify(raw));
+  return Object.keys({ ...a, ...b }).every((key) => held(a[key]) === held(b[key]));
+};
+
 /** The select's value while nothing is chosen; no form id can be "#". */
 const NOT_CHOSEN = '#';
 
@@ -88,7 +98,7 @@ function opensOf(
   return data === undefined ? undefined : '';
 }
 
-export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
+export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: Props) {
   const forms = useMemo(() => latestForms(registry), [registry]);
   // What the link opens is chosen first, then only that form's data are shown (Tobias 2026-11-05);
   // "" = the start page with the data of every form, undefined = not chosen yet.
@@ -100,6 +110,15 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
     [catalog, opened, opens],
   );
   const [inputs, setInputs] = useState<Inputs>(() => inputsOf(catalog, initial));
+  // The entries as the link read in or copied last holds them: nothing is lost with them (audit
+  // 2026-12-24). A copied link holds those of its own form only.
+  const [linked, setLinked] = useState(inputs);
+  const typed = !sameInputs(inputs, linked);
+  useTyped(onTyped, typed);
+  const copied = () => {
+    const held = shown ? catalogEntries(shown).map(({ key }) => [key, inputs[key] ?? null]) : [];
+    setLinked({ ...linked, ...(Object.fromEntries(held) as Inputs) });
+  };
   // Keys this app does not know (e.g. from a newer version) stay in the link unchanged.
   const [kept, setKept] = useState<MasterData>(() => keptOf(catalog, initial));
   const [pasted, setPasted] = useState('');
@@ -123,7 +142,24 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
     opens !== undefined && errors.size === 0 && (Object.keys(record).length > 0 || opens !== '')
       ? masterDataFragment(record, opens === '' ? undefined : opens)
       : undefined;
-  const exclusions = shown ? masterDataExclusions(opened ? [opened] : forms, record) : [];
+  const filledIn = !shown ? [] : opened ? [opened] : forms;
+  const effects = [
+    ...masterDataExclusions(filledIn, record).map((exclusion) =>
+      exclusion.kind === 'always'
+        ? `${exclusion.form}: Für diesen Betrieb lässt sich der Fragebogen nicht abschließen und nicht weitergeben – ${exclusion.message}`
+        : `${exclusion.form}: Je nach den Angaben zur Person lässt sich der Fragebogen nicht abschließen und nicht weitergeben – ${exclusion.message}`,
+    ),
+    ...masterDataNotAsked(filledIn, record).map(
+      ({ form, question, when }) =>
+        `${form}: Die Angabe zu „${question}“ wird nur eingetragen, wenn ${when}.`,
+    ),
+  ];
+  // Neither every form nor every link carries master data.
+  const roles = opened ? masterDataRolesText(opened.definition, record) : '';
+  const filled =
+    roles === ''
+      ? ''
+      : `; die Angaben aus dem Link werden eingetragen, sobald dort der Teil ${roles} geöffnet wird`;
   const base = masterDataLinkBase(location.href, APP_CONFIG.appAddress);
 
   const readPasted = () => {
@@ -140,15 +176,23 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
       setMessage({ tone: 'warning', text: 'Das ist kein Stammdaten-Link dieser App.' });
       return;
     }
+    if (typed && !confirm(`${LINK_TYPED_LOST} Den eingefügten Link einlesen?`)) return;
     const now = opensOf(forms, parsed.data, parsed.form);
-    setInputs(inputsOf(catalog, parsed.data));
+    const count = Object.keys(parsed.data).length;
+    const read = inputsOf(catalog, parsed.data);
+    setInputs(read);
+    setLinked(read);
     setKept(keptOf(catalog, parsed.data));
     setOpens(now);
+    // The button is locked with the emptied box: the focus goes on to the next question.
+    document.getElementById('master-opens')?.focus({ preventScroll: true });
     setPasted('');
     setMessage({
       tone: now === undefined ? 'warning' : 'success',
       text:
-        `Link eingelesen: ${String(Object.keys(parsed.data).length)} Angaben. Sie können sie jetzt ändern.` +
+        (count === 0
+          ? 'Link eingelesen: Er enthält keine Stammdaten.'
+          : `Link eingelesen: ${count} ${count === 1 ? 'Angabe' : 'Angaben'}. Sie können sie jetzt ändern.`) +
         (now === undefined
           ? ' Das Formular, das der Link öffnet, gibt es in dieser App nicht – bitte wählen Sie, was der Link öffnen soll.'
           : ''),
@@ -171,8 +215,9 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
       <p>
         Der Link enthält nur Stammdaten – Angaben, die in jedem Fragebogen gleich sind, etwa zum
         Betrieb oder zur Kanzlei –, keine Daten einzelner Personen. Leere Angaben bleiben im
-        Fragebogen offen. Jede Angabe ist nur eine Vorbelegung: Wer den Fragebogen ausfüllt, sieht
-        sie und kann sie ändern.
+        Fragebogen offen oder behalten die Vorbelegung des Formulars, zum Beispiel „Nein“. Jede
+        Angabe im Link ist nur eine Vorbelegung: Wer den Fragebogen ausfüllt, sieht sie und kann sie
+        ändern.
       </p>
       <div className="master-entry">
         <label htmlFor="master-paste">Vorhandenen Link einfügen (optional)</label>
@@ -253,17 +298,9 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
         </p>
       )}
 
-      {exclusions.length > 0 && (
+      {effects.length > 0 && (
         <Banner
-          message={{
-            tone: 'warning',
-            text: 'Was diese Angaben bewirken:',
-            detail: exclusions.map((exclusion) =>
-              exclusion.kind === 'always'
-                ? `${exclusion.form}: Die App macht für diesen Betrieb keine Vorschläge – ${exclusion.message}`
-                : `${exclusion.form}: Je nach den Angaben zur Person macht die App keine Vorschläge – ${exclusion.message}`,
-            ),
-          }}
+          message={{ tone: 'warning', text: 'Was diese Angaben bewirken:', detail: effects }}
         />
       )}
 
@@ -287,13 +324,16 @@ export function MasterDataLinkForm({ registry, initial, initialForm }: Props) {
         )}
         {link?.ok && (
           <>
-            <MasterDataLink url={`${base}${link.fragment}`} />
+            {/* Also copied by hand, as the page asks when the browser refuses the button. */}
+            <div onCopy={copied}>
+              <MasterDataLink url={`${base}${link.fragment}`} onCopied={copied} />
+            </div>
             <p className="muted">
               {link.fragment.length.toLocaleString('de-DE')} von{' '}
               {MASTER_DATA_LINK_MAX_LENGTH.toLocaleString('de-DE')} Zeichen. Legen Sie den Link als
               Lesezeichen an oder geben Sie ihn weiter.{' '}
               {opened
-                ? `Geöffnet beginnt er einen neuen Fragebogen „${opened.definition.title}“; die Angaben aus dem Link stehen dort schon im Teil ${masterDataRolesText(opened.definition)}.`
+                ? `Geöffnet beginnt er einen neuen Fragebogen „${opened.definition.title}“${filled}.`
                 : 'Geöffnet trägt er die Angaben in jeden neuen Fragebogen ein.'}
             </p>
           </>
@@ -319,7 +359,7 @@ export function EntryInput({
   const chosen = hasChoice(textLike, raw);
   return (
     <div className="master-entry">
-      <p id={`${id}-label`} className="master-question">
+      <p id={`${id}-label`} className="master-question" tabIndex={-1}>
         {entry.question}
       </p>
       {entry.help !== undefined && <p className="help">{entry.help}</p>}
@@ -336,7 +376,15 @@ export function EntryInput({
       />
       {chosen && (
         <p className="clear-choice">
-          <button type="button" className="link" onClick={() => onChange(null)}>
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              // The button goes with the answer: the focus stays at the question (audit 2026-12-24).
+              document.getElementById(`${id}-label`)?.focus({ preventScroll: true });
+              onChange(null);
+            }}
+          >
             Auswahl aufheben
           </button>
         </p>

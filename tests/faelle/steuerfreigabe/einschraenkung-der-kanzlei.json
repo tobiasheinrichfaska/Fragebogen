@@ -1,0 +1,105 @@
+{
+  "titel": "Zustimmung: Einschränkung der Kanzlei, die wer unterschreibt nicht gesehen hat",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "Prüfung der App: Wer zustimmt, muss die Einschränkung kennen"
+  },
+  "fassungen": {
+    "ab": "1.0.0"
+  },
+  "vorlagen": {
+    "Umsatzsteuererklärung": {
+      "rolle": "kanzlei",
+      "antworten": {
+        "mandantName": "Erika Musterfrau",
+        "vorlageDatum": "2026-10-28",
+        "erklaerungen": ["ust"],
+        "ustAnzahl": "eine"
+      }
+    },
+    "Zustimmung zur Umsatzsteuererklärung": {
+      "rolle": "mandant",
+      "antworten": {
+        "zustimmungMandant": "Erika Musterfrau",
+        "zustimmungSchreibenVom": "2026-10-28",
+        "zustimmungErklaerungen": ["ust"],
+        "zustimmungUstAnzahl": "eine",
+        "unterzeichnerName": "Erika Musterfrau"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "ZU-EK-01",
+      "titel": "Einschränkung stand schon da, als beide unterschrieben",
+      "sachverhalt": "Mandantin und Ehegatte haben sie gesehen; es gibt nichts zu prüfen.",
+      "reihenfolge": ["kanzlei", "mandant", "ehegatte"],
+      "antworten": {
+        "kanzlei": {
+          "antworten": {
+            "mandantName": "Erika Musterfrau",
+            "vorlageDatum": "2026-10-28",
+            "erklaerungen": ["est"],
+            "veranlagung": "zusammen",
+            "ehegatteNameKanzlei": "Max Mustermann",
+            "einschraenkungenKanzlei": "Die Anlage KAP reichen wir noch nicht ein."
+          }
+        },
+        "mandant": {
+          "antworten": {
+            "unterzeichnerName": "Erika Musterfrau"
+          }
+        },
+        "ehegatte": {
+          "antworten": {
+            "ehegatteName": "Max Mustermann"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["prefilledLater:einschraenkungenKanzlei"]
+      }
+    },
+    {
+      "id": "ZU-EK-02",
+      "titel": "Mandantin unterschreibt zuerst, danach nennt die Kanzlei eine Einschränkung",
+      "sachverhalt": "Die Mandantin hat die Einschränkung nie gesehen; die Kanzlei bekommt einen Hinweis mit deren Wortlaut.",
+      "reihenfolge": ["mandant", "kanzlei"],
+      "antworten": {
+        "kanzlei": {
+          "wie": "Umsatzsteuererklärung",
+          "antworten": {
+            "einschraenkungenKanzlei": "Die Anlage KAP reichen wir noch nicht ein."
+          }
+        },
+        "mandant": {
+          "wie": "Zustimmung zur Umsatzsteuererklärung"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "prefilledLater:einschraenkungenKanzlei": {
+            "nennt": ["Die Anlage KAP reichen wir noch nicht ein."]
+          }
+        }
+      }
+    },
+    {
+      "id": "ZU-EK-03",
+      "titel": "Mandantin unterschreibt zuerst, die Kanzlei nennt keine Einschränkung",
+      "sachverhalt": "Es gibt nichts, was die Mandantin nicht gesehen hat.",
+      "reihenfolge": ["mandant", "kanzlei"],
+      "antworten": {
+        "kanzlei": {
+          "wie": "Umsatzsteuererklärung"
+        },
+        "mandant": {
+          "wie": "Zustimmung zur Umsatzsteuererklärung"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["prefilledLater:einschraenkungenKanzlei"]
+      }
+    }
+  ]
+}

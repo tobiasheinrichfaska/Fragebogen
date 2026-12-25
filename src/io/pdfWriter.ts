@@ -1,8 +1,8 @@
 // The questionnaire as ONE PDF (Gemeinsame Grundsätze § 9a BVV: no attachment, no script): the
-// readable part (answers by section, employer fields shaded, footnotes for values changed in a
-// later version, one signature line per version), the notices, the legal notes, the Prüfblatt,
-// and the data pages — the package as text lines and as QR codes for the paper path. Target
-// PDF/A-2u. Every page carries "Fragebogen-ID · Daten · Formular · Seite x von y".
+// readable part (answers by section, those of every role but the form's first shaded, footnotes for
+// values changed in a later version, one signature line per version), the notices, the legal notes,
+// the Prüfblatt, and the data pages — the package as text lines and as QR codes for the paper path.
+// Target PDF/A-2u. Every page carries "Fragebogen-ID · Daten · Formular · Seite x von y".
 import {
   fill,
   PDFArray,
@@ -24,7 +24,7 @@ import {
   type RGB,
 } from '@cantoo/pdf-lib';
 import { describeRevised, describeValidity } from '../logic/validity';
-import { derive, proposalLine } from '../logic/derivations';
+import { derive, isRareCase, proposalLine, RARE_CASE } from '../logic/derivations';
 import fontkit from '@cantoo/fontkit';
 import { APP_VERSION } from '../appInfo';
 import type { AppConfig } from '../logic/appConfig';
@@ -43,9 +43,8 @@ import { latestSealed } from '../logic/questionnaire';
 import { blockerLine, completenessGaps } from '../logic/requirements';
 import { decodeStrokes } from '../logic/strokes';
 import { formatLocalDateTime } from '../logic/time';
-import { FINDING_MESSAGES, LEVEL_LABELS, verifyQuestionnaire } from '../logic/verify';
+import { findingLines, LEVEL_LABELS, verifyQuestionnaire } from '../logic/verify';
 import { QR_GAP_MODULES, qrMatrix } from './qr';
-import { withDetail } from '../logic/issues';
 
 export interface PdfFonts {
   sans: Uint8Array;
@@ -76,7 +75,7 @@ export interface PdfResult {
 
 export const A4: [number, number] = [595.28, 841.89];
 export const MARGIN = 42;
-const BOTTOM = 56;
+export const BOTTOM = 56;
 export const INK = rgb(0.11, 0.13, 0.19);
 export const MUTED = rgb(0.36, 0.39, 0.45);
 export const SHADE = rgb(0.91, 0.92, 0.94);
@@ -134,7 +133,7 @@ export class Layout {
     if (this.y - height < BOTTOM) this.newPage();
   }
 
-  /** Wrapped text; returns the height used. */
+  /** Wrapped text. */
   text(
     text: string,
     options: {
@@ -178,6 +177,31 @@ export class Layout {
   }
 }
 
+/**
+ * How many leading characters of `text` fit the width, at least one. Searched from the front in
+ * doubling steps, so a long word is not measured whole for every line (audit 2026-12-24).
+ */
+function fittingLength(text: string, font: PDFFont, size: number, width: number): number {
+  const fits = (count: number) => font.widthOfTextAtSize(text.slice(0, count), size) <= width;
+  let low = 1;
+  let high = 2;
+  while (high < text.length && fits(high)) {
+    low = high;
+    high *= 2;
+  }
+  if (high >= text.length) {
+    high = text.length;
+    if (fits(high)) return high;
+  }
+  // `low` fits (or is the minimum), `high` does not.
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (fits(middle)) low = middle;
+    else high = middle;
+  }
+  return low;
+}
+
 export function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
   const lines: string[] = [];
   for (const paragraph of text.split('\n')) {
@@ -191,9 +215,9 @@ export function wrap(text: string, font: PDFFont, size: number, width: number): 
       if (line !== '') lines.push(line);
       // A single word wider than the column (hashes, IBAN without spaces) is cut hard.
       let rest = word;
-      while (font.widthOfTextAtSize(rest, size) > width && rest.length > 1) {
-        let cut = rest.length - 1;
-        while (cut > 1 && font.widthOfTextAtSize(rest.slice(0, cut), size) > width) cut--;
+      for (;;) {
+        const cut = fittingLength(rest, font, size, width);
+        if (cut >= rest.length) break;
         lines.push(rest.slice(0, cut));
         rest = rest.slice(cut);
       }
@@ -598,15 +622,17 @@ export async function writeQuestionnairePdf(
     );
     layout.text(`  ${part.contentHash ?? ''}`, { font: fonts.mono, size: 7, color: MUTED });
   }
-  for (const proposal of derive(questionnaire, definition)) {
+  const proposals = derive(questionnaire, definition);
+  if (isRareCase(questionnaire, definition, proposals)) {
+    layout.text(RARE_CASE, { font: fonts.bold, size: 8.5 });
+  }
+  for (const proposal of proposals) {
     layout.text(`Vorschlag ${proposalLine(proposal)} (Die App entscheidet das nicht.)`, {
       size: 8.5,
     });
   }
-  for (const finding of [...verdict.findings, ...verdict.parts.flatMap((p) => p.findings)]) {
-    layout.text(`Hinweis: ${withDetail(FINDING_MESSAGES[finding.code], finding.detail)}`, {
-      size: 8,
-    });
+  for (const line of findingLines(verdict)) {
+    layout.text(`Hinweis: ${line}`, { size: 8 });
   }
   for (const receipt of questionnaire.receipts) {
     layout.text(

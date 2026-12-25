@@ -1,6 +1,6 @@
-// The SV cases of manual_tests/07 run from their start points (Tobias 2026-11-03: the tester only
-// enters the answers the case is about): the start point plus exactly the tester's steps must give
-// what the manual test expects. A start point that drifts from its test fails here first.
+// The SV cases of the former manual test file 07 (automated 2026-11-08) run from their start points
+// (Tobias 2026-11-03: only the answers the case is about are entered): this test is now the record of
+// those steps and of the results they must give. A start point that drifts fails here first.
 import { join } from 'node:path';
 import { derive, proposalLine } from '../../src/logic/derivations';
 import { checkHints, hintLine } from '../../src/logic/hints';
@@ -37,9 +37,32 @@ function must(result: SessionResult): Session {
   return result.session;
 }
 
+/**
+ * The start point serves the newest version in the test area (startPoints.test.ts); the published
+ * 1.0.0 judged here does not know the questions a later version added, and asks everyone with a
+ * statutory insurance about children (1.4.0 not in a Minijob or as a short-term helper). The RV
+ * exemption it asks only in a Minijob, 1.4.0 also of a Werkstudent.
+ */
+const ADDED_LATER: readonly string[] = ['ruhendeBeschaeftigung'];
+const askedLater = (id: string, answers: Readonly<Record<string, unknown>>) =>
+  ADDED_LATER.includes(id) ||
+  (id === 'rvBefreiungWunsch' && answers.artLautVereinbarung === 'werkstudent');
+const askedIn100 = (start: StartPoint): StartPoint => ({
+  ...start,
+  parts: start.parts.map((part) => ({
+    ...part,
+    answers: {
+      ...(part.answers.krankenversicherung === 'gesetzlich' ? { kinder: false } : {}),
+      ...Object.fromEntries(
+        Object.entries(part.answers).filter(([id]) => !askedLater(id, part.answers)),
+      ),
+    },
+  })),
+});
+
 /** The tester's answers in the open role, then its seal, then what the Kanzlei is proposed. */
 function run(start: StartPoint, answers: Readonly<Record<string, unknown>>) {
-  const built = buildStartPoint(start, svForm, ENV);
+  const built = buildStartPoint(askedIn100(start), svForm, ENV);
   if (!built.ok) throw new Error(built.problems.join('\n'));
   let s = Object.entries(answers).reduce(
     (at, [id, raw]) => must(answer(at, id, raw)),
@@ -123,7 +146,7 @@ const AUSHILFE_BIS_JAHRESENDE = {
 };
 
 // Each case builds and seals whole questionnaires; slow in parallel full runs.
-describe('SV cases from their start points (manual_tests/07)', { timeout: 30_000 }, () => {
+describe('SV cases from start points (former manual_tests/07)', { timeout: 30_000 }, () => {
   it('MT-96: Aushilfe over three months and 70 working days', () => {
     const start = point('personalfragebogen-aushilfe-art-offen');
     const kurz = {

@@ -1,6 +1,6 @@
 // Findings of the Claude-in-Chrome evaluation of the public app (2026-11-13, import
 // chrome-evaluierung-teil1.json) that change form texts. Published versions stay frozen; the
-// fixes live in the drafts that will replace them.
+// fixes live in the versions that followed them and in the drafts.
 import { join } from 'node:path';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { visibility } from '../../src/logic/form';
@@ -48,6 +48,20 @@ describe('B1: privacy notices tell of the browser memory of the hosted app', () 
       const text = notice(load(FORMS_DIR, 'sepa-mandat', '1.2.0').definition, id);
       expect(text).toContain('merkt sich die Online-Fassung einen angefangenen Fragebogen');
       expect(text).toContain('höchstens 7 Tage');
+    },
+  );
+
+  // Tobias 2026-12-25: the app deletes it when it is opened again, not after 7 days by itself. The
+  // published versions keep „höchstens 7 Tage“ until their next one.
+  it.each(DRAFTS.map((d) => [`${d.id} ${d.version}`, d] as const))(
+    'the draft %s promises the deletion only for the next opening after 7 days',
+    (_name, definition) => {
+      for (const { text } of definition.infoBlocks) {
+        expect(text).not.toContain('höchstens 7 Tage');
+        if (text.includes('merkt sich die Online-Fassung')) {
+          expect(text).toContain('sonst wird er nach 7 Tagen beim nächsten Öffnen gelöscht.');
+        }
+      }
     },
   );
 });
@@ -115,7 +129,7 @@ describe('Zustimmung: restrictions are named after whose they are', () => {
 });
 
 // Part 3 (Austritt, Dienstwagen, Eigenbeleg, Monatsmeldung): wording and legal precision.
-describe('part 3: texts of the drafts', () => {
+describe('part 3: texts of the drafts and the Dienstwagen', () => {
   const text = (id: string) => JSON.stringify(load(DRAFTS_DIR, id, '0.1.0').definition);
 
   it('B6, B7: Austritt counts the periods from the day after the notice, the report from the end', () => {

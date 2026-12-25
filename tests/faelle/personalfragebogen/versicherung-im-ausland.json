@@ -1,0 +1,487 @@
+{
+  "titel": "In einem anderen Staat versichert oder beschäftigt",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Art. 11 ff. VO (EG) Nr. 883/2004"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Teilzeitstelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Teilzeitstelle, in Polen versichert": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agAuslandSvBetrieb": true,
+        "agSvAusland": true,
+        "agSvAuslandStaat": "Polen",
+        "agSvAuslandA1": true
+      }
+    },
+    "Aushilfe, in Polen versichert": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-07-31",
+        "agKurzfristigArbeitstage": "90",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-07-31",
+        "agAuslandSvBetrieb": true,
+        "agSvAusland": true,
+        "agSvAuslandStaat": "Polen",
+        "agSvAuslandA1": true
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-AU-01",
+      "titel": "In Polen versichert mit A1-Bescheinigung: Stelle mit 2.500 €",
+      "sachverhalt": "Es gilt das Recht des anderen Staats: kein deutscher Schlüssel, überall „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, in Polen versichert"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "prüfen",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          },
+          "beitragsgruppen": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["KV ?", "RV ?", "AV ?", "PV ?", "883/2004"]
+          },
+          "uebergangsbereich": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          }
+        },
+        "hinweise": {
+          "agSvAuslandMitA1": true
+        },
+        "keineHinweise": ["agSvAuslandOhneA1"]
+      }
+    },
+    {
+      "id": "PF-AU-02",
+      "titel": "In Polen versichert ohne A1-Bescheinigung: Stelle mit 2.500 €",
+      "sachverhalt": "Ohne Bescheinigung ist zuerst zu klären, welcher Staat zuständig ist: kein deutscher Schlüssel, überall „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, in Polen versichert",
+          "antworten": {
+            "agSvAuslandA1": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "prüfen",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          },
+          "beitragsgruppen": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["KV ?", "RV ?", "AV ?", "PV ?", "883/2004"]
+          },
+          "uebergangsbereich": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          }
+        },
+        "hinweise": {
+          "agSvAuslandOhneA1": true
+        },
+        "keineHinweise": ["agSvAuslandMitA1"]
+      }
+    },
+    {
+      "id": "PF-AU-03",
+      "titel": "In Polen versichert mit A1-Bescheinigung: Minijob",
+      "sachverhalt": "Es gilt das Recht des anderen Staats: kein deutscher Schlüssel, überall „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, in Polen versichert",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "prüfen",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          },
+          "beitragsgruppen": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["KV ?", "RV ?", "AV ?", "PV ?", "883/2004"]
+          },
+          "uebergangsbereich": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AU-04",
+      "titel": "In Polen versichert ohne A1-Bescheinigung: Minijob",
+      "sachverhalt": "Ohne Bescheinigung ist zuerst zu klären, welcher Staat zuständig ist: kein deutscher Schlüssel, überall „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, in Polen versichert",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob",
+            "agSvAuslandA1": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "prüfen",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          },
+          "beitragsgruppen": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["KV ?", "RV ?", "AV ?", "PV ?", "883/2004"]
+          },
+          "uebergangsbereich": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AU-05",
+      "titel": "In Polen versichert mit A1-Bescheinigung: Aushilfe",
+      "sachverhalt": "Es gilt das Recht des anderen Staats: kein deutscher Schlüssel, überall „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, in Polen versichert"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "prüfen",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          },
+          "beitragsgruppen": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["KV ?", "RV ?", "AV ?", "PV ?", "883/2004"]
+          },
+          "uebergangsbereich": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AU-06",
+      "titel": "In Polen versichert ohne A1-Bescheinigung: Aushilfe",
+      "sachverhalt": "Ohne Bescheinigung ist zuerst zu klären, welcher Staat zuständig ist: kein deutscher Schlüssel, überall „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, in Polen versichert",
+          "antworten": {
+            "agSvAuslandA1": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "prüfen",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          },
+          "beitragsgruppen": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["KV ?", "RV ?", "AV ?", "PV ?", "883/2004"]
+          },
+          "uebergangsbereich": {
+            "stand": "offen",
+            "pruefen": true,
+            "nennt": ["883/2004"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AU-07",
+      "titel": "Betrieb mit im Ausland Versicherten, diese Person aber nicht",
+      "sachverhalt": "Die Angabe zum Betrieb allein ändert nichts: 101 · 1111, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agAuslandSvBetrieb": true,
+            "agSvAusland": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AU-08",
+      "titel": "Betrieb ohne im Ausland Versicherte",
+      "sachverhalt": "Gegenstück: dieselben Schlüssel.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AU-09",
+      "titel": "Arbeitsort im Ausland",
+      "sachverhalt": "Ein Hinweis nennt, dass bei einem Arbeitsort im Ausland zu klären ist, welches Recht gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agArbeitsortBundesland": "ausland"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitsortAusland": true
+        }
+      }
+    },
+    {
+      "id": "PF-AU-10",
+      "titel": "Arbeitsort im Ausland, in Polen versichert",
+      "sachverhalt": "Die Person ist ohnehin dort versichert: Der Hinweis zum Arbeitsort entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, in Polen versichert",
+          "antworten": {
+            "agArbeitsortBundesland": "ausland"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["arbeitsortAusland"]
+      }
+    },
+    {
+      "id": "PF-AU-11",
+      "titel": "Arbeitsort Berlin",
+      "sachverhalt": "Kein Hinweis zum Arbeitsort.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agArbeitsortBundesland": "BE"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["arbeitsortAusland"]
+      }
+    },
+    {
+      "id": "PF-AU-12",
+      "titel": "Weitere Beschäftigung in Polen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Art. 13 VO (EG) Nr. 883/2004"
+      },
+      "sachverhalt": "Bei Arbeit in zwei Staaten ist nur einer zuständig. Der Hinweis verlangt die Klärung und nennt die A1-Bescheinigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "ausland",
+                "jobStaat": "Polen",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBeschaeftigungAusland": {
+            "nennt": ["A1"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AU-13",
+      "titel": "Weitere Beschäftigung in Polen, auch hier in Polen versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Art. 13 VO (EG) Nr. 883/2004"
+      },
+      "sachverhalt": "Der zuständige Staat steht schon fest: kein Hinweis zur weiteren Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "ausland",
+                "jobStaat": "Polen",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "1500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle, in Polen versichert",
+          "ohne": ["agSvAuslandA1"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBeschaeftigungAusland"]
+      }
+    }
+  ]
+}

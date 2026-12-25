@@ -279,12 +279,17 @@ test('the employer part passes on as a link and opens on another device (Tobias 
   );
   await expect(device.locator('main')).toContainText('Aus einem Link zur Weitergabe geöffnet.');
   await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
-  // The answers do not stay in the address bar.
-  expect(device.url()).toBe(`${ORIGIN}/`);
+  // Nothing done yet: nothing is kept in the browser, and a reload still finds the link (audit
+  // 2026-12-25: it led to the plain start page).
+  expect(await device.evaluate(() => localStorage.getItem('fragebogen-angefangen'))).toBeNull();
+  await device.reload();
+  await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
   await press(device, 'Ich bin: Beschäftigte Person');
   await expect(device.locator('.card h2').first()).not.toHaveText('Wer füllt jetzt aus?');
+  // The answers do not stay in the address bar.
+  await expect.poll(() => device.url()).toBe(`${ORIGIN}/`);
 
-  // A cut-off link (a hash change alone would not reload the page).
+  // A cut-off link (opened afresh, as from a mail).
   await device.goto('about:blank');
   await device.goto(link.slice(0, -30));
   await expect(device.locator('main')).toContainText(
@@ -329,7 +334,7 @@ test('an unsealed part passes on as a Zwischenstand link and is continued elsewh
 // Discarding a draft (2026-12-24) changes the questionnaire on the overview: until the new link was
 // encrypted, the old one still stood there as „Link zur Weitergabe“, the draft in it.
 test('a protected link goes with the discarded draft it carries', async ({ page }) => {
-  // The question before discarding is accepted by the guard.
+  // serveHosted accepts the question before discarding.
   const foreign = await serveHosted(page);
   await page.goto(`${ORIGIN}/`);
   await press(page, 'Personalfragebogen: Angaben für die Sofortmeldung');
@@ -457,7 +462,10 @@ test('a link passed on with a password opens only with it (Tobias 2026-11-06)', 
     'Aus einem geschützten Link zur Weitergabe geöffnet.',
   );
   await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
-  expect(device.url()).toBe(`${ORIGIN}/`);
+  // The link leaves the address with the first thing done, as without a password.
+  expect(device.url()).toBe(link);
+  await press(device, 'Ich bin: Beschäftigte Person');
+  await expect.poll(() => device.url()).toBe(`${ORIGIN}/`);
 
   // Set aside without the password: the app starts empty and forgets the link.
   await device.goto('about:blank');
@@ -655,16 +663,17 @@ test('the hosted build carries no test page (test folder build only)', () => {
   }
 });
 
-test('the hosted build carries no mapping to a payroll program (Kanzlei build only)', () => {
-  // A mapping names the program's fields (config/export.local.json, gitignored); only `--mode
-  // kanzlei` and the review preview bundle it. The markers come from the local file itself, so this
-  // public test names none of them; without the file there is nothing that could leak.
-  const html = readFileSync(APP, 'utf8');
+test('the hosted build carries no mapping to a payroll program (the public app never does)', () => {
+  // A mapping names the program's fields (config/export.local.json, gitignored); only the
+  // Kanzlei build, the review preview and the test build (behind the login of the test zone) bundle
+  // it. The markers come from the local file itself, so this public test names none of them; without
+  // the file there is nothing that could leak.
   const local = fileURLToPath(new URL('../../config/export.local.json', import.meta.url));
-  const markers = existsSync(local)
-    ? (JSON.parse(readFileSync(local, 'utf8')) as { records: { mask: string }[] }[]).flatMap(
-        (mapping) => mapping.records.map((record) => record.mask),
-      )
-    : [];
+  test.skip(!existsSync(local), 'needs config/export.local.json');
+  const html = readFileSync(APP, 'utf8');
+  const markers = (
+    JSON.parse(readFileSync(local, 'utf8')) as { records: { mask: string }[] }[]
+  ).flatMap((mapping) => mapping.records.map((record) => record.mask));
+  expect(markers.length).toBeGreaterThan(0);
   for (const marker of new Set(markers)) expect(html.includes(marker), marker).toBe(false);
 });

@@ -1,0 +1,477 @@
+{
+  "titel": "Beschäftigung in einem Privathaushalt",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 8a, § 28a Abs. 7 SGB IV"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin mit einem Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "300.00"
+          }
+        ]
+      }
+    },
+    "Hausfrau als Aushilfe neben einer anderen Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "haushalt",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "kurzfristig",
+            "jobSeit": "2026-05-02",
+            "jobBefristetBis": "2026-07-15",
+            "jobEntgeltMonat": "900.00"
+          }
+        ]
+      }
+    },
+    "Minijob in einem Privathaushalt": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPrivathaushalt": true
+      }
+    },
+    "Aushilfe im März und April, 40 Arbeitstage": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-PHH-01",
+      "titel": "Aushilfe im Privathaushalt: Bezieherin von Arbeitslosengeld neben einem Minijob mit 100 €",
+      "sachverhalt": "Eine kurzfristige Beschäftigung im Privathaushalt läuft über den Haushaltsscheck; das deckt der Fragebogen nicht ab. Der Ausschluss gilt auch, wenn die Person berufsmäßig tätig sein kann und daneben einen Minijob hat, gleich wie viel er bringt.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau als Aushilfe neben einer anderen Aushilfe",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "arbeitslosengeld",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPrivathaushalt": true
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "haushaltsscheckAushilfeBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-PHH-02",
+      "titel": "Aushilfe im Privathaushalt: Bezieherin von Arbeitslosengeld neben einem Minijob mit 104 €",
+      "sachverhalt": "Eine kurzfristige Beschäftigung im Privathaushalt läuft über den Haushaltsscheck; das deckt der Fragebogen nicht ab. Der Ausschluss gilt auch, wenn die Person berufsmäßig tätig sein kann und daneben einen Minijob hat, gleich wie viel er bringt.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau als Aushilfe neben einer anderen Aushilfe",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "arbeitslosengeld",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "104.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPrivathaushalt": true
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "haushaltsscheckAushilfeBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-PHH-03",
+      "titel": "Aushilfe im Privathaushalt: Bezieherin von Arbeitslosengeld neben einem Minijob mit 300 €",
+      "sachverhalt": "Eine kurzfristige Beschäftigung im Privathaushalt läuft über den Haushaltsscheck; das deckt der Fragebogen nicht ab. Der Ausschluss gilt auch, wenn die Person berufsmäßig tätig sein kann und daneben einen Minijob hat, gleich wie viel er bringt.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau als Aushilfe neben einer anderen Aushilfe",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "arbeitslosengeld",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPrivathaushalt": true
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "haushaltsscheckAushilfeBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-PHH-04",
+      "titel": "Aushilfe im Privathaushalt: Bezieherin von Grundsicherungsgeld neben einem Minijob mit 100 €",
+      "sachverhalt": "Eine kurzfristige Beschäftigung im Privathaushalt läuft über den Haushaltsscheck; das deckt der Fragebogen nicht ab. Der Ausschluss gilt auch, wenn die Person berufsmäßig tätig sein kann und daneben einen Minijob hat, gleich wie viel er bringt.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau als Aushilfe neben einer anderen Aushilfe",
+          "antworten": {
+            "status": "arbeitnehmer",
+            "grundsicherung": true,
+            "elternzeitAnderswo": false,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPrivathaushalt": true
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "haushaltsscheckAushilfeBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-PHH-05",
+      "titel": "Aushilfe im Privathaushalt: Bezieherin von Grundsicherungsgeld neben einem Minijob mit 104 €",
+      "sachverhalt": "Eine kurzfristige Beschäftigung im Privathaushalt läuft über den Haushaltsscheck; das deckt der Fragebogen nicht ab. Der Ausschluss gilt auch, wenn die Person berufsmäßig tätig sein kann und daneben einen Minijob hat, gleich wie viel er bringt.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau als Aushilfe neben einer anderen Aushilfe",
+          "antworten": {
+            "status": "arbeitnehmer",
+            "grundsicherung": true,
+            "elternzeitAnderswo": false,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "104.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPrivathaushalt": true
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "haushaltsscheckAushilfeBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-PHH-06",
+      "titel": "Aushilfe im Privathaushalt: Bezieherin von Grundsicherungsgeld neben einem Minijob mit 300 €",
+      "sachverhalt": "Eine kurzfristige Beschäftigung im Privathaushalt läuft über den Haushaltsscheck; das deckt der Fragebogen nicht ab. Der Ausschluss gilt auch, wenn die Person berufsmäßig tätig sein kann und daneben einen Minijob hat, gleich wie viel er bringt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "grundsicherung": true,
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPrivathaushalt": true
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "haushaltsscheckAushilfeBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-PHH-07",
+      "titel": "Aushilfe im Privathaushalt: Arbeitnehmerin in Elternzeit bei einem anderen Arbeitgeber neben einem Minijob mit 100 €",
+      "sachverhalt": "Eine kurzfristige Beschäftigung im Privathaushalt läuft über den Haushaltsscheck; das deckt der Fragebogen nicht ab. Der Ausschluss gilt auch, wenn die Person berufsmäßig tätig sein kann und daneben einen Minijob hat, gleich wie viel er bringt.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau als Aushilfe neben einer anderen Aushilfe",
+          "antworten": {
+            "status": "arbeitnehmer",
+            "elternzeitAnderswo": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "100.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPrivathaushalt": true
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "haushaltsscheckAushilfeBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-PHH-08",
+      "titel": "Aushilfe im Privathaushalt: Arbeitnehmerin in Elternzeit bei einem anderen Arbeitgeber neben einem Minijob mit 104 €",
+      "sachverhalt": "Eine kurzfristige Beschäftigung im Privathaushalt läuft über den Haushaltsscheck; das deckt der Fragebogen nicht ab. Der Ausschluss gilt auch, wenn die Person berufsmäßig tätig sein kann und daneben einen Minijob hat, gleich wie viel er bringt.",
+      "antworten": {
+        "person": {
+          "wie": "Hausfrau als Aushilfe neben einer anderen Aushilfe",
+          "antworten": {
+            "status": "arbeitnehmer",
+            "elternzeitAnderswo": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "104.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPrivathaushalt": true
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "haushaltsscheckAushilfeBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-PHH-09",
+      "titel": "Aushilfe im Privathaushalt: Arbeitnehmerin in Elternzeit bei einem anderen Arbeitgeber neben einem Minijob mit 300 €",
+      "sachverhalt": "Eine kurzfristige Beschäftigung im Privathaushalt läuft über den Haushaltsscheck; das deckt der Fragebogen nicht ab. Der Ausschluss gilt auch, wenn die Person berufsmäßig tätig sein kann und daneben einen Minijob hat, gleich wie viel er bringt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "elternzeitAnderswo": true,
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPrivathaushalt": true
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "haushaltsscheckAushilfeBerufsmaessig": true
+        }
+      }
+    },
+    {
+      "id": "PF-PHH-10",
+      "titel": "Privathaushalt, 300 €, Art der Beschäftigung noch offen",
+      "sachverhalt": "Es kann ein Minijob im Haushaltsscheck-Verfahren sein. Solange die Art offen ist, kommt nur ein Hinweis, kein Ausschluss.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob in einem Privathaushalt",
+          "antworten": {
+            "agMonatsentgelt": "300.00",
+            "agBeschaeftigungsart": "pruefen"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "haushaltsscheckMoeglich": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-PHH-11",
+      "titel": "Kein Privathaushalt, 300 €, Art der Beschäftigung noch offen",
+      "sachverhalt": "Außerhalb eines Privathaushalts gibt es kein Haushaltsscheck-Verfahren: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob in einem Privathaushalt",
+          "antworten": {
+            "agMonatsentgelt": "300.00",
+            "agBeschaeftigungsart": "pruefen",
+            "agPrivathaushalt": false
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["haushaltsscheckMoeglich"]
+      }
+    },
+    {
+      "id": "PF-PHH-12",
+      "titel": "Minijob im Privathaushalt mit 300 €",
+      "sachverhalt": "Der Minijob im Privathaushalt läuft über den Haushaltsscheck und ist ausgeschlossen. Der Hinweis auf die Möglichkeit entfällt dann.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin mit einem Minijob",
+          "antworten": {
+            "weitereBeschaeftigung": false
+          },
+          "ohne": ["weitereJobs"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob in einem Privathaushalt",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["haushaltsscheckMoeglich"],
+        "ausschluesse": {
+          "haushaltsscheck": true
+        }
+      }
+    }
+  ]
+}

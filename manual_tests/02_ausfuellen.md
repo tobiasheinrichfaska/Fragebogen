@@ -34,7 +34,7 @@ Arbeitgeber hat alles ausgefüllt, aber noch nicht abgeschlossen.
 6. Wählen Sie einen anderen Tag, z. B. den 9. November.
    - **Danach:** Der gewählte Tag steht als „TT.MM.JJJJ“ im Feld, z. B. „09.11.2026“.
 7. [Geburtsdatum der Person öffnen](start:sofortmeldung-person-ab-geburtsdatum) tippen und
-   **„Öffnen“** wählen.
+   **„Laden“** wählen.
    - **Danach:** Die Frage „Wann sind Sie geboren?“ erscheint, das Feld ist leer.
 8. Tippen Sie auf den Kalender-Knopf.
    - **Danach:** _Nicht offensichtlich:_ Tage nach heute sind beim Geburtsdatum grau und nicht
@@ -64,10 +64,10 @@ Arbeitgeber hat alles ausgefüllt, aber noch nicht abgeschlossen.
 
 1. Mit <kbd>Tab</kbd> zum Knopf **„ändern“** beim „Wirtschaftsbereich“ gehen und <kbd>Enter</kbd>
    drücken.
-   - **Danach:** Der Bildschirmleser liest sofort die neue Frage „In welchem Wirtschaftsbereich
-     arbeitet die Person?“ vor. _Nicht offensichtlich:_ Die Frage selbst hat den Fokus, aber keinen
+   - **Danach:** Der Bildschirmleser liest sofort die neue Frage „Zu welchem Wirtschaftsbereich
+     gehört der Betrieb?“ vor. _Nicht offensichtlich:_ Die Frage selbst hat den Fokus, aber keinen
      farbigen Rahmen – sie ist kein Knopf.
-2. Einmal <kbd>Tab</kbd> drücken (bei einem Erklärvideo-Link zweimal).
+2. Einmal <kbd>Tab</kbd> drücken.
    - **Danach:** Der Fokus steht auf der gewählten Antwort „Baugewerbe“; der Bildschirmleser sagt
      „Optionsfeld, aktiviert“ (oder ähnlich) und „1 von 12“.
 3. Zweimal <kbd>Pfeil nach unten</kbd> drücken.

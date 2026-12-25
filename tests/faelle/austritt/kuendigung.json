@@ -1,0 +1,493 @@
+{
+  "titel": "Austritt: Kündigung, Abmahnung und Kündigungsfrist",
+  "herkunft": {
+    "befund": "2026-12-02",
+    "grundlage": "§ 623 BGB"
+  },
+  "fassungen": {
+    "ab": "0.1.0"
+  },
+  "vorlagen": {
+    "Kündigung durch den Arbeitgeber zum 31.12.2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "kuendigungArbeitgeber",
+        "agSonderfall": "keiner",
+        "agEndeArbeitsverhaeltnis": "2026-12-31"
+      }
+    },
+    "Kündigung wegen des Verhaltens, Abmahnung vom 10.11.2026": {
+      "rolle": "arbeitgeber",
+      "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+      "antworten": {
+        "agKuendigungsgrund": "verhaltensbedingt",
+        "agAbmahnung": true,
+        "agAbmahnungDatum": "2026-11-10"
+      }
+    },
+    "Kündigung, Urlaub erledigt": {
+      "rolle": "arbeitgeber",
+      "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+      "antworten": {
+        "agResturlaubTage": "0.0",
+        "agUrlaubGenommenTage": "0.0"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "AU-KU-01",
+      "titel": "Kündigung durch den Arbeitgeber: Zustellung",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Die Arbeitsbescheinigung will wissen, wie die Kündigung des Arbeitgebers zugestellt wurde.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungArbeitgeber",
+            "agSonderfall": "keiner"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agKuendigungZustellung"]
+      }
+    },
+    {
+      "id": "AU-KU-02",
+      "titel": "Kündigung durch die Person: Zustellung",
+      "herkunft": {
+        "befund": "2026-11-15",
+        "grundlage": "BEA-Datensatz, Datenbaustein DBKE"
+      },
+      "sachverhalt": "Bei einer Kündigung der Person zählt die Zustellung nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "antworten": {
+            "agBeendigungsart": "kuendigungPerson",
+            "agSonderfall": "keiner"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agKuendigungZustellung"]
+      }
+    },
+    {
+      "id": "AU-KU-03",
+      "titel": "Kündigung auf Papier",
+      "sachverhalt": "Das Schreiben trägt ein Datum; es wird verlangt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agKuendigungForm": "papier"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agKuendigungDatum"]
+      }
+    },
+    {
+      "id": "AU-KU-04",
+      "titel": "Kündigung nicht auf Papier",
+      "sachverhalt": "Bei einer mündlichen Kündigung gibt es kein Datum des Schreibens; es darf fehlen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agKuendigungForm": "anders"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agKuendigungDatum"]
+      }
+    },
+    {
+      "id": "AU-KU-05",
+      "titel": "Mündliche Kündigung nach einer Abmahnung",
+      "sachverhalt": "Ohne Datum des Schreibens lässt sich nichts vergleichen; es darf kein Hinweis auf falsche Daten kommen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung wegen des Verhaltens, Abmahnung vom 10.11.2026",
+          "antworten": {
+            "agKuendigungForm": "anders",
+            "agKuendigungZugang": "2026-11-20"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["schreibenNachZugang", "abmahnungNachKuendigung"]
+      }
+    },
+    {
+      "id": "AU-KU-06",
+      "titel": "Abmahnung einen Tag nach dem Kündigungsschreiben",
+      "sachverhalt": "Eine Abmahnung muss vor der Kündigung liegen; die Daten sind zu prüfen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung wegen des Verhaltens, Abmahnung vom 10.11.2026",
+          "antworten": {
+            "agKuendigungForm": "papier",
+            "agKuendigungDatum": "2026-11-09"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "abmahnungNachKuendigung": true
+        }
+      }
+    },
+    {
+      "id": "AU-KU-07",
+      "titel": "Abmahnung einen Tag vor dem Kündigungsschreiben",
+      "sachverhalt": "Die Reihenfolge stimmt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung wegen des Verhaltens, Abmahnung vom 10.11.2026",
+          "antworten": {
+            "agKuendigungForm": "papier",
+            "agKuendigungDatum": "2026-11-11"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["abmahnungNachKuendigung"]
+      }
+    },
+    {
+      "id": "AU-KU-08",
+      "titel": "Kündigung durch den Arbeitgeber in der Probezeit einer Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 22 Abs. 1 BBiG"
+      },
+      "sachverhalt": "In dieser Probezeit gibt es keine Kündigungsfrist. „Keine Frist“ genügt; Länge und Ende der Frist werden nicht gefragt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agKuendigungsfristEinheit": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agKuendigungsfristEinheit"],
+        "nichtGefragt": ["agKuendigungsfrist", "agKuendigungsfristZum"],
+        "nichtFehlend": ["agKuendigungsfrist", "agKuendigungsfristZum"],
+        "hinweise": {
+          "ausbildungProbezeitOhneFrist": true
+        }
+      }
+    },
+    {
+      "id": "AU-KU-09",
+      "titel": "Kündigung durch die Person in der Probezeit einer Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 22 Abs. 1 BBiG"
+      },
+      "sachverhalt": "In dieser Probezeit gibt es keine Kündigungsfrist. „Keine Frist“ genügt; Länge und Ende der Frist werden nicht gefragt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agKuendigungsfristEinheit": "keine",
+            "agBeendigungsart": "kuendigungPerson"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agKuendigungsfristEinheit"],
+        "nichtGefragt": ["agKuendigungsfrist", "agKuendigungsfristZum"],
+        "nichtFehlend": ["agKuendigungsfrist", "agKuendigungsfristZum"],
+        "hinweise": {
+          "ausbildungProbezeitOhneFrist": true
+        }
+      }
+    },
+    {
+      "id": "AU-KU-10",
+      "titel": "Aufhebungsvertrag in der Probezeit einer Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 22 Abs. 1 BBiG"
+      },
+      "sachverhalt": "In dieser Probezeit gibt es keine Kündigungsfrist. „Keine Frist“ genügt; Länge und Ende der Frist werden nicht gefragt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agKuendigungsfristEinheit": "keine",
+            "agBeendigungsart": "aufhebungsvertrag"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agKuendigungsfristEinheit"],
+        "nichtGefragt": ["agKuendigungsfrist", "agKuendigungsfristZum"],
+        "nichtFehlend": ["agKuendigungsfrist", "agKuendigungsfristZum"],
+        "hinweise": {
+          "ausbildungProbezeitOhneFrist": true
+        }
+      }
+    },
+    {
+      "id": "AU-KU-11",
+      "titel": "Kündigungsfrist in Kalendertagen, Länge 0",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 22 Abs. 1 BBiG"
+      },
+      "sachverhalt": "Eine Frist hat Länge und Ende; eine Länge von 0 gibt es nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agKuendigungsfristEinheit": "kalendertage",
+            "agKuendigungsfrist": "0"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agKuendigungsfrist", "agKuendigungsfristZum"],
+        "abgelehnt": {
+          "agKuendigungsfrist": "1"
+        },
+        "keineHinweise": ["ausbildungProbezeitOhneFrist"]
+      }
+    },
+    {
+      "id": "AU-KU-12",
+      "titel": "Kündigungsfrist in Werktagen, Länge 0",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 22 Abs. 1 BBiG"
+      },
+      "sachverhalt": "Eine Frist hat Länge und Ende; eine Länge von 0 gibt es nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agKuendigungsfristEinheit": "werktage",
+            "agKuendigungsfrist": "0"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agKuendigungsfrist", "agKuendigungsfristZum"],
+        "abgelehnt": {
+          "agKuendigungsfrist": "1"
+        },
+        "keineHinweise": ["ausbildungProbezeitOhneFrist"]
+      }
+    },
+    {
+      "id": "AU-KU-13",
+      "titel": "Kündigungsfrist in Wochen, Länge 0",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 22 Abs. 1 BBiG"
+      },
+      "sachverhalt": "Eine Frist hat Länge und Ende; eine Länge von 0 gibt es nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agKuendigungsfristEinheit": "wochen",
+            "agKuendigungsfrist": "0"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agKuendigungsfrist", "agKuendigungsfristZum"],
+        "abgelehnt": {
+          "agKuendigungsfrist": "1"
+        },
+        "keineHinweise": ["ausbildungProbezeitOhneFrist"]
+      }
+    },
+    {
+      "id": "AU-KU-14",
+      "titel": "Kündigungsfrist in Monaten, Länge 0",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 22 Abs. 1 BBiG"
+      },
+      "sachverhalt": "Eine Frist hat Länge und Ende; eine Länge von 0 gibt es nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agKuendigungsfristEinheit": "monate",
+            "agKuendigungsfrist": "0"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agKuendigungsfrist", "agKuendigungsfristZum"],
+        "abgelehnt": {
+          "agKuendigungsfrist": "1"
+        },
+        "keineHinweise": ["ausbildungProbezeitOhneFrist"]
+      }
+    },
+    {
+      "id": "AU-KU-15",
+      "titel": "Ordentliche Kündigung, ein Tag zwischen Zugang und Ende",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 622 BGB"
+      },
+      "sachverhalt": "So kurz ist kaum eine Kündigungsfrist; Frist und Ende sind zu prüfen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agKuendigungArt": "ordentlich",
+            "agKuendigungZugang": "2026-12-30"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fristSehrKurz": true
+        }
+      }
+    },
+    {
+      "id": "AU-KU-16",
+      "titel": "Dasselbe in der Probezeit einer Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 22 Abs. 1 BBiG"
+      },
+      "sachverhalt": "Ohne Kündigungsfrist ist das Ende am nächsten Tag richtig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agKuendigungArt": "ordentlich",
+            "agKuendigungZugang": "2026-12-30",
+            "agKuendigungsfristEinheit": "keine"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["fristSehrKurz"]
+      }
+    },
+    {
+      "id": "AU-KU-17",
+      "titel": "Alle Angaben zum Ende stehen fest",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "Prüfung der App"
+      },
+      "sachverhalt": "Es ist keine neue Fassung nötig.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung, Urlaub erledigt"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["neueFassungNoetig"]
+      }
+    },
+    {
+      "id": "AU-KU-18",
+      "titel": "Entgelt über das Ende hinaus steht noch nicht fest",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "Prüfung der App"
+      },
+      "sachverhalt": "Vor der letzten Abrechnung braucht die Kanzlei eine neue Fassung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung, Urlaub erledigt",
+          "antworten": {
+            "agEntgeltUeberEnde": "offen"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "neueFassungNoetig": true
+        }
+      }
+    },
+    {
+      "id": "AU-KU-19",
+      "titel": "Vorruhestandsleistung steht noch nicht fest",
+      "herkunft": {
+        "befund": "2026-12-02",
+        "grundlage": "Prüfung der App"
+      },
+      "sachverhalt": "Vor der letzten Abrechnung braucht die Kanzlei eine neue Fassung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung, Urlaub erledigt",
+          "antworten": {
+            "agVorruhestand": "offen"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "neueFassungNoetig": true
+        }
+      }
+    },
+    {
+      "id": "AU-KU-20",
+      "titel": "Fristlos, Ende erst nach dem Zugang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 626 BGB"
+      },
+      "sachverhalt": "Eine fristlose Kündigung wirkt mit dem Zugang. Endet das Arbeitsverhältnis erst einen Tag später, fragt ein Hinweis nach.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agEndeArbeitsverhaeltnis": "2026-12-16",
+            "agKuendigungArt": "fristlos",
+            "agKuendigungZugang": "2026-12-15"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fristlosMitSpaeteremEnde": true
+        }
+      }
+    },
+    {
+      "id": "AU-KU-21",
+      "titel": "Fristlos, Ende am Tag des Zugangs",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 626 BGB"
+      },
+      "sachverhalt": "So wirkt eine fristlose Kündigung: kein Hinweis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
+          "antworten": {
+            "agEndeArbeitsverhaeltnis": "2026-12-15",
+            "agKuendigungArt": "fristlos",
+            "agKuendigungZugang": "2026-12-15"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["fristlosMitSpaeteremEnde"]
+      }
+    }
+  ]
+}

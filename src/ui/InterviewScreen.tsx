@@ -25,7 +25,7 @@ import {
   acknowledge,
   answer,
   currentStep,
-  defer,
+  deferEmptied,
   editFromSummary,
   filledFromLink,
   preselected,
@@ -38,19 +38,21 @@ import {
   outOfScopeOf,
   previousStep,
   proposedBy,
+  quickAnswer,
   skipToMissing,
   stepsFor,
   summaryOf,
   type Session,
+  type SessionResult,
 } from '../logic/session';
 import { outsideValidityAdviceFor } from '../logic/validity';
 import { Banner, Card, Explainer, NoticeText, type BannerMessage } from './common';
 import { MasterDataLink } from './MasterDataLink';
 import { isTextLike, takesStepFocus, typedSince } from './fieldKinds';
-import { focusHeading, focusIsLost } from './focus';
+import { focusHeading, focusIsLost, showAboveButtons, useCardFocus } from './focus';
 import { FieldInput } from './FieldInput';
 import { TableStep } from './TableStep';
-import { usePendingCommit, usePendingRef, type PendingRef } from './pendingCommit';
+import { usePendingCommit, usePendingRef, useTyped, type PendingRef } from './pendingCommit';
 
 interface Props {
   session: Session;
@@ -58,6 +60,8 @@ interface Props {
   forms: readonly FormDefinition[];
   onSession: (session: Session) => void;
   onBanner: (message: BannerMessage | undefined) => void;
+  /** Whether the step holds typed input that is not taken over yet (stable: a state setter). */
+  onTyped: (typed: boolean) => void;
   onSign: () => void;
   /** Gets the session with the step's input taken over. */
   onPause: (session: Session) => void;
@@ -90,8 +94,12 @@ function warningBanner(
 }
 
 /** How the summary names a value nobody has changed yet: whose preselection it is. */
-function presetLabel(session: Session, fieldId: FieldId): string | undefined {
-  const proposer = proposedBy(session, fieldId);
+function presetLabel(
+  session: Session,
+  fieldId: FieldId,
+  fields: ReturnType<typeof fieldsById>,
+): string | undefined {
+  const proposer = proposedBy(session, fieldId, fields);
   if (proposer !== undefined) return `vorbelegt von: ${proposer}`;
   if (filledFromLink(session, fieldId)) return 'vorbelegt aus Ihrem Stammdaten-Link';
   return preselected(session, fieldId) ? 'vorbelegt' : undefined;
@@ -155,6 +163,10 @@ export function InterviewScreen(props: Props) {
           step={step}
           steps={steps}
           onSession={props.onSession}
+          onWarnings={(answered, warnings) =>
+            props.onBanner(warningBanner(answered, props.forms, warnings))
+          }
+          onTyped={props.onTyped}
           pending={pending}
         />
       )}
@@ -302,6 +314,7 @@ function QuestionStep({
   forms,
   onSession,
   onBanner,
+  onTyped,
   step,
   steps,
   pending,
@@ -316,31 +329,50 @@ function QuestionStep({
       : { text: '', suggested: false },
   );
   const [text, setText] = useState(first.text);
-  const [error, setError] = useState<string | undefined>();
-  // Before the early return, like every hook: the links of the screen take the typed text over; a
-  // proposal is not answered by passing it, as with "Zurück" (audit 2026-12-23).
+  // Kept while the question is open: an answer taken out does not vanish under the pointer.
+  const [held] = useState(value);
+  const [error, setError] = useState<{ text: string } | undefined>();
+  const keepFocus = useCardFocus();
+  // Before the early return, like every hook: the links of the screen take the typed text over; an
+  // untouched step stays as it is, as with "Zurück": a proposal is not answered by passing it (audit
+  // 2026-12-23), nor an open question as left empty, which kept another role's proposal away
+  // (audit 2026-12-24).
   usePendingCommit(pending, () => {
     if (!field || !isTextLike(field)) return session;
-    if (first.suggested && !typedSince(first.text, text)) return session;
+    if (!typedSince(first.text, text)) return session;
     const result = answer(session, field.id, text.trim() === '' ? null : text);
     if (!result.ok) {
-      setError(result.message);
+      setError({ text: result.message });
       return undefined;
     }
     setError(undefined);
     onBanner(warningBanner(result.session, forms, result.warnings));
     return result.session;
   });
+  useTyped(onTyped, field !== undefined && isTextLike(field) && typedSince(first.text, text));
+  // The message stands below the options, on a phone behind the button row: a refused answer looked
+  // like a dead button. A new object each time, so the same message is shown again (audit 2026-12-25).
+  // The question first: it stays in sight wherever both fit on the screen.
+  const message = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error === undefined) return;
+    showAboveButtons(message.current?.closest('.card')?.querySelector('h2'));
+    showAboveButtons(message.current);
+  }, [error]);
   if (!field) return null;
   const proposer = proposedBy(session, field.id);
   const inputId = `field-${field.id}`;
   const textLike = isTextLike(field);
   const empty = textLike ? text.trim() === '' : value === undefined || value === null;
+  // Locks "Weiter" and, with it, Enter in the box: it stored the question as left empty, which kept
+  // another role's proposal away (audit 2026-12-24).
+  const locked = step.required && empty && step.state !== 'deferred';
 
-  const commit = (raw: unknown): Session | undefined => {
-    const result = answer(session, field.id, raw);
+  const commit = (raw: unknown): Session | undefined => take(answer(session, field.id, raw));
+
+  const take = (result: SessionResult): Session | undefined => {
     if (!result.ok) {
-      setError(result.message);
+      setError({ text: result.message });
       return undefined;
     }
     setError(undefined);
@@ -350,7 +382,10 @@ function QuestionStep({
 
   const leave = (move: (s: Session) => Session) => {
     let current = session;
-    if (textLike) {
+    // A skipped required question passed again untouched stays unanswered, as skipping left it: null
+    // kept another role's proposal away (audit 2026-12-24).
+    const passedAgain = step.required && empty && !typedSince(first.text, text);
+    if (textLike && !passedAgain) {
       const committed = commit(text.trim() === '' ? null : text);
       if (!committed) return;
       current = committed;
@@ -366,15 +401,16 @@ function QuestionStep({
   };
 
   // A yes/no or single choice is the whole answer: it moves on at once (back is one click away).
-  // Several options stay on the step until "Weiter".
+  // Several options and the days of a calendar stay on the step until "Weiter".
   const choose = (raw: unknown) => {
     const committed = commit(raw);
     if (!committed) return;
-    onSession(field.type === 'multiChoice' ? committed : nextStep(committed));
+    const several = field.type === 'multiChoice' || field.type === 'calendar';
+    onSession(several ? committed : nextStep(committed));
   };
 
-  const quickAnswer = (raw: string | null) => {
-    const committed = commit(raw);
+  const chooseQuick = (raw: string | null) => {
+    const committed = take(quickAnswer(session, field.id, raw));
     if (committed) onSession(nextStep(committed));
   };
 
@@ -399,10 +435,15 @@ function QuestionStep({
   };
 
   const putBack = () => {
-    const result = defer(session, field.id);
+    const result = deferEmptied(session, field.id);
     if (!result.ok) {
-      setError(result.message);
+      setError({ text: result.message });
       return;
+    }
+    // Deleting an answer ends its message, as "Weiter" does; passing an open question leaves the
+    // message of an earlier answer (audit 2026-12-24).
+    if (value !== undefined && value !== null) {
+      onBanner(warningBanner(result.session, forms, result.warnings));
     }
     onSession(nextStep(result.session));
   };
@@ -438,7 +479,7 @@ function QuestionStep({
             setError(undefined);
           }}
           onChoose={choose}
-          onSubmit={next}
+          onSubmit={locked ? () => undefined : next}
           {...(error === undefined ? {} : { errorId: `${inputId}-error` })}
           context={{ definition: session.form.definition, data: part?.data ?? {} }}
           options={availableOptions(
@@ -446,11 +487,19 @@ function QuestionStep({
             field,
             part?.data ?? {},
             (other) => latestSealed(session.questionnaire, other)?.data,
+            held,
           )}
         />
         {clearable && (
           <p className="clear-choice">
-            <button type="button" className="link" onClick={clear}>
+            <button
+              type="button"
+              className="link"
+              onClick={(event) => {
+                keepFocus(event.currentTarget);
+                clear();
+              }}
+            >
               Auswahl aufheben
             </button>
           </p>
@@ -461,15 +510,15 @@ function QuestionStep({
             {field.quickAnswers
               .filter((quick) => quick.value !== null || !step.required)
               .map((quick) => (
-                <button key={quick.label} type="button" onClick={() => quickAnswer(quick.value)}>
+                <button key={quick.label} type="button" onClick={() => chooseQuick(quick.value)}>
                   {quick.label}
                 </button>
               ))}
           </div>
         )}
         {error !== undefined && (
-          <p className="field-error" role="alert" id={`${inputId}-error`}>
-            {error}
+          <p ref={message} className="field-error" role="alert" id={`${inputId}-error`}>
+            {error.text}
           </p>
         )}
         {step.state === 'deferred' && empty && (
@@ -485,7 +534,7 @@ function QuestionStep({
         onSkip={() => leave(skipToMissing)}
         {...(empty && step.state !== 'deferred' ? { onDefer: putBack } : {})}
         deferSlot={step.state !== 'deferred'}
-        nextDisabled={step.required && empty && step.state !== 'deferred'}
+        nextDisabled={locked}
       />
     </Card>
   );
@@ -500,6 +549,7 @@ function SummaryStep({
   onSign,
   onSaveInterim,
 }: Props & Steps) {
+  const keepFocus = useCardFocus();
   const summary = summaryOf(session);
   const role = session.role;
   const definition = session.form.definition;
@@ -537,8 +587,9 @@ function SummaryStep({
       {(summary.missingRequired.length > 0 ||
         summary.missingNotices.length > 0 ||
         summary.dateOrder.length > 0) && (
-        // Everything that keeps the part from being signed, in one place at the top (test report
-        // 2026-11-06: an unconfirmed notice further down was not found).
+        // Missing answers, unconfirmed notices and dates out of order, in one place at the top (test
+        // report 2026-11-06: an unconfirmed notice further down was not found). A date outside the
+        // validity and a special case also block signing; each has its own banner.
         <div className="skipped missing" role="group" aria-label="Fehlende Pflichtangaben">
           <p>
             <strong>Das fehlt noch, bevor Sie abschließen können:</strong>
@@ -646,10 +697,11 @@ function SummaryStep({
                 <button
                   type="button"
                   className="link"
-                  onClick={() => {
+                  onClick={(event) => {
+                    keepFocus(event.currentTarget);
                     const result = leaveEmpty(session, id);
                     if (result.ok) onSession(result.session);
-                    else onBanner({ tone: 'error', text: result.message });
+                    else onBanner({ tone: 'error', text: result.message, reveal: true });
                   }}
                 >
                   leer lassen
@@ -677,28 +729,31 @@ function SummaryStep({
           <div key={section.id} className="summary-section">
             <h3>{section.title}</h3>
             <dl>
-              {own.map((field) => (
-                <div key={field.id} className="summary-row">
-                  <dt>{field.label}</dt>
-                  <dd>{displayValue(field, part.data[field.id])}</dd>
-                  <dd>
-                    {fixed.has(field.id) ? (
-                      <span className="muted">festgelegt von: {fixed.get(field.id)}</span>
-                    ) : (
-                      <button
-                        type="button"
-                        className="link"
-                        onClick={() => onSession(editFromSummary(session, field.id))}
-                      >
-                        ändern
-                      </button>
-                    )}
-                    {!fixed.has(field.id) && presetLabel(session, field.id) !== undefined && (
-                      <span className="muted"> ({presetLabel(session, field.id)})</span>
-                    )}
-                  </dd>
-                </div>
-              ))}
+              {own.map((field) => {
+                const preset = fixed.has(field.id)
+                  ? undefined
+                  : presetLabel(session, field.id, fields);
+                return (
+                  <div key={field.id} className="summary-row">
+                    <dt>{field.label}</dt>
+                    <dd>{displayValue(field, part.data[field.id])}</dd>
+                    <dd>
+                      {fixed.has(field.id) ? (
+                        <span className="muted">festgelegt von: {fixed.get(field.id)}</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={() => onSession(editFromSummary(session, field.id))}
+                        >
+                          ändern
+                        </button>
+                      )}
+                      {preset !== undefined && <span className="muted"> ({preset})</span>}
+                    </dd>
+                  </div>
+                );
+              })}
             </dl>
           </div>
         );
@@ -737,9 +792,11 @@ function SummaryStep({
                 Legen Sie diesen Link als Lesezeichen an. Er beginnt beim nächsten Mal gleich einen
                 neuen Fragebogen „{definition.title}“, und diese Angaben sind dann schon
                 eingetragen: {ownLabels.join(', ')}.
-                {fromOthers > 0
-                  ? ` Weitere ${String(fromOthers)} Angaben aus Ihrem bisherigen Link bleiben erhalten.`
-                  : ''}{' '}
+                {fromOthers === 1
+                  ? ' Eine weitere Angabe aus Ihrem bisherigen Link bleibt erhalten.'
+                  : fromOthers > 0
+                    ? ` Weitere ${String(fromOthers)} Angaben aus Ihrem bisherigen Link bleiben erhalten.`
+                    : ''}{' '}
                 {`Der Link enthält nur Angaben aus dem Teil „${partLabel}“.`}
               </p>
               <MasterDataLink url={`${location.href.split('#')[0] ?? ''}${link.fragment}`} />

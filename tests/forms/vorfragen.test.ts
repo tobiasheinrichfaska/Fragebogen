@@ -108,6 +108,14 @@ describe('pre-questions and exclusions', () => {
       agBefristetBis: '08.11.2026',
     });
     expect(excluded(week)).toEqual([]);
+    const household = employer({
+      agPrivathaushalt: true,
+      agBeschaeftigungsbeginn: '02.11.2026',
+      agBeschaeftigungsart: 'kurzfristig',
+      agBefristet: true,
+      agBefristetBis: '04.11.2026',
+    });
+    expect(activeExclusions(household, definition).map((e) => e.id)).toEqual(['haushaltsscheck']);
   });
 
   it('excludes the person answers Nebenerwerbslandwirt and FELEG', () => {

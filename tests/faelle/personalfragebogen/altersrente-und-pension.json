@@ -1,0 +1,2590 @@
+{
+  "titel": "Altersrente, Auslandsrente und Pension neben einer Beschäftigung",
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Studentin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Rentnerin mit Altersvollrente": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1957-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Rentnerin vor der Regelaltersgrenze": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1963-01-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll"
+      }
+    },
+    "Pensionärin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1962-06-06",
+        "status": "ruhestand",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "beamtBeihilfe": true,
+        "rvVerzicht": "nein"
+      }
+    },
+    "Pensionärin mit vorgezogener Altersvollrente": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1962-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "privat",
+        "versorgungswerk": "nein",
+        "rentenart": "altersvoll",
+        "rvVerzicht": "nein",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "beamtBeihilfe": true
+      }
+    },
+    "Pensionärin mit Altersrente des Versorgungswerks": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1962-05-17",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "befreit",
+        "bezugPension": true,
+        "pensionArt": "alter",
+        "pensionSeit": "2024-06-01",
+        "rentenart": "versorgungswerkAlter",
+        "renteSeit": "2025-06-01",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Rentnerin mit Altersrente des Versorgungswerks": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1955-01-01",
+        "status": "ruhestand",
+        "bezugRente": true,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "befreit",
+        "rentenart": "versorgungswerkAlter",
+        "rvVerzicht": "nein"
+      }
+    },
+    "Feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Werkstudententätigkeit, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "Werkstudententätigkeit in den Ferien": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-10",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2800.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": true,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "38.00",
+        "agBav": "keine",
+        "agNurSemesterferien": true,
+        "agBefristetBis": "2026-10-14"
+      }
+    },
+    "Freiwilliges Praktikum": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-RP-01",
+      "titel": "Rente aus dem Ausland: Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 2 SGB V; § 28 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Rente aus dem Ausland (Altersvollrente). Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Eine Altersvollrente oder eine volle Erwerbsminderungsrente aus dem Ausland kann das Krankengeld ausschließen (KV 3, prüfen); eine andere Rente ändert nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "rentenart": "ausland",
+            "auslandsrenteArt": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Art der ausländischen Rente wurde nicht gefragt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-02",
+      "titel": "Rente aus dem Ausland: Rente wegen voller Erwerbsminderung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 2 SGB V; § 28 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Rente aus dem Ausland (volle Erwerbsminderung). Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Eine Altersvollrente oder eine volle Erwerbsminderungsrente aus dem Ausland kann das Krankengeld ausschließen (KV 3, prüfen); eine andere Rente ändert nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "rentenart": "ausland",
+            "auslandsrenteArt": "emVoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3101",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Art der ausländischen Rente wurde nicht gefragt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-03",
+      "titel": "Rente aus dem Ausland: andere Art",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 2 SGB V; § 28 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Rente aus dem Ausland (andere Art). Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Eine Altersvollrente oder eine volle Erwerbsminderungsrente aus dem Ausland kann das Krankengeld ausschließen (KV 3, prüfen); eine andere Rente ändert nichts.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "rentenart": "ausland",
+            "auslandsrenteArt": "andere"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-04",
+      "titel": "Rente aus dem Ausland: Art unbekannt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 2 SGB V; § 28 SGB III"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Rente aus dem Ausland (Art unbekannt). Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Eine Altersvollrente oder eine volle Erwerbsminderungsrente aus dem Ausland kann das Krankengeld ausschließen (KV 3, prüfen); eine andere Rente ändert nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "rentenart": "ausland",
+            "auslandsrenteArt": "unbekannt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "1111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-05",
+      "titel": "Pension wegen Alters neben einer vorgezogenen Altersvollrente: versicherungspflichtige Stelle",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert. Bezieht eine Altersvollrente. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Schon die Pension wegen Alters macht rentenversicherungsfrei (RV 3, im Minijob 5), auch vor der Regelaltersgrenze; ein Verzicht führt zu 120 und RV 1.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit vorgezogener Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-06",
+      "titel": "Pension wegen Alters neben einer vorgezogenen Altersvollrente: Minijob",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert. Bezieht eine Altersvollrente. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Schon die Pension wegen Alters macht rentenversicherungsfrei (RV 3, im Minijob 5), auch vor der Regelaltersgrenze; ein Verzicht führt zu 120 und RV 1.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit vorgezogener Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-07",
+      "titel": "Pension wegen Alters neben einer vorgezogenen Altersvollrente: Beratung zum Verzicht gewünscht",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert. Bezieht eine Altersvollrente. Bezieht eine Pension wegen Alters, mit Beihilfe. Wünscht Beratung zum Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Schon die Pension wegen Alters macht rentenversicherungsfrei (RV 3, im Minijob 5), auch vor der Regelaltersgrenze; ein Verzicht führt zu 120 und RV 1.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit vorgezogener Altersvollrente",
+          "antworten": {
+            "rvVerzicht": "beratung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-08",
+      "titel": "Pension wegen Alters neben einer vorgezogenen Altersvollrente: mit Verzicht auf die Rentenversicherungsfreiheit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert. Bezieht eine Altersvollrente. Bezieht eine Pension wegen Alters, mit Beihilfe. Verzichtet auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Schon die Pension wegen Alters macht rentenversicherungsfrei (RV 3, im Minijob 5), auch vor der Regelaltersgrenze; ein Verzicht führt zu 120 und RV 1.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit vorgezogener Altersvollrente",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-09",
+      "titel": "Pension wegen Alters neben einer vorgezogenen Altersvollrente: Regelaltersgrenze laut Angabe noch nicht erreicht: kein Zweifel daraus",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1961, privat krankenversichert. Bezieht eine Altersvollrente. Bezieht eine Pension wegen Alters, mit Beihilfe. Regelaltersgrenze erreicht laut Angabe: nein. Kein Verzicht auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Schon die Pension wegen Alters macht rentenversicherungsfrei (RV 3, im Minijob 5), auch vor der Regelaltersgrenze; ein Verzicht führt zu 120 und RV 1.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit vorgezogener Altersvollrente",
+          "antworten": {
+            "geburtsdatum": "1961-05-17",
+            "ragErreicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-10",
+      "titel": "Pension wegen Alters neben einer vorgezogenen Altersvollrente: für das Versorgungswerk befreit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersvollrente. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Schon die Pension wegen Alters macht rentenversicherungsfrei (RV 3, im Minijob 5), auch vor der Regelaltersgrenze; ein Verzicht führt zu 120 und RV 1.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit vorgezogener Altersvollrente",
+          "antworten": {
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Befreiung für das Versorgungswerk ging der Freiheit wegen der Pension vor.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0010",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-11",
+      "titel": "Altersrente neben einer Beschäftigung: nach der Regelaltersgrenze, Minijob mit 700 €",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1957, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 700 € im Monat, 18 Wochenstunden. Ist die Beschäftigung kein Minijob, gilt neben einer Altersvollrente oder Pension wegen Alters 119 (rentenversicherungsfrei) oder 120, nicht 101.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "101 statt 119 oder 120 wurde vorgeschlagen, oder es wurde ohne Grund eine Prüfung verlangt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-12",
+      "titel": "Altersrente neben einer Beschäftigung: mit einem anderen Minijob über der Grenze",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1957, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Daneben: Minijob mit 400 € im Monat seit 01.02.2025. Als Minijob vorgesehen ab 01.03.2026, 400 € im Monat, 18 Wochenstunden. Ist die Beschäftigung kein Minijob, gilt neben einer Altersvollrente oder Pension wegen Alters 119 (rentenversicherungsfrei) oder 120, nicht 101.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Laden",
+                "jobArt": "minijob",
+                "jobSeit": "2025-02-01",
+                "jobEntgeltMonat": "400.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "101 statt 119 oder 120 wurde vorgeschlagen, oder es wurde ohne Grund eine Prüfung verlangt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-13",
+      "titel": "Altersrente neben einer Beschäftigung: versicherungspflichtig gewählt, mit einem Minijob zusammengerechnet",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1957, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Daneben: Minijob mit 400 € im Monat seit 01.02.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 400 € im Monat, 18 Wochenstunden. Ist die Beschäftigung kein Minijob, gilt neben einer Altersvollrente oder Pension wegen Alters 119 (rentenversicherungsfrei) oder 120, nicht 101.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Laden",
+                "jobArt": "minijob",
+                "jobSeit": "2025-02-01",
+                "jobEntgeltMonat": "400.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "101 statt 119 oder 120 wurde vorgeschlagen, oder es wurde ohne Grund eine Prüfung verlangt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-14",
+      "titel": "Altersrente neben einer Beschäftigung: mit Verzicht auf die Rentenversicherungsfreiheit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1957, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Verzichtet auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 700 € im Monat, 18 Wochenstunden. Ist die Beschäftigung kein Minijob, gilt neben einer Altersvollrente oder Pension wegen Alters 119 (rentenversicherungsfrei) oder 120, nicht 101.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "101 statt 119 oder 120 wurde vorgeschlagen, oder es wurde ohne Grund eine Prüfung verlangt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "3121",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-15",
+      "titel": "Altersrente neben einer Beschäftigung: vor der Regelaltersgrenze",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 10.06.1962, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Als Minijob vorgesehen ab 01.03.2026, 700 € im Monat, 18 Wochenstunden. Ist die Beschäftigung kein Minijob, gilt neben einer Altersvollrente oder Pension wegen Alters 119 (rentenversicherungsfrei) oder 120, nicht 101.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-06-10"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "101 statt 119 oder 120 wurde vorgeschlagen, oder es wurde ohne Grund eine Prüfung verlangt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "3111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-16",
+      "titel": "Altersrente neben einer Beschäftigung: vor der Regelaltersgrenze, versicherungspflichtig gewählt, zusammengerechnet",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 10.06.1962, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Daneben: Minijob mit 400 € im Monat seit 01.02.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 400 € im Monat, 18 Wochenstunden. Ist die Beschäftigung kein Minijob, gilt neben einer Altersvollrente oder Pension wegen Alters 119 (rentenversicherungsfrei) oder 120, nicht 101.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-06-10",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Laden",
+                "jobArt": "minijob",
+                "jobSeit": "2025-02-01",
+                "jobEntgeltMonat": "400.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "101 statt 119 oder 120 wurde vorgeschlagen, oder es wurde ohne Grund eine Prüfung verlangt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "3111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-17",
+      "titel": "Altersrente neben einer Beschäftigung: vor der Regelaltersgrenze, für das Versorgungswerk befreit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 10.06.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersvollrente. Als Minijob vorgesehen ab 01.03.2026, 700 € im Monat, 18 Wochenstunden. Ist die Beschäftigung kein Minijob, gilt neben einer Altersvollrente oder Pension wegen Alters 119 (rentenversicherungsfrei) oder 120, nicht 101.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1962-06-10",
+            "versorgungswerk": "befreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3011",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-18",
+      "titel": "Altersrente neben einer Beschäftigung: Pension wegen Alters mit Beihilfe",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1957, privat krankenversichert. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 700 € im Monat, 18 Wochenstunden. Ist die Beschäftigung kein Minijob, gilt neben einer Altersvollrente oder Pension wegen Alters 119 (rentenversicherungsfrei) oder 120, nicht 101.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "geburtsdatum": "1957-05-17"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0320",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "101 statt 119 oder 120 wurde vorgeschlagen, oder es wurde ohne Grund eine Prüfung verlangt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "0320",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-19",
+      "titel": "Altersrente neben einer Beschäftigung: bis zur Grenze bleibt es beim Minijob",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1957, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Ist die Beschäftigung kein Minijob, gilt neben einer Altersvollrente oder Pension wegen Alters 119 (rentenversicherungsfrei) oder 120, nicht 101.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-20",
+      "titel": "Altersrente neben einer Beschäftigung: klar darüber, mit einem Minijob daneben: ohne Prüfung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1957, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Daneben: Minijob mit 400 € im Monat seit 01.02.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden. Ist die Beschäftigung kein Minijob, gilt neben einer Altersvollrente oder Pension wegen Alters 119 (rentenversicherungsfrei) oder 120, nicht 101.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersvollrente",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Laden",
+                "jobArt": "minijob",
+                "jobSeit": "2025-02-01",
+                "jobEntgeltMonat": "400.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "1200.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Eine Prüfung wurde verlangt, obwohl nichts zweifelhaft ist.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "119",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-21",
+      "titel": "Altersrente neben einer Beschäftigung: ohne Rente",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2"
+      },
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Als Minijob vorgesehen ab 01.03.2026, 700 € im Monat, 18 Wochenstunden. Ist die Beschäftigung kein Minijob, gilt neben einer Altersvollrente oder Pension wegen Alters 119 (rentenversicherungsfrei) oder 120, nicht 101.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-22",
+      "titel": "Altersrente im Studium: Vollrente vor der Regelaltersgrenze, Werkstudent mit 30 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 05.05.1963, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 30 Wochenstunden in der Vorlesungszeit. Gilt die Werkstudentenregel nicht, zählt die Altersrente: 119 oder 120 statt 101. Gilt sie, bleibt es bei 106.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1963-05-05",
+            "bezugRente": true,
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agVorlesungszeitStunden": "30.00",
+            "agRandzeiten": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Altersrente blieb bei der Personengruppe unbeachtet, oder ein Zweifel wurde nicht genannt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-23",
+      "titel": "Altersrente im Studium: Vollrente vor der Regelaltersgrenze, freiwilliges Praktikum mit 30 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 05.05.1963, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Freiwilliges Praktikum ab 01.03.2026 bis 31.12.2026, 1.200 € im Monat, 30 Wochenstunden in der Vorlesungszeit. Gilt die Werkstudentenregel nicht, zählt die Altersrente: 119 oder 120 statt 101. Gilt sie, bleibt es bei 106.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1963-05-05",
+            "bezugRente": true,
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Freiwilliges Praktikum",
+          "antworten": {
+            "agVorlesungszeitStunden": "30.00",
+            "agRandzeiten": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Altersrente blieb bei der Personengruppe unbeachtet, oder ein Zweifel wurde nicht genannt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-24",
+      "titel": "Altersrente im Studium: Vollrente nach der Regelaltersgrenze, Werkstudent mit 30 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 05.05.1955, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Kein Verzicht auf die Rentenversicherungsfreiheit. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 30 Wochenstunden in der Vorlesungszeit. Gilt die Werkstudentenregel nicht, zählt die Altersrente: 119 oder 120 statt 101. Gilt sie, bleibt es bei 106.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1955-05-05",
+            "bezugRente": true,
+            "rentenart": "altersvoll",
+            "rvVerzicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agVorlesungszeitStunden": "30.00",
+            "agRandzeiten": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Altersrente blieb bei der Personengruppe unbeachtet, oder ein Zweifel wurde nicht genannt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-25",
+      "titel": "Altersrente im Studium: Altersrente des Versorgungswerks, Promotion",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in der Promotion, geboren am 05.05.1955, gesetzlich krankenversichert. Bezieht eine Altersrente eines Versorgungswerks. Kein Verzicht auf die Rentenversicherungsfreiheit. Werkstudententätigkeit ab 01.03.2026, 3.000 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Gilt die Werkstudentenregel nicht, zählt die Altersrente: 119 oder 120 statt 101. Gilt sie, bleibt es bei 106.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1955-05-05",
+            "bezugRente": true,
+            "studienArt": "promotion",
+            "rentenart": "versorgungswerkAlter",
+            "rvVerzicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "3000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Altersrente blieb bei der Personengruppe unbeachtet, oder ein Zweifel wurde nicht genannt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "106",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0300",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-26",
+      "titel": "Altersrente im Studium: Altersrente des Versorgungswerks, Urlaubssemester, Verzicht",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 05.05.1955, im Urlaubssemester, gesetzlich krankenversichert. Bezieht eine Altersrente eines Versorgungswerks. Verzichtet auf die Rentenversicherungsfreiheit. Werkstudententätigkeit ab 01.03.2026, 3.000 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Gilt die Werkstudentenregel nicht, zählt die Altersrente: 119 oder 120 statt 101. Gilt sie, bleibt es bei 106.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1955-05-05",
+            "bezugRente": true,
+            "urlaubssemester": true,
+            "rentenart": "versorgungswerkAlter",
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "3000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3121",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Altersrente blieb bei der Personengruppe unbeachtet, oder ein Zweifel wurde nicht genannt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "106",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-27",
+      "titel": "Altersrente im Studium: mehr als 25 Fachsemester",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 05.05.1955, 30. Fachsemester, gesetzlich krankenversichert. Bezieht eine Altersrente eines Versorgungswerks. Kein Verzicht auf die Rentenversicherungsfreiheit. Werkstudententätigkeit ab 01.03.2026, 3.000 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Gilt die Werkstudentenregel nicht, zählt die Altersrente: 119 oder 120 statt 101. Gilt sie, bleibt es bei 106.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1955-05-05",
+            "bezugRente": true,
+            "fachsemester": "30",
+            "rentenart": "versorgungswerkAlter",
+            "rvVerzicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "3000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3321",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Altersrente blieb bei der Personengruppe unbeachtet, oder ein Zweifel wurde nicht genannt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "101",
+                "pruefen": true
+              },
+              "beitragsgruppen": {
+                "wert": "3321",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-28",
+      "titel": "Altersrente im Studium: Vollrente vor der Regelaltersgrenze, duales Studium",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin (berufsbegleitend oder dual), geboren am 05.05.1963, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Gilt die Werkstudentenregel nicht, zählt die Altersrente: 119 oder 120 statt 101. Gilt sie, bleibt es bei 106.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1963-05-05",
+            "bezugRente": true,
+            "studienArt": "dual",
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Altersrente blieb bei der Personengruppe unbeachtet, oder ein Zweifel wurde nicht genannt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "106",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-29",
+      "titel": "Altersrente im Studium: mehr als 26 Wochen über 20 Stunden",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 05.05.1963, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Vom 15.07.2025 bis 28.02.2026 schon 25.00 Wochenstunden gearbeitet, außerhalb der Ferien. Werkstudententätigkeit nur in den Semesterferien ab 10.07.2026 bis 14.10.2026, 2.800 € im Monat, 38 Wochenstunden (Vollzeit). Gilt die Werkstudentenregel nicht, zählt die Altersrente: 119 oder 120 statt 101. Gilt sie, bleibt es bei 106.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1963-05-05",
+            "bezugRente": true,
+            "ueber20hJahr": true,
+            "ueber20hZeiten": [
+              {
+                "rowId": "r1",
+                "ueber20hVon": "2025-07-15",
+                "ueber20hBis": "2026-02-28",
+                "ueber20hStunden": "25.00",
+                "ueber20hFerien": false
+              }
+            ],
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit in den Ferien"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Die Altersrente blieb bei der Personengruppe unbeachtet, oder ein Zweifel wurde nicht genannt.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "106",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0100",
+                "pruefen": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-30",
+      "titel": "Altersrente im Studium: als versicherungspflichtig vorgesehen, Stunden unbekannt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 05.05.1963, gesetzlich krankenversichert. Bezieht eine Altersvollrente. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, Teilzeit, Wochenstunden unbekannt. Gilt die Werkstudentenregel nicht, zählt die Altersrente: 119 oder 120 statt 101. Gilt sie, bleibt es bei 106.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1963-05-05",
+            "bezugRente": true,
+            "rentenart": "altersvoll"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agArbeitszeitmodell": "anderes"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Der Zweifel wurde nicht zur Prüfung gegeben.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "120",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "3111",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RP-31",
+      "titel": "Altersrente im Studium: die Werkstudentenregel gilt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten Tz. A 1.2"
+      },
+      "sachverhalt": "Studentin in Vollzeit, geboren am 05.05.1955, gesetzlich krankenversichert. Bezieht eine Altersrente eines Versorgungswerks. Kein Verzicht auf die Rentenversicherungsfreiheit. Werkstudententätigkeit ab 01.03.2026, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Gilt die Werkstudentenregel nicht, zählt die Altersrente: 119 oder 120 statt 101. Gilt sie, bleibt es bei 106.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "geburtsdatum": "1955-05-05",
+            "bezugRente": true,
+            "rentenart": "versorgungswerkAlter",
+            "rvVerzicht": "nein"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0300",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-32",
+      "titel": "Pension wegen Alters neben einer vorgezogenen Altersvollrente: Befreiung für das Versorgungswerk beantragt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert, Befreiung für ein Versorgungswerk beantragt. Bezieht eine Altersvollrente. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei; ob das Versorgungswerk befreit, ist dann gleich und muss nicht geprüft werden.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit vorgezogener Altersvollrente",
+          "antworten": {
+            "versorgungswerk": "beantragt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-33",
+      "titel": "Pension wegen Alters neben einer vorgezogenen Altersvollrente: Befreiung für das Versorgungswerk nicht beantragt",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert, Mitglied eines Versorgungswerks ohne Befreiung. Bezieht eine Altersvollrente. Bezieht eine Pension wegen Alters, mit Beihilfe. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei; ob das Versorgungswerk befreit, ist dann gleich und muss nicht geprüft werden.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit vorgezogener Altersvollrente",
+          "antworten": {
+            "versorgungswerk": "offen"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0310",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-34",
+      "titel": "Frage nach der Art der Auslandsrente: Rente aus dem Ausland",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Bezieht eine Rente aus dem Ausland. Nach der Art der Rente wird nur bei einer Rente aus dem Ausland gefragt.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "bezugRente": true,
+            "rentenart": "ausland"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["auslandsrenteArt"]
+      }
+    },
+    {
+      "id": "PF-RP-35",
+      "titel": "Keine Frage nach der Art der Auslandsrente: deutsche Altersvollrente",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Bezieht eine Altersvollrente. Nach der Art der Rente wird nur bei einer Rente aus dem Ausland gefragt.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "bezugRente": true,
+            "rentenart": "altersvoll"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["auslandsrenteArt"]
+      }
+    },
+    {
+      "id": "PF-RP-36",
+      "titel": "Keine Frage nach der Art der Auslandsrente: keine Rente",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 50 Abs. 2 SGB V"
+      },
+      "sachverhalt": "Nach der Art der Rente wird nur bei einer Rente aus dem Ausland gefragt.",
+      "antworten": {
+        "person": {
+          "antworten": {
+            "bezugRente": false
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["auslandsrenteArt"]
+      }
+    },
+    {
+      "id": "PF-RP-37",
+      "titel": "Altersvollrente und Versorgungswerk ohne Befreiung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 6 Abs. 1 S. 1 Nr. 1 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 05.05.1955, gesetzlich krankenversichert, Mitglied eines Versorgungswerks ohne Befreiung. Bezieht eine Altersvollrente. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Auch neben der Altersvollrente nennt ein Hinweis die fehlende Befreiung für das Versorgungswerk, weil 119 zweifelhaft sein kann.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin vor der Regelaltersgrenze",
+          "antworten": {
+            "geburtsdatum": "1955-05-05",
+            "versorgungswerk": "offen"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "versorgungswerkOhneBefreiung": true
+        }
+      }
+    },
+    {
+      "id": "PF-RP-38",
+      "titel": "Pension wegen Alters und Altersrente des Versorgungswerks: feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks seit 01.06.2025. Bezieht eine Pension wegen Alters seit 01.06.2024. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-39",
+      "titel": "Pension wegen Alters ohne weitere Rente: feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Pension wegen Alters seit 01.06.2024. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "bezugRente": false
+          },
+          "ohne": ["rentenart", "renteSeit"]
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-40",
+      "titel": "Pension wegen Alters und Altersrente des Versorgungswerks: feste Stelle, privat versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks seit 01.06.2025. Bezieht eine Pension wegen Alters seit 01.06.2024. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-41",
+      "titel": "Pension wegen Alters ohne weitere Rente: feste Stelle, privat versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Pension wegen Alters seit 01.06.2024. Kein Verzicht auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "versorgungswerk": "befreit",
+            "pensionSeit": "2024-06-01"
+          },
+          "ohne": ["beamtBeihilfe"]
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "119",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "3311",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-42",
+      "titel": "Pension wegen Alters und Altersrente des Versorgungswerks: feste Stelle, mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks seit 01.06.2025. Bezieht eine Pension wegen Alters seit 01.06.2024. Verzichtet auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-43",
+      "titel": "Pension wegen Alters ohne weitere Rente: feste Stelle, mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Pension wegen Alters seit 01.06.2024. Verzichtet auf die Rentenversicherungsfreiheit. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "bezugRente": false,
+            "rvVerzicht": "ja"
+          },
+          "ohne": ["rentenart", "renteSeit"]
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "120",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-44",
+      "titel": "Pension wegen Alters und Altersrente des Versorgungswerks: Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks seit 01.06.2025. Bezieht eine Pension wegen Alters seit 01.06.2024. Kein Verzicht auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-45",
+      "titel": "Pension wegen Alters ohne weitere Rente: Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Pension wegen Alters seit 01.06.2024. Kein Verzicht auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "bezugRente": false
+          },
+          "ohne": ["rentenart", "renteSeit"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-46",
+      "titel": "Pension wegen Alters und Altersrente des Versorgungswerks: Minijob, privat versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks seit 01.06.2025. Bezieht eine Pension wegen Alters seit 01.06.2024. Kein Verzicht auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-47",
+      "titel": "Pension wegen Alters ohne weitere Rente: Minijob, privat versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Pension wegen Alters seit 01.06.2024. Kein Verzicht auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "versorgungswerk": "befreit",
+            "pensionSeit": "2024-06-01"
+          },
+          "ohne": ["beamtBeihilfe"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-48",
+      "titel": "Pension wegen Alters und Altersrente des Versorgungswerks: Minijob, mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks seit 01.06.2025. Bezieht eine Pension wegen Alters seit 01.06.2024. Verzichtet auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-49",
+      "titel": "Pension wegen Alters ohne weitere Rente: Minijob, mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Pension wegen Alters seit 01.06.2024. Verzichtet auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "bezugRente": false,
+            "rvVerzicht": "ja"
+          },
+          "ohne": ["rentenart", "renteSeit"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-50",
+      "titel": "Pension wegen Alters und Altersrente des Versorgungswerks: Werkstudententätigkeit mit 500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks seit 01.06.2025. Bezieht eine Pension wegen Alters seit 01.06.2024. Kein Verzicht auf die Rentenversicherungsfreiheit. Werkstudententätigkeit ab 01.03.2026, 500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-51",
+      "titel": "Pension wegen Alters ohne weitere Rente: Werkstudententätigkeit mit 500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Pension wegen Alters seit 01.06.2024. Kein Verzicht auf die Rentenversicherungsfreiheit. Werkstudententätigkeit ab 01.03.2026, 500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "bezugRente": false
+          },
+          "ohne": ["rentenart", "renteSeit"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-52",
+      "titel": "Pension wegen Alters und Altersrente des Versorgungswerks: Werkstudententätigkeit mit 500 €, privat versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks seit 01.06.2025. Bezieht eine Pension wegen Alters seit 01.06.2024. Kein Verzicht auf die Rentenversicherungsfreiheit. Werkstudententätigkeit ab 01.03.2026, 500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "krankenversicherung": "privat"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-53",
+      "titel": "Pension wegen Alters ohne weitere Rente: Werkstudententätigkeit mit 500 €, privat versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, privat krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Pension wegen Alters seit 01.06.2024. Kein Verzicht auf die Rentenversicherungsfreiheit. Werkstudententätigkeit ab 01.03.2026, 500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "versorgungswerk": "befreit",
+            "pensionSeit": "2024-06-01"
+          },
+          "ohne": ["beamtBeihilfe"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0500",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-54",
+      "titel": "Pension wegen Alters und Altersrente des Versorgungswerks: Werkstudententätigkeit mit 500 €, mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks seit 01.06.2025. Bezieht eine Pension wegen Alters seit 01.06.2024. Verzichtet auf die Rentenversicherungsfreiheit. Werkstudententätigkeit ab 01.03.2026, 500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "rvVerzicht": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-55",
+      "titel": "Pension wegen Alters ohne weitere Rente: Werkstudententätigkeit mit 500 €, mit Verzicht",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Pension wegen Alters seit 01.06.2024. Verzichtet auf die Rentenversicherungsfreiheit. Werkstudententätigkeit ab 01.03.2026, 500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Pension wegen Alters macht bereits rentenversicherungsfrei. Die Altersrente des Versorgungswerks ändert daran nichts: mit und ohne sie muss dasselbe herauskommen.",
+      "antworten": {
+        "person": {
+          "wie": "Pensionärin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "bezugRente": false,
+            "rvVerzicht": "ja"
+          },
+          "ohne": ["rentenart", "renteSeit"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudententätigkeit, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RP-56",
+      "titel": "Altersrente des Versorgungswerks ohne Pension: Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 5 Abs. 4 S. 1 Nr. 2 SGB VI"
+      },
+      "sachverhalt": "Im Ruhestand, geboren am 17.05.1962, gesetzlich krankenversichert, für ein Versorgungswerk von der Rentenversicherung befreit. Bezieht eine Altersrente eines Versorgungswerks seit 01.06.2025. Kein Verzicht auf die Rentenversicherungsfreiheit. Als Minijob vorgesehen ab 01.03.2026, 500 € im Monat, 18 Wochenstunden. Ohne die Pension kommt es auf die Altersgrenze des Versorgungswerks an; das ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Rentnerin mit Altersrente des Versorgungswerks",
+          "antworten": {
+            "geburtsdatum": "1962-05-17",
+            "bezugPension": false,
+            "renteSeit": "2025-06-01"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6000",
+            "pruefen": true
+          }
+        }
+      }
+    }
+  ]
+}

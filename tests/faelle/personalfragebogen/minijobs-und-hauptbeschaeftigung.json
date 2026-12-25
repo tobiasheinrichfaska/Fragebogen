@@ -1,0 +1,1324 @@
+{
+  "titel": "Zusammenrechnung mit anderen Beschäftigungen",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 8 Abs. 2 SGB IV; Geringfügigkeits-Richtlinien 2026, B 2.2.2"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "mit Hauptbeschäftigung und Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "2400.00"
+          },
+          {
+            "rowId": "r2",
+            "jobArbeitgeber": "Betrieb 2",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "300.00"
+          }
+        ]
+      }
+    },
+    "Studentin mit Hauptbeschäftigung und Minijob": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": true,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "weitereJobs": [
+          {
+            "rowId": "r1",
+            "jobArbeitgeber": "Betrieb 1",
+            "jobArt": "svpflichtig",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "6300.00"
+          },
+          {
+            "rowId": "r2",
+            "jobArbeitgeber": "Betrieb 2",
+            "jobArt": "minijob",
+            "jobSeit": "2025-01-01",
+            "jobEntgeltMonat": "150.00"
+          }
+        ]
+      }
+    },
+    "Teilzeitstelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "minijob",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe bis Dezember, 400 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "400.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-12-31",
+        "agKurzfristigArbeitstage": "100",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-12-31"
+      }
+    },
+    "Werkstudentenjob, 400 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "400.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "beides",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "8.00",
+        "agBavVertraege": [
+          {
+            "rowId": "r1",
+            "bavWeg": "direktversicherung",
+            "bavBeitrag": "50.00"
+          }
+        ]
+      }
+    },
+    "freiwilliges Praktikum, 400 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "400.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ZR-01",
+      "titel": "Zweiter Minijob: 500 € und 400 €",
+      "sachverhalt": "Zusammen 900 € liegen über der Geringfügigkeitsgrenze. Die Begründung nennt die Summe und nicht das eigene Entgelt.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "400.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true,
+            "nennt": ["§ 8 Abs. 2 SGB IV", "900,00 €"]
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["übersteigt die Geringfügigkeitsgrenze oder fehlt"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-02",
+      "titel": "„Minijob“ mit 700 €",
+      "sachverhalt": "Hier ist das eigene Entgelt der Grund: Es übersteigt die Geringfügigkeitsgrenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "nennt": ["übersteigt die Geringfügigkeitsgrenze"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-03",
+      "titel": "Zweiter Minijob mit offener Entgeltumwandlung",
+      "sachverhalt": "Der Betrag, der in die Direktversicherung umgewandelt wird, fehlt. Zusammengerechnet wird trotzdem: 500 € und 500 € sind kein Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBav": "beides",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "50.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-04",
+      "titel": "Weiterer Minijob neben einer Hauptbeschäftigung, Entgeltumwandlung offen",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 8 Abs. 2 SGB IV; § 27 Abs. 2 SGB III"
+      },
+      "sachverhalt": "Der Betrag, der in die Direktversicherung umgewandelt wird, fehlt. Ein anderer Minijob bestand schon länger; dieser zweite wird mit der Hauptbeschäftigung zusammengerechnet.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agBav": "beides",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "50.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-05",
+      "titel": "Werkstudentin mit zwei Jobs zu je 400 €, Entgeltumwandlung offen",
+      "sachverhalt": "Der Betrag, der in die Direktversicherung umgewandelt wird, fehlt. Beide Jobs zusammen sind kein Minijob; es gilt die Werkstudentenregel.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "400.00",
+                "jobStundenWoche": "8.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 400 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-06",
+      "titel": "Freiwilliges Praktikum als weiterer Minijob neben einer Hauptbeschäftigung",
+      "sachverhalt": "Der Betrag, der in die Direktversicherung umgewandelt wird, fehlt. Auch ein Praktikum mit 400 € ist als zweiter Minijob neben der Hauptbeschäftigung versicherungspflichtig.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum, 400 €",
+          "antworten": {
+            "agBav": "beides",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "50.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-07",
+      "titel": "Weiterer Minijob neben zwei Hauptbeschäftigungen mit je 4.000 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8; § 6 Abs. 4 SGB V"
+      },
+      "sachverhalt": "Nur zusammen liegen die Hauptbeschäftigungen über der Jahresarbeitsentgeltgrenze. Dann endet die Krankenversicherungspflicht erst mit dem Kalenderjahr: KV 1 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "4000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "4000.00"
+              },
+              {
+                "rowId": "r3",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true,
+            "nennt": ["Kalenderjahr"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-08",
+      "titel": "Weiterer Minijob neben einer Hauptbeschäftigung mit 8.000 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8, Beispiele 25 und 26"
+      },
+      "sachverhalt": "Die Hauptbeschäftigung liegt allein über der Jahresarbeitsentgeltgrenze: Der weitere Minijob ist krankenversicherungsfrei.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "8000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-09",
+      "titel": "Weiterer Minijob neben 7.000 € im Hauptberuf, „Minijob“ genannt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+      },
+      "sachverhalt": "Hauptberuf über der Jahresarbeitsentgeltgrenze, ein anderer Minijob war zuerst da: nur Rentenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "7000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "150.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-10",
+      "titel": "Derselbe Job, „Aushilfe“ genannt, aber zu lang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+      },
+      "sachverhalt": "Als Aushilfe bis Dezember geplant ist er nicht kurzfristig. Das Ergebnis ist dasselbe wie beim „Minijob“; die Begründung spricht nicht von einem Entgelt über der Geringfügigkeitsgrenze.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "7000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "150.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis Dezember, 400 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["mit einem Entgelt über der Geringfügigkeitsgrenze"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-11",
+      "titel": "Derselbe Job, „freiwilliges Praktikum“ genannt",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+      },
+      "sachverhalt": "Auch als Praktikum gelten dieselben Beitragsgruppen.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "7000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "150.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum, 400 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-12",
+      "titel": "Weiterer Minijob hebt 6.300 € im Hauptberuf über die Jahresarbeitsentgeltgrenze",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+      },
+      "sachverhalt": "Erst mit diesem Minijob ist die Grenze überschritten: zunächst krankenversicherungspflichtig, „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "150.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-13",
+      "titel": "Derselbe Job, „Aushilfe“ genannt, aber zu lang",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+      },
+      "sachverhalt": "Dasselbe Ergebnis wie beim „Minijob“.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "6300.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "150.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis Dezember, 400 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-14",
+      "titel": "Studentin mit 6.300 € im Hauptberuf und weiterem Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "DEÜV Anlage 16"
+      },
+      "sachverhalt": "Die Werkstudentenregel lässt in der Krankenversicherung nur 0 zu; die Personengruppe 106 kennt nichts anderes.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Hauptbeschäftigung und Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-15",
+      "titel": "Studentin mit 6.300 € im Hauptberuf und einer zu langen Aushilfe",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "DEÜV Anlage 16"
+      },
+      "sachverhalt": "Dasselbe Ergebnis wie beim „Minijob“.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit Hauptbeschäftigung und Minijob"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe bis Dezember, 400 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-16",
+      "titel": "Zweiter Minijob neben einer Ausbildung bei einem anderen Arbeitgeber",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 2 SGB III"
+      },
+      "sachverhalt": "Beide Minijobs zusammen (900 €) sind versicherungspflichtig. In der Arbeitslosenversicherung bleibt dieser frei, weil die Ausbildung die Hauptbeschäftigung ist; „prüfen“, weil die Ausbildung nur als Status genannt ist.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "status": "ausbildungAnderswo",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "400.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true,
+            "nennt": ["Hauptbeschäftigung", "(§ 27 Abs. 2 SGB III"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-17",
+      "titel": "Zwei Minijobs am selben Tag begonnen, daneben eine Hauptbeschäftigung",
+      "sachverhalt": "Nur der zuerst aufgenommene Minijob bleibt frei. Beide beginnen am 01.03.2026: 109 mit „prüfen“, die Reihenfolge ist zu klären.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Firma 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Firma 2",
+                "jobArt": "minijob",
+                "jobSeit": "2026-03-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true,
+            "nennt": ["beginnt am selben Tag"]
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["der zuerst aufgenommene Minijob; er"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-18",
+      "titel": "Der andere Minijob beginnt einen Tag später",
+      "sachverhalt": "Dieser Minijob war der erste neben der Hauptbeschäftigung: 109, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Firma 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Firma 2",
+                "jobArt": "minijob",
+                "jobSeit": "2026-03-02",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-19",
+      "titel": "Der andere Minijob begann einen Tag früher",
+      "sachverhalt": "Der andere war zuerst da; dieser wird mit der Hauptbeschäftigung zusammengerechnet.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Firma 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Firma 2",
+                "jobArt": "minijob",
+                "jobSeit": "2026-02-28",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-20",
+      "titel": "Minijob seit 2020, jetzt nur geändert; der andere Minijob begann 2024",
+      "sachverhalt": "Es zählt der Ersteintritt, nicht der Tag der Änderung: Dieser Minijob war der erste. Ob er immer ein Minijob war, fragt der Fragebogen nicht, deshalb „prüfen“ mit beiden Tagen.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2015-01-01",
+                "jobEntgeltMonat": "2400.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2020-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true,
+            "nennt": ["01.01.2020", "01.03.2026"]
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-21",
+      "titel": "Minijob seit 2025, jetzt nur geändert; der andere Minijob begann 2024",
+      "sachverhalt": "Auch nach dem Ersteintritt ist er der zweite: versicherungspflichtig. Der Ersteintritt wird nicht als Grund genannt.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2015-01-01",
+                "jobEntgeltMonat": "2400.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2025-01-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Ersteintritt"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-22",
+      "titel": "1.500 € neben einem Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Rundschreiben Übergangsbereich, Tz. 4.2.2"
+      },
+      "sachverhalt": "Der eine Minijob neben der Hauptbeschäftigung zählt nicht mit: Übergangsbereich, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "400.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-23",
+      "titel": "1.500 € neben einem Beamtenverhältnis",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Rundschreiben Übergangsbereich, Tz. 4.2.2"
+      },
+      "sachverhalt": "Die Besoldung zählt nicht mit: Übergangsbereich, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "beamter",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "3000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-24",
+      "titel": "1.500 € neben 300 € in einer versicherungspflichtigen Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Rundschreiben Übergangsbereich, Tz. 4.2.2"
+      },
+      "sachverhalt": "Das andere Entgelt zählt mit; zusammen bleiben es unter 2.000 €. Das Kennzeichen ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-25",
+      "titel": "1.500 € neben zwei Minijobs",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Rundschreiben Übergangsbereich, Tz. 4.2.2"
+      },
+      "sachverhalt": "Der zweite Minijob zählt mit: Das Kennzeichen ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArt": "minijob",
+                "jobSeit": "2024-01-01",
+                "jobEntgeltMonat": "200.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "250.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-26",
+      "titel": "1.700 € neben Minijobs mit 420 € und 500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Rundschreiben Übergangsbereich, Tz. 4.2.2"
+      },
+      "sachverhalt": "Erst mit dem zweiten Minijob (500 €) liegt die Summe über 2.000 €: kein Übergangsbereich. Die Begründung nennt den mitgerechneten Betrag.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "420.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle",
+          "antworten": {
+            "agMonatsentgelt": "1700.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false,
+            "nennt": ["500,00 €"]
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Arbeitsentgelt über 2.000 €"]
+        }
+      }
+    },
+    {
+      "id": "PF-ZR-27",
+      "titel": "Weiterer Minijob mit 300 € neben 3.000 € im Hauptberuf",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Rundschreiben Übergangsbereich, Tz. 4.2.2"
+      },
+      "sachverhalt": "Zusammen mit dem Hauptberuf liegt das Entgelt über 2.000 €: kein Übergangsbereich. Die Begründung nennt den mitgerechneten Betrag.",
+      "antworten": {
+        "person": {
+          "wie": "mit Hauptbeschäftigung und Minijob",
+          "antworten": {
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "300.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false,
+            "nennt": ["3.000,00 €"]
+          }
+        },
+        "begruendung": {
+          "nenntNicht": ["Arbeitsentgelt über 2.000 €"]
+        }
+      }
+    }
+  ]
+}

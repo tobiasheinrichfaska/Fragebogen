@@ -1,0 +1,1477 @@
+{
+  "titel": "Kurzfristige Aushilfe, Praktikum oder Werkstudentenjob: Wann der Status für Berufsmäßigkeit spricht",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Praktikantin ohne andere Beschäftigung": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Aushilfe ohne andere Beschäftigung": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false
+      }
+    },
+    "Schulabgänger als Aushilfe, Vorhaben Arbeit": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2007-05-17",
+        "status": "schulende",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "planNachSchule": "arbeit"
+      }
+    },
+    "Studienabsolventin als Aushilfe, Status „etwas anderes“": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2001-05-17",
+        "status": "sonstiges",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false,
+        "situationSonstiges": "Studium abgeschlossen, suche meine erste Stelle"
+      }
+    },
+    "Student": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "vorbeschJahr": false
+      }
+    },
+    "Studienbewerberin als Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2006-05-17",
+        "status": "studienbewerber",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false
+      }
+    },
+    "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-06-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agPraktikumArt": "orientierung",
+        "agPraktikumBis": "2026-08-31"
+      }
+    },
+    "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-07-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-08-31",
+        "agKurzfristigArbeitstage": "43",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-08-31"
+      }
+    },
+    "Werkstudentenjob, 01.03. bis 30.04.2026, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agBefristetBis": "2026-04-30"
+      }
+    },
+    "feste Stelle, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage, 1.200 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BS-01",
+      "titel": "Praktikum von drei Monaten, arbeitslos gemeldet",
+      "sachverhalt": "Wer arbeitslos gemeldet ist, arbeitet berufsmäßig. Das freiwillige Praktikum ist deshalb trotz der drei Monate nicht kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Praktikantin ohne andere Beschäftigung",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "praktikumBerufsmaessig": true
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Vorschlag 110 · 0000: 1.3.0 ließ außer Acht, dass die Person berufsmäßig arbeitet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BS-02",
+      "titel": "Praktikum von drei Monaten in der Elternzeit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.4"
+      },
+      "sachverhalt": "Eine Beschäftigung während der Elternzeit einer anderen Stelle ist berufsmäßig, das Praktikum also nicht kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Praktikantin ohne andere Beschäftigung",
+          "antworten": {
+            "elternzeitAnderswo": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Vorschlag 110 · 0000: 1.3.0 ließ außer Acht, dass die Person berufsmäßig arbeitet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BS-03",
+      "titel": "Praktikum von drei Monaten zwischen Schule und Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.2"
+      },
+      "sachverhalt": "Vor einer betrieblichen Ausbildung wird die Beschäftigung berufsmäßig ausgeübt.",
+      "antworten": {
+        "person": {
+          "wie": "Schulabgänger als Aushilfe, Vorhaben Arbeit",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "planNachSchule": "ausbildung"
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Vorschlag 110 · 0000: 1.3.0 ließ außer Acht, dass die Person berufsmäßig arbeitet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BS-04",
+      "titel": "Praktikum von drei Monaten zwischen Schule und Arbeit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.2"
+      },
+      "sachverhalt": "Wer nach der Schule arbeiten will, gehört schon zu den Berufstätigen: nicht kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Schulabgänger als Aushilfe, Vorhaben Arbeit",
+          "antworten": {
+            "artLautVereinbarung": "praktikum"
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Vorschlag 110 · 0000: 1.3.0 ließ außer Acht, dass die Person berufsmäßig arbeitet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BS-05",
+      "titel": "Praktikum von drei Monaten zwischen Schule und Studium",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.2"
+      },
+      "sachverhalt": "Vor einem Studium ist die Beschäftigung nicht berufsmäßig; sie bleibt kurzfristig.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Schulabgänger als Aushilfe, Vorhaben Arbeit",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "planNachSchule": "studium"
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BS-06",
+      "titel": "Praktikum von drei Monaten nach der Schule, Vorhaben offen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.2"
+      },
+      "sachverhalt": "Was nach dem Praktikum kommt, ist offen. Ob es berufsmäßig ist, muss geprüft werden.",
+      "antworten": {
+        "person": {
+          "wie": "Schulabgänger als Aushilfe, Vorhaben Arbeit",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "planNachSchule": "offen"
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Kein „prüfen“, obwohl das Vorhaben nach der Schule offen ist.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BS-07",
+      "titel": "Praktikum von drei Monaten, Status „etwas anderes“",
+      "sachverhalt": "Die Person beschreibt ihren Status mit eigenen Worten (Studium abgeschlossen, sucht die erste Stelle). Ob sie berufsmäßig arbeitet, muss die Kanzlei nachlesen.",
+      "antworten": {
+        "person": {
+          "wie": "Studienabsolventin als Aushilfe, Status „etwas anderes“",
+          "antworten": {
+            "artLautVereinbarung": "praktikum"
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "praktikumBerufsmaessig": true
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Kein „prüfen“, obwohl niemand auf die Beschreibung hinweist.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BS-08",
+      "titel": "Praktikum von drei Monaten für 500 €, arbeitslos gemeldet",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze kommt es auf die Berufsmäßigkeit nicht an.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Praktikantin ohne andere Beschäftigung",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BS-09",
+      "titel": "Freiwilliges Praktikum im Urlaubssemester",
+      "sachverhalt": "Wer beurlaubt ist, studiert nicht wirklich. Das Praktikum gilt als berufsmäßig, zu prüfen ist, ob die Person trotzdem studiert.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "artLautVereinbarung": "praktikum",
+            "urlaubssemester": true
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €",
+          "antworten": {
+            "agVorlesungszeitStunden": "38.00",
+            "agPraktikumArt": "freiwillig",
+            "agRandzeiten": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Vorschlag 110 · 0000: 1.3.0 ließ außer Acht, dass die Person berufsmäßig arbeitet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BS-10",
+      "titel": "Werkstudentenjob von zwei Monaten im Urlaubssemester",
+      "sachverhalt": "Im Urlaubssemester ist auch der kurze Werkstudentenjob berufsmäßig. Unter zehn Wochen gilt der ermäßigte Beitrag zur Krankenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "urlaubssemester": true
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.03. bis 30.04.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Vorschlag 110 · 0000: 1.3.0 ließ außer Acht, dass die Person berufsmäßig arbeitet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BS-11",
+      "titel": "Werkstudentenjob von zwei Monaten",
+      "sachverhalt": "Ohne Beurlaubung ist der auf zwei Monate befristete Job kurzfristig.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent"
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 01.03. bis 30.04.2026, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BS-12",
+      "titel": "Praktikum von drei Monaten, Hausfrau",
+      "sachverhalt": "Eine Hausfrau arbeitet nicht berufsmäßig: kein Hinweis darauf.",
+      "antworten": {
+        "person": {
+          "wie": "Praktikantin ohne andere Beschäftigung",
+          "antworten": {
+            "status": "haushalt"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BS-13",
+      "titel": "Praktikum von sieben Monaten, arbeitslos gemeldet",
+      "sachverhalt": "Das Praktikum ist ohnehin zu lang, um kurzfristig zu sein. Der Hinweis zur Berufsmäßigkeit entfällt.",
+      "antworten": {
+        "person": {
+          "wie": "Praktikantin ohne andere Beschäftigung",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "keine"
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €",
+          "antworten": {
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["praktikumBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-BS-14",
+      "titel": "Aushilfe nach der Schule, dann Arbeit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.2"
+      },
+      "sachverhalt": "Nach der Schule soll eine Arbeit folgen: Die Aushilfe ist berufsmäßig und damit versicherungspflichtig. Unter zehn Wochen gilt der ermäßigte Beitrag zur Krankenversicherung.",
+      "antworten": {
+        "person": {
+          "wie": "Schulabgänger als Aushilfe, Vorhaben Arbeit"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "kurzfristigNachSchule": { "nennt": ["einer betrieblichen Ausbildung"] }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Vorschlag 110 · 0000: 1.3.0 ließ außer Acht, dass die Person berufsmäßig arbeitet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BS-15",
+      "titel": "Aushilfe nach der Schule, dann betriebliche Ausbildung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.2"
+      },
+      "sachverhalt": "Vor einer betrieblichen Ausbildung ist die Aushilfe berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Schulabgänger als Aushilfe, Vorhaben Arbeit",
+          "antworten": {
+            "planNachSchule": "ausbildung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BS-16",
+      "titel": "Aushilfe nach der Schule, Vorhaben offen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.2"
+      },
+      "sachverhalt": "Was nach der Aushilfe kommt, ist offen: 110 mit „prüfen“ und ein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Schulabgänger als Aushilfe, Vorhaben Arbeit",
+          "antworten": {
+            "planNachSchule": "offen"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "kurzfristigNachSchuleOffen": { "nennt": ["einer betrieblichen Ausbildung"] }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Kein „prüfen“, obwohl das Vorhaben nach der Schule offen ist.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BS-17",
+      "titel": "Aushilfe für 500 € nach der Schule, Vorhaben offen",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.2"
+      },
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze kommt es auf das Vorhaben nicht an.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Schulabgänger als Aushilfe, Vorhaben Arbeit",
+          "antworten": {
+            "planNachSchule": "offen"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BS-18",
+      "titel": "Aushilfe nach der Schule, dann Studium",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.2"
+      },
+      "sachverhalt": "Vor einem Studium ist die Aushilfe nicht berufsmäßig: kurzfristig, kein Hinweis.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Schulabgänger als Aushilfe, Vorhaben Arbeit",
+          "antworten": {
+            "planNachSchule": "studium"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["kurzfristigNachSchule", "kurzfristigNachSchuleOffen"]
+      }
+    },
+    {
+      "id": "PF-BS-19",
+      "titel": "Aushilfe nach der Schule, dann eine weitere Schule",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.2"
+      },
+      "sachverhalt": "Vor einer schulischen Ausbildung oder weiteren Schule ist die Aushilfe nicht berufsmäßig: kurzfristig, kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Schulabgänger als Aushilfe, Vorhaben Arbeit",
+          "antworten": {
+            "planNachSchule": "schule"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["kurzfristigNachSchule", "kurzfristigNachSchuleOffen"]
+      }
+    },
+    {
+      "id": "PF-BS-20",
+      "titel": "Aushilfe von vier Monaten nach der Schule, dann Arbeit",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.2"
+      },
+      "sachverhalt": "Vier Monate und 87 Arbeitstage überschreiten beide Zeitgrenzen; die Aushilfe ist versicherungspflichtig.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Schulabgänger als Aushilfe, Vorhaben Arbeit"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €",
+          "antworten": {
+            "agKurzfristigBis": "2026-10-31",
+            "agKurzfristigArbeitstage": "87",
+            "agBefristetBis": "2026-10-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BS-21",
+      "titel": "Aushilfe, Status „etwas anderes“",
+      "sachverhalt": "Die Beschreibung wertet keine Regel aus. Der Vorschlag bleibt 110 mit „prüfen“ und schickt die Kanzlei zur Beschreibung.",
+      "antworten": {
+        "person": {
+          "wie": "Studienabsolventin als Aushilfe, Status „etwas anderes“"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true,
+            "nennt": ["„etwas anderes“"]
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "situationSonstiges": true
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Kein „prüfen“, obwohl niemand auf die Beschreibung hinweist.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BS-22",
+      "titel": "Aushilfe für 500 €, Status „etwas anderes“",
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze kommt es auf die Berufsmäßigkeit nicht an.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Studienabsolventin als Aushilfe, Status „etwas anderes“"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BS-23",
+      "titel": "Aushilfe mit Grundsicherungsgeld, Status „etwas anderes“",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.5"
+      },
+      "sachverhalt": "Wer Grundsicherungsgeld bezieht, arbeitet berufsmäßig, gleich welcher Status genannt ist.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Studienabsolventin als Aushilfe, Status „etwas anderes“",
+          "antworten": {
+            "grundsicherung": true,
+            "leistungArbeitslos": "grundsicherungsgeld"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BS-24",
+      "titel": "Aushilfe im Urlaubssemester",
+      "sachverhalt": "Während der Beurlaubung vom Studium ist die Aushilfe berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Student",
+          "antworten": {
+            "urlaubssemester": true
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "kurzfristigUrlaubssemester": true
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.3.0",
+            "bis": "1.3.0"
+          },
+          "fehler": "Vorschlag 110 · 0000: 1.3.0 ließ außer Acht, dass die Person berufsmäßig arbeitet.",
+          "erwartet": {
+            "vorschlaege": {
+              "personengruppe": {
+                "wert": "110",
+                "pruefen": false
+              },
+              "beitragsgruppen": {
+                "wert": "0000",
+                "pruefen": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-BS-25",
+      "titel": "Aushilfe im Studium ohne Beurlaubung",
+      "sachverhalt": "Studierende arbeiten in einer Aushilfe nicht berufsmäßig.",
+      "fassungen": {
+        "ab": "1.3.0"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BS-26",
+      "titel": "Status „etwas anderes“, Praktikum",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3"
+      },
+      "sachverhalt": "Den Freitext zum Status „etwas anderes“ liest keine Regel; ein Hinweis schickt die Kanzlei dorthin, gleich welche Beschäftigung der Arbeitgeber nennt.",
+      "antworten": {
+        "person": {
+          "wie": "Studienabsolventin als Aushilfe, Status „etwas anderes“"
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "situationSonstiges": true
+        }
+      }
+    },
+    {
+      "id": "PF-BS-27",
+      "titel": "Status „etwas anderes“, feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3"
+      },
+      "sachverhalt": "Den Freitext zum Status „etwas anderes“ liest keine Regel; ein Hinweis schickt die Kanzlei dorthin, gleich welche Beschäftigung der Arbeitgeber nennt.",
+      "antworten": {
+        "person": {
+          "wie": "Studienabsolventin als Aushilfe, Status „etwas anderes“"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "situationSonstiges": true
+        }
+      }
+    },
+    {
+      "id": "PF-BS-28",
+      "titel": "Status „etwas anderes“, Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3"
+      },
+      "sachverhalt": "Den Freitext zum Status „etwas anderes“ liest keine Regel; ein Hinweis schickt die Kanzlei dorthin, gleich welche Beschäftigung der Arbeitgeber nennt.",
+      "antworten": {
+        "person": {
+          "wie": "Studienabsolventin als Aushilfe, Status „etwas anderes“"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "situationSonstiges": true
+        }
+      }
+    },
+    {
+      "id": "PF-BS-29",
+      "titel": "Status „Arbeitnehmer“, Aushilfe",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3"
+      },
+      "sachverhalt": "Mit einem der vorgegebenen Status gibt es keinen Freitext: kein Hinweis darauf.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe ohne andere Beschäftigung"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.07. bis 31.08.2026, 43 Arbeitstage, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["situationSonstiges"]
+      }
+    },
+    {
+      "id": "PF-BS-30",
+      "titel": "Status „Arbeitnehmer“, Praktikum",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3"
+      },
+      "sachverhalt": "Mit einem der vorgegebenen Status gibt es keinen Freitext: kein Hinweis darauf.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe ohne andere Beschäftigung"
+        },
+        "arbeitgeber": {
+          "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["situationSonstiges"]
+      }
+    },
+    {
+      "id": "PF-BS-31",
+      "titel": "Status „Arbeitnehmer“, feste Stelle",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3"
+      },
+      "sachverhalt": "Mit einem der vorgegebenen Status gibt es keinen Freitext: kein Hinweis darauf.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe ohne andere Beschäftigung"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["situationSonstiges"]
+      }
+    },
+    {
+      "id": "PF-BS-32",
+      "titel": "Status „Arbeitnehmer“, Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3"
+      },
+      "sachverhalt": "Mit einem der vorgegebenen Status gibt es keinen Freitext: kein Hinweis darauf.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe ohne andere Beschäftigung"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["situationSonstiges"]
+      }
+    },
+    {
+      "id": "PF-BS-33",
+      "titel": "Studienbewerberin mit Grundsicherungsgeld als Aushilfe",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.5"
+      },
+      "sachverhalt": "Wer auf einen Studienplatz wartet und Grundsicherungsgeld bezieht, arbeitet berufsmäßig.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe",
+          "antworten": {
+            "grundsicherung": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        },
+        "gefragt": ["grundsicherung"]
+      }
+    },
+    {
+      "id": "PF-BS-34",
+      "titel": "Studienbewerberin ohne Grundsicherungsgeld als Aushilfe",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.5"
+      },
+      "sachverhalt": "Allein das Warten auf einen Studienplatz macht die Aushilfe nicht berufsmäßig. Nach Grundsicherungsgeld wird gefragt.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin als Aushilfe"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe, 01.03. bis 30.04.2026, 40 Arbeitstage, 1.200 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "gefragt": ["grundsicherung"]
+      }
+    }
+  ]
+}

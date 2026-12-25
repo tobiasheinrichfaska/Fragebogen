@@ -56,8 +56,9 @@ kommt also nur über einen Pull Request etwas hinein. Regeln als Daten:
   `npm ci` und der Build; die Verschlüsselung schützt das Paket also nur vor Außenstehenden, nicht
   vor fremdem Code, der in diesem Job läuft.
 - Job `publish` hat nur das Passwort seiner Speicherzone und führt nur `publish/` aus: Er lädt
-  Geändertes hoch (erst die App, zuletzt `sw.js`), löscht nie etwas und liest das Ergebnis zurück. Die Testzone muss
-  vorher und nachher ohne Anmeldung mit 401 antworten.
+  Geändertes hoch (erst Hilfeseiten, Bilder und Manifest, dann die App, zuletzt `sw.js`), löscht nie
+  etwas und liest das Ergebnis zurück. Die Testzone muss vorher und nachher ohne Anmeldung mit 401
+  antworten.
 - Je Umgebung `live` und `test` in GitHub: Variable `BUNNY_ZONE`, Secrets `BUNNY_STORAGE_PASSWORT`,
   `DEPLOY_KEY_FRAGEBOGEN_PRIVAT`, `BUNNY_HOST` (Hostname der Pull-Zone; steht nicht im Repo) und
   `PAKET_SCHLUESSEL` (Zufallswert, mindestens 32 Zeichen). Alle vier sind gesetzt.
@@ -88,10 +89,10 @@ einzige, der in die beiden Zonen schreibt; zwei Schreiber würden den Stand des 
   Lohn und Gehalt. Die Live-Datei vom 15.11.2026 hat Zugangshinweis, Impressum, Datenschutz und
   Farben, wurde also mit den privaten Dateien gebaut. Seit 19.12.2026 verweigert der Job `package`
   ein Paket ohne sie (siehe oben); MT-82 prüft das Ergebnis nach dem Veröffentlichen.
-- **Stand 16.11.2026 (seitdem nicht erneut geprüft):** Die Live-Datei trägt noch die alte `testAddress` (`test/`). `…/test/` gibt es
-  auf der Live-Zone nicht (404), der Link „Testbereich (für Tester)“ der öffentlichen App führt also
-  auf eine Fehlerseite, bis die nächste Live-Fassung mit der neuen `testAddress` gebaut ist. Eine
-  Weiterleitung alter Links per Edge Rule wirkt nicht oder ist nicht eingerichtet.
+- **Alte Links auf `…/test/`:** Auf der Live-Zone gibt es diesen Ordner nicht (404, Stand 16.11.2026);
+  eine Weiterleitung per Edge Rule wirkt nicht oder ist nicht eingerichtet. Der Link „Testbereich (für
+  Tester)“ der öffentlichen App zeigte bis zur nächsten Live-Fassung dorthin; seit dem 20.12.2026
+  baut der Workflow sie mit der neuen `testAddress` (Adresse der Testzone).
 - Handtest: MT-82 in [`manual_tests/08_auslieferung.md`](../manual_tests/08_auslieferung.md).
 
 ### Bis 15.11.2026: Upload-Werkzeug „Auslieferung“ (SFTP zu IONOS)
@@ -114,13 +115,16 @@ Dateien zu jeder Fassung gehören, welche Pfade nie hochgehen (`dist-preview/`, 
 `config/export.local.json`) nur in den geschützten Ordnern erlaubt ist. Abgewiesen hat solche
 Dateien das Werkzeug selbst, nicht der Test. Ob Freigabe die Liste liest, ist nicht dokumentiert.
 
-Dass die Zuordnung zum Lohnprogramm nicht in die öffentliche App kommt, leisten heute zwei Dinge:
+Dass die Zuordnung zum Lohnprogramm nicht in die öffentliche App kommt, leisten heute drei Dinge:
 
 - **Der Build:** Nur `npm run build:kanzlei`, `npm run build:test` und `npm run build:preview`
   bündeln sie (`__EXPORT_MAPPINGS__` in `vite.config.ts`); `npm run build` nie.
 - **Der e2e-Wächter** in `tests/e2e/flow.spec.ts` („the hosted build carries no mapping …“): Er
   sucht in `dist/index.html` nach den Masken aus `config/export.local.json`. Ohne diese Datei hat er
   nichts zu suchen; er greift also nur, wo die privaten Dateien liegen, nicht in der CI.
+- **Der Job `package`** (siehe „Automatisch veröffentlichen“): Er sucht in der CI in jeder Datei der
+  öffentlichen App nach denselben Masken (`markers` in `publish.json`, `packProblems` in
+  `publish/plan.ts`) und packt nichts, wenn er eine findet oder die Quelle der Masken fehlt.
 
 Der Zugang des Werkzeugs (Server, Passwort, IP-Adressen) lag nur im Werkzeug auf dem Kanzlei-PC, nie
 in diesem Repo; das gitignorierte `deploy/.local/` hält die alte Testerliste (nur Hashes) und die

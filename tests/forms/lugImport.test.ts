@@ -2,7 +2,7 @@
 // mapping — the real DATEV mapping stays out of the public repo. Fictitious data.
 import { join } from 'node:path';
 import mappingsRaw from '../fixtures/export/beispiel.json';
-import { encodeWindows1252 } from '../../src/io/windows1252';
+import { encodeWindows1252 } from '../../src/logic/windows1252';
 import {
   checkExportMapping,
   inputProblem,
@@ -73,24 +73,33 @@ describe('export mapping', () => {
     expect(checkExportMapping(mapping(), definition)).toEqual([]);
   });
 
-  it('refuses unknown keys, a missing or a second source and a bad slice', () => {
+  /** Messages of the example mapping with its first field replaced. */
+  const messagesWith = (field: Record<string, unknown>): string[] => {
     const raw = structuredClone(mappingsRaw) as unknown as Record<string, unknown>[];
     const record = (raw[0]?.records as Record<string, unknown>[])[0] as Record<string, unknown>;
-    (record.fields as Record<string, unknown>[])[0] = {
-      name: 'X',
-      values: [{ field: 'familienname', const: 'zwei' }],
-      extra: true,
-    };
+    (record.fields as Record<string, unknown>[])[0] = field;
     const parsed = parseExportMappings(raw);
-    expect(parsed.ok).toBe(false);
-    const messages = parsed.ok ? [] : parsed.issues.map((i) => i.message);
-    expect(messages).toEqual(
-      expect.arrayContaining([
-        'unknown property',
-        'needs exactly one of field, derivation, const, blank, input, first',
-      ]),
-    );
-    expect(parseExportMappings([{ ...raw[0], version: 2 }]).ok).toBe(false);
+    return parsed.ok ? [] : parsed.issues.map((i) => i.message);
+  };
+  const ONE_SOURCE = 'needs exactly one of field, derivation, const, blank, input, first, sum';
+  const SLICE = 'expected [start, end) with start < end';
+
+  it('refuses unknown keys and another version', () => {
+    const values = [{ field: 'familienname' }];
+    expect(messagesWith({ name: 'X', values })).toEqual([]);
+    expect(messagesWith({ name: 'X', values, extra: true })).toEqual(['unknown property']);
+    expect(parseExportMappings([{ ...mappingsRaw[0], version: 2 }]).ok).toBe(false);
+  });
+
+  it.each<[string, Record<string, unknown>, string]>([
+    ['a second source', { field: 'familienname', const: 'zwei' }, ONE_SOURCE],
+    ['a missing source', { optional: true }, ONE_SOURCE],
+    ['a slice that ends before it starts', { field: 'familienname', slice: [4, 0] }, SLICE],
+    ['an empty slice', { field: 'familienname', slice: [4, 4] }, SLICE],
+    ['a slice without an end', { field: 'familienname', slice: [4] }, 'needs at least 2 item(s)'],
+    ['a slice of three numbers', { field: 'familienname', slice: [0, 4, 8] }, SLICE],
+  ])('refuses %s', (_name, value, message) => {
+    expect(messagesWith({ name: 'X', values: [value] })).toContain(message);
   });
 
   it('checks fields, proposals, list codes and the number of sub-fields against the form', () => {
@@ -220,7 +229,7 @@ describe('export mapping', () => {
     ]);
   });
 
-  it('refuses inputs with two kinds, a default that does not fit, twice the same id, deep nesting', () => {
+  it('refuses inputs without a kind, a default that does not fit, twice the same id, deep nesting', () => {
     const raw = structuredClone(mappingsRaw) as unknown as Record<string, unknown>[];
     const first = raw[0] as Record<string, unknown>;
     first.inputs = [
@@ -441,6 +450,36 @@ describe('import file', () => {
     expect(bar.text).not.toContain(';SEPA');
   });
 
+  // Audit 2026-12-24: a crafted answer named like a member of Object.prototype found that member in
+  // `map` and `notes`, and the hand-over crashed the Kanzlei station.
+  it.each(['constructor', 'toString', '__proto__'])(
+    'has no mapping for the answer %j',
+    (crafted) => {
+      const q = structuredClone(questionnaire());
+      const person = q.parts.person?.[0];
+      if (!person) throw new Error('no person part');
+      person.data = { ...person.data, geschlecht: crafted };
+      const build = (m: ExportMapping) =>
+        buildLugImport(q, definition, m, { mandantennummer: '123', mode: 'neu' });
+      expect(build(mapping()).problems.join(' ')).toContain(
+        `für „${crafted}“ gibt es keine Zuordnung`,
+      );
+      const noted: ExportMapping = {
+        ...mapping(),
+        records: [
+          {
+            mask: 'X',
+            fields: [
+              { name: 'A', values: [{ field: 'geschlecht', notes: { weiblich: 'prüfen' } }] },
+            ],
+          },
+        ],
+      };
+      expect(build(noted).sheet).toEqual([{ mask: 'X', field: 'A', value: crafted }]);
+      expect(build(noted).notes).toEqual([]);
+    },
+  );
+
   it('names an open proposal and leaves the whole combination field out', () => {
     const q = filled('arbeitgeber', EMPLOYER, createQuestionnaire(QUESTIONNAIRE_ID, form));
     const open = buildLugImport(q, definition, mapping(), {
@@ -474,8 +513,9 @@ describe('import file', () => {
   });
 
   it('leaves out a combination field with such a gap, but writes the rest of the record', () => {
+    // Every answer is there; only the wage type is left to the Kanzlei (audit 2026-12-25).
     expect(result.problems).toContain(
-      'Beispiel|Vertrag – Beitrag: unvollständig, nicht übertragen',
+      'Beispiel|Vertrag – Beitrag: „Lohnart“ selbst erfassen – nicht übertragen',
     );
     expect(lines).toContain('1005;Beispiel|Vertrag;Ort');
     expect(lines).toContain('1005;Wien');
@@ -484,6 +524,11 @@ describe('import file', () => {
   it('leaves out a history field without its value, silently (the month alone is no value)', () => {
     expect(result.text).not.toContain('Beispiel|Historie');
     expect(result.problems.join(' ')).not.toContain('Nummer');
+    // Audit 2026-12-25: the sheet showed the month as if it had been written into the file.
+    expect(result.sheet.filter((row) => row.mask === 'Beispiel|Historie')).toEqual([
+      { mask: 'Beispiel|Historie', field: 'Nummer › Gueltig_ab', value: '' },
+      { mask: 'Beispiel|Historie', field: 'Nummer › Nummer', value: '' },
+    ]);
     const withNumber = buildLugImport(
       questionnaire({ ...PERSON, versicherungsnummer: '65 170839 J 003' }),
       definition,
@@ -492,6 +537,11 @@ describe('import file', () => {
     );
     expect(withNumber.text).toContain('Beispiel|Historie;Nummer(Gueltig_ab;Nummer)');
     expect(withNumber.text).toContain(';11/2026;65170839J003');
+    expect(withNumber.sheet).toContainEqual({
+      mask: 'Beispiel|Historie',
+      field: 'Nummer › Gueltig_ab',
+      value: '11/2026',
+    });
   });
 
   it('writes no file without client and employee number', () => {
@@ -638,6 +688,44 @@ describe('inputs of the Kanzlei', () => {
     const needed = neededInputs(questionnaire(), definition, mapping(), { kasse: '1234' });
     expect(needed[1]?.problem).toBe('genau 8 Ziffern');
   });
+
+  // Audit 2026-12-24: an emptied box still exported the prefilled number, without a word.
+  it('takes an emptied box as empty, never as the prefilled number', () => {
+    const listed = questionnaire({ ...PERSON, krankenkasse: 'Techniker Krankenkasse' });
+    const inputs = { lohnart: '2000', kasse: '', stelle: ' ' };
+    const needed = neededInputs(listed, definition, mapping(), inputs);
+    expect(needed.map((n) => n.value)).toEqual(['2000', '', '']);
+    const result = buildLugImport(listed, definition, mapping(), {
+      mandantennummer: '123',
+      mode: 'neu',
+      inputs,
+    });
+    expect(result.text).not.toContain('15027365');
+    expect(result.problems).toEqual(
+      expect.arrayContaining([
+        'Beispiel|Kasse: „Kostenstelle“ oben eintragen – Datensatz nicht übertragen',
+      ]),
+    );
+    expect(result.sheet).toContainEqual({
+      mask: 'Beispiel|Kasse',
+      field: 'Krankenkasse › Nummer',
+      value: '',
+      problem: 'oben eintragen',
+    });
+  });
+
+  it.each(['Muster', '8712 7125'])('names text that is no entry („%s“) and blocks', (kasse) => {
+    const listed = questionnaire({ ...PERSON, krankenkasse: 'Techniker Krankenkasse' });
+    const inputs = { lohnart: '2000', kasse };
+    expect(neededInputs(listed, definition, mapping(), inputs)[1]?.problem).toBe('genau 8 Ziffern');
+    const result = buildLugImport(listed, definition, mapping(), {
+      mandantennummer: '123',
+      mode: 'neu',
+      inputs,
+    });
+    expect(result.blocking).toEqual(['„Betriebsnummer der Krankenkasse“: genau 8 Ziffern.']);
+    expect(result.text).toBeUndefined();
+  });
 });
 
 describe('child allowances, the first source that has a value, and notes', () => {
@@ -706,6 +794,377 @@ describe('child allowances, the first source that has a value, and notes', () =>
   });
 });
 
+// Audit 2026-12-24: the factor went into the file as typed (the file's decimal sign is the comma, so
+// the program ignores a point), and a text longer than the program's field without a word.
+describe('typed factor and length of the target field', () => {
+  const written = (value: ExportValue, answers: Answers, employer: Answers = {}) => {
+    const only: ExportMapping = {
+      ...mapping(),
+      records: [{ mask: 'X', fields: [{ name: 'F', values: [value] }] }],
+    };
+    expect(checkExportMapping(only, definition)).toEqual([]);
+    const result = buildLugImport(
+      questionnaire({ ...PERSON, ...answers }, { ...EMPLOYER, ...employer }),
+      definition,
+      only,
+      { mandantennummer: '123', mode: 'neu' },
+    );
+    expect(result.text).toBeDefined();
+    return { value: result.sheet[0]?.value, problems: result.problems };
+  };
+  const factor = (faktor: string) =>
+    written(
+      { field: 'faktor', format: 'factor' },
+      { dienstverhaeltnis: 'erstes', steuerklasse: '4f', faktor },
+    );
+
+  it.each([
+    ['0,912', '0,912'],
+    ['0.912', '0,912'],
+    [',9', '0,9'],
+  ])('writes the factor %s as %s', (typed, expected) => {
+    expect(factor(typed)).toEqual({ value: expected, problems: [] });
+  });
+
+  it.each(['null Komma neun', '912', '1,5', '0,9123'])('names „%s“ as no factor', (typed) => {
+    const { value, problems } = factor(typed);
+    expect(value).toBe('');
+    expect(problems).toEqual([
+      `X – F: „${typed}“ ist kein Faktor wie 0,912 – bitte von Hand eintragen`,
+    ]);
+  });
+
+  it('says that the neighbours of such a value in a combination field stay out too', () => {
+    const combined: ExportMapping = {
+      ...mapping(),
+      records: [
+        {
+          mask: 'X',
+          fields: [
+            {
+              name: 'Klasse(Klasse;Faktor)',
+              values: [{ field: 'steuerklasse' }, { field: 'faktor', format: 'factor' }],
+            },
+          ],
+        },
+      ],
+    };
+    const result = buildLugImport(
+      questionnaire({
+        ...PERSON,
+        dienstverhaeltnis: 'erstes',
+        steuerklasse: '4f',
+        faktor: 'unklar',
+      }),
+      definition,
+      combined,
+      { mandantennummer: '123', mode: 'neu' },
+    );
+    expect(result.problems).toEqual([
+      'X – Klasse › Faktor: „unklar“ ist kein Faktor wie 0,912 – bitte von Hand eintragen',
+      'X – Klasse: unvollständig, nicht übertragen',
+    ]);
+  });
+
+  it('names a text longer than the field of the program takes', () => {
+    const of = (agTaetigkeit: string) =>
+      written({ field: 'agTaetigkeit', maxLength: 8 }, {}, { agTaetigkeit });
+    expect(of('Verkäufe')).toEqual({ value: 'Verkäufe', problems: [] });
+    expect(of('Verkäufer')).toEqual({
+      value: '',
+      problems: [
+        'X – F: „Verkäufer“ ist zu lang für das Lohnprogramm (höchstens 8 Zeichen) – bitte von Hand eintragen',
+      ],
+    });
+  });
+
+  it('writes a value the program spells differently in its spelling, every other one unchanged', () => {
+    const of = (agTaetigkeit: string) =>
+      written({ field: 'agTaetigkeit', spelling: { verkauf: 'Verkauf' } }, {}, { agTaetigkeit });
+    expect(of('verkauf')).toEqual({ value: 'Verkauf', problems: [] });
+    expect(of('lager')).toEqual({ value: 'lager', problems: [] });
+    expect(of('constructor')).toEqual({ value: 'constructor', problems: [] });
+  });
+
+  // Audit 2026-12-24: the hours of the fixed days went into the file without the weekly total, and
+  // nothing could say what a number refers to (e.g. holidays based on a 6-day week).
+  it('adds up number fields, unanswered ones left out, and stays empty without any', () => {
+    const days = { agArbeitszeitmodell: 'festeTage', agArbeitstageFest: ['mo', 'di', 'sa'] };
+    const sum: ExportValue = {
+      sum: ['agStdMo', 'agStdDi', 'agStdMi', 'agStdSa'],
+      format: 'decimal',
+    };
+    const hours = { ...days, agStdMo: '7,7', agStdDi: '8', agStdSa: '0,25' };
+    expect(written(sum, {}, hours)).toEqual({ value: '15,95', problems: [] });
+    expect(written(sum, {})).toEqual({ value: '', problems: [] });
+    const only = (ids: string[]): ExportMapping => ({
+      ...mapping(),
+      records: [{ mask: 'X', fields: [{ name: 'F', values: [{ sum: ids }] }] }],
+    });
+    expect(checkExportMapping(only(['agStdMo', 'fehlt', 'wohnort']), definition)).toEqual([
+      expect.objectContaining({ message: 'unknown field "fehlt"' }),
+      expect.objectContaining({ message: '"wohnort" is no number' }),
+    ]);
+  });
+
+  it('writes a value with the note it always carries, also as a source of `first`', () => {
+    const value: ExportValue = {
+      first: [
+        {
+          field: 'agMonatsentgelt',
+          when: { field: 'agEntgeltArt', equals: 'monatsentgelt' },
+          note: 'bitte umrechnen',
+        },
+        { field: 'agMonatsentgelt' },
+      ],
+      format: 'decimal',
+    };
+    const only: ExportMapping = {
+      ...mapping(),
+      records: [{ mask: 'X', fields: [{ name: 'F', values: [value] }] }],
+    };
+    const result = buildLugImport(questionnaire(), definition, only, {
+      mandantennummer: '123',
+      mode: 'neu',
+    });
+    expect(result.sheet).toEqual([
+      { mask: 'X', field: 'F', value: '2500,00', note: 'bitte umrechnen' },
+    ]);
+    expect(result.notes).toEqual(['X – F: bitte umrechnen']);
+  });
+
+  it('decodes these keys strictly', () => {
+    const decoded = (value: unknown) => {
+      const raw = structuredClone(mappingsRaw) as unknown as Record<string, unknown>[];
+      const record = (raw[0]?.records as Record<string, unknown>[])[0] as Record<string, unknown>;
+      record.fields = [{ name: 'X', values: [value] }];
+      const parsed = parseExportMappings(raw);
+      return parsed.ok ? parsed.mappings[0]?.records[0]?.fields[0]?.values[0] : undefined;
+    };
+    const value = { field: 'faktor', format: 'factor', maxLength: 5, spelling: { a: 'A' } };
+    expect(decoded(value)).toEqual(value);
+    expect(decoded({ field: 'faktor', spelling: { a: '' } })).toBeUndefined();
+    expect(decoded({ field: 'faktor', maxLength: 0 })).toBeUndefined();
+    const sum = { sum: ['agStdMo', 'agStdDi'], format: 'decimal', note: 'prüfen' };
+    expect(decoded(sum)).toEqual(sum);
+    expect(decoded({ sum: [] })).toBeUndefined();
+    expect(decoded({ sum: ['agStdMo'], field: 'agStdMo' })).toBeUndefined();
+    expect(decoded({ field: 'faktor', note: '' })).toBeUndefined();
+  });
+});
+
+// Audit 2026-12-24: one letter outside Windows-1252 kept the whole file from being written, and the
+// message named only the letter.
+describe('a value the file cannot show', () => {
+  const occupation = (field: string, agTaetigkeit: string): ReturnType<typeof buildLugImport> =>
+    buildLugImport(
+      questionnaire(PERSON, { ...EMPLOYER, agTaetigkeit }),
+      definition,
+      {
+        ...mapping(),
+        records: [
+          {
+            mask: 'X',
+            fields: [
+              { name: 'F', values: [{ field }] },
+              { name: 'G', values: [{ field: 'wohnort' }] },
+            ],
+          },
+        ],
+      },
+      { mandantennummer: '123', mode: 'neu' },
+    );
+
+  it('is left out and named, the rest of the file is written', () => {
+    const result = occupation('agTaetigkeit', 'Köchin für Żurek');
+    const problem =
+      '„Köchin für Żurek“ enthält Zeichen, die die Importdatei nicht darstellen kann (Ż) – bitte von Hand eintragen';
+    expect(result.problems).toEqual([`X – F: ${problem}`]);
+    expect(result.sheet[0]).toEqual({ mask: 'X', field: 'F', value: '', problem });
+    expect(result.text).toContain('\r\n1000;Wien\r\n');
+    expect(encodeWindows1252(result.text ?? '').ok).toBe(true);
+  });
+
+  it('blocks a new employee by name of the field, completing one still works', () => {
+    const q = questionnaire({ ...PERSON, familienname: 'Wałęsa' });
+    const build = (mode: 'neu' | 'vorhanden') =>
+      buildLugImport(q, definition, mapping(), { mandantennummer: '123', mode });
+    expect(build('neu').text).toBeUndefined();
+    expect(build('neu').blocking).toEqual([
+      'Familienname: „Wałęsa“ enthält Zeichen, die die Importdatei nicht darstellen kann (ł, ę) – bitte von Hand eintragen. Dazu den Mitarbeiter im Lohnprogramm selbst anlegen und hier „vorhandenen Mitarbeiter ergänzen“ wählen.',
+    ]);
+    const completed = build('vorhanden');
+    expect(completed.blocking).toEqual([]);
+    expect(encodeWindows1252(completed.text ?? '').ok).toBe(true);
+    // The name to compare with the program is shown as the person wrote it.
+    expect(completed.confirm).toContain('Wałęsa, Erika');
+  });
+});
+
+// Audit 2026-12-24: a doubtful proposal went onto the sheet and into the file like a sure value.
+describe('a proposal to check', () => {
+  const build = (employer: Answers) =>
+    buildLugImport(
+      questionnaire(PERSON, { ...EMPLOYER, ...employer }),
+      definition,
+      { ...mapping(), records: mapping().records.filter((r) => /Gruppe/.test(r.mask)) },
+      { mandantennummer: '123', mode: 'neu' },
+    );
+
+  it('is named once with its reason, and marked in every row of the sheet', () => {
+    const doubtful = build({ agBeschaeftigungsart: 'minijob', agMonatsentgelt: '650,00' });
+    expect(doubtful.checks).toEqual([
+      expect.stringMatching(/^Personengruppe: 101 – Als Minijob vorgesehen.* Bitte prüfen\.$/),
+    ]);
+    expect(doubtful.sheet.filter((row) => row.field === 'PGS')).toEqual([
+      expect.objectContaining({ value: '101', note: 'Vorschlag – bitte prüfen' }),
+    ]);
+    // Still written; the import report of the program has nothing to say about it.
+    expect(doubtful.text).toContain(';101\r\n');
+    expect(doubtful.notes).toEqual([]);
+  });
+
+  it('says nothing about a sure one', () => {
+    const sure = build({});
+    expect(sure.sheet.some((row) => row.value === '101')).toBe(true);
+    expect(sure.checks).toEqual([]);
+    expect(sure.sheet.some((row) => row.note !== undefined)).toBe(false);
+  });
+
+  it('names a joined proposal once for its slices, and keeps the note of the mapping', () => {
+    // Privately insured below the JAEG: the KV digit is doubtful, all four digits are one proposal.
+    const slices = buildLugImport(
+      questionnaire({ ...withoutKey(PERSON, 'krankenkasse'), krankenversicherung: 'privat' }),
+      definition,
+      mapping(),
+      { mandantennummer: '123', mode: 'neu' },
+    );
+    const own = {
+      ...mapping(),
+      records: [
+        {
+          mask: 'X',
+          fields: ['A', 'B'].map((name) => ({
+            name,
+            values: [{ derivation: 'personengruppe', notes: { '109': 'im Protokoll ansehen' } }],
+          })),
+        },
+      ],
+    };
+    const twice = buildLugImport(
+      questionnaire(PERSON, { ...EMPLOYER, agMonatsentgelt: '500,00' }),
+      definition,
+      own,
+      { mandantennummer: '123', mode: 'neu' },
+    );
+    expect(slices.checks).toEqual([expect.stringMatching(/^Beitragsgruppen .*: 1111 – /)]);
+    expect(slices.sheet.filter((row) => row.note !== undefined)).toHaveLength(4);
+    expect(twice.checks).toEqual([expect.stringMatching(/^Personengruppe: 109 /)]);
+    expect(twice.notes).toEqual(['X – A: im Protokoll ansehen', 'X – B: im Protokoll ansehen']);
+    expect(twice.sheet[0]?.note).toBe('im Protokoll ansehen · Vorschlag – bitte prüfen');
+  });
+});
+
+// Audit 2026-12-24: the records followed the kind of employment chosen, the keys the proposal.
+describe('a record that has to fit a proposal', () => {
+  const withFit = (): ExportMapping => ({
+    ...mapping(),
+    records: [
+      {
+        mask: 'Beispiel|Kasse',
+        fits: {
+          derivation: 'personengruppe',
+          when: { not: { field: 'agBeschaeftigungsart', equals: 'minijob' } },
+          for: ['101'],
+          against: ['109'],
+        },
+        fields: [{ name: 'Kasse', label: 'Krankenkasse', values: [{ input: 'kasse' }] }],
+      },
+      {
+        mask: 'Beispiel|Minijob',
+        fits: {
+          derivation: 'personengruppe',
+          when: { field: 'agBeschaeftigungsart', equals: 'minijob' },
+          for: ['109'],
+          against: ['101'],
+        },
+        fields: [{ name: 'Mini', values: [{ const: 'J' }] }],
+      },
+    ],
+  });
+  const build = (agBeschaeftigungsart: string, agMonatsentgelt: string) => {
+    const q = questionnaire(PERSON, { ...EMPLOYER, agBeschaeftigungsart, agMonatsentgelt });
+    const inputs = { kasse: '12345678' };
+    return {
+      asked: neededInputs(q, definition, withFit()).map((n) => n.input.id),
+      ...buildLugImport(q, definition, withFit(), { mandantennummer: '123', mode: 'neu', inputs }),
+    };
+  };
+
+  it('is written while answer and proposal agree, and silent while both speak against it', () => {
+    const main = build('svpflichtig', '2.500,00');
+    expect(main.problems).toEqual([]);
+    expect(main.asked).toEqual(['kasse']);
+    expect(main.text).toContain('\r\n1000;12345678\r\n');
+    expect(main.sheet).toHaveLength(1);
+    const mini = build('minijob', '500,00');
+    expect(mini.problems).toEqual([]);
+    expect(mini.asked).toEqual([]);
+    expect(mini.text).toContain('\r\n1000;J\r\n');
+  });
+
+  it('is left out and named both ways when they differ', () => {
+    const above = build('minijob', '650,00');
+    expect(above.problems).toEqual([
+      'Beispiel|Kasse – Krankenkasse: nach dem Vorschlag „Personengruppe“ (101) nötig, nach den Angaben nicht – Datensatz nicht übertragen',
+      'Beispiel|Minijob – Mini: passt nicht zum Vorschlag „Personengruppe“ (101) – Datensatz nicht übertragen',
+    ]);
+    expect(above.sheet.map((row) => [row.field, row.value, row.problem !== undefined])).toEqual([
+      ['Krankenkasse', '', true],
+      ['Mini', '', true],
+    ]);
+    expect(above.asked).toEqual([]);
+    expect(above.text).not.toContain('1000;');
+    expect(build('svpflichtig', '500,00').problems).toEqual([
+      expect.stringContaining('Krankenkasse: passt nicht zum Vorschlag „Personengruppe“ (109)'),
+      expect.stringContaining('Mini: nach dem Vorschlag „Personengruppe“ (109) nötig'),
+    ]);
+  });
+
+  it('follows the answer while the proposal is neither for nor against it', () => {
+    const pruefen = build('pruefen', '2.500,00');
+    expect(pruefen.problems).toEqual([]);
+    expect(pruefen.text).toContain('\r\n1000;12345678\r\n');
+  });
+
+  it('is decoded strictly and checked against the form', () => {
+    const raw = (fits: unknown) => [
+      { ...structuredClone(mappingsRaw)[0], records: [{ ...withFit().records[0], fits }] },
+    ];
+    const fits = withFit().records[0]?.fits;
+    const parsed = parseExportMappings(raw(fits));
+    expect(parsed.ok && parsed.mappings[0]?.records[0]?.fits).toEqual(fits);
+    expect(parseExportMappings(raw({ ...fits, against: 'x' })).ok).toBe(false);
+    expect(parseExportMappings(raw({ ...fits, extra: true })).ok).toBe(false);
+    expect(checkExportMapping(withFit(), definition)).toEqual([]);
+    const broken = withFit();
+    broken.records[0] = {
+      mask: 'X',
+      fields: [{ name: 'A', values: [{ const: '1' }] }],
+      fits: {
+        derivation: 'gibtsNicht',
+        when: { field: 'auchNicht', equals: 'x' },
+        for: [],
+        against: [],
+      },
+    };
+    expect(checkExportMapping(broken, definition).map((i) => i.message)).toEqual([
+      'unknown derivation "gibtsNicht"',
+      'unknown field "auchNicht"',
+    ]);
+  });
+});
+
 describe('Windows-1252', () => {
   it('encodes umlauts, ß and the euro sign as single bytes', () => {
     const encoded = encodeWindows1252('Äöüß €');
@@ -722,14 +1181,17 @@ describe('Windows-1252', () => {
 
 // Audit 2026-12-23: the box kept its first text while the sheet and the file used the new number.
 describe('the box of an input with a list', () => {
-  const insurer = (q: Questionnaire) => {
-    const found = neededInputs(q, definition, mapping(), {}).find((n) => n.input.id === 'kasse');
+  const insurer = (q: Questionnaire, entered: Record<string, string> = {}) => {
+    const found = neededInputs(q, definition, mapping(), entered).find(
+      (n) => n.input.id === 'kasse',
+    );
     if (!found) throw new Error('no insurer input');
     return found;
   };
-  const person = (krankenkasse: string) =>
+  const person = (krankenkasse: string, entered?: Record<string, string>) =>
     insurer(
       filled('person', { ...PERSON, krankenkasse }, createQuestionnaire(QUESTIONNAIRE_ID, form)),
+      entered,
     );
 
   it('shows the value in use until something is typed', () => {
@@ -741,8 +1203,77 @@ describe('the box of an input with a list', () => {
   });
 
   it('keeps what was typed, an emptied box too', () => {
+    const typed = (text: string) =>
+      inputText(person('Techniker Krankenkasse', { kasse: text }), { text, value: text });
+    expect(typed('Beisp')).toBe('Beisp');
+    expect(typed(' Beisp ')).toBe(' Beisp ');
+    expect(typed('')).toBe('');
+  });
+
+  // Audit 2026-12-25: joined or taken apart, a questionnaire goes on with other entries; the box
+  // still named the insurer picked before, the import file another one.
+  it('shows the value in use once another entry takes the place of the picked one', () => {
+    const picked = { text: '87654321 – Beispiel-Kasse', value: '87654321' };
+    expect(inputText(person('Techniker Krankenkasse', { kasse: '87654321' }), picked)).toBe(
+      picked.text,
+    );
     const tk = person('Techniker Krankenkasse');
-    expect(inputText(tk, 'Beisp')).toBe('Beisp');
-    expect(inputText(tk, '')).toBe('');
+    expect(inputText(tk, picked)).toBe(tk.value);
+  });
+});
+
+// December 2026: an answer the payroll needs is never passed over, whatever the mapping lacks.
+describe('answers that stand in no field of the import file', () => {
+  const facts = (person: Answers, employer: Answers = {}, change?: (m: ExportMapping) => void) => {
+    const used = mapping();
+    change?.(used);
+    return buildLugImport(
+      questionnaire({ ...PERSON, ...person }, { ...EMPLOYER, ...employer }),
+      definition,
+      used,
+      { mandantennummer: '10001', mode: 'neu' },
+    ).problems.filter((line) => line.startsWith('Fragebogen – '));
+  };
+  const TICKET = [{ rowId: 'r1', sbArt: 'ticket', sbHinweis: 'Deutschlandticket' }];
+  const labelOf = (id: string) =>
+    definition.sections.flatMap((s) => s.fields).find((f) => f.id === id)?.label ?? id;
+
+  it('names pay besides the regular pay with its answer', () => {
+    const lines = facts(
+      {},
+      {
+        agEinmalzahlungen: [
+          { rowId: 'r1', ezArt: 'weihnachtsgeld', ezBetrag: '1.000,00', ezAnspruch: true },
+        ],
+        agSachbezuege: TICKET,
+      },
+    );
+    expect(lines).toHaveLength(2);
+    expect(lines.find((line) => line.includes(labelOf('agEinmalzahlungen')))).toContain('1.000,00');
+    expect(lines.find((line) => line.includes(labelOf('agSachbezuege')))).toMatch(
+      /Deutschlandticket – steht nicht in der Importdatei/,
+    );
+  });
+
+  it('says nothing about answers that say there is nothing', () => {
+    expect(facts({}, { agBav: 'keine', agSozialkasse: 'nein', agVwl: false })).toEqual([]);
+  });
+
+  it('names a later start of the vermögenswirksame Leistungen only', () => {
+    const since = (month: string) => facts({}, { agVwl: true, agVwlSeit: month });
+    expect(since('11.2026')).toEqual([]);
+    expect(since('01.2027')).toEqual([
+      expect.stringMatching(/Januar 2027 – der Vertrag beginnt erst nach der Beschäftigung/),
+    ]);
+  });
+
+  it('leaves an answer to the file once the mapping writes it', () => {
+    const written = facts({}, { agVwl: true, agVwlSeit: '01.2027' }, (used) => {
+      used.records.push({
+        mask: 'X',
+        fields: [{ name: 'Beginn', values: [{ field: 'agVwlSeit', format: 'month' }] }],
+      });
+    });
+    expect(written).toEqual([]);
   });
 });

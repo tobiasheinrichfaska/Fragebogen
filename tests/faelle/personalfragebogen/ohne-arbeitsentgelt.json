@@ -1,0 +1,629 @@
+{
+  "titel": "Praktikum oder Aushilfe ohne Arbeitsentgelt",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Rundschreiben Studenten und Praktikanten 2016, Tz. A 3.6"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin als Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "vorbeschJahr": false
+      }
+    },
+    "Arbeitnehmerin im freiwilligen Praktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "praktikumArt": "freiwillig"
+      }
+    },
+    "Student": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false
+      }
+    },
+    "Student im freiwilligen Praktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "praktikumArt": "freiwillig"
+      }
+    },
+    "Arbeitslose mit Arbeitslosengeld": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitslos",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "leistungArbeitslos": "arbeitslosengeld"
+      }
+    },
+    "unbezahltes freiwilliges Praktikum, zwei Monate": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "0.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-04-30"
+      }
+    },
+    "Aushilfe im März und April, 40 Arbeitstage": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-04-30",
+        "agKurzfristigArbeitstage": "40",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-04-30"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-OAE-01",
+      "titel": "Orientierungspraktikum ohne Entgelt auf zwei Monate: Arbeitnehmerin",
+      "sachverhalt": "Ohne Entgelt entsteht keine Versicherungspflicht. Ob überhaupt etwas zu melden ist, bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agPraktikumArt": "orientierung"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["ob überhaupt eine Meldung nötig ist"]
+        }
+      }
+    },
+    {
+      "id": "PF-OAE-02",
+      "titel": "Orientierungspraktikum ohne Entgelt auf zwei Monate: Student",
+      "sachverhalt": "Ohne Entgelt entsteht keine Versicherungspflicht. Ob überhaupt etwas zu melden ist, bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agPraktikumArt": "orientierung"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["ob überhaupt eine Meldung nötig ist"]
+        }
+      }
+    },
+    {
+      "id": "PF-OAE-03",
+      "titel": "Orientierungspraktikum ohne Entgelt auf zwei Monate: Bezieherin von Arbeitslosengeld",
+      "sachverhalt": "Ohne Entgelt entsteht keine Versicherungspflicht. Ob überhaupt etwas zu melden ist, bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agPraktikumArt": "orientierung"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["ob überhaupt eine Meldung nötig ist"]
+        }
+      }
+    },
+    {
+      "id": "PF-OAE-04",
+      "titel": "Begleitendes Praktikum ohne Entgelt auf zwei Monate: Arbeitnehmerin",
+      "sachverhalt": "Ohne Entgelt entsteht keine Versicherungspflicht. Ob überhaupt etwas zu melden ist, bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agPraktikumArt": "begleitend"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["ob überhaupt eine Meldung nötig ist"]
+        }
+      }
+    },
+    {
+      "id": "PF-OAE-05",
+      "titel": "Begleitendes Praktikum ohne Entgelt auf zwei Monate: Student",
+      "sachverhalt": "Ohne Entgelt entsteht keine Versicherungspflicht. Ob überhaupt etwas zu melden ist, bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agPraktikumArt": "begleitend"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["ob überhaupt eine Meldung nötig ist"]
+        }
+      }
+    },
+    {
+      "id": "PF-OAE-06",
+      "titel": "Begleitendes Praktikum ohne Entgelt auf zwei Monate: Bezieherin von Arbeitslosengeld",
+      "sachverhalt": "Ohne Entgelt entsteht keine Versicherungspflicht. Ob überhaupt etwas zu melden ist, bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agPraktikumArt": "begleitend"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["ob überhaupt eine Meldung nötig ist"]
+        }
+      }
+    },
+    {
+      "id": "PF-OAE-07",
+      "titel": "Freiwilliges Praktikum ohne Entgelt auf zwei Monate: Arbeitnehmerin",
+      "sachverhalt": "Ohne Entgelt entsteht keine Versicherungspflicht. Ob überhaupt etwas zu melden ist, bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum"
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["ob überhaupt eine Meldung nötig ist"]
+        }
+      }
+    },
+    {
+      "id": "PF-OAE-08",
+      "titel": "Freiwilliges Praktikum ohne Entgelt auf zwei Monate: Student",
+      "sachverhalt": "Ohne Entgelt entsteht keine Versicherungspflicht. Ob überhaupt etwas zu melden ist, bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Student"
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["ob überhaupt eine Meldung nötig ist"]
+        }
+      }
+    },
+    {
+      "id": "PF-OAE-09",
+      "titel": "Freiwilliges Praktikum ohne Entgelt auf zwei Monate: Bezieherin von Arbeitslosengeld",
+      "sachverhalt": "Ohne Entgelt entsteht keine Versicherungspflicht. Ob überhaupt etwas zu melden ist, bleibt zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["ob überhaupt eine Meldung nötig ist"]
+        }
+      }
+    },
+    {
+      "id": "PF-OAE-10",
+      "titel": "Freiwilliges Praktikum ohne Entgelt bis Jahresende",
+      "sachverhalt": "Länger als drei Monate ist es nicht kurzfristig. Vorgeschlagen wird der Minijob, mit „prüfen“, weil kein Entgelt fließt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "artLautVereinbarung": "festeStelle"
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OAE-11",
+      "titel": "Aushilfe ohne Entgelt auf zwei Monate",
+      "sachverhalt": "Auch bei einer Aushilfe ohne Entgelt ist zu prüfen, ob etwas zu melden ist.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe im März und April, 40 Arbeitstage",
+          "antworten": {
+            "agMonatsentgelt": "0.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OAE-12",
+      "titel": "Freiwilliges Praktikum mit 400 € auf zwei Monate",
+      "sachverhalt": "Mit Entgelt ist es eine gewöhnliche kurzfristige Beschäftigung. Zu prüfen ist nichts.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin als Aushilfe",
+          "antworten": {
+            "artLautVereinbarung": "festeStelle"
+          },
+          "ohne": ["vorbeschJahr"]
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agMonatsentgelt": "400.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-OAE-13",
+      "titel": "Unbezahltes Praktikum auf zwei Monate neben zwei Hauptbeschäftigungen",
+      "sachverhalt": "Ohne Entgelt braucht es keinen Hinweis auf einen Befreiungsantrag, eine Selbständigkeit oder die Beitragsbemessungsgrenze.",
+      "antworten": {
+        "person": {
+          "wie": "Student im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "ja",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "4500.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "4500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "mehrfachUeberBbgMonatsentgelt",
+          "mehrfachUeberBbgErwartet",
+          "befreiungsantragFehltBefristet",
+          "befreiungsantragFehlt",
+          "studierendeSelbstaendig",
+          "studierendeSelbstaendigArbeitszeit"
+        ]
+      }
+    },
+    {
+      "id": "PF-OAE-14",
+      "titel": "Unbezahltes Praktikum bis Jahresende neben zwei Hauptbeschäftigungen",
+      "sachverhalt": "Wie beim Praktikum über zwei Monate: keiner dieser Hinweise.",
+      "antworten": {
+        "person": {
+          "wie": "Student im freiwilligen Praktikum",
+          "antworten": {
+            "weitereBeschaeftigung": true,
+            "rvBefreiungWunsch": "ja",
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "4500.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Betrieb 2",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "4500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbezahltes freiwilliges Praktikum, zwei Monate",
+          "antworten": {
+            "agPraktikumBis": "2026-12-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "mehrfachUeberBbgMonatsentgelt",
+          "mehrfachUeberBbgErwartet",
+          "befreiungsantragFehltBefristet",
+          "befreiungsantragFehlt",
+          "studierendeSelbstaendig",
+          "studierendeSelbstaendigArbeitszeit"
+        ]
+      }
+    }
+  ]
+}

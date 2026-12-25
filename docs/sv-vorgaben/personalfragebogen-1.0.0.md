@@ -34,7 +34,7 @@
 | GFR-04b | GfR 2026, Bsp. 4b | Aushilfe in der Elternzeit, Durchschnitt 765 € | 101 · 3111 · ÜB 1 | S O, PGR O, BGR O, ÜB A | 101 (p) · 3111 (p) · ÜB 1 | gleich |
 | GFR-04c | GfR 2026, Bsp. 4c | Ausbildungsuchender Schulentlassener, zwei Aushilfen im selben Monat | 109 · 6100 · ÜB 0 | S O, PGR O, BGR O, ÜB A | 109 (p) · 6100 · ÜB 0 | gleich |
 | GFR-04dA | GfR 2026, Bsp. 4d | ALG-Bezieher, Aushilfe 600 € einmal wöchentlich | 110 · 0000 · ÜB 0 | S O, PGR O, BGR O, ÜB A | 110 · 0000 · ÜB 0 | gleich |
-| GFR-04dB | GfR 2026, Bsp. 4d | Zweite Aushilfe neben laufender Aushilfe: Entgelte zusammen über der Grenze | 101 · 1101; ab 16.10.2026: 110 · 0000 | S O, PGR O, BGR O | 101 (p) · 1101 (p) · ÜB 0 | gleich |
+| GFR-04dB | GfR 2026, Bsp. 4d | Zweite Aushilfe neben laufender Aushilfe: Entgelte zusammen über der Grenze | 101 · 1101; ab 16.10.2026: 110 · 0000 | S O, PGR O, BGR O | 101 (p) · 1101 (p) · ÜB 1 (p) | gleich |
 | GFR-06 | GfR 2026, Bsp. 6 | 600 € plus vertragliches Weihnachtsgeld | 101 · 1111 · ÜB 1 | S O, PGR O, BGR O, ÜB A | 101 (p) · 1111 · ÜB 1 | gleich |
 | GFR-07a | GfR 2026, Bsp. 7a | Mindestlohn, schwankende Stunden, Jahresprognose bis zur Grenze | 109 · 6100 · ÜB 0 | S O, PGR O, BGR O, ÜB A | 109 · 6100 · ÜB 0 | gleich |
 | GFR-07c | GfR 2026, Bsp. 7c | Erheblich schwankendes Entgelt: zwei Zeiträume | 101 · 1111; ab 01.09.2026: 109 · 6100 | S O, PGR O, BGR O | 109 (p) · 6100 · ÜB 0 | nicht abbildbar |
@@ -80,7 +80,7 @@
 | ST-01 | RS Studenten, Bsp. 1 | Student 25 Std./Woche unbefristet | 101 · 1111 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 101 · 1111 · ÜB 1 | gleich |
 | ST-02A | RS Studenten, Bsp. 2 | Werkstudentenjob 18 Std. neben Minijob 7 Std.: zusammen über 20 Std. | 101 · 1111 · ÜB 1 | S A, PGR A, BGR A, ÜB A | 101 · 1111 · ÜB 1 (p) | gleich |
 | ST-02B | RS Studenten, Bsp. 2 | Student, Minijob 300 € neben (versicherungspflichtig gewordener) Beschäftigung | 109 · 6100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 109 (p) · 6100 (p) · ÜB 0 | gleich |
-| ST-04 | RS Studenten, Bsp. 4 | Student 25 Std. befristet, mit Vorbeschäftigungen | 101 · 3111 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 101 · 3111 (p) · ÜB 1 | gleich |
+| ST-04 | RS Studenten, Bsp. 4 | Student 25 Std. befristet, mit Vorbeschäftigungen | 101 · 3111 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 101 (p) · 3111 (p) · ÜB 1 (p) | gleich |
 | ST-SF | RS Studenten, A 1.2.4 b | Student, Einsätze nur in der vorlesungsfreien Zeit | 106 · 0100 | S O, PGR A, BGR A | 106 · 0100 · ÜB 1 | gleich |
 | ST-KF | RS Studenten, C 1 | Student, Ferienjob zwei Monate Vollzeit: kurzfristig | 110 · 0000 · ÜB 0 | S O, PGR O, BGR A, ÜB A | 110 · 0000 · ÜB 0 | gleich |
 | ST-WS | RS Studenten, A 1.2.4 a | Werkstudent 15 Std./Woche | 106 · 0100 | S O, PGR O, BGR A | 106 · 0100 · ÜB 1 | gleich |
@@ -170,7 +170,7 @@
 | KK-BARMER-08 | BARMER Schüler/Studierende 2026 | Student 22 Std./Woche unbefristet, 1.350 € | 101 · 1111 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 101 · 1111 · ÜB 1 | gleich |
 | KK-BARMER-09 | BARMER Schüler/Studierende 2026 | Studentin 19 Std./Woche, in den Semesterferien 38 Std. | 106 · 0100; UEBERGANGSBEREICH unsicher | S O, PGR A, BGR A, ÜB A | 106 · 0100 · ÜB 1 | gleich |
 | KK-BARMER-10 | BARMER Schüler/Studierende 2026 | Minijob 245 € (4 Std.) neben Studentenjob 17 Std.: zusammen über 20 Std. | 109 · 6100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 109 (p) · 6100 (p) · ÜB 0 | gleich |
-| KK-BARMER-11 | BARMER Schüler/Studierende 2026 | Befristete Studentenbeschäftigung 25 Std., Vorbeschäftigungen zusammen 180 Kalendertage über 20 Std. | 106 · 0100 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 106 (p) · 0100 (p) · ÜB 1 | gleich |
+| KK-BARMER-11 | BARMER Schüler/Studierende 2026 | Befristete Studentenbeschäftigung 25 Std., Vorbeschäftigungen zusammen 180 Kalendertage über 20 Std. | 106 · 0100 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 106 (p) · 0100 (p) · ÜB 1 (p) | gleich |
 | KK-BARMER-12 | BARMER Schüler/Studierende 2026 | Vorgeschriebenes Zwischenpraktikum 25 Std., 1.550 € | 190 · 0000 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 190 · 0000 · ÜB 0 | gleich |
 | KK-BARMER-13 | BARMER Schüler/Studierende 2026 | Vorgeschriebenes Vorpraktikum mit 300 €: Geringverdiener | 121 · 1111 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 121 · 1111 · ÜB 0 | gleich |
 | KK-BARMER-14 | BARMER Schüler/Studierende 2026 | Vorgeschriebenes Nachpraktikum ohne Vergütung, 30 Std. | 105 · 0110 · ÜB 0 | S O, PGR A, BGR O, ÜB A | 105 · 0110 · ÜB 0 | gleich |
@@ -228,7 +228,7 @@
 | VL-30 | Haufe Studentenjobs, Kap. 5 | Student unbefristet, 24 Stunden mit Wochenendarbeit | 101 · 1111 · ÜB 1 | S O, PGR O, BGR O, ÜB A | 101 · 1111 · ÜB 1 | gleich |
 | VL-31 | Haufe Studentenjobs, Kap. 6 | Werkstudent 20 Stunden, später befristet Wochenendstunden dazu | 106 · 0100 · ÜB 1 | S O, PGR O, BGR O, ÜB A | 106 · 0100 · ÜB 1 | gleich |
 | VL-32 | Haufe Studentenjobs, Kap. 7 | Werkstudent 20 Stunden, in den Semesterferien 40 Stunden | 106 · 0100 | S O, PGR A, BGR O | 106 · 0100 · ÜB 1 | gleich |
-| VL-33 | Haufe Studentenjobs, Kap. 8 | Zweite Ferienbeschäftigung nach einer kurzfristigen, 40 Stunden | 106 · 0100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 106 · 0100 · ÜB 0 | gleich |
+| VL-33 | Haufe Studentenjobs, Kap. 8 | Zweite Ferienbeschäftigung nach einer kurzfristigen, 40 Stunden | 106 · 0100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 106 (p) · 0100 (p) · ÜB 0 | gleich |
 | VL-34 | Haufe Kurzfristige Beschäftigung, Kap. 1 | Urlaubsvertretung nach zwei Vorbeschäftigungen: Zeitgrenze überschritten | 101 · 3111 · ÜB 1 | S O, PGR A, BGR A, ÜB A | 101 (p) · 3111 (p) · ÜB 1 | gleich |
 | VL-35 | Haufe Kurzfristige Beschäftigung, Kap. 5 | Arbeitsuchender, Wochenendaushilfe 100 € | 110 · 0000 · ÜB 0 | S O, PGR O, BGR O, ÜB A | 110 · 0000 · ÜB 0 | gleich |
 | VL-36 | Haufe Mehrfachbeschäftigung, Kap. 1 | Kurzfristige Aushilfe im Einzelhandel, 2.000 € (Sechs-Tage-Woche) | 110 · 0000 · ÜB 0 | S O, PGR O, BGR O, ÜB A | 110 · 0000 · ÜB 0 | gleich |
@@ -262,7 +262,7 @@
 | VL-64 | Lexware FAQ Rentner | Altersrente eines Versorgungswerks nach der RAG | 119 · 3321 · ÜB 0 | S A, PGR O, BGR O, ÜB A | 119 · 3321 (p) · ÜB 0 | gleich |
 | VL-65 | Lexware FAQ Rentner | Pensionär wegen Alters nach der RAG, Beihilfe, privat versichert | 119 · 0320 · ÜB 1 | S A, PGR O, BGR O, ÜB A | 119 · 0320 (p) · ÜB 1 | gleich |
 | VL-66 | personalwissen Übersicht Studenten | Student in den Semesterferien Vollzeit 2.000 €, ohne Vorbeschäftigung | 110 · 0000 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 110 · 0000 · ÜB 0 | gleich |
-| VL-67 | personalwissen Übersicht Studenten | Student in den Semesterferien Vollzeit 2.000 €, nach einer Aushilfe im Frühjahr | 106 · 0100 · ÜB 1 | S A, PGR A, BGR A, ÜB A | 106 · 0100 · ÜB 1 | gleich |
+| VL-67 | personalwissen Übersicht Studenten | Student in den Semesterferien Vollzeit 2.000 €, nach einer Aushilfe im Frühjahr | 106 · 0100 · ÜB 1 | S A, PGR A, BGR A, ÜB A | 106 · 0100 (p) · ÜB 1 | gleich |
 | VL-68 | personalwissen Übersicht Studenten | Student im unbefristeten Minijob genau an der Grenze | 109 · 6100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 109 · 6100 · ÜB 0 | gleich |
 | VL-69 | lohn-info Geringfügige Beschäftigungen | Minijob durch Entgeltumwandlung: 600 € minus 200 € bAV | 109 · 6100 · ÜB 0 | S O, PGR A, BGR A, ÜB A | 109 · 6100 · ÜB 0 | gleich |
 | BL-01 | lohndialog Aktivrente 2026 | Altersvollrentner erreicht die Regelaltersgrenze während der Beschäftigung | 120 · 3111 · ÜB 0; ab 01.08.2026: 119 · 3321 | S A, PGR O, BGR O, ÜB A | 120 · 3111 · ÜB 0 | gleich |
@@ -295,7 +295,7 @@ Keine.
 | Minijob 720 € brutto, davon 120 € Entgeltumwandlung (GfR Bsp. 14) | § 14 Abs. 1 S. 2 SGB IV; § 1 Abs. 1 S. 1 Nr. 9 SvEV; GfR 2026 Bsp. 14 | 109 · 6100 · ÜB 0 | 109 · 6100 · ÜB 0 |
 | Minijob 720 €, Beitrag 140 € davon 20 € Zuschuss des Arbeitgebers (120 € umgewandelt) | § 14 Abs. 1 S. 2 SGB IV; GfR 2026 Bsp. 14 | 109 · 6100 · ÜB 0 | 109 · 6100 · ÜB 0 |
 | „Minijob“ 720 €, die 120 € zahlt der Arbeitgeber zusätzlich (keine Umwandlung) | § 8 Abs. 1 Nr. 1 SGB IV (die Zuwendung mindert das Entgelt nicht) | 101 · 1111 · ÜB 1 | 101 (p) · 1111 · ÜB 1 |
-| 950 € mit 400 € Umwandlung: beitragsfrei nur 338 € (4 % der BBG RV) – 612 € bleiben | § 14 Abs. 1 S. 2 SGB IV, § 1 Abs. 1 S. 1 Nr. 9 SvEV (BBG RV 2026: 8.450 € im Monat) | 101 · 1111 · ÜB 1 | 101 · 1111 · ÜB 1 (p) |
+| 950 € mit 400 € Umwandlung: beitragsfrei nur 338 € (4 % der BBG RV) – 612 € bleiben | § 14 Abs. 1 S. 2 SGB IV, § 1 Abs. 1 S. 1 Nr. 9 SvEV (BBG RV 2026: 8.450 € im Monat) | 101 · 1111 · ÜB 1 | 101 · 1111 · ÜB 1 |
 | 940 € mit 338 € Umwandlung: genau 602 € – ein Minijob | § 14 Abs. 1 S. 2 SGB IV; § 8 Abs. 1 Nr. 1 SGB IV | 109 · 6100 · ÜB 0 | 109 (p) · 6100 · ÜB 0 |
 | Aushilfe 01.06.–31.08. (genau drei Monate), 78 Arbeitstage, 1.500 € | § 8 Abs. 1 Nr. 2 SGB IV; GfR 2026 B 2.3, 2.3.1 | 110 · 0000 · ÜB 0 | 110 · 0000 · ÜB 0 |
 | Aushilfe 01.06.–01.09. (drei Monate und ein Tag), 79 Arbeitstage, 1.500 € | § 8 Abs. 1 Nr. 2 SGB IV; GfR 2026 B 2.3, Bsp. 37 | 101 · 1111 · ÜB 1 | 101 (p) · 1111 · ÜB 1 |

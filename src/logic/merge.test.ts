@@ -7,12 +7,14 @@ import {
   guardianForm,
   kanzleiReceipt,
   minorSigned,
+  newVersion,
   note,
   ok,
   personSealInput,
   personSigned,
   withEmployer,
 } from '../../tests/support/sample';
+import { definitionHash, registryOf } from './formRegistry';
 import { canonicalize } from './jcs';
 import { decide, EMPTY_INBOX } from './kanzlei';
 import { mergeSources, type MergeGroup, type MergeResult, type MergeSource } from './merge';
@@ -27,6 +29,7 @@ import {
   setValue,
   startPart,
 } from './questionnaire';
+import { contentHashOf, fieldHash } from './seal';
 import { verifyQuestionnaire } from './verify';
 import { decodeQuestionnaire } from './questionnaireFile';
 
@@ -93,10 +96,10 @@ function resignedAtEmployer(): Questionnaire {
 }
 
 /** A second, independent first version of the person's part under the same id (not a chain). */
-function competingPerson(): Questionnaire {
+function competingPerson(nachname = 'Musterfrau-Beispiel', nonce = 'd'): Questionnaire {
   let q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'person'));
-  q = fill(q, 'person', { ...PERSON_VALUES, nachname: 'Musterfrau-Beispiel' });
-  return ok(sealPart(q, form, 'person', personSealInput({ nonce: 'd'.repeat(32) })));
+  q = fill(q, 'person', { ...PERSON_VALUES, nachname });
+  return ok(sealPart(q, form, 'person', personSealInput({ nonce: nonce.repeat(32) })));
 }
 
 /** The employer filled in a questionnaire of its own (other id), without the person's part. */
@@ -180,6 +183,88 @@ describe('mergeSources — one questionnaire', () => {
     ]);
   });
 
+  // Audit 2026-12-25: the conflict compared the first version of each line. A version its signer had
+  // corrected since was offered with the old values, and the corrected one was named nowhere.
+  describe('between lines of several versions', () => {
+    /** The next version of the person's part, with the name corrected. */
+    const corrected = (q: Questionnaire, nachname: string, nonce: string): Questionnaire => {
+      const draft = ok(startPart(q, form, 'person'));
+      return ok(
+        sealPart(
+          ok(setValue(draft, form, 'person', 'nachname', nachname)),
+          form,
+          'person',
+          personSealInput({ nonce: nonce.repeat(32) }),
+        ),
+      );
+    };
+    const typo = () => competingPerson('Tippfehler');
+    const versions = (q: Questionnaire) =>
+      q.parts.person?.map((p) => [p.seal?.payload.version, p.data.nachname]);
+    const choose = (contentHash = ''): MergeDecision => ({
+      kind: 'chooseVersion',
+      questionnaireId: QUESTIONNAIRE_ID,
+      role: 'person',
+      contentHash,
+    });
+    const chosen = (group: MergeGroup, name: string): MergeDecision => {
+      const [conflict] = group.conflicts;
+      const at = conflict?.comparison.find((c) => c.fieldId === 'nachname')?.values.indexOf(name);
+      return choose(conflict?.candidates[at ?? -1]?.contentHash);
+    };
+
+    it('compares and offers the newest version of each line', () => {
+      const sources = [
+        { questionnaire: personSigned(), fileSha256: sha('1') },
+        { questionnaire: corrected(typo(), 'Berichtigt', '7'), fileSha256: sha('2') },
+      ];
+      const open = only(merge(sources));
+      const [conflict] = open.conflicts;
+      expect(conflict?.code).toBe('versionConflict');
+      expect(conflict?.candidates.map((c) => [c.version, c.sources])).toEqual([
+        [1, [sha('1')]],
+        [2, [sha('2')]],
+      ]);
+      expect(conflict?.comparison).toEqual([
+        { fieldId: 'nachname', values: ['Musterfrau', 'Berichtigt'] },
+      ]);
+
+      const settled = only(merge(sources, [chosen(open, 'Berichtigt')]));
+      expect(settled.conflicts).toEqual([]);
+      expect(versions(merged(settled))).toEqual([
+        [1, 'Tippfehler'],
+        [2, 'Berichtigt'],
+      ]);
+      const other = only(merge(sources, [chosen(open, 'Musterfrau')]));
+      expect(versions(merged(other))).toEqual([[1, 'Musterfrau']]);
+    });
+
+    it('offers every end of a line that forks further down, each choice settling it at once', () => {
+      const phone = corrected(corrected(typo(), 'Zwischenstand', '7'), 'Am Handy', '8');
+      const sources = [
+        { questionnaire: personSigned(), fileSha256: sha('1') },
+        { questionnaire: phone, fileSha256: sha('2') },
+        { questionnaire: corrected(typo(), 'Am PC', '6'), fileSha256: sha('3') },
+      ];
+      const open = only(merge(sources));
+      const names = open.conflicts[0]?.comparison.find((c) => c.fieldId === 'nachname')?.values;
+      expect([...(names ?? [])].sort()).toEqual(['Am Handy', 'Am PC', 'Musterfrau']);
+      for (const [version, name] of [
+        [3, 'Am Handy'],
+        [2, 'Am PC'],
+        [1, 'Musterfrau'],
+      ] as const) {
+        const settled = only(merge(sources, [chosen(open, name)]));
+        expect(settled.conflicts).toEqual([]);
+        expect(versions(merged(settled))?.at(-1)).toEqual([version, name]);
+      }
+      // The earlier choice of a version that forks later on asks among its successors only.
+      const typoHash = latestSealed(typo(), 'person')?.seal?.contentHash;
+      const again = only(merge(sources, [choose(typoHash)]));
+      expect(again.conflicts[0]?.candidates.map((c) => c.version).sort()).toEqual([2, 3]);
+    });
+  });
+
   it('resolves the conflict by a recorded decision and drops the other version', () => {
     const chosen = latestSealed(competingPerson(), 'person')?.seal?.contentHash ?? '';
     const decision: MergeDecision = {
@@ -239,6 +324,68 @@ describe('mergeSources — one questionnaire', () => {
       const q = merged(group);
       expect(q.parts.person?.map((p) => p.seal?.contentHash)).toEqual([hashOf(higher)]);
       expect(q.mergeRecord?.decisions).toEqual([choose(hashOf(higher))]);
+    });
+
+    // Safety net of December 2026: a station continued a merged file on two devices. The record of the
+    // choice named only the old sources, so the version decided against was asked about again — and
+    // the file that brought it stood nowhere.
+    it('keeps a choice between continuations of one merged file', () => {
+      /** As the Kanzlei saves it: every version received (withKanzleiReceipts). */
+      const received = (group: MergeGroup, digit: string): MergeSource => {
+        const q = merged(group);
+        return { questionnaire: ok(addReceipt(q, kanzleiReceipt(q))), fileSha256: sha(digit) };
+      };
+      const base = received(
+        only(
+          merge([
+            { questionnaire: personSigned(), fileSha256: sha('1') },
+            { questionnaire: withEmployer(personSigned()), fileSha256: sha('2') },
+          ]),
+        ),
+        '3',
+      );
+      const continued = (nachname: string, digit: string): MergeSource => {
+        const draft = ok(startPart(base.questionnaire, form, 'person'));
+        const q = ok(setValue(draft, form, 'person', 'nachname', nachname));
+        const input = personSealInput({ nonce: digit.repeat(32) });
+        return { questionnaire: ok(sealPart(q, form, 'person', input)), fileSha256: sha(digit) };
+      };
+      const sourcesOf = ({ questionnaire }: MergeSource) =>
+        questionnaire.mergeRecord?.sources.map((s) => s.fileSha256);
+      const [phone, pc, late] = [
+        continued('Am Handy', '5'),
+        continued('Am PC', '6'),
+        continued('Später', '7'),
+      ];
+      expect(only(merge([phone, pc])).conflicts.map((c) => c.code)).toEqual(['versionConflict']);
+
+      const choice = choose(hashOf(phone.questionnaire));
+      const chosen = received(only(merge([phone, pc], [choice])), '8');
+      expect(sourcesOf(chosen)).toEqual(['1', '2', '5', '6'].map(sha));
+      for (const files of [[pc], [pc, phone]]) {
+        const again = only(merge([chosen, ...files]));
+        expect(again.conflicts).toEqual([]);
+        expect(hashOf(merged(again))).toBe(hashOf(phone.questionnaire));
+        expect(noteCodes(again)).toContain('versionChosen@person');
+        expect(merged(again).mergeRecord).toEqual(chosen.questionnaire.mergeRecord);
+      }
+      // A version that arrives later is still a conflict, and may win.
+      expect(only(merge([chosen, pc, late])).conflicts.map((c) => c.code)).toEqual([
+        'versionConflict',
+      ]);
+      // A version that first went into the merged file and was decided against later stays settled.
+      const other = choose(hashOf(late.questionnaire));
+      const changed = received(only(merge([chosen, late], [other])), '9');
+      const last = only(merge([changed, phone, pc]));
+      expect(last.conflicts).toEqual([]);
+      expect(hashOf(merged(last))).toBe(hashOf(late.questionnaire));
+      // So does one that a merged file brings along: the record names the files that one was made of.
+      const before = received(only(merge([pc, base])), 'a');
+      const after = received(only(merge([before, phone], [choice])), 'b');
+      expect(sourcesOf(after)).not.toContain(before.fileSha256);
+      const both = only(merge([after, before]));
+      expect(both.conflicts).toEqual([]);
+      expect(hashOf(merged(both))).toBe(hashOf(phone.questionnaire));
     });
 
     it('shows opposite choices of two merged files as a conflict instead of picking one', () => {
@@ -338,6 +485,103 @@ describe('mergeSources — one questionnaire', () => {
       const group = only(merge([{ questionnaire: mergedChoosing(higher), fileSha256: sha('3') }]));
       expect(merged(group).mergeRecord?.decisions).toEqual([choose(hashOf(higher))]);
     });
+
+    // Audit 2026-12-24: a choice carried in a file settled versions nobody had compared it with — a
+    // third version arriving later was dropped without a question, and a crafted record let the
+    // sender's own version win.
+    describe('against versions that arrive later', () => {
+      const third = () => competingPerson('Dritte Fassung', '9');
+      const mergedFile = () => ({ questionnaire: mergedChoosing(lower), fileSha256: sha('3') });
+
+      it('settles a version of the merge it was made in, and says where the choice comes from', () => {
+        const group = only(merge([mergedFile(), ...both()]));
+        expect(group.conflicts).toEqual([]);
+        expect(merged(group).parts.person?.map((p) => p.seal?.contentHash)).toEqual([
+          hashOf(lower),
+        ]);
+        expect(group.notes.find((n) => n.code === 'versionChosen')?.detail).toContain(
+          'ausgewählt in einer eingelesenen Datei',
+        );
+      });
+
+      it('shows the conflict for a version that merge did not know', () => {
+        const later = { questionnaire: third(), fileSha256: sha('5') };
+        const group = only(merge([mergedFile(), later]));
+        expect(group.conflicts.map((c) => c.code)).toEqual(['versionConflict']);
+        expect(group.conflicts[0]?.candidates.map((c) => c.contentHash).sort()).toEqual(
+          [hashOf(lower), hashOf(third())].sort(),
+        );
+        expect(group.questionnaire).toBeUndefined();
+
+        const chosen = only(merge([mergedFile(), later], [choose(hashOf(lower))]));
+        expect(chosen.conflicts).toEqual([]);
+        const detail = chosen.notes.find((n) => n.code === 'versionChosen')?.detail;
+        expect(detail).not.toContain('ausgewählt in einer eingelesenen Datei');
+      });
+
+      it('lets no record of another file choose the own version of its sender', () => {
+        const own = third();
+        const mergeRecord = {
+          sources: [{ fileSha256: sha('8'), questionnaireId: QUESTIONNAIRE_ID }],
+          decisions: [choose(hashOf(own))],
+        };
+        const crafted = { ...own, mergeRecord };
+        const group = only(
+          merge([
+            {
+              questionnaire: { ...crafted, mergeHash: mergeHashOf(crafted) },
+              fileSha256: sha('7'),
+            },
+            { questionnaire: personSigned(), fileSha256: sha('1') },
+          ]),
+        );
+        expect(group.conflicts.map((c) => c.code)).toEqual(['versionConflict']);
+      });
+    });
+
+    // Audit 2026-12-24: the carried choice of a version left out as altered blocked the group with
+    // „Die ausgewählte Fassung gibt es … nicht“ — nothing to choose and no own decision to withdraw.
+    describe('of a version that was altered afterwards', () => {
+      const altered = (): MergeSource => {
+        const questionnaire = structuredClone(mergedChoosing(lower));
+        const part = latestSealed(questionnaire, 'person');
+        if (!part) throw new Error('no part');
+        part.data.nachname = 'Nachträglich';
+        return { questionnaire, fileSha256: sha('3') };
+      };
+
+      it('lets the unaltered version of another file hold, without recording the choice', () => {
+        const group = only(merge([altered(), { questionnaire: higher, fileSha256: sha('4') }]));
+        expect(group.conflicts).toEqual([]);
+        expect(noteCodes(group)).toEqual(['invalidExcluded@person']);
+        const q = merged(group);
+        expect(q.parts.person?.map((p) => p.seal?.contentHash)).toEqual([hashOf(higher)]);
+        expect(q.mergeRecord?.decisions).toEqual([]);
+        expect(verifyQuestionnaire(q, { registry }).level).toBe('ok');
+      });
+
+      it('shows competing unaltered versions as a conflict to choose from', () => {
+        const third = {
+          questionnaire: competingPerson('Dritte Fassung', '9'),
+          fileSha256: sha('5'),
+        };
+        const group = only(
+          merge([altered(), { questionnaire: higher, fileSha256: sha('4') }, third]),
+        );
+        expect(group.conflicts.map((c) => c.code)).toEqual(['versionConflict']);
+        expect(group.conflicts[0]?.candidates).toHaveLength(2);
+      });
+
+      it('still reports an own choice of that version', () => {
+        const group = only(
+          merge(
+            [altered(), { questionnaire: higher, fileSha256: sha('4') }],
+            [choose(hashOf(lower))],
+          ),
+        );
+        expect(group.conflicts.map((c) => c.code)).toEqual(['choiceInvalid']);
+      });
+    });
   });
 
   it('reports a choice that names no present version', () => {
@@ -380,6 +624,32 @@ describe('mergeSources — what is left out', () => {
     expect(noteCodes(group)).toEqual(['draftIgnored@arbeitgeber']);
   });
 
+  // Audit 2026-12-24: every part searched all verdicts of its file, and every draft got a note of its
+  // own, so a crafted file blocked the Kanzlei station for seconds at every change of the inbox.
+  it('names the open drafts of a role once per file, however many a file carries', () => {
+    const draft = { role: 'arbeitgeber', status: 'draft' as const, data: {} };
+    const crafted: Questionnaire = {
+      ...personSigned(),
+      parts: { ...personSigned().parts, arbeitgeber: Array.from({ length: 40_000 }, () => draft) },
+    };
+    const started = performance.now();
+    const group = only(
+      merge([
+        { questionnaire: crafted, fileSha256: sha('1') },
+        {
+          questionnaire: ok(startPart(personSigned(), form, 'arbeitgeber')),
+          fileSha256: sha('2'),
+        },
+      ]),
+    );
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(Object.keys(merged(group).parts)).toEqual(['person']);
+    expect(noteCodes(group).filter((code) => code.startsWith('draftIgnored'))).toEqual([
+      'draftIgnored@arbeitgeber',
+      'draftIgnored@arbeitgeber',
+    ]);
+  });
+
   it('leaves out an altered copy and keeps the intact one', () => {
     const tampered = structuredClone(personSigned());
     const person = tampered.parts.person?.[0];
@@ -395,7 +665,7 @@ describe('mergeSources — what is left out', () => {
       {
         code: 'invalidExcluded',
         role: 'person',
-        detail: ['Beschäftigte Person', 'Fassung 1', 'dataChanged'],
+        detail: ['Beschäftigte Person', 'Fassung 1', 'Nach dem Abschluss geändert'],
       },
     ]);
   });
@@ -425,7 +695,11 @@ describe('mergeSources — what is left out', () => {
     const group = only(merge([{ questionnaire: altered, fileSha256: sha('3') }]));
     expect(merged(group).parts).toEqual({});
     expect(
-      group.notes.every((n) => n.code === 'invalidExcluded' && n.detail.includes('mergeAltered')),
+      group.notes.every(
+        (n) =>
+          n.code === 'invalidExcluded' &&
+          n.detail.includes('Der Zusammenführungsvermerk passt nicht mehr zu seinem Hash'),
+      ),
     ).toBe(true);
     expect(group.notes).toHaveLength(2);
   });
@@ -513,6 +787,198 @@ describe('mergeSources — questionnaires without a shared id', () => {
     );
     const again = merged(only(merge([{ questionnaire: once, fileSha256: sha('7') }])));
     expect(canonicalize(again)).toBe(canonicalize(once));
+  });
+});
+
+// Audit 2026-12-24: a crafted merge record (its hash needs no secret) froze the Kanzlei station on
+// every change of the inbox — for 20 seconds and more, growing with the square of the entries.
+describe('mergeSources — crafted files', () => {
+  const withDecisions = (decisions: MergeDecision[]): MergeSource => {
+    const mergeRecord = {
+      sources: [{ fileSha256: sha('8'), questionnaireId: QUESTIONNAIRE_ID }],
+      decisions,
+    };
+    const crafted = { ...personSigned(), mergeRecord };
+    return { questionnaire: { ...crafted, mergeHash: mergeHashOf(crafted) }, fileSha256: sha('1') };
+  };
+  const hex = (i: number, digits: number) => i.toString(16).padStart(digits, '0');
+  const timed = (run: () => void) => {
+    const started = performance.now();
+    run();
+    return performance.now() - started;
+  };
+
+  it('settles thousands of carried choices for one role at once, next to an own decision', () => {
+    const source = withDecisions(
+      Array.from({ length: 2000 }, (_, i) => ({
+        kind: 'chooseVersion',
+        questionnaireId: QUESTIONNAIRE_ID,
+        role: 'person',
+        contentHash: hex(i, 64),
+      })),
+    );
+    const own: MergeDecision = { kind: 'link', questionnaireIds: [OTHER_ID, QUESTIONNAIRE_ID] };
+    const elapsed = timed(() => {
+      const group = only(merge([source], [own]));
+      // Choices that name different versions hold none.
+      expect(merged(group).mergeRecord?.decisions).toEqual([own]);
+    });
+    expect(elapsed).toBeLessThan(3000);
+  });
+
+  it('joins thousands of linked ids at once, listed from the largest to the smallest', () => {
+    const ids = Array.from(
+      { length: 20000 },
+      (_, i) => `${hex(20000 - i, 8)}-0000-4000-8000-000000000000`,
+    );
+    const source = withDecisions([{ kind: 'link', questionnaireIds: [QUESTIONNAIRE_ID, ...ids] }]);
+    const elapsed = timed(() => {
+      expect(only(merge([source])).questionnaireId).toBe(ids.at(-1));
+    });
+    expect(elapsed).toBeLessThan(3000);
+  });
+
+  // The same audit: every changed field looked up all fields of the form anew.
+  it('names thousands of changed fields at once', () => {
+    const count = 8000;
+    const { definition } = form;
+    const [section] = definition.sections;
+    if (!section) throw new Error('no section');
+    const added = Array.from({ length: count }, (_, i) => ({
+      id: `f${i}`,
+      role: 'person',
+      type: 'text' as const,
+      label: `Feld ${i}`,
+      required: false,
+      purpose: 'F',
+    }));
+    const large = {
+      ...definition,
+      sections: [...definition.sections, { ...section, fields: added }],
+    };
+    const hash = definitionHash(large);
+    const q = structuredClone(newVersion());
+    q.form.definitionHash = hash;
+    delete q.parts.arbeitgeber;
+    let previous: string | undefined;
+    q.parts.person?.forEach(({ seal, data }, version) => {
+      if (!seal) throw new Error('not sealed');
+      const { payload } = seal;
+      payload.form.definitionHash = hash;
+      if (previous !== undefined) payload.supersedes = previous;
+      for (const { id } of added) data[id] = `Wert ${version}`;
+      payload.fieldHashes = Object.fromEntries(
+        Object.entries(data).map(([id, value]) => [id, fieldHash(payload.nonce, id, value)]),
+      );
+      previous = seal.contentHash = contentHashOf(payload);
+    });
+    let group: MergeGroup | undefined;
+    const elapsed = timed(() => {
+      group = only(
+        mergeSources([{ questionnaire: q, fileSha256: sha('1') }], {
+          registry: registryOf([{ definition: large, definitionHash: hash }]),
+        }),
+      );
+    });
+    expect(elapsed).toBeLessThan(3000);
+    const newer = group?.notes.find((n) => n.code === 'newerVersionWins');
+    expect(newer?.detail[2]).toBe(
+      `geändert: Bemerkungen, ${added.map((field) => field.label).join(', ')}`,
+    );
+  });
+
+  // The same audit: a note for each of hundreds of versions repeated a label of any length, so the
+  // Kanzlei station got hundreds of millions of characters to show.
+  it('names only the newest of many versions and cuts long labels', () => {
+    const { definition } = form;
+    const long = {
+      ...definition,
+      roles: definition.roles.map((role) => ({ ...role, label: 'R'.repeat(50_000) })),
+      sections: definition.sections.map((section) => ({
+        ...section,
+        fields: section.fields.map((field) =>
+          field.id === 'bemerkungen' ? { ...field, label: 'L'.repeat(50_000) } : field,
+        ),
+      })),
+    };
+    const hash = definitionHash(long);
+    const q = structuredClone(personSigned());
+    q.form.definitionHash = hash;
+    const first = q.parts.person?.[0];
+    if (!first) throw new Error('no part');
+    let previous: string | undefined;
+    q.parts.person = Array.from({ length: 60 }, (_, i) => {
+      const part = structuredClone(first);
+      if (!part.seal) throw new Error('not sealed');
+      const { payload } = part.seal;
+      payload.version = i + 1;
+      payload.form.definitionHash = hash;
+      if (previous !== undefined) payload.supersedes = previous;
+      part.data.bemerkungen = `Wert ${i}`;
+      payload.fieldHashes.bemerkungen = fieldHash(payload.nonce, 'bemerkungen', `Wert ${i}`);
+      previous = part.seal.contentHash = contentHashOf(payload);
+      return part;
+    });
+    const long60 = registryOf([{ definition: long, definitionHash: hash }]);
+    const group = only(
+      mergeSources([{ questionnaire: q, fileSha256: sha('1') }], { registry: long60 }),
+    );
+    expect(merged(group).parts.person).toHaveLength(60);
+    expect(group.notes).toHaveLength(21);
+    const role = `${'R'.repeat(200)}…`;
+    expect(group.notes[0]).toEqual({
+      code: 'newerVersionWins',
+      role: 'person',
+      detail: [role, '39 weitere, hier nicht einzeln genannt'],
+    });
+    expect(group.notes[1]?.detail[1]).toMatch(/^Fassung 41 .* ersetzt Fassung 40 /);
+    expect(group.notes.at(-1)?.detail[1]).toMatch(/^Fassung 60 .* ersetzt Fassung 59 /);
+    expect(group.notes.at(-1)?.detail[2]).toBe(`geändert: ${'L'.repeat(200)}…`);
+
+    // Altered copies are left out with a note each; those are bounded alike.
+    for (const part of q.parts.person) part.data.bemerkungen = 'verändert';
+    const altered = only(
+      mergeSources([{ questionnaire: q, fileSha256: sha('1') }], { registry: long60 }),
+    );
+    expect(altered.notes).toHaveLength(21);
+    expect(altered.notes[0]?.detail).toEqual([role, '40 weitere, hier nicht einzeln genannt']);
+  });
+
+  it('compares two long answers once, however many match keys name them', () => {
+    const { definition } = form;
+    const [key] = definition.matchKeys;
+    if (!key) throw new Error('no match key');
+    const many = {
+      ...definition,
+      matchKeys: Array.from({ length: 8000 }, () => key),
+      consistencyRules: [],
+    };
+    const hash = definitionHash(many);
+    const withLongName = (source: Questionnaire, role: string, name: string) => {
+      const q = structuredClone(source);
+      q.form.definitionHash = hash;
+      const part = q.parts[role]?.[0];
+      const id = key.fields[role];
+      if (!part?.seal || id === undefined) throw new Error('no part');
+      const { payload } = part.seal;
+      payload.form.definitionHash = hash;
+      part.data[id] = name;
+      payload.fieldHashes[id] = fieldHash(payload.nonce, id, name);
+      part.seal.contentHash = contentHashOf(payload);
+      return q;
+    };
+    const sources = [
+      withLongName(personSigned(), 'person', 'A'.repeat(450_000)),
+      withLongName(employerSeparately(), 'arbeitgeber', 'a'.repeat(450_000)),
+    ].map((questionnaire, i) => ({ questionnaire, fileSha256: sha(`${i + 1}`) }));
+    let result: MergeResult | undefined;
+    const elapsed = timed(() => {
+      result = mergeSources(sources, {
+        registry: registryOf([{ definition: many, definitionHash: hash }]),
+      });
+    });
+    expect(result?.proposals.map((p) => p.matchKeys.length)).toEqual([8000]);
+    expect(elapsed).toBeLessThan(1500);
   });
 });
 

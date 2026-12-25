@@ -60,10 +60,17 @@ export const DEUEV_CHARACTER_RULES: Readonly<Record<DeuevRule, CharacterRule>> =
   plzAusland: rule('A-Za-z\\d \\-'),
 };
 
+/**
+ * A lone „+“ is allowed in one of the two fields Familienname and Vorname (DBNA021, DBNA037, DBNA039;
+ * for the Geburtsname DBGB024), e.g. for a person whose papers show a single name.
+ */
+const LONE_PLUS: ReadonlySet<DeuevRule> = new Set(['familienname', 'vorname']);
+
 const LETTER = /\p{Script=Latin}/gu;
 
 /** The hints for a value under a DEÜV character rule; none when it fits. */
 export function deuevHints(name: DeuevRule, text: string): IssueCode[] {
+  if (text === '+' && LONE_PLUS.has(name)) return [];
   const { allowed, first, last, minLetters } = DEUEV_CHARACTER_RULES[name];
   const hints: IssueCode[] = [];
   const letters = text.match(LETTER)?.length ?? 0;

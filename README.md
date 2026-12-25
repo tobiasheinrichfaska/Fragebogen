@@ -2,7 +2,7 @@
 
 Fragebögen als **eine einzige HTML-Datei**, die vollständig lokal im Browser läuft. Es gibt keinen
 Server und keine Übertragung; nur die Online-Fassung merkt sich einen angefangenen Fragebogen
-höchstens 7 Tage im Browser.
+im Browser und löscht ihn nach 7 Tagen beim nächsten Öffnen.
 
 > **Status:** im Einsatz und in Weiterentwicklung (App-Version 0.1.0). Veröffentlicht und genutzt
 > werden: Personalfragebogen (Angaben für die Lohnabrechnung), Personalfragebogen (Angaben für die
@@ -50,9 +50,10 @@ Mieterselbstauskunft.
   Netzverbindungen.
 - Einen Zwischenstand speichern Sie ausdrücklich als Datei. Nur die Online-Fassung (https) merkt
   sich ungesicherte Angaben im Browser dieses Geräts, damit eine versehentliche Unterbrechung nichts
-  kostet – bis die PDF oder ein Zwischenstand gespeichert ist, der Fragebogen verworfen wird, oder
-  höchstens 7 Tage. Kein Cookie: Nichts davon geht an den Server. Eine heruntergeladene Kopie
-  (`file://`) speichert nichts.
+  kostet – bis die PDF oder ein Zwischenstand gespeichert, ein Link kopiert oder der Fragebogen
+  geschlossen oder verworfen ist. Nach 7 Tagen löscht die Online-Fassung sie beim nächsten Öffnen; wird
+  sie nicht wieder geöffnet, können sie im Browser bleiben. Kein Cookie: Nichts davon geht an den Server.
+  Eine heruntergeladene Kopie (`file://`) speichert nichts.
 - Wird die Datei von einer Webseite geladen, liefert der Server nur die Datei aus. Alle Eingaben
   bleiben auf dem Gerät.
 

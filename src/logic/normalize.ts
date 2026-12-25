@@ -7,7 +7,7 @@ import { evaluateCondition } from './conditions';
 import { isIsoMonth, parseIsoDate } from './dates';
 import { deuevHints } from './deuevZeichen';
 import { accept, reject, type Checked, type IssueCode } from './issues';
-import { isPlainObject, isWellFormed } from './jcs';
+import { isPlainObject, isWellFormed, toNfc } from './jcs';
 import type {
   ChoiceOption,
   FieldDefinition,
@@ -36,22 +36,26 @@ const LINE_BREAKS = /\r\n|[\r\u0085\u2028\u2029]/g;
 const CONTROLS = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/g;
 
 /**
- * Text: rejects unpaired surrogates; removes invisible and control characters; converts every line
- * break to LF and tabs to spaces; NFC. A single-line text collapses all whitespace runs to one
- * space; a multi-line text does so per line and keeps the line breaks. Both are trimmed. Case is
- * never changed.
+ * Text: rejects unpaired surrogates and long runs of combining marks; removes invisible and control
+ * characters; converts every line break to LF and tabs to spaces; NFC. A single-line text collapses
+ * all whitespace runs to one space; a multi-line text does so per line and keeps the line breaks.
+ * Both are trimmed. Case is never changed.
  */
 export function normalizeText(raw: string, multiline = false): Checked<string> {
   if (!isWellFormed(raw)) return reject('text.illFormed');
-  const text = raw
-    .replace(INVISIBLE, '')
-    .replace(LINE_BREAKS, '\n')
-    .replace(CONTROLS, '')
-    .replace(/\t/g, ' ')
-    .normalize('NFC');
+  const text = toNfc(
+    raw.replace(INVISIBLE, '').replace(LINE_BREAKS, '\n').replace(CONTROLS, '').replace(/\t/g, ' '),
+  );
+  if (text === undefined) return reject('text.illFormed');
   if (!multiline) return accept(collapse(text));
+  // Empty lines at both ends are cut by index: a regular expression would search a long run of line
+  // breaks inside the text again from each of them.
   const lines = text.split('\n').map(collapse);
-  return accept(lines.join('\n').replace(/^\n+|\n+$/g, ''));
+  let start = 0;
+  let end = lines.length;
+  while (start < end && lines[start] === '') start++;
+  while (end > start && lines[end - 1] === '') end--;
+  return accept(lines.slice(start, end).join('\n'));
 }
 
 function collapse(text: string): string {
@@ -117,15 +121,18 @@ export function normalizeDate(raw: string, latest?: IsoDate, earliest?: IsoDate)
 
 /** The earliest day a date field without `minDate` takes. */
 export const EARLIEST_DATE = '1800-01-01';
+/** The earliest month a month field takes (it has no bounds of its own). */
+const EARLIEST_MONTH = EARLIEST_DATE.slice(0, 7);
 
 export const MONEY_MAX_INTEGER_DIGITS = 12;
 
 // Accepted spellings, first match wins: group 1 = integer part, group 2 = cents. German input uses
-// dots for thousands and a comma for decimals; the stored form "1234.56" must map to itself.
+// dots for thousands and a comma for decimals; the stored form "1234.56" must map to itself. Zeros
+// alone are no thousands group: "0.500" is refused, not read as 500 (audit 2026-12-24).
 const MONEY_FORMS: readonly RegExp[] = [
   /^(\d+)$/,
   /^(\d+),(\d{1,2})$/,
-  /^(\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?$/,
+  /^((?!0+\.)\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?$/,
   /^(\d+)\.(\d{1,2})$/,
 ];
 
@@ -146,11 +153,12 @@ export const MAX_NUMBER_DECIMALS = 2;
 export const NUMBER_MAX_INTEGER_DIGITS = 9;
 
 // Like money, a dot followed by one or two digits is a decimal point (so the stored form maps to
-// itself), a dot followed by three digits groups thousands. Hence at most two decimal places.
+// itself), a dot followed by three digits groups thousands, except after zeros alone. Hence at most
+// two decimal places.
 const NUMBER_FORMS: readonly RegExp[] = [
   /^(\d+)$/,
   /^(\d+),(\d+)$/,
-  /^(\d{1,3}(?:\.\d{3})+)(?:,(\d+))?$/,
+  /^((?!0+\.)\d{1,3}(?:\.\d{3})+)(?:,(\d+))?$/,
   /^(\d+)\.(\d{1,2})$/,
 ];
 
@@ -221,12 +229,12 @@ export function normalizeMonth(raw: string): Checked<string> {
 
 /** Named formats of text fields (`textFormat`). */
 const TEXT_FORMAT_CHECKS: Readonly<Record<TextFormat, (text: string) => Checked<string>>> = {
-  // Five digits; no postcode starts with 00.
   // Occupation code of the Klassifikation der Berufe 2010: five digits (Tätigkeitsschlüssel 1–5).
   kldb2010: (text) => {
     const compact = text.replace(/\s/g, '');
     return /^\d{5}$/.test(compact) ? accept(compact) : reject('kldb.format');
   },
+  // Five digits; no postcode starts with 00.
   postleitzahlDe: (text) => {
     const compact = text.replace(/\s/g, '');
     return /^(?!00)\d{5}$/.test(compact) ? accept(compact) : reject('plz.format');
@@ -241,8 +249,9 @@ const TEXT_FORMAT_CHECKS: Readonly<Record<TextFormat, (text: string) => Checked<
   },
   // E-mail address: one @, a local part without spaces or brackets, a domain with at least one dot
   // and a top-level domain of letters; the domain is stored in small letters (it is case-blind).
+  // Only spaces around the @ are dropped: any other joins words to another address (audit 2026-12-24).
   email: (text) => {
-    const compact = text.replace(/\s/g, '');
+    const compact = text.trim().replace(/\s*@\s*/g, '@');
     const at = compact.lastIndexOf('@');
     const local = compact.slice(0, at);
     const domain = compact.slice(at + 1).toLocaleLowerCase('de-DE');
@@ -303,6 +312,14 @@ const TEXT_FORMAT_CHECKS: Readonly<Record<TextFormat, (text: string) => Checked<
     if (!match) return reject('halbeSchritte.format');
     const whole = String(Number(match[1]));
     return accept(match[2] === '5' ? `${whole},5` : whole);
+  },
+  // The factor of tax class IV (§ 39f Abs. 1 EStG): above 0, below 1, at most three decimals;
+  // stored with a comma ("0,912").
+  steuerfaktor: (text) => {
+    const decimals = /^0?[,.](\d{1,3})$/.exec(text.replace(/\s/g, ''))?.[1];
+    return decimals === undefined || Number(decimals) === 0
+      ? reject('steuerfaktor.format')
+      : accept(`0,${decimals}`);
   },
 };
 
@@ -389,7 +406,12 @@ const FIELD_NORMALIZERS: Readonly<Record<FieldType, FieldNormalizer>> = {
   }),
   money: fromText(normalizeMoney),
   number: fromText(normalizeNumber),
-  month: fromText(normalizeMonth),
+  month: fromText((text) => {
+    const checked = normalizeMonth(text);
+    // A full date typed with six digits ("120326" for 12.03.26) reads as MMJJJJ and gives the year
+    // 0326 (audit 2026-12-24).
+    return checked.ok && checked.value < EARLIEST_MONTH ? reject('month.year') : checked;
+  }),
   iban: fromText(normalizeIban),
   taxId: fromText(normalizeTaxId),
   svNumber: fromText(normalizeSvNumber),

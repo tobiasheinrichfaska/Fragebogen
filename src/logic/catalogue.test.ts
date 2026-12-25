@@ -143,7 +143,7 @@ describe('formCatalogue', () => {
     const form: RegisteredForm = structuredClone(beispielForm());
     form.definition.version = '0.3.0';
     expect(formCatalogue(form, 'published')).toContain(
-      '| Status | Eingefrorene Testfassung (0.x):',
+      '| Status | Eingefrorene Testfassung (0.x): darf entfernt werden, sobald keine Fragebögen mehr mit ihr unterwegs sind |',
     );
     expect(formCatalogue(form, 'draft')).toContain('| Status | Entwurf zur fachlichen Freigabe');
   });
@@ -157,8 +157,8 @@ describe('formCatalogue', () => {
   });
 });
 
-describe('formCatalogue — explainer videos', () => {
-  it('names the video path of a field and a notice', () => {
+describe('formCatalogue — help pages', () => {
+  it('names the path of the help page of a field and a notice', () => {
     const form: RegisteredForm = structuredClone(beispielForm());
     const field = form.definition.sections[0]?.fields[0];
     const notice = form.definition.infoBlocks[0];
@@ -166,7 +166,7 @@ describe('formCatalogue — explainer videos', () => {
     field.explainer = 'beispiel/nachname';
     notice.explainer = 'beispiel/datenschutz';
     const markdown = formCatalogue(form, 'draft');
-    expect(markdown).toContain('<br>Erklärvideo: beispiel/nachname |');
-    expect(markdown).toContain('- Erklärvideo: beispiel/datenschutz');
+    expect(markdown).toContain('<br>Hilfeseite: beispiel/nachname |');
+    expect(markdown).toContain('- Hilfeseite: beispiel/datenschutz');
   });
 });

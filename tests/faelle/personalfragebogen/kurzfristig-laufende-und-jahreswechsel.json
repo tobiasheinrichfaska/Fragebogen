@@ -1,0 +1,474 @@
+{
+  "titel": "Kurzfristig neben einer laufenden Aushilfe und über den Jahreswechsel",
+  "herkunft": {
+    "befund": "2026-12-24",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.2"
+  },
+  "fassungen": {
+    "ab": "1.0.0"
+  },
+  "vorlagen": {
+    "Person ohne weitere Angaben": {
+      "rolle": "person",
+      "antworten": {
+        "weitereBeschaeftigung": false
+      }
+    },
+    "feste Stelle ab November, 2.500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeschaeftigungsbeginn": "2026-11-02",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agBeschaeftigungsart": "svpflichtig"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-KLJ-01",
+      "titel": "Aushilfe bis Ende April neben einer Aushilfe bis Ende März",
+      "sachverhalt": "Die laufende Aushilfe zählt mit. Zusammen sind es 137 Kalendertage, mehr als 90; ob 70 Arbeitstage eingehalten sind, ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Person ohne weitere Angaben",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2026-01-01",
+                "jobBefristetBis": "2026-03-31",
+                "jobEntgeltMonat": "800.00"
+              }
+            ],
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-03-15",
+            "agMonatsentgelt": "1500.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agKurzfristigBis": "2026-04-30",
+            "agKurzfristigArbeitstage": "45",
+            "agRahmenvereinbarung": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["137 Kalendertage"]
+        }
+      }
+    },
+    {
+      "id": "PF-KLJ-02",
+      "titel": "Aushilfe bis Ende April neben einer Aushilfe, die Ende Januar endet",
+      "sachverhalt": "Zusammen höchstens 90 Kalendertage: kurzfristig, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Person ohne weitere Angaben",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2026-01-01",
+                "jobBefristetBis": "2026-01-31",
+                "jobEntgeltMonat": "800.00"
+              }
+            ],
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-03-15",
+            "agMonatsentgelt": "1500.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agKurzfristigBis": "2026-04-30",
+            "agKurzfristigArbeitstage": "45",
+            "agRahmenvereinbarung": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KLJ-03",
+      "titel": "Dieselbe Aushilfe in beiden Tabellen, 20 Arbeitstage",
+      "sachverhalt": "Die Aushilfe von Januar bis März steht bei den laufenden und bei den früheren Beschäftigungen. Sie zählt nur einmal: 20 und 45 sind 65 Arbeitstage.",
+      "antworten": {
+        "person": {
+          "wie": "Person ohne weitere Angaben",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2026-01-01",
+                "jobBefristetBis": "2026-03-31",
+                "jobEntgeltMonat": "800.00"
+              }
+            ],
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Muster GmbH",
+                "vbVon": "2026-01-01",
+                "vbBis": "2026-03-31",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "20",
+                "vbEntgeltMonat": "500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-03-15",
+            "agMonatsentgelt": "1500.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agKurzfristigBis": "2026-04-30",
+            "agKurzfristigArbeitstage": "45",
+            "agRahmenvereinbarung": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KLJ-04",
+      "titel": "Dieselbe Aushilfe in beiden Tabellen, 60 Arbeitstage",
+      "sachverhalt": "60 und 45 sind 105 Arbeitstage: nicht mehr kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Person ohne weitere Angaben",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Muster GmbH",
+                "jobArt": "kurzfristig",
+                "jobSeit": "2026-01-01",
+                "jobBefristetBis": "2026-03-31",
+                "jobEntgeltMonat": "800.00"
+              }
+            ],
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Muster GmbH",
+                "vbVon": "2026-01-01",
+                "vbBis": "2026-03-31",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "60",
+                "vbEntgeltMonat": "500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-03-15",
+            "agMonatsentgelt": "1500.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agKurzfristigBis": "2026-04-30",
+            "agKurzfristigArbeitstage": "45",
+            "agRahmenvereinbarung": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KLJ-05",
+      "titel": "Winteraushilfe mit 50 Arbeitstagen nach einer Aushilfe im Sommer mit 25 Arbeitstagen",
+      "sachverhalt": "Von Dezember bis Februar zählen nur die Arbeitstage im Dezember zum Jahr 2026. Auch im ungünstigsten Fall bleiben es höchstens 70.",
+      "antworten": {
+        "person": {
+          "wie": "Person ohne weitere Angaben",
+          "antworten": {
+            "status": "haushalt",
+            "krankenversicherung": "gesetzlich",
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Muster GmbH",
+                "vbVon": "2026-06-01",
+                "vbBis": "2026-08-15",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "25",
+                "vbEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-12-01",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agKurzfristigBis": "2027-02-28",
+            "agKurzfristigArbeitstage": "50",
+            "agRahmenvereinbarung": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KLJ-06",
+      "titel": "Winteraushilfe mit 50 Arbeitstagen nach einer Beschäftigung über der Geringfügigkeitsgrenze im Sommer mit 25 Arbeitstagen",
+      "sachverhalt": "Von Dezember bis Februar zählen nur die Arbeitstage im Dezember zum Jahr 2026. Auch im ungünstigsten Fall bleiben es höchstens 70.",
+      "antworten": {
+        "person": {
+          "wie": "Person ohne weitere Angaben",
+          "antworten": {
+            "status": "haushalt",
+            "krankenversicherung": "gesetzlich",
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Muster GmbH",
+                "vbVon": "2026-06-01",
+                "vbBis": "2026-08-15",
+                "vbArt": "mehr",
+                "vbArbeitstage": "25",
+                "vbEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-12-01",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agKurzfristigBis": "2027-02-28",
+            "agKurzfristigArbeitstage": "50",
+            "agRahmenvereinbarung": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KLJ-07",
+      "titel": "Winteraushilfe mit 50 Arbeitstagen nach einer Aushilfe im Sommer mit 45 Arbeitstagen",
+      "sachverhalt": "Von Dezember bis Februar zählen nur die Arbeitstage im Dezember zum Jahr 2026. Wie viele das sind, wird nicht gefragt; davon hängt hier das Ergebnis ab.",
+      "antworten": {
+        "person": {
+          "wie": "Person ohne weitere Angaben",
+          "antworten": {
+            "status": "haushalt",
+            "krankenversicherung": "gesetzlich",
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Muster GmbH",
+                "vbVon": "2026-06-01",
+                "vbBis": "2026-08-15",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "45",
+                "vbEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-12-01",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agKurzfristigBis": "2027-02-28",
+            "agKurzfristigArbeitstage": "50",
+            "agRahmenvereinbarung": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KLJ-08",
+      "titel": "Winteraushilfe mit 50 Arbeitstagen nach einer Beschäftigung über der Geringfügigkeitsgrenze im Sommer mit 45 Arbeitstagen",
+      "sachverhalt": "Von Dezember bis Februar zählen nur die Arbeitstage im Dezember zum Jahr 2026. Wie viele das sind, wird nicht gefragt; davon hängt hier das Ergebnis ab.",
+      "antworten": {
+        "person": {
+          "wie": "Person ohne weitere Angaben",
+          "antworten": {
+            "status": "haushalt",
+            "krankenversicherung": "gesetzlich",
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Muster GmbH",
+                "vbVon": "2026-06-01",
+                "vbBis": "2026-08-15",
+                "vbArt": "mehr",
+                "vbArbeitstage": "45",
+                "vbEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-12-01",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agKurzfristigBis": "2027-02-28",
+            "agKurzfristigArbeitstage": "50",
+            "agRahmenvereinbarung": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KLJ-09",
+      "titel": "Winteraushilfe mit 61 Arbeitstagen nach einer Aushilfe im Sommer mit 71 Arbeitstagen",
+      "sachverhalt": "Im Sommer waren es schon mehr als 70 Arbeitstage. Kurzfristig ist in diesem Jahr nichts mehr möglich.",
+      "antworten": {
+        "person": {
+          "wie": "Person ohne weitere Angaben",
+          "antworten": {
+            "status": "haushalt",
+            "krankenversicherung": "gesetzlich",
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Muster GmbH",
+                "vbVon": "2026-06-01",
+                "vbBis": "2026-08-15",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "71",
+                "vbEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle ab November, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2026-12-01",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agKurzfristigBis": "2027-02-28",
+            "agKurzfristigArbeitstage": "61",
+            "agRahmenvereinbarung": false
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    }
+  ]
+}

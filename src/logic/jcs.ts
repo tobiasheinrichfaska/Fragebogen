@@ -35,6 +35,22 @@ export function isWellFormed(value: string): boolean {
 }
 
 /**
+ * NFC form, or undefined for a text with more than 30 combining marks in a row (the limit of
+ * Unicode's stream-safe text format, far beyond any language): sorting them takes time that grows
+ * with the square of their number, so a crafted link of 800 characters blocked the tab (audit
+ * 2026-12-24). The result keeps the limit too, although one mark may become two.
+ */
+export function toNfc(text: string): string | undefined {
+  if (hasMarkFlood(text)) return undefined;
+  const composed = text.normalize('NFC');
+  return hasMarkFlood(composed) ? undefined : composed;
+}
+
+export function hasMarkFlood(text: string): boolean {
+  return /\p{M}{31}/u.test(text);
+}
+
+/**
  * Object literal or JSON.parse result, also from another realm (structuredClone, test VMs): its
  * prototype is null or a realm's Object.prototype. Class instances, Date, Map etc. do not qualify.
  */

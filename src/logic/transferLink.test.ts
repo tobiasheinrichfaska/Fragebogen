@@ -177,20 +177,22 @@ describe('compact links, version 3 (2026-11-24)', () => {
 
   it('refuses a changed answer: the rebuilt hashes no longer fit the content hash', () => {
     const signed = personSigned();
-    const parsed = parseTransferFragment(fragmentOf(signed));
-    if (parsed?.ok !== true || parsed.kind !== 'open') throw new Error('not parsed');
-    const forged = JSON.parse(parsed.questionnaireText) as Questionnaire;
+    // The answer changes in the compact text, as in a link: it carries no hashes, the reader rebuilds them.
+    const forged = JSON.parse(compactText(signed)) as Questionnaire;
     const part = Object.values(forged.parts)[0]?.[0];
     if (!part) throw new Error('no part');
     const id = Object.keys(part.data)[0] ?? '';
+    expect(part.seal?.payload.fieldHashes).toBeUndefined();
     part.data[id] = 'anders';
-    const opened = transferPackageText(JSON.stringify(forged), carried);
+    const expanded = expandText(JSON.stringify(forged));
+    if (expanded === undefined) throw new Error('not expanded');
+    const opened = transferPackageText(expanded, carried);
     if (!opened.ok) throw new Error(opened.issue);
     const decoded = decodePackage(JSON.parse(opened.text), beispielRegistry());
     if (!decoded.ok) throw new Error(JSON.stringify(decoded.issues));
-    expect(
-      verifyQuestionnaire(decoded.questionnaire, { registry: beispielRegistry() }).level,
-    ).not.toBe('ok');
+    const report = verifyQuestionnaire(decoded.questionnaire, { registry: beispielRegistry() });
+    expect(report.parts[0]?.level).toBe('invalid');
+    expect(report.parts[0]?.findings.map((finding) => finding.code)).toEqual(['payloadAltered']);
   });
 
   it('still reads links of versions 1 and 2, unchanged', () => {
@@ -209,6 +211,17 @@ describe('compact links, version 3 (2026-11-24)', () => {
     const v2 = locked.fragment.replace('weitergabe=4', 'weitergabe=2');
     const asV2 = parseTransferFragment(v2);
     expect(asV2).toMatchObject({ ok: true, kind: 'locked' });
+  });
+
+  // Audit 2026-12-24: the nonce of a crafted link (680,000 characters, 300 fields) was hashed once
+  // per field before anything was checked, at every read for seconds.
+  it('rebuilds no hashes from a nonce that is none', () => {
+    const text = canonicalize({
+      parts: {
+        person: [{ data: { a: 'x' }, seal: { payload: { nonce: 'a'.repeat(33) } } }],
+      },
+    });
+    expect(expandText(text)).toBe(text);
   });
 
   it('names a text that is no JSON damaged', () => {
@@ -359,6 +372,22 @@ describe('transferOffer', () => {
 
   it('says a Zwischenstand too long for a link goes into the interim file', () => {
     expect(TRANSFER_LINK_INTERIM_TOO_LONG).toContain('Zwischenstand speichern');
+  });
+
+  // Audit 2026-12-25: the link of a questionnaire whose form only its file describes could never be
+  // opened, and copying it took the questionnaire out of the browser.
+  it('offers no link the app at its address cannot open', () => {
+    const { questionnaire } = employerOnly();
+    expect(transferOffer(questionnaire, sofortmeldung, HOSTED, true)).toEqual({
+      kind: 'formNotCarried',
+      interim: false,
+    });
+    const entered = enterRole(employerOnly(), 'person');
+    if (!entered.ok) throw new Error(entered.message);
+    expect(transferOffer(entered.session.questionnaire, sofortmeldung, HOSTED, true)).toEqual({
+      kind: 'formNotCarried',
+      interim: true,
+    });
   });
 
   it('needs an address another device can open, not a file on this computer', () => {

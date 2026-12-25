@@ -49,7 +49,7 @@ describe('normalizeCalendar', () => {
     ['an unknown mark', ['2026-11-03:kur'], 'calendar.format'],
     ['a German date', ['03.11.2026:urlaub'], 'calendar.format'],
     ['a day marked twice', ['2026-11-03:urlaub', '2026-11-03:krank'], 'calendar.duplicate'],
-    ['more days than a month has', Array(32).fill('2026-11-03:urlaub'), 'calendar.format'],
+    ['more days than a month has', Array(32).fill('2026-11-03:urlaub'), 'calendar.tooMany'],
     ['a single string', '2026-11-03:urlaub', 'value.type'],
     ['numbers', [20261103], 'value.type'],
   ])('refuses %s', (_label, raw, issue) => {

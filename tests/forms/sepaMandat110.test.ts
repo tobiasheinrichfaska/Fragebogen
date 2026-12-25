@@ -22,10 +22,12 @@ import {
   enterRole,
   fillMasterData,
   proposedBy,
+  reopen,
   roleToFillNext,
   seal,
   sessionFromFile,
   signingOverview,
+  startNewVersion,
   startSession,
   stepsFor,
   type Session,
@@ -129,7 +131,7 @@ function throughLink(kanzlei: Session): Session {
 }
 
 describe('the form', () => {
-  it('is a newer version of the production form', () => {
+  it('is the version after 1.0.0 and a valid definition', () => {
     expect(form.definition.version).toBe('1.1.0');
     expect(published.definition.version).toBe('1.0.0');
     expect(checkFormDefinition(form.definition)).toEqual([]);
@@ -194,6 +196,17 @@ describe('the Kanzlei only prefills', () => {
     // Forms without a prefilling role keep asking who fills in.
     const old = must(enterRole(startSession(published, QUESTIONNAIRE_ID), 'kanzlei'));
     expect(roleToFillNext(old)).toBeUndefined();
+  });
+
+  // Audit 2026-12-24: the link of an interrupted Kanzlei part opened in the holder's part, which
+  // then asked for everything the Kanzlei had already typed.
+  it('opens a Zwischenstand link of its unfinished part in the overview', () => {
+    const draft = answerAll(must(enterRole(startSession(form, QUESTIONNAIRE_ID), 'kanzlei')), {
+      mandantName: 'Erika Musterfrau',
+    });
+    const opened = throughLink(draft);
+    expect(currentPart(opened.questionnaire, 'kanzlei')?.status).toBe('draft');
+    expect(roleToFillNext(opened)).toBeUndefined();
   });
 });
 
@@ -321,6 +334,33 @@ describe('who signs (Tobias 2026-11-05)', () => {
     expect(signerName(role, part.data, part.seal.payload.signature)).toBe('Erika Musterfrau');
   });
 
+  // Audit 2026-12-24: the old day counted as an answer, so the mandate signed anew kept it.
+  it.each([
+    ['a new version', startNewVersion],
+    ['a signature taken back', reopen],
+  ])('asks the day of signing anew after %s', (_, again) => {
+    const signed = must(holderSigned(kanzleiSealed(ACCOUNT), SIGNING));
+    const s = must(again(signed, 'kontoinhaber'));
+    expect(stepsFor(s)).toContainEqual(
+      expect.objectContaining({ fieldId: 'unterschriftDatum', state: 'open' }),
+    );
+    expect(box(s, 'kontoinhaber', 'unterschriftDatum')).toEqual({
+      text: '05.11.2026',
+      suggested: true,
+    });
+    expect(value(s, 'kontoinhaber', 'unterschriftOrt')).toBe('Musterstadt');
+    expect(sealed(s, 'c3', 'Erika Musterfrau')).toMatchObject({
+      ok: false,
+      detail: ['Datum'],
+    });
+    expect(
+      sealed(must(answer(s, 'unterschriftDatum', '05.11.2026')), 'c3', 'Erika Musterfrau').ok,
+    ).toBe(true);
+    expect(latestSealed(signed.questionnaire, 'kontoinhaber')?.data.unterschriftDatum).toBe(
+      '2026-11-05',
+    );
+  });
+
   it('warns when the typed signature names someone else', () => {
     const result = holderSigned(kanzleiSealed(ACCOUNT), SIGNING, 'Max Mustermann');
     expect(result.ok && result.warnings).toEqual([
@@ -367,6 +407,30 @@ describe('who signs (Tobias 2026-11-05)', () => {
     }
     const done = must(sealed(second, 'd4', 'Max Mustermann'));
     expect(completenessGaps(done.questionnaire, form)).toEqual([]);
+  });
+
+  // Audit 2026-12-24: the refusal spoke of the legal guardian and the person, whom the form lacks.
+  it('names the part to complete first when the holder took the signature back', () => {
+    const first = must(
+      holderSigned(kanzleiSealed(ACCOUNT), {
+        ...SIGNING,
+        weitereKontoinhaber: true,
+        weitererKontoinhaberName: 'Max Mustermann',
+        verfuegung: 'gemeinsam',
+      }),
+    );
+    const begun = must(enterRole(first, 'mitinhaber'));
+    let second = must(enterRole(must(reopen(begun, 'kontoinhaber')), 'mitinhaber'));
+    second = must(answer(second, 'mitinhaberName', 'Max Mustermann'));
+    for (const id of ['mandatstextMitinhaber', 'datenschutzMitinhaber']) {
+      second = acknowledge(second, id, true);
+    }
+    expect(sealed(second, 'd4', 'Max Mustermann')).toEqual({
+      ok: false,
+      message:
+        'Ihre Unterschrift bestätigt auch den abgeschlossenen Teil der genannten Rolle. Dieser Teil fehlt noch oder ist nicht verknüpft; bitte zuerst dort abschließen.',
+      detail: ['Kontoinhaberin oder Kontoinhaber'],
+    });
   });
 });
 

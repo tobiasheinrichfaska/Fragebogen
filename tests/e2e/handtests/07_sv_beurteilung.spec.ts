@@ -1,6 +1,7 @@
 // Former manual tests of manual_tests/07_sv_beurteilung.md, played in the test build (Tobias
-// 2026-11-08: only what a virtual browser cannot check stays a manual test). Most cases end where
-// the tester ends: the PDF read in at the Kanzlei, with its proposals and check hints.
+// 2026-11-08: only what a virtual browser cannot check stays a manual test). The SV cases
+// themselves run in tests/testbereich/startPointsSv.test.ts; here stay which questions come, the
+// special cases, and MT-62 and MT-66 as the cases that reach the Kanzlei through the PDF.
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import {
   download,
@@ -19,7 +20,7 @@ const FIELDS = formFields('personalfragebogen', true) as (ReturnType<typeof form
   optionsFrom?: string;
 })[];
 
-// Every case builds its own questionnaire; many write and read PDFs, so they spread over workers.
+// Every case builds its own questionnaire; they spread over workers.
 test.describe.configure({ mode: 'parallel' });
 
 test.beforeEach(async ({ page }) => {
@@ -468,7 +469,7 @@ test('MT-64: a private insurance asks for the exemption, the 31.12.2002 and the 
 
 for (const [art, extra] of [
   ['minijob', { steuerart: 'pauschal2', rvBefreiungWunsch: 'nein' }],
-  ['aushilfe', { steuerart: 'pauschal25', vorbeschJahr: 'Nein' }],
+  ['aushilfe', { steuerart: 'pauschal25', ruhendeBeschaeftigung: 'Nein', vorbeschJahr: 'Nein' }],
 ] as const) {
   test(`MT-64: with ${art} as the agreement nothing asks for the exemption or 31.12.2002`, async ({
     page,

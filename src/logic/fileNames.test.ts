@@ -17,6 +17,8 @@ describe('safeFileName (Gemeinsame Grundsätze § 9a BVV)', () => {
     const name = safeFileName(['a'.repeat(40), 'b'.repeat(40)]);
     expect(name.length).toBeLessThanOrEqual(MAX_FILE_NAME);
     expect(name).not.toMatch(/_$/);
+    // Cut right behind the separator.
+    expect(safeFileName(['a'.repeat(63), 'b'])).toBe('a'.repeat(63));
   });
 
   it('falls back to a neutral name', () => {

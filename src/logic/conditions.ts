@@ -11,7 +11,7 @@ import {
   type FieldValue,
 } from './model';
 import { formatGermanDate, isIsoDate } from './dates';
-import { optionsOf, REFERENCE_SETS } from './options';
+import { optionLabelsOf, REFERENCE_SETS } from './options';
 
 export type LeafCondition = Extract<Condition, { field: FieldId }>;
 export const CONDITION_OPERATORS = [
@@ -36,14 +36,32 @@ interface OperatorSpec {
 }
 
 const isOption = (target: FieldDefinition, id: unknown) =>
-  typeof id === 'string' && optionsOf(target).some((option) => option.id === id);
+  typeof id === 'string' && optionLabelsOf(target).has(id);
+
+/** How many ids that are no options a message names. */
+const MAX_IDS_NAMED = 10;
 
 function shown(target: FieldDefinition, operand: unknown): string {
   if (typeof operand === 'boolean') return operand ? 'Ja' : 'Nein';
-  return optionsOf(target).find((option) => option.id === operand)?.label ?? String(operand);
+  return optionLabelsOf(target).get(String(operand)) ?? String(operand);
 }
 
 const DECIMAL = /^-?\d+(\.\d+)?$/;
+/**
+ * No stored number or amount is longer (at most 12 digits, two decimals and a sign): a crafted file
+ * must not have each of its conditions read a value of any length (audit 2026-12-24).
+ */
+const MAX_DECIMAL_LENGTH = 20;
+
+/** The options of a multiple choice, collected once per value however many conditions ask for one. */
+const chosenIn = new WeakMap<readonly unknown[], ReadonlySet<unknown>>();
+function chosen(value: readonly unknown[]): ReadonlySet<unknown> {
+  const known = chosenIn.get(value);
+  if (known) return known;
+  const options = new Set(value);
+  chosenIn.set(value, options);
+  return options;
+}
 
 const OPERATORS: Readonly<Record<ConditionOperator, OperatorSpec>> = {
   equals: {
@@ -64,7 +82,11 @@ const OPERATORS: Readonly<Record<ConditionOperator, OperatorSpec>> = {
     checkOperand: (operand, target) => {
       if (!Array.isArray(operand) || operand.length === 0) return 'expected a non-empty list';
       const unknown = operand.filter((id) => !isOption(target, id));
-      if (unknown.length > 0) return `"${unknown.join('", "')}" is not an option id`;
+      if (unknown.length > 0) {
+        const more = unknown.length - MAX_IDS_NAMED;
+        const named = `"${unknown.slice(0, MAX_IDS_NAMED).join('", "')}"`;
+        return `${more > 0 ? `${named} and ${more} more` : named} is not an option id`;
+      }
       return new Set(operand).size === operand.length ? undefined : 'lists an option twice';
     },
     evaluate: (value, operand) =>
@@ -79,7 +101,7 @@ const OPERATORS: Readonly<Record<ConditionOperator, OperatorSpec>> = {
     checkOperand: (operand, target) =>
       isOption(target, operand) ? undefined : `"${String(operand)}" is not an option id`,
     evaluate: (value, operand) =>
-      Array.isArray(value) && typeof operand === 'string' && value.includes(operand),
+      Array.isArray(value) && typeof operand === 'string' && chosen(value).has(operand),
     describe: (label, operand, target) =>
       `bei „${label}“ „${shown(target, operand)}“ angekreuzt ist`,
   },
@@ -120,6 +142,7 @@ const OPERATORS: Readonly<Record<ConditionOperator, OperatorSpec>> = {
     evaluate: (value, operand) =>
       typeof value === 'string' &&
       typeof operand === 'string' &&
+      value.length <= MAX_DECIMAL_LENGTH &&
       DECIMAL.test(value) &&
       Number(value) > Number(operand),
     describe: (label, operand) =>

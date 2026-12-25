@@ -43,9 +43,10 @@ describe('maxLength', () => {
   });
 
   it('checks the length before the format', () => {
-    expect(
-      normalizeFieldValue(field('text', { maxLength: 5, textFormat: 'ziffern' }), '123456'),
-    ).toEqual(refused('text.tooLong'));
+    // The value breaks both rules, so the order decides the message.
+    const digits = field('text', { maxLength: 5, textFormat: 'ziffern' });
+    expect(normalizeFieldValue(digits, '12345a')).toEqual(refused('text.tooLong'));
+    expect(normalizeFieldValue(digits, '1234a')).toEqual(refused('ziffern.format'));
   });
 });
 
@@ -62,6 +63,9 @@ describe('the new text formats', () => {
     ['kfzKennzeichen', 'KA AB1234E', 'KA-AB 1234E'],
     ['kfzKennzeichen', 'LÖ-X 7h', 'LÖ-X 7H'],
     ['kfzKennzeichen', 'B-Z 1', 'B-Z 1'],
+    ['steuerfaktor', '0,912', '0,912'],
+    ['steuerfaktor', ' 0.912 ', '0,912'],
+    ['steuerfaktor', ',95', '0,95'],
   ])('%s: %j → %j', (textFormat, raw, stored) => {
     expect(normalizeFieldValue(field('text', { textFormat }), raw)).toEqual(accepted(stored));
   });
@@ -81,6 +85,11 @@ describe('the new text formats', () => {
     ['kfzKennzeichen', 'KA-AB 12345', 'kennzeichen.format'],
     ['kfzKennzeichen', 'KARL-A 1', 'kennzeichen.format'],
     ['kfzKennzeichen', 'KA-ABC 1', 'kennzeichen.format'],
+    ['steuerfaktor', '912', 'steuerfaktor.format'],
+    ['steuerfaktor', '1,2', 'steuerfaktor.format'],
+    ['steuerfaktor', '0,000', 'steuerfaktor.format'],
+    ['steuerfaktor', '0,9123', 'steuerfaktor.format'],
+    ['steuerfaktor', 'abc', 'steuerfaktor.format'],
   ])('%s refuses %j', (textFormat, raw, issue) => {
     expect(normalizeFieldValue(field('text', { textFormat }), raw)).toEqual(refused(issue));
   });
@@ -92,6 +101,7 @@ describe('the new text formats', () => {
       ['jahr', '2025'],
       ['ziffern', ' 1 2 3 '],
       ['kfzKennzeichen', 'ka ab 12e'],
+      ['steuerfaktor', '.912'],
     ];
     for (const [textFormat, raw] of inputs) {
       const definition = field('text', { textFormat });
@@ -129,8 +139,12 @@ describe('number bounds', () => {
   });
 
   it('keeps the older checks first', () => {
-    expect(normalizeFieldValue(day, '-1')).toEqual(refused('number.negative'));
-    expect(normalizeFieldValue(day, '1,234')).toEqual(refused('number.decimals'));
+    // Each value also breaks a bound, so the order decides the message.
+    expect(normalizeFieldValue(gdb, '-1')).toEqual(refused('number.negative'));
+    expect(normalizeFieldValue(day, '24,001')).toEqual(refused('number.decimals'));
+  });
+
+  it('applies the bounds to signed numbers', () => {
     const signed = field('number', { signed: true, min: -10, max: 10 });
     expect(normalizeFieldValue(signed, '-10')).toEqual(accepted('-10'));
     expect(normalizeFieldValue(signed, '-11')).toEqual(refused('number.belowMin'));
@@ -155,13 +169,26 @@ describe('date bounds', () => {
 // Audit 2026-11-14: eight digits are read as TTMMJJJJ, so a date typed as YYYYMMDD of 2001–2012
 // ("20110305") became the year 0305 — accepted wherever a field has no lower bound. A date field
 // without minDate now refuses a year before 1800; spaces around the dots are dropped as in months.
-describe('a date field without its own lower bound', () => {
+describe('a date or month field without its own lower bound', () => {
   it('refuses a year before 1800, as one typed the wrong way round', () => {
     expect(normalizeFieldValue(field('date', { maxDate: 'today' }), '20110305')).toEqual(
       refused('date.year'),
     );
     expect(normalizeFieldValue(field('date'), '01.01.1799')).toEqual(refused('date.year'));
     expect(normalizeFieldValue(field('date'), '01.01.1800')).toEqual(accepted('1800-01-01'));
+  });
+
+  // Audit 2026-12-24: a full date typed with six digits into a month field ("120326" for 12.03.26)
+  // became December of the year 326.
+  it.each(['120326', '12.0326', '03.0206', '12.1799', '0326-12'])(
+    'refuses the month %s for its year',
+    (raw) => {
+      expect(normalizeFieldValue(field('month'), raw)).toEqual(refused('month.year'));
+    },
+  );
+
+  it('takes a month from 1800 on', () => {
+    expect(normalizeFieldValue(field('month'), '01.1800')).toEqual(accepted('1800-01'));
   });
 
   it('leaves a field with its own lower bound to that bound', () => {

@@ -1,7 +1,6 @@
-// The Zustimmung zur elektronischen Übermittlung der Steuererklärungen 1.0.0 (production since
-// 2026-11-14) in the public build: the Kanzlei prefills without a signature, the client confirms the
-// page of its recipient, signs, and the PDF carries only the pages that apply (Known Limitations:
-// "No e2e hand test yet").
+// The newest published Zustimmung zur elektronischen Übermittlung der Steuererklärungen in the
+// public build: the Kanzlei prefills without a signature, the client confirms the page of its
+// recipient, signs, and the PDF carries only the pages that apply.
 import { expect, test, type Locator } from '@playwright/test';
 import { download, expectQuiet, heading, openApp, pdfPages, press, toOverview } from '../app';
 
@@ -54,7 +53,9 @@ test('Zustimmung: the Kanzlei prefills, the client consents and signs, the PDF s
   await at(app, 'Zusammenfassung');
   await press(app, 'Weiter zum Abschluss');
   // The Kanzlei only prefills: it completes without a signature.
-  await expect(app.getByRole('button', { name: 'Unterschreiben', exact: true })).toHaveCount(0);
+  await expect(app.getByRole('button', { name: 'Abschließen', exact: true })).toBeVisible();
+  await expect(app.getByRole('button', { name: 'Unterschreiben und abschließen' })).toHaveCount(0);
+  await expect(app.locator('canvas.signature-pad')).toHaveCount(0);
   await app
     .getByRole('checkbox', {
       name: 'Wir legen die Erklärungen mit diesen Angaben zur Zustimmung vor; unsere Allgemeinen Geschäftsbedingungen haben wir mit den Erklärungen übersandt.',

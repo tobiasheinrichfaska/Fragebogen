@@ -1,14 +1,14 @@
-// Master data a station may remember on its own device (e.g. company name, Betriebsnummer) and
-// reuse in every form that names the same key (`FieldDefinition.masterData`, or one key per case
-// in `masterDataCases`). Pure: the io layer stores and loads the record. A loaded record is
-// untrusted and goes through setValue exactly like typed input; every value that cannot be used is
-// reported with its reason, never dropped silently.
+// Master data of a station (e.g. company name, Betriebsnummer), reused in every form that names the
+// same key (`FieldDefinition.masterData`, or one key per case in `masterDataCases`). They travel in
+// the station's bookmark link (masterDataLink.ts); the app stores them nowhere but with an interrupted
+// questionnaire (resume.ts). A record from a link is untrusted and goes through setValue exactly like
+// typed input; every value that cannot be used is reported with its reason, never dropped silently.
 //
 // A link value is a preselection (Tobias 2026-11-03): it fills a question as soon as the question
 // is available — a conditional one once its condition holds — and follows the case while nobody
-// changes it; an answer the person gave, changed or cleared is never touched again. The draft marks
-// which values are the link's (Part.preset, Tobias 2026-11-14), so this holds after an interim
-// file, too.
+// changes it (a later link without its key leaves it alone); an answer the person gave, changed or
+// cleared is never touched again. The draft marks which values are the link's (Part.preset, Tobias
+// 2026-11-14), so this holds after an interim file, too.
 import { evaluateCondition } from './conditions';
 import { fieldsOfRole, visibility, type PartData } from './form';
 import type { RegisteredForm } from './formRegistry';
@@ -21,6 +21,7 @@ import type {
   Questionnaire,
   RoleId,
 } from './model';
+import { normalizeFieldValue } from './normalize';
 import {
   currentPart,
   markPreset,
@@ -49,23 +50,37 @@ export interface MasterDataKey {
 /**
  * Labels of the roles that carry master data, in role order — whom a link prefills: the employer
  * in the Sofortmeldung, the Kanzlei in the SEPA-Mandat (2026-11-05: the texts said "Arbeitgeber").
+ * With a `record` only the roles it has data for.
  */
-export function masterDataRoleLabels(definition: FormDefinition): string[] {
+export function masterDataRoleLabels(definition: FormDefinition, record?: MasterData): string[] {
   const owners = new Set(
     definition.sections
       .flatMap((section) => section.fields)
-      .filter((field) => masterDataKeysOf(field).length > 0)
+      .filter((field) =>
+        masterDataKeysOf(field).some(({ key }) => !record || Object.hasOwn(record, key)),
+      )
       .map((field) => field.role),
   );
   return definition.roles.filter((role) => owners.has(role.id)).map((role) => role.label);
 }
 
-/** Those roles quoted for a sentence ("… stehen schon im Teil „Arbeitgeber“"): „A“ und „B“. */
-export function masterDataRolesText(definition: FormDefinition): string {
-  const labels = masterDataRoleLabels(definition).map((label) => `„${label}“`);
+/** Those roles quoted for a sentence ("… sobald der Teil „Arbeitgeber“ …"): „A“ und „B“. */
+export function masterDataRolesText(definition: FormDefinition, record?: MasterData): string {
+  const labels = masterDataRoleLabels(definition, record).map((label) => `„${label}“`);
   return labels.length <= 1
     ? (labels[0] ?? '')
     : `${labels.slice(0, -1).join(', ')} und ${labels[labels.length - 1] ?? ''}`;
+}
+
+/** Whether the record has a value under a key one of the role's questions carries. */
+export function masterDataForRole(
+  definition: FormDefinition,
+  role: RoleId,
+  record: MasterData,
+): boolean {
+  return fieldsOfRole(definition, role).some((field) =>
+    masterDataKeysOf(field).some(({ key }) => Object.hasOwn(record, key)),
+  );
 }
 
 export function masterDataKeysOf(field: FieldDefinition): MasterDataKey[] {
@@ -131,7 +146,8 @@ function visibleValues(definition: FormDefinition, role: RoleId, data: PartData)
 
 /**
  * The role's master data in this part: answered, available fields only, each under the key its
- * case names (an answer that does not fit the case is left out), yes/no as "ja"/"nein".
+ * case names (an answer that does not fit the case is left out), yes/no as "ja"/"nein". A stored
+ * value that is no text a link can carry — only a crafted file holds one — is left out, too.
  */
 export function masterDataOf(definition: FormDefinition, role: RoleId, data: PartData): MasterData {
   const valueOf = visibleValues(definition, role, data);
@@ -140,9 +156,55 @@ export function masterDataOf(definition: FormDefinition, role: RoleId, data: Par
       const value = valueOf(field.id);
       const key = masterDataKeyFor(field, valueOf);
       if (key === undefined || value === null || !fits(key, value)) return [];
-      return [[key.key, linkValue(value)]];
+      if (Array.isArray(value) && !value.every((entry) => typeof entry === 'string')) return [];
+      const text = linkValue(value);
+      return typeof text === 'string' && text !== '' ? [[key.key, text]] : [];
     }),
   );
+}
+
+/**
+ * Whether the questionnaire already holds master data that differ from the record's, in any part: then
+ * the record may be another firm's. The form's own preselections say nothing about the firm, nor does
+ * a value of the record the field refuses.
+ */
+export function holdsOtherMasterData(
+  questionnaire: Questionnaire,
+  { definition }: RegisteredForm,
+  record: MasterData,
+): boolean {
+  return definition.roles.some(({ id: role }) => {
+    const part = currentPart(questionnaire, role);
+    if (!part) return false;
+    const valueOf = visibleValues(definition, role, part.data);
+    return fieldsOfRole(definition, role).some((field) => {
+      const present = valueOf(field.id);
+      const key = masterDataKeyFor(field, valueOf)?.key;
+      if (key === undefined || present === null || !Object.hasOwn(record, key)) return false;
+      if (presetOf(part, field.id) === 'initial') return false;
+      const given = normalizeFieldValue(field, storedValue(field, record[key]));
+      return given.ok && !same(present, given.value);
+    });
+  });
+}
+
+/**
+ * The master data of a questionnaire continued: those of the link it was begun with (`kept`) with
+ * what the link opened now (`visit`) adds. Undefined where the two contradict each other, or the
+ * questionnaire holds other values for what `visit` adds: then they may be another firm's.
+ */
+export function joinedMasterData(
+  kept: MasterData,
+  visit: MasterData,
+  questionnaire: Questionnaire,
+  form: RegisteredForm,
+): MasterData | undefined {
+  const added: MasterData = {};
+  for (const [key, value] of Object.entries(visit)) {
+    if (!Object.hasOwn(kept, key)) added[key] = value;
+    else if (!same(value, kept[key] ?? null)) return undefined;
+  }
+  return holdsOtherMasterData(questionnaire, form, added) ? undefined : { ...kept, ...added };
 }
 
 /**
@@ -158,17 +220,22 @@ export function mergedMasterData(
   return { ...(remembered ?? {}), ...masterDataOf(definition, role, data) };
 }
 
+export const MASTER_DATA_FILL_STATES = ['filled', 'released', 'refused'] as const;
+
 /**
  * What the link did with a field in this session: `filled` (the value is the link's), `released`
  * (the field holds an answer — given, changed or cleared by a person — and is never touched
- * again), `refused` (the form did not accept the value; tried again only for another key). Only
- * for reporting each field once: whether a value is the link's is marked in the draft itself
- * (Part.preset), so it holds after an interim file, too.
+ * again), `refused` (the form did not accept the value; tried again only for another key).
+ * These decide what applyMasterData fills, so pass them on: they keep a link value the person
+ * emptied from coming back and a refused one from being tried again, and let each field be reported
+ * once. They last only while the questionnaire is open, an interruption included (resume.ts); whether
+ * a present value is the link's is marked in the draft itself (Part.preset), so that holds after an
+ * interim file, too.
  */
 export interface MasterDataFill {
   key: string;
   value: FieldValue;
-  state: 'filled' | 'released' | 'refused';
+  state: (typeof MASTER_DATA_FILL_STATES)[number];
 }
 export type MasterDataFills = Readonly<Record<FieldId, MasterDataFill>>;
 
@@ -194,6 +261,13 @@ export type MasterDataResult =
       skipped: MasterDataSkip[];
     }
   | { ok: false; code: 'noDraft' | 'invalidRecord' };
+
+/**
+ * Whether a link value still belongs to the key that now applies: the one it was filled under, or —
+ * filled before the questionnaire was opened, so the key is not known — one whose options it fits.
+ */
+const holdsFor = (key: MasterDataKey, value: FieldValue, fill: MasterDataFill | undefined) =>
+  fill === undefined ? fits(key, value) : fill.key === key.key;
 
 const same = (a: FieldValue, b: FieldValue) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -248,6 +322,13 @@ export function applyMasterData(
       continue;
     }
     if (!target) {
+      // The record says nothing about the value of an earlier link (e.g. the link of another form):
+      // it stays while its key still applies (audit 2026-12-24).
+      const inPlace = mark === 'link' ? (present ?? null) : null;
+      if (choice !== undefined && inPlace !== null && holdsFor(choice, inPlace, fill)) {
+        fills[field.id] = fill ?? { key: choice.key, value: inPlace, state: 'filled' };
+        continue;
+      }
       // The case changed (e.g. Minijob → kind unclear): the old case's value is not an answer.
       const reset = mark === 'link' ? resetPreset(q, form, role, field.id) : undefined;
       if (reset?.ok === true) {
@@ -259,7 +340,10 @@ export function applyMasterData(
     }
     if (fill?.state === 'refused' && fill.key === target.key) continue;
     const value = storedValue(field, stored[target.key]);
-    if (mark === 'link' && same(present ?? null, value as FieldValue)) continue;
+    if (mark === 'link' && same(present ?? null, value as FieldValue)) {
+      fills[field.id] = { key: target.key, value: present ?? null, state: 'filled' };
+      continue;
+    }
     const result = fits(target, value as FieldValue)
       ? setValue(q, form, role, field.id, value)
       : ({ ok: false, code: 'invalidValue', detail: [field.id, 'choice.unknown'] } as const);
@@ -275,7 +359,17 @@ export function applyMasterData(
         code: result.code,
         detail: result.detail,
       });
-      fills[field.id] = { key: target.key, value: present ?? null, state: 'refused' };
+      // The old case's value is not an answer to this case either (audit 2026-12-24).
+      const reset =
+        mark === 'link' && !holdsFor(target, present ?? null, fill)
+          ? resetPreset(q, form, role, field.id)
+          : undefined;
+      if (reset?.ok === true) {
+        q = reset.questionnaire;
+        cleared.push(field.id);
+      }
+      const left = currentPart(q, role)?.data[field.id] ?? null;
+      fills[field.id] = { key: target.key, value: left, state: 'refused' };
     }
   }
   return { ok: true, questionnaire: q, fills, applied, cleared, kept, skipped };

@@ -166,4 +166,4 @@ angepasst. Das gehört zur Definition of Done.
   Startpunkt wirkt erst nach `npm run build:test`. Ein Handtest bleibt nur für das, was ein Mensch
   oder ein echtes Gerät braucht, und sagt in der Einleitung, was davon schon automatisch läuft.
 - Eingegangene Testberichte liegen in `import/` (nicht im Repo). Nach der Bearbeitung kommen sie
-  nach `import/archiv/<JJJJ-MM-TT>/` (Tag der Bearbeitung).
+  nach `import-archiv/<JJJJ-MM-TT_HH-mm-ss>/` (Zeitpunkt der Bearbeitung).

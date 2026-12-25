@@ -152,6 +152,8 @@ test('MT-21: the person must sign; a single dot is refused, a full signature com
   // Chrome evaluation 2026-11-13, part 3: while the PDF is written the button is locked and says
   // so (B26); once made, the screen says it and „Zur Übersicht“ leads on (B11).
   const pdfButton = app.locator('.nav button', { hasText: /^PDF (erstellen|wird erstellt …)$/ });
+  // Locked by aria-disabled, so it keeps the focus (audit 2026-12-24); that a second press writes
+  // nothing is checked in 17_bedienung.spec.ts.
   // However short the busy state is on this machine, an observer sees every state of the button.
   await page.evaluate(() => {
     const seen: string[] = [];
@@ -159,7 +161,7 @@ test('MT-21: the person must sign; a single dot is refused, a full signature com
     new MutationObserver(() => {
       for (const button of document.querySelectorAll('.nav button')) {
         if (button.textContent?.startsWith('PDF wird erstellt'))
-          seen.push(`${button.textContent}|${(button as HTMLButtonElement).disabled}`);
+          seen.push(`${button.textContent}|${button.getAttribute('aria-disabled')}`);
       }
     }).observe(document.body, { subtree: true, childList: true, characterData: true });
   });
@@ -249,6 +251,40 @@ test.describe('on a touch screen', () => {
     await expect(app).toContainText(/Eingabe: [^·]*Finger/);
     await expectQuiet(page, found);
   });
+});
+
+// Audit 2026-12-25: a right click for a menu left a dot, a right drag a stroke that was sealed.
+test('only the main mouse button draws a signature', async ({ page }) => {
+  const { found, app } = await openTestApp(page, 'sofortmeldung-zum-unterschreiben');
+  await press(app, 'Weiter zum Abschluss');
+  await press(app, CONFIRM_PERSON);
+  const done = app.getByRole('button', { name: 'Unterschreiben und abschließen' });
+  const pad = app.locator('canvas.signature-pad');
+  await pad.scrollIntoViewIfNeeded();
+  const at = await pad.boundingBox();
+  if (!at) throw new Error('no signature pad');
+  const drag = async (button: 'left' | 'right' | 'middle') => {
+    await page.mouse.move(at.x + 40, at.y + 40);
+    await page.mouse.down({ button });
+    await page.mouse.move(at.x + 290, at.y + 90, { steps: 8 });
+    await page.mouse.up({ button });
+  };
+  const painted = () =>
+    pad.evaluate((canvas: HTMLCanvasElement) =>
+      canvas
+        .getContext('2d')
+        ?.getImageData(0, 0, canvas.width, canvas.height)
+        .data.some((value) => value > 0),
+    );
+  for (const button of ['right', 'middle'] as const) {
+    await drag(button);
+    expect(await painted()).toBe(false);
+    await expect(done).toBeDisabled();
+  }
+  await drag('left');
+  expect(await painted()).toBe(true);
+  await expect(done).toBeEnabled();
+  await expectQuiet(page, found);
 });
 
 test('MT-22: a typed name must be the full name', async ({ page }) => {
@@ -422,7 +458,7 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
   await expect.poll(() => heading(app)).toBe('Wie lautet die Betriebsnummer?');
   await expect(app.locator('.question input').first()).toHaveValue(/^1234 ?5671$/);
   await press(app, 'Weiter');
-  await expect.poll(() => heading(app)).toBe('In welchem Wirtschaftsbereich arbeitet die Person?');
+  await expect.poll(() => heading(app)).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
   await expect(app.getByRole('radio', { name: 'Baugewerbe' })).toHaveAttribute(
     'aria-checked',
     'true',
@@ -433,7 +469,7 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
     pathToFileURL(TEST_APP).href +
       fragment.replace('betriebsnummer=12345671', 'betriebsnummer=1234567X'),
   );
-  await page.reload();
+  // The app starts anew by itself again; the page before has no role to choose.
   await press(app, 'Ich bin: Arbeitgeber');
   await expect(
     app.locator('.banner-warning').filter({ hasText: 'Stammdaten aus Ihrem Lesezeichen' }),

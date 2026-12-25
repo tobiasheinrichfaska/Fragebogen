@@ -1,0 +1,175 @@
+{
+  "titel": "Mehr Arbeitstage angegeben, als die Beschäftigung Kalendertage hat",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Aushilfe": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "aushilfe",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Aushilfe mit zwei früheren Aushilfen vom 5. bis 9.1.2026": {
+      "rolle": "person",
+      "wie": "Aushilfe",
+      "antworten": {
+        "vorbeschJahr": true,
+        "vorbeschaeftigungen": [
+          {
+            "rowId": "r1",
+            "vbArbeitgeber": "Beispiel AG",
+            "vbVon": "2026-01-05",
+            "vbBis": "2026-01-09",
+            "vbArt": "kurzfristig",
+            "vbArbeitstage": "5",
+            "vbEntgeltMonat": "400.00"
+          },
+          {
+            "rowId": "r2",
+            "vbArbeitgeber": "Beispiel AG",
+            "vbVon": "2026-01-05",
+            "vbBis": "2026-01-09",
+            "vbArt": "kurzfristig",
+            "vbArbeitstage": "4",
+            "vbEntgeltMonat": "400.00"
+          }
+        ]
+      }
+    },
+    "Aushilfe vom 1. bis 14.3.2026, 10 Arbeitstage": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "kurzfristig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agKurzfristigBis": "2026-03-14",
+        "agKurzfristigArbeitstage": "10",
+        "agRahmenvereinbarung": false,
+        "agBefristetBis": "2026-03-14"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ATV-01",
+      "titel": "Aushilfe über 14 Kalendertage mit 15 Arbeitstagen",
+      "sachverhalt": "Mehr Arbeitstage als Kalendertage sind nicht möglich. Von beiden Angaben hängt ab, ob die Aushilfe kurzfristig ist: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 1. bis 14.3.2026, 10 Arbeitstage",
+          "antworten": {
+            "agKurzfristigArbeitstage": "15"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitstageAushilfeZuViele": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-ATV-02",
+      "titel": "Aushilfe über 14 Kalendertage mit 14 Arbeitstagen",
+      "sachverhalt": "Gerade noch möglich: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 1. bis 14.3.2026, 10 Arbeitstage",
+          "antworten": {
+            "agKurzfristigArbeitstage": "14"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["arbeitstageAushilfeZuViele"],
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-ATV-03",
+      "titel": "Frühere Aushilfe über 5 Kalendertage mit 6 Arbeitstagen",
+      "sachverhalt": "Zwei frühere Aushilfen vom 5. bis 9.1.2026, die zweite mit 6 Arbeitstagen: Hinweis, weil sie bei der Zeitgrenze mitzählen.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit zwei früheren Aushilfen vom 5. bis 9.1.2026",
+          "antworten": {
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Beispiel AG",
+                "vbVon": "2026-01-05",
+                "vbBis": "2026-01-09",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "5",
+                "vbEntgeltMonat": "400.00"
+              },
+              {
+                "rowId": "r2",
+                "vbArbeitgeber": "Beispiel AG",
+                "vbVon": "2026-01-05",
+                "vbBis": "2026-01-09",
+                "vbArt": "kurzfristig",
+                "vbArbeitstage": "6",
+                "vbEntgeltMonat": "400.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 1. bis 14.3.2026, 10 Arbeitstage"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitstageVorbeschaeftigungZuViele": true
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-ATV-04",
+      "titel": "Frühere Aushilfen über 5 Kalendertage mit 5 und 4 Arbeitstagen",
+      "sachverhalt": "Beide sind möglich: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Aushilfe mit zwei früheren Aushilfen vom 5. bis 9.1.2026"
+        },
+        "arbeitgeber": {
+          "wie": "Aushilfe vom 1. bis 14.3.2026, 10 Arbeitstage"
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["arbeitstageVorbeschaeftigungZuViele"],
+        "ausschluesse": {}
+      }
+    }
+  ]
+}

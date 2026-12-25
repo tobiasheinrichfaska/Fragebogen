@@ -1,0 +1,331 @@
+{
+  "titel": "Praktikum oder Studentenjob neben einer Ausbildung oder einem Dienst anderswo und einem Minijob",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin im freiwilligen Praktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "praktikumArt": "freiwillig"
+      }
+    },
+    "Werkstudentenjob, 18 Stunden": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00"
+      }
+    },
+    "freiwilliges Praktikum bis Jahresende": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "1200.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agVorlesungszeitStunden": "18.00",
+        "agPraktikumArt": "freiwillig",
+        "agPraktikumBis": "2026-12-31"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ADA-01",
+      "titel": "Freiwilliges Praktikum mit 500 € neben einer Ausbildung anderswo und einem Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 2 SGB III; Geringfügigkeits-Richtlinien 2026, B 2.2.2.2"
+      },
+      "sachverhalt": "Neben der Ausbildung ist nur der erste Minijob frei. Der zweite ist versicherungspflichtig, in der Arbeitslosenversicherung aber frei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "geburtsdatum": "2005-05-17",
+            "status": "ausbildungAnderswo",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "500.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-10-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ADA-02",
+      "titel": "Freiwilliges Praktikum mit 500 € neben einem Dienst und einem Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.3"
+      },
+      "sachverhalt": "Ob der Dienst ein Freiwilligendienst oder der Wehrdienst ist, steht nicht fest. Der Vorschlag nennt beide Ergebnisse, ein Hinweis fragt nach.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "geburtsdatum": "2005-05-17",
+            "status": "dienst",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "500.00"
+              }
+            ]
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agPraktikumBis": "2026-10-31"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["zusammen 1101"]
+        },
+        "hinweise": {
+          "dienstNebenMinijob": true
+        }
+      }
+    },
+    {
+      "id": "PF-ADA-03",
+      "titel": "Freiwilliges Praktikum mit 1.500 € neben einem Dienst und einem Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.3"
+      },
+      "sachverhalt": "Über der Geringfügigkeitsgrenze hängt nichts mehr davon ab, welcher Dienst es ist: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "geburtsdatum": "2005-05-17",
+            "status": "dienst",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "500.00"
+              }
+            ]
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende",
+          "antworten": {
+            "agMonatsentgelt": "1500.00",
+            "agPraktikumBis": "2026-10-31"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["dienstNebenMinijob"]
+      }
+    },
+    {
+      "id": "PF-ADA-04",
+      "titel": "Studentenjob mit 500 € neben einer Ausbildung anderswo und einem Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 27 Abs. 2 SGB III; Geringfügigkeits-Richtlinien 2026, B 2.2.2.2"
+      },
+      "sachverhalt": "Neben der Ausbildung ist nur der erste Minijob frei. Der zweite ist versicherungspflichtig, in der Arbeitslosenversicherung aber frei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "geburtsdatum": "2005-05-17",
+            "status": "ausbildungAnderswo",
+            "artLautVereinbarung": "werkstudent",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "500.00"
+              }
+            ]
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1101",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ADA-05",
+      "titel": "Studentenjob mit 500 € neben einem Dienst und einem Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.3"
+      },
+      "sachverhalt": "Ob der Dienst ein Freiwilligendienst oder der Wehrdienst ist, steht nicht fest. Der Vorschlag nennt beide Ergebnisse, ein Hinweis fragt nach.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "geburtsdatum": "2005-05-17",
+            "status": "dienst",
+            "artLautVereinbarung": "werkstudent",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "500.00"
+              }
+            ]
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo", "praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["zusammen 1101"]
+        },
+        "hinweise": {
+          "dienstNebenMinijob": true
+        }
+      }
+    },
+    {
+      "id": "PF-ADA-06",
+      "titel": "Studentenjob mit 1.500 € neben einem Dienst und einem Minijob",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.3"
+      },
+      "sachverhalt": "Über der Geringfügigkeitsgrenze hängt nichts mehr davon ab, welcher Dienst es ist: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im freiwilligen Praktikum",
+          "antworten": {
+            "geburtsdatum": "2005-05-17",
+            "status": "dienst",
+            "artLautVereinbarung": "werkstudent",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Betrieb 1",
+                "jobArt": "minijob",
+                "jobSeit": "2025-01-01",
+                "jobEntgeltMonat": "500.00"
+              }
+            ]
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo", "praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden",
+          "antworten": {
+            "agMonatsentgelt": "1500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["dienstNebenMinijob"]
+      }
+    }
+  ]
+}

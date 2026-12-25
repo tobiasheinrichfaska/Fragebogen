@@ -5,11 +5,12 @@ import { join } from 'node:path';
 import { checkFormDefinition } from '../../src/logic/formDefinition';
 import { nextMissingStep, type InterviewStep } from '../../src/logic/interview';
 import type { FieldDefinition, FormDefinition } from '../../src/logic/model';
-import { createQuestionnaire } from '../../src/logic/questionnaire';
+import { createQuestionnaire, currentPart } from '../../src/logic/questionnaire';
 import {
   acknowledge,
   answer,
   defer,
+  deferEmptied,
   editFromSummary,
   enterRole,
   goTo,
@@ -18,8 +19,10 @@ import {
   nextStep,
   noticeFromSummary,
   previousStep,
+  quickAnswer,
   sessionFromFile,
   skipToMissing,
+  stepsFor,
   type Session,
   type SessionResult,
 } from '../../src/logic/session';
@@ -90,9 +93,30 @@ describe('changing an answer from the summary', () => {
     const editing = editFromSummary(person(BASE), 'vorname');
     const back = previousStep(editing);
     expect(back.stepKey).toBe('question:familienname');
-    expect(back.editing).toBe('vorname');
+    expect(back.editing).toEqual(['vorname', 'familienname']);
     expect(leaveRole(editing).editing).toBeUndefined();
     expect(goTo(editing, 'summary').editing).toBeUndefined();
+  });
+
+  // Audit 2026-12-24: "Zurück" kept only the question first changed, so what an earlier answer
+  // changed then opened was never asked and "Weiter" led straight to the summary.
+  it('asks the follow-ups of an earlier question changed after "Zurück", then those of the first', () => {
+    let session = must(answer(editFromSummary(person(BASE), 'bezugRente'), 'bezugRente', true));
+    while (session.stepKey !== 'question:namensbestandteile') session = previousStep(session);
+    session = must(answer(session, 'namensbestandteile', true));
+    expect(nextChoice(session).backToSummary).toBe(false);
+    const seen: (string | undefined)[] = [];
+    while (session.stepKey !== 'summary') {
+      session = nextStep(session);
+      seen.push(session.stepKey);
+    }
+    expect(seen.slice(0, 3)).toEqual([
+      'question:titel',
+      'question:vorsatzwort',
+      'question:namenszusatz',
+    ]);
+    expect(seen).toContain('question:rentenart');
+    expect(session.editing).toBeUndefined();
   });
 
   it('walks on through every later question without the summary edit', () => {
@@ -117,6 +141,35 @@ describe('revising: "Weiter" or straight to the next missing answer', () => {
       'question:familienname',
     );
     expect(nextChoice(deferred).skip?.key).toBe('question:geburtsdatum');
+  });
+
+  it('skips a question whose stored answer was just deleted in its box (audit 2026-12-24)', () => {
+    const at = goTo(person(BASE), 'question:familienname');
+    // Offered while the box is empty, although the old answer is still stored.
+    expect(defer(at, 'familienname').ok).toBe(false);
+    const skipped = must(deferEmptied(at, 'familienname'));
+    const part = currentPart(skipped.questionnaire, 'person');
+    expect(part?.data.familienname).toBeNull();
+    expect(part?.deferred).toEqual(['familienname']);
+    // Never answered stays so: another role's proposal may still come.
+    const open = must(deferEmptied(at, 'geburtsdatum'));
+    expect(currentPart(open.questionnaire, 'person')?.data).not.toHaveProperty('geburtsdatum');
+  });
+
+  it('ends the mark of a skipped question with a quick answer that stores nothing', () => {
+    const skipped = must(defer(person(BASE), 'versicherungsnummer'));
+    const settled = must(quickAnswer(skipped, 'versicherungsnummer', null));
+    const part = currentPart(settled.questionnaire, 'person');
+    expect(part?.data.versicherungsnummer).toBeNull();
+    expect(part).not.toHaveProperty('deferred');
+    // Emptying the box alone does not (audit 2026-12-25), nor is a required question settled so.
+    const emptied = must(answer(skipped, 'versicherungsnummer', null));
+    expect(currentPart(emptied.questionnaire, 'person')?.deferred).toEqual(['versicherungsnummer']);
+    const required = must(defer(person(BASE), 'geburtsdatum'));
+    expect(
+      currentPart(must(quickAnswer(required, 'geburtsdatum', null)).questionnaire, 'person')
+        ?.deferred,
+    ).toEqual(['geburtsdatum']);
   });
 
   it('offers no shortcut while the next question is still open', () => {
@@ -176,14 +229,14 @@ describe('revising: "Weiter" or straight to the next missing answer', () => {
     const moved = skipToMissing(catchingUp);
     expect(moved.stepKey).toBe(choice.skip?.key);
     // Still a summary edit: that question offers the way back and the next missing one again.
-    expect(moved.editing).toBe(choice.skip?.kind === 'question' ? choice.skip.fieldId : '');
+    expect(moved.editing).toEqual(choice.skip?.kind === 'question' ? [choice.skip.fieldId] : []);
     expect(nextChoice(moved).backToSummary).toBe(true);
   });
 
   // Second test report (MT-15): confirmations come back with the interim state.
   it('keeps confirmed notices through saving and loading the interim state', () => {
     const notice = form.definition.infoBlocks.find((block) => block.role === 'person');
-    if (!notice) throw new Error('the draft has no notice for the person');
+    if (!notice) throw new Error('the form has no notice for the person');
     const confirmed = acknowledge(person(BASE), notice.id, true);
     expect(confirmed.dirty).toBe(true);
     const reloaded = sessionFromFile(
@@ -203,7 +256,7 @@ describe('revising: "Weiter" or straight to the next missing answer', () => {
 
   it('leads from the summary to a notice that still needs a confirmation, and back', () => {
     const notice = form.definition.infoBlocks.find((block) => block.role === 'person');
-    if (!notice) throw new Error('the draft has no notice for the person');
+    if (!notice) throw new Error('the form has no notice for the person');
     const atNotice = noticeFromSummary(person(BASE), notice.id);
     expect(atNotice.stepKey).toBe(`notice:${notice.id}`);
     expect(nextChoice(atNotice)).toMatchObject({ backToSummary: true });
@@ -234,11 +287,11 @@ describe('definition rules for fromRole and because', () => {
   };
   const steuerart = (fields: Map<string, FieldDefinition>) => {
     const field = fields.get('steuerart');
-    if (!field) throw new Error('draft changed');
+    if (!field) throw new Error('form changed');
     return field;
   };
 
-  it('accepts the draft as it is', () => {
+  it('accepts the published version as it is', () => {
     expect(problems(() => undefined)).toEqual([]);
   });
 
@@ -277,6 +330,30 @@ describe('definition rules for fromRole and because', () => {
     expect(problems((fields) => change(steuerart(fields))).join('\n')).toContain(message);
   });
 
+  // Audit 2026-12-24: accepted, but only top-level fields are ever taken over, so nothing was copied.
+  it('refuses fromRole on a table column', () => {
+    const found = problems((fields) => {
+      const column = fields.get('ueber20hZeiten')?.columns?.find((c) => c.id === 'ueber20hVon');
+      if (!column) throw new Error('form changed');
+      column.fromRole = { role: 'arbeitgeber', field: 'agBeschaeftigungsbeginn' };
+    });
+    expect(found).toEqual([expect.stringContaining('table columns cannot have fromRole')]);
+  });
+
+  // Audit 2026-12-25: accepted, but a cell shows neither a help link nor quick answers.
+  it.each<[string, Partial<FieldDefinition>]>([
+    ['explainer', { explainer: 'steuer-id' }],
+    ['quickAnswers', { quickAnswers: [{ label: 'Hier', value: 'Hier' }] }],
+  ])('refuses %s on a table column', (key, extra) => {
+    const found = problems((fields) => {
+      const columns = fields.get('ueber20hZeiten')?.columns;
+      const column = columns?.find((c) => c.id === 'ueber20hArbeitgeber');
+      if (!column) throw new Error('form changed');
+      Object.assign(column, extra);
+    });
+    expect(found).toEqual([expect.stringContaining(`table columns cannot have ${key}`)]);
+  });
+
   it('refuses a because on a field without a condition and on a role that is always needed', () => {
     const found = problems((fields, definition) => {
       const name = fields.get('familienname');
@@ -291,13 +368,19 @@ describe('definition rules for fromRole and because', () => {
   });
 });
 
-// Audit 2026-11-14: catching up from the summary dropped the page of a table, so "Zur nächsten
-// fehlenden Angabe" landed on the table's first page again and again and never reached the further
-// page (draft Monatsmeldung: Urlaub und Krankheit per employee).
-describe('catching up reaches the further page of a table', () => {
+describe('the further page of a table', () => {
   const monat = registeredFrom(readJson(join(DRAFTS_DIR, 'lohnmeldung', '0.1.0.json')));
+  const PAGE = 'question:mitarbeitende:fehltage';
+  const row = (rowId: string, maName: string, more: Readonly<Record<string, unknown>> = {}) => ({
+    rowId,
+    maName,
+    maVerguetungsart: 'monatsentgelt',
+    maVerguetung: '2000',
+    ...more,
+  });
 
-  it('goes to the page, not to the first page of its table', () => {
+  /** The Monatsmeldung with these employees, at the summary. */
+  function monatsmeldung(mitarbeitende: readonly unknown[]): Session {
     let s = must(
       enterRole(
         sessionFromFile(
@@ -317,19 +400,79 @@ describe('catching up reaches the further page of a table', () => {
       agBetriebsnummer: '12345671',
       mandantennummer: '12345',
       ansprechpartner: 'Erika Muster',
-      mitarbeitende: [
-        { rowId: 'r1', maName: 'Max', maVerguetungsart: 'monatsentgelt', maVerguetung: '2000' },
-      ],
+      mitarbeitende,
     })) {
       s = must(answer(s, id, value));
     }
-    s = editFromSummary(goTo(s, 'summary'), 'ansprechpartner');
+    return goTo(s, 'summary');
+  }
+  const ABSENT = { maFehltage: ['2026-11-03:urlaub'] };
+
+  // Audit 2026-11-14: catching up from the summary dropped the page of a table, so "Zur nächsten
+  // fehlenden Angabe" landed on the table's first page again and again and never reached the further
+  // page (draft Monatsmeldung: Urlaub und Krankheit per employee).
+  it('is reached when catching up, not the first page again', () => {
+    let s = editFromSummary(monatsmeldung([row('r1', 'Max')]), 'ansprechpartner');
     const seen: string[] = [];
     for (let i = 0; i < 4; i++) {
       s = skipToMissing(s);
       seen.push(s.stepKey ?? '');
     }
-    expect(seen).toContain('question:mitarbeitende:fehltage');
+    expect(seen).toContain(PAGE);
     expect(new Set(seen).size).toBeGreaterThan(1);
+  });
+
+  // Audit 2026-12-24: "ändern" on a table led back to the summary from its first page. A new
+  // employee was never asked for absences once another one had some.
+  it('follows the first page after "ändern", also when a row already has values there', () => {
+    let s = editFromSummary(monatsmeldung([row('r1', 'Max', ABSENT)]), 'mitarbeitende');
+    s = must(answer(s, 'mitarbeitende', [row('r1', 'Max', ABSENT), row('r2', 'Eva')]));
+    expect(stepsFor(s).find((step) => step.key === PAGE)).toMatchObject({ state: 'answered' });
+    expect(nextChoice(s)).toMatchObject({ next: { key: PAGE }, backToSummary: false });
+    s = nextStep(s);
+    expect(s.stepKey).toBe(PAGE);
+    expect(nextChoice(s).backToSummary).toBe(true);
+    s = nextStep(s);
+    expect(s.stepKey).toBe('summary');
+    expect(s.editing).toBeUndefined();
+  });
+
+  // Audit 2026-12-24: the same for a table reached by "Zurück" from another question's change.
+  it('follows the first page of a table reached by "Zurück" as well', () => {
+    let s = editFromSummary(monatsmeldung([row('r1', 'Max', ABSENT)]), 'monatWerte');
+    s = previousStep(previousStep(s));
+    expect(s.stepKey).toBe('question:mitarbeitende');
+    s = must(answer(s, 'mitarbeitende', [row('r1', 'Max', ABSENT), row('r2', 'Eva')]));
+    expect(nextChoice(s)).toMatchObject({ next: { key: PAGE }, backToSummary: false });
+    s = nextStep(s);
+    expect(s.stepKey).toBe(PAGE);
+    expect(nextStep(s).stepKey).toBe('summary');
+  });
+
+  it('is offered next to the missing answer that the other button then opens', () => {
+    let s = monatsmeldung([row('r1', 'Max', ABSENT)]);
+    const later = {
+      monatWerte: [
+        { rowId: 'r1', monatPerson: 'Max', monatLohnart: 'Überstunden', monatWert: '3' },
+      ],
+      fragVormonat: false,
+      besonderheiten: 'Keine',
+    };
+    for (const [id, value] of Object.entries(later)) s = must(answer(s, id, value));
+    for (const block of monat.definition.infoBlocks) s = acknowledge(s, block.id, true);
+    // Only questions before the table are still open: the day of the monthly report is the first.
+    s = editFromSummary(s, 'mitarbeitende');
+    expect(nextChoice(s)).toMatchObject({
+      next: { key: PAGE },
+      skip: { key: 'question:abgabetag' },
+    });
+    expect(skipToMissing(s).stepKey).toBe('question:abgabetag');
+  });
+
+  it('is not entered from another question of a summary edit', () => {
+    const s = previousStep(
+      editFromSummary(monatsmeldung([row('r1', 'Max', ABSENT)]), 'mitarbeitende'),
+    );
+    expect(nextStep(s).stepKey).toBe('summary');
   });
 });

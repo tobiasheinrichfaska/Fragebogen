@@ -1,0 +1,265 @@
+{
+  "titel": "Befristet auf wenige Tage oder Wochen, neu oder seit längerem beschäftigt",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "§ 3 Abs. 3 EntgFG"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Teilzeitstelle bis 30.04.2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": true,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine",
+        "agBefristetBis": "2026-04-30"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-KB-01",
+      "titel": "Änderung auf Ende April befristet, Ersteintritt Mai 2025",
+      "sachverhalt": "Ab dem Ersteintritt gerechnet dauert die Beschäftigung ein Jahr: allgemeiner Beitrag, nicht kurzfristig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle bis 30.04.2026",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2025-05-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KB-02",
+      "titel": "Neueinstellung vom 01.03. bis 30.04.2026",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 44 Abs. 2 S. 1 Nr. 3, § 243 SGB V; § 3 Abs. 3 EntgFG"
+      },
+      "sachverhalt": "Weniger als zehn Wochen: ermäßigter Beitrag (KV 3), und die Stelle kann kurzfristig sein. Beides ist zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle bis 30.04.2026"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "3111",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-KB-03",
+      "titel": "Änderung für vier Tage, Ersteintritt Mai 2025",
+      "sachverhalt": "Die Beschäftigung läuft schon seit Mai 2025: nicht unständig, allgemeiner Beitrag.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle bis 30.04.2026",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2025-05-01",
+            "agBefristetBis": "2026-03-04"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-KB-04",
+      "titel": "Neueinstellung für vier Tage mit 2.500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 232 Abs. 3 SGB V; § 27 Abs. 3 Nr. 1 SGB III"
+      },
+      "sachverhalt": "Eine Beschäftigung von weniger als einer Woche ist unständig; der Fragebogen deckt sie nicht ab.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle bis 30.04.2026",
+          "antworten": {
+            "agBefristetBis": "2026-03-04"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendigVersicherungspflichtig": true
+        }
+      }
+    },
+    {
+      "id": "PF-KB-05",
+      "titel": "Neueinstellung für vier Tage mit 1.400 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 232 Abs. 3 SGB V; § 27 Abs. 3 Nr. 1 SGB III"
+      },
+      "sachverhalt": "Wie bei 2.500 €: unständig und nicht abgedeckt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle bis 30.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "1400.00",
+            "agBefristetBis": "2026-03-04"
+          }
+        }
+      },
+      "erwartet": {
+        "ausschluesse": {
+          "unstaendigVersicherungspflichtig": true
+        }
+      }
+    },
+    {
+      "id": "PF-KB-06",
+      "titel": "Neueinstellung für vier Tage mit 400 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3"
+      },
+      "sachverhalt": "Bis zur Geringfügigkeitsgrenze ist es ein Minijob und keine unständige Beschäftigung: kein Ausschluss, 109 mit „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle bis 30.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "400.00",
+            "agBefristetBis": "2026-03-04"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": true
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": false
+          }
+        },
+        "ausschluesse": {}
+      }
+    },
+    {
+      "id": "PF-KB-07",
+      "titel": "Minijob für vier Tage",
+      "sachverhalt": "Ein Hinweis nennt die mögliche unständige Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle bis 30.04.2026",
+          "antworten": {
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob",
+            "agBefristetBis": "2026-03-04"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "unstaendigMoeglich": true
+        }
+      }
+    },
+    {
+      "id": "PF-KB-08",
+      "titel": "Änderung eines Minijobs für vier Tage, Ersteintritt Mai 2025",
+      "sachverhalt": "Der Minijob läuft schon länger: kein Hinweis auf eine unständige Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle bis 30.04.2026",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agMonatsentgelt": "500.00",
+            "agBeschaeftigungsart": "minijob",
+            "agErsteintritt": "2025-05-01",
+            "agBefristetBis": "2026-03-04"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["unstaendigMoeglich"]
+      }
+    }
+  ]
+}

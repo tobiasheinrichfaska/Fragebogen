@@ -19,6 +19,7 @@ import {
   toOverview,
 } from '../app';
 import { buildPackage, packageText } from '../../../src/logic/dataPackage';
+import type { RegisteredForm } from '../../../src/logic/formRegistry';
 import type { Questionnaire } from '../../../src/logic/model';
 import { buildStartPoint, isFormStart, parseStartPoint } from '../../../src/logic/startPoints';
 import { newestPublished, readJson } from '../../support/formFiles';
@@ -234,7 +235,7 @@ test('MT-40: several files of one questionnaire read in at once count once', asy
   await expect(list).toHaveCount(2);
   for (const file of ['weitergabe.pdf', 'vollstaendig.pdf']) {
     await expect(list.filter({ hasText: file })).toContainText(
-      `Personalfragebogen: Angaben für die Sofortmeldung 1.1.0 · Fragebogen ${id}`,
+      `Personalfragebogen: Angaben für die Sofortmeldung 1.2.0 · Fragebogen ${id}`,
     );
   }
   const group = card(app, new RegExp(`· ${id}$`));
@@ -399,6 +400,8 @@ test('MT-42: two versions that do not build on each other wait for the Kanzlei t
   const heads = conflict.locator('table.compare thead th');
   await expect(heads.nth(1)).toContainText('aus Sofortmeldung_Fassung_1.pdf');
   await expect(heads.nth(2)).toContainText('aus Sofortmeldung_Fassung_2.pdf');
+  // Both were signed as version 1, as the note after the choice names them (audit 2026-12-25).
+  for (const n of [1, 2]) await expect(heads.nth(n)).toHaveText(/^Fassung 1: unterschrieben am /);
   // Prepared at once, both versions carry the same time.
   const when = async (n: number) =>
     ((await heads.nth(n).textContent()) ?? '').replace(/^.* am (.*) aus .*$/, '$1');
@@ -483,7 +486,7 @@ test('MT-45: the proposed Personengruppe, on screen and on the check sheet', asy
   const group = await employerToKanzlei(page, app, testInfo.outputPath('minijob.pdf'));
   // The limit is checked over the year (twelve months plus one-off payments).
   const proposal =
-    'Personengruppe: 109 – Minijob: festes Monatsentgelt bis zur Geringfügigkeitsgrenze. 12 × 520,00 € = 6.240,00 € im Jahr; Geringfügigkeitsgrenze 2026: 12 × 603,00 € = 7.236,00 €.';
+    'Personengruppe: 109 – Minijob: regelmäßiges Arbeitsentgelt bis zur Geringfügigkeitsgrenze. 12 × 520,00 € = 6.240,00 € im Jahr; Geringfügigkeitsgrenze 2026: 12 × 603,00 € = 7.236,00 €.';
   const proposals = info(group, 'Vorschläge (die App entscheidet nicht – bitte prüfen):');
   await expect(proposals.locator('li').filter({ hasText: /^Personengruppe:/ })).toHaveText(
     proposal,
@@ -624,15 +627,20 @@ test('MT-69: the Erfassungsblatt as a PDF of its own for the personnel file', as
   ).toBe(true);
   expect(has(/Grundlage .*SHA-256 [0-9a-f]{64}/), 'the parts with SHA-256').toBe(true);
   expect(has('Von der Kanzlei eingetragen'), 'inputs of the Kanzlei').toBe(true);
-  const masks = mapping.records.map((record) => record.mask.split('|').join(' › '));
+  // The masks as on screen (MT-68 checks their order there), one after the other; what was not
+  // transferred follows below and may name a mask again.
+  await exp.getByRole('button', { name: 'Erfassungsblatt ansehen' }).click();
+  const masks = (await exp.locator('table.sheet tr.sheet-mask th').allTextContents()).map(
+    normalized,
+  );
+  const values = content.split(`Nicht übertragen – in ${mapping.title}`)[0] ?? '';
   let at = 0;
-  const inOrder = [...new Set(masks)].every((mask) => {
-    const next = content.indexOf(mask, at);
-    if (next < 0) return true;
-    at = next;
-    return true;
+  const inOrder = masks.every((mask) => {
+    const next = values.indexOf(mask, at);
+    at = next + mask.length;
+    return next >= 0;
   });
-  expect(inOrder && masks.some((mask) => content.includes(mask)), 'values by mask').toBe(true);
+  expect(masks.length > 1 && inOrder, 'values by mask, in the order on screen').toBe(true);
   const banners = async (title: string) =>
     (await exp.locator('.banner').filter({ hasText: title }).count()) > 0;
   expect(
@@ -641,6 +649,9 @@ test('MT-69: the Erfassungsblatt as a PDF of its own for the personnel file', as
   ).toBe(await banners('Nicht übertragen – bitte in'));
   expect(has('Übertragen, bitte im Importprotokoll prüfen'), 'to check, as on screen').toBe(
     await banners('Übertragen, bitte im Importprotokoll prüfen:'),
+  );
+  expect(has('Vorschläge der App – bitte prüfen'), 'doubtful proposals, as on screen').toBe(
+    await banners('Vorschläge der App im Erfassungsblatt – bitte prüfen:'),
   );
   expect(has('Einspielen'), 'how to read it in').toBe((mapping.howTo ?? []).length > 0);
 
@@ -822,19 +833,15 @@ test('MT-72: Kinderfreibeträge in half steps with − and +', async ({ page }) 
   await expectQuiet(page, found);
 });
 
-// Audit 2026-12-23: the box kept its first text, so it stayed empty while the import file already
-// carried the insurer of the part read in later.
-test('the insurer box follows a part read in later', async ({ page }) => {
-  test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
-  const insurerInput = pfbMapping().inputs?.find((input) => input.options && input.digits);
-  if (!insurerInput) throw new Error('the mapping has no insurer input');
-  const NOW = { local: '2026-11-08T10:00:00.000+01:00', utc: '2026-11-08T09:00:00.000Z' };
-  await page.clock.setFixedTime(new Date(NOW.utc));
+const NOW = { local: '2026-11-08T10:00:00.000+01:00', utc: '2026-11-08T09:00:00.000Z' };
+
+/** The complete Personalfragebogen of the start point, as a questionnaire with this id. */
+function completePfb(questionnaireId: string) {
   const parsed = parseStartPoint(readJson(join(START_DIR, 'personalfragebogen-vollstaendig.json')));
   if (!parsed.ok || !isFormStart(parsed.point)) throw new Error('no form start point');
   const form = newestPublished('personalfragebogen');
   const built = buildStartPoint(parsed.point, form, {
-    questionnaireId: '3f2b8c1e-5d4a-4b6f-9a1c-2e7d8f9a0b1c',
+    questionnaireId,
     nonce: () => '0123456789abcdef0123456789abcdef',
     now: NOW,
     systemNote: {
@@ -851,17 +858,29 @@ test('the insurer box follows a part read in later', async ({ page }) => {
     },
   });
   if (!built.ok) throw new Error(built.problems.join(', '));
-  const whole = built.session.questionnaire;
+  return { form, whole: built.session.questionnaire };
+}
+
+/** The questionnaire as an interim file to read in. */
+const interimFile = (name: string, questionnaire: Questionnaire, form: RegisteredForm) => ({
+  name,
+  mimeType: 'application/json',
+  buffer: Buffer.from(packageText(buildPackage(questionnaire, form))),
+});
+
+// Audit 2026-12-23: the box kept its first text, so it stayed empty while the import file already
+// carried the insurer of the part read in later.
+test('the insurer box follows a part read in later', async ({ page }) => {
+  test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+  const insurerInput = pfbMapping().inputs?.find((input) => input.options && input.digits);
+  if (!insurerInput) throw new Error('the mapping has no insurer input');
+  await page.clock.setFixedTime(new Date(NOW.utc));
+  const { form, whole } = completePfb('3f2b8c1e-5d4a-4b6f-9a1c-2e7d8f9a0b1c');
   const employerOnly = { ...whole, parts: { arbeitgeber: whole.parts.arbeitgeber ?? [] } };
-  const file = (name: string, questionnaire: Questionnaire) => ({
-    name,
-    mimeType: 'application/json',
-    buffer: Buffer.from(packageText(buildPackage(questionnaire, form))),
-  });
 
   const { found, app } = await openTestApp(page);
   await press(app, 'Eingänge zusammenführen');
-  await fileInput(app).setInputFiles(file('arbeitgeber.json', employerOnly));
+  await fileInput(app).setInputFiles(interimFile('arbeitgeber.json', employerOnly, form));
   const group = card(app, new RegExp(`^${PFB} · `));
   const box = group
     .locator('.export-input')
@@ -871,8 +890,62 @@ test('the insurer box follows a part read in later', async ({ page }) => {
   const mandant = group.locator('.export-numbers input').first();
   await mandant.fill('4711');
   await expect(box).toHaveValue('');
-  await fileInput(app).setInputFiles(file('vollstaendig.json', whole));
+  await fileInput(app).setInputFiles(interimFile('vollstaendig.json', whole, form));
   await expect(mandant).toHaveValue('4711');
   await expect(box).toHaveValue(/^\d{8} – /);
+  await expectQuiet(page, found);
+});
+
+// Audit 2026-12-25: the box still named the insurer picked before the questionnaires were joined or
+// taken apart, while the Erfassungsblatt and the import file had the one in use.
+test('the insurer box shows the insurer in use after joining and taking apart', async ({
+  page,
+}) => {
+  test.skip(!existsSync(MAPPING), 'needs the local mapping config/export.local.json');
+  const insurerInput = pfbMapping().inputs?.find((input) => input.options && input.digits);
+  if (!insurerInput) throw new Error('the mapping has no insurer input');
+  await page.clock.setFixedTime(new Date(NOW.utc));
+  // The smaller id, which the joined questionnaire takes over, is the person's.
+  const { form, whole } = completePfb('11111111-1111-4111-8111-111111111111');
+  const other = completePfb('22222222-2222-4222-8222-222222222222').whole;
+  const personOnly = { ...whole, parts: { person: whole.parts.person ?? [] } };
+  const employerOnly = { ...other, parts: { arbeitgeber: other.parts.arbeitgeber ?? [] } };
+
+  const { found, app } = await openTestApp(page);
+  await press(app, 'Eingänge zusammenführen');
+  await fileInput(app).setInputFiles([
+    interimFile('person.json', personOnly, form),
+    interimFile('arbeitgeber.json', employerOnly, form),
+  ]);
+  const personCard = card(app, /11111111$/);
+  const box = personCard
+    .locator('.export-input')
+    .filter({ hasText: insurerInput.label })
+    .getByRole('combobox');
+  await expect(box).toHaveValue(/^\d{8} – /);
+  const named = await box.inputValue();
+  const pick = async (index: number) => {
+    await box.fill('BKK');
+    await personCard.getByRole('option').nth(index).click();
+    await expect(box).toHaveValue(/^\d{8} – /);
+    const picked = await box.inputValue();
+    expect(picked).not.toBe(named);
+    return picked;
+  };
+
+  // Typed first at the employer's card: the joined questionnaire goes on with those entries.
+  await card(app, /22222222$/)
+    .locator('.export-numbers input')
+    .first()
+    .fill('10001');
+  const before = await pick(0);
+  await app.getByRole('button', { name: 'Zusammenführen' }).click();
+  await expect(personCard.locator('.export-numbers input').first()).toHaveValue('10001');
+  await expect(box).toHaveValue(named);
+
+  expect(await pick(1)).not.toBe(before);
+  await app.getByRole('button', { name: 'zurücknehmen' }).click();
+  await expect(card(app, /22222222$/)).toBeVisible();
+  await expect(box).toHaveValue(before);
   await expectQuiet(page, found);
 });

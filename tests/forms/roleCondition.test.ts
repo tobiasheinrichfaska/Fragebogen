@@ -1,7 +1,7 @@
 // A conditional role decided by another role's answer (requiredIf kind "answer"): the spouse must
 // release a tax return only when the Kanzlei states a joint assessment. Fictitious form and data.
 import { checkFormDefinition, parseFormDefinition } from '../../src/logic/formDefinition';
-import type { FormDefinition } from '../../src/logic/model';
+import { ROLES_LIMIT, type FormDefinition } from '../../src/logic/model';
 import {
   createQuestionnaire,
   receivedPartFor,
@@ -328,5 +328,50 @@ describe('role condition chain', () => {
     expect(checkFormDefinition(cycle).map((issue) => issue.message)).toContain(
       'the deciding roles form a cycle',
     );
+  });
+
+  // Audit 2026-12-24: every role walked the rest of the chain through all roles and fields, so a
+  // crafted definition of 250 KB froze the tab for 16 seconds when its file was opened.
+  const chainOf = (count: number) => ({
+    ...RAW,
+    roles: Array.from({ length: count }, (_, i) => ({
+      id: `r${i}`,
+      label: 'Rolle',
+      stationHeading: 'Rolle',
+      confirmationText: 'Ja.',
+      signature: 'required' as const,
+      ...(i < count - 1
+        ? { requiredIf: { kind: 'answer' as const, when: { field: `f${i + 1}`, answered: true } } }
+        : {}),
+    })),
+    sections: [
+      {
+        id: 'angaben',
+        title: 'Angaben',
+        fields: Array.from({ length: count }, (_, i) => ({
+          id: `f${i}`,
+          role: `r${i}`,
+          type: 'text' as const,
+          label: 'Angabe',
+          required: false,
+          purpose: 'Test',
+        })),
+      },
+    ],
+  });
+
+  it('takes a chain of as many roles as a form may have, refuses one more', () => {
+    expect(parseFormDefinition(chainOf(ROLES_LIMIT)).ok).toBe(true);
+    const result = parseFormDefinition(chainOf(ROLES_LIMIT + 1));
+    expect(result.ok ? [] : result.issues).toEqual([
+      { path: '$.roles', message: `at most ${ROLES_LIMIT} roles` },
+    ]);
+  });
+
+  it('checks a crafted chain of a thousand roles at once', () => {
+    const started = performance.now();
+    expect(parseFormDefinition(chainOf(1000)).ok).toBe(false);
+    expect(checkFormDefinition(chainOf(1000))).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(3000);
   });
 });

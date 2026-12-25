@@ -47,6 +47,14 @@ export function registeredFrom(raw: unknown): RegisteredForm {
   return { definition: parsed.definition, definitionHash: definitionHash(parsed.definition) };
 }
 
+/** A version wherever it lies: published in forms/, or still a draft. */
+export function formVersion(id: string, version: string): RegisteredForm {
+  const paths = [FORMS_DIR, DRAFTS_DIR].map((dir) => join(dir, id, `${version}.json`));
+  const path = paths.find((candidate) => existsSync(candidate));
+  if (path === undefined) throw new Error(`no version ${version} of "${id}"`);
+  return registeredFrom(readJson(path));
+}
+
 /** The newest published version of a form — for tests that mean "the current Sofortmeldung". */
 export function newestPublished(id: string): RegisteredForm {
   const versions = readdirSync(join(FORMS_DIR, id))

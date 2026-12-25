@@ -175,16 +175,25 @@ const DIGEST = /^SHA256 ([0-9a-f]{64})$/;
 const MAX_PROBLEMS_NAMED = 10;
 const LINE = /^(\d{4,6}) ([A-Za-z0-9_-]{1,96}) ([0-9a-f]{4})$/;
 
-/** Reads the data block from text lines in any order; whitespace inside a line is collapsed. */
+/**
+ * Reads the data block from text lines in any order; whitespace inside a line is collapsed. The
+ * readable part before it can repeat such lines (an answer, the name of a file in a receipt), so of
+ * several headers, check lines and data lines of one number the last counts (audit 2026-12-25).
+ */
 export function decodeDataLines(textLines: readonly string[]): DecodedDataLines {
   const lines = textLines.map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const header = lines.map((line) => HEADER.exec(line)).find((match) => match !== null);
+  const last = (pattern: RegExp) =>
+    lines
+      .map((line) => pattern.exec(line))
+      .filter((match) => match !== null)
+      .at(-1);
+  const header = last(HEADER);
   if (!header) return { ok: false, issue: 'notFound', detail: [] };
   const [, version = '', questionnaireId = '', count = '0', length = '0'] = header;
   if (Number(version) !== DATA_PAGES_VERSION) {
     return { ok: false, issue: 'unknownVersion', detail: [version] };
   }
-  const digest = lines.map((line) => DIGEST.exec(line)?.[1]).find((match) => match !== undefined);
+  const digest = last(DIGEST)?.[1];
   if (digest === undefined) return { ok: false, issue: 'digestLineMissing', detail: [] };
   if (Number(length) > MAX_PACKAGE_BYTES) return { ok: false, issue: 'tooLarge', detail: [length] };
 

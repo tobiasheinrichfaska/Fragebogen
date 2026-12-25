@@ -38,7 +38,6 @@
         "steuerklasse": "1",
         "kinderfreibetraege": "0",
         "kirchensteuer": "keine",
-        "kinder": false,
         "schulabschluss": "abitur",
         "berufsabschluss": "bachelor",
         "sozialkasseBetrieb": "nein",

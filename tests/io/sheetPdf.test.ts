@@ -14,7 +14,7 @@ import type { Questionnaire } from '../../src/logic/model';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { keepForPdfa } from '../support/pdfaOut';
-import { pageEnds, pieces } from '../support/pdfPieces';
+import { FOOTER_Y, pageEnds, pieces } from '../support/pdfPieces';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
 const font = (name: string) =>
@@ -108,6 +108,31 @@ describe('Erfassungsblatt as PDF', () => {
     }
   });
 
+  // Audit 2026-12-24: the sheet for the personnel file showed a doubtful proposal like a sure one.
+  it('names the proposals to check with their reason', async () => {
+    const doubtful = { ...result, checks: ['Personengruppe: 101 – Als Minijob vorgesehen.'] };
+    const sheet = await writeSheetPdf(
+      {
+        questionnaire,
+        definition: form.definition,
+        mapping,
+        result: doubtful,
+        inputs: [],
+        mandant: '123',
+        mode: 'neu',
+        config: {},
+        created: { local: '2026-10-31T10:00:00.000+01:00', utc: '2026-10-31T09:00:00.000Z' },
+      },
+      FONTS,
+    );
+    const textOf = async (bytes: Uint8Array) =>
+      (await readPdfText(pdfjs as unknown as PdfJsLike, bytes)).lines.join('\n');
+    const all = await textOf(sheet.bytes);
+    expect(all).toContain('Vorschläge der App – bitte prüfen');
+    expect(all).toContain('Personengruppe: 101 – Als Minijob vorgesehen.');
+    expect(await textOf(written.bytes)).not.toContain('Vorschläge der App');
+  });
+
   it('carries PDF/A markers, but no script, attachment or launch action', () => {
     const raw = Buffer.from(written.bytes).toString('latin1');
     expect(raw).toMatch(/pdfaid:part[^0-9]*2/);
@@ -118,12 +143,51 @@ describe('Erfassungsblatt as PDF', () => {
   });
 });
 
+// Audit 2026-12-25: the lines beyond the end of the page were drawn off it, so the sheet lacked the end
+// of the value without a word, while the import file carried it.
+describe('Erfassungsblatt — a value longer than a page', () => {
+  const entries = { mandantennummer: '123', mode: 'neu' as const, inputs: { lohnart: '2000' } };
+  const base = buildLugImport(questionnaire, form.definition, mapping, entries);
+  const words = Array.from({ length: 1_200 }, (_, i) => `w${i}`);
+
+  it.each([0, 30, 55])('goes on over the next pages, after %i rows', async (rows) => {
+    const row = (field: string) => ({ mask: 'Beispiel|Lang', field, value: 'x' });
+    const sheet = [
+      ...Array.from({ length: rows }, (_, i) => row(`Zeile ${i + 1}`)),
+      { mask: 'Beispiel|Lang', field: 'Tätigkeit', value: words.join(' '), note: 'Bitte kürzen.' },
+      row('Letzte Zeile'),
+    ];
+    const written = await writeSheetPdf(
+      {
+        questionnaire,
+        definition: form.definition,
+        mapping,
+        result: { ...base, sheet, problems: [], notes: [], checks: [] },
+        inputs: [],
+        mandant: '123',
+        mode: 'neu',
+        config: {},
+        created: { local: '2026-10-31T10:00:00.000+01:00', utc: '2026-10-31T09:00:00.000Z' },
+      },
+      FONTS,
+    );
+    const found = await pieces(written.bytes);
+    const texts = found.flatMap(({ text }) => text.split(' '));
+    expect(texts.filter((text) => /^w\d+$/.test(text))).toEqual(words);
+    expect(found.filter(({ text }) => text.endsWith('(Fortsetzung)')).length).toBeGreaterThan(0);
+    expect(found.map(({ text }) => text)).toEqual(
+      expect.arrayContaining(['Tätigkeit', 'Hinweis: Bitte kürzen.', 'Letzte Zeile']),
+    );
+    expect(found.filter(({ y }) => y < 56 && y !== FOOTER_Y)).toEqual([]);
+  });
+});
+
 // Audit 2026-12-23 (cycle 6): a heading reserved only its own height, so with the page nearly full
 // it was drawn and its first row moved to the next page. Headings are bold, rows are not.
 describe('Erfassungsblatt — where a page ends', () => {
   const entries = { mandantennummer: '123', mode: 'neu' as const, inputs: { lohnart: '2000' } };
   const base = buildLugImport(questionnaire, form.definition, mapping, entries);
-  const sheetWith = (rows: number, list: 'problems' | 'notes' | 'none') =>
+  const sheetWith = (rows: number, list: 'problems' | 'notes' | 'checks' | 'none') =>
     writeSheetPdf(
       {
         questionnaire,
@@ -142,6 +206,7 @@ describe('Erfassungsblatt — where a page ends', () => {
           ],
           problems: list === 'problems' ? ['Beispiel – Feld: selbst erfassen'] : [],
           notes: list === 'notes' ? ['Beispiel – Feld: bitte prüfen'] : [],
+          checks: list === 'checks' ? ['Vorschlag: 101 – bitte prüfen'] : [],
         },
         inputs: [],
         mandant: '123',
@@ -155,7 +220,7 @@ describe('Erfassungsblatt — where a page ends', () => {
   it('never ends a page with a heading', async () => {
     const ends: string[] = [];
     let pagesSeen = 1;
-    for (const list of ['none', 'problems', 'notes'] as const) {
+    for (const list of ['none', 'problems', 'notes', 'checks'] as const) {
       for (let rows = 30; rows <= 60; rows++) {
         const written = await sheetWith(rows, list);
         pagesSeen = Math.max(pagesSeen, written.pages);
