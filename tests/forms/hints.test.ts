@@ -307,6 +307,7 @@ describe('check hints — definition rules', () => {
       'pluginHalberAnsatz',
       'plzAuslandFormat',
       'rechtsanspruchUeberGeringfuegigkeitsgrenze',
+      'rechtsanspruchUeberUebergangsbereich',
       'regelaltersgrenzeBisMonatsende',
       'regelaltersgrenzeErreicht',
       'regelaltersgrenzeImMonat',

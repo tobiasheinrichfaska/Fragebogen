@@ -19,6 +19,8 @@ export interface Rechengroessen {
   bbgRvMonat: string;
   /** Geringfügigkeitsgrenze (§ 8 Abs. 1a SGB IV, follows the minimum wage), per month. */
   geringfuegigkeitsgrenzeMonat: string;
+  /** Statutory minimum wage (§ 1 Abs. 2 MiLoG with the MiLoV5), per hour. */
+  mindestlohnStunde: string;
 }
 
 /** Geringverdienergrenze for trainees (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV), per month — fixed by law. */
@@ -36,6 +38,7 @@ export const RECHENGROESSEN: Readonly<Record<string, Rechengroessen>> = {
     bbgPvMonat: '5812.50',
     bbgRvMonat: '8450.00',
     geringfuegigkeitsgrenzeMonat: '603.00',
+    mindestlohnStunde: '13.90',
   },
   // SVBezGrV 2027 §§ 2, 3, 5 as adopted by the Bundesregierung on 07.10.2026 (BR-Drs. 576/26; the
   // Bundesrat's consent and the promulgation are outstanding — compare before publishing a form
@@ -50,5 +53,6 @@ export const RECHENGROESSEN: Readonly<Record<string, Rechengroessen>> = {
     bbgPvMonat: '6075.00',
     bbgRvMonat: '8850.00',
     geringfuegigkeitsgrenzeMonat: '633.00',
+    mindestlohnStunde: '14.60',
   },
 };

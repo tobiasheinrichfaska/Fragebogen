@@ -2120,8 +2120,6 @@ const werkstudentenprivilegNachArbeitszeitMoeglich: HintTest = {
 };
 
 const ARBEITSLOS_STUNDEN = 15;
-/** The Geringfügigkeitsgrenze is the minimum wage for this many hours a week (§ 8 Abs. 1a SGB IV). */
-const MINIJOB_STUNDEN = 10;
 
 /**
  * Less than 15 hours a week, together with the other jobs: only then the claim to Arbeitslosengeld
@@ -2159,37 +2157,49 @@ const wenigerAls15Wochenstunden: HintTest = {
 };
 
 /**
- * The agreed weekly hours give a claim above the Geringfügigkeitsgrenze: at least the pay the person is
- * legally entitled to counts, not a lower one paid (Geringfügigkeits-Richtlinien 2026 B 2.2.1). The
- * hours are paid with the hourly wage, where one is stated, and at least with the minimum wage – the
- * limit is that wage for ten hours a week (§ 8 Abs. 1a SGB IV). Converted pay is no claim here. The
- * exceptions of § 22 MiLoG are not known: for hints only. Arguments: the working-time model with its
- * hours as in `werkstudentenprivilegNachArbeitszeit`, hours and weeks of a shift cycle, the hourly wage,
- * the start, the bAV.
+ * The agreed weekly hours give a claim above a limit of the monthly pay although the stated pay keeps
+ * it: at least the pay the person is legally entitled to counts, not a lower one paid (Geringfügigkeits-
+ * Richtlinien 2026 B 2.2.1; for the Übergangsbereich docs/rechtliches.md § 12). The hours are paid with the
+ * hourly wage, where one is stated, and at least with the minimum wage. Both sides in the yearly view, with
+ * the one-off payments and the bAV; other jobs are left out. The exceptions of § 22 MiLoG are not known: for
+ * hints only. Arguments: the working-time model with its hours as in
+ * `werkstudentenprivilegNachArbeitszeit`, hours and weeks of a shift cycle, the hourly wage, then those of
+ * `hoechstensGeringfuegigkeitsgrenze`.
  */
-const rechtsanspruchUeberGeringfuegigkeitsgrenze: HintTest = {
-  args: ['choice', ...Array<FieldType>(13).fill('number'), 'money', 'date', ...UMWANDLUNG_ARGS],
-  describe: ([modell = '', ...rest]) =>
-    `die Wochenstunden laut „${modell}“ mit „${rest[13] ?? ''}“ oder dem Mindestlohn einen Anspruch über der Geringfügigkeitsgrenze ergeben`,
-  run: ([modell, ...rest]) => {
-    const own = weeklyHours(modell, rest.slice(0, 11), rest.slice(11, 13));
-    const [wage, on, kind, beitrag, zuschuss] = rest.slice(13);
-    const limit = cents(RECHENGROESSEN[yearOf(on) ?? '']?.geringfuegigkeitsgrenzeMonat ?? null);
-    if (own === undefined || limit === undefined) return undefined;
-    const converted = umwandlung(kind, beitrag, zuschuss, on).cents;
-    const above = (claim: number) => claim - converted > limit;
-    const rate = cents(wage ?? null);
-    const claim = rate === undefined ? 0 : Math.round(own * rate * WOCHEN_JE_MONAT);
-    return {
-      holds: above(claim) || above((limit * own) / MINIJOB_STUNDEN),
-      detail: [
-        rate !== undefined && above(claim)
-          ? `${hours(own)} Wochenstunden × ${euro(rate)} × 13 : 3 = ${euro(claim)} im Monat; Geringfügigkeitsgrenze ${euro(limit)}.`
-          : `${hours(own)} Wochenstunden.`,
-      ],
-    };
-  },
-};
+function rechtsanspruchUeber(bound: 'minijob' | 'uebergangsbereich'): HintTest {
+  const pay = geringfuegigkeit(true);
+  const name = bound === 'minijob' ? 'Geringfügigkeitsgrenze' : 'Obergrenze des Übergangsbereichs';
+  return {
+    args: ['choice', ...Array<FieldType>(13).fill('number'), 'money', ...pay.args],
+    describe: ([modell = '', ...rest]) =>
+      `die Wochenstunden laut „${modell}“ mit „${rest[13] ?? ''}“ oder dem Mindestlohn einen Anspruch über der ${name} ergeben, das angegebene Entgelt („${rest[14] ?? ''}“ bzw. „${rest[15] ?? ''}“) aber ${bound === 'minijob' ? '' : 'über der Geringfügigkeitsgrenze und '}nicht darüber liegt`,
+    run: ([modell, ...rest]) => {
+      const own = weeklyHours(modell, rest.slice(0, 11), rest.slice(11, 13));
+      const [wage, ...stated] = rest.slice(13);
+      const [fixed, expected, oneOff = null, entitled = null, on, kind, beitrag, zuschuss] = stated;
+      const values = RECHENGROESSEN[yearOf(on) ?? ''];
+      const gross = ownPay(fixed, expected);
+      const minimum = cents(values?.mindestlohnStunde ?? null);
+      const lower = cents(values?.geringfuegigkeitsgrenzeMonat ?? null);
+      if (own === undefined || gross === undefined) return undefined;
+      if (minimum === undefined || lower === undefined) return undefined;
+      const limit = bound === 'minijob' ? lower : UEBERGANGSBEREICH_OBERGRENZE_CENT;
+      const converted = umwandlung(kind, beitrag, zuschuss, on).cents;
+      const monthly = (amount: number) =>
+        yearlyPay(Math.max(0, amount - converted), oneOff, entitled).yearly / 12;
+      const rate = Math.max(cents(wage ?? null) ?? 0, minimum);
+      const claim = Math.round(own * rate * WOCHEN_JE_MONAT);
+      const paid = monthly(gross);
+      const counted = Math.round(monthly(claim));
+      return {
+        holds: paid <= limit && (bound === 'minijob' || paid > lower) && monthly(claim) > limit,
+        detail: [
+          `Angegeben: ${euro(gross)} im Monat. ${hours(own)} Wochenstunden × ${euro(rate)}${rate === minimum ? ' (gesetzlicher Mindestlohn)' : ''} × 13 : 3 = ${euro(claim)} im Monat${counted === claim ? '' : `, mit Einmalzahlungen und betrieblicher Altersversorgung gerechnet ${euro(counted)}`}; ${name}: ${euro(limit)}.`,
+        ],
+      };
+    },
+  };
+}
 
 /** The first of a month: what a person enters whose papers do not name the day (or month) of birth. */
 const monatserster: HintTest = {
@@ -3139,7 +3149,8 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   mehrAls26WochenUeber20Stunden,
   wenigerAls15Wochenstunden,
   mindestens15Wochenstunden: negated(wenigerAls15Wochenstunden),
-  rechtsanspruchUeberGeringfuegigkeitsgrenze,
+  rechtsanspruchUeberGeringfuegigkeitsgrenze: rechtsanspruchUeber('minijob'),
+  rechtsanspruchUeberUebergangsbereich: rechtsanspruchUeber('uebergangsbereich'),
   monatserster,
   geringfuegigEntlohnt,
   nurZusammenKeinMinijob,

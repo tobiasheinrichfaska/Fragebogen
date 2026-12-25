@@ -722,6 +722,10 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   - Minijob-Grenze und Rechtsanspruch: Es zählt mindestens das Arbeitsentgelt, auf das ein Rechtsanspruch besteht, auch
     wenn weniger gezahlt wird (Geringfügigkeits-Richtlinien 2026 B 2.2.1). Die Grenze entspricht dem Mindestlohn für 10
     Wochenstunden (§ 8 Abs. 1a SGB IV) → Prüfhinweis `minijobAnspruchUeberGrenze`; Ausnahmen in § 22 MiLoG.
+    Dasselbe gilt für das regelmäßige Entgelt im Übergangsbereich (TK, Firmenkunden, häufige Fragen zu Midijobs; das
+    Rundschreiben selbst wurde dazu nicht gelesen) → Prüfhinweis `entgeltAnspruchUeberUebergangsbereich`.
+  - Statuskennzeichen: nur Ehegatte, Lebenspartner, Abkömmling und geschäftsführender GmbH-Gesellschafter (§ 28a Abs. 3
+    S. 2 Nr. 1 Buchst. d, e SGB IV) → andere Verwandte sind „Nein“.
   - Unvollständige Geburtsdaten von Ausländern und Staatenlosen: fehlende Angaben mit Nullen melden (DEÜV-Rundschreiben
     vom 17.06.2026, Tz. 3.1); ein unbekannter Geburtsort heißt „unbekannt“ (DSME, DBGB140). Ein „+“ ist in genau einem der
     Felder Familienname und Vorname zulässig (DBNA021, DBNA037, DBNA039).

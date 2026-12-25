@@ -185,6 +185,10 @@ describe('agreed hours that give a claim above the Minijob limit (Geringfügigke
       n,
       ...Array<null>(12).fill(null),
       rate,
+      '500.00',
+      null,
+      null,
+      null,
       on,
       ...bav,
     ];
@@ -196,6 +200,105 @@ describe('agreed hours that give a claim above the Minijob limit (Geringfügigke
     expect(run?.(values('40.00', null, '2030-03-01'))).toBeUndefined();
     expect(run?.(['schicht', ...values('40.00', null, '2026-03-01').slice(1)])).toBeUndefined();
   });
+
+  const bonus = (amount: string): Answers => ({
+    agEinmalzahlungen: [
+      { rowId: 'r1', ezArt: 'bonus', ezBetrag: amount, ezMonat: '12', ezAnspruch: true },
+    ],
+  });
+
+  it('stays quiet where the stated pay is no Minijob in the year of the start', () => {
+    const at = (pay: string, n: string): Answers => ({ agMonatsentgelt: pay, ...hours(n) });
+    // 2026: 603 €, so these are above it although below the 633 € of 2027.
+    expect(hints(person(), employer({ ...hours('10.20'), ...wage('14.00', '618.80') }))).toEqual(
+      expect.not.arrayContaining([id]),
+    );
+    expect(hints(person(), employer(at('626.37', '10.40')))).not.toContain(id);
+    expect(hints(person(), employer({ ...at('600.00', '10.40'), ...bonus('1200.00') }))).toEqual(
+      expect.not.arrayContaining([id]),
+    );
+    expect(hints(person(), minijob(at('620.00', '10.40')))).toContain('minijobUeberGrenze');
+    expect(hints(person(), minijob(at('620.00', '10.40')))).not.toContain(id);
+    // Within the limit of the year it still speaks, for 2027 up to 633 €.
+    expect(hints(person(), employer(at('600.00', '10.40')))).toContain(id);
+    const later = { agBeschaeftigungsbeginn: '2027-03-01' };
+    expect(hints(person(), employer({ ...at('620.00', '12.00'), ...later }))).toContain(id);
+    // A bonus lifts the claim as it lifts the pay: 500 € + 50 €, but 9.9 h × 13.90 € + 50 €.
+    expect(
+      hintText(id, person(), employer({ ...at('500.00', '9.90'), ...bonus('600.00') })),
+    ).toMatch(/646,31 €/);
+  });
+
+  it('asks for the uniform RV exemption only at the pay of a Minijob in the year of the start', () => {
+    const wish = {
+      artLautVereinbarung: 'werkstudent',
+      rvBefreiungWunsch: 'ja',
+      weitereBeschaeftigung: true,
+    };
+    const reminded = (on: string, pay: string) =>
+      hints(
+        student(wish),
+        werkstudent({ agMonatsentgelt: pay, agBeschaeftigungsbeginn: on }),
+      ).includes('minijobBefreiungEinheitlich');
+    expect(reminded('2026-03-01', '603.00')).toBe(true);
+    expect(reminded('2026-03-01', '626.00')).toBe(false);
+    expect(reminded('2027-03-01', '626.00')).toBe(true);
+  });
+
+  describe('and above the Übergangsbereich (§ 20 Abs. 2 SGB IV)', () => {
+    const above = 'entgeltAnspruchUeberUebergangsbereich';
+    const at = (pay: string, n: string): Answers => ({ agMonatsentgelt: pay, ...hours(n) });
+
+    it('is named with both amounts, by the hourly wage or the minimum wage', () => {
+      expect(
+        hintText(above, person(), employer({ ...hours('40.00'), ...wage('14.00', '1950.00') })),
+      ).toMatch(/1\.950,00 €.*40 Wochenstunden × 14,00 € × 13 : 3 = 2\.426,67 €/);
+      expect(hintText(above, person(), employer(at('1950.00', '40.00')))).toMatch(
+        /40 Wochenstunden × 13,90 € \(gesetzlicher Mindestlohn\) × 13 : 3 = 2\.409,33 €/,
+      );
+    });
+
+    it('stays quiet where hours and pay agree, outside the range and in the lower case', () => {
+      expect(hints(person(), employer(at('1950.00', '32.00')))).not.toContain(above);
+      expect(hints(person(), employer(at('2100.00', '40.00')))).not.toContain(above);
+      const low = hints(person(), employer(at('500.00', '40.00')));
+      expect(low).toContain(id);
+      expect(low).not.toContain(above);
+      // 1.950 € + 100 € of the bonus are above 2.000 € already.
+      expect(
+        hints(person(), employer({ ...at('1950.00', '40.00'), ...bonus('1200.00') })),
+      ).not.toContain(above);
+    });
+
+    it('leaves out Altersteilzeit with its halved pay and jobs outside the range by law', () => {
+      expect(
+        hints(
+          person({ geburtsdatum: '1966-05-17' }),
+          employer({
+            agMonatsentgelt: '1950.00',
+            agWochenstunden: null,
+            agArbeitszeitform: 'vollzeit',
+            agArbeitszeitmodell: 'altersteilzeit',
+          }),
+        ),
+      ).not.toContain(above);
+      expect(hints(person(), training(at('1500.00', '40.00')))).not.toContain(above);
+      expect(
+        hints(
+          student(),
+          praktikum({ ...at('1500.00', '40.00'), agPraktikumArt: 'pflichtStudium' }),
+        ),
+      ).not.toContain(above);
+      expect(hints(student(), praktikum(at('1500.00', '40.00')))).toContain(above);
+    });
+  });
+});
+
+it('asks for the relatives the Statuskennzeichen is for, not for every relative', () => {
+  const field = fieldOf('agBeziehung');
+  expect(field.question).not.toMatch(/verwandt/);
+  expect(field.question).toMatch(/Ehegatte.*Lebenspartner.*Abkömmling/);
+  expect(field.help).toMatch(/Eltern, Geschwister[^.]*„Nein“/);
 });
 
 describe('a request for the RV exemption the person was not asked about (§ 6 Abs. 1b SGB VI)', () => {

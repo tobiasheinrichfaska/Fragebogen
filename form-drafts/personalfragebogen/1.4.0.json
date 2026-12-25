@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.4.0",
-  "revised": "2026-12-25T04:01",
+  "revised": "2026-12-25T04:19",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -4973,8 +4973,8 @@
           "role": "arbeitgeber",
           "type": "choice",
           "label": "Beziehung zum Arbeitgeber (Statuskennzeichen)",
-          "question": "Ist die Person mit dem Arbeitgeber verheiratet oder verwandt, oder ist sie geschäftsführende Gesellschafterin oder geschäftsführender Gesellschafter einer GmbH?",
-          "help": "Die Angabe gehört in die Anmeldung zur Sozialversicherung. Ist sie bei einer Neueinstellung nicht „Nein“, prüft die Deutsche Rentenversicherung von sich aus, ob eine Beschäftigung vorliegt; bei einer Änderung eines bestehenden Arbeitsverhältnisses prüft sie nur auf Antrag.",
+          "question": "Ist die Person Ehegatte, eingetragene Lebenspartnerin oder eingetragener Lebenspartner oder Abkömmling (Kind, Enkelkind) des Arbeitgebers, oder ist sie geschäftsführende Gesellschafterin oder geschäftsführender Gesellschafter einer GmbH?",
+          "help": "Andere Verwandte wie Eltern, Geschwister, Nichten, Neffen oder Verschwägerte zählen hier nicht: Dann ist die Antwort „Nein“. Die Angabe gehört in die Anmeldung zur Sozialversicherung. Ist sie bei einer Neueinstellung nicht „Nein“, prüft die Deutsche Rentenversicherung von sich aus, ob eine Beschäftigung vorliegt; bei einer Änderung eines bestehenden Arbeitsverhältnisses prüft sie nur auf Antrag.",
           "required": true,
           "purpose": "Statuskennzeichen in der Anmeldung (§ 28a Abs. 3 S. 2 Nr. 1 Buchst. d, e SGB IV); Statusfeststellung durch die Deutsche Rentenversicherung (§ 7a Abs. 1 S. 2 SGB IV)",
           "options": [
@@ -7856,24 +7856,6 @@
             ]
           },
           {
-            "field": "agEntgeltArt",
-            "in": ["monatsentgelt", "stundenlohn", "leistungslohn", "pauschale"]
-          },
-          {
-            "not": {
-              "any": [
-                {
-                  "field": "agMonatsentgelt",
-                  "greaterThan": "633"
-                },
-                {
-                  "field": "agErwartetMonat",
-                  "greaterThan": "633"
-                }
-              ]
-            }
-          },
-          {
             "not": {
               "all": [
                 {
@@ -7911,6 +7893,10 @@
           "agStundenZyklus",
           "agZyklusWochen",
           "agStundenlohn",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
           "agBeschaeftigungsbeginn",
           "agBav",
           "bavBeitrag",
@@ -7919,6 +7905,59 @@
       },
       "message": "Der angegebene Verdienst liegt im Rahmen eines Minijobs, die Wochenstunden ergeben aber in der Regel einen höheren Anspruch. Für die Minijob-Grenze zählt mindestens das Entgelt, auf das die Person einen Rechtsanspruch hat, auch wenn weniger gezahlt wird; liegt es über der Grenze, ist die Beschäftigung kein Minijob. Der gesetzliche Mindestlohn reicht im Minijob nur für etwa 10 Wochenstunden. Ausgenommen sind zum Beispiel Jugendliche ohne Berufsabschluss, freiwillige Praktika zur Orientierung oder neben Ausbildung und Studium bis zu drei Monaten und vorher Langzeitarbeitslose in den ersten sechs Monaten. Bitte Stunden und Verdienst klären.",
       "source": "Geringfügigkeits-Richtlinien 2026 B 2.2.1; § 1, § 22 MiLoG"
+    },
+    {
+      "id": "entgeltAnspruchUeberUebergangsbereich",
+      "when": {
+        "any": [
+          {
+            "field": "agBeschaeftigungsart",
+            "in": ["minijob", "svpflichtig", "werkstudent"]
+          },
+          {
+            "all": [
+              {
+                "field": "agBeschaeftigungsart",
+                "equals": "praktikum"
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "rechtsanspruchUeberUebergangsbereich",
+        "args": [
+          "agArbeitszeitmodell",
+          "agWochenstunden",
+          "agStdMo",
+          "agStdDi",
+          "agStdMi",
+          "agStdDo",
+          "agStdFr",
+          "agStdSa",
+          "agStdSo",
+          "agAbrufWochenstunden",
+          "agMonatsstunden",
+          "agJahresstunden",
+          "agStundenZyklus",
+          "agZyklusWochen",
+          "agStundenlohn",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss"
+        ]
+      },
+      "message": "Der angegebene Verdienst liegt zwischen der Minijob-Grenze und 2.000 € im Monat, die Wochenstunden ergeben aber in der Regel einen Anspruch über 2.000 €. Für den Übergangsbereich zählt mindestens das Entgelt, auf das die Person einen Rechtsanspruch hat, auch wenn weniger gezahlt wird; liegt es über 2.000 €, gilt er nicht (Kennzeichen 0). Ausgenommen vom gesetzlichen Mindestlohn sind zum Beispiel Jugendliche ohne Berufsabschluss, freiwillige Praktika zur Orientierung oder neben Ausbildung und Studium bis zu drei Monaten und vorher Langzeitarbeitslose in den ersten sechs Monaten. Bitte Stunden und Verdienst klären.",
+      "source": "§ 20 Abs. 2 SGB IV; § 1, § 22 MiLoG"
     },
     {
       "id": "altersteilzeitMinijob",
@@ -7966,44 +8005,22 @@
                 "equals": "minijob"
               },
               {
-                "all": [
+                "any": [
                   {
-                    "any": [
+                    "field": "agBeschaeftigungsart",
+                    "equals": "werkstudent"
+                  },
+                  {
+                    "all": [
                       {
                         "field": "agBeschaeftigungsart",
-                        "equals": "werkstudent"
+                        "equals": "praktikum"
                       },
                       {
-                        "all": [
-                          {
-                            "field": "agBeschaeftigungsart",
-                            "equals": "praktikum"
-                          },
-                          {
-                            "field": "agPraktikumArt",
-                            "in": ["orientierung", "begleitend", "freiwillig"]
-                          }
-                        ]
+                        "field": "agPraktikumArt",
+                        "in": ["orientierung", "begleitend", "freiwillig"]
                       }
                     ]
-                  },
-                  {
-                    "field": "agEntgeltArt",
-                    "in": ["monatsentgelt", "stundenlohn", "leistungslohn", "pauschale"]
-                  },
-                  {
-                    "not": {
-                      "any": [
-                        {
-                          "field": "agMonatsentgelt",
-                          "greaterThan": "633"
-                        },
-                        {
-                          "field": "agErwartetMonat",
-                          "greaterThan": "633"
-                        }
-                      ]
-                    }
                   }
                 ]
               }
@@ -8017,6 +8034,19 @@
             "field": "weitereBeschaeftigung",
             "equals": true
           }
+        ]
+      },
+      "test": {
+        "fn": "hoechstensGeringfuegigkeitsgrenze",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss"
         ]
       },
       "message": "Die Befreiung von der Rentenversicherung gilt nur einheitlich für alle Minijobs: die anderen Beschäftigungen prüfen.",
