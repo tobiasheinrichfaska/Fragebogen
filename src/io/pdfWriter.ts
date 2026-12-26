@@ -51,6 +51,10 @@ import { completenessGaps } from '../logic/requirements';
 import { decodeStrokes } from '../logic/strokes';
 import { formatLocalDateTime } from '../logic/time';
 import { findingLines, LEVEL_LABELS, verifyQuestionnaire } from '../logic/verify';
+import { monthTitle } from '../logic/payrollDraft';
+import { payrollMonth } from '../logic/payrollHints';
+import { isUnanswered, readPayroll } from '../logic/payrollTable';
+import { drawPayrollTable } from './payrollPdf';
 import { QR_GAP_MODULES, qrMatrix } from './qr';
 
 export interface PdfFonts {
@@ -139,6 +143,8 @@ export class Layout {
   y = 0;
   /** A character the fonts lack was printed as U+FFFD. */
   replaced = false;
+  /** Width and height of every page begun from now on. */
+  size: [number, number] = A4;
   constructor(
     private readonly doc: PDFDocument,
     readonly fonts: { sans: PDFFont; bold: PDFFont; mono: PDFFont },
@@ -147,8 +153,8 @@ export class Layout {
   }
 
   newPage(): PDFPage {
-    this.page = this.doc.addPage(A4);
-    this.y = A4[1] - MARGIN - 8;
+    this.page = this.doc.addPage(this.size);
+    this.y = this.size[1] - MARGIN - 8;
     return this.page;
   }
 
@@ -179,7 +185,7 @@ export class Layout {
     const font = options.font ?? this.fonts.sans;
     const size = options.size ?? 9.5;
     const x = options.x ?? MARGIN;
-    const width = options.width ?? A4[0] - MARGIN - x;
+    const width = options.width ?? this.size[0] - MARGIN - x;
     const leading = size * 1.35;
     for (const line of wrap(this.printable(text), font, size, width)) {
       this.ensure(leading);
@@ -200,7 +206,7 @@ export class Layout {
     this.ensure(8);
     this.page.drawLine({
       start: { x: MARGIN, y: this.y + 4 },
-      end: { x: A4[0] - MARGIN, y: this.y + 4 },
+      end: { x: this.size[0] - MARGIN, y: this.y + 4 },
       thickness: 0.5,
       color: LINE,
     });
@@ -420,7 +426,11 @@ export async function writeQuestionnairePdf(
   // one fits, and the label is repeated with „(Fortsetzung)“ on the next page.
   const prepared = (field: FieldDefinition, value: FieldValue | undefined) => {
     const note = footnotes.get(field.id);
-    const printed = printedValue(field, value);
+    const people = field.type === 'payrollTable' ? readPayroll(value).rows.length : 0;
+    const printed =
+      people === 0
+        ? printedValue(field, value)
+        : `${people === 1 ? 'eine Person' : `${people} Personen`}, siehe Tabelle auf den folgenden Seiten`;
     // Behind the last line of a list or table the mark looked like that line's own (review 2026-12-26).
     const several = printed.includes('\n');
     const mark = note === undefined ? '' : `  [${note}]`;
@@ -521,6 +531,24 @@ export async function writeQuestionnairePdf(
         at += take;
       } while (at < lines.length);
     }
+  }
+
+  // --- Payroll tables, on pages of their own in landscape ---------------------------------------
+  for (const field of definition.sections.flatMap((section) => section.fields)) {
+    const data = latestSealed(questionnaire, field.role)?.data ?? {};
+    if (field.type !== 'payrollTable' || isUnanswered(data[field.id])) continue;
+    const month = payrollMonth(field, (other) => data[other]);
+    const note = footnotes.get(field.id);
+    layout.size = [A4[1], A4[0]];
+    drawPayrollTable(layout, readPayroll(data[field.id]), {
+      title: `${field.label}${month === undefined ? '' : `, ${monthTitle(month)}`}${note === undefined ? '' : ` [${note}]`}`,
+      shaded: field.role !== firstRole,
+      late: field.supplements !== undefined,
+    });
+  }
+  if (layout.size !== A4) {
+    layout.size = A4;
+    layout.newPage();
   }
 
   if (footnotes.size > 0) {

@@ -1,8 +1,7 @@
 # Plan: Monatsmeldung als Tabelle
 
-Stand: 26.12.2026. Entscheidungen von Tobias vom selben Tag. Gebaut wird nach dem Abschluss der
-laufenden Bearbeitung (zweiter Audit, Ablauf-Hinweise, Weitergabe per Link, Stammdaten-Link).
-Ersetzt die Seiten „Mitarbeitende“, „Werte des Abrechnungsmonats“ und „Nachträge“ des Entwurfs
+Stand: 26.12.2026. Entscheidungen von Tobias vom selben Tag. Gebaut als Entwurf 0.2.0 für den
+Testbereich; offen ist die Importdatei. Ersetzt die Seiten „Mitarbeitende“, „Werte des Abrechnungsmonats“ und „Nachträge“ des Entwurfs
 `form-drafts/lohnmeldung/0.1.0.json`; Kopf, Unterschrift und „Besonderheiten“ bleiben.
 
 ## Entschieden
@@ -17,6 +16,10 @@ Ersetzt die Seiten „Mitarbeitende“, „Werte des Abrechnungsmonats“ und �
   Spalte (Tage). Bei Stundenlohn daneben eine Spalte für den Krankheitslohn, mit eigener Lohnart.
 - **Lohnarten:** Die Kanzlei gibt sie je Mandant im Stammdaten-Link vor; der Arbeitgeber kann
   Spalten ergänzen, auch ohne Nummer.
+- **Vergleich mit dem Vormonat:** Bei Gehalt und Stundensatz, die im Lohnprogramm hinterlegt sind, steht
+  „unverändert“, „geändert, bisher …“, „neu“ oder „entfallen“ (beim Ausfüllen, in der Zusammenfassung, bei
+  der Kanzlei und in der PDF).
+- **Summen zum Abgleich:** je Lohnart, je Person und das Gesamtbrutto, in der PDF und in der Zusammenfassung.
 - **Übergabe ans Lohnprogramm:** erst die Tabelle, danach die Importdatei. Dafür fehlt noch die
   Beschreibung des Imports der Monatswerte.
 
@@ -35,6 +38,9 @@ Ersetzt die Seiten „Mitarbeitende“, „Werte des Abrechnungsmonats“ und �
 - **Nachträge für den Vormonat:** eine zweite, gleich aufgebaute Tabelle hinter einer Ja/Nein-Frage.
 - **Handy:** je Person eine Karte mit den Lohnarten untereinander statt der breiten Tabelle.
 - **PDF:** die Tabelle im Querformat, der Kalender je Person darunter, die Namen auf jeder Seite.
+- **Gesamtbrutto:** nur aus den Werten der Meldung. Stunden mal Stundensatz, auch bei Urlaub und Krankheit;
+  Zuschläge mit dem Prozentsatz, den ihre Bezeichnung nennt („Nachtzuschlag 25 %“). Was keinen Betrag hat,
+  steht als „nicht enthalten“ darunter.
 - **Grenze:** Die Meldung ist keine Arbeitszeitaufzeichnung (§ 17 MiLoG: Beginn, Ende und Dauer).
 
 ## Bausteine

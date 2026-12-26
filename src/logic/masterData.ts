@@ -31,6 +31,13 @@ import type {
 } from './model';
 import { normalizeFieldValue } from './normalize';
 import {
+  columnsFromText,
+  columnsText,
+  joinColumns,
+  readPayroll,
+  storedPayroll,
+} from './payrollTable';
+import {
   currentPart,
   markPreset,
   presetOf,
@@ -77,7 +84,12 @@ export const RETIRED_MASTER_DATA: Readonly<Record<string, string>> = {
 };
 
 /** Answers a link cannot carry: they are no single text. */
-const NOT_SINGLE: ReadonlySet<FieldType> = new Set(['repeatGroup', 'calendar', 'file']);
+const NOT_SINGLE: ReadonlySet<FieldType> = new Set([
+  'repeatGroup',
+  'calendar',
+  'file',
+  'payrollTable',
+]);
 
 /**
  * The questions a link may preselect by their id (`fieldKey`): the single answers of the stations that
@@ -207,9 +219,10 @@ export const MASTER_DATA_LIST_SEPARATOR = ',';
 
 /**
  * A stored answer as it travels in the link: yes/no as "ja"/"nein", a multiple choice as its
- * option ids joined by commas.
+ * option ids joined by commas, of a payroll table its columns, one a line — never its people.
  */
 export function linkValue(value: FieldValue): FieldValue {
+  if (isPlainObject(value)) return columnsText(readPayroll(value).columns);
   if (Array.isArray(value)) return value.join(MASTER_DATA_LIST_SEPARATOR);
   return typeof value === 'boolean' ? (value ? MASTER_DATA_YES : MASTER_DATA_NO) : value;
 }
@@ -218,6 +231,10 @@ export function linkValue(value: FieldValue): FieldValue {
 export function storedValue(field: { type: string }, value: unknown): unknown {
   if (field.type === 'multiChoice') {
     return typeof value === 'string' ? value.split(MASTER_DATA_LIST_SEPARATOR) : value;
+  }
+  if (field.type === 'payrollTable') {
+    const columns = typeof value === 'string' ? columnsFromText(value) : undefined;
+    return columns ? storedPayroll({ columns, rows: [] }) : value;
   }
   if (field.type !== 'boolean') return value;
   return value === MASTER_DATA_YES ? true : value === MASTER_DATA_NO ? false : value;
@@ -347,7 +364,7 @@ export function templateOf(
 /**
  * Whether the questionnaire already holds master data that differ from the record's, in any part: then
  * the record may be another firm's. The form's own preselections say nothing about the firm, nor does
- * a value of the record the field refuses, nor a single answer (`fieldKey`): 30 days of holiday instead
+ * a value of the record the field refuses, nor the wage types, nor a single answer (`fieldKey`): 30 days of holiday instead
  * of 28 is another person, not another firm.
  */
 export function holdsOtherMasterData(
@@ -364,6 +381,8 @@ export function holdsOtherMasterData(
       const key = masterDataKeyFor(field, valueOf)?.key;
       if (key === undefined || present === null || !Object.hasOwn(record, key)) return false;
       if (presetOf(part, field.id) === 'initial') return false;
+      // Every report may add a wage type; that is no other firm.
+      if (field.type === 'payrollTable') return false;
       const given = normalizeFieldValue(field, storedValue(field, record[key]));
       return given.ok && !same(present, given.value);
     });
@@ -455,6 +474,16 @@ export type MasterDataResult =
 const holdsFor = (key: MasterDataKey, value: FieldValue, fill: MasterDataFill | undefined) =>
   fill === undefined ? fits(key, value) : fill.key === key.key;
 
+/**
+ * A payroll table with the wage types of the link it lacks: the Kanzlei may have added some since last
+ * month. Only once, so a column somebody removes afterwards stays away.
+ */
+function withLinkColumns(present: FieldValue, linked: unknown): FieldValue {
+  const table = readPayroll(present);
+  const columns = joinColumns(table.columns, readPayroll(linked).columns);
+  return storedPayroll({ ...table, columns });
+}
+
 const same = (a: FieldValue, b: FieldValue) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
@@ -511,8 +540,19 @@ export function applyMasterData(
     if (present !== undefined && present !== null && mark !== 'initial' && mark !== 'link') {
       // An answer — given or changed — is never touched (Tobias 2026-11-14).
       if (target !== undefined && fill?.state !== 'released') {
-        kept.push(field.id);
-        fills[field.id] = { key: target.key, value: present, state: 'released' };
+        // Filled from this link before, the table lacks only what somebody took out.
+        const joined =
+          field.type === 'payrollTable' && fill?.state !== 'filled'
+            ? withLinkColumns(present, storedValue(field, stored[target.key]))
+            : present;
+        const result = same(joined, present)
+          ? undefined
+          : setValue(q, form, role, field.id, joined);
+        if (result?.ok) {
+          q = result.questionnaire;
+          applied.push(field.id);
+        } else kept.push(field.id);
+        fills[field.id] = { key: target.key, value: joined, state: 'released' };
       }
       continue;
     }

@@ -1,4 +1,4 @@
-// The Monatsmeldung of a start point with long answers, written as a PDF: shared by the tests of single
+// The first draft of the Monatsmeldung (a table and a text per person) with long answers, written as a PDF: shared by the tests of single
 // cases (tests/io/pdfLongValues.test.ts) and of whole sweeps (tests/io/pdf*Ends.test.ts).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -6,7 +6,7 @@ import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { readPdfText, type PdfJsLike } from '../../src/io/pdfReader';
 import { writeQuestionnairePdf, type PdfFonts } from '../../src/io/pdfWriter';
 import { buildStartPoint, parseStartPoint, type StartPoint } from '../../src/logic/startPoints';
-import { DRAFTS_DIR, readJson, registeredFrom } from './formFiles';
+import { FIXTURE_FORMS_DIR, readJson, registeredFrom } from './formFiles';
 import { pieces } from './pdfPieces';
 import { note, QUESTIONNAIRE_ID } from './sample';
 
@@ -19,14 +19,12 @@ export const FONTS: PdfFonts = {
 };
 export const PDFJS = pdfjs as unknown as PdfJsLike;
 export const CREATED = { local: '2026-11-30T10:00:00.000+01:00', utc: '2026-11-30T09:00:00.000Z' };
-const form = registeredFrom(readJson(join(DRAFTS_DIR, 'lohnmeldung', '0.1.0.json')));
-const START = join(__dirname, '..', '..', 'manual_tests', 'startpunkte');
+const form = registeredFrom(readJson(join(FIXTURE_FORMS_DIR, 'lohnmeldung', '0.1.0.json')));
+const START = join(__dirname, '..', 'fixtures', 'startpunkte');
 
 /** The signed Monatsmeldung of the start point with `people` people, and `text` as Besonderheiten. */
 export async function pdfWith(people: number, text?: string, wageTypes?: string, lastMonth = 0) {
-  const parsed = parseStartPoint(
-    readJson(join(START, 'monatsmeldung-november-unterschrieben.json')),
-  );
+  const parsed = parseStartPoint(readJson(join(START, 'monatsmeldung-0.1.0.json')));
   if (!parsed.ok || !('form' in parsed.point)) throw new Error('start point');
   const point = structuredClone(parsed.point) as StartPoint;
   const [part] = point.parts;

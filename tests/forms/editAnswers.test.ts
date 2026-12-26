@@ -26,7 +26,7 @@ import {
   type Session,
   type SessionResult,
 } from '../../src/logic/session';
-import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FIXTURE_FORMS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { QUESTIONNAIRE_ID } from '../support/sample';
 
 const form = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.0.0.json')));
@@ -376,7 +376,7 @@ describe('definition rules for fromRole and because', () => {
 });
 
 describe('the further page of a table', () => {
-  const monat = registeredFrom(readJson(join(DRAFTS_DIR, 'lohnmeldung', '0.1.0.json')));
+  const monat = registeredFrom(readJson(join(FIXTURE_FORMS_DIR, 'lohnmeldung', '0.1.0.json')));
   const PAGE = 'question:mitarbeitende:fehltage';
   const row = (rowId: string, maName: string, more: Readonly<Record<string, unknown>> = {}) => ({
     rowId,

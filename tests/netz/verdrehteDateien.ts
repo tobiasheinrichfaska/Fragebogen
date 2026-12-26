@@ -13,6 +13,7 @@ import type {
 } from '../../src/logic/model';
 import { maxRowsOf } from '../../src/logic/normalize';
 import { optionsOf } from '../../src/logic/options';
+import { MAX_PAYROLL_COLUMNS, MAX_PAYROLL_ENTRIES } from '../../src/logic/payrollTable';
 import { contentHashOf, fieldHashesOf, strokesHashOf } from '../../src/logic/seal';
 import { emptyCrafted, type Crafted } from './praeparierteDateien';
 
@@ -106,7 +107,50 @@ function openingAnswer(random: Random, field: FieldDefinition): FieldValue {
   }
 }
 
+/** A payroll table with `people` rows, as many columns and calendar entries as it may hold. */
+function payroll(people: number, entries: number): FieldValue {
+  const columns = Array.from({ length: MAX_PAYROLL_COLUMNS }, (_, i) => ({
+    id: `c${i + 1}`,
+    kind: i % 2 === 0 ? 'stunden' : 'betrag',
+    number: String(1000 + i),
+    label: `Lohnart ${i + 1}`,
+  }));
+  const days = Array.from(
+    { length: entries },
+    (_, i) => `2026-11-${String(1 + (i % 30)).padStart(2, '0')}:c${1 + 2 * (i % 9)}:1.00`,
+  );
+  const cells = Object.fromEntries(columns.map(({ id }) => [id, '99999999.99']));
+  return {
+    columns,
+    rows: Array.from({ length: people }, (_, i) => ({
+      rowId: `r${i + 1}`,
+      number: String(i + 1),
+      name: `Muster ${i + 1}`,
+      leaves: false,
+      cells,
+      rates: cells,
+      before: cells,
+      days: i % 2 === 0 ? days : [],
+    })),
+  } as unknown as FieldValue;
+}
+
+function oddPayroll(random: Random): FieldValue {
+  const odd = () => pick(random, [...ODD_VALUES, ...ODD_TEXTS, '1.00']);
+  const one = (keys: readonly string[]) => Object.fromEntries(keys.map((key) => [key, odd()]));
+  const row = () => ({
+    ...one(['rowId', 'number', 'name', 'leaves', 'cells', 'rates', 'before', 'days']),
+    ...(random() < 0.6 ? { name: 'Muster', cells: one(['c1', 'urlaub', 'c99']) } : {}),
+    ...(random() < 0.6 ? { days: [odd(), '2026-11-03:c1:8.00', '2026-13-99:krank'] } : {}),
+  });
+  return {
+    columns: [{ id: 'c1', kind: 'stunden', number: null, label: 'Lohn' }, one(['id', 'kind'])],
+    rows: [row(), row(), odd()],
+  } as unknown as FieldValue;
+}
+
 function oddAnswer(random: Random, field: FieldDefinition): FieldValue {
+  if (field.type === 'payrollTable' && random() < 0.8) return oddPayroll(random);
   if (field.type === 'repeatGroup' && random() < 0.8) {
     return Array.from({ length: 1 + Math.floor(random() * 3) }, (_, i) => ({
       rowId: `r${i + 1}`,
@@ -145,6 +189,7 @@ export function fullTables(
     const own = file.data[field.role];
     if (!own) continue;
     if (field.type === 'boolean') own[field.id] = true;
+    if (field.type === 'payrollTable') own[field.id] = payroll(rowsOf(field), MAX_PAYROLL_ENTRIES);
     if (field.type !== 'repeatGroup') continue;
     const filled = Object.fromEntries(
       (field.columns ?? []).map((column) => [column.id, openingAnswer(random, column)]),

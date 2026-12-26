@@ -1,10 +1,12 @@
 // Keeps docs/formulare/ in sync with the definitions: every published form and every draft has its
 // generated catalogue, and nothing else lives there. `npm run catalogue` rewrites the files.
 import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formCatalogue, tableCell, type CatalogueStatus } from '../../src/logic/catalogue';
 import {
   DRAFTS_DIR,
+  FIXTURE_FORMS_DIR,
   FORMS_DIR,
   definitionFiles,
   readJson,
@@ -62,9 +64,10 @@ describe('docs/formulare/', () => {
   // Audit 2026-12-24: last month's pay read as an amount the employer enters, Person and Lohnart as
   // plain text.
   it('says what fills a column from last month and where suggestions come from', () => {
-    const lohnmeldung = entries.find(({ form }) => form.definition.id === 'lohnmeldung');
-    if (!lohnmeldung) throw new Error('no Lohnmeldung');
-    const lines = formCatalogue(lohnmeldung.form, lohnmeldung.status).split('\n');
+    const lohnmeldung = registeredFrom(
+      readJson(join(FIXTURE_FORMS_DIR, 'lohnmeldung', '0.1.0.json')),
+    );
+    const lines = formCatalogue(lohnmeldung, 'draft').split('\n');
     const rows = (id: string) => lines.filter((line) => line.includes(`(${id})`)).join('\n');
     expect(rows('maVerguetungVormonat')).toContain(
       'Betrag in Euro, Wert des Vormonats aus der Spalte „Stundenlohn bzw. Monatsentgelt (brutto)“; wird nur angezeigt, nie eingegeben',
