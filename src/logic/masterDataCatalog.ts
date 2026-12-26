@@ -1,12 +1,22 @@
 // The master-data link screen ("Stammdaten-Link erstellen oder ändern", Tobias 2026-11-03): every
-// key the forms of this app carry, once each, with the question, help and input of its field, and
-// what a set of link values means before any person is asked — which special cases it excludes
+// key the forms of this app carry, once each, with the question, help and input of its field, the
+// other questions a link for one form may preselect, what holds where an entry stays out of the link,
+// and what a set of link values means before any person is asked — which special cases it excludes
 // right away and which it makes possible, and which values belong to a question that will not be
 // asked. Pure; the screen only renders it.
 import { describeCondition, evaluateCondition, forEachLeaf } from './conditions';
+import { displayValue, fillPlaceholders } from './display';
 import { fieldsById, ownerOfField } from './form';
 import type { RegisteredForm } from './formRegistry';
-import { linkValue, masterDataKeysOf, storedValue, type MasterData } from './masterData';
+import {
+  fieldKey,
+  fieldOfKey,
+  linkValue,
+  masterDataKeysOf,
+  presettableFields,
+  storedValue,
+  type MasterData,
+} from './masterData';
 import type { Condition, FieldDefinition, FieldId, FieldValue, FormDefinition } from './model';
 import { normalizeFieldValue } from './normalize';
 import { optionsOf } from './options';
@@ -94,6 +104,58 @@ export function masterDataCatalog(forms: readonly RegisteredForm[]): MasterDataC
 }
 
 const questionOf = (field: FieldDefinition) => field.question ?? field.label;
+/** The conditions of a form name its questions as the screen does. */
+const fieldsAsAsked = (definition: FormDefinition) =>
+  new Map(
+    [...fieldsById(definition)].map(([id, field]) => [id, { ...field, label: questionOf(field) }]),
+  );
+
+/** A question of one form that its link may preselect besides the master data (Tobias 2026-12-26). */
+export interface PresettableEntry extends MasterDataEntry {
+  /** How it reads in the list to pick from: two questions may share their words. */
+  name: string;
+  /** Words to find it by besides those: its label and section. */
+  keywords: string;
+}
+
+/** Those questions in form order; their text without the answers it names, which nobody gave yet. */
+export function presettableEntries(definition: FormDefinition): PresettableEntry[] {
+  const allowed = new Set(presettableFields(definition).map((field) => field.id));
+  const plain = (text: string) =>
+    fillPlaceholders(
+      text,
+      () => undefined,
+      () => undefined,
+    );
+  const entries = definition.sections.flatMap((section) =>
+    section.fields
+      .filter((field) => allowed.has(field.id))
+      .map((field) => ({ field, section: section.title, question: plain(questionOf(field)) })),
+  );
+  return entries.map(({ field, section, question }) => ({
+    key: fieldKey(field.id),
+    question,
+    ...(field.help === undefined ? {} : { help: plain(field.help) }),
+    field,
+    forms: [definition.title],
+    name:
+      entries.filter((other) => other.question === question).length > 1
+        ? `${question} (${field.label})`
+        : question,
+    keywords: `${field.label} ${section}`,
+  }));
+}
+
+/**
+ * What holds for a question whose entry stays out of the link, as a sentence's end (Tobias 2026-12-26:
+ * „Wie kann ich Einträge, die einen Standard haben, auslassen?“): the form's own preselection, or that
+ * the person is asked.
+ */
+export function withoutEntry({ field }: MasterDataEntry): string {
+  return field.initial === undefined
+    ? 'wird im Fragebogen gefragt'
+    : `im Fragebogen gilt die Vorbelegung „${displayValue(field, field.initial)}“`;
+}
 
 function keysOfForm(definition: FormDefinition) {
   return definition.sections.flatMap((section) =>
@@ -138,11 +200,11 @@ export function entriesOutside(
   return catalogEntries(all).filter((entry) => !keys.has(entry.key));
 }
 
-/** Keys of the record no form of this app uses (kept in the link, shown as such). */
+/** Master data of the record no form of this app uses (kept in the link, shown as such). */
 export function unknownMasterDataKeys(catalog: MasterDataCatalog, record: MasterData): string[] {
   const known = new Set(catalogEntries(catalog).map((entry) => entry.key));
   return Object.keys(record)
-    .filter((key) => !known.has(key))
+    .filter((key) => !known.has(key) && fieldOfKey(key) === undefined)
     .sort();
 }
 
@@ -178,10 +240,12 @@ function partial(condition: Condition, valueOf: (id: FieldId) => Known): boolean
 
 /**
  * The form's answers as far as the link decides them: a field with a fixed key holds the link
- * value (or its preselection), a hidden field counts as unanswered, everything else is unknown.
+ * value (or its preselection), one the link preselects by its id that value, a hidden field counts as
+ * unanswered, everything else is unknown.
  */
 function linkValues(definition: FormDefinition, record: MasterData | undefined) {
   const fields = fieldsById(definition);
+  const single = new Set(presettableFields(definition).map((field) => field.id));
   const memo = new Map<FieldId, Known>();
   const valueOf = (id: FieldId): Known => {
     const known = memo.get(id);
@@ -191,9 +255,13 @@ function linkValues(definition: FormDefinition, record: MasterData | undefined) 
     let result: Known = UNKNOWN;
     if (field && ownerOfField(definition, id) !== undefined) {
       const shown = field.showIf === undefined ? true : partial(field.showIf, valueOf);
+      const key =
+        single.has(id) && record && Object.hasOwn(record, fieldKey(id))
+          ? fieldKey(id)
+          : field.masterData;
       if (shown === false) result = null;
-      else if (field.masterData !== undefined && shown === true) {
-        const linked = record?.[field.masterData];
+      else if (key !== undefined && shown === true) {
+        const linked = record?.[key];
         const value = linked === undefined ? null : storedValue(field, linked);
         result = (value ?? field.initial ?? null) as FieldValue;
       }
@@ -258,14 +326,18 @@ export function masterDataNotAsked(
 ): MasterDataNotAsked[] {
   return forms.flatMap(({ definition }) => {
     const valueOf = linkValues(definition, record);
-    const asEntered = new Map(
-      [...fieldsById(definition)].map(([id, field]) => [
-        id,
-        { ...field, label: questionOf(field) },
-      ]),
-    );
+    const asEntered = fieldsAsAsked(definition);
     const hidden = new Set<FieldId>();
-    return keysOfForm(definition).flatMap(({ key, field, label }): MasterDataNotAsked[] => {
+    const order = new Map([...asEntered.keys()].map((id, at) => [id, at]));
+    const single = presettableEntries(definition).map(({ key, field, question }) => ({
+      key,
+      field,
+      label: question,
+    }));
+    const entries = [...keysOfForm(definition), ...single].sort(
+      (a, b) => (order.get(a.field.id) ?? 0) - (order.get(b.field.id) ?? 0),
+    );
+    return entries.flatMap(({ key, field, label }): MasterDataNotAsked[] => {
       const { showIf } = field;
       if ((record[key] ?? null) === null || showIf === undefined) return [];
       if (partial(showIf, valueOf) !== false) return [];

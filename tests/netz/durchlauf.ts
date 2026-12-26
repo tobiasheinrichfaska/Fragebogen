@@ -43,8 +43,10 @@ import {
 import {
   holdsOtherMasterData,
   joinedMasterData,
+  linkDataFor,
   masterDataForRole,
   masterDataRolesText,
+  unusableFieldKeys,
 } from '../../src/logic/masterData';
 import { canonicalize } from '../../src/logic/jcs';
 import { answersBeside, buildLugImport } from '../../src/logic/lugImport';
@@ -436,6 +438,8 @@ export function memoryAndLinks(watch: Watch, session: Session, file: Crafted): v
     joinedMasterData({}, file.master, questionnaire, form);
     masterDataRolesText(form.definition, file.master);
     masterDataForRole(form.definition, file.open, file.master);
+    linkDataFor({ data: file.master, form: 'anderes' }, form.definition.id);
+    unusableFieldKeys(form.definition, file.master);
   });
 }
 

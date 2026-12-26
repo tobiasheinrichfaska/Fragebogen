@@ -104,9 +104,10 @@ export function keyedLines(lines: readonly string[]): { key: string; line: strin
   return lines.map((line, index) => ({ key: `${index}:${line}`, line }));
 }
 
-/** Whether a buttons-chosen answer exists, so "Auswahl aufheben" has something to take back. */
-export function hasChoice(textLike: boolean, raw: unknown): boolean {
-  return !textLike && raw !== null && !(Array.isArray(raw) && raw.length === 0);
+/** Whether an entry of the link screen holds something, so „Aus dem Link nehmen“ has an effect. */
+export function holdsEntry(raw: unknown): boolean {
+  if (typeof raw === 'string') return raw.trim() !== '';
+  return raw !== null && !(Array.isArray(raw) && raw.length === 0);
 }
 
 /** What a field with `suggestionsFrom` offers from the role's earlier answers, as list entries. */

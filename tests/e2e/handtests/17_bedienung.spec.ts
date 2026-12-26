@@ -916,7 +916,7 @@ test('the focus is not lost after a dialog, a closed message or an answer taken 
   await press(app, 'Stammdaten-Link');
   await app.getByLabel('Was soll der Link öffnen?').selectOption('personalfragebogen');
   await app.getByRole('radio', { name: 'Nein' }).first().click();
-  await app.getByRole('button', { name: 'Auswahl aufheben' }).first().press('Enter');
+  await app.getByRole('button', { name: 'Aus dem Link nehmen' }).first().press('Enter');
   await expect.poll(() => focused(page)).toMatch(/^P /);
   await quiet();
 });

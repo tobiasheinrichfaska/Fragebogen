@@ -241,6 +241,7 @@ button.wide {
 
 /* A heading the interview focuses on a new step is no control: no ring (audit 2026-12-23). */
 h2[tabindex='-1']:focus,
+.master-link-form h3[tabindex='-1']:focus,
 .master-question[tabindex='-1']:focus {
   outline: none;
 }
@@ -527,7 +528,8 @@ textarea {
   margin: 0 0 1.25rem;
 }
 
-.master-entry label,
+/* Only its own label: the calendar button and the boxes of a multiple choice are labels, too. */
+.master-entry > label,
 .master-question {
   display: block;
   margin: 0 0 0.4rem;

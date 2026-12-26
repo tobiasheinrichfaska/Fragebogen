@@ -51,6 +51,14 @@ test('start page, Kanzlei and Stammdaten-Link', async ({ page }) => {
   await press(app, 'Zur Startseite');
   await press(app, 'Stammdaten-Link erstellen');
   await expectAccessible(page, '#root', 'Stammdaten-Link');
+  await app.getByLabel('Was soll der Link öffnen?').selectOption('personalfragebogen');
+  const search = app.getByRole('combobox', { name: 'Frage hinzufügen' });
+  await search.fill('Urlaubstage');
+  await expect(app.locator('.search-list li').first()).toBeVisible();
+  await expectAccessible(page, '#root', 'Stammdaten-Link, Frage suchen');
+  await search.press('Enter');
+  await expect(app.getByRole('button', { name: 'Frage entfernen' })).toBeVisible();
+  await expectAccessible(page, '#root', 'Stammdaten-Link, weitere Angabe');
   await expectQuiet(page, found);
 });
 

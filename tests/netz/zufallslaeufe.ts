@@ -99,6 +99,22 @@ const EVERYDAY: Action[][] = [1, 2, 3, 4].flatMap((r) => [
     { kind: 'takeOver', r },
     { kind: 'finish', r },
   ],
+  // Straight to the summary, then the missing answers one after the other.
+  [
+    { kind: 'firm', r },
+    { kind: 'enter', r },
+    { kind: 'walk', r },
+    { kind: 'catchUp', r },
+    { kind: 'catchUp', r: r + 1 },
+    { kind: 'finish', r },
+  ],
+  // The same in the part of the other role, with what the first one proposes.
+  [
+    { kind: 'complete', r },
+    { kind: 'enter', r },
+    { kind: 'catchUp', r },
+    { kind: 'catchUp', r: r + 1 },
+  ],
 ]);
 
 /**
@@ -124,6 +140,7 @@ function floorsOf(form: RegisteredForm): Partial<Record<Event, number>> {
     'taken over': 1,
     resumed: 4,
     ...(linked ? { 'filled by the link': 1 } : {}),
+    ...(isLarge(form) ? { 'preselection stopped at': 3 } : {}),
     ...(isLarge(form) ? { 'hint while filling': 3 } : {}),
   };
 }
