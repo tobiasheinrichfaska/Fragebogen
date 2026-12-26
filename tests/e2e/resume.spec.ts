@@ -189,7 +189,10 @@ test('"Fortsetzen" asks before it drops input typed in the open question', async
   await page.getByRole('button', { name: 'Weitermachen' }).click();
   // Going back to an answer changes nothing yet.
   await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
-  await page.getByRole('button', { name: /^ändern/ }).first().click();
+  await page
+    .getByRole('button', { name: /^ändern/ })
+    .first()
+    .click();
   await typed.fill('12345');
   const asked: string[] = [];
   page.removeAllListeners('dialog');
