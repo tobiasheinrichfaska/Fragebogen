@@ -56,13 +56,13 @@
         "agAnlass": "neueinstellung",
         "agBeschaeftigungsbeginn": "2026-07-10",
         "agEntgeltArt": "monatsentgelt",
-        "agMonatsentgelt": "1200.00",
+        "agMonatsentgelt": "2800.00",
         "agUeberJaeg": false,
         "agBeschaeftigungsart": "werkstudent",
         "agBefristet": true,
         "agArbeitszeitform": "vollzeit",
         "agArbeitszeitmodell": "wechselnd",
-        "agWochenstunden": "18.00",
+        "agWochenstunden": "38.00",
         "agArbeitstageProWoche": "6.0",
         "agBav": "keine",
         "agNurSemesterferien": true,
@@ -149,6 +149,7 @@
         "arbeitgeber": {
           "wie": "Werkstudentenjob, 18 Stunden",
           "antworten": {
+            "agWochenstunden": "25.00",
             "agBefristet": true,
             "agVorlesungszeitStunden": "25.00",
             "agRandzeiten": true,

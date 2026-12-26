@@ -400,7 +400,7 @@
         "befund": "2026-11-04",
         "grundlage": "GoBD Rz. 46, 47"
       },
-      "sachverhalt": "Im selben Monat gilt der Beleg als zeitnah.",
+      "sachverhalt": "Der Hinweis kommt erst bei einem Beleg aus einem späteren Monat; im selben Monat sagt die App nichts.",
       "antworten": {
         "aussteller": {
           "wie": "Parkgebühr bar, noch ohne Belegdaten",

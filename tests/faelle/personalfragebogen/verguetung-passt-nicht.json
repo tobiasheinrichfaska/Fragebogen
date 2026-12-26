@@ -322,6 +322,7 @@
         "arbeitgeber": {
           "wie": "feste Stelle mit Ausbildungsvergütung 1.100 €",
           "antworten": {
+            "agWochenstunden": "38.00",
             "agBeschaeftigungsart": "ausbildung",
             "agArbeitszeitform": "vollzeit",
             "agAusserbetrieblich": false
@@ -418,6 +419,7 @@
         "arbeitgeber": {
           "wie": "Werkstudentenjob mit Ausbildungsvergütung 500 €",
           "antworten": {
+            "agWochenstunden": "25.00",
             "agVorlesungszeitStunden": "25.00"
           }
         }
@@ -514,6 +516,7 @@
         "arbeitgeber": {
           "wie": "freiwilliges Praktikum bis Jahresende, 1.200 €",
           "antworten": {
+            "agWochenstunden": "25.00",
             "agEntgeltArt": "ausbildungsverguetung",
             "agVorlesungszeitStunden": "25.00",
             "agAusbildungsverguetung": [

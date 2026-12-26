@@ -120,6 +120,7 @@
         "arbeitgeber": {
           "wie": "Minijob, 500 €",
           "antworten": {
+            "agArbeitszeitform": "vollzeit",
             "agWochenstunden": "40.00"
           }
         }
@@ -698,6 +699,7 @@
         "arbeitgeber": {
           "wie": "feste Stelle in Teilzeit, 2.500 €",
           "antworten": {
+            "agArbeitszeitform": "vollzeit",
             "agEntgeltArt": "stundenlohn",
             "agWochenstunden": "40.00",
             "agStundenlohn": "14.00",
@@ -729,6 +731,7 @@
         "arbeitgeber": {
           "wie": "feste Stelle in Teilzeit, 2.500 €",
           "antworten": {
+            "agArbeitszeitform": "vollzeit",
             "agMonatsentgelt": "1950.00",
             "agWochenstunden": "40.00"
           }
@@ -781,6 +784,7 @@
         "arbeitgeber": {
           "wie": "feste Stelle in Teilzeit, 2.500 €",
           "antworten": {
+            "agArbeitszeitform": "vollzeit",
             "agMonatsentgelt": "2100.00",
             "agWochenstunden": "40.00"
           }
@@ -805,6 +809,7 @@
         "arbeitgeber": {
           "wie": "feste Stelle in Teilzeit, 2.500 €",
           "antworten": {
+            "agArbeitszeitform": "vollzeit",
             "agMonatsentgelt": "500.00",
             "agWochenstunden": "40.00"
           }
@@ -832,6 +837,7 @@
         "arbeitgeber": {
           "wie": "feste Stelle in Teilzeit, 2.500 €",
           "antworten": {
+            "agArbeitszeitform": "vollzeit",
             "agMonatsentgelt": "1950.00",
             "agWochenstunden": "40.00",
             "agEinmalzahlungen": [
@@ -921,6 +927,7 @@
         "arbeitgeber": {
           "wie": "freiwilliges Praktikum bis Jahresende, 1.200 €",
           "antworten": {
+            "agArbeitszeitform": "vollzeit",
             "agMonatsentgelt": "1500.00",
             "agWochenstunden": "40.00",
             "agPraktikumArt": "pflichtStudium"
@@ -947,6 +954,7 @@
         "arbeitgeber": {
           "wie": "freiwilliges Praktikum bis Jahresende, 1.200 €",
           "antworten": {
+            "agArbeitszeitform": "vollzeit",
             "agMonatsentgelt": "1500.00",
             "agWochenstunden": "40.00"
           }
@@ -1036,6 +1044,7 @@
         "arbeitgeber": {
           "wie": "Minijob, 500 €",
           "antworten": {
+            "agArbeitszeitform": "vollzeit",
             "agBeschaeftigungsbeginn": "2030-03-01",
             "agWochenstunden": "40.00"
           }

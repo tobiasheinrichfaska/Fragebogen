@@ -456,6 +456,7 @@
         "arbeitgeber": {
           "wie": "feste Stelle in Teilzeit, 1.900 €",
           "antworten": {
+            "agArbeitstageProWoche": "3.0",
             "agBefristet": true,
             "agBefristungsart": "kalender",
             "agBefristetBis": "2026-08-31",

@@ -64,7 +64,7 @@
         "agBefristet": false,
         "agArbeitszeitform": "vollzeit",
         "agArbeitszeitmodell": "wechselnd",
-        "agWochenstunden": "18.00",
+        "agWochenstunden": "38.00",
         "agBav": "keine",
         "agAusserbetrieblich": false
       }
@@ -80,7 +80,7 @@
         "agBefristet": false,
         "agArbeitszeitform": "vollzeit",
         "agArbeitszeitmodell": "wechselnd",
-        "agWochenstunden": "18.00",
+        "agWochenstunden": "38.00",
         "agBav": "keine",
         "agAusserbetrieblich": false,
         "agAusbildungsverguetung": [
@@ -101,7 +101,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 300 € im Monat, 18 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 300 € im Monat, 38 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
@@ -154,7 +154,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 3 € die Stunde, erwartet 300 € im Monat, 18 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 1,80 € die Stunde, erwartet 300 € im Monat, 38 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
@@ -163,7 +163,7 @@
           "wie": "Ausbildung",
           "antworten": {
             "agEntgeltArt": "stundenlohn",
-            "agStundenlohn": "3.00",
+            "agStundenlohn": "1.80",
             "agErwartetMonat": "300.00"
           },
           "ohne": ["agMonatsentgelt"]
@@ -210,7 +210,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Duales Studium ab 01.03.2026, 325 € im Monat, 18 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Duales Studium ab 01.03.2026, 325 € im Monat, 38 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
@@ -218,6 +218,7 @@
         "arbeitgeber": {
           "wie": "Feste Stelle, 2.500 €",
           "antworten": {
+            "agWochenstunden": "38.00",
             "agMonatsentgelt": "325.00",
             "agBeschaeftigungsart": "dualesStudium",
             "agArbeitszeitform": "vollzeit"
@@ -265,7 +266,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 325,01 € im Monat, 18 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 325,01 € im Monat, 38 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
       "fassungen": {
         "ab": "1.3.0"
       },
@@ -300,7 +301,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 0 € im Monat, 18 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 0 € im Monat, 38 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
@@ -353,7 +354,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, kein Arbeitsentgelt, 18 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, kein Arbeitsentgelt, 38 Wochenstunden (Vollzeit). Bis 325 € im Monat gilt 121, ohne Entgelt bleibt es bei 102 oder 105 ohne KV und PV. Es zählt der Betrag, nicht die gewählte Entgeltart.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
@@ -529,7 +530,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung geändert zum 01.08.2026, Vergütung 300 € ab 01.08.2025, dann aufgeführt 900 € ab 01.08.2026, 18 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung geändert zum 01.08.2026, Vergütung 300 € ab 01.08.2025, dann aufgeführt 900 € ab 01.08.2026, 38 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
@@ -597,7 +598,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung geändert zum 01.08.2026, Vergütung 0 € ab 01.08.2025, dann aufgeführt 900 € ab 01.08.2026, 18 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung geändert zum 01.08.2026, Vergütung 0 € ab 01.08.2025, dann aufgeführt 900 € ab 01.08.2026, 38 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
@@ -665,7 +666,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Duales Studium geändert zum 01.08.2026, Vergütung 0 € ab 01.08.2025, dann aufgeführt 900 € ab 01.08.2026, 18 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Duales Studium geändert zum 01.08.2026, Vergütung 0 € ab 01.08.2025, dann aufgeführt 900 € ab 01.08.2026, 38 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
@@ -735,7 +736,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, Vergütung 900 € ab 01.03.2027, dann aufgeführt 300 € ab 01.03.2026, 18 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, Vergütung 900 € ab 01.03.2027, dann aufgeführt 300 € ab 01.03.2026, 38 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
@@ -801,7 +802,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, Vergütung 900 € ab 01.04.2027, dann aufgeführt 300 € ab 01.04.2026, 18 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, Vergütung 900 € ab 01.04.2027, dann aufgeführt 300 € ab 01.04.2026, 38 Wochenstunden (Vollzeit). Es zählt die Vergütung, die am Beginn oder am Tag der Änderung gilt, nicht die erste Zeile. Bis 325 € gilt 121.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"

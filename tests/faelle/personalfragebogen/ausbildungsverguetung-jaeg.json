@@ -79,7 +79,7 @@
         "agBefristet": false,
         "agArbeitszeitform": "vollzeit",
         "agArbeitszeitmodell": "wechselnd",
-        "agWochenstunden": "18.00",
+        "agWochenstunden": "38.00",
         "agBav": "keine",
         "agAusserbetrieblich": false,
         "agAusbildungsverguetung": [
@@ -110,7 +110,7 @@
         "agBefristet": false,
         "agArbeitszeitform": "vollzeit",
         "agArbeitszeitmodell": "wechselnd",
-        "agWochenstunden": "18.00",
+        "agWochenstunden": "38.00",
         "agBav": "keine",
         "agAusserbetrieblich": false
       }
@@ -293,7 +293,7 @@
     {
       "id": "PF-VJ-06",
       "titel": "500 € Ausbildungsvergütung neben 6.000 €: zusammen über der Grenze",
-      "sachverhalt": "12 × 6.500 € sind 78.000 €, mehr als 77.400 €. Erst beide Stellen zusammen überschreiten die Grenze: Versicherungspflicht bis zum Jahresende, mit „prüfen“.",
+      "sachverhalt": "12 × 6.500 € sind 78.000 €, mehr als 77.400 €. Erst beide Stellen zusammen überschreiten die Grenze: Versicherungspflicht mindestens bis zum Jahresende, mit „prüfen“.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin mit einer Stelle für 6.000 €"
@@ -408,7 +408,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 6 Abs. 4, § 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V"
       },
-      "sachverhalt": "Erst mit dem zweiten Minijob liegt das Entgelt über der Jahresarbeitsentgeltgrenze. Bis zum Jahresende bleibt die Krankenversicherungspflicht (1); weil die Stelle weniger als zehn Wochen dauert, nennt die Begründung auch den ermäßigten Beitrag (3).",
+      "sachverhalt": "Erst mit dem zweiten Minijob liegt das Entgelt über der Jahresarbeitsentgeltgrenze. Mindestens bis zum Jahresende bleibt die Krankenversicherungspflicht (1); weil die Stelle weniger als zehn Wochen dauert, nennt die Begründung auch den ermäßigten Beitrag (3).",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin mit einer Stelle für 8.000 €",
@@ -463,7 +463,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 6 Abs. 4, § 44 Abs. 2 Satz 1 Nr. 3, § 243 SGB V"
       },
-      "sachverhalt": "Erst mit dem zweiten Minijob liegt das Entgelt über der Jahresarbeitsentgeltgrenze. Bis zum Jahresende bleibt die Krankenversicherungspflicht (1); weil die Stelle weniger als zehn Wochen dauert, nennt die Begründung auch den ermäßigten Beitrag (3).",
+      "sachverhalt": "Erst mit dem zweiten Minijob liegt das Entgelt über der Jahresarbeitsentgeltgrenze. Mindestens bis zum Jahresende bleibt die Krankenversicherungspflicht (1); weil die Stelle weniger als zehn Wochen dauert, nennt die Begründung auch den ermäßigten Beitrag (3).",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin mit einer Stelle für 8.000 €",

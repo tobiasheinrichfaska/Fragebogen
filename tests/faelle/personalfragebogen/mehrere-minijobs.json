@@ -333,6 +333,10 @@
     {
       "id": "PF-MM-04",
       "titel": "Ohne Elternzeit: zweiter Minijob neben der Hauptbeschäftigung",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2"
+      },
       "sachverhalt": "Neben der Hauptbeschäftigung bleibt nur der zuerst aufgenommene Minijob frei. Der zweite ist versicherungspflichtig, aber frei in der Arbeitslosenversicherung.",
       "fassungen": {
         "ab": "1.3.0"
@@ -1113,7 +1117,7 @@
       "titel": "Laufende Ausbildung anderswo, zweiter Minijob: Minijob mit 500 €",
       "herkunft": {
         "befund": "2026-12-25",
-        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4"
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2"
       },
       "sachverhalt": "Die laufende Ausbildung ist die Hauptbeschäftigung; nur der zuerst aufgenommene Minijob daneben bleibt frei. Die Begründung sagt es.",
       "antworten": {
@@ -1243,7 +1247,7 @@
       "titel": "Laufende Ausbildung anderswo, zweiter Minijob: Werkstudentenjob mit 400 €",
       "herkunft": {
         "befund": "2026-12-25",
-        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.4"
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2"
       },
       "sachverhalt": "Die laufende Ausbildung ist die Hauptbeschäftigung; nur der zuerst aufgenommene Minijob daneben bleibt frei. Die Begründung sagt es.",
       "antworten": {

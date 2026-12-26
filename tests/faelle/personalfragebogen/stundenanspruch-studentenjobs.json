@@ -95,9 +95,9 @@
       "titel": "Praktikum im Studium bis zwei Monate: 20 Stunden für 603 €",
       "herkunft": {
         "befund": "2026-12-25",
-        "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+        "grundlage": "§ 22 Abs. 1 SGB IV; § 22 Abs. 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
       },
-      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 603 € im Monat, 20 Wochenstunden. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 603 € im Monat, 20 Wochenstunden. Für ein freiwilliges Praktikum bis zu drei Monaten zur Orientierung oder neben dem Studium gilt der Mindestlohn nicht, und in einem kurzfristigen Job kommt es auf den Anspruch ohnehin nicht an: kein Hinweis.",
       "antworten": {
         "person": {
           "wie": "Studentin",
@@ -137,9 +137,9 @@
       "titel": "Praktikum im Studium bis zwei Monate: 39 Stunden für 1.900 €",
       "herkunft": {
         "befund": "2026-12-25",
-        "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+        "grundlage": "§ 22 Abs. 1 SGB IV; § 22 Abs. 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
       },
-      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 1.900 € im Monat, 39 Wochenstunden. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 1.900 € im Monat, 39 Wochenstunden. Für ein freiwilliges Praktikum bis zu drei Monaten zur Orientierung oder neben dem Studium gilt der Mindestlohn nicht, und in einem kurzfristigen Job kommt es auf den Anspruch ohnehin nicht an: kein Hinweis.",
       "antworten": {
         "person": {
           "wie": "Studentin",
@@ -234,7 +234,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
       },
-      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.08.2026, 603 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.08.2026, 603 € im Monat, 20 Wochenstunden, in der Vorlesungszeit 18. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
       "antworten": {
         "person": {
           "wie": "Studentin",
@@ -276,7 +276,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
       },
-      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.08.2026, 1.900 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.08.2026, 1.900 € im Monat, 39 Wochenstunden, in der Vorlesungszeit 18. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
       "antworten": {
         "person": {
           "wie": "Studentin",
@@ -307,7 +307,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
       },
-      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.12.2026, 603 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.12.2026, 603 € im Monat, 20 Wochenstunden, in der Vorlesungszeit 18. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
       "antworten": {
         "person": {
           "wie": "Studentin",
@@ -339,7 +339,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
       },
-      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.12.2026, 1.900 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.07.2026 bis 31.12.2026, 1.900 € im Monat, 39 Wochenstunden, in der Vorlesungszeit 18. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
       "antworten": {
         "person": {
           "wie": "Studentin",
@@ -371,7 +371,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
       },
-      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert, ohne Leistung der Arbeitsagentur. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 603 € im Monat, 20 Wochenstunden. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "sachverhalt": "Arbeitslos, geboren am 17.05.1990, gesetzlich krankenversichert, ohne Leistung der Arbeitsagentur. Freiwilliges Praktikum ab 01.07.2026 bis 31.08.2026, 603 € im Monat, 20 Wochenstunden. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
       "antworten": {
         "person": {
           "wie": "Arbeitslose mit Arbeitslosengeld",
@@ -386,6 +386,7 @@
           "wie": "Praktikum bis zwei Monate",
           "antworten": {
             "agMonatsentgelt": "603.00",
+            "agPraktikumArt": "freiwillig",
             "agWochenstunden": "20.00"
           }
         }
@@ -404,7 +405,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 22 Abs. 1 SGB IV; § 1 MiLoG; Geringfügigkeits-Richtlinien 2026 B 2.3.3"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Orientierungspraktikum ab 01.07.2026 bis 31.08.2026, 603 € im Monat, 20 Wochenstunden. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Freiwilliges Praktikum ab 01.07.2026 bis 31.08.2026, 603 € im Monat, 20 Wochenstunden. Die Wochenstunden ergeben mehr Anspruch als das angegebene Entgelt. In einem kurzfristigen Job kommt es darauf nicht an (kein Hinweis), in einem längeren oder berufsmäßigen schon (genau ein Hinweis).",
       "antworten": {
         "person": {
           "wie": "Praktikantin"
@@ -413,6 +414,7 @@
           "wie": "Praktikum bis zwei Monate",
           "antworten": {
             "agMonatsentgelt": "603.00",
+            "agPraktikumArt": "freiwillig",
             "agWochenstunden": "20.00"
           }
         }
