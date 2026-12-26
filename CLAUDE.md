@@ -2159,10 +2159,19 @@ Two complete audits after it (`reports/2026-12-26_04-30-00_audit-report.md`: 56 
 _Released next (Tobias 2026-12-26: „setze die Änderungen im Personalfragebogen gleich live, sobald die Tests bestanden sind“,
 then „Sofortmeldung 1.3.0, SEPA-Mandat 1.4.0 und Zustimmung 1.3.0 auch gleich live“):_ these four versions with the
 corrections of both audits, the flow guide („So läuft es ab“, „Was jetzt zu tun ist“), every questionnaire as a link, the
-wider Stammdaten-Link and the consent printed as a list. Drafts left: Austritt, Eigenbeleg, Lohnmeldung (0.1.0).
+wider Stammdaten-Link and the consent printed as a list, all in
+[pull request 63](https://github.com/tobiasheinrichfaska/Fragebogen/pull/63) into `test`, then `test` → `main`. A new session
+checks first whether both are merged and the last run on `main` published; his word for this `test` → `main` is given, for
+later ones it is asked again. Drafts left: Austritt, Eigenbeleg, Lohnmeldung (0.1.0).
 
-_Next: the monthly report as a table_ — planned with Tobias, his answers are in `docs/plan-monatsmeldung.md`; missing for
-its import file: the program's description of the import of monthly values.
+_Next, in this order:_
+
+1. **Test gaps, common cases only** (his words: „Wir schließen nur testlücken für häufige Fälle bzw Fälle die in den Beispieldaten
+   vorgesehen sind. Ansonsten erweitern wir die Testkonstellationen in Zukunft nach Bedarf“): measured and planned in
+   `docs/plan-testabdeckung.md` — one net of about 260 questionnaires, judged per branch (KV, RV, …), and a few cases for the
+   Tätigkeitsschlüssel. Not begun.
+2. **The monthly report as a table:** planned with him, `docs/plan-monatsmeldung.md`. Not begun. For its import file the
+   program's description of the import of monthly values is missing. Assumed and told him: holidays at an hourly wage like sickness.
 
 _Before the release_ (report: `reports/2026-12-25_21-00-00_audit-report.md`):
 
@@ -2181,10 +2190,13 @@ _Open, for Tobias:_
 
 0. Whether to lengthen the per-value digest of the seal (Known Limitations, „bound to its seal by 64 bit“;
    recommended: leave it).
-1. The signature pad on a real phone, and the import into the payroll program: not tried yet.
-2. [Pull request 53](https://github.com/tobiasheinrichfaska/Fragebogen/pull/53) (a hand-over note of 2026-12-23) is overtaken
+1. Whether the PDF for filing should print the check hints too; today only the Kanzlei's screen shows them.
+2. A Minijob where the person is „schon befreit“ elsewhere and says „Nein“ to the request here gives RV 1 without a mark
+   (rare; recommended: leave it). A full-time job after Arbeitslosengeld counts as a common case since 1.5.0 (told him not yet).
+3. Not tried yet: the signature pad on a real phone, an iPhone with iOS 17/18, the import into the payroll program.
+4. [Pull request 53](https://github.com/tobiasheinrichfaska/Fragebogen/pull/53) (a hand-over note of 2026-12-23) is overtaken
    by this block and can be closed.
-3. The weekly „Wochenprüfung“ of 2026-12-20 ended with an error (seen in the task list, not looked into).
+5. The weekly „Wochenprüfung“ of 2026-12-20 ended with an error (seen in the task list, not looked into).
 
 **Hand-over of the cloud session of 2026-11-26 (older).**
 

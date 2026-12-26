@@ -170,6 +170,13 @@ export function placeholderIds(text: string): string[] {
   return [...text.matchAll(PLACEHOLDER)].map((match) => match[1] ?? '');
 }
 
+/** The text while nobody can have given those answers yet (the Stammdaten-Link form): „…“ for each. */
+export function withoutAnswers(text: string): string {
+  return text
+    .replace(PLACEHOLDER, (match) => (match.startsWith(' ') ? ' …' : '…'))
+    .replace(/…(?: …)+/g, '…');
+}
+
 export function fillPlaceholders(
   text: string,
   fieldOf: (id: string) => FieldDefinition | undefined,

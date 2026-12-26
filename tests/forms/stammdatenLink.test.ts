@@ -696,11 +696,14 @@ describe('any other question of the form as a preselection', () => {
     });
 
     it('leaves out of a question the answers it names, which nobody gave yet', () => {
-      const texts = latest(allForms).flatMap(({ definition: def }) =>
-        presettableEntries(def).flatMap(({ question, help = '' }) => [question, help]),
-      );
+      const entries = latest(allForms).flatMap(({ definition: def }) => presettableEntries(def));
+      const texts = entries.flatMap(({ question, help = '' }) => [question, help]);
       expect(texts.length).toBeGreaterThan(100);
       expect(texts.filter((text) => /[{}]/.test(text))).toEqual([]);
+      // Audit 2026-12-26: taken out without a trace, the sentence read „identisch mit oder abweichend?“.
+      expect(texts).toContain(
+        'Ist die Kontoinhaberin oder der Kontoinhaber identisch mit … oder abweichend?',
+      );
     });
 
     it('says what holds without the entry', () => {
@@ -714,8 +717,11 @@ describe('any other question of the form as a preselection', () => {
       };
       expect(without('agAnlass')).toBe('im Fragebogen gilt die Vorbelegung „Neueinstellung“');
       expect(without('agSozialkasse')).toBe('im Fragebogen gilt die Vorbelegung „Nein“');
-      expect(without('agUrlaubstage')).toBe('wird im Fragebogen gefragt');
       expect(without('agFirma')).toBe('wird im Fragebogen gefragt');
+      // Audit 2026-12-26: the one comes only after a „Ja“ before it, the other not with Vorruhestandsgeld.
+      const maybe = 'wird im Fragebogen gefragt, falls die Frage dort vorkommt';
+      expect(without('agSozialkassen')).toBe(maybe);
+      expect(without('agUrlaubstage')).toBe(maybe);
     });
 
     it('leaves such keys to the form the link opens: no master data nobody knows', () => {
@@ -731,6 +737,10 @@ describe('any other question of the form as a preselection', () => {
         'Was ändert sich?',
       ]);
       expect(masterDataNotAsked([current], asked)).toEqual([]);
+      // Audit 2026-12-26: not in the link either, „Neueinstellung“ is what the form preselects.
+      expect(masterDataNotAsked([current], change).map(({ question }) => question)).toEqual([
+        'Was ändert sich?',
+      ]);
       const board = { seeschifffahrt: 'ja', [fieldKey('agAnBord')]: 'ja' };
       expect(masterDataExclusions([current], board)).toEqual([
         expect.objectContaining({ kind: 'always' }),

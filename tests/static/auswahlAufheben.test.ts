@@ -63,12 +63,14 @@ describe('what an entry says about its place in the link', () => {
 
   it('says that a question without one is asked', () => {
     expect(shown('agFirma', '')).toContain('Nicht im Link – wird im Fragebogen gefragt.');
-    expect(shown('agBesteuerung', null)).toContain('Nicht im Link – wird im Fragebogen gefragt.');
+    expect(shown('agBesteuerung', null)).toContain(
+      'Nicht im Link – wird im Fragebogen gefragt, falls die Frage dort vorkommt.',
+    );
   });
 
   it('says that it is in the link and how to take it out, a typed one too', () => {
     for (const markup of [shown('agSozialkasse', false), shown('agFirma', 'Beispiel GmbH')]) {
-      expect(markup).toContain('Im Link. |Aus dem Link nehmen|');
+      expect(markup).toContain('Kommt in den Link. |Aus dem Link nehmen|');
       expect(markup).not.toContain('Nicht im Link');
     }
   });
@@ -76,7 +78,7 @@ describe('what an entry says about its place in the link', () => {
   it('leaves the word to the message of a refused one', () => {
     const markup = shown('agBetriebsnummer', '12', 'Bitte 8 Ziffern.');
     expect(markup).toContain('Bitte 8 Ziffern.');
-    expect(markup).not.toContain('Im Link');
+    expect(markup).not.toContain('Kommt in den Link');
     expect(markup).not.toContain('Nicht im Link');
   });
 });
@@ -105,8 +107,8 @@ describe('„Weitere Angaben vorbelegen“', () => {
   it('shows an added question like the other entries, with its own way out', () => {
     const markup = shown({ 'feld.agBefristet': true, 'feld.agBefristetBis': '' });
     expect(text(markup)).toContain('|Ist das Arbeitsverhältnis befristet?|');
-    expect(text(markup)).toContain('Im Link. |Frage entfernen|');
-    expect(text(markup)).toContain('Nicht im Link – wird im Fragebogen gefragt. |Frage entfernen|');
+    expect(text(markup)).toContain('Kommt in den Link. |Frage entfernen|');
+    expect(text(markup)).toContain('falls die Frage dort vorkommt. |Frage entfernen|');
     expect(text(markup)).not.toContain('Aus dem Link nehmen');
     expect(text(markup)).toContain('|Weitere Frage hinzufügen|');
     // Read out with the button: which question goes.

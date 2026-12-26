@@ -5,7 +5,7 @@
 // right away and which it makes possible, and which values belong to a question that will not be
 // asked. Pure; the screen only renders it.
 import { describeCondition, evaluateCondition, forEachLeaf } from './conditions';
-import { displayValue, fillPlaceholders } from './display';
+import { displayValue, withoutAnswers } from './display';
 import { fieldsById, ownerOfField } from './form';
 import type { RegisteredForm } from './formRegistry';
 import {
@@ -89,7 +89,7 @@ export function masterDataCatalog(forms: readonly RegisteredForm[]): MasterDataC
       const entry: MasterDataEntry = {
         key,
         question: label ?? questionOf(field),
-        ...(field.help === undefined ? {} : { help: field.help }),
+        ...(field.help === undefined ? {} : { help: withoutAnswers(field.help) }),
         field: shape,
         forms: [definition.title],
       };
@@ -103,7 +103,7 @@ export function masterDataCatalog(forms: readonly RegisteredForm[]): MasterDataC
   return { groups: [...groups.values()], conflicts: [...conflicts].sort() };
 }
 
-const questionOf = (field: FieldDefinition) => field.question ?? field.label;
+const questionOf = (field: FieldDefinition) => withoutAnswers(field.question ?? field.label);
 /** The conditions of a form name its questions as the screen does. */
 const fieldsAsAsked = (definition: FormDefinition) =>
   new Map(
@@ -118,24 +118,18 @@ export interface PresettableEntry extends MasterDataEntry {
   keywords: string;
 }
 
-/** Those questions in form order; their text without the answers it names, which nobody gave yet. */
+/** Those questions in form order. */
 export function presettableEntries(definition: FormDefinition): PresettableEntry[] {
   const allowed = new Set(presettableFields(definition).map((field) => field.id));
-  const plain = (text: string) =>
-    fillPlaceholders(
-      text,
-      () => undefined,
-      () => undefined,
-    );
   const entries = definition.sections.flatMap((section) =>
     section.fields
       .filter((field) => allowed.has(field.id))
-      .map((field) => ({ field, section: section.title, question: plain(questionOf(field)) })),
+      .map((field) => ({ field, section: section.title, question: questionOf(field) })),
   );
   return entries.map(({ field, section, question }) => ({
     key: fieldKey(field.id),
     question,
-    ...(field.help === undefined ? {} : { help: plain(field.help) }),
+    ...(field.help === undefined ? {} : { help: withoutAnswers(field.help) }),
     field,
     forms: [definition.title],
     name:
@@ -149,11 +143,11 @@ export function presettableEntries(definition: FormDefinition): PresettableEntry
 /**
  * What holds for a question whose entry stays out of the link, as a sentence's end (Tobias 2026-12-26:
  * „Wie kann ich Einträge, die einen Standard haben, auslassen?“): the form's own preselection, or that
- * the person is asked.
+ * the person is asked, if the question comes at all.
  */
 export function withoutEntry({ field }: MasterDataEntry): string {
   return field.initial === undefined
-    ? 'wird im Fragebogen gefragt'
+    ? `wird im Fragebogen gefragt${field.showIf === undefined ? '' : ', falls die Frage dort vorkommt'}`
     : `im Fragebogen gilt die Vorbelegung „${displayValue(field, field.initial)}“`;
 }
 
@@ -241,9 +235,14 @@ function partial(condition: Condition, valueOf: (id: FieldId) => Known): boolean
 /**
  * The form's answers as far as the link decides them: a field with a fixed key holds the link
  * value (or its preselection), one the link preselects by its id that value, a hidden field counts as
- * unanswered, everything else is unknown.
+ * unanswered, everything else is unknown. `preselected`: what the form preselects counts for every
+ * question — what is so unless somebody changes it, not what is certain.
  */
-function linkValues(definition: FormDefinition, record: MasterData | undefined) {
+function linkValues(
+  definition: FormDefinition,
+  record: MasterData | undefined,
+  preselected = false,
+) {
   const fields = fieldsById(definition);
   const single = new Set(presettableFields(definition).map((field) => field.id));
   const memo = new Map<FieldId, Known>();
@@ -260,7 +259,8 @@ function linkValues(definition: FormDefinition, record: MasterData | undefined) 
           ? fieldKey(id)
           : field.masterData;
       if (shown === false) result = null;
-      else if (key !== undefined && shown === true) {
+      else if (key === undefined) result = (preselected ? field.initial : undefined) ?? UNKNOWN;
+      else if (shown === true) {
         const linked = record?.[key];
         const value = linked === undefined ? null : storedValue(field, linked);
         result = (value ?? field.initial ?? null) as FieldValue;
@@ -325,7 +325,7 @@ export function masterDataNotAsked(
   record: MasterData,
 ): MasterDataNotAsked[] {
   return forms.flatMap(({ definition }) => {
-    const valueOf = linkValues(definition, record);
+    const valueOf = linkValues(definition, record, true);
     const asEntered = fieldsAsAsked(definition);
     const hidden = new Set<FieldId>();
     const order = new Map([...asEntered.keys()].map((id, at) => [id, at]));

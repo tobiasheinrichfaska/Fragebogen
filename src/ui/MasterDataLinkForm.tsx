@@ -208,7 +208,7 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
   const effects = [
     ...masterDataExclusions(filledIn, record).map((exclusion) =>
       exclusion.kind === 'always'
-        ? `${exclusion.form}: Für diesen Betrieb lässt sich der Fragebogen nicht abschließen und nicht weitergeben – ${exclusion.message}`
+        ? `${exclusion.form}: Mit diesen Vorbelegungen lässt sich der Fragebogen nicht abschließen und nicht weitergeben – ${exclusion.message}`
         : `${exclusion.form}: Je nach den Angaben zur Person lässt sich der Fragebogen nicht abschließen und nicht weitergeben – ${exclusion.message}`,
     ),
     ...masterDataNotAsked(filledIn, record).map(
@@ -275,11 +275,12 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
         />
       )}
       <p>
-        Der Link enthält nur Stammdaten – Angaben, die in jedem Fragebogen gleich sind, etwa zum
-        Betrieb oder zur Kanzlei –, keine Daten einzelner Personen. Was Sie leer lassen, steht nicht
-        im Link: Im Fragebogen gilt dann die Vorbelegung des Formulars, oder die Frage bleibt offen.
-        Auch jede Angabe im Link ist nur eine Vorbelegung: Die Frage kommt trotzdem, und die Antwort
-        lässt sich ändern.
+        In den Link gehören Angaben, die in jedem Fragebogen gleich sind, etwa zum Betrieb oder zur
+        Kanzlei. Öffnet er ein bestimmtes Formular, können Sie auch Fragen vorbelegen, die Sie
+        meistens gleich beantworten. Daten einzelner Personen gehören nicht hinein. Was Sie leer
+        lassen, steht nicht im Link: Im Fragebogen gilt dann die Vorbelegung des Formulars, oder die
+        Frage bleibt offen. Auch jede Angabe im Link ist nur eine Vorbelegung: Die Frage kommt
+        trotzdem, und die Antwort lässt sich ändern.
       </p>
       <div className="master-entry">
         <label htmlFor="master-paste">Vorhandenen Link einfügen (optional)</label>
@@ -407,7 +408,9 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
         )}
         {link?.ok === false && (
           <p className="field-error" role="alert">
-            {MASTER_DATA_LINK_MESSAGES[link.issue]}
+            {link.issue === 'tooLong'
+              ? `Der Link wäre mit ${Number(link.detail[0]).toLocaleString('de-DE')} Zeichen zu lang, höchstens ${MASTER_DATA_LINK_MAX_LENGTH.toLocaleString('de-DE')} sind möglich. Bitte lange Texte kürzen oder Angaben herausnehmen.`
+              : MASTER_DATA_LINK_MESSAGES[link.issue]}
           </p>
         )}
         {link?.ok && (
@@ -556,7 +559,8 @@ export function EntryInput({
       <p className="clear-choice muted">
         {/* What holds without the entry was told nowhere (Tobias 2026-12-26: „Wie kann ich Einträge, die
             einen Standard haben, auslassen?“); a refused one says so itself. */}
-        {error === undefined && (held ? 'Im Link. ' : `Nicht im Link – ${withoutEntry(entry)}. `)}
+        {error === undefined &&
+          (held ? 'Kommt in den Link. ' : `Nicht im Link – ${withoutEntry(entry)}. `)}
         {onRemove ? (
           <button
             type="button"

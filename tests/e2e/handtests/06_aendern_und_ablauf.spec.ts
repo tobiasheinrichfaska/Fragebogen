@@ -979,7 +979,7 @@ test('MT-99: the master-data link page shows one form’s data and names what it
   );
   await radio(kind, option('agBetriebsart', 'knappschaft')).click();
   await expect(effects).toContainText(
-    'Für diesen Betrieb lässt sich der Fragebogen nicht abschließen und nicht weitergeben – Beschäftigung in einem knappschaftlichen Betrieb',
+    'Mit diesen Vorbelegungen lässt sich der Fragebogen nicht abschließen und nicht weitergeben – Beschäftigung in einem knappschaftlichen Betrieb',
   );
   await radio(sea, 'Ja').click();
   await expect(effects).toContainText('Beschäftigung an Bord eines Seeschiffs');
@@ -1055,7 +1055,7 @@ test('the link preselects any other question, says what it leaves out, and answe
   // An entry with a standard: in the link, and out of it again.
   const kasse = masterEntry(form, question('agSozialkasse'));
   await radio(kasse, 'Nein').click();
-  await expect(kasse).toContainText('Im Link.');
+  await expect(kasse).toContainText('Kommt in den Link.');
   await expect(linkOf(form)).toHaveValue(/&sozialkasse=nein/);
   await button(kasse, 'Aus dem Link nehmen').click();
   await expect(kasse).toContainText('Nicht im Link – im Fragebogen gilt die Vorbelegung „Nein“.');
@@ -1072,10 +1072,12 @@ test('the link preselects any other question, says what it leaves out, and answe
     return masterEntry(form, question(id));
   };
   const days = await add('Urlaubstage', 'agUrlaubstage');
-  await expect(days).toContainText('Nicht im Link – wird im Fragebogen gefragt.');
+  await expect(days).toContainText(
+    'Nicht im Link – wird im Fragebogen gefragt, falls die Frage dort vorkommt.',
+  );
   await page.keyboard.press('Tab');
   await page.keyboard.type('28');
-  await expect(days).toContainText('Im Link.');
+  await expect(days).toContainText('Kommt in den Link.');
   const home = await add(question('agHeimarbeit'), 'agHeimarbeit');
   await expect(home).toContainText('im Fragebogen gilt die Vorbelegung „Nein“.');
   // Removed: the question that stays takes the focus, and the list offers it again.
@@ -1086,6 +1088,15 @@ test('the link preselects any other question, says what it leaves out, and answe
   await expect(form.locator('.search-list li')).toHaveText([question('agHeimarbeit')]);
   await search.fill('');
   await search.press('Escape');
+
+  // Too long for a link: what to do about it (audit 2026-12-26: „Bitte einen neuen Link erzeugen.“).
+  const pay = await add(question('agWeitereBezuege'), 'agWeitereBezuege');
+  await pay.locator('textarea').fill('ü'.repeat(2000));
+  await expect(form).toContainText(
+    /Der Link wäre mit 12\.\d{3} Zeichen zu lang, höchstens 8\.000 sind möglich\. Bitte lange Texte kürzen/,
+  );
+  await expect(linkOf(form)).toHaveCount(0);
+  await button(pay, 'Frage entfernen').click();
 
   // It belongs to this form only.
   await form.locator('#master-opens').selectOption('sofortmeldung');
