@@ -164,7 +164,7 @@ export interface FieldDefinition {
   help?: string;
   /**
    * Help page ("Wo finde ich …?"): path below the configured address (`explainerBase`, e.g.
-   * `sofortmeldung/versicherungsnummer`). Frozen with the form; the host stays configuration.
+   * `versicherungsnummer`). Frozen with the form; the host stays configuration.
    */
   explainer?: string;
   /** Always required while available. Mutually exclusive with `requiredIf`. */
