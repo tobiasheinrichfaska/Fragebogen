@@ -565,7 +565,7 @@ export const NOT_HANDED_OVER: Readonly<Record<string, NotHandedOver>> = {
   },
   sofortmeldung: {
     proposal: [],
-    hint: ['deutscheStaatsangehoerigkeit', 'agBetriebsnummerVorhanden', 'agAusweisHinweis'],
+    hint: ['deutscheStaatsangehoerigkeit', 'agBetriebsnummerVorhanden'],
     exclusion: ['agBranche'],
     box: [],
     gate: [

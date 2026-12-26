@@ -536,9 +536,9 @@ test('a link of another firm opened meanwhile does not fill the questionnaire co
     `${ORIGIN}/#stammdaten=1&formular=sofortmeldung&firma=${firm}${number}`;
   await page.goto(link('Erste+Bau+GmbH', ''));
   await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
-  await expect(page.locator('.question input').first()).toHaveValue('Erste Bau GmbH');
+  await expect(page.locator('main')).toContainText('Antworten aus Ihrem Link stehen schon da');
   await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-  await expect.poll(() => stored(page)).not.toBeNull();
+  await expect.poll(() => stored(page)).toContain('Erste Bau GmbH');
 
   await page.goto(
     `${ORIGIN}/index.html${link('Zweite+Bau+GmbH', '&betriebsnummer=12345671').slice(ORIGIN.length + 1)}`,
@@ -559,7 +559,10 @@ test('a link of another firm opened meanwhile does not fill the questionnaire co
     .getByRole('button', { name: /Personalfragebogen: Angaben für die Sofortmeldung/ })
     .click();
   await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
-  await expect(page.locator('.question input').first()).toHaveValue('Zweite Bau GmbH');
+  await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+  await expect(
+    page.locator('.summary-row').filter({ hasText: 'Firma des Arbeitgebers' }),
+  ).toContainText('Zweite Bau GmbH');
 });
 
 // Audit 2026-12-25: the employer's own bookmark no longer filled the questionnaire continued, without
@@ -574,10 +577,13 @@ test('the own bookmark opened again fills the questionnaire continued', async ({
   await page.goto(`${ORIGIN}/index.html${link}`);
   await page.getByRole('button', { name: 'Fortsetzen' }).click();
   await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
-  await expect(page.locator('.question input').first()).toHaveValue('Erste Bau GmbH');
   await expect(page.locator('main')).toContainText(
-    'Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.',
+    'Die Antworten aus Ihrem Link stehen schon da und werden nicht mehr gefragt.',
   );
+  await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+  await expect(
+    page.locator('.summary-row').filter({ hasText: 'Firma des Arbeitgebers' }),
+  ).toContainText('Erste Bau GmbH');
 });
 
 // Audit 2026-12-25: the link has left the address bar, so a reload took its other data away: questions
@@ -617,6 +623,9 @@ for (const [what, firm] of [
     await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
     const row = (label: string) => page.locator('.summary-row').filter({ hasText: label });
     const box = page.locator('.question input').first();
+    // Not asked again (Tobias 2026-12-26): changed from the summary.
+    await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+    await row('Firma des Arbeitgebers').getByRole('button', { name: 'ändern' }).click();
     await expect(box).toHaveValue('Erste Bau GmbH');
     await box.fill(firm);
     await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();

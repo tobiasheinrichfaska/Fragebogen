@@ -6,7 +6,8 @@ export function TemplateOffer({ onTemplate }: { onTemplate: () => void }) {
       <p className="muted">
         Brauchen Sie öfter fast den gleichen Fragebogen, zum Beispiel für jede neue Aushilfe? Die
         Vorlage ist ein Link: Jedes Öffnen beginnt einen neuen Fragebogen, in dem Ihre Antworten
-        schon stehen. Name, Datum und andere Angaben zur Person bleiben draußen.
+        schon stehen und nicht mehr gefragt werden. Name, Datum und andere Angaben zur Person
+        bleiben draußen und werden jedes Mal gefragt.
       </p>
       <button type="button" onClick={onTemplate}>
         Vorlage erstellen …

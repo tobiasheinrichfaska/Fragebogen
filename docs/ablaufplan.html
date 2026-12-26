@@ -65,7 +65,7 @@ wird aber nicht mit unterschrieben.</p>
 <li><a href="#dienstwagen-1.3.0">Dienstwagen: Überlassung 1.3.0</a> <span class="muted">– Veröffentlicht</span></li>
 <li><a href="#personalfragebogen-1.6.0">Personalfragebogen: Angaben für die Lohnabrechnung 1.6.0</a> <span class="muted">– Veröffentlicht</span></li>
 <li><a href="#sepa-mandat-1.4.0">SEPA-Basislastschriftmandat 1.4.0</a> <span class="muted">– Veröffentlicht</span></li>
-<li><a href="#sofortmeldung-1.4.0">Personalfragebogen: Angaben für die Sofortmeldung 1.4.0</a> <span class="muted">– Veröffentlicht</span></li>
+<li><a href="#sofortmeldung-1.5.0">Personalfragebogen: Angaben für die Sofortmeldung 1.5.0</a> <span class="muted">– Veröffentlicht</span></li>
 <li><a href="#steuerfreigabe-1.3.0">Zustimmung zur elektronischen Übermittlung der Steuererklärungen 1.3.0</a> <span class="muted">– Veröffentlicht</span></li>
 <li><a href="#austritt-0.1.0">Austritt: Angaben zum Ende der Beschäftigung 0.1.0</a> <span class="muted">– Entwurf zur fachlichen Freigabe</span></li>
 <li><a href="#eigenbeleg-0.1.0">Eigenbeleg: Ausgabe ohne Originalbeleg, Bewirtungsbeleg, Entnahme, Einlage oder Geldtransit 0.1.0</a> <span class="muted">– Entwurf zur fachlichen Freigabe</span></li>
@@ -664,13 +664,13 @@ wird aber nicht mit unterschrieben.</p>
 </ol>
 <p class="muted">Danach: Zusammenfassung mit „ändern“, dann Abschluss.</p>
 </section>
-<h2 id="sofortmeldung-1.4.0">Personalfragebogen: Angaben für die Sofortmeldung <span class="muted">1.4.0</span></h2>
-<p class="meta">Veröffentlicht · Definition <code>cc914bf8e813294dca7883bdd357ce5503271ac85d1a9c73ce3fa1a7fab4758f</code></p>
-<p class="meta">Ersetzt die ältere Fassung 0.2.0 (eingefroren), 0.3.0 (eingefroren), 0.4.0 (eingefroren), 1.0.0 (eingefroren), 1.1.0 (eingefroren), 1.2.0 (eingefroren), 1.3.0 (eingefroren); deren Ablauf steht im Feldkatalog unter <code>docs/formulare/</code>.</p>
+<h2 id="sofortmeldung-1.5.0">Personalfragebogen: Angaben für die Sofortmeldung <span class="muted">1.5.0</span></h2>
+<p class="meta">Veröffentlicht · Definition <code>b9f69457b55b83976a1724b1be10c81559962fe3057a524a3e1928cedfa25886</code></p>
+<p class="meta">Ersetzt die ältere Fassung 0.2.0 (eingefroren), 0.3.0 (eingefroren), 0.4.0 (eingefroren), 1.0.0 (eingefroren), 1.1.0 (eingefroren), 1.2.0 (eingefroren), 1.3.0 (eingefroren), 1.4.0 (eingefroren); deren Ablauf steht im Feldkatalog unter <code>docs/formulare/</code>.</p>
 <p><strong>Diese Fassung gilt für „Tag der Beschäftigungsaufnahme“ ab 01.01.2026.</strong></p>
 <div class="limits"><h3>Was dieser Fragebogen nicht abdeckt</h3><ul>
 <li>Der Fragebogen ist nicht die Sofortmeldung selbst: Die Meldung an die Rentenversicherung (§ 28a Abs. 4 SGB IV) erstattet die lohnabrechnende Stelle mit diesen Angaben spätestens bei Beschäftigungsaufnahme.</li>
-<li>Der Hinweis auf die Mitführungspflicht wird auf Papier ausgehändigt. Die App erstellt das Blatt dazu; der Fragebogen hält nur fest, dass die Person den Hinweis gelesen und der Arbeitgeber das Blatt ausgehändigt hat.</li>
+<li>Den Hinweis auf die Mitführungspflicht bestätigt die beschäftigte Person im Fragebogen, bevor sie unterschreibt. Der Arbeitgeber bewahrt die PDF auf und legt sie bei einer Prüfung vor.</li>
 <li>Er fragt nur, was die Sofortmeldung braucht; die übrigen Angaben für die Lohnabrechnung folgen im Personalfragebogen.</li>
 </ul></div>
 <div class="limits"><h3>Sonderfälle: Abschließen und Weitergeben gesperrt</h3><ul>
@@ -685,7 +685,7 @@ wird aber nicht mit unterschrieben.</p>
 <li>Gesetzliche Vertretung kommt nur dazu, wenn die Person laut „Geburtsdatum“ am Tag ihrer Unterschrift unter 18 ist.</li>
 <li>Zweite gesetzliche Vertretung kommt nur dazu, wenn bei „Art der Unterschrift“ „Gemeinsam – der andere Elternteil unterschreibt ebenfalls“ gewählt ist.</li>
 </ul></div>
-<section class="station" id="sofortmeldung-1.4.0-person">
+<section class="station" id="sofortmeldung-1.5.0-person">
 <h3>Station: Beschäftigte Person</h3>
 <p class="meta">Wird gebraucht: immer · unterschreibt</p>
 <p>Zuerst die Hinweise: „Datenschutzhinweis“, „Hinweis: Ausweispapiere mitführen (§ 2a Schwarzarbeitsbekämpfungsgesetz)“.</p>
@@ -721,7 +721,7 @@ wird aber nicht mit unterschrieben.</p>
 </ol>
 <p class="muted">Danach: Zusammenfassung mit „ändern“, dann Abschluss.</p>
 </section>
-<section class="station" id="sofortmeldung-1.4.0-vertretung">
+<section class="station" id="sofortmeldung-1.5.0-vertretung">
 <h3>Station: Gesetzliche Vertretung</h3>
 <p class="meta">Wird gebraucht: nur wenn die Person laut „Geburtsdatum“ am Tag ihrer Unterschrift unter 18 ist · unterschreibt</p>
 <p class="why">Warum: Wer am Tag der eigenen Unterschrift noch minderjährig ist (§§ 187, 188 BGB), ist nur beschränkt geschäftsfähig (§ 106 BGB). Deshalb bestätigt die gesetzliche Vertretung die Angaben und die Hinweise auf die Pflichten der Person mit ihrer Unterschrift.</p>
@@ -732,7 +732,7 @@ wird aber nicht mit unterschrieben.</p>
 </ol>
 <p class="muted">Danach: Zusammenfassung mit „ändern“, dann Abschluss.</p>
 </section>
-<section class="station" id="sofortmeldung-1.4.0-vertretung2">
+<section class="station" id="sofortmeldung-1.5.0-vertretung2">
 <h3>Station: Zweite gesetzliche Vertretung</h3>
 <p class="meta">Wird gebraucht: nur wenn bei „Art der Unterschrift“ „Gemeinsam – der andere Elternteil unterschreibt ebenfalls“ gewählt ist · unterschreibt</p>
 <p class="why">Warum: Haben beide Eltern das Sorgerecht und unterschreibt keiner mit Einverständnis des anderen allein, vertreten sie das Kind gemeinsam (§ 1629 Abs. 1 Satz 2 BGB). Deshalb unterschreibt auch der andere Elternteil.</p>
@@ -742,7 +742,7 @@ wird aber nicht mit unterschrieben.</p>
 </ol>
 <p class="muted">Danach: Zusammenfassung mit „ändern“, dann Abschluss.</p>
 </section>
-<section class="station" id="sofortmeldung-1.4.0-arbeitgeber">
+<section class="station" id="sofortmeldung-1.5.0-arbeitgeber">
 <h3>Station: Arbeitgeber</h3>
 <p class="meta">Wird gebraucht: immer · schließt ab, Unterschrift freiwillig</p>
 <h4>Angaben des Arbeitgebers</h4>
@@ -755,7 +755,6 @@ wird aber nicht mit unterschrieben.</p>
 <li class="step level-0"><span class="num">6</span> <span class="q">Wie lauten die Vornamen der beschäftigten Person?</span><div class="meta">Vornamen der beschäftigten Person · Text · Pflicht</div><div class="taken">Belegt die andere Station vor (Beschäftigte Person: „Vornamen“): Liegt ihr abgeschlossener Teil schon vor, steht die Angabe schon da; sie wird gefragt und bleibt änderbar.</div><div class="why">Warum: Steht schon im abgeschlossenen Teil der beschäftigten Person; hier zum Prüfen vorbelegt.</div></li>
 <li class="step level-0"><span class="num">7</span> <span class="q">Welche Personalnummer hat die Person?</span><div class="meta">Personalnummer · Text · optional</div></li>
 <li class="step level-0"><span class="num">8</span> <span class="q">An welchem Tag beginnt die Beschäftigung?</span><div class="meta">Tag der Beschäftigungsaufnahme · Datum · Pflicht</div></li>
-<li class="step level-0"><span class="num">9</span> <span class="q">Haben Sie der Person den Hinweis zu den Ausweispapieren auf Papier gegeben?</span><div class="meta">Hinweis zu den Ausweispapieren · Auswahl: Ja, die Person hat ihn erhalten · Noch nicht, ich hole das vor dem Arbeitsbeginn nach · Pflicht</div></li>
 </ol>
 <p class="muted">Danach: Zusammenfassung mit „ändern“, dann Abschluss.</p>
 </section>

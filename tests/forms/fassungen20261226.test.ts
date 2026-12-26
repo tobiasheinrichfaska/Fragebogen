@@ -2,7 +2,7 @@
 // what the Kanzlei has of every firm is no longer asked where the employee sees it, the Sofortmeldung
 // begins with the person, and the employer hands out the notice about identity papers on a sheet.
 import { firstRoleOf, flowGuide, organiserOf } from '../../src/logic/flowGuide';
-import { fieldsById } from '../../src/logic/form';
+import { fieldsById, noticeHash } from '../../src/logic/form';
 import type { FieldDefinition, FormDefinition } from '../../src/logic/model';
 import {
   allPartsDone,
@@ -125,6 +125,46 @@ describe('Sofortmeldung 1.4.0', () => {
     ['arbeitgeber', 'person'],
   ])('is complete when %s begins and %s follows', (first, then) => {
     const s = completeRole(completeRole(start(), first, 'first'), then, 'first');
+    expect(allPartsDone(s)).toBe(true);
+  });
+});
+
+// Tobias 2026-12-26: „hier wird kein PDF gebraucht, sondern der Mitarbeiter bestätigt den Hinweis im
+// elektronischen Fragebogen“.
+describe('Sofortmeldung 1.5.0', () => {
+  const before = versionOf('sofortmeldung', '1.4.0');
+  const now = versionOf('sofortmeldung', '1.5.0');
+  const start = () => startSession(formVersion('sofortmeldung', '1.5.0'), QUESTIONNAIRE_ID);
+  const NOTICE = 'mitfuehrungspflicht';
+
+  it('asks the employer nothing about a sheet any more, and nothing else changed', () => {
+    expect(compared(before, now)).toEqual({ gone: ['agAusweisHinweis'], added: [], changed: [] });
+    expect(now.sections.flatMap((s) => s.fields).filter((f) => f.handout !== undefined)).toEqual(
+      [],
+    );
+    expect(now.infoBlocks.filter((block) => block.sheet !== undefined)).toEqual([]);
+    expect(before.checkHints?.map((hint) => hint.id)).toEqual([
+      ...(now.checkHints ?? []).map((hint) => hint.id),
+      'ausweisHinweisOffen',
+    ]);
+    // No text sends anybody to a paper of this notice.
+    expect(JSON.stringify(now)).not.toMatch(/auf Papier|Blatt/);
+  });
+
+  it('has the person confirm the notice, sealed with the signature', () => {
+    const notice = now.infoBlocks.find((block) => block.id === NOTICE);
+    expect(notice).toMatchObject({ role: 'person', acknowledgement: 'read' });
+    expect(notice?.text).toContain('Das geschieht mit diesem Hinweis');
+    if (!notice) throw new Error('no notice');
+    const signed = completeRole(start(), 'person', 'first');
+    const part = currentPart(signed.questionnaire, 'person');
+    expect(part?.seal?.payload.acknowledgements).toContainEqual(
+      expect.objectContaining({ infoBlockId: NOTICE, kind: 'read', textHash: noticeHash(notice) }),
+    );
+  });
+
+  it('is complete once the employer has given his part, too', () => {
+    const s = completeRole(completeRole(start(), 'person', 'first'), 'arbeitgeber', 'first');
     expect(allPartsDone(s)).toBe(true);
   });
 });

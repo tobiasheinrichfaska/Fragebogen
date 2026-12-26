@@ -142,13 +142,13 @@ export function presettableEntries(definition: FormDefinition): PresettableEntry
 
 /**
  * What holds for a question whose entry stays out of the link, as a sentence's end (Tobias 2026-12-26:
- * „Wie kann ich Einträge, die einen Standard haben, auslassen?“): the form's own preselection, or that
- * the person is asked, if the question comes at all.
+ * „Wie kann ich Einträge, die einen Standard haben, auslassen?“): the question comes, with the form's own
+ * preselection where it has one; only what the link holds is not asked.
  */
 export function withoutEntry({ field }: MasterDataEntry): string {
   return field.initial === undefined
     ? `wird im Fragebogen gefragt${field.showIf === undefined ? '' : ', falls die Frage dort vorkommt'}`
-    : `im Fragebogen gilt die Vorbelegung „${displayValue(field, field.initial)}“`;
+    : `wird im Fragebogen gefragt, vorbelegt mit „${displayValue(field, field.initial)}“`;
 }
 
 function keysOfForm(definition: FormDefinition) {

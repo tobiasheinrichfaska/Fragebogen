@@ -98,7 +98,6 @@ const ANSWERS: Readonly<Record<string, string>> = {
   agVorname: 'Erika',
   agPersonalnummer: '',
   agBeschaeftigungsbeginn: '02.11.2026',
-  agAusweisHinweis: 'ausgehaendigt',
 };
 
 test('MT-02: only the page itself loads, and filling in goes on offline', async ({
