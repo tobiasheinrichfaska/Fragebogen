@@ -11,6 +11,8 @@ import { basename, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
+import { fieldKey } from '../../src/logic/masterData';
+import { presettableEntries } from '../../src/logic/masterDataCatalog';
 import { lockedTransferFragment, TRANSFER_LOCK } from '../../src/logic/transferLink';
 import {
   definitionFiles,
@@ -112,6 +114,7 @@ const LIMITS = new Map<string, number>();
 for (const field of NEWEST.flatMap((f) => f.definition.sections.flatMap((s) => s.fields))) {
   const { maxLength } = field;
   if (maxLength === undefined) continue;
+  LIMITS.set(`master-${fieldKey(field.id)}`, maxLength);
   for (const key of [field.masterData, ...(field.masterDataCases ?? []).map((c) => c.key)])
     if (key !== undefined) LIMITS.set(`master-${key}`, maxLength);
 }
@@ -469,6 +472,27 @@ for (const screen of SCREENS) {
         .evaluateAll((all) => all.map((option) => (option as HTMLOptionElement).value));
       for (const choice of choices) {
         await opens.selectOption(choice);
+        // Of the questions that can be added one of every kind, and the longest.
+        const form = PUBLISHED.filter((f) => isNewest(f, PUBLISHED)).find(
+          (f) => f.definition.id === choice,
+        );
+        const more = form ? presettableEntries(form.definition) : [];
+        const added = [...more]
+          .sort((a, b) => b.name.length - a.name.length)
+          .filter(
+            ({ field }, i, all) => i === all.findIndex((other) => other.field.type === field.type),
+          );
+        const search = app.getByRole('combobox', { name: /Frage hinzufügen$/ });
+        if (form) {
+          expect(added.length, choice).toBeGreaterThan(0);
+          await search.click();
+          await net.look(`Stammdaten-Link ${choice}, Fragenliste`);
+        }
+        for (const { name, key } of added) {
+          await search.fill(name);
+          await search.press('Enter');
+          await expect(app.locator(`[id="master-${key}-label"]`)).toBeFocused();
+        }
         for (const answer of await app.getByRole('radio', { name: 'Ja', exact: true }).all()) {
           await answer.click();
         }

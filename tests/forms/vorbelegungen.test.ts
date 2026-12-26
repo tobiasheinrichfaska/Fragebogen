@@ -13,16 +13,24 @@ import { currentPart, latestSealed, presetOf } from '../../src/logic/questionnai
 import {
   acknowledge,
   answer,
+  currentStep,
+  editFromSummary,
   enterRole,
   fillMasterData,
   filledFromLink,
+  goTo,
+  nextChoice,
+  nextStep,
   preselected,
+  previousStep,
   proposedBy,
   reopen,
   seal,
   sessionFromFile,
+  skipToMissing,
   startNewVersion,
   startSession,
+  stepsFor,
   type Session,
   type SessionResult,
 } from '../../src/logic/session';
@@ -323,9 +331,179 @@ describe('the link in a new version or a reopened part', () => {
     expect(value(linked, 'arbeitgeber', 'agTarif')).toBe('Manteltarifvertrag Beispielbranche');
     expect(value(linked, 'arbeitgeber', 'agBetriebsstaette')).toBe('Filiale Beispielstadt');
     expect(filledFromLink(linked, 'agTarif')).toBe(true);
+    // What was filled now nobody has seen; what was signed was shown (2026-12-26).
+    expect(new Set(linked.unseen?.arbeitgeber)).toEqual(new Set(['agBetriebsstaette', 'agTarif']));
     // A value signed earlier stays — it is an answer.
     expect(value(withLink(opened, { firma: 'Andere GmbH' }), 'arbeitgeber', 'agFirma')).toBe(
       'Beispiel Bau GmbH',
     );
+  });
+});
+
+// Tobias 2026-12-26: „sonst gilt ja der gesetzte Wert als eingegeben statt als Standard und wir[d]
+// nicht mehr gefragt“. „Weiter“ shows every preselected question, but „Zur nächsten fehlenden Angabe“
+// jumped over the ones nobody had looked at, as if they were answered. Now it passes over answers and
+// over preselected questions that stood on the screen, never over one that did not.
+describe('„Zur nächsten fehlenden Angabe“ passes over no preselected question nobody has seen', () => {
+  const pfb = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.4.0.json')));
+  const FIRM: MasterData = {
+    firma: 'Beispiel Bau GmbH',
+    betriebsnummer: '12345671',
+    lohnsteuerMinijob: 'pauschal2',
+  };
+  const at = (s: Session) => currentStep(s)?.key;
+  const skip = (s: Session) => nextChoice(s).skip?.key;
+  const employer = (link: MasterData = FIRM) =>
+    withLink(must(enterRole(startSession(pfb, QUESTIONNAIRE_ID), 'arbeitgeber')), link);
+  /** On with „Weiter“ until that question is on the screen. */
+  function upTo(s: Session, fieldId: string): Session {
+    let next = s;
+    while (at(next) !== `question:${fieldId}`) {
+      if (at(next) === 'summary') throw new Error(`${fieldId} was not asked`);
+      next = nextStep(next);
+    }
+    return next;
+  }
+  /** What „Weiter“ shows from here until it is back at the summary. */
+  function followUps(s: Session): (string | undefined)[] {
+    const shown: (string | undefined)[] = [];
+    for (let next = nextStep(s); at(next) !== 'summary'; next = nextStep(next))
+      shown.push(at(next));
+    return shown;
+  }
+  const throughFile = (s: Session): Session => {
+    const decoded = decodePackage(
+      JSON.parse(packageText(buildPackage(s.questionnaire, s.form))),
+      registryOf([pfb]),
+    );
+    if (!decoded.ok) throw new Error(JSON.stringify(decoded.issues));
+    return sessionFromFile(decoded, { ...AT, source: 'file' });
+  };
+
+  it('offers no jump where the very next question is preselected and unseen', () => {
+    const s = upTo(employer(), 'agFirma');
+    expect(filledFromLink(s, 'agFirma')).toBe(true);
+    // The form's own preselection comes next: „Weiter“ alone leads there.
+    expect(nextChoice(s)).toMatchObject({ next: { key: 'question:agNummernVorhanden' } });
+    expect(skip(s)).toBeUndefined();
+    // Then the one the link filled.
+    const next = nextStep(s);
+    expect(nextChoice(next)).toMatchObject({ next: { key: 'question:agBetriebsnummer' } });
+    expect(skip(next)).toBeUndefined();
+  });
+
+  it('stops at the form’s preselection behind an answer', () => {
+    let s = upTo(employer({}), 'agFirma');
+    s = must(answer(s, 'agFirma', 'Beispiel Bau GmbH'));
+    s = must(answer(s, 'agVorname', 'Erika'));
+    s = nextStep(upTo(s, 'agSteuernummer'));
+    expect(at(s)).toBe('question:agFamilienname');
+    expect(nextChoice(s)).toMatchObject({
+      next: { key: 'question:agVorname' },
+      skip: { key: 'question:agPersonalnummer' },
+    });
+    s = must(answer(s, 'agPersonalnummer', '17'));
+    // agAnlass is preselected („Neueinstellung“) and was never shown.
+    expect(skip(s)).toBe('question:agAnlass');
+    expect(at(skipToMissing(s))).toBe('question:agAnlass');
+  });
+
+  it('stops at what the link filled behind an answer', () => {
+    let s = upTo(employer(), 'agFirma');
+    s = must(answer(s, 'agNummernVorhanden', 'keineSteuernummer'));
+    expect(nextChoice(s)).toMatchObject({
+      next: { key: 'question:agNummernVorhanden' },
+      skip: { key: 'question:agBetriebsnummer' },
+    });
+    expect(at(skipToMissing(s))).toBe('question:agBetriebsnummer');
+  });
+
+  it('stops at what another station proposed', () => {
+    const kanzlei = answerAll(kanzleiDraft(LINK), { mandantName: 'Erika Musterfrau', ...ACCOUNT });
+    const s = must(enterRole(sealedKanzlei(kanzlei, 'a1'), 'kontoinhaber'));
+    const asked = stepsFor(s).flatMap((step) => (step.kind === 'question' ? [step.fieldId] : []));
+    const proposed = asked.filter((id) => proposedBy(s, id) !== undefined);
+    expect(proposed).toContain('mandatKontoinhaberArt');
+    // Every question that comes with an answer already stands there: none is jumped over.
+    let next = s;
+    const shown: (string | undefined)[] = [];
+    while (at(next) !== 'summary') {
+      shown.push(at(next));
+      next = skip(next) === undefined ? nextStep(next) : skipToMissing(next);
+    }
+    expect(shown).toEqual(expect.arrayContaining(proposed.map((id) => `question:${id}`)));
+  });
+
+  it('passes over the ones that stood on the screen', () => {
+    const reached = upTo(employer(), 'agPersonalnummer');
+    let s = reached;
+    while (at(s) !== 'question:agFirma') s = previousStep(s);
+    // Seen: the number of the firm and what kind of numbers there are. Open: the tax number.
+    expect(skip(s)).toBe('question:agSteuernummer');
+    s = must(answer(s, 'agSteuernummer', '21/815/08150'));
+    s = must(answer(s, 'agFamilienname', 'Musterfrau'));
+    s = must(answer(s, 'agVorname', 'Erika'));
+    expect(skip(s)).toBe('question:agPersonalnummer');
+  });
+
+  it('comes to them after the summary was opened early, too', () => {
+    const early = goTo(upTo(employer(), 'agFirma'), 'summary');
+    const editing = must(answer(editFromSummary(early, 'agVorname'), 'agVorname', 'Erika'));
+    expect(nextChoice(editing)).toMatchObject({ next: { kind: 'summary' }, backToSummary: true });
+    // Behind it the personal number is open; before it, only what was never shown.
+    let s = must(answer(editing, 'agPersonalnummer', '17'));
+    expect(skip(s)).toBe('question:agAnlass');
+    s = goTo(nextStep(skipToMissing(s)), 'summary');
+    // Shown now: it is passed over from there on.
+    s = must(answer(editFromSummary(s, 'agVorname'), 'agVorname', 'Eva'));
+    expect(skip(s)).toBe('question:agBeschaeftigungsbeginn');
+  });
+
+  it('shows a follow-up the link fills when an answer changed from the summary opens it', () => {
+    const s = goTo(upTo(employer(), 'agFirma'), 'summary');
+    const changed = must(
+      answer(editFromSummary(s, 'agBeschaeftigungsart'), 'agBeschaeftigungsart', 'minijob'),
+    );
+    expect(filledFromLink(changed, 'agBesteuerung')).toBe(true);
+    expect(followUps(changed)).toContain('question:agBesteuerung');
+    // Seen once, it does not come again.
+    const passed = nextStep(upTo(changed, 'agBesteuerung'));
+    const again = editFromSummary(goTo(passed, 'summary'), 'agBeschaeftigungsart');
+    expect(followUps(again)).not.toContain('question:agBesteuerung');
+    expect(followUps(again)).toContain('question:agPauschalsteuerAbgewaelzt');
+  });
+
+  it('shows a value the link changed again', () => {
+    let s = goTo(
+      upTo(employer({ ...FIRM, lohnsteuerAushilfe: 'pauschal25' }), 'agFirma'),
+      'summary',
+    );
+    s = must(answer(editFromSummary(s, 'agBeschaeftigungsart'), 'agBeschaeftigungsart', 'minijob'));
+    s = goTo(nextStep(upTo(s, 'agBesteuerung')), 'summary');
+    s = must(
+      answer(editFromSummary(s, 'agBeschaeftigungsart'), 'agBeschaeftigungsart', 'kurzfristig'),
+    );
+    expect(value(s, 'arbeitgeber', 'agBesteuerung')).toBe('pauschal25');
+    expect(followUps(s)).toContain('question:agBesteuerung');
+  });
+
+  it('stops behind the place an interim file goes on at', () => {
+    // The file does not say what was seen: it goes on at the preselected questions right before the
+    // first open one, and everything preselected behind that place counts as unseen.
+    const own = answerAll(employer({}), {
+      agFirma: 'Beispiel Bau GmbH',
+      agBetriebsnummer: '12345671',
+    });
+    const left = upTo(own, 'agPersonalnummer');
+    let s = must(enterRole(throughFile(left), 'arbeitgeber'));
+    expect(at(s)).toBe('question:agSteuernummer');
+    s = must(answer(s, 'agSteuernummer', '21/815/08150'));
+    s = must(answer(s, 'agFamilienname', 'Musterfrau'));
+    s = must(answer(s, 'agVorname', 'Erika'));
+    s = must(answer(s, 'agPersonalnummer', '17'));
+    expect(skip(s)).toBe('question:agAnlass');
+    // What stood before that place counts as seen.
+    while (at(s) !== 'question:agFirma') s = previousStep(s);
+    expect(skip(s)).toBe('question:agAnlass');
   });
 });

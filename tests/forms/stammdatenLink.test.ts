@@ -4,7 +4,20 @@
 // cases the firm data exclude before any person is asked. Fictitious data.
 import { join } from 'node:path';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
-import { masterDataOf, mergedMasterData, type MasterData } from '../../src/logic/masterData';
+import {
+  fieldKey,
+  holdsOtherMasterData,
+  joinedMasterData,
+  linkDataFor,
+  masterDataForRole,
+  masterDataKeysOf,
+  masterDataOf,
+  masterDataRolesText,
+  mergedMasterData,
+  presettableFields,
+  unusableFieldKeys,
+  type MasterData,
+} from '../../src/logic/masterData';
 import {
   catalogEntries,
   entriesOutside,
@@ -12,7 +25,9 @@ import {
   masterDataExclusions,
   masterDataInput,
   masterDataNotAsked,
+  presettableEntries,
   unknownMasterDataKeys,
+  withoutEntry,
   type MasterDataEntry,
 } from '../../src/logic/masterDataCatalog';
 import {
@@ -40,6 +55,7 @@ import {
   definitionFiles,
   DRAFTS_DIR,
   FORMS_DIR,
+  formVersion,
   readJson,
   registeredFrom,
 } from '../support/formFiles';
@@ -488,5 +504,240 @@ describe('what the link holds but the form will not ask', () => {
     expect(named({})).toEqual([]);
     expect(named(POLICY)).toEqual([]);
     expect(named({ betriebsnummer: '12345671', steuernummer: '12/345/67890' })).toEqual([]);
+  });
+});
+
+// Tobias 2026-12-26: „Können wir den Stammdaten-Link so bauen, dass er beliebige Informationen als
+// Vorbelegung akzeptiert?“ — `feld.<field id>`, for the form the link opens.
+describe('any other question of the form as a preselection', () => {
+  const current = formVersion('personalfragebogen', '1.4.0');
+  const ids = (id: string, version: string) =>
+    presettableFields(formVersion(id, version).definition).map((field) => field.id);
+  const LINK: MasterData = {
+    firma: 'Beispiel GmbH',
+    [fieldKey('agUrlaubstage')]: '28,5',
+    [fieldKey('agBefristet')]: 'nein',
+  };
+  const opened = (record: MasterData, form = current): SessionResult & { ok: true } => {
+    const filled = fillMasterData(
+      must(enterRole(startSession(form, QUESTIONNAIRE_ID), 'arbeitgeber')),
+      record,
+    );
+    if (!filled.ok) throw new Error('no draft');
+    return { ok: true, session: filled.session, warnings: filled.skipped };
+  };
+  const marks = (s: Session) => currentPart(s.questionnaire, 'arbeitgeber')?.preset ?? {};
+
+  describe('which questions', () => {
+    it('never those of the person who only declares for themself, in any version', () => {
+      const declaring = new Set(['person', 'gesetzlicheVertretung', 'kontoinhaber', 'mandant']);
+      const roles = allForms.flatMap(({ definition: def }) =>
+        presettableFields(def).map((field) => field.role),
+      );
+      expect(roles.filter((role) => declaring.has(role))).toEqual([]);
+      expect(new Set(roles)).toEqual(new Set(['arbeitgeber', 'kanzlei', 'aussteller']));
+    });
+
+    it('single answers only, none with a key of its own and none from another station', () => {
+      const fields = allForms.flatMap(({ definition: def }) => presettableFields(def));
+      expect(fields.length).toBeGreaterThan(500);
+      for (const field of fields) {
+        expect(['repeatGroup', 'calendar', 'file']).not.toContain(field.type);
+        expect(masterDataKeysOf(field)).toEqual([]);
+        expect(field.fromRole).toBeUndefined();
+        expect(field.computed).toBeUndefined();
+      }
+      const own = ids('personalfragebogen', '1.4.0');
+      expect(own).toEqual(expect.arrayContaining(['agUrlaubstage', 'agBefristet']));
+      for (const id of ['agFirma', 'agSozialkassen', 'agEinmalzahlungen', 'agVorname']) {
+        expect(own, id).not.toContain(id);
+      }
+    });
+
+    it('those of the station that hands on a form without master data, and of a single role', () => {
+      expect(ids('steuerfreigabe', '1.2.0').length).toBeGreaterThan(5);
+      expect(ids('eigenbeleg', '0.1.0').length).toBeGreaterThan(20);
+    });
+  });
+
+  it('fills them like master data: marked as the link’s, normalised, never over an answer', () => {
+    let s = opened(LINK).session;
+    expect(value(s, 'agFirma')).toBe('Beispiel GmbH');
+    expect(value(s, 'agUrlaubstage')).toBe('28.5');
+    expect(value(s, 'agBefristet')).toBe(false);
+    expect(marks(s)).toMatchObject({ agUrlaubstage: 'link', agBefristet: 'link' });
+    expect(filledFromLink(s, 'agUrlaubstage')).toBe(true);
+    s = must(answer(s, 'agUrlaubstage', '30'));
+    s = must(answer(s, 'agBefristet', null));
+    const again = fillMasterData(s, LINK);
+    expect(again.ok && value(again.session, 'agUrlaubstage')).toBe('30.0');
+    expect(again.ok && value(again.session, 'agBefristet')).toBeNull();
+  });
+
+  it('replaces the preselection of the form, still only a preselection', () => {
+    const plain = must(enterRole(startSession(current, QUESTIONNAIRE_ID), 'arbeitgeber'));
+    expect(value(plain, 'agAnlass')).toBe('neueinstellung');
+    const s = opened({ [fieldKey('agAnlass')]: 'aenderung' }).session;
+    expect(value(s, 'agAnlass')).toBe('aenderung');
+    expect(marks(s)).toMatchObject({ agAnlass: 'link' });
+  });
+
+  it('fills a conditional question once it comes', () => {
+    let s = opened({ [fieldKey('agStundenlohn')]: '15' }).session;
+    expect(value(s, 'agStundenlohn')).toBeUndefined();
+    s = must(answer(s, 'agEntgeltArt', 'stundenlohn'));
+    expect(value(s, 'agStundenlohn')).toBe('15.00');
+    expect(filledFromLink(s, 'agStundenlohn')).toBe(true);
+  });
+
+  it('shows each to the person with „Weiter“, and stops at each with the other button', () => {
+    let s = opened(LINK).session;
+    const seen: string[] = [];
+    for (let i = 0; i < 200 && currentStep(s)?.kind !== 'summary'; i++) {
+      seen.push(currentStep(s)?.key ?? '');
+      s = nextStep(s);
+    }
+    for (const id of ['agFirma', 'agUrlaubstage', 'agBefristet']) {
+      expect(seen).toContain(`question:${id}`);
+    }
+  });
+
+  it('reports a value the question refuses, with the question and the reason', () => {
+    const s = opened({
+      [fieldKey('agUrlaubstage')]: 'viele',
+      [fieldKey('agBefristet')]: 'vielleicht',
+      [fieldKey('agBeschaeftigungsart')]: 'ehrenamt',
+    });
+    const label = (id: string) =>
+      current.definition.sections.flatMap((x) => x.fields).find((f) => f.id === id)?.label ?? id;
+    expect(s.warnings).toHaveLength(3);
+    for (const id of ['agUrlaubstage', 'agBefristet', 'agBeschaeftigungsart']) {
+      expect(s.warnings.join(' ')).toContain(`${label(id)}: `);
+    }
+    expect(value(s.session, 'agUrlaubstage')).toBeUndefined();
+  });
+
+  it('names what this version of the form cannot use, dropping nothing silently', () => {
+    const record: MasterData = {
+      ...LINK,
+      kuenftig: 'x',
+      [fieldKey('gibtEsNicht')]: 'x',
+      [fieldKey('familienname')]: 'Muster',
+      [fieldKey('agFirma')]: 'Beispiel GmbH',
+      [fieldKey('agEinmalzahlungen')]: 'x',
+    };
+    expect(unusableFieldKeys(current.definition, record)).toEqual([
+      'agEinmalzahlungen',
+      'agFirma',
+      'familienname',
+      'gibtEsNicht',
+    ]);
+    expect(unusableFieldKeys(current.definition, LINK)).toEqual([]);
+    const s = opened(record).session;
+    expect(value(s, 'agEinmalzahlungen')).toBeUndefined();
+    expect(currentPart(must(enterRole(s, 'person')).questionnaire, 'person')?.data).not.toContain(
+      'Muster',
+    );
+  });
+
+  it('holds for the form the link opens alone', () => {
+    const link = { data: LINK, form: 'personalfragebogen' };
+    expect(linkDataFor(link, 'personalfragebogen')).toEqual(LINK);
+    expect(linkDataFor(link, 'dienstwagen')).toEqual({ firma: 'Beispiel GmbH' });
+    expect(linkDataFor({ data: undefined }, 'dienstwagen')).toBeUndefined();
+  });
+
+  it('names the part the link fills, also by such a value alone', () => {
+    const record: MasterData = { [fieldKey('erklaerungen')]: 'est' };
+    const consent = formVersion('steuerfreigabe', '1.2.0').definition;
+    expect(masterDataRolesText(consent)).toBe('');
+    const key = fieldKey(presettableFields(consent)[0]?.id ?? '');
+    expect(masterDataRolesText(consent, { [key]: 'x' })).toBe('„Kanzlei“');
+    expect(masterDataForRole(consent, 'kanzlei', { [key]: 'x' })).toBe(true);
+    expect(masterDataForRole(consent, 'mandant', { [key]: 'x' })).toBe(false);
+    expect(masterDataRolesText(current.definition, record)).toBe('');
+  });
+
+  it('keeps them in the link for next time as they were there, never an answer of this person', () => {
+    let s = opened(LINK).session;
+    s = must(answer(s, 'agUrlaubstage', '30'));
+    s = must(answer(s, 'agEntgeltArt', 'stundenlohn'));
+    s = must(answer(s, 'agStundenlohn', '17,50'));
+    const data = currentPart(s.questionnaire, 'arbeitgeber')?.data ?? {};
+    const merged = mergedMasterData(s.masterData?.record, current.definition, 'arbeitgeber', data);
+    expect(merged[fieldKey('agUrlaubstage')]).toBe('28,5');
+    expect(Object.keys(merged)).not.toContain(fieldKey('agStundenlohn'));
+    expect(Object.values(merged)).not.toContain('17.50');
+    const bare = mergedMasterData(undefined, current.definition, 'arbeitgeber', data);
+    expect(Object.keys(bare).filter((key) => key.startsWith('feld.'))).toEqual([]);
+  });
+
+  it('says nothing about the firm: another value is another person', () => {
+    const s = must(answer(opened(LINK).session, 'agUrlaubstage', '30'));
+    expect(holdsOtherMasterData(s.questionnaire, current, LINK)).toBe(false);
+    const other = { ...LINK, firma: 'Andere GmbH' };
+    expect(holdsOtherMasterData(s.questionnaire, current, other)).toBe(true);
+    const visit = { ...LINK, [fieldKey('agUrlaubstage')]: '26' };
+    // The link opened now holds.
+    expect(joinedMasterData(LINK, visit, s.questionnaire, current)).toEqual(visit);
+    expect(joinedMasterData(LINK, other, s.questionnaire, current)).toBeUndefined();
+  });
+
+  describe('on the link screen', () => {
+    it('lists them in form order with question and help, a repeated question with its label', () => {
+      const entries = presettableEntries(current.definition);
+      expect(entries.map(({ field }) => field.id)).toEqual(ids('personalfragebogen', '1.4.0'));
+      expect(new Set(entries.map(({ name }) => name)).size).toBe(entries.length);
+      expect(entries.find(({ key }) => key === 'feld.agUrlaubstage')).toMatchObject({
+        question: 'Wie viele Urlaubstage stehen der Person im Jahr zu?',
+        name: 'Wie viele Urlaubstage stehen der Person im Jahr zu?',
+        forms: [current.definition.title],
+      });
+    });
+
+    it('leaves out of a question the answers it names, which nobody gave yet', () => {
+      const texts = latest(allForms).flatMap(({ definition: def }) =>
+        presettableEntries(def).flatMap(({ question, help = '' }) => [question, help]),
+      );
+      expect(texts.length).toBeGreaterThan(100);
+      expect(texts.filter((text) => /[{}]/.test(text))).toEqual([]);
+    });
+
+    it('says what holds without the entry', () => {
+      const entries = [
+        ...presettableEntries(current.definition),
+        ...catalogEntries(masterDataCatalog([current])),
+      ];
+      const without = (id: string) => {
+        const entry = entries.find(({ field }) => field.id === id);
+        return entry && withoutEntry(entry);
+      };
+      expect(without('agAnlass')).toBe('im Fragebogen gilt die Vorbelegung „Neueinstellung“');
+      expect(without('agSozialkasse')).toBe('im Fragebogen gilt die Vorbelegung „Nein“');
+      expect(without('agUrlaubstage')).toBe('wird im Fragebogen gefragt');
+      expect(without('agFirma')).toBe('wird im Fragebogen gefragt');
+    });
+
+    it('leaves such keys to the form the link opens: no master data nobody knows', () => {
+      const record = { ...LINK, kuenftig: 'B' };
+      expect(unknownMasterDataKeys(masterDataCatalog([current]), record)).toEqual(['kuenftig']);
+    });
+
+    it('names what the values together exclude and what will not be asked', () => {
+      const change = { [fieldKey('agAenderungWas')]: 'Die Arbeitszeit' };
+      const asked = { ...change, [fieldKey('agAnlass')]: 'aenderung' };
+      const never = { ...change, [fieldKey('agAnlass')]: 'neueinstellung' };
+      expect(masterDataNotAsked([current], never).map(({ question }) => question)).toEqual([
+        'Was ändert sich?',
+      ]);
+      expect(masterDataNotAsked([current], asked)).toEqual([]);
+      const board = { seeschifffahrt: 'ja', [fieldKey('agAnBord')]: 'ja' };
+      expect(masterDataExclusions([current], board)).toEqual([
+        expect.objectContaining({ kind: 'always' }),
+      ]);
+      expect(masterDataExclusions([current], { seeschifffahrt: 'ja' })).toEqual([
+        expect.objectContaining({ kind: 'possible' }),
+      ]);
+    });
   });
 });

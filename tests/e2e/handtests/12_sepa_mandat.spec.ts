@@ -150,6 +150,7 @@ test('MT-119: the Kanzlei makes a master-data link for the mandate', async ({
   await expect(form.locator('.summary-section h3')).toHaveText([
     'Zahlungsempfänger',
     'Vertrag und Mandatsreferenz',
+    'Weitere Angaben vorbelegen',
     'Ihr Link',
   ]);
   await expect(form.locator('#master-firma')).toHaveCount(0);

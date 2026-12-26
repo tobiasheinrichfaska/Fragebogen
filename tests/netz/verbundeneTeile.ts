@@ -44,6 +44,11 @@ const TOGETHER: readonly (readonly string[])[] = [
   ['Listen in jedem Feld', 'übernommene Antworten mit Übersetzung', 'viele Stammdaten'],
   // Questions × what is looked up once per question.
   ['fremde Antworten', 'viele freiwillige Fragen', 'eine Kette von Bedingungen'],
+  [
+    'viele Fragen, die der Link einzeln vorbelegt',
+    'viele Stammdaten',
+    'viele Bedingungen, die gelten',
+  ],
   ['viele zurückgestellte Fragen', 'viele offene Pflichtfragen', 'Pflicht unter Bedingung'],
   ['viele Fassungen', 'viele beantwortete Fragen', 'lange Beschriftungen von Fragen'],
   // What is repeated around the answers: seals, notices, receipts, merge record.

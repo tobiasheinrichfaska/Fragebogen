@@ -138,6 +138,12 @@ describe('start points (manual_tests/startpunkte/)', () => {
       expect(built.session.stepKey).toBe(
         point.open.at === 'summary' ? 'summary' : `question:${point.open.at}`,
       );
+      // What the start point answered was seen, also where it equals the form's preselection: „Zur
+      // nächsten fehlenden Angabe“ does not stop there (2026-12-26).
+      const { role } = point.open;
+      const given = Object.keys(point.parts.find((part) => part.role === role)?.answers ?? {});
+      const unseen = built.session.unseen?.[role] ?? [];
+      expect(given.filter((id) => unseen.includes(id))).toEqual([]);
     }
   });
 

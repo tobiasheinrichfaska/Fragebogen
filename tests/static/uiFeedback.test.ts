@@ -136,7 +136,8 @@ describe('error on the Stammdaten-Link screen (finding 5)', () => {
   it('leaves the input alone without one', () => {
     const shown = markup(undefined);
     expect(shown).not.toContain('aria-invalid');
-    expect(shown).not.toContain('aria-describedby');
+    // The button below names its question that way (2026-12-26).
+    expect(shown).not.toMatch(/<input[^>]*aria-describedby/);
   });
 });
 

@@ -606,7 +606,9 @@ const WITHOUT_FILE: Readonly<Record<string, readonly string[]>> = {
     'masterDataCatalog:catalogEntries',
     'masterDataCatalog:entriesOutside',
     'masterDataCatalog:masterDataInput',
+    'masterDataCatalog:presettableEntries',
     'masterDataCatalog:unknownMasterDataKeys',
+    'masterDataCatalog:withoutEntry',
   ],
   'the reference lists of this build': [
     'options:listValidityOf',
