@@ -1510,7 +1510,8 @@ const minijobMitDatum = (
 /**
  * The waiver of the freedom from the RV works only for the future (§ 5 Abs. 4 S. 3 SGB VI;
  * Geringfügigkeits-Richtlinien 2026 B 2.2.4.2): received after the first day, it leaves the time up
- * to then free. The day counts, not the month as for the exemption (`inSpaeteremMonat`).
+ * to then free. The day counts, not the month as for the exemption (`inSpaeteremMonat`). Received on
+ * the first day it works from the day after; that one day is left out.
  */
 const verzichtNote = (received: FieldValue) =>
   `Eingang der Verzichtserklärung: ${formatGermanDate(String(received))}.`;

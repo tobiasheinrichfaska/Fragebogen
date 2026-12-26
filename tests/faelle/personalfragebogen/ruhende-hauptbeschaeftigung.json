@@ -1100,7 +1100,7 @@
     {
       "id": "PF-RH-25",
       "titel": "Laufende Hauptbeschäftigung mit 3.000 €, Aushilfe mit 1.500 €",
-      "sachverhalt": "Die Hauptbeschäftigung ruht nicht: Sie zählt mit, die Aushilfe liegt nicht im Übergangsbereich.",
+      "sachverhalt": "Neben der laufenden Hauptbeschäftigung ist die Aushilfe nicht berufsmäßig, also kurzfristig und versicherungsfrei: kein Übergangsbereich.",
       "antworten": {
         "person": {
           "wie": "in unbezahltem Urlaub, Aushilfe",
@@ -1114,9 +1114,49 @@
       },
       "erwartet": {
         "vorschlaege": {
+          "personengruppe": {
+            "wert": "110"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          },
           "uebergangsbereich": {
             "wert": "0",
-            "pruefen": false
+            "pruefen": false,
+            "nennt": ["Kurzfristige Beschäftigung"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-26",
+      "titel": "Laufende Hauptbeschäftigung mit 3.000 €, Teilzeitstelle mit 1.500 €",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Die Hauptbeschäftigung ruht nicht: Ihr Entgelt zählt mit, zusammen 4.500 €. Die Stelle liegt nicht im Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "in unbezahltem Urlaub, Aushilfe",
+          "antworten": {
+            "artLautVereinbarung": "festeStelle"
+          },
+          "ohne": ["ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false,
+            "nenntNicht": ["Kurzfristige Beschäftigung"]
           }
         }
       }

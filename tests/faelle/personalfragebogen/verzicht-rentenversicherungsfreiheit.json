@@ -133,7 +133,7 @@
     {
       "id": "PF-VZ-01",
       "titel": "Altersvollrente: Verzicht am ersten Arbeitstag",
-      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt 120 und voller Rentenbeitrag, vorher 119.",
+      "sachverhalt": "Die Erklärung geht am ersten Tag ein, dem 01.03.2026, und wirkt ab dem Tag danach; der eine Tag bleibt im Vorschlag außer Betracht. Mit dem Verzicht gilt 120 und voller Rentenbeitrag, vorher 119.",
       "antworten": {
         "person": {
           "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
@@ -244,7 +244,7 @@
     {
       "id": "PF-VZ-05",
       "titel": "Pension wegen Alters: Verzicht am ersten Arbeitstag",
-      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt 120 und voller Rentenbeitrag, vorher 119.",
+      "sachverhalt": "Die Erklärung geht am ersten Tag ein, dem 01.03.2026, und wirkt ab dem Tag danach; der eine Tag bleibt im Vorschlag außer Betracht. Mit dem Verzicht gilt 120 und voller Rentenbeitrag, vorher 119.",
       "antworten": {
         "person": {
           "wie": "Pension wegen Alters, Verzicht"
@@ -353,7 +353,7 @@
     {
       "id": "PF-VZ-09",
       "titel": "nie rentenversichert: Verzicht am ersten Arbeitstag",
-      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt RV 1, vorher RV 3.",
+      "sachverhalt": "Die Erklärung geht am ersten Tag ein, dem 01.03.2026, und wirkt ab dem Tag danach; der eine Tag bleibt im Vorschlag außer Betracht. Mit dem Verzicht gilt RV 1, vorher RV 3.",
       "antworten": {
         "person": {
           "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht",
@@ -482,7 +482,7 @@
     {
       "id": "PF-VZ-13",
       "titel": "Altersvollrente im Minijob: Verzicht am ersten Arbeitstag",
-      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt RV 1, vorher RV 5.",
+      "sachverhalt": "Die Erklärung geht am ersten Tag ein, dem 01.03.2026, und wirkt ab dem Tag danach; der eine Tag bleibt im Vorschlag außer Betracht. Mit dem Verzicht gilt RV 1, vorher RV 5.",
       "antworten": {
         "person": {
           "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
@@ -602,7 +602,7 @@
     {
       "id": "PF-VZ-17",
       "titel": "Altersvollrente, „Minijob“ mit 900 €: Verzicht am ersten Arbeitstag",
-      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Es ist kein Minijob. Mit dem Verzicht gilt 120, vorher 119.",
+      "sachverhalt": "Die Erklärung geht am ersten Tag ein, dem 01.03.2026, und wirkt ab dem Tag danach; der eine Tag bleibt im Vorschlag außer Betracht. Es ist kein Minijob. Mit dem Verzicht gilt 120, vorher 119.",
       "antworten": {
         "person": {
           "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
@@ -721,7 +721,7 @@
     {
       "id": "PF-VZ-21",
       "titel": "Altersvollrente, zu lange „Aushilfe“ mit 500 €: Verzicht am ersten Arbeitstag",
-      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Es ist ein Minijob. Mit dem Verzicht gilt RV 1, vorher RV 5.",
+      "sachverhalt": "Die Erklärung geht am ersten Tag ein, dem 01.03.2026, und wirkt ab dem Tag danach; der eine Tag bleibt im Vorschlag außer Betracht. Es ist ein Minijob. Mit dem Verzicht gilt RV 1, vorher RV 5.",
       "antworten": {
         "person": {
           "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht"
@@ -830,7 +830,7 @@
     {
       "id": "PF-VZ-25",
       "titel": "Altersvollrente und Befreiung für ein Versorgungswerk: Verzicht am ersten Arbeitstag",
-      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt 120, vorher 119; wegen der Befreiung immer „prüfen“.",
+      "sachverhalt": "Die Erklärung geht am ersten Tag ein, dem 01.03.2026, und wirkt ab dem Tag danach; der eine Tag bleibt im Vorschlag außer Betracht. Mit dem Verzicht gilt 120, vorher 119; wegen der Befreiung immer „prüfen“.",
       "antworten": {
         "person": {
           "wie": "Altersvollrente nach der Regelaltersgrenze, Verzicht",
@@ -951,7 +951,7 @@
     {
       "id": "PF-VZ-29",
       "titel": "Altersvollrente und duales Studium: Verzicht am ersten Arbeitstag",
-      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt 120, vorher 119; wegen des Studiums immer „prüfen“.",
+      "sachverhalt": "Die Erklärung geht am ersten Tag ein, dem 01.03.2026, und wirkt ab dem Tag danach; der eine Tag bleibt im Vorschlag außer Betracht. Mit dem Verzicht gilt 120, vorher 119; wegen des Studiums immer „prüfen“.",
       "antworten": {
         "person": {
           "wie": "Seniorin im dualen Studium, Verzicht"
@@ -1060,7 +1060,7 @@
     {
       "id": "PF-VZ-33",
       "titel": "Pension wegen Alters und Vorruhestandsgeld: Verzicht am ersten Arbeitstag",
-      "sachverhalt": "Die Erklärung geht am 01.03.2026 ein und wirkt von Anfang an. Mit dem Verzicht gilt RV 1, vorher RV 0; das Vorruhestandsgeld ist immer zu prüfen.",
+      "sachverhalt": "Die Erklärung geht am ersten Tag ein, dem 01.03.2026, und wirkt ab dem Tag danach; der eine Tag bleibt im Vorschlag außer Betracht. Mit dem Verzicht gilt RV 1, vorher RV 0; das Vorruhestandsgeld ist immer zu prüfen.",
       "antworten": {
         "person": {
           "wie": "Pension wegen Alters, Verzicht"

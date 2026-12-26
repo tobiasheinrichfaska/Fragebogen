@@ -146,9 +146,9 @@
       "titel": "Erster Minijob mit 300 € neben einer Hauptbeschäftigung mit 7.000 €",
       "herkunft": {
         "beispiel": "Geringfügigkeits-Richtlinien 2026",
-        "stelle": "B 2.2.2.8, Beispiel 25, Arbeitgeber B",
+        "stelle": "B 2.2.2.2, Beispiel 25, Arbeitgeber B",
         "befund": "2026-11-16",
-        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2"
       },
       "sachverhalt": "Der erste Minijob neben einer Hauptbeschäftigung wird nicht zusammengerechnet: kein Hinweis.",
       "antworten": {
@@ -185,9 +185,9 @@
       "titel": "Zweiter Minijob mit 300 €, beide zusammen 600 €, neben einer Hauptbeschäftigung mit 7.000 €",
       "herkunft": {
         "beispiel": "Geringfügigkeits-Richtlinien 2026",
-        "stelle": "B 2.2.2.8, Beispiel 25, Arbeitgeber C",
+        "stelle": "B 2.2.2.2, Beispiel 25, Arbeitgeber C",
         "befund": "2026-11-16",
-        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2"
       },
       "sachverhalt": "Neben einer krankenversicherungsfreien Hauptbeschäftigung bleiben zwei Minijobs bis 603 € zusammen Minijobs: kein Hinweis.",
       "antworten": {
@@ -232,9 +232,9 @@
       "titel": "Zweiter Minijob mit 500 €, beide zusammen 1.100 €, neben einer Hauptbeschäftigung mit 7.000 €",
       "herkunft": {
         "beispiel": "Geringfügigkeits-Richtlinien 2026",
-        "stelle": "B 2.2.2.8, Beispiel 26, Arbeitgeber C",
+        "stelle": "B 2.2.2.2, Beispiel 26, Arbeitgeber C",
         "befund": "2026-11-16",
-        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2"
       },
       "sachverhalt": "Zusammen liegen die Minijobs über 603 €. Sie sind keine mehr, und jeder Arbeitgeber zahlt seinen Teil des Beitragszuschusses.",
       "antworten": {
@@ -437,9 +437,9 @@
       "titel": "Minijob ab Juli, ein anderer ab September, neben einer Hauptbeschäftigung mit 7.000 €",
       "herkunft": {
         "beispiel": "Geringfügigkeits-Richtlinien 2026",
-        "stelle": "B 2.2.2.8, Beispiel 26, Arbeitgeber B",
+        "stelle": "B 2.2.2.2, Beispiel 26, Arbeitgeber B",
         "befund": "2026-11-16",
-        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2"
       },
       "sachverhalt": "Der spätere Minijob zählt erst ab seinem Beginn. Bis dahin bleibt diese Beschäftigung ein Minijob mit Pauschalbeitrag zur Krankenversicherung.",
       "antworten": {

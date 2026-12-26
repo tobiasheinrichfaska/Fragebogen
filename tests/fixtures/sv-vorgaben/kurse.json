@@ -1439,7 +1439,7 @@
         "agBefristet": true,
         "agBefristetBis": "2026-12-31"
       },
-      "hinweis": "Gleicher Regelweg wie ST-FZPMJ, jetzt mit Schlüsseln aus dem Original. Den Wunsch nach RV-Befreiung fragt der Fragebogen nur bei „Minijob“ aus Sicht der Person; ohne Befreiung 6100. Wochenstunden in der Vorlesungszeit nennt die Quelle nicht (angenommen 10)."
+      "hinweis": "Gleicher Regelweg wie ST-FZPMJ, jetzt mit Schlüsseln aus dem Original. Den Wunsch nach RV-Befreiung fragt der Fragebogen bis 1.3.0 nur bei „Minijob“ oder offener Art aus Sicht der Person, seit 1.4.0 auch hier; der Fall lässt ihn offen, ohne Befreiung 6100. Wochenstunden in der Vorlesungszeit nennt die Quelle nicht (angenommen 10)."
     },
     {
       "id": "VL-20",

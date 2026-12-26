@@ -450,7 +450,7 @@
       "titel": "Weiterer Minijob neben einer Hauptbeschäftigung mit 8.000 €",
       "herkunft": {
         "befund": "2026-12-25",
-        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8, Beispiele 25 und 26"
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2, Beispiele 25 und 26"
       },
       "sachverhalt": "Die Hauptbeschäftigung liegt allein über der Jahresarbeitsentgeltgrenze: Der weitere Minijob ist krankenversicherungsfrei.",
       "antworten": {
@@ -498,7 +498,7 @@
       "titel": "Weiterer Minijob neben 7.000 € im Hauptberuf, „Minijob“ genannt",
       "herkunft": {
         "befund": "2026-12-25",
-        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2, Beispiele 25 und 26"
       },
       "sachverhalt": "Hauptberuf über der Jahresarbeitsentgeltgrenze, ein anderer Minijob war zuerst da: nur Rentenversicherung.",
       "antworten": {
@@ -548,7 +548,7 @@
       "titel": "Derselbe Job, „Aushilfe“ genannt, aber zu lang",
       "herkunft": {
         "befund": "2026-12-25",
-        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2, Beispiele 25 und 26"
       },
       "sachverhalt": "Als Aushilfe bis Dezember geplant ist er nicht kurzfristig. Das Ergebnis ist dasselbe wie beim „Minijob“; die Begründung spricht nicht von einem Entgelt über der Geringfügigkeitsgrenze.",
       "antworten": {
@@ -598,7 +598,7 @@
       "titel": "Derselbe Job, „freiwilliges Praktikum“ genannt",
       "herkunft": {
         "befund": "2026-12-25",
-        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2, Beispiele 25 und 26"
       },
       "sachverhalt": "Auch als Praktikum gelten dieselben Beitragsgruppen.",
       "antworten": {
@@ -803,9 +803,9 @@
       "titel": "Zweiter Minijob neben einer Ausbildung bei einem anderen Arbeitgeber",
       "herkunft": {
         "befund": "2026-12-25",
-        "grundlage": "§ 27 Abs. 2 SGB III"
+        "grundlage": "§ 27 Abs. 2 SGB III; Geringfügigkeits-Richtlinien 2026, B 2.2.2.2"
       },
-      "sachverhalt": "Beide Minijobs zusammen (900 €) sind versicherungspflichtig. In der Arbeitslosenversicherung bleibt dieser frei, weil die Ausbildung die Hauptbeschäftigung ist; „prüfen“, weil die Ausbildung nur als Status genannt ist.",
+      "sachverhalt": "Die Ausbildung ist die Hauptbeschäftigung: Daneben bleibt nur der zuerst aufgenommene Minijob frei. Dieser zweite wird mit ihr zusammengerechnet und ist versicherungspflichtig, nur nicht in der Arbeitslosenversicherung; „prüfen“, weil die Ausbildung nur als Status genannt ist.",
       "antworten": {
         "person": {
           "wie": "mit Hauptbeschäftigung und Minijob",

@@ -708,7 +708,7 @@ describe('a start outside the validity names the version that fits, or that ther
 
 // Audit 2026-11-16, round 3: in a Minijob the questions about 31.12.2002 and 31.12.2026 were never
 // asked, so a privately insured person with a main job between the special and the general JAEG
-// got KV 1 for a further Minijob; GfR B 2.2.2.8 (examples 25, 26) adds no Minijob to a main job free
+// got KV 1 for a further Minijob; GfR B 2.2.2.2 (examples 25, 26) adds no Minijob to a main job free
 // of the KV. Asked now when the Minijob stands next to another job.
 describe('a privately insured person in a further Minijob next to a main job', () => {
   const person: Answers = {

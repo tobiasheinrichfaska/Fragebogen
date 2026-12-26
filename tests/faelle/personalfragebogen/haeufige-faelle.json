@@ -577,7 +577,8 @@
           "wie": "feste Stelle in Teilzeit, 2.500 €",
           "antworten": {
             "agMonatsentgelt": "500.00",
-            "agBeschaeftigungsart": "minijob"
+            "agBeschaeftigungsart": "minijob",
+            "agWochenstunden": "12.00"
           }
         }
       },
