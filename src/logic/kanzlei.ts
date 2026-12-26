@@ -4,6 +4,7 @@
 // came from — when the file was read here and which of its sealed parts went in — so the parts are
 // "bestätigt" (level 2) by the Kanzlei. Pure: files arrive decoded, with their arrival time, from
 // the io layer.
+import { namesContradiction } from './contradictingHints';
 import type { FormOrigin } from './dataPackage';
 import { roleLabel } from './form';
 import { registryOf, type FormRegistry, type RegisteredForm } from './formRegistry';
@@ -11,7 +12,7 @@ import { canonicalize } from './jcs';
 import { mergeSources, type MergeGroup, type MergeResult } from './merge';
 import { mergeHashOf } from './mergeRecord';
 import type { FormDefinition, MergeDecision, Questionnaire, RoleId, Sha256Hex } from './model';
-import { addReceipt, TRANSITION_MESSAGES } from './questionnaire';
+import { addReceipt, latestSealed, TRANSITION_MESSAGES } from './questionnaire';
 import { formatLocalDateTime } from './time';
 
 export const KANZLEI_STATION = 'Kanzlei';
@@ -214,11 +215,15 @@ export function typedForGroup<T>(
   return within[0]?.value;
 }
 
-/** A decision as the Kanzlei reads it under „Ihre Entscheidungen“; `definition`: the group's form. */
+/**
+ * A decision as the Kanzlei reads it under „Ihre Entscheidungen“; `definition`: the form of `group`.
+ * „Es gilt“ only of the version in force: a newer one may build on the chosen one (audit 2026-12-26).
+ */
 export function describeDecision(
   decision: MergeDecision,
   definition: FormDefinition | undefined,
   inbox: Inbox,
+  group: Pick<MergeGroup, 'questionnaire'>,
 ): string {
   if (decision.kind === 'link') {
     return `Zusammengeführt: Fragebogen ${decision.questionnaireIds.map((id) => id.slice(0, 8)).join(' und ')}.`;
@@ -229,10 +234,32 @@ export function describeDecision(
       .filter((part) => part.seal?.contentHash === decision.contentHash)
       .map((part) => ({ file: file.name, signed: part.seal?.payload.systemNote.signedAtLocal })),
   );
-  const first = from[0];
-  return first?.signed === undefined
-    ? `${role}: Es gilt die Fassung ${decision.contentHash.slice(0, 12)} …`
-    : `${role}: Es gilt die Fassung vom ${formatLocalDateTime(first.signed)} (aus ${from.map((f) => f.file).join(', ')}).`;
+  const chosen = from[0]?.signed;
+  if (chosen === undefined) {
+    return `${role}: Ausgewählt ist die Fassung ${decision.contentHash.slice(0, 12)} …`;
+  }
+  const version = `die Fassung vom ${formatLocalDateTime(chosen)} (aus ${from.map((f) => f.file).join(', ')})`;
+  const inForce = group.questionnaire && latestSealed(group.questionnaire, decision.role)?.seal;
+  if (inForce?.contentHash === decision.contentHash) return `${role}: Es gilt ${version}.`;
+  const newer = inForce && formatLocalDateTime(inForce.payload.systemNote.signedAtLocal);
+  return newer === undefined
+    ? `${role}: Ausgewählt ist ${version}.`
+    : `${role}: Ausgewählt ist ${version}; inzwischen gilt die darauf aufbauende Fassung vom ${newer}.`;
+}
+
+/**
+ * What the Kanzlei reads once nothing is missing; undefined while something is, or while the merge
+ * names contradictions itself. Without contradictions only where no check hint names one either: a
+ * differing place of work stood right above the sentence (audit 2026-12-26).
+ */
+export function completeText(
+  group: Pick<MergeGroup, 'questionnaire' | 'gaps' | 'contradictions' | 'hints'>,
+): { text: string; toClarify: boolean } | undefined {
+  const { questionnaire, gaps, contradictions, hints } = group;
+  if (!questionnaire || gaps.length > 0 || contradictions.length > 0) return undefined;
+  return hints.some(namesContradiction)
+    ? { text: 'Vollständig. Bitte noch die Prüfhinweise klären.', toClarify: true }
+    : { text: 'Vollständig und ohne Widersprüche.', toClarify: false };
 }
 
 /**

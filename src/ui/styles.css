@@ -625,6 +625,28 @@ textarea {
   border-radius: 0.5rem;
 }
 
+/* The Kanzlei's other questionnaires for a missing part: names and file names are one long word. */
+.join-offer {
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.join-offer details {
+  margin-top: 0.75rem;
+}
+
+.join-offer details .roles {
+  margin-top: 0.75rem;
+}
+
+.join-offer .role > div {
+  min-width: 0;
+}
+
+.join-offer .role p {
+  margin-bottom: 0;
+}
+
 .role .state {
   display: block;
   color: var(--muted);

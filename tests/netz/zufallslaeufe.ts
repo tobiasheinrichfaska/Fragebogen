@@ -324,9 +324,12 @@ export function randomWalks(takes: (form: RegisteredForm) => boolean): void {
           const usual = isCurrent(form) ? (isLarge(form) ? 3 : 8) : 1;
           const count = Number(process.env.NETZ_ZAHL ?? (WIDE ? usual * 25 : usual));
           let joined = 0;
+          let byHand = 0;
           const broken = Array.from({ length: count }, (_, i) => FROM + i).flatMap((seed) => {
             try {
-              if (apart({ ...world(form), donors: [] }, seed)) joined += 1;
+              const done = apart({ ...world(form), donors: [] }, seed);
+              if (done) joined += 1;
+              if (done?.byHand) byHand += 1;
               return [];
             } catch (error) {
               if (!(error instanceof Breach)) throw error;
@@ -336,6 +339,8 @@ export function randomWalks(takes: (form: RegisteredForm) => boolean): void {
           expect(broken).toEqual([]);
           // A special case the form is not made for ends a walk early, but never most of them.
           expect(joined).toBeGreaterThan(count / 2);
+          // Enough walks to draw pairs the app proposes and pairs only a human joins.
+          if (count >= 8) expect([byHand > 0, byHand < joined]).toEqual([true, true]);
         },
       );
     },

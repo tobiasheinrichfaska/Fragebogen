@@ -12,7 +12,7 @@
 //   files that merge knew, the human's own one only those it was made among (`comparedFiles`); a
 //   version arriving later is a conflict again (audit 2026-12-24).
 // - Questionnaires without a shared id are joined only by a human `link` decision; the app proposes
-//   candidates via the form's matchKeys.
+//   the pairs whose matchKeys all agree. A human may join others too (joining.ts, audit 2026-12-26).
 // The result is again a questionnaire, so merging is associative: merging a merged file with
 // further files equals merging all original files at once.
 import { answerComparison, contradictions, type Contradiction } from './consistency';
@@ -65,7 +65,8 @@ export const MERGE_NOTE_MESSAGES: Readonly<Record<MergeNoteCode, string>> = {
   invalidExcluded: 'Eine veränderte oder fehlerhafte Fassung wurde nicht übernommen.',
   draftIgnored: 'Ein nicht abgeschlossener Entwurf wurde nicht übernommen.',
   duplicateCollapsed: 'Dieselbe Fassung ist mehrfach eingegangen und wurde einmal übernommen.',
-  newerVersionWins: 'Eine neuere Fassung wurde unterschrieben; sie ersetzt die ältere.',
+  // Not „unterschrieben“: a role may complete its part without a signature (audit 2026-12-26).
+  newerVersionWins: 'Eine neuere Fassung wurde abgeschlossen; sie ersetzt die ältere.',
   versionChosen: 'Von mehreren Fassungen gilt die ausgewählte; die anderen wurden verworfen.',
   linked: 'Fragebögen ohne gemeinsame ID wurden auf Entscheidung zusammengeführt.',
 };
@@ -695,7 +696,7 @@ function compareFields(candidates: readonly Entry[]): FieldComparison[] {
 }
 
 /**
- * Proposes joining two groups of the same form without shared roles whose matchKeys agree (e.g.
+ * Proposes joining two groups of the same form without shared roles whose matchKeys all agree (e.g.
  * the person's name equals the name in the employer's part). Only a human decision links them.
  */
 function proposeLinks(groups: readonly MergeGroup[], registry: FormRegistry): LinkProposal[] {
@@ -707,25 +708,16 @@ function proposeLinks(groups: readonly MergeGroup[], registry: FormRegistry): Li
       const qb = b.questionnaire;
       if (!qa || !qb || qa.form.definitionHash !== qb.form.definitionHash) return;
       const definition = registry.byHash(qa.form.definitionHash)?.definition;
-      if (!definition) return;
-      const rolesA = Object.keys(qa.parts);
-      if (Object.keys(qb.parts).some((role) => rolesA.includes(role))) return;
-      const matched: string[] = [];
-      let mismatch = false;
-      for (const key of definition.matchKeys) {
-        const pair = matchPair(key.fields, qa, qb);
-        if (!pair) continue;
-        const [left, right] = pair;
-        if (left !== null && right !== null && same(left, right)) {
-          matched.push(key.label);
-        } else {
-          mismatch = true;
-        }
-      }
-      if (matched.length > 0 && !mismatch) {
+      if (!definition || sharesRole(qa, qb)) return;
+      const compared = compareMatchKeys(
+        { questionnaire: qa, definition },
+        { questionnaire: qb, definition },
+        same,
+      );
+      if (compared.length > 0 && compared.every((key) => key.agrees)) {
         proposals.push({
           questionnaireIds: [a.questionnaireId, b.questionnaireId],
-          matchKeys: matched,
+          matchKeys: compared.map((key) => key.label),
         });
       }
     });
@@ -733,19 +725,67 @@ function proposeLinks(groups: readonly MergeGroup[], registry: FormRegistry): Li
   return proposals;
 }
 
-/** Values of one matchKey: a role present in a and another role present in b. */
+/** Whether both hold a part of one role: then they are no two halves of one questionnaire. */
+export function sharesRole(a: Questionnaire, b: Questionnaire): boolean {
+  return Object.keys(b.parts).some((role) => Object.hasOwn(a.parts, role));
+}
+
+/** A questionnaire with the form it was filled in with. */
+export interface Filled {
+  questionnaire: Questionnaire;
+  definition: FormDefinition;
+}
+
+/** One matchKey of two questionnaires: whose answers they are, a's first, and whether they agree. */
+export interface ComparedKey {
+  label: string;
+  agrees: boolean;
+  answers: [KeyAnswer, KeyAnswer];
+}
+
+export interface KeyAnswer {
+  field: FieldId;
+  value: FieldValue;
+}
+
+/**
+ * The matchKeys for which both have a part: a role present in `a` and another one present in `b`. In
+ * two versions of a form the keys of the same label are compared, each by its own version.
+ */
+export function compareMatchKeys(
+  a: Filled,
+  b: Filled,
+  same: (left: FieldValue, right: FieldValue) => boolean,
+): ComparedKey[] {
+  const oneForm = a.definition === b.definition;
+  const byLabel = new Map(oneForm ? [] : b.definition.matchKeys.map((key) => [key.label, key]));
+  return a.definition.matchKeys.flatMap((key) => {
+    const other = oneForm ? key : byLabel.get(key.label);
+    const answers = other && matchPair(key.fields, other.fields, a, b);
+    if (!answers) return [];
+    const [left, right] = answers;
+    const agrees = left.value !== null && right.value !== null && same(left.value, right.value);
+    return [{ label: key.label, agrees, answers }];
+  });
+}
+
+/** The answers of one matchKey: a role present in a and another role present in b. */
 function matchPair(
-  fields: Readonly<Record<RoleId, FieldId>>,
-  a: Questionnaire,
-  b: Questionnaire,
-): [FieldValue, FieldValue] | undefined {
-  const entries = Object.entries(fields);
-  for (const [roleA, fieldA] of entries) {
+  fieldsA: Readonly<Record<RoleId, FieldId>>,
+  fieldsB: Readonly<Record<RoleId, FieldId>>,
+  { questionnaire: a }: Filled,
+  { questionnaire: b }: Filled,
+): [KeyAnswer, KeyAnswer] | undefined {
+  for (const [roleA, fieldA] of Object.entries(fieldsA)) {
     const partA = latestSealed(a, roleA);
     if (!partA) continue;
-    for (const [roleB, fieldB] of entries) {
+    for (const [roleB, fieldB] of Object.entries(fieldsB)) {
       const partB = roleB === roleA ? undefined : latestSealed(b, roleB);
-      if (partB) return [partA.data[fieldA] ?? null, partB.data[fieldB] ?? null];
+      if (!partB) continue;
+      return [
+        { field: fieldA, value: partA.data[fieldA] ?? null },
+        { field: fieldB, value: partB.data[fieldB] ?? null },
+      ];
     }
   }
   return undefined;

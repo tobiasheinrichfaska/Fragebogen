@@ -196,6 +196,12 @@ const SCREENS: readonly Screen[] = [
     shows: title('Gehören diese Fragebögen zusammen?'),
   },
   {
+    name: 'Fehlender Teil in einem anderen Fragebogen',
+    startpunkt: 'kanzlei-zweiter-vorname',
+    go: (app) => app.locator('.join-offer summary').first().click(),
+    shows: (app) => app.getByText('Familienname verschieden: Musterfrau / Nowak').first(),
+  },
+  {
     name: 'Formular ansehen',
     startpunkt: 'kanzlei-personalfragebogen-vollstaendig',
     go: (app) => press(app, 'Formular ansehen'),
