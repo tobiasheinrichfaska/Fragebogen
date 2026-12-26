@@ -143,8 +143,9 @@ export function payrollGrid({ columns, rows }: PayrollTable, late = false): Payr
           if (own !== undefined || !usual) {
             return standing(row, id, own, own === undefined ? '' : money(own));
           }
-          const text = `wie ${usual.label}`;
-          return { text: money(usual.rate), change: { text, changed: false } };
+          const former = row.before[id];
+          const text = `wie ${usual.label}${former === undefined ? '' : `, bisher ${money(former)}`}`;
+          return { text: money(usual.rate), change: { text, changed: former !== undefined } };
         };
         return [...wage(column), { key: `${id}-satz`, label, number, unit: 'je Std.', cell }];
       });

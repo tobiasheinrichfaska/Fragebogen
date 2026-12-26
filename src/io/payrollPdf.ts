@@ -206,7 +206,7 @@ export function drawPayrollTable(
     layout.text(
       grid.compared
         ? 'Gehalt und Stundensatz verglichen mit der eingelesenen Meldung des Vormonats: unverändert, geändert, entfallen oder neu.'
-        : 'Ohne Vergleich mit dem Vormonat: Es wurde keine Meldung des Vormonats eingelesen.',
+        : 'Ohne Vergleich mit dem Vormonat: Gehälter und Stundensätze einer früheren Meldung liegen hier nicht vor.',
       { size: HEAD, color: MUTED, gap: 6 },
     );
   }

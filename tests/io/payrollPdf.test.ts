@@ -10,7 +10,7 @@ import { keepForPdfa } from '../support/pdfaOut';
 import { CREATED, FONTS } from '../support/pdfLongValues';
 import { note, QUESTIONNAIRE_ID } from '../support/sample';
 
-const form = formVersion('lohnmeldung', '0.2.0');
+const form = formVersion('lohnmeldung', '1.0.0');
 const START = join(
   __dirname,
   '../../manual_tests/startpunkte/monatsmeldung-november-unterschrieben.json',
@@ -87,7 +87,7 @@ describe('the payroll table in the PDF', () => {
       'Stundenlohn (1000) 12,00 Std. 174,00 €',
       'Nachtzuschlag 25 % (1100) 2,00 Std. 7,25 €',
       'Gesamtbrutto 4.371,25 €',
-      'Es wurde keine Meldung des Vormonats eingelesen.',
+      'Gehälter und Stundensätze einer früheren Meldung liegen hier nicht vor.',
     ]) {
       expect(table?.text).toContain(text);
     }

@@ -745,7 +745,7 @@ describe.skipIf(process.env.npm_lifecycle_event === 'test:coverage')('the net it
         file.open = seed === 1 ? 'arbeitgeber' : 'person';
         everything(watch(), seal(form, file), file);
       }
-      const monthly = formVersion('lohnmeldung', '0.2.0');
+      const monthly = formVersion('lohnmeldung', '1.0.0');
       const full = { ...fullTables(monthly.definition, seeded(1), () => 3), open: 'arbeitgeber' };
       everything(watch(), seal(monthly, full), full);
       const ran = new Set<string>();

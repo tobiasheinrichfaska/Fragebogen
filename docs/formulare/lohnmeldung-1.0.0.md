@@ -5,11 +5,11 @@
 
 | Angabe | Wert |
 | --- | --- |
-| Formular | lohnmeldung, Version 0.2.0 |
-| Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
+| Formular | lohnmeldung, Version 1.0.0 |
+| Status | Veröffentlicht und eingefroren |
 | Gültigkeit | gilt für „Abrechnungsmonat“ ab 01.01.2026 |
 | Stand | zuletzt überarbeitet am 26.12.2026 um 19:16 |
-| Definition (SHA-256) | 4588e98ab7951d3dfa29ba7f3702055645b3e727d2a529bc8060a4e820fe2605 |
+| Definition (SHA-256) | 4f1b1d727c56d518c7b5c49e1e5d4e9d0afd1e6eed3b77072e3440bf63e0614d |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für die Monatsmeldung schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name mit dem Namen der meldenden Person (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Daten gemeldet hat. |
 | Empfänger | Lohnabrechnende Stelle |
@@ -79,6 +79,18 @@ Alle übrigen Angaben sind unabhängig.
 - Stand: 13.11.2026
 
 > Für Minijobs (nicht im Privathaushalt) und in den Branchen nach § 2a SchwarzArbG müssen Beginn, Ende und Dauer der täglichen Arbeitszeit spätestens bis zum siebten Tag nach dem Arbeitstag aufgezeichnet und zwei Jahre aufbewahrt werden (§ 17 MiLoG). Arbeitszeit über acht Stunden je Werktag ist immer aufzuzeichnen (§ 16 Abs. 2 ArbZG); nach der Rechtsprechung des Bundesarbeitsgerichts ist die gesamte Arbeitszeit aller Beschäftigten zu erfassen (Beschluss vom 13.09.2022 – 1 ABR 22/21). Diese Meldung ersetzt die Aufzeichnungen nicht.
+
+### Datenschutz
+
+- Kenntnisnahme durch: Arbeitgeber
+- Art: wird in der App gelesen und bestätigt
+- Stand: 26.12.2026
+
+> Die Meldung enthält Angaben über Ihre Beschäftigten, auch Krankheitstage. Verantwortlich dafür ist der Arbeitgeber; er gibt sie an die lohnabrechnende Stelle, damit Lohnsteuer und Sozialversicherungsbeiträge richtig abgerechnet werden (Art. 6 Abs. 1 Buchst. b und c, für Krankheitstage Art. 9 Abs. 2 Buchst. b DSGVO). Tragen Sie bitte nur ein, was für die Abrechnung nötig ist, und schützen Sie die PDF oder den Link beim Versand am besten mit einem Kennwort; die App bietet es an.
+>
+> Ihre eigenen Kontaktdaten dienen den Rückfragen zu dieser Meldung. Dafür haben Sie die Rechte nach Art. 15 bis 18 und 77 DSGVO und, soweit die Verarbeitung auf einem Vertrag mit Ihnen beruht, das Recht, die von Ihnen bereitgestellten Angaben in einem gängigen, maschinenlesbaren Format zu erhalten (Art. 20 DSGVO).
+>
+> Diese App versendet nichts; die Angaben verlassen das Gerät nur als Datei oder als Link, die Sie selbst weitergeben. Damit eine versehentliche Unterbrechung nichts kostet, merkt sich die Online-Fassung einen angefangenen Fragebogen im Browser dieses Geräts – bis Sie eine PDF oder einen Zwischenstand speichern oder den Fragebogen schließen oder verwerfen; sonst wird er nach 7 Tagen beim nächsten Öffnen gelöscht. Beim Aufruf der Seite verarbeitet der Webserver wie bei jeder Website technische Zugriffsdaten (siehe Datenschutzerklärung der Website).
 
 ## Verknüpfung der Teile
 

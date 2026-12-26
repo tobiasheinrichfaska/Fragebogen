@@ -167,7 +167,9 @@ describe('part 3: texts of the drafts and the Dienstwagen', () => {
   });
 
   it('B22: Monatsmeldung names eight hours a working day (§ 16 Abs. 2, § 3 ArbZG)', () => {
-    expect(text('lohnmeldung', '0.2.0')).toContain('Arbeitszeit über acht Stunden je Werktag');
+    expect(JSON.stringify(load(FORMS_DIR, 'lohnmeldung', '1.0.0').definition)).toContain(
+      'Arbeitszeit über acht Stunden je Werktag',
+    );
   });
 
   it('B18: one word for the link that keeps the master data', () => {

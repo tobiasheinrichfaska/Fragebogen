@@ -11,10 +11,12 @@ import {
   activeInfoBlocks,
   fieldLabelIn,
   fieldsById,
+  fieldsOfRole,
   infoBlocksOfRole,
   roleLabel,
   sealableData,
 } from './form';
+import { awaitsMonth } from './payrollTable';
 import type { RegisteredForm } from './formRegistry';
 import {
   fieldsOnPage,
@@ -401,6 +403,25 @@ const preselectedIn = (questionnaire: Questionnaire, role: RoleId): Set<FieldId>
     ),
   );
 
+/**
+ * What somebody still has to look at: the preselected questions and, of a monthly report that holds only
+ * what last month's gave, the month and the table. They count as answers, but nobody has said anything
+ * about this month yet (review 2026-12-26: „Weiter“ passed the table without a word).
+ */
+function proposedIn(session: Session, questionnaire: Questionnaire, role: RoleId): Set<FieldId> {
+  const data = currentPart(questionnaire, role)?.data ?? {};
+  return new Set([
+    ...preselectedIn(questionnaire, role),
+    ...fieldsOfRole(session.form.definition, role).flatMap((field) =>
+      field.type === 'payrollTable' &&
+      field.supplements === undefined &&
+      awaitsMonth(data[field.id])
+        ? [...(field.monthFrom === undefined ? [] : [field.monthFrom]), field.id]
+        : [],
+    ),
+  ]);
+}
+
 const withUnseen = (session: Session, role: RoleId, ids: Iterable<FieldId>): Session => ({
   ...session,
   unseen: { ...session.unseen, [role]: [...ids] },
@@ -411,7 +432,7 @@ function unseenNow(session: Session): Set<FieldId> {
   const { role } = session;
   if (role === undefined) return new Set();
   // One the person has answered since is no preselection any more.
-  const preselected = preselectedIn(session.questionnaire, role);
+  const preselected = proposedIn(session, session.questionnaire, role);
   return new Set((session.unseen?.[role] ?? []).filter((id) => preselected.has(id)));
 }
 
@@ -423,7 +444,7 @@ function unseenNow(session: Session): Set<FieldId> {
 function withNewPresets(before: Session, after: Session, role: RoleId): Session {
   const was = currentPart(before.questionnaire, role)?.data ?? {};
   const now = currentPart(after.questionnaire, role)?.data ?? {};
-  const fresh = [...preselectedIn(after.questionnaire, role)].filter(
+  const fresh = [...proposedIn(after, after.questionnaire, role)].filter(
     (id) => canonicalize(was[id] ?? null) !== canonicalize(now[id] ?? null),
   );
   return fresh.length === 0
@@ -436,7 +457,8 @@ function withNewPresets(before: Session, after: Session, role: RoleId): Session 
  * of this questionnaire may hold them as such („Vorlage erstellen“, Tobias 2026-12-26).
  */
 export function neverShown(session: Session, role: RoleId): ReadonlySet<FieldId> {
-  return unseenNow({ ...withKnownUnseen(session, role), role });
+  const unseen = unseenNow({ ...withKnownUnseen(session, role), role });
+  return new Set([...preselectedIn(session.questionnaire, role)].filter((id) => unseen.has(id)));
 }
 
 /** The questions before a step. */
@@ -457,7 +479,7 @@ function withKnownUnseen(session: Session, role: RoleId): Session {
   if (session.unseen?.[role] !== undefined) return session;
   const entered = { ...session, role };
   const steps = askedSteps(entered);
-  const preselected = preselectedIn(session.questionnaire, role);
+  const preselected = proposedIn(session, session.questionnaire, role);
   const passed = questionsBefore(
     steps,
     resumeStep(steps, unconfirmedNotices(entered), preselected).key,

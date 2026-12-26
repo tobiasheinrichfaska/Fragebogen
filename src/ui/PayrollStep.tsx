@@ -13,6 +13,7 @@ import {
   cellWay,
   changeRow,
   columnInUse,
+  holdsLastMonth,
   draftCells,
   draftOf,
   hasPeople,
@@ -248,6 +249,13 @@ export function PayrollStep({
             }
             onChange={(next) => change({ ...draft, columns: next })}
             onRemove={(column) => {
+              if (field.supplements === undefined && holdsLastMonth(draft, column.id)) {
+                refuse(
+                  `In der Spalte „${column.label}“ stand im Vormonat etwas. Bitte lassen Sie sie stehen und die Felder leer: Dann erfährt die lohnabrechnende Stelle, dass es entfällt. Im nächsten Monat lässt sie sich entfernen.`,
+                  PAYROLL_KEYS.column(column.id, 'label'),
+                );
+                return false;
+              }
               if (
                 columnInUse(draft, column.id) &&
                 !confirm(
