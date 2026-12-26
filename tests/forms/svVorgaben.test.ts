@@ -1125,7 +1125,7 @@ describe('a one-off payment in a job of less than twelve months', () => {
     ],
   });
   const until = (bis: string): Answers => ({ agBefristet: true, agBefristetBis: bis });
-  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0'].map((version) =>
+  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0'].map((version) =>
     formVersion('personalfragebogen', version),
   );
 
@@ -1224,7 +1224,7 @@ describe('two short-term jobs that are subject to insurance together', () => {
 
 // Audit 2026-12-24: proposals that rested on something not looked at stood without „prüfen“.
 describe('gaps that left a proposal without a check', () => {
-  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0'].map((version) =>
+  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0'].map((version) =>
     formVersion('personalfragebogen', version),
   );
   const eachForm = it.each(FORMS.map((form) => [form.definition.version, form] as const));

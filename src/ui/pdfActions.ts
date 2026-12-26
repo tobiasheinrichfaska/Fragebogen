@@ -101,7 +101,7 @@ export async function createPdf(
         file,
         tone: 'success',
         text: forFiling
-          ? `PDF „${result.fileName}“ erstellt${result.complete ? ': vollständig' : ''} – zur Ablage in der Personalakte.`
+          ? `PDF „${result.fileName}“ erstellt${result.complete ? ': vollständig' : ''} – zur Ablage.`
           : result.complete
             ? `PDF „${result.fileName}“ erstellt${result.protected ? ', mit Kennwort geschützt' : ''}: vollständig. Bitte geben Sie die Datei selbst weiter – an: ${session.form.definition.recipient.label}.${result.protected ? PASSWORD_APART : ''}`
             : result.protected

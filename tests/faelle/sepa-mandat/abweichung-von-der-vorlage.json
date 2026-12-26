@@ -1,0 +1,149 @@
+{
+  "titel": "SEPA-Mandat: Angaben zum Konto, die im Teil der Kanzlei anders stehen",
+  "herkunft": {
+    "befund": "2026-12-25",
+    "grundlage": "Prüfung der App: Der Hinweis sagt nur, was war – vorbelegt ist, was schon dastand"
+  },
+  "fassungen": {
+    "ab": "1.1.0"
+  },
+  "vorlagen": {
+    "Kanzlei": {
+      "rolle": "kanzlei",
+      "antworten": {
+        "glaeubigerName": "Beispiel Kanzlei",
+        "mandantName": "Erika Musterfrau"
+      }
+    },
+    "Kontoinhaberin": {
+      "rolle": "kontoinhaber",
+      "antworten": {
+        "mandatKontoinhaberArt": "identisch",
+        "anschriftAusland": false,
+        "kontoinhaberStrasse": "Musterstraße 5",
+        "postleitzahl": "12345",
+        "kontoinhaberOrt": "Musterstadt",
+        "unterzeichnerName": "Erika Musterfrau",
+        "unterschriftOrt": "Musterstadt",
+        "unterschriftDatum": "2026-01-02"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "SM-VOR-01",
+      "titel": "Kontoinhaberin unterschreibt zuerst, die Kanzlei nennt danach eine andere IBAN",
+      "sachverhalt": "Vorbelegt und geändert hat hier niemand etwas.",
+      "reihenfolge": ["kontoinhaber", "kanzlei"],
+      "antworten": {
+        "kontoinhaber": {
+          "wie": "Kontoinhaberin",
+          "antworten": {
+            "zahlungsempfaenger": "Beispiel Kanzlei",
+            "vertragMit": "Erika Musterfrau",
+            "iban": "DE02120300000000202051"
+          }
+        },
+        "kanzlei": {
+          "wie": "Kanzlei",
+          "antworten": {
+            "kontoVorab": ["bankverbindung"],
+            "khIban": "DE89370400440532013000"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fromRole:iban": {
+            "nennt": ["weicht ab", "ohne diese Angabe abgeschlossen"],
+            "nenntNicht": ["geändert", "vorbelegt"]
+          }
+        }
+      }
+    },
+    {
+      "id": "SM-VOR-02",
+      "titel": "Abweichende Kontoinhaberin zuerst, die Kanzlei lässt „identisch“ stehen",
+      "sachverhalt": "Das „identisch“ im Teil der Kanzlei kam erst später.",
+      "reihenfolge": ["kontoinhaber", "kanzlei"],
+      "antworten": {
+        "kontoinhaber": {
+          "wie": "Kontoinhaberin",
+          "antworten": {
+            "zahlungsempfaenger": "Beispiel Kanzlei",
+            "vertragMit": "Erika Musterfrau",
+            "iban": "DE02120300000000202051",
+            "mandatKontoinhaberArt": "abweichend",
+            "kontoinhaberName": "Max Mustermann"
+          }
+        },
+        "kanzlei": {
+          "wie": "Kanzlei",
+          "antworten": {}
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fromRole:mandatKontoinhaberArt": {
+            "nennt": ["weicht ab"],
+            "nenntNicht": ["geändert", "vorbelegt"]
+          }
+        }
+      }
+    },
+    {
+      "id": "SM-VOR-03",
+      "titel": "Kanzlei zuerst, die Kontoinhaberin ändert die vorbelegte IBAN",
+      "sachverhalt": "Hier war die IBAN wirklich vorbelegt.",
+      "reihenfolge": ["kanzlei", "kontoinhaber"],
+      "antworten": {
+        "kanzlei": {
+          "wie": "Kanzlei",
+          "antworten": {
+            "kontoVorab": ["bankverbindung"],
+            "khIban": "DE89370400440532013000"
+          }
+        },
+        "kontoinhaber": {
+          "wie": "Kontoinhaberin",
+          "antworten": {
+            "iban": "DE02120300000000202051"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fromRole:iban": {
+            "nennt": ["geändert", "vorbelegt"]
+          }
+        }
+      }
+    },
+    {
+      "id": "SM-VOR-04",
+      "titel": "Beide nennen dieselbe IBAN, gleich in welcher Reihenfolge",
+      "sachverhalt": "Es gibt nichts zu klären.",
+      "reihenfolge": ["kontoinhaber", "kanzlei"],
+      "antworten": {
+        "kontoinhaber": {
+          "wie": "Kontoinhaberin",
+          "antworten": {
+            "zahlungsempfaenger": "Beispiel Kanzlei",
+            "vertragMit": "Erika Musterfrau",
+            "iban": "DE89370400440532013000"
+          }
+        },
+        "kanzlei": {
+          "wie": "Kanzlei",
+          "antworten": {
+            "kontoVorab": ["bankverbindung"],
+            "khIban": "DE89370400440532013000"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["fromRole:iban"]
+      }
+    }
+  ]
+}

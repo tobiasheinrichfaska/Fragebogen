@@ -45,7 +45,7 @@ import {
   masterDataRolesText,
 } from '../../src/logic/masterData';
 import { canonicalize } from '../../src/logic/jcs';
-import { buildLugImport } from '../../src/logic/lugImport';
+import { answersBeside, buildLugImport } from '../../src/logic/lugImport';
 import { fragmentOf, parseMasterDataFragment } from '../../src/logic/masterDataLink';
 import type { Questionnaire } from '../../src/logic/model';
 import { printedNotices, shadedRoleLabels } from '../../src/logic/pdfContent';
@@ -75,6 +75,7 @@ import {
   markSaved,
   nextStep,
   noticeFromSummary,
+  passingWarnings,
   previousStep,
   quickAnswer,
   reopen,
@@ -486,6 +487,7 @@ export function interview(watch: Watch, session: Session, file: Crafted): void {
       const editing = answer(editFromSummary(at, id), id, 'x');
       if (editing.ok) nextStep(editing.session);
     });
+    watch.run('Weiter an einer Vorbelegung', () => passingWarnings(at, id));
   }
   // These do not look at the answer: one of an ordinary question and the last one say it all.
   for (const id of new Set([asked[0], asked.at(-1)])) {
@@ -692,7 +694,13 @@ export function handOver(watch: Watch, questionnaire: Questionnaire, form: Regis
     for (const mode of EMPLOYEE_MODES) {
       const inputs =
         mode === 'neu' ? {} : Object.fromEntries((mapping.inputs ?? []).map(({ id }) => [id, '1']));
-      const entries = { mandant: '1', employeeNumber: '1', mode, inputs };
+      const beside = watch.run(`Eingaben der Übergabe: ${mode}`, () =>
+        answersBeside(questionnaire, definition, mapping),
+      );
+      const typed = Object.fromEntries(
+        Object.entries(inputs).map(([id, text]) => [id, { text, beside: beside?.[id] ?? '' }]),
+      );
+      const entries = { mandant: '1', employeeNumber: '1', mode, inputs: typed };
       watch.screen(`Übergabe an die Lohnabrechnung: ${mode}`, LugExport, {
         questionnaire,
         definition,

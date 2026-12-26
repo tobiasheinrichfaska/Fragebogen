@@ -9,7 +9,7 @@ import type {
   FieldValue,
   FormDefinition,
 } from '../logic/model';
-import { stepHalfSteps } from '../logic/normalize';
+import { excessLength, stepHalfSteps } from '../logic/normalize';
 import { caretAfterTyping, TYPED_MASKS, typedText } from '../logic/typing';
 import { ISSUE_MESSAGES } from '../logic/issues';
 import {
@@ -239,8 +239,6 @@ export function FieldInput({
     autoCorrect: 'off',
     'aria-labelledby': `${id}-label`,
     ...invalid,
-    // The length limit is enforced while typing; normalisation refuses longer text from elsewhere.
-    ...(field.maxLength === undefined ? {} : { maxLength: field.maxLength }),
     onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const typed = event.target.value;
       const shown = typedText(field.type, typed);
@@ -248,7 +246,22 @@ export function FieldInput({
       onText(shown);
     },
   };
-  if (field.multiline) return <textarea {...common} rows={4} />;
+  // No HTML maxlength: the browser cuts a longer text off without a word, and half a name was signed (audit
+  // 2026-12-25). The whole text stays, this line says so at once, and „Weiter“ refuses it.
+  const excess = errorId === undefined ? excessLength(field, text) : 0;
+  const tooLong = excess > 0 && (
+    <p className="warning-text" role="status">
+      Zu lang: höchstens {field.maxLength} Zeichen, bitte um {excess} kürzen.
+    </p>
+  );
+  if (field.multiline) {
+    return (
+      <>
+        <textarea {...common} rows={4} />
+        {tooLong}
+      </>
+    );
+  }
   if (field.textFormat === 'halbeSchritte') {
     return (
       <div className="stepper">
@@ -301,7 +314,14 @@ export function FieldInput({
       }}
     />
   );
-  if (TYPED_MASKS[field.type] === undefined) return input;
+  if (TYPED_MASKS[field.type] === undefined) {
+    return (
+      <>
+        {input}
+        {tooLong}
+      </>
+    );
+  }
   return (
     <DateEntry field={field} text={text} onText={onText}>
       {input}

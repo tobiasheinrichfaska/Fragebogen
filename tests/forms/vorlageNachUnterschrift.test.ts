@@ -167,7 +167,7 @@ it('cuts and counts the texts of a crafted form', () => {
 // Agreed (Tobias 2026-11-05): the SEPA-Mandat is complete with or without the Mandatsreferenz, which the
 // Kanzlei may add later; the creditor's address is no message to the account holder either.
 describe('SEPA-Mandat: data the Kanzlei adds later is no such text', () => {
-  it.each(['1.1.0', '1.2.0', '1.3.0'])(
+  it.each(['1.1.0', '1.2.0', '1.3.0', '1.4.0'])(
     '%s has no free text of the Kanzlei for the holder',
     (version) => {
       const { sections, roles } = formVersion('sepa-mandat', version).definition;

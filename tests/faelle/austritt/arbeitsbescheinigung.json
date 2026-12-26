@@ -499,6 +499,30 @@
       "erwartet": {
         "gefragt": ["agAbmahnung"]
       }
+    },
+    {
+      "id": "AU-AB-19",
+      "titel": "Aufhebungsvertrag per E-Mail",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 623, § 126 Abs. 5, § 127a BGB"
+      },
+      "sachverhalt": "Ohne Schriftform ist er unwirksam. Ein gerichtlicher Vergleich würde genügen, das muss der Hinweis sagen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agAufhebungsvertragForm": "anders"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "aufhebungNichtSchriftlich": {
+            "nennt": ["Papier", "gerichtlichen Vergleich"]
+          }
+        }
+      }
     }
   ]
 }

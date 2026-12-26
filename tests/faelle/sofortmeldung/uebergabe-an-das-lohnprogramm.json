@@ -1,0 +1,22 @@
+{
+  "titel": "Sofortmeldung: Übergabe an das Lohnprogramm",
+  "herkunft": { "befund": "2026-12-26" },
+  "fassungen": { "ab": "0.2.0" },
+  "faelle": [
+    {
+      "id": "SM-UEB-01",
+      "titel": "Nur der Teil des Arbeitgebers liegt vor",
+      "sachverhalt": "Niemand hat Geburtsland und Staatsangehörigkeit genannt. Die Datei schreibt sie nicht und sagt, dass der Teil der Person fehlt.",
+      "antworten": {
+        "arbeitgeber": { "antworten": { "agBeschaeftigungsbeginn": "2026-03-02" } }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "vorhanden" },
+          "schreibtNicht": ["000", "D", "Deutschland"],
+          "nennt": ["Der Teil „Beschäftigte Person“ fehlt"]
+        }
+      }
+    }
+  ]
+}

@@ -599,7 +599,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
   // Audit 2026-12-25: 1.4.0 asks for the wage tax of a Werkstudent job and of an internship
   // nobody prescribes too; the mapping read it only for a Minijob, an Aushilfe or an open kind.
   it('names the flat tax and its shifting in a Werkstudent job and a voluntary internship', () => {
-    const target = formVersion('personalfragebogen', '1.4.0');
+    const target = formVersion('personalfragebogen', '1.5.0');
     const mapping = mappings.find((m) => mappingFor(m, target.definition)) as ExportMapping;
     const employer = {
       agPersonalnummer: '42',

@@ -8,10 +8,10 @@
 | Formular | austritt, Version 0.1.0 |
 | Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
 | Gültigkeit | gilt für „Ende des Arbeitsverhältnisses“ ab 01.01.2026 |
-| Stand | zuletzt überarbeitet am 25.12.2026 um 16:36 |
-| Definition (SHA-256) | 24c871053b98a5187e7b2b071a5dbf765bf753a85c50b72214cab0fe22e2a2d7 |
+| Stand | zuletzt überarbeitet am 26.12.2026 um 02:02 |
+| Definition (SHA-256) | af0b8f347a6cff597f64906fd4577ff72499c4e52a2ac8d0f9afe0cd0c1b5468 |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
-| Warum die Unterschrift in der App genügt | Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht. |
+| Warum die Unterschrift in der App genügt | Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Eine Kündigung braucht dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB), ein Aufhebungsvertrag ebenso oder einen gerichtlichen Vergleich (§ 127a BGB); dafür genügt diese Unterschrift nicht. |
 | Empfänger | Lohnabrechnende Stelle |
 
 ## Rollen
@@ -76,7 +76,7 @@
 | Feld | Zuständig | Art | Eingabe möglich | Pflicht | Zweck |
 | --- | --- | --- | --- | --- | --- |
 | Aufhebungsvertrag geschlossen am (agAufhebungsvertragAm)<br>Frage: An welchem Tag wurde der Aufhebungsvertrag geschlossen?<br>Hilfe: Der Tag, an dem beide Seiten unterschrieben hatten. | Arbeitgeber | Datum | erst wenn bei „Art des Endes“ „Aufhebungsvertrag (Ende im Einvernehmen)“ gewählt ist<br>Warum: Nur bei einem Aufhebungsvertrag. | Pflicht | Arbeitsbescheinigung (§ 312 SGB III): Tag des Aufhebungsvertrags; Ruhen des Arbeitslosengelds (§ 158 Abs. 1 S. 2 SGB III) |
-| Form des Aufhebungsvertrags (agAufhebungsvertragForm)<br>Frage: In welcher Form wurde der Aufhebungsvertrag geschlossen?<br>Hilfe: Auch ein Aufhebungsvertrag ist nur auf Papier mit den eigenhändigen Unterschriften beider Seiten wirksam (§ 623 BGB). Ist das nicht so, sprechen Sie bitte vor der Abrechnung mit Ihrer lohnabrechnenden Stelle. | Arbeitgeber | Auswahl: Auf Papier, von beiden Seiten eigenhändig unterschrieben, Anders, z. B. per E-Mail, als Scan, elektronisch signiert oder mündlich | erst wenn bei „Art des Endes“ „Aufhebungsvertrag (Ende im Einvernehmen)“ gewählt ist<br>Warum: Nur bei einem Aufhebungsvertrag; er bedarf der Schriftform (§ 623 BGB). | Pflicht | Wirksamkeit des Aufhebungsvertrags (§ 623 BGB) |
+| Form des Aufhebungsvertrags (agAufhebungsvertragForm)<br>Frage: In welcher Form wurde der Aufhebungsvertrag geschlossen?<br>Hilfe: Auch ein Aufhebungsvertrag ist nur auf Papier mit den eigenhändigen Unterschriften beider Seiten wirksam (§ 623 BGB); ein gerichtlicher Vergleich genügt auch (§ 127a BGB). Ist das nicht so, sprechen Sie bitte vor der Abrechnung mit Ihrer lohnabrechnenden Stelle. | Arbeitgeber | Auswahl: Auf Papier, von beiden Seiten eigenhändig unterschrieben, oder in einem gerichtlichen Vergleich, Anders, z. B. per E-Mail, als Scan, elektronisch signiert oder mündlich | erst wenn bei „Art des Endes“ „Aufhebungsvertrag (Ende im Einvernehmen)“ gewählt ist<br>Warum: Nur bei einem Aufhebungsvertrag; er bedarf der Schriftform (§ 623 BGB). | Pflicht | Wirksamkeit des Aufhebungsvertrags (§ 623 BGB) |
 
 ### 6. Weitere Vereinbarungen über das Ende
 
@@ -283,11 +283,11 @@ Alle übrigen Angaben sind unabhängig.
 
 - Kenntnisnahme durch: Arbeitgeber
 - Art: wird in der App gelesen und bestätigt
-- Stand: 03.11.2026
+- Stand: 26.12.2026
 - Nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ oder „Kündigung durch die beschäftigte Person“ oder „Aufhebungsvertrag (Ende im Einvernehmen)“ gewählt ist
 - Warum: Die Schriftform des § 623 BGB gilt für die Kündigung und den Aufhebungsvertrag, nicht für ein Ende durch Befristung, Ausbildung, Gesetz oder Tod (Audit 2026-11-15).
 
-> Eine Kündigung und ein Aufhebungsvertrag sind nur auf Papier mit eigenhändiger Unterschrift wirksam (§ 623 BGB). E-Mail, Fax, ein eingescanntes Schreiben, eine Nachricht im Messenger und jede elektronische Signatur genügen nicht – auch nicht, wenn die beschäftigte Person kündigt. Fehlt diese Form, besteht das Arbeitsverhältnis fort, und der Lohn ist weiter zu zahlen. Dieser Fragebogen und die Unterschrift in der App ersetzen die Kündigung nicht.
+> Eine Kündigung und ein Aufhebungsvertrag sind nur auf Papier mit eigenhändiger Unterschrift wirksam (§ 623 BGB); beim Aufhebungsvertrag genügt auch ein gerichtlicher Vergleich (§ 127a BGB). E-Mail, Fax, ein eingescanntes Schreiben, eine Nachricht im Messenger und jede elektronische Signatur genügen nicht – auch nicht, wenn die beschäftigte Person kündigt. Fehlt diese Form, besteht das Arbeitsverhältnis fort, und der Lohn ist weiter zu zahlen. Dieser Fragebogen und die Unterschrift in der App ersetzen die Kündigung nicht.
 >
 > Das ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.
 
@@ -378,7 +378,7 @@ Keine.
 Nur Hinweise: Sie blockieren nichts und werden nicht unterschrieben. Sie erscheinen bei der Zusammenführung, sobald alle genannten Teile vorliegen.
 
 - „Die Kündigung wurde nicht auf Papier mit eigenhändiger Unterschrift erklärt. Ohne Schriftform ist sie unwirksam, und das Arbeitsverhältnis besteht fort. Vor der Abmeldung mit dem Arbeitgeber klären.“ – wenn bei „Form der Kündigung“ „Anders, z. B. per E-Mail, Fax, Messenger, als Scan, elektronisch signiert oder mündlich“ gewählt ist (§ 623 BGB)
-- „Der Aufhebungsvertrag wurde nicht auf Papier mit den eigenhändigen Unterschriften beider Seiten geschlossen. Ohne Schriftform ist er unwirksam, und das Arbeitsverhältnis besteht fort. Vor der Abmeldung mit dem Arbeitgeber klären.“ – wenn bei „Form des Aufhebungsvertrags“ „Anders, z. B. per E-Mail, als Scan, elektronisch signiert oder mündlich“ gewählt ist (§ 623 BGB)
+- „Der Aufhebungsvertrag wurde weder auf Papier mit den eigenhändigen Unterschriften beider Seiten noch in einem gerichtlichen Vergleich geschlossen. Ohne diese Form ist er unwirksam, und das Arbeitsverhältnis besteht fort. Vor der Abmeldung mit dem Arbeitgeber klären.“ – wenn bei „Form des Aufhebungsvertrags“ „Anders, z. B. per E-Mail, als Scan, elektronisch signiert oder mündlich“ gewählt ist (§ 623, § 126 Abs. 5, § 127a BGB)
 - „Die Befristung wurde weder schriftlich noch – bei einem Ende mit der Regelaltersgrenze – in Textform vereinbart; dann gilt das Arbeitsverhältnis in der Regel als unbefristet, wenn die Person innerhalb von drei Wochen nach dem vereinbarten Ende klagt. Das Ende mit dem Arbeitgeber klären.“ – wenn bei „Art des Endes“ „Ende einer Befristung (das Datum ist erreicht oder der Zweck erfüllt)“ gewählt ist und bei „Befristung schriftlich vereinbart“ „Nein“ gewählt ist (§ 14 Abs. 4, §§ 16, 17 TzBfG; § 41 Abs. 3 SGB VI)
 - „Die Altersgrenze wurde nur in Textform vereinbart, der Vertrag aber vor dem 01.01.2025 geschlossen. Textform genügt erst für Vereinbarungen seit dem 01.01.2025; wurde die Altersgrenze schon vorher vereinbart, war Schriftform nötig. Das Ende mit dem Arbeitgeber klären.“ – wenn bei „Art des Endes“ „Ende einer Befristung (das Datum ist erreicht oder der Zweck erfüllt)“ gewählt ist und bei „Befristung schriftlich vereinbart“ „Nur in Textform, etwa per E-Mail – das Arbeitsverhältnis endet mit dem Erreichen der Regelaltersgrenze“ gewählt ist und „Befristeter Vertrag geschlossen am“ am oder vor dem 31.12.2024 liegt (§ 41 Abs. 3 SGB VI; § 14 Abs. 4 TzBfG)
 - „Das Kündigungsschreiben ist später datiert als sein Zugang. Daten prüfen.“ – wenn „Datum des Kündigungsschreibens“ nach „Zugang der Kündigung“ liegt
@@ -488,7 +488,7 @@ Grundlage: BEA-Datensatz, Datenbaustein DBKE (Feld SAW); Vordruck Nr. 54 und 55
 
 ## Rechtliche Hinweise
 
-- Die Unterschrift in dieser App ist eine einfache elektronische Signatur (Art. 3 Nr. 10 eIDAS-Verordnung). Sie genügt für diese Mitteilung an die lohnabrechnende Stelle, nicht für eine Kündigung oder einen Aufhebungsvertrag; beide bedürfen der Schriftform (§ 623 BGB).
+- Die Unterschrift in dieser App ist eine einfache elektronische Signatur (Art. 3 Nr. 10 eIDAS-Verordnung). Sie genügt für diese Mitteilung an die lohnabrechnende Stelle, nicht für eine Kündigung oder einen Aufhebungsvertrag; beide bedürfen der Schriftform (§ 623 BGB), beim Aufhebungsvertrag genügt auch ein gerichtlicher Vergleich (§ 127a BGB).
 - Der Fragebogen ersetzt keine Rechtsberatung und prüft nicht, ob eine Kündigung, eine Befristung oder ein Aufhebungsvertrag wirksam ist.
 - Die Angaben dienen der Abmeldung zur Sozialversicherung (§ 28a SGB IV), der Mitteilung des Endes an das Bundeszentralamt für Steuern (§ 39e Abs. 4 EStG), der Arbeitsbescheinigung (§§ 312, 313a SGB III), der Urlaubsbescheinigung (§ 6 Abs. 2 BUrlG) und der letzten Abrechnung. Die beschäftigte Person erhält von der Agentur für Arbeit einen Nachweis über die bescheinigten Angaben (§ 313a Abs. 1 SGB III).
 - Fehlzeiten, Entgelte und Sozialversicherungsdaten der letzten Jahre nimmt die lohnabrechnende Stelle aus der Lohnabrechnung. Der Fragebogen fragt weder nach Gesundheit oder Schwangerschaft noch nach einer Schwerbehinderung oder den Gründen eines besonderen Kündigungsschutzes.

@@ -331,7 +331,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 20 Abs. 1 Satz 1 BEEG; Rundschreiben Übergangsbereich, Tz. 4.3.6.1"
       },
-      "sachverhalt": "Zum Vergleich mit der ruhenden Ausbildung: Bei einer Arbeitnehmerin kommt derselbe Vorschlag heraus.",
+      "sachverhalt": "Zum Vergleich mit der ruhenden Ausbildung: Bei einer Arbeitnehmerin kommen dieselbe Personengruppe und dieselben Beitragsgruppen heraus, der Übergangsbereich gilt aber (1).",
       "antworten": {
         "person": {
           "wie": "Aushilfe, Arbeitnehmerin",
@@ -353,6 +353,10 @@
           "beitragsgruppen": {
             "wert": "3111",
             "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
           }
         }
       }
@@ -402,7 +406,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 20 Abs. 1 Satz 1 BEEG; Rundschreiben Übergangsbereich, Tz. 4.3.6.1"
       },
-      "sachverhalt": "Zum Vergleich mit der ruhenden Ausbildung: Bei einer Arbeitnehmerin kommt derselbe Vorschlag heraus.",
+      "sachverhalt": "Zum Vergleich mit der ruhenden Ausbildung: Bei einer Arbeitnehmerin kommen dieselbe Personengruppe und dieselben Beitragsgruppen heraus, der Übergangsbereich gilt aber (1).",
       "antworten": {
         "person": {
           "wie": "Aushilfe, Arbeitnehmerin",
@@ -423,6 +427,9 @@
           "beitragsgruppen": {
             "wert": "3111",
             "pruefen": true
+          },
+          "uebergangsbereich": {
+            "wert": "1"
           }
         }
       }

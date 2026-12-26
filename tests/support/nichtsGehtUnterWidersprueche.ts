@@ -139,6 +139,17 @@ const CHILD_ABROAD: Answers = {
   ],
 };
 
+const bavContract = (bavBeitrag: string, bavZuschuss: string) => [
+  { rowId: 'r1', bavWeg: 'direktversicherung', bavBeitrag, bavZuschuss },
+];
+const VWL = {
+  agVwl: true,
+  agVwlInstitut: 'Musterbank',
+  agVwlVertrag: '4711',
+  agVwlSeit: '2026-03',
+  agVwlIban: 'DE89370400440532013000',
+};
+
 export const PERSONALFRAGEBOGEN: Contradiction[] = [
   // Requests and waivers on paper (§ 6 Abs. 1b, § 5 Abs. 4 S. 2 SGB VI)
   pf('exemption wanted, no request', 'minijob', /Befreiungsantrag/, [
@@ -462,6 +473,28 @@ export const PERSONALFRAGEBOGEN: Contradiction[] = [
     [{}, { agSchwerbehinderung: 'schwerbehindert', agGdb: '60', agSbGueltigAb: '2020-01-01' }],
   ),
   // Two answers of the employer
+  // Audit 2026-12-26: a share above its whole amount, and more hours than the stated days have.
+  pf(
+    'bAV subsidy above the whole contribution',
+    'feste',
+    /Zuschuss des Arbeitgebers ist höher/,
+    [{}, { agBav: 'beides', agBavVertraege: bavContract('100.00', '200.00') }],
+    [{}, { agBav: 'beides', agBavVertraege: bavContract('300.00', '200.00') }],
+  ),
+  pf(
+    "employer's share of the VL above the whole savings rate",
+    'feste',
+    /Anteil des Arbeitgebers ist höher/,
+    [{}, { ...VWL, agVwlArbeitgeber: '40.00', agVwlSparrate: '26.00' }],
+    [{}, { ...VWL, agVwlArbeitgeber: '26.00', agVwlSparrate: '40.00' }],
+  ),
+  pf(
+    '40 hours a week on one day',
+    'feste',
+    /Stunden passen nicht in die angegebenen Arbeitstage/,
+    [{}, { agArbeitszeitform: 'vollzeit', agWochenstunden: '40.00', agArbeitstageProWoche: '1.0' }],
+    [{}, { agArbeitszeitform: 'vollzeit', agWochenstunden: '40.00', agArbeitstageProWoche: '5.0' }],
+  ),
   pf('severely disabled with a degree of 30', 'feste', /Grad der Behinderung/, [
     {},
     { agSchwerbehinderung: 'schwerbehindert', agGdb: '30' },
@@ -711,6 +744,10 @@ export const OTHER_FORMS: Readonly<Record<string, Contradiction[]>> = {
       { iban: 'AT611904300234573201', bic: 'BNPAFRPP' },
       { iban: 'AT611904300234573201', bic: 'BKAUATWW' },
     ),
+    mandate('direct debit from an account outside SEPA', /SEPA-Raum/, {
+      iban: 'TR330006100519786457841326',
+      bic: 'TGBATRIS',
+    }),
   ],
   steuerfreigabe: [
     consent('the client restricts the consent', /Einschränkung/, {

@@ -302,9 +302,9 @@ function begonnen(form: RegisteredForm): Questionnaire {
 
 /**
  * The answers put straight into the two drafts, as they are stored: a hundred times faster than answering
- * question by question. `beantwortet` proves on a sample that the app takes and asks every one of them.
+ * question by question; `dazu`: further answers of the employer. `beantwortet` proves on a sample that the app takes and asks every one of them.
  */
-export function fragebogen(fall: Fall, form: RegisteredForm): Questionnaire {
+export function fragebogen(fall: Fall, form: RegisteredForm, dazu: Answers = {}): Questionnaire {
   const q = begonnen(form);
   const mit = (role: string, angaben: Answers) =>
     (q.parts[role] ?? []).map((part) => ({
@@ -321,7 +321,7 @@ export function fragebogen(fall: Fall, form: RegisteredForm): Questionnaire {
     parts: {
       ...q.parts,
       person: mit('person', angabenDerPerson(fall)),
-      arbeitgeber: mit('arbeitgeber', angabenDesArbeitgebers(fall)),
+      arbeitgeber: mit('arbeitgeber', { ...angabenDesArbeitgebers(fall), ...dazu }),
     },
   };
 }

@@ -74,8 +74,9 @@ Gut 70 % des komprimierten Blocks entfallen auf **Unterschriftsstriche (2,0 kB)*
 (2,0 kB)**. Zwei Maßnahmen bringen den Beispielbogen voraussichtlich auf **eine** Datenseite:
 
 - Striche delta-kodiert und kompakt speichern, statt als JSON-Zahlenarrays.
-- Feld-Hashes auf 64 Bit kürzen. Die Integrität sichert der 256-Bit-`contentHash`; die Feld-Hashes
-  dienen nur dazu, geänderte Felder zu benennen.
+- Feld-Hashes auf 64 Bit kürzen. Sie benennen geänderte Felder. (Berichtigt am 26.12.2026: Sie sind
+  auch das Einzige, was einen Wert an das Siegel bindet, also mit 64 Bit – der 256-Bit-`contentHash`
+  deckt die Feld-Hashes, nicht die Werte.)
 
 ## Offene Gegenproben – verschoben und anders abgebildet (Stand 29.10.2026)
 

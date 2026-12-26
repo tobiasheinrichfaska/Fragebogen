@@ -4,7 +4,7 @@
 // and what was saved. After every step the two must agree; a difference ends the walk as a `Breach`.
 // What must hold comes from CLAUDE.md (Data Model, Known Limitations) and from what a person may
 // expect, not from what the functions return.
-import { activeExclusions } from '../../src/logic/hints';
+import { activeExclusions, hintFields } from '../../src/logic/hints';
 import { displayValue } from '../../src/logic/display';
 import { compareVersions, registryOf, type RegisteredForm } from '../../src/logic/formRegistry';
 import { buildPackage, packageText } from '../../src/logic/dataPackage';
@@ -126,8 +126,10 @@ export type Event =
   | 'merged'
   | 'version chosen'
   | 'choice still holds'
+  | 'choices contradict'
   | 'taken over'
   | 'resumed'
+  | 'hint while filling'
   | 'filled by the link'
   | 'joined';
 
@@ -207,6 +209,12 @@ export class Walk {
   private broughtIn = false;
   /** Steps shown since the role was entered fresh, while only „Weiter“ and „Zurück“ were used. */
   private shown: Set<string> | undefined;
+  /** Per role the steps of the open draft that stood on the screen. */
+  private readonly seen = new Map<string, Set<string>>();
+  /** Roles whose person went past questions on purpose: to the summary or the next missing one. */
+  private readonly jumped = new Set<string>();
+  /** Roles whose draft took answers over; a file of it does not say which questions nobody has seen. */
+  private readonly takenInto = new Set<string>();
   /** While changing an answer from the summary: the steps there were before, and those shown since. */
   private change:
     { field: string; value: string; before: Set<string>; shown: Set<string> } | undefined;
@@ -411,6 +419,7 @@ export class Walk {
       return;
     }
     if (!same) this.firmData(what);
+    Walk.of(this.seen, s.role).add(s.stepKey ?? '');
     this.shown?.add(s.stepKey ?? '');
     this.change?.shown.add(s.stepKey ?? '');
   }
@@ -629,7 +638,34 @@ export class Walk {
       Walk.of(this.emptied, this.role).add(id);
     }
     for (const line of result.warnings) this.noteRefused(line);
-    return this.result(result, what, { targets: [id] }, { field, entry });
+    const taken = this.result(result, what, { targets: [id] }, { field, entry });
+    this.nothingToCome(result.warnings, id);
+    return taken;
+  }
+
+  /** A hint while filling in speaks only once every question it reads has been on the screen. */
+  private nothingToCome(warnings: readonly string[], id: string) {
+    const { shown } = this;
+    if (!shown) return;
+    const said = (this.def.checkHints ?? []).filter(
+      (hint) =>
+        hint.showWhileFilling === true && warnings.some((line) => line.startsWith(hint.message)),
+    );
+    if (said.length === 0) return;
+    const asked = device.stepsFor(this.session);
+    for (const hint of said) {
+      const read = hintFields(hint);
+      const ahead = asked.find(
+        (step) => step.kind === 'question' && read.includes(step.fieldId) && !shown.has(step.key),
+      );
+      if (ahead)
+        this.fail(
+          'Hinweis kommt zu früh',
+          hint.id,
+          `nach „${this.label(id)}“, dabei kommt ${ahead.key} erst noch`,
+        );
+    }
+    this.count('hint while filling');
   }
 
   /** „Feld: Grund“ of a link value the form refused. */
@@ -1041,6 +1077,7 @@ export class Walk {
   }
 
   private toSummary() {
+    this.jumped.add(this.role);
     this.shown = undefined;
     this.change = undefined;
     this.move(device.goTo(this.session, 'summary'), 'Zur Zusammenfassung');
@@ -1051,6 +1088,7 @@ export class Walk {
   private toMissing() {
     const choice = device.nextChoice(this.session);
     if (!choice.skip) return;
+    this.jumped.add(this.role);
     this.shown = undefined;
     const from = this.session.stepKey;
     this.move(device.skipToMissing(this.session), 'Zur nächsten fehlenden Angabe');
@@ -1178,11 +1216,36 @@ export class Walk {
           `auf ${this.session.stepKey ?? ''} statt ${first ?? ''}`,
         );
       this.shown = new Set([this.session.stepKey ?? '']);
-    }
+    } else if (done) this.nothingPassedOver(role);
     return done;
   }
 
+  /** „Weitermachen“ goes on behind no preselected question that nobody has seen. */
+  private nothingPassedOver(role: string) {
+    if (this.jumped.has(role)) return;
+    const steps = device.stepsFor(this.session);
+    const at = steps.findIndex((step) => step.key === this.session.stepKey);
+    const preset = book.draftOf(this.q, role)?.preset ?? {};
+    const passed = steps
+      .slice(0, at)
+      .find(
+        (step) =>
+          step.kind === 'question' &&
+          preset[step.fieldId] === 'initial' &&
+          !Walk.of(this.seen, role).has(step.key),
+      );
+    if (passed)
+      this.fail(
+        'Vorbelegung nie gezeigt',
+        passed.key,
+        `${role} geht weiter auf ${this.session.stepKey ?? ''}, ${passed.key} sah noch niemand`,
+      );
+  }
+
   private fresh(role: string) {
+    this.seen.set(role, new Set());
+    this.jumped.delete(role);
+    this.takenInto.delete(role);
     this.answers.set(role, new Set());
     this.emptiedBefore.set(role, new Set(this.emptied.get(role)));
   }
@@ -1616,6 +1679,7 @@ export class Walk {
       if (canon(kept) !== canon([...(file.confirmed.get(role) ?? [])].sort()))
         this.fail('Bestätigung verändert', role, `${what}: ${kept}`);
     }
+    this.takenInto.forEach((role) => this.jumped.add(role));
     this.emptied = new Map();
     this.emptiedBefore.clear();
     this.broughtIn = true;
@@ -1830,6 +1894,7 @@ export class Walk {
             Walk.of(this.answers, role).add(id);
         }
       }
+      if (draft) this.takenInto.add(role);
       const notices = result.session.acknowledged[role] ?? [];
       const confirmed = Walk.of(this.confirmed, role);
       notices.forEach((id) => confirmed.add(id));
@@ -2118,14 +2183,25 @@ export class Walk {
     const among = [result, ...files];
     const inbox = this.inboxOf(among.map((file, i) => ({ file, name: `Datei ${i}.pdf` })));
     const [group] = mergeInbox(inbox, registryOf([this.world.form])).groups;
-    for (const [role, { head }] of settled) {
+    // An older merged file with another choice is among them: the rule then asks (`expected`), and as
+    // long as one role is asked about, the group has no merged questionnaire to compare the others with.
+    const contested = [...settled.keys()].filter((role) => {
       const made = among.flatMap((f) => (f.carries?.choices ?? []).filter((c) => c.role === role));
-      // An older merged file with another choice is among them: the rule then asks (`expected`).
-      if (new Set(made.map((c) => c.contentHash)).size > 1) continue;
-      const { holds } = this.expected(among, role, this.versionsAmong(among, role));
+      return new Set(made.map((c) => c.contentHash)).size > 1;
+    });
+    for (const [role, { head }] of settled) {
+      const { ask, holds } = this.expected(among, role, this.versionsAmong(among, role));
+      const clash = group?.conflicts.find((c) => c.role === role);
+      if (contested.includes(role)) {
+        const asked = (clash?.candidates ?? []).map((c) => c.contentHash).sort();
+        if (canon(asked) !== canon([...ask].sort()))
+          this.fail('Fassungen verwechselt', role, `noch einmal gelesen: zur Wahl ${asked}`);
+        this.count('choices contradict');
+        continue;
+      }
       if (holds !== head.hash) throw new Error(`the book forgets its own choice for ${role}`);
       const now = group?.questionnaire && book.sealedOf(group.questionnaire, role);
-      if (now?.seal?.contentHash !== head.hash)
+      if (clash || (contested.length === 0 && now?.seal?.contentHash !== head.hash))
         this.fail(
           'schon Entschiedenes wird wieder gefragt',
           role,

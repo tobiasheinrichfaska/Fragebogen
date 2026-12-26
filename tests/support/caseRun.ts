@@ -8,7 +8,7 @@ import { fieldsById, missingRequired, sealableData, visibility } from '../../src
 import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
 import { activeExclusions, checkHints, type HintResult } from '../../src/logic/hints';
 import { canonicalize } from '../../src/logic/jcs';
-import { buildLugImport } from '../../src/logic/lugImport';
+import { buildLugImport, NOT_WRITTEN } from '../../src/logic/lugImport';
 import type { FieldDefinition, Questionnaire, Seal } from '../../src/logic/model';
 import {
   adoptFromOtherRoles,
@@ -207,9 +207,13 @@ function handOverProblems(
       !sheet.some(
         (row) =>
           row.value === wert &&
+          row.note?.endsWith(NOT_WRITTEN) !== true &&
           (maske === undefined || row.mask === maske) &&
           (feld === undefined || row.field === feld),
       ),
+  );
+  const unwanted = (wanted.schreibtNicht ?? []).filter((wert) =>
+    sheet.some((row) => row.value === wert),
   );
   const remarks = [
     ...problems,
@@ -221,6 +225,7 @@ function handOverProblems(
     ...rows.map(({ wert, maske, feld }) =>
       ['the hand-over does not write', maske, feld, `„${wert}“`].filter(Boolean).join(' '),
     ),
+    ...unwanted.map((wert) => `the hand-over writes „${wert}“`),
     ...wordProblems('the hand-over', remarks.filter(Boolean).join(' '), wanted),
   ];
 }

@@ -447,7 +447,7 @@ describe('the PDF of a crafted file', () => {
   it(
     'of a real form with full tables and odd answers',
     async () => {
-      const form = formVersion('personalfragebogen', '1.4.0');
+      const form = formVersion('personalfragebogen', '1.5.0');
       const { sealed } = seal(form, fullTables(form.definition, seeded(5)));
       expect(await written(sealed, form)).toBeLessThan(BUDGET_MS * SLOWNESS * 10);
       expect(await sheet(sealed, form)).toBeLessThan(BUDGET_MS * SLOWNESS * 5);

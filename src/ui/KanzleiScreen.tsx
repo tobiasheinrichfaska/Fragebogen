@@ -1,6 +1,6 @@
 // Station Kanzlei (step 9): read many files at once, see them grouped by questionnaire, decide what
 // the app must not decide itself (which questionnaires belong together, which version counts),
-// see contradictions and gaps, and write the merged result — PDF for the Personalakte, JSON for
+// see contradictions and gaps, and write the merged result — PDF for the files, JSON for
 // the next run. All rules are in logic/kanzlei.ts and logic/merge.ts.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { APP_VERSION } from '../appInfo';
@@ -569,9 +569,7 @@ export function KanzleiScreen({
                   aria-disabled={writing !== undefined}
                   onClick={() => void write(group, 'pdf')}
                 >
-                  {writing === group.questionnaireId
-                    ? 'PDF wird erstellt …'
-                    : 'PDF für die Personalakte'}
+                  {writing === group.questionnaireId ? 'PDF wird erstellt …' : 'PDF zur Ablage'}
                 </button>
               </div>
             )}
@@ -634,8 +632,8 @@ function ConflictView({
             <tr>
               <th>Angabe</th>
               {/* The version's own number, as the note after the choice names it. */}
-              {conflict.candidates.map((candidate) => (
-                <th key={candidate.contentHash}>
+              {conflict.candidates.map((candidate, i) => (
+                <th key={i}>
                   Fassung {candidate.version}: {PART_STATUS[candidate.status]} am{' '}
                   {formatLocalDateTime(candidate.signedAtLocal)}
                   <span className="muted"> aus {candidate.sources.map(fileName).join(', ')}</span>
@@ -650,9 +648,7 @@ function ConflictView({
                 <tr key={row.fieldId}>
                   <th scope="row">{fieldLabelIn(fields, row.fieldId)}</th>
                   {row.values.map((value, i) => (
-                    <td key={conflict.candidates[i]?.contentHash ?? i}>
-                      {field ? displayValue(field, value) : JSON.stringify(value)}
-                    </td>
+                    <td key={i}>{field ? displayValue(field, value) : JSON.stringify(value)}</td>
                   ))}
                 </tr>
               );

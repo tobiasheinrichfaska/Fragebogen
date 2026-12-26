@@ -9,6 +9,7 @@ import {
   definitionFiles,
   DRAFTS_DIR,
   FORMS_DIR,
+  newestPublished,
   readJson,
   registeredFrom,
 } from '../support/formFiles';
@@ -18,6 +19,10 @@ const load = (dir: string, id: string, version: string): RegisteredForm =>
 const DRAFTS = definitionFiles(DRAFTS_DIR)
   .filter((f) => f.file.endsWith('.json'))
   .map((f) => registeredFrom(readJson(f.path)).definition);
+/** The newest published version of every form. */
+const NEWEST = [...new Set(definitionFiles(FORMS_DIR).map((f) => f.folder))].map(
+  (id) => newestPublished(id).definition,
+);
 const help = (definition: FormDefinition, id: string) =>
   definition.sections.flatMap((s) => s.fields).find((f) => f.id === id)?.help ?? '';
 const notice = (definition: FormDefinition, id: string) =>
@@ -52,15 +57,25 @@ describe('B1: privacy notices tell of the browser memory of the hosted app', () 
   );
 
   // Tobias 2026-12-25: the app deletes it when it is opened again, not after 7 days by itself. The
-  // published versions keep „höchstens 7 Tage“ until their next one.
-  it.each(DRAFTS.map((d) => [`${d.id} ${d.version}`, d] as const))(
-    'the draft %s promises the deletion only for the next opening after 7 days',
+  // versions published before that day keep „höchstens 7 Tage“; the newest ones and the drafts do not.
+  const CURRENT = [...NEWEST, ...DRAFTS].map((d) => [`${d.id} ${d.version}`, d] as const);
+  const memoryNotices = (definition: FormDefinition) =>
+    definition.infoBlocks.filter((b) => b.text.includes('merkt sich die Online-Fassung'));
+
+  it.each(CURRENT)('%s does not say „höchstens 7 Tage“', (_name, definition) => {
+    for (const { text } of definition.infoBlocks) expect(text).not.toContain('höchstens 7 Tage');
+  });
+
+  it('the newest version of every published form names the memory', () => {
+    expect(NEWEST.length).toBeGreaterThanOrEqual(5);
+    expect(NEWEST.filter((d) => memoryNotices(d).length === 0).map((d) => d.id)).toEqual([]);
+  });
+
+  it.each(CURRENT.filter(([, definition]) => memoryNotices(definition).length > 0))(
+    '%s promises the deletion only for the next opening after 7 days',
     (_name, definition) => {
-      for (const { text } of definition.infoBlocks) {
-        expect(text).not.toContain('höchstens 7 Tage');
-        if (text.includes('merkt sich die Online-Fassung')) {
-          expect(text).toContain('sonst wird er nach 7 Tagen beim nächsten Öffnen gelöscht.');
-        }
+      for (const { text } of memoryNotices(definition)) {
+        expect(text).toContain('sonst wird er nach 7 Tagen beim nächsten Öffnen gelöscht.');
       }
     },
   );

@@ -764,7 +764,7 @@ test('Kanzlei: a refused PDF says why at its button', async ({ page }, testInfo)
   await press(app, 'Fragebogen schließen');
   await press(app, 'Eingänge zusammenführen');
   await app.locator('input[type=file]').first().setInputFiles(path);
-  const pdf = app.getByRole('button', { name: 'PDF für die Personalakte' });
+  const pdf = app.getByRole('button', { name: 'PDF zur Ablage' });
   await pdf.press('Enter');
   const refusal = app
     .getByRole('alert')
@@ -791,11 +791,11 @@ test('Kanzlei: the message of a written PDF stays when another file is written',
     });
   });
   const { found, app } = await openTestApp(page, 'kanzlei-ohne-gemeinsame-id');
-  const cards = app.locator('.card').filter({ hasText: 'PDF für die Personalakte' });
+  const cards = app.locator('.card').filter({ hasText: 'PDF zur Ablage' });
   await expect(cards).toHaveCount(2);
   const made = (n: number) => cards.nth(n).locator('.banner').filter({ hasText: 'PDF „' });
   for (const n of [0, 1]) {
-    await cards.nth(n).getByRole('button', { name: 'PDF für die Personalakte' }).click();
+    await cards.nth(n).getByRole('button', { name: 'PDF zur Ablage' }).click();
     await expect(made(n)).toHaveCount(1);
   }
   await expect(made(0).getByRole('button', { name: 'Speichern' })).toBeVisible();
@@ -805,10 +805,8 @@ test('Kanzlei: the message of a written PDF stays when another file is written',
   await expect(made(1).getByRole('button', { name: 'Speichern' })).toBeVisible();
 
   // Written again, it replaces its own message; closed, only that one goes.
-  await cards.nth(1).getByRole('button', { name: 'PDF für die Personalakte' }).click();
-  await expect(
-    cards.nth(1).getByRole('button', { name: 'PDF für die Personalakte' }),
-  ).toBeEnabled();
+  await cards.nth(1).getByRole('button', { name: 'PDF zur Ablage' }).click();
+  await expect(cards.nth(1).getByRole('button', { name: 'PDF zur Ablage' })).toBeEnabled();
   await expect(made(1)).toHaveCount(1);
   await saved.getByRole('button', { name: 'Meldung schließen' }).click();
   await expect(saved).toHaveCount(0);
@@ -822,9 +820,9 @@ test('Kanzlei: the message about the PDF speaks of filing it, not of passing it 
   context,
 }, testInfo) => {
   const { found, app } = await openTestApp(page, 'kanzlei-sofortmeldung-vollstaendig');
-  await press(app, 'PDF für die Personalakte');
+  await press(app, 'PDF zur Ablage');
   const made = app.locator('.banner').filter({ hasText: 'PDF „' });
-  await expect(made).toContainText('erstellt: vollständig – zur Ablage in der Personalakte.');
+  await expect(made).toContainText('erstellt: vollständig – zur Ablage.');
   await expect(made).not.toContainText('weiter');
   await expectQuiet(page, found);
 
@@ -840,9 +838,9 @@ test('Kanzlei: the message about the PDF speaks of filing it, not of passing it 
   await press(second.app, 'Fragebogen schließen');
   await press(second.app, 'Eingänge zusammenführen');
   await second.app.locator('input[type=file]').first().setInputFiles(path);
-  await press(second.app, 'PDF für die Personalakte');
+  await press(second.app, 'PDF zur Ablage');
   const partial = second.app.locator('.banner').filter({ hasText: 'PDF „' });
-  await expect(partial).toContainText('erstellt – zur Ablage in der Personalakte.');
+  await expect(partial).toContainText('erstellt – zur Ablage.');
   await expect(partial).toContainText('Noch offen: Ein erforderlicher Teil fehlt noch.');
   await expect(partial).not.toContainText('nächste Station');
   await expectQuiet(other, second.found);

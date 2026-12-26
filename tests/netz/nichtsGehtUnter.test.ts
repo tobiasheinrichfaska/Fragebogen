@@ -15,7 +15,12 @@ import { mappingFor, parseExportMappings, type ExportMapping } from '../../src/l
 import { displayValue } from '../../src/logic/display';
 import { fieldsById, takenOverValue } from '../../src/logic/form';
 import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
-import { buildLugImport, neededInputs, type LugImport } from '../../src/logic/lugImport';
+import {
+  buildLugImport,
+  neededInputs,
+  NOT_WRITTEN,
+  type LugImport,
+} from '../../src/logic/lugImport';
 import type { FieldDefinition, FieldValue, Questionnaire } from '../../src/logic/model';
 import { optionsOf } from '../../src/logic/options';
 import {
@@ -225,11 +230,10 @@ function carries(
 }
 
 /**
- * Values the sheet shows as handed over although the file does not hold them at their place and no line
- * under "Nicht übertragen" names their field or their whole record. Only a count: no name of the
- * program's fields.
+ * Values the sheet shows as handed over although the file does not hold them at their place and nothing
+ * marks them as left out. Only a count: no name of the program's fields.
  */
-function onlyOnTheSheet({ text, sheet, problems }: LugImport): number {
+function onlyOnTheSheet({ text, sheet }: LugImport): number {
   if (text === undefined) return 0;
   const lines = text.split('\r\n').map((line) => line.split(';'));
   // The values of the file per mask, in the order of its records and fields — that of the sheet.
@@ -244,15 +248,8 @@ function onlyOnTheSheet({ text, sheet, problems }: LugImport): number {
     written.set(mask, [...(written.get(mask) ?? []), ...values]);
   }
   const reached = new Map<string, number>();
-  return sheet.filter(({ mask, field, value, problem }) => {
-    if (value === '' || problem !== undefined) return false;
-    const label = field.split(' › ')[0] ?? field;
-    const left = problems.some(
-      (line) =>
-        line.startsWith(`${mask} – ${label}`) ||
-        (line.startsWith(mask) && line.endsWith('Datensatz nicht übertragen')),
-    );
-    if (left) return false;
+  return sheet.filter(({ mask, value, problem, note }) => {
+    if (value === '' || problem !== undefined || note?.endsWith(NOT_WRITTEN)) return false;
     const at = (written.get(mask) ?? []).indexOf(value, reached.get(mask) ?? 0);
     if (at >= 0) reached.set(mask, at + 1);
     return at < 0;
@@ -497,6 +494,45 @@ describe.skipIf(!HAS_FILE)('(b) the hand-over writes an answer or names it', () 
   it('shows no value on the sheet that the file lacks', LONG, () => {
     expect(grid().onlyOnTheSheet.slice(0, 5)).toEqual([]);
   });
+  // Audit 2026-12-26: a constant stood in for the answer of a person whose part was missing. Every
+  // version, for the frozen ones have a mapping of their own.
+  const mapped = allForms.filter((form) => MAPPED.includes(form.definition.id));
+  it.each(mapped.map((form) => [versionName(form), form] as const))(
+    '%s: a part alone brings no value for another one and says which is missing',
+    (_name, form) => {
+      const { definition } = form;
+      const mapping = mappingOf(form);
+      if (mapping === undefined) throw new Error('no mapping');
+      const owner = new Map(
+        definition.sections.flatMap((s) => s.fields.map((f) => [f.id, f.role] as const)),
+      );
+      // The roles whose answers a row stands for, as the target field and its record name them.
+      const rolesAt = new Map<string, Set<string | undefined>>();
+      for (const [id, rows] of rowsOf(definition, mapping)) {
+        for (const row of rows)
+          rolesAt.set(row, (rolesAt.get(row) ?? new Set()).add(owner.get(id)));
+      }
+      const cast = definition.id === 'sofortmeldung' ? SOFORTMELDUNG : CASES.feste();
+      const { questionnaire } = fill(form, cast);
+      for (const [role, parts] of Object.entries(questionnaire.parts)) {
+        const alone = { ...questionnaire, parts: { [role]: parts } };
+        const { result: said } = handOver(alone, form, mapping);
+        const foreign = said.sheet.filter(({ mask, field, value }) => {
+          const roles = rolesAt.get(rowKey(mask, field.split(' › ')[0] ?? field));
+          return value !== '' && roles !== undefined && !roles.has(role);
+        });
+        // Only a count: no name of the program's fields.
+        expect(foreign.length, role).toBe(0);
+        const others = definition.roles.filter(
+          ({ id }) => id !== role && questionnaire.parts[id] !== undefined,
+        );
+        expect(others.length).toBeGreaterThan(0);
+        for (const { label } of others) {
+          expect(said.problems.join('\n')).toContain(`Der Teil „${label}“ fehlt`);
+        }
+      }
+    },
+  );
 });
 
 // --- (c) ------------------------------------------------------------------------------------------

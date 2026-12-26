@@ -298,17 +298,35 @@ export function initialInput(
  * Where to continue, e.g. after loading an interim state: the first open question or notice not
  * confirmed yet (`unconfirmed`), else the summary. Notices count since the audit of 2026-11-14:
  * a page before the first open question was passed over — the symptom of the bug of 2026-11-12.
+ * For the same reason the preselected questions right before it (`preselected`) come again: the draft
+ * does not say whether anyone has seen them (audit 2026-12-25). An answer or a skipped question ends
+ * the run; it was reached by passing those before it — unless it came from another file: `unseen` names
+ * the preselected questions nobody can have seen, wherever they stand before the open one.
  */
 export function resumeStep(
   steps: readonly InterviewStep[],
   unconfirmed: ReadonlySet<string> = new Set(),
+  preselected: ReadonlySet<FieldId> = new Set(),
+  unseen: ReadonlySet<FieldId> = new Set(),
 ): InterviewStep {
-  const open = steps.find(
+  const open = steps.findIndex(
     (step) =>
       (step.kind === 'question' && step.state === 'open') ||
       (step.kind === 'notice' && unconfirmed.has(step.infoBlockId)),
   );
-  return open ?? steps[steps.length - 1] ?? { kind: 'summary', key: 'summary' };
+  const end = open < 0 ? steps.length - 1 : open;
+  const passedOver = steps
+    .slice(0, Math.max(end, 0))
+    .find((step) => step.kind === 'question' && unseen.has(step.fieldId));
+  if (passedOver) return passedOver;
+  let resumed = steps[end];
+  for (let i = end - 1; i >= 0; i--) {
+    const step = steps[i];
+    if (step?.kind === 'notice') continue;
+    if (step?.kind !== 'question' || !preselected.has(step.fieldId)) break;
+    resumed = step;
+  }
+  return resumed ?? { kind: 'summary', key: 'summary' };
 }
 
 export interface InterviewProgress {

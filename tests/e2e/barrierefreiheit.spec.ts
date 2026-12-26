@@ -182,7 +182,7 @@ const SCREENS: readonly Screen[] = [
   {
     name: 'Zusammengeführt',
     startpunkt: 'kanzlei-personalfragebogen-vollstaendig',
-    shows: (app) => app.getByRole('button', { name: 'PDF für die Personalakte' }),
+    shows: (app) => app.getByRole('button', { name: 'PDF zur Ablage' }),
   },
   {
     name: 'Zwei Fassungen',

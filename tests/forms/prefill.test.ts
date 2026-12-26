@@ -15,8 +15,13 @@ import { initialInput } from '../../src/logic/interview';
 import { describePrefill, prefillFrom } from '../../src/logic/prefill';
 import {
   answer,
+  currentStep,
+  editFromSummary,
   enterRole,
+  leaveRole,
   markSaved,
+  nextStep,
+  previousStep,
   seal,
   startSession,
   stepsFor,
@@ -588,5 +593,63 @@ describe('prefillFrom — what another role has already decided', () => {
     expect(enterRole(untouched.session, 'person')).toMatchObject({
       warnings: [expect.stringContaining('anderen Station übernommen')],
     });
+  });
+});
+
+// Audit 2026-12-25: the answers taken over stand before and behind a preselected question as if someone
+// had passed it; the part opened behind it, and it was never asked.
+describe('where a part goes on after answers were taken over', () => {
+  const newest = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.4.0.json')));
+  const from = (() => {
+    const { questionnaire, form } = completeSofortmeldung();
+    return { questionnaire, form, altered: false };
+  })();
+  const employerAfter = (before = startSession(newest, OTHER_ID)) => {
+    const taken = takeOver(before, from);
+    if (!taken.ok) throw new Error(taken.message);
+    return must(enterRole(taken.session, 'arbeitgeber'));
+  };
+  const at = (session: Parameters<typeof currentStep>[0]) => currentStep(session)?.key;
+
+  it('is the preselected question nobody has seen yet, also after another interruption', () => {
+    const s = employerAfter();
+    expect(
+      presetOf(currentPart(s.questionnaire, 'arbeitgeber'), 'agBetriebsnummer'),
+    ).toBeUndefined();
+    expect(at(s)).toBe('question:agNummernVorhanden');
+    expect(at(must(enterRole(leaveRole(s), 'arbeitgeber')))).toBe('question:agNummernVorhanden');
+  });
+
+  it('is the first open question once it was passed', () => {
+    let s = employerAfter();
+    while (at(s) !== 'question:agSteuernummer') s = nextStep(s);
+    expect(at(must(enterRole(leaveRole(s), 'arbeitgeber')))).toBe('question:agSteuernummer');
+  });
+
+  // Audit 2026-12-26: left at an earlier step, every preselected question behind it came again.
+  it('stays where it was once everything was passed, also when left at an earlier step', () => {
+    const again = (s: ReturnType<typeof employerAfter>) =>
+      at(must(enterRole(leaveRole(s), 'arbeitgeber')));
+    let s = employerAfter();
+    while (at(s) !== 'question:agSteuernummer') s = nextStep(s);
+    let back = s;
+    while (at(back) !== 'question:agFirma') back = previousStep(back);
+    expect(again(back)).toBe('question:agSteuernummer');
+
+    while (at(s) !== 'summary') s = nextStep(s);
+    expect(again(s)).toBe('question:agSteuernummer');
+    expect(again(editFromSummary(s, 'agFirma'))).toBe('question:agSteuernummer');
+  });
+
+  it('asks no preselected question again that was passed before the file was read in', () => {
+    const begun = must(enterRole(startSession(newest, OTHER_ID), 'arbeitgeber'));
+    const named = must(answer(begun, 'agFirma', 'Beispiel GmbH'));
+    const numbered = must(answer(named, 'agNummernVorhanden', 'keine'));
+    // Its own answer now; what is preselected behind it is unseen still.
+    const s = employerAfter(leaveRole(numbered));
+    const steps = stepsFor(s).map((step) => step.key);
+    expect(steps.indexOf(at(s) ?? '')).toBeGreaterThan(
+      steps.indexOf('question:agNummernVorhanden'),
+    );
   });
 });

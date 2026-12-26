@@ -1246,6 +1246,8 @@ test('MT-109: a bookmark with a form begins a new questionnaire at once; without
   await expect(note(second.app, 'Stammdaten aus Ihrem Lesezeichen übernommen.')).toBeVisible();
   await expect(second.app.locator('.question input').first()).toHaveValue('Beispiel Bau GmbH');
   await step(second.app, primary(second.app));
+  // „Haben Sie schon eine Betriebsnummer?“, preselected.
+  await step(second.app, primary(second.app));
   await expect(second.app.locator('.question input').first()).toHaveValue(/^1234 ?5671$/);
   await expectQuiet(second.tab, second.found);
   await expectQuiet(page, found);

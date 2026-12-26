@@ -5,16 +5,18 @@
 // summary then reports as missing must have been shown on the way, and the chain must reach every
 // role the questionnaire needs — so a new form is covered the day it is added.
 import { fieldsById } from '../../src/logic/form';
+import type { InterviewStep } from '../../src/logic/interview';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import type { FieldDefinition, RoleDefinition } from '../../src/logic/model';
 import { normalizeFieldValue } from '../../src/logic/normalize';
-import { currentPart } from '../../src/logic/questionnaire';
+import { currentPart, presetOf } from '../../src/logic/questionnaire';
 import {
   acknowledge,
   answer,
   currentStep,
   defer,
   enterRole,
+  leaveRole,
   nextStep,
   roleStates,
   seal,
@@ -49,6 +51,8 @@ interface RoleWalk {
   unanswerable: string[];
   /** Missing at the summary although never shown on the way. */
   notShown: string[];
+  /** Preselected questions passed over when the person interrupts right before them. */
+  passedOver: string[];
   /** A special case the form is not made for (exclusion): signing is refused, as it should be. */
   specialCase?: string[];
   sealProblem?: string;
@@ -80,6 +84,18 @@ function answerQuestion(
   return { session: deferred.ok ? deferred.session : s, answered: false };
 }
 
+/**
+ * „Unterbrechen“ on a preselected question, then „Weitermachen“ (an interim file, a link and the
+ * browser memory enter the role the same way): whether that goes on behind the question.
+ */
+function passedOver(s: Session, role: string, step: InterviewStep): boolean {
+  if (step.kind !== 'question') return false;
+  if (presetOf(currentPart(s.questionnaire, role), step.fieldId) === undefined) return false;
+  const again = must(enterRole(leaveRole(s), role));
+  const keys = stepsFor(again).map((at) => at.key);
+  return keys.indexOf(again.stepKey ?? '') > keys.indexOf(step.key);
+}
+
 function walkRole(base: Session, role: RoleDefinition, strategy: Strategy, nonce: string) {
   let s = must(enterRole(base, role.id));
   const fields = fieldsById(s.form.definition);
@@ -90,11 +106,13 @@ function walkRole(base: Session, role: RoleDefinition, strategy: Strategy, nonce
     visited: [],
     unanswerable: [],
     notShown: [],
+    passedOver: [],
   };
   for (let i = 0; i < MAX_STEPS; i++) {
     const step = currentStep(s);
     if (!step || step.kind === 'summary') break;
     walk.visited.push(step.key);
+    if (passedOver(s, role.id, step)) walk.passedOver.push(step.key);
     if (step.kind === 'notice') {
       s = acknowledge(s, step.infoBlockId, true);
     } else {
@@ -176,6 +194,12 @@ describe.each(WALKS)('walking %s with „Weiter“', (_name, walk) => {
     expect(walk.roles.flatMap((r) => r.notShown.map((key) => `${r.role}: ${key}`))).toEqual([]);
   });
 
+  // Audit 2026-12-25: „Weitermachen“ opened the first question without a value; the preselected ones
+  // before it, on which special cases depend, were signed without anyone having seen them.
+  it('passes over no preselected question after an interruption', () => {
+    expect(walk.roles.flatMap((r) => r.passedOver.map((key) => `${r.role}: ${key}`))).toEqual([]);
+  });
+
   it('answers every question it is asked with an invented value', () => {
     expect(walk.roles.flatMap((r) => r.unanswerable.map((id) => `${r.role}: ${id}`))).toEqual([]);
   });
@@ -216,6 +240,7 @@ describe('who the walks play', () => {
       expect.arrayContaining([
         'personalfragebogen 1.3.0',
         'personalfragebogen 1.4.0',
+        'personalfragebogen 1.5.0',
         'sofortmeldung 1.1.0',
       ]),
     );

@@ -18,10 +18,19 @@ import {
 } from './exportMapping';
 import { fieldsById } from './form';
 import { valuesOf } from './hints';
-import { shortened, shortLabel } from './issues';
+import { firstNamed, shortened, shortLabel } from './issues';
+import { canonicalize } from './jcs';
 import type { FieldId, FormDefinition, Questionnaire } from './model';
-import { listCodesOf, listEntryOf, listOf, optionsOf } from './options';
-import { NOT_IN_FILE, payrollFactsOf, saysNothing } from './payrollFacts';
+import { listCodesOf, listEntryOf, listOf, optionsOf, startsWithNamePart } from './options';
+import {
+  BIRTH_NAME,
+  BIRTH_NAME_PARTS,
+  NOT_IN_FILE,
+  payrollFactsOf,
+  saysNothing,
+} from './payrollFacts';
+import { currentPart } from './questionnaire';
+import { roleRequirement } from './requirements';
 import { encodeWindows1252 } from './windows1252';
 
 export interface SheetRow {
@@ -93,6 +102,53 @@ export function inputText(needed: NeededInput, typed: TypedInput | undefined): s
   if (typed?.value.trim() === needed.value) return typed.text;
   const chosen = needed.input.options?.find((option) => option.value === needed.value);
   return chosen ? `${chosen.value} – ${chosen.label}` : needed.value;
+}
+
+/** What was typed for an input, and the answers it was typed for (`answersBeside`). */
+export interface EnteredInput {
+  text: string;
+  beside: string;
+}
+
+/**
+ * Per input the answers a typed value belongs to, as one text: those shown next to it and next to the
+ * other inputs of its target field – the KK-Nr. belongs to the insurer shown at the Betriebsnummer.
+ */
+export function answersBeside(
+  questionnaire: Questionnaire,
+  definition: FormDefinition,
+  mapping: ExportMapping,
+): Record<string, string> {
+  const { valueOf } = valuesOf(questionnaire, definition);
+  const fields = mapping.records.flatMap((record) =>
+    record.fields.map((field) => new Set(field.values.flatMap(inputIdsOf))),
+  );
+  const shownAt = new Map((mapping.inputs ?? []).map((input) => [input.id, input.context ?? []]));
+  return Object.fromEntries(
+    [...shownAt.keys()].map((id) => {
+      const together = new Set([
+        id,
+        ...fields.filter((ids) => ids.has(id)).flatMap((ids) => [...ids]),
+      ]);
+      const shown = [...together].sort().flatMap((one) => shownAt.get(one) ?? []);
+      return [id, canonicalize(shown.map(valueOf))];
+    }),
+  );
+}
+
+/**
+ * The typed inputs that still count: once a newer version changed the answers a value was typed for,
+ * it is asked anew – the old insurer's number went out with the new one's (audit 2026-12-26).
+ */
+export function inputsInUse(
+  entered: Readonly<Record<string, EnteredInput>>,
+  beside: Readonly<Record<string, string>>,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(entered).flatMap(([id, typed]) =>
+      typed.beside === beside[id] ? [[id, typed.text]] : [],
+    ),
+  );
 }
 
 const baseName = (name: string) => {
@@ -270,7 +326,12 @@ function resolverFor(
     if (value.derivation !== undefined && text.includes('?')) {
       return { problem: `Vorschlag „${text}“ ist noch offen` };
     }
-    const note = entryFor(value.notes, text) ?? value.note ?? found.note;
+    const nameParts = value.field === BIRTH_NAME && startsWithNamePart(text);
+    const note =
+      entryFor(value.notes, text) ??
+      value.note ??
+      found.note ??
+      (nameParts ? BIRTH_NAME_PARTS : undefined);
     text = entryFor(value.spelling, text) ?? text;
     if (value.map) {
       const mapped = entryFor(value.map, text);
@@ -361,6 +422,28 @@ function neededBy(
 }
 
 const CHECK_NOTE = 'Vorschlag – bitte prüfen';
+/** At a value of the sheet that the file does not hold, because its field or record stays out. */
+export const NOT_WRITTEN = 'nicht übertragen';
+
+/**
+ * The parts the form needs and nobody has completed: their questions are unanswered, and the file says
+ * nothing about them (audit 2026-12-26). The merge leaves drafts out, so an open part counts as missing
+ * at the Kanzlei.
+ */
+function partsMissing(questionnaire: Questionnaire, definition: FormDefinition): string[] {
+  const missing = definition.roles.filter(
+    (role) =>
+      role.prefills !== true &&
+      currentPart(questionnaire, role.id) === undefined &&
+      roleRequirement(definition, questionnaire, role).required,
+  );
+  return firstNamed(
+    missing.map(
+      ({ label }) =>
+        `Der Teil „${shortLabel(label)}“ fehlt – seine Angaben stehen nicht in der Datei.`,
+    ),
+  );
+}
 
 const NUMBER_MESSAGES: Readonly<
   Record<LugImport['employee']['source'], (number: string) => string>
@@ -403,11 +486,11 @@ export function employeeQuestion(
   employee: LugImport['employee'],
   mode: EmployeeMode,
 ): string {
-  const who = [employee.name, employee.firstName].filter(Boolean).join(', ') || 'diese Person';
+  const name = [employee.name, employee.firstName].filter(Boolean).join(', ');
   const source = employee.source === 'form' ? 'aus dem Fragebogen' : 'eingetragen';
   return mode === 'neu'
-    ? `Mitarbeiternummer ${employee.number} (${source}): Ist sie in ${title} beim Mandanten ${mandant} noch frei? Die Datei legt ${who} unter dieser Nummer neu an.`
-    : `Gehört die Mitarbeiternummer ${employee.number} (${source}) in ${title} beim Mandanten ${mandant} zu ${who}${employee.start ? `, Eintritt ${employee.start}` : ''}? Die Datei überschreibt die Stammdaten dieses Mitarbeiters mit den Angaben des Fragebogens.`;
+    ? `Mitarbeiternummer ${employee.number} (${source}): Ist sie in ${title} beim Mandanten ${mandant} noch frei? Die Datei legt ${name || 'diese Person'} unter dieser Nummer neu an.`
+    : `Gehört die Mitarbeiternummer ${employee.number} (${source}) in ${title} beim Mandanten ${mandant} zu ${name || 'dieser Person'}${employee.start ? `, Eintritt ${employee.start}` : ''}? Die Datei überschreibt die Stammdaten dieses Mitarbeiters mit den Angaben des Fragebogens.`;
 }
 
 export function buildLugImport(
@@ -422,8 +505,15 @@ export function buildLugImport(
   const handled = new Set<FieldId>();
 
   const sheet: SheetRow[] = [];
-  const problems: string[] = [];
+  const problems = partsMissing(questionnaire, definition);
   const notes: string[] = [];
+  /** Marks the values from this row on as not in the file: they stay on the sheet to be typed. */
+  const leaveOut = (from: number) => {
+    for (const row of sheet.slice(from)) {
+      if (row.value === '' || row.note?.endsWith(NOT_WRITTEN)) continue;
+      row.note = row.note === undefined ? NOT_WRITTEN : `${row.note} · ${NOT_WRITTEN}`;
+    }
+  };
   const doubtful = new Map<string, string>();
   const records: { mask: string; fields: ExportField[]; written: string[]; notes: string[] }[] = [];
   for (const record of mapping.records) {
@@ -438,6 +528,7 @@ export function buildLugImport(
       problems.push(`${record.mask} – ${labels}: ${state.conflict} – Datensatz nicht übertragen`);
       continue;
     }
+    const recordAt = sheet.length;
     const used: ExportField[] = [];
     const written: string[] = [];
     const recordNotes: string[] = [];
@@ -445,6 +536,7 @@ export function buildLugImport(
     // of the record (e.g. the wage type): without it the record must not be written at all.
     let missingKey: { label: string; input: boolean } | undefined;
     for (const field of record.fields) {
+      const fieldAt = sheet.length;
       const subs = subFields(field.name);
       const results = field.values.map((value): Resolved => {
         const result = writable(resolve(value));
@@ -497,6 +589,7 @@ export function buildLugImport(
         continue;
       }
       if (missing.length > 0) {
+        leaveOut(fieldAt);
         problems.push(
           `${record.mask} – ${label}: „${missing.join('“, „')}“ oben eintragen – nicht übertragen`,
         );
@@ -504,6 +597,7 @@ export function buildLugImport(
       }
       // A field is written only complete; a combination with a gap stays out (the sheet shows why).
       if (results.some((r) => 'problem' in r)) {
+        leaveOut(fieldAt);
         // The problem names one sub-field; its neighbours (e.g. the tax class) stay out with it.
         if (core.some((r) => 'text' in r)) {
           problems.push(`${record.mask} – ${label}: unvollständig, nicht übertragen`);
@@ -516,6 +610,7 @@ export function buildLugImport(
         return result && 'empty' in result && value.optional !== true ? [{ value, i }] : [];
       });
       if (gaps.length > 0) {
+        leaveOut(fieldAt);
         // Nothing is missing in the questionnaire where only the Kanzlei knows the rest.
         const own = gaps.every(({ value }) => value.blank)
           ? `„${gaps.map(({ i }) => subs[i] ?? label).join('“, „')}“ selbst erfassen –`
@@ -528,6 +623,7 @@ export function buildLugImport(
       recordNotes.push(...fieldNotes);
     }
     if (missingKey !== undefined) {
+      leaveOut(recordAt);
       problems.push(
         missingKey.input
           ? `${record.mask}: „${missingKey.label}“ oben eintragen – Datensatz nicht übertragen`

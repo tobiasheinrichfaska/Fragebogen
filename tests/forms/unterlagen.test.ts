@@ -125,8 +125,8 @@ describe('Personalfragebogen 1.3.0: the waiver of the pension exemption', () => 
 
 // Audit 2026-12-24: hidden from ordinary employees, who are never asked about earlier jobs of the
 // year — the people whose certificates matter for one-off payments (§ 39b Abs. 3 S. 2 EStG).
-describe('Personalfragebogen 1.4.0: the certificates of earlier employers this year', () => {
-  const { definition: draft } = formVersion('personalfragebogen', '1.4.0');
+describe('Personalfragebogen 1.5.0: the certificates of earlier employers this year', () => {
+  const { definition: draft } = formVersion('personalfragebogen', '1.5.0');
   const documents = draft.sections
     .flatMap((s) => s.fields)
     .find((f) => f.id === 'agUnterlagen') as FieldDefinition;

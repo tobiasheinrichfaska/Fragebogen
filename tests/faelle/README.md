@@ -85,18 +85,18 @@ Passende Datei suchen oder eine neue anlegen (Name klein, mit Bindestrichen). Zu
 
 Nur, worum es im Fall geht – mindestens eines:
 
-| Schlüssel                   | Bedeutung                                                                                                                                                                      |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `vorschlaege`               | je Vorschlag `wert` („?“ = offene Stelle) oder `stand` (`ausgeschlossen`, `unvollstaendig`, `keiner`; `offen` = die App selbst schreibt „?“), `pruefen`, `nennt`, `nenntNicht` |
-| `begruendung`               | Worte in der Begründung aller Vorschläge zusammen: `nennt`, `nenntNicht`                                                                                                       |
-| `selten`                    | ob „Seltene Fallkonstellation – prüfen“ erscheint                                                                                                                              |
-| `hinweise`, `keineHinweise` | Prüfhinweise, die erscheinen müssen (`true` oder Worte) oder nicht dürfen (`["*"]` = keine weiteren)                                                                           |
-| `ausschluesse`              | genau diese Ausschlüsse, `{}` = keiner                                                                                                                                         |
-| `fehlend`, `nichtFehlend`   | Pflichtangaben, die noch fehlen oder nicht fehlen                                                                                                                              |
-| `gefragt`, `nichtGefragt`   | Fragen, die gestellt oder nicht gestellt werden                                                                                                                                |
-| `abgelehnt`                 | Antworten, die das Formular ablehnt, mit Worten der Meldung                                                                                                                    |
-| `widersprueche`             | genau diese Widersprüche zwischen den Teilen, `[]` = keiner                                                                                                                    |
-| `lohnuebergabe`             | `angaben` der Kanzlei, was die Datei `schreibt`, was sie `nennt`; braucht die lokale Zuordnung, sonst wird der Fall als übersprungen gemeldet                                  |
+| Schlüssel                   | Bedeutung                                                                                                                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vorschlaege`               | je Vorschlag `wert` („?“ = offene Stelle) oder `stand` (`ausgeschlossen`, `unvollstaendig`, `keiner`; `offen` = die App selbst schreibt „?“), `pruefen`, `nennt`, `nenntNicht`            |
+| `begruendung`               | Worte in der Begründung aller Vorschläge zusammen: `nennt`, `nenntNicht`                                                                                                                  |
+| `selten`                    | ob „Seltene Fallkonstellation – prüfen“ erscheint                                                                                                                                         |
+| `hinweise`, `keineHinweise` | Prüfhinweise, die erscheinen müssen (`true` oder Worte) oder nicht dürfen (`["*"]` = keine weiteren)                                                                                      |
+| `ausschluesse`              | genau diese Ausschlüsse, `{}` = keiner                                                                                                                                                    |
+| `fehlend`, `nichtFehlend`   | Pflichtangaben, die noch fehlen oder nicht fehlen                                                                                                                                         |
+| `gefragt`, `nichtGefragt`   | Fragen, die gestellt oder nicht gestellt werden                                                                                                                                           |
+| `abgelehnt`                 | Antworten, die das Formular ablehnt, mit Worten der Meldung                                                                                                                               |
+| `widersprueche`             | genau diese Widersprüche zwischen den Teilen, `[]` = keiner                                                                                                                               |
+| `lohnuebergabe`             | `angaben` der Kanzlei, was die Datei `schreibt` oder nicht schreiben darf (`schreibtNicht`), was sie `nennt`; braucht die lokale Zuordnung, sonst wird der Fall als übersprungen gemeldet |
 
 `frueher` am Fall hält fest, was eine ältere, eingefrorene Fassung falsch macht: `fassungen`, `fehler`
 (ein Satz) und `erwartet`. Namen von Masken und Feldern des Lohnprogramms stehen nur in Dateien

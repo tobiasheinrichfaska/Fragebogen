@@ -90,6 +90,7 @@ Irre führen würde. Das Ergebnis ist ein JSON nach dem Schema unten.
   Windows, an dem du stehen bleibst, oder sie löschen Daten:
   - „Alle Daten auf diesem Gerät löschen“
   - „Fragebogen verwerfen“
+  - „Entwurf verwerfen“ (in der Übersicht neben „Weitermachen“)
   - „Löschen“ im Kasten „Angefangener Fragebogen gefunden“
   - „Teilen“
   - „Datei öffnen …“ und jede andere Dateiauswahl

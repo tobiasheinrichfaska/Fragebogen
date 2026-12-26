@@ -211,4 +211,19 @@ describe('progressLine', () => {
   it('says nothing is missing once the summary can be signed', () => {
     expect(progressLine(progress(36, 41), true)).toBe('alle nötigen Angaben vorhanden');
   });
+
+  it('resumes at the preselected questions right before the open one, never at an answer', () => {
+    const q = set(start(), { nachname: 'Musterfrau', geburtsdatum: '17.05.1990' });
+    const list = steps(q);
+    const at = (...ids: string[]) => resumeStep(list, new Set(), new Set(ids)).key;
+    expect(at()).toBe('question:steuerId');
+    expect(at('geburtsdatum')).toBe('question:geburtsdatum');
+    expect(at('nachname', 'geburtsdatum')).toBe('question:nachname');
+    // An answer stands between them: this one was passed.
+    expect(at('nachname')).toBe('question:steuerId');
+    // Unless nobody can have seen it.
+    expect(resumeStep(list, new Set(), new Set(['nachname']), new Set(['nachname'])).key).toBe(
+      'question:nachname',
+    );
+  });
 });

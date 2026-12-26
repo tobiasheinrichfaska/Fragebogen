@@ -3,15 +3,19 @@
 // Kanzlei's reading never stuck on "Wird gelesen …", repeated lines of a message all shown. Rendered
 // to markup or read from the source; the screens themselves are in tests/e2e.
 import { readFileSync } from 'node:fs';
-import { createElement } from 'react';
+import { createElement, type ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import type { FieldDefinition } from '../../src/logic/model';
 import type { MasterDataEntry } from '../../src/logic/masterDataCatalog';
+import { normalizeRows } from '../../src/logic/normalize';
 import { createQuestionnaire, currentPart } from '../../src/logic/questionnaire';
 import { answer, enterRole, startSession, stepsFor, type Session } from '../../src/logic/session';
 import { copyFeedback, keyedLines, rowAfterRemoval, typedSince } from '../../src/ui/fieldKinds';
+import { FieldInput } from '../../src/ui/FieldInput';
 import { InterviewScreen } from '../../src/ui/InterviewScreen';
 import { EntryInput } from '../../src/ui/MasterDataLinkForm';
 import { unreadableFile } from '../../src/ui/pdfActions';
+import { ResumeOffer } from '../../src/ui/ResumeOffer';
 import { TableStep } from '../../src/ui/TableStep';
 import { TransferLinkSection } from '../../src/ui/TransferLinkSection';
 import { registeredFrom } from '../support/formFiles';
@@ -51,7 +55,7 @@ describe('copy feedback (finding 4)', () => {
 
 // Audit 2026-12-25: with every part done the link still went to „die Person, die als Nächstes ausfüllt“.
 describe('whom a link to pass on is for', () => {
-  const markup = (recipient: string | undefined) =>
+  const markup = (recipient: string | undefined, interim = false) =>
     renderToStaticMarkup(
       createElement(TransferLinkSection, {
         transfer: {
@@ -59,7 +63,7 @@ describe('whom a link to pass on is for', () => {
           url: 'https://fragebogen.test/#x',
           base: 'https://fragebogen.test/',
           questionnaire: createQuestionnaire(QUESTIONNAIRE_ID, tableForm()),
-          interim: false,
+          interim,
         },
         recipient,
         choice: undefined,
@@ -72,6 +76,36 @@ describe('whom a link to pass on is for', () => {
     expect(markup(undefined)).toContain('nur an die Person, die als Nächstes ausfüllt.');
     expect(markup('Lohnabrechnende Stelle')).toContain('nur an: Lohnabrechnende Stelle.');
     expect(markup('Lohnabrechnende Stelle')).not.toContain('als Nächstes');
+  });
+
+  // Audit 2026-12-25: „… unterschrieben ist damit noch nichts“ stood right under a signature just given.
+  it('says of an interim state what stays open and what is done, true for both', () => {
+    const text = markup(undefined, true);
+    expect(text).not.toContain('noch nichts');
+    expect(text).toContain('abgeschlossene und unterschriebene Teile gehen unverändert mit');
+  });
+});
+
+// Audit 2026-12-25: nothing is kept while the offer is open (resumeAction), and nobody said so; the
+// questionnaire begun below it was lost with the tab.
+describe('the offer of an interrupted questionnaire', () => {
+  const markup = (otherOpen: boolean) =>
+    renderToStaticMarkup(
+      createElement(ResumeOffer, {
+        record: {
+          title: 'Test',
+          savedAt: '2026-12-24T10:00:00.000Z',
+        } as ComponentProps<typeof ResumeOffer>['record'],
+        otherOpen,
+        onContinue: noop,
+        onDelete: noop,
+      }),
+    );
+
+  it('says that another questionnaire open below is not kept, and what to do', () => {
+    expect(markup(false)).not.toContain('merkt sich dieser Browser');
+    expect(markup(true)).toContain('merkt sich dieser Browser den Fragebogen unten nicht');
+    expect(markup(true)).toContain('Zwischenstand speichern');
   });
 });
 
@@ -284,6 +318,82 @@ describe('a calendar as a question of its own', () => {
       '2026-11-03:urlaub',
       '2026-11-04:urlaub',
     ]);
+  });
+});
+
+// Audit 2026-12-25: the browser cut a text at the field's maximum without a word, so half a first name
+// or half a list of restrictions was signed.
+describe('a text longer than its field takes', () => {
+  const NAMES = 'Maximilian Alexander Friedrich Wilhelm';
+  const NOTE = 'Zu lang: höchstens 30 Zeichen, bitte um 8 kürzen.';
+  const name: FieldDefinition = {
+    id: 'vorname',
+    role: 'person',
+    type: 'text',
+    label: 'Vornamen',
+    required: true,
+    purpose: 'Test',
+    maxLength: 30,
+  };
+  const input = (field: FieldDefinition, text: string, errorId?: string) =>
+    renderToStaticMarkup(
+      createElement(FieldInput, {
+        field,
+        id: 'field-vorname',
+        value: undefined,
+        text,
+        onText: noop,
+        onChoose: noop,
+        onSubmit: noop,
+        ...(errorId === undefined ? {} : { errorId }),
+      }),
+    );
+
+  it('stays whole in the box, and a line says so at once', () => {
+    for (const field of [name, { ...name, multiline: true }]) {
+      expect(input(field, NAMES)).toContain(NAMES);
+      expect(input(field, NAMES)).toContain(NOTE);
+      expect(input(field, NAMES).toLowerCase()).not.toContain('maxlength');
+      expect(input(field, 'Maximilian')).not.toContain('Zu lang');
+    }
+    expect(source('SignatureScreen.tsx')).not.toContain('maxLength');
+  });
+
+  it('is named once: the message of „Weiter“ takes the place of the line', () => {
+    expect(input(name, NAMES, 'field-vorname-error')).not.toContain('Zu lang');
+  });
+
+  // The table and the Stammdaten-Link form show their entries with the same component.
+  it('is refused in a table cell too', () => {
+    const table: FieldDefinition = {
+      id: 'kinder',
+      role: 'person',
+      type: 'repeatGroup',
+      label: 'Kinder',
+      required: false,
+      purpose: 'Test',
+      columns: [name],
+    };
+    expect(normalizeRows(table, [{ rowId: 'r1', vorname: NAMES }])).toEqual({
+      ok: false,
+      issue: 'text.tooLong',
+      row: 0,
+      column: 'vorname',
+    });
+    for (const file of ['TableStep.tsx', 'MasterDataLinkForm.tsx'])
+      expect(source(file)).toContain('<FieldInput');
+  });
+});
+
+// Audit 2026-12-25: a SEPA mandate or a client's consent was to go into a „Personalakte“ too.
+describe('where the Kanzlei files the PDF', () => {
+  it('names no Personalakte, which only the payroll has: button, message, start page and PDF', () => {
+    const shown = ['ui/KanzleiScreen.tsx', 'ui/StartScreen.tsx', 'io/pdfWriter.ts'];
+    for (const file of shown)
+      expect(readFileSync(`src/${file}`, 'utf8'), file).not.toContain('Personalakte');
+    // The Erfassungsblatt is made for the payroll only.
+    const messages = source('pdfActions.ts').match(/text: .*Personalakte.*|\? .*Personalakte.*/g);
+    expect(messages).toEqual([expect.stringContaining('Erfassungsblatt')]);
   });
 });
 

@@ -64,7 +64,7 @@ describe('typedText', () => {
     }
   });
 
-  it('leaves pasted ISO dates and every other field type as typed', () => {
+  it('leaves pasted ISO dates and field types without dots or groups as typed', () => {
     expect(typedText('date', '2026-10-29')).toBe('2026-10-29');
     expect(typedText('month', '2026-10')).toBe('2026-10');
     expect(typedText('money', '12,50')).toBe('12,50');

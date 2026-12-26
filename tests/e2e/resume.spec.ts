@@ -141,6 +141,10 @@ test('"Fortsetzen" asks before it replaces answers given meanwhile', async ({ pa
   await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
   await page.locator('.question input').first().fill('Neue Firma GmbH');
   await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  // Nothing keeps it while the offer is open; the offer says so (audit 2026-12-25).
+  await expect(
+    page.getByText('merkt sich dieser Browser den Fragebogen unten nicht'),
+  ).toBeVisible();
 
   const asked: string[] = [];
   page.removeAllListeners('dialog');

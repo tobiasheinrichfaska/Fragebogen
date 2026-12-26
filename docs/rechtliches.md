@@ -541,7 +541,7 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Erwerbsminderung (etwa wegen Berufsunfähigkeit), besteht kein Krankengeld (§ 44 Abs. 2 S. 1 Nr. 4 SGB V)
   → KV 3, prüfen; bei einer anderen Rente, etwa für Hinterbliebene, 1.
 - **Rente der landwirtschaftlichen Alterskasse** (ALG): keine Rente der gesetzlichen Rentenversicherung. § 50 Abs. 1 S. 1
-  Nr. 1 SGB V, § 28 Abs. 1 Nr. 3 SGB III und die Personengruppe 119 (DEÜV Anlage 2) nennen nur diese → KV 1, AV nach dem
+  Nr. 1 SGB V, § 28 Abs. 2 SGB III und die Personengruppe 119 (DEÜV Anlage 2) nennen nur diese → KV 1, AV nach dem
   Alter, 101. Ob sie nach der Regelaltersgrenze von der Rentenversicherung befreit (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI), ist
   nicht geklärt → RV 1, prüfen.
 - **Entgelterhöhung über die Jahresarbeitsentgeltgrenze:** Die Versicherungspflicht endet erst mit
@@ -663,7 +663,9 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
 - **Verzicht auf die Rentenversicherungsfreiheit** (§ 5 Abs. 4 S. 2, 3 SGB VI; Geringfügigkeits-Richtlinien 2026
   B 2.2.4.2): gilt nur für die Zukunft. Geht die Erklärung erst nach dem Beginn ein, gilt bis dahin 119 mit RV 3, im
   Minijob 109 mit RV 5, danach 120 bzw. 109 mit RV 1 → prüfen. Es zählt der Tag, nicht der Monat wie bei der Befreiung
-  im Minijob. Bis zum Ablauf des Monats der Regelaltersgrenze bleibt es mit einer Altersvollrente bei 120.
+  im Minijob. Die Versicherungspflicht beginnt am Tag nach dem Eingang (DRV Nordbayern, Referat Rechtlicher Grundsatz, zum
+  Flexirentengesetz; die Richtlinien nennen keinen Tag): Geht die Erklärung am ersten Arbeitstag ein, gelten die Schlüssel
+  mit Verzicht, der eine Tag bleibt außer Betracht. Bis zum Ablauf des Monats der Regelaltersgrenze bleibt es mit einer Altersvollrente bei 120.
 - **Volle Altersrente aus der EU, dem EWR oder der Schweiz** nach der Regelaltersgrenze: gleichgestellt (Art. 5
   Buchst. a und Anhang XI, Deutschland Nr. 1, VO (EG) Nr. 883/2004), also wohl rentenversicherungsfrei. Den Staat fragt
   der Fragebogen nicht → RV 1, prüfen, mit 3 (Minijob 5) und 119 in der Begründung.

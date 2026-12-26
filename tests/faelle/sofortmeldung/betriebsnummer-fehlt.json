@@ -1,0 +1,61 @@
+{
+  "titel": "Sofortmeldung: Der Arbeitgeber hat noch keine Betriebsnummer",
+  "herkunft": {
+    "befund": "2026-12-26",
+    "grundlage": "§ 18i, § 28a Abs. 4 SGB IV; Gemeinsames Rundschreiben Meldeverfahren Tz. 1.3.2.2"
+  },
+  "fassungen": {
+    "ab": "1.3.0"
+  },
+  "vorlagen": {
+    "Arbeitgeber": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agFirma": "Beispiel Malerbetrieb",
+        "agBranche": "bau",
+        "agFamilienname": "Musterfrau",
+        "agVorname": "Erika",
+        "agBeschaeftigungsbeginn": "2026-03-02"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "SM-BN-01",
+      "titel": "Erste Einstellung, die Betriebsnummer ist noch nicht vergeben",
+      "sachverhalt": "Der Arbeitgeber kann seinen Teil abschließen. Ohne Nummer lässt sich die Sofortmeldung aber nicht senden: Hinweis.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Arbeitgeber",
+          "antworten": {
+            "agBetriebsnummerVorhanden": false
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agBetriebsnummer"],
+        "nichtFehlend": ["agBetriebsnummer"],
+        "hinweise": {
+          "betriebsnummerFehlt": {
+            "nennt": ["vor dem ersten Arbeitstag", "Bundesagentur für Arbeit"]
+          }
+        }
+      }
+    },
+    {
+      "id": "SM-BN-02",
+      "titel": "Betriebsnummer vorhanden",
+      "sachverhalt": "„Ja“ ist vorbelegt; die Nummer wird gefragt und ist Pflicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Arbeitgeber"
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agBetriebsnummer"],
+        "fehlend": ["agBetriebsnummer"],
+        "keineHinweise": ["betriebsnummerFehlt"]
+      }
+    }
+  ]
+}

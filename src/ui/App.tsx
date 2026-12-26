@@ -886,7 +886,12 @@ function Workspace({
       </header>
 
       {offer && (
-        <ResumeOffer record={offer} onContinue={continueResumed} onDelete={deleteResumed} />
+        <ResumeOffer
+          record={offer}
+          otherOpen={session !== undefined}
+          onContinue={continueResumed}
+          onDelete={deleteResumed}
+        />
       )}
       {resumeNote && <Banner message={resumeNote} onClose={() => setResumeNote(undefined)} />}
       {banner && (banner.about === undefined || banner.about === session?.questionnaire) && (

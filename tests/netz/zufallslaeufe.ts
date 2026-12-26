@@ -85,17 +85,35 @@ function actionsFor(seed: number, form: RegisteredForm): Action[] {
 }
 
 /** What happens every day, walked with every current form whatever the seeds above lead to. */
-const EVERYDAY: Action[][] = [1, 2, 3, 4].map((r) => [
-  { kind: 'firm', r },
-  { kind: 'finish', r },
-  { kind: 'resume', r },
-  { kind: 'fork', r },
-  { kind: 'kanzlei', r },
-  { kind: 'finish', r },
+const EVERYDAY: Action[][] = [1, 2, 3, 4].flatMap((r) => [
+  [
+    { kind: 'firm', r },
+    { kind: 'finish', r },
+    { kind: 'resume', r },
+    { kind: 'fork', r },
+    { kind: 'kanzlei', r },
+    { kind: 'finish', r },
+  ],
+  // The answers of another questionnaire first, as after a Sofortmeldung or last month's report.
+  [
+    { kind: 'takeOver', r },
+    { kind: 'finish', r },
+  ],
 ]);
 
+/**
+ * A part answered from its first question to its summary with „Weiter“ only: the one way on which every
+ * hint shown while filling in must wait for the last question it reads.
+ */
+const STRAIGHT: Action[][] = Array.from({ length: 24 }, (_, i) =>
+  Array.from({ length: 14 }, (__, k): Action => ({ kind: 'walk', r: 1 + i * 100 + k })),
+);
+const warnsWhileFilling = ({ definition }: RegisteredForm) =>
+  definition.checkHints?.some((hint) => hint.showWhileFilling === true) === true;
+
 /** What the walks of a current form must have done at least; so none passes by doing nothing. */
-function floorsOf({ definition }: RegisteredForm): Partial<Record<Event, number>> {
+function floorsOf(form: RegisteredForm): Partial<Record<Event, number>> {
+  const { definition } = form;
   const linked = JSON.stringify(definition.sections).includes('"masterData');
   return {
     sealed: 30,
@@ -106,6 +124,7 @@ function floorsOf({ definition }: RegisteredForm): Partial<Record<Event, number>
     'taken over': 1,
     resumed: 4,
     ...(linked ? { 'filled by the link': 1 } : {}),
+    ...(isLarge(form) ? { 'hint while filling': 3 } : {}),
   };
 }
 
@@ -116,7 +135,7 @@ function floorsOf({ definition }: RegisteredForm): Partial<Record<Event, number>
 const FOUND: { form: string; steps: Action[]; reaches: Event }[] = [
   {
     // Two files continued from a merged one, a choice between them, one of them read in once more.
-    form: 'sofortmeldung 1.2.0',
+    form: 'sofortmeldung 1.3.0',
     steps: [
       { kind: 'save', r: 1 },
       { kind: 'complete', r: 1 },
@@ -126,6 +145,27 @@ const FOUND: { form: string; steps: Action[]; reaches: Event }[] = [
     ],
     // Its seeds must still lead there; merge.test.ts holds the same case without a walk.
     reaches: 'choice still holds',
+  },
+  // Two results with different choices about one role: only that role is asked about again. The book
+  // took the other role, which was never in question, for asked again as well (audit 2026-12-25).
+  {
+    form: 'sepa-mandat 1.4.0',
+    steps: [
+      { kind: 'complete', r: 0 },
+      { kind: 'fork', r: 2 },
+      { kind: 'complete', r: 0 },
+      { kind: 'kanzlei', r: 5 },
+    ],
+    reaches: 'choices contradict',
+  },
+  {
+    form: 'sofortmeldung 1.3.0',
+    steps: [
+      { kind: 'finish', r: 0 },
+      { kind: 'fork', r: 1 },
+      { kind: 'fork', r: 5 },
+    ],
+    reaches: 'choices contradict',
   },
 ];
 
@@ -235,6 +275,9 @@ export function randomWalks(takes: (form: RegisteredForm) => boolean): void {
               (f, i) => [-1 - i, f.steps] as const,
             ),
             ...(isCurrent(form) ? EVERYDAY.map((steps, i) => [-100 - i, steps] as const) : []),
+            ...(isCurrent(form) && warnsWhileFilling(form)
+              ? STRAIGHT.map((steps, i) => [-200 - i, steps] as const)
+              : []),
             ...seeds.map((seed) => [seed, actionsFor(seed, form)] as const),
           ];
           for (const [seed, actions] of walks) {

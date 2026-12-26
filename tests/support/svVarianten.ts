@@ -1,6 +1,6 @@
 // The variant grid of the SV proposals: persons, jobs and one variant through a form version. Shared by
-// the report of the published form (tests/forms/svQualitaet.test.ts) and the count of rare cases
-// (tests/forms/selteneFaelle.test.ts). Fictitious data.
+// the report of the Personalfragebogen 1.0.0 (tests/forms/svQualitaet.test.ts) and the count of rare
+// cases (tests/forms/selteneFaelle.test.ts, version of svRegeln.ts). Fictitious data.
 import { derive, type DerivationResult } from '../../src/logic/derivations';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import type { Questionnaire } from '../../src/logic/model';

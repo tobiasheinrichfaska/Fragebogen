@@ -644,7 +644,7 @@ export async function writeQuestionnairePdf(
   for (const sentence of [
     'Geprüft werden die Daten auf den Datenseiten am Ende, nicht der sichtbare Text vorn. Die App liest beim Öffnen die Datenseiten oder – bei einem Ausdruck – die QR-Codes.',
     'Die Unterschriften sind einfache elektronische Signaturen (Art. 3 Nr. 10 eIDAS-Verordnung). Zeitangaben und Systemvermerke stammen von den Geräten der Unterzeichnenden und sind deren Selbstauskunft.',
-    'Die Hash-Werte zeigen versehentliche oder einfache Änderungen. Gegen eine vollständige Neuerzeugung schützen erst die Bestätigungen anderer Stationen und die Ablage in der DATEV-Personalakte.',
+    'Die Hash-Werte zeigen versehentliche oder einfache Änderungen. Gegen eine vollständige Neuerzeugung schützen erst die Bestätigungen anderer Stationen und die Ablage mit Datum beim Empfänger.',
   ]) {
     layout.text(sentence, { size: 8, color: MUTED, gap: 3 });
   }

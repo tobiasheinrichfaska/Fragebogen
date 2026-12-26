@@ -58,6 +58,20 @@ describe('hint tests: the documents say what the code takes', () => {
   });
 });
 
+// An example path without a page leads a form author to a link into the void (audit 2026-12-26).
+it.each([
+  'CLAUDE.md',
+  'docs/data-model.html',
+  'docs/ki-anleitung-formulare.md',
+  'src/logic/model.ts',
+])('every example path of a help page in %s has its page', (file) => {
+  const text = plain(read(file)).replace(/\s+(?:\* )?/g, ' ');
+  const paths = [...text.matchAll(/`explainer(?:Base)?`.{0,120}?(?:e\.g\.|z\. B\.) `([^`]+)`/g)];
+  expect(paths.length).toBeGreaterThan(0);
+  const pages = tracked.flatMap((name) => /^hilfe\/seiten\/(.+)\.json$/.exec(name)?.[1] ?? []);
+  expect(paths.map(([, path = '']) => path).filter((path) => !pages.includes(path))).toEqual([]);
+});
+
 const tracked = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
   .split('\n')
   .filter(Boolean);

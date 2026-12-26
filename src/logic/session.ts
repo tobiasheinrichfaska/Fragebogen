@@ -117,6 +117,11 @@ export interface Session {
    * a state gone back to is held nowhere else (audit 2026-12-25).
    */
   onlyInLink?: boolean;
+  /**
+   * Per role the preselected questions nobody has seen in a draft that took answers over from another
+   * file: such answers stand between them as if the person had passed them (never saved).
+   */
+  unseen?: Readonly<Record<RoleId, readonly FieldId[]>>;
   /** Origin of the drafts begun or reopened on this device, per role (never saved). */
   drafts?: Readonly<Record<RoleId, DraftOrigin>>;
   /** The master-data link of this visit and what it filled per role (in no file, only resume.ts). */
@@ -247,6 +252,16 @@ export function takeOver(
       ...new Set([...(acknowledged[report.role] ?? []), ...report.notices]),
     ].sort();
   }
+  // Preselected questions behind the place a draft would go on at are unseen; all of them in a part the
+  // takeover begins (audit 2026-12-25: the answers taken over hid them, and they were never asked).
+  const unseen = { ...session.unseen };
+  for (const { role } of reports) {
+    const draft = currentPart(session.questionnaire, role)?.status === 'draft';
+    const passed = draft
+      ? questionsPassed({ ...session, ...atResume(session, role) })
+      : new Set<FieldId>();
+    unseen[role] = [...preselectedIn(questionnaire, role)].filter((id) => !passed.has(id));
+  }
   // A part the takeover began can be discarded like one begun by hand.
   const begun = reports
     .map((report) => report.role)
@@ -258,6 +273,7 @@ export function takeOver(
       ...begun,
       questionnaire,
       acknowledged,
+      unseen,
       // Ending a preselection or confirming a notice changes the file as well (audit 2026-12-23).
       dirty:
         session.dirty ||
@@ -371,10 +387,35 @@ export function roleToFillNext(session: Session): RoleId | undefined {
   return open.length === 1 ? open[0]?.id : undefined;
 }
 
-/** Continues an existing draft at its first open question or unconfirmed notice (or the summary). */
-function atResume(session: Session, role: RoleId): Partial<Session> {
+const preselectedIn = (questionnaire: Questionnaire, role: RoleId): Set<FieldId> =>
+  new Set(Object.keys(currentPart(questionnaire, role)?.preset ?? {}));
+
+/** The questions before the step the session stands at. */
+function questionsPassed(session: Session): Set<FieldId> {
+  const steps = stepsFor(session);
+  const at = steps.findIndex((step) => step.key === session.stepKey);
+  return new Set(
+    steps
+      .slice(0, Math.max(at, 0))
+      .flatMap((step) => (step.kind === 'question' ? [step.fieldId] : [])),
+  );
+}
+
+/**
+ * Continues an existing draft at its first open question or unconfirmed notice (or the summary), or
+ * at the preselected questions right before it; `passed`: the steps known to be behind the person.
+ */
+function atResume(
+  session: Session,
+  role: RoleId,
+  passed: readonly InterviewStep[] = [],
+): Partial<Session> {
   const entered = { ...session, role };
-  return { role, stepKey: resumeStep(stepsFor(entered), unconfirmedNotices(entered)).key };
+  const preselected = preselectedIn(session.questionnaire, role);
+  for (const step of passed) if (step.kind === 'question') preselected.delete(step.fieldId);
+  const unseen = new Set((session.unseen?.[role] ?? []).filter((id) => preselected.has(id)));
+  const step = resumeStep(stepsFor(entered), unconfirmedNotices(entered), preselected, unseen);
+  return { role, stepKey: step.key };
 }
 
 /** Changing a completed part: the summary lists every answer with "ändern". */
@@ -517,6 +558,7 @@ export function dropDraft(session: Session, role: RoleId): SessionResult {
       dirty: !saved,
       acknowledged: withEntry(base.acknowledged, role, before?.acknowledged),
       drafts: withEntry(base.drafts ?? {}, role, undefined),
+      unseen: withEntry(base.unseen ?? {}, role, undefined),
       ...(base.masterData
         ? {
             masterData: {
@@ -548,8 +590,20 @@ export function dropDraftQuestion(session: Session, role: RoleId): string {
   return `Entwurf „${label}“ verwerfen?\n\n${lost} ${stays} Das lässt sich nicht rückgängig machen. Bereits gespeicherte Dateien bleiben erhalten.`;
 }
 
+/**
+ * The session about to leave its step: what lies before it is passed for good, also when the person
+ * goes back and leaves from there (audit 2026-12-26: then every preselected question came again).
+ */
+function withPassed(session: Session): Session {
+  const unseen = session.role === undefined ? undefined : session.unseen?.[session.role];
+  if (session.role === undefined || !unseen || unseen.length === 0) return session;
+  const passed = questionsPassed(session);
+  const left = unseen.filter((id) => !passed.has(id));
+  return { ...session, unseen: { ...session.unseen, [session.role]: left } };
+}
+
 export function leaveRole(session: Session): Session {
-  const rest: Session = { ...session };
+  const rest: Session = { ...withPassed(session) };
   Reflect.deleteProperty(rest, 'role');
   Reflect.deleteProperty(rest, 'stepKey');
   Reflect.deleteProperty(rest, 'editing');
@@ -596,14 +650,14 @@ export function currentStep(
 }
 
 export function goTo(session: Session, key: string): Session {
-  const rest: Session = { ...session, stepKey: key };
+  const rest: Session = { ...withPassed(session), stepKey: key };
   Reflect.deleteProperty(rest, 'editing');
   return rest;
 }
 
 /** "ändern" in the summary: after this answer and the follow-ups it opens, back to the summary. */
 export function editFromSummary(session: Session, fieldId: FieldId): Session {
-  return { ...session, stepKey: `question:${fieldId}`, editing: [fieldId] };
+  return { ...withPassed(session), stepKey: `question:${fieldId}`, editing: [fieldId] };
 }
 
 /** Where "Weiter" leads from the current step (after a summary edit: its follow-ups, then back). */
@@ -619,7 +673,7 @@ export function nextStep(session: Session): Session {
   const next = nextTarget(session, stepsFor(session));
   if (!next) return session;
   if (session.editing !== undefined && next.kind !== 'summary') {
-    return { ...session, stepKey: next.key };
+    return { ...withPassed(session), stepKey: next.key };
   }
   return goTo(session, next.key);
 }
@@ -671,7 +725,7 @@ export function skipToMissing(session: Session): Session {
     // The step itself, so a further page of a table stays that page (audit 2026-11-14: the field
     // alone led to the table's first page, again and again).
     if (target.kind === 'question') {
-      return { ...session, stepKey: target.key, editing: [target.fieldId] };
+      return { ...withPassed(session), stepKey: target.key, editing: [target.fieldId] };
     }
     if (target.kind === 'notice') return noticeFromSummary(session, target.infoBlockId);
     return goTo(session, target.key);
@@ -694,13 +748,13 @@ function unconfirmedNotices(session: Session): ReadonlySet<string> {
 
 /** "bestätigen" in the summary: to that notice, and from there back to the summary. */
 export function noticeFromSummary(session: Session, infoBlockId: string): Session {
-  return { ...session, stepKey: `notice:${infoBlockId}`, editing: [infoBlockId] };
+  return { ...withPassed(session), stepKey: `notice:${infoBlockId}`, editing: [infoBlockId] };
 }
 
 export function previousStep(session: Session): Session {
   const previous = stepBefore(stepsFor(session), session.stepKey ?? '');
   if (!previous) return session;
-  const back = { ...session, stepKey: previous.key };
+  const back = { ...withPassed(session), stepKey: previous.key };
   // Changed there, that answer opens follow-ups of its own (audit 2026-12-24: never asked).
   return session.editing !== undefined && previous.kind === 'question'
     ? { ...back, editing: [...new Set([...session.editing, previous.fieldId])] }
@@ -711,6 +765,54 @@ function activeRole(session: Session): RoleId | SessionResult {
   return session.role ?? { ok: false, message: 'Es ist keine Rolle ausgewählt.', detail: [] };
 }
 
+/**
+ * The questions "Weiter" still leads to after this one whose answer nobody has given yet: open, or
+ * only preselected. By their place, not by their state: a preselected question counts as answered.
+ */
+function questionsToCome(session: Session, role: RoleId, fieldId: FieldId): Set<FieldId> {
+  const part = currentPart(session.questionnaire, role);
+  const steps = stepsFor(session);
+  const asks = (step: InterviewStep) => step.kind === 'question' && step.fieldId === fieldId;
+  let step =
+    steps.find((at) => at.key === session.stepKey && asks(at)) ?? steps.find((at) => asks(at));
+  const ahead = new Set<FieldId>();
+  while (step && step.kind !== 'summary') {
+    step = nextTarget({ ...session, stepKey: step.key }, steps);
+    if (step?.kind !== 'question') continue;
+    if (step.state === 'open' || presetOf(part, step.fieldId) !== undefined) {
+      ahead.add(step.fieldId);
+    }
+  }
+  return ahead;
+}
+
+/**
+ * Hints for the one filling in that read this answer (e.g. an SV number that does not fit the birth
+ * name): a warning, never a refusal. A hint that also reads a question still to come waits for it: a
+ * full-time week of five days was called too short on four of its pages (audit 2026-12-25).
+ */
+function settledHints(session: Session, role: RoleId, fieldId: FieldId): string[] {
+  const hints = fillingHints(session.questionnaire, session.form.definition, role).filter((hint) =>
+    hint.fields.includes(fieldId),
+  );
+  if (hints.length === 0) return [];
+  const ahead = questionsToCome(session, role, fieldId);
+  return hints
+    .filter((hint) => !hint.fields.some((id) => ahead.has(id)))
+    .map((hint) => [hint.message, ...hint.detail].join(' '));
+}
+
+/**
+ * What "Weiter" on an untouched preselected choice says: passing it settles it, and the hints that
+ * waited for it are due (`settledHints`). None for an answer, which said its own when it was given.
+ */
+export function passingWarnings(session: Session, fieldId: FieldId): string[] {
+  const { role } = session;
+  if (role === undefined) return [];
+  if (presetOf(currentPart(session.questionnaire, role), fieldId) === undefined) return [];
+  return settledHints(session, role, fieldId);
+}
+
 export function answer(session: Session, fieldId: string, raw: unknown): SessionResult {
   const role = activeRole(session);
   if (typeof role !== 'string') return role;
@@ -719,11 +821,7 @@ export function answer(session: Session, fieldId: string, raw: unknown): Session
     setValue(session.questionnaire, session.form, role, fieldId, raw),
   );
   if (!result.ok) return result;
-  // Hints for the one filling in that read this answer (e.g. an SV number that does not fit the
-  // birth name): a warning, never a refusal.
-  const checks = fillingHints(result.session.questionnaire, session.form.definition, role)
-    .filter((hint) => hint.fields.includes(fieldId))
-    .map((hint) => [hint.message, ...hint.detail].join(' '));
+  const checks = settledHints(result.session, role, fieldId);
   const warnings = [...result.warnings, ...checks];
   if (!session.masterData) return ok(result.session, warnings);
   // An answer may open a question the link can fill (e.g. the wage tax of a Minijob).
@@ -950,11 +1048,14 @@ export function fillMasterData(
     dirty: changed || session.dirty,
     masterData: { record: stored, fills: { ...fills, [role]: result.fills } },
   };
-  const stands = (at: Session) => stepsFor(at).some((step) => step.key === session.stepKey);
-  const stepGone = changed && stands(session) && !stands(filled);
+  const placeIn = (at: Session) => stepsFor(at).findIndex((step) => step.key === session.stepKey);
+  const stood = changed ? placeIn(session) : -1;
+  const stepGone = stood >= 0 && placeIn(filled) < 0;
   return {
     ok: true,
-    session: stepGone ? { ...filled, ...atResume(filled, role) } : filled,
+    session: stepGone
+      ? { ...filled, ...atResume(filled, role, stepsFor(session).slice(0, stood)) }
+      : filled,
     applied: result.applied,
     skipped,
   };
