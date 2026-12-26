@@ -632,8 +632,8 @@ function ConflictView({
             <tr>
               <th>Angabe</th>
               {/* The version's own number, as the note after the choice names it. */}
-              {conflict.candidates.map((candidate) => (
-                <th key={candidate.contentHash}>
+              {conflict.candidates.map((candidate, i) => (
+                <th key={i}>
                   Fassung {candidate.version}: {PART_STATUS[candidate.status]} am{' '}
                   {formatLocalDateTime(candidate.signedAtLocal)}
                   <span className="muted"> aus {candidate.sources.map(fileName).join(', ')}</span>
@@ -648,9 +648,7 @@ function ConflictView({
                 <tr key={row.fieldId}>
                   <th scope="row">{fieldLabelIn(fields, row.fieldId)}</th>
                   {row.values.map((value, i) => (
-                    <td key={conflict.candidates[i]?.contentHash ?? i}>
-                      {field ? displayValue(field, value) : JSON.stringify(value)}
-                    </td>
+                    <td key={i}>{field ? displayValue(field, value) : JSON.stringify(value)}</td>
                   ))}
                 </tr>
               );

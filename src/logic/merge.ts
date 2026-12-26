@@ -1,7 +1,9 @@
 // Merging questionnaires at the Kanzlei (rules decided with the user, 2026-10-29):
 // - Every source is verified first; altered versions and open drafts are left out, with a note (one
 //   per role and file for drafts). A source whose merge record was altered contributes nothing.
-// - Identical versions (same contentHash) from several files are collapsed, with a note.
+// - Identical versions (same contentHash) from several files are collapsed, with a note. Copies whose
+//   seal fits although their answers differ (a value is bound to its seal by 64 bit only, model.ts)
+//   are a conflict: the app cannot tell which answers were signed (audit 2026-12-26).
 // - Different versions of a role are accepted only as a supersedes chain — the person re-signed at
 //   the employer. The newer version wins, with a note naming the changed fields.
 // - Anything else (competing versions, a missing predecessor, different form versions) is a
@@ -69,12 +71,14 @@ export const MERGE_NOTE_MESSAGES: Readonly<Record<MergeNoteCode, string>> = {
 };
 
 export type MergeConflictCode =
-  'formMismatch' | 'versionConflict' | 'chainIncomplete' | 'choiceInvalid';
+  'formMismatch' | 'versionConflict' | 'copiesDiffer' | 'chainIncomplete' | 'choiceInvalid';
 
 export const MERGE_CONFLICT_MESSAGES: Readonly<Record<MergeConflictCode, string>> = {
   formMismatch: 'Unter derselben Fragebogen-ID liegen verschiedene Formularversionen vor.',
   versionConflict:
     'Für dieselbe Rolle liegen verschiedene Fassungen vor, die nicht aufeinander aufbauen. Bitte eine Fassung auswählen.',
+  copiesDiffer:
+    'Dieselbe Fassung ist mit verschiedenen Angaben eingegangen, und das Siegel passt zu allen. Bitte klären, welche Angaben gelten, und die andere Datei entfernen.',
   chainIncomplete: 'Eine Fassung baut auf einer Vorfassung auf, die nicht vorliegt.',
   choiceInvalid: 'Die ausgewählte Fassung gibt es in dieser Gruppe nicht.',
 };
@@ -148,7 +152,11 @@ interface Checked {
 interface Entry {
   part: Part;
   sources: Set<Sha256Hex>;
+  /** Copies under the same contentHash with other answers. */
+  others: Entry[];
 }
+
+const sameAnswers = (a: Part, b: Part) => canonicalize(a.data) === canonicalize(b.data);
 
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -413,6 +421,20 @@ function mergeGroup(
       });
       continue;
     }
+    const differing = resolved.chain.filter((entry) => entry.others.length > 0);
+    if (differing.length > 0) {
+      for (const entry of differing) {
+        const copies = [entry, ...entry.others];
+        conflicts.push({
+          code: 'copiesDiffer',
+          role,
+          detail: [label(role), versionText(entry)],
+          candidates: copies.map(candidateOf),
+          comparison: compareFields(copies),
+        });
+      }
+      continue;
+    }
     describeChain(resolved, role, label, definition, notes, carried);
     parts[role] = resolved.chain.map((entry) => entry.part);
   }
@@ -497,8 +519,12 @@ function collectVersions(
         const entries = versions.get(role) ?? new Map<Sha256Hex, Entry>();
         versions.set(role, entries);
         const existing = entries.get(part.seal.contentHash);
-        if (existing) existing.sources.add(source.fileSha256);
-        else entries.set(part.seal.contentHash, { part, sources: new Set([source.fileSha256]) });
+        const same =
+          existing && [existing, ...existing.others].find((copy) => sameAnswers(copy.part, part));
+        const copy: Entry = { part, sources: new Set([source.fileSha256]), others: [] };
+        if (same) same.sources.add(source.fileSha256);
+        else if (existing) existing.others.push(copy);
+        else entries.set(part.seal.contentHash, copy);
       });
       if (parts.some((part) => !part.seal))
         notes.push({ code: 'draftIgnored', role, detail: [label(role)] });

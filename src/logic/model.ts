@@ -614,8 +614,10 @@ export interface SealPayload {
   supersedes?: Sha256Hex;
   /**
    * Per visible field of the role: SHA-256(JCS({f, n: nonce, v})) truncated to 64 bit. Names the
-   * changed fields; integrity itself rests on the 256-bit contentHash. The nonce makes low-entropy
-   * values (tax id, birth date) unguessable from the digest.
+   * changed fields and is all that binds a value: the 256-bit contentHash covers these digests, not
+   * the values. Enough against a change by someone else; a signer working outside the app could
+   * prepare two values with the same digest. The nonce makes low-entropy values (tax id, birth date)
+   * unguessable from the digest.
    */
   fieldHashes: Record<FieldId, string>;
   confirmationText: string;
