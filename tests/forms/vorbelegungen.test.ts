@@ -331,8 +331,8 @@ describe('the link in a new version or a reopened part', () => {
     expect(value(linked, 'arbeitgeber', 'agTarif')).toBe('Manteltarifvertrag Beispielbranche');
     expect(value(linked, 'arbeitgeber', 'agBetriebsstaette')).toBe('Filiale Beispielstadt');
     expect(filledFromLink(linked, 'agTarif')).toBe(true);
-    // What was filled now nobody has seen; what was signed was shown (2026-12-26).
-    expect(new Set(linked.unseen?.arbeitgeber)).toEqual(new Set(['agBetriebsstaette', 'agTarif']));
+    // What was signed was shown, and what the link answers is not asked again (2026-12-26).
+    expect(linked.unseen?.arbeitgeber).toEqual([]);
     // A value signed earlier stays — it is an answer.
     expect(value(withLink(opened, { firma: 'Andere GmbH' }), 'arbeitgeber', 'agFirma')).toBe(
       'Beispiel Bau GmbH',
@@ -381,15 +381,20 @@ describe('„Zur nächsten fehlenden Angabe“ passes over no preselected questi
   };
 
   it('offers no jump where the very next question is preselected and unseen', () => {
-    const s = upTo(employer(), 'agFirma');
-    expect(filledFromLink(s, 'agFirma')).toBe(true);
+    let s = upTo(employer({}), 'agFirma');
+    s = must(answer(s, 'agFirma', 'Beispiel Bau GmbH'));
     // The form's own preselection comes next: „Weiter“ alone leads there.
     expect(nextChoice(s)).toMatchObject({ next: { key: 'question:agNummernVorhanden' } });
     expect(skip(s)).toBeUndefined();
-    // Then the one the link filled.
-    const next = nextStep(s);
-    expect(nextChoice(next)).toMatchObject({ next: { key: 'question:agBetriebsnummer' } });
-    expect(skip(next)).toBeUndefined();
+  });
+
+  it('begins behind what the link answered, and passes it over', () => {
+    const s = employer();
+    expect(filledFromLink(s, 'agFirma')).toBe(true);
+    expect(at(s)).toBe('question:agNummernVorhanden');
+    // The firm's number stands in the link: next is the tax number, open.
+    expect(nextChoice(s)).toMatchObject({ next: { key: 'question:agSteuernummer' } });
+    expect(at(previousStep(nextStep(s)))).toBe('question:agNummernVorhanden');
   });
 
   it('stops at the form’s preselection behind an answer', () => {
@@ -408,14 +413,15 @@ describe('„Zur nächsten fehlenden Angabe“ passes over no preselected questi
     expect(at(skipToMissing(s))).toBe('question:agAnlass');
   });
 
-  it('stops at what the link filled behind an answer', () => {
-    let s = upTo(employer(), 'agFirma');
+  it('does not stop at what the link filled behind an answer', () => {
+    let s = employer();
     s = must(answer(s, 'agNummernVorhanden', 'keineSteuernummer'));
+    s = must(answer(s, 'agFamilienname', 'Musterfrau'));
     expect(nextChoice(s)).toMatchObject({
-      next: { key: 'question:agNummernVorhanden' },
-      skip: { key: 'question:agBetriebsnummer' },
+      next: { key: 'question:agFamilienname' },
+      skip: { key: 'question:agVorname' },
     });
-    expect(at(skipToMissing(s))).toBe('question:agBetriebsnummer');
+    expect(at(skipToMissing(s))).toBe('question:agVorname');
   });
 
   it('stops at what another station proposed', () => {
@@ -435,11 +441,11 @@ describe('„Zur nächsten fehlenden Angabe“ passes over no preselected questi
   });
 
   it('passes over the ones that stood on the screen', () => {
-    const reached = upTo(employer(), 'agPersonalnummer');
-    let s = reached;
-    while (at(s) !== 'question:agFirma') s = previousStep(s);
-    // Seen: the number of the firm and what kind of numbers there are. Open: the tax number.
-    expect(skip(s)).toBe('question:agSteuernummer');
+    let s = upTo(employer(), 'agPersonalnummer');
+    for (let i = 0; i < 9; i++) s = previousStep(s);
+    expect(at(s)).toBe('question:agNummernVorhanden');
+    // Seen: what kind of numbers there are; the firm's number is the link's. Open: the tax number.
+    expect(nextChoice(s).next?.key).toBe('question:agSteuernummer');
     s = must(answer(s, 'agSteuernummer', '21/815/08150'));
     s = must(answer(s, 'agFamilienname', 'Musterfrau'));
     s = must(answer(s, 'agVorname', 'Erika'));
@@ -447,7 +453,7 @@ describe('„Zur nächsten fehlenden Angabe“ passes over no preselected questi
   });
 
   it('comes to them after the summary was opened early, too', () => {
-    const early = goTo(upTo(employer(), 'agFirma'), 'summary');
+    const early = goTo(employer(), 'summary');
     const editing = must(answer(editFromSummary(early, 'agVorname'), 'agVorname', 'Erika'));
     expect(nextChoice(editing)).toMatchObject({ next: { kind: 'summary' }, backToSummary: true });
     // Behind it the personal number is open; before it, only what was never shown.
@@ -459,31 +465,25 @@ describe('„Zur nächsten fehlenden Angabe“ passes over no preselected questi
     expect(skip(s)).toBe('question:agBeschaeftigungsbeginn');
   });
 
-  it('shows a follow-up the link fills when an answer changed from the summary opens it', () => {
-    const s = goTo(upTo(employer(), 'agFirma'), 'summary');
+  it('asks no follow-up the link fills when an answer changed from the summary opens it', () => {
+    const s = goTo(employer(), 'summary');
     const changed = must(
       answer(editFromSummary(s, 'agBeschaeftigungsart'), 'agBeschaeftigungsart', 'minijob'),
     );
     expect(filledFromLink(changed, 'agBesteuerung')).toBe(true);
-    expect(followUps(changed)).toContain('question:agBesteuerung');
-    // Seen once, it does not come again.
-    const passed = nextStep(upTo(changed, 'agBesteuerung'));
-    const again = editFromSummary(goTo(passed, 'summary'), 'agBeschaeftigungsart');
-    expect(followUps(again)).not.toContain('question:agBesteuerung');
-    expect(followUps(again)).toContain('question:agPauschalsteuerAbgewaelzt');
+    expect(followUps(changed)).not.toContain('question:agBesteuerung');
+    // The one the link says nothing about comes.
+    expect(followUps(changed)).toContain('question:agPauschalsteuerAbgewaelzt');
   });
 
-  it('shows a value the link changed again', () => {
-    let s = goTo(
-      upTo(employer({ ...FIRM, lohnsteuerAushilfe: 'pauschal25' }), 'agFirma'),
-      'summary',
-    );
+  it('lets the value follow the case, asked only where the link has none for it', () => {
+    let s = goTo(employer(FIRM), 'summary');
     s = must(answer(editFromSummary(s, 'agBeschaeftigungsart'), 'agBeschaeftigungsart', 'minijob'));
-    s = goTo(nextStep(upTo(s, 'agBesteuerung')), 'summary');
+    expect(value(s, 'arbeitgeber', 'agBesteuerung')).toBe('pauschal2');
     s = must(
       answer(editFromSummary(s, 'agBeschaeftigungsart'), 'agBeschaeftigungsart', 'kurzfristig'),
     );
-    expect(value(s, 'arbeitgeber', 'agBesteuerung')).toBe('pauschal25');
+    expect(value(s, 'arbeitgeber', 'agBesteuerung') ?? null).toBeNull();
     expect(followUps(s)).toContain('question:agBesteuerung');
   });
 

@@ -390,8 +390,16 @@ export function roleToFillNext(session: Session): RoleId | undefined {
   return open.length === 1 ? open[0]?.id : undefined;
 }
 
+/**
+ * The preselected questions the role still has to look at. Not those the master-data link answered: they
+ * are not asked again (Tobias 2026-12-26), the summary shows them and they can be changed there.
+ */
 const preselectedIn = (questionnaire: Questionnaire, role: RoleId): Set<FieldId> =>
-  new Set(Object.keys(currentPart(questionnaire, role)?.preset ?? {}));
+  new Set(
+    Object.entries(currentPart(questionnaire, role)?.preset ?? {}).flatMap(([id, origin]) =>
+      origin === 'link' ? [] : [id],
+    ),
+  );
 
 const withUnseen = (session: Session, role: RoleId, ids: Iterable<FieldId>): Session => ({
   ...session,
@@ -423,6 +431,14 @@ function withNewPresets(before: Session, after: Session, role: RoleId): Session 
     : withUnseen(after, role, new Set([...(after.unseen?.[role] ?? []), ...fresh]));
 }
 
+/**
+ * The preselections of the form in the role's draft that nobody has seen: no answers yet, so no link made
+ * of this questionnaire may hold them as such („Vorlage erstellen“, Tobias 2026-12-26).
+ */
+export function neverShown(session: Session, role: RoleId): ReadonlySet<FieldId> {
+  return unseenNow({ ...withKnownUnseen(session, role), role });
+}
+
 /** The questions before a step. */
 function questionsBefore(steps: readonly InterviewStep[], key: string): Set<FieldId> {
   const at = steps.findIndex((step) => step.key === key);
@@ -440,7 +456,7 @@ function questionsBefore(steps: readonly InterviewStep[], key: string): Set<Fiel
 function withKnownUnseen(session: Session, role: RoleId): Session {
   if (session.unseen?.[role] !== undefined) return session;
   const entered = { ...session, role };
-  const steps = stepsFor(entered);
+  const steps = askedSteps(entered);
   const preselected = preselectedIn(session.questionnaire, role);
   const passed = questionsBefore(
     steps,
@@ -460,7 +476,7 @@ function withKnownUnseen(session: Session, role: RoleId): Session {
 function atResume(session: Session, role: RoleId): Partial<Session> {
   const entered = { ...session, role };
   const step = resumeStep(
-    stepsFor(entered),
+    askedSteps(entered),
     unconfirmedNotices(entered),
     new Set(),
     unseenNow(entered),
@@ -475,7 +491,7 @@ function atSummary(_session: Session, role: RoleId): Partial<Session> {
 
 /** A fresh first version starts at the very first step: the notices come before any question. */
 function atStart(session: Session, role: RoleId): Partial<Session> {
-  return { role, stepKey: stepsFor({ ...session, role })[0]?.key ?? 'summary' };
+  return { role, stepKey: askedSteps({ ...session, role })[0]?.key ?? 'summary' };
 }
 
 /** Copies what other roles decided into the role's draft (fromRole); replaced answers are named. */
@@ -703,6 +719,33 @@ export function stepsFor(session: Session): InterviewStep[] {
   );
 }
 
+/**
+ * The steps the interview walks through: without the questions the master-data link has answered (Tobias
+ * 2026-12-26: „damit nicht mehr gefragt werden“). A joint page stays whole while one question on it is not
+ * the link's; so does the page the role stands at, e.g. for "ändern" in the summary.
+ */
+export function askedSteps(
+  session: Session,
+  steps: readonly InterviewStep[] = stepsFor(session),
+): InterviewStep[] {
+  const { role, stepKey } = session;
+  const part = role === undefined ? undefined : currentPart(session.questionnaire, role);
+  const asked = steps.filter(
+    (step) =>
+      step.kind !== 'question' || step.key === stepKey || presetOf(part, step.fieldId) !== 'link',
+  );
+  if (asked.length === steps.length) return asked;
+  const joint = new Set(
+    asked.flatMap((step) => (step.kind === 'question' && step.joint ? [step.joint] : [])),
+  );
+  const kept = new Set(asked);
+  return steps.filter(
+    (step) =>
+      kept.has(step) ||
+      (step.kind === 'question' && step.joint !== undefined && joint.has(step.joint)),
+  );
+}
+
 /** `steps`: the session's `stepsFor`, where the caller has them already (one render, one list). */
 export function currentStep(
   session: Session,
@@ -730,7 +773,7 @@ function nextTarget(session: Session, steps: readonly InterviewStep[]): Intervie
     const { definition } = session.form;
     return stepAfterEdit(definition, steps, key, session.editing, unseenNow(session));
   }
-  return stepAfter(steps, key);
+  return stepAfter(askedSteps(session, steps), key);
 }
 
 export function nextStep(session: Session): Session {
@@ -816,8 +859,14 @@ export function noticeFromSummary(session: Session, infoBlockId: string): Sessio
   return { ...withShown(session), stepKey: `notice:${infoBlockId}`, editing: [infoBlockId] };
 }
 
+/** Where "Zurück" leads; undefined at the first step asked, where the button is locked. `steps` as in currentStep. */
+export const stepBack = (
+  session: Session,
+  steps: readonly InterviewStep[] = stepsFor(session),
+): InterviewStep | undefined => stepBefore(askedSteps(session, steps), session.stepKey ?? '');
+
 export function previousStep(session: Session): Session {
-  const previous = stepBefore(stepsFor(session), session.stepKey ?? '');
+  const previous = stepBack(session);
   if (!previous) return session;
   const back = { ...session, stepKey: previous.key };
   // Changed there, that answer opens follow-ups of its own (audit 2026-12-24: never asked).
@@ -1115,19 +1164,16 @@ type LinkFill =
 /**
  * Fills remembered master data (bookmark link) into the draft of the role that was just taken to the
  * device and keeps the record in the session, so later answers fill the questions they open. Refused
- * values come back as German lines ("Feld: Grund"). A draft going on in the middle goes on at a value
- * the link changed before that place: nobody has seen it (2026-12-26).
+ * values come back as German lines ("Feld: Grund"). Where the link has just answered the question the role
+ * stands at, the interview goes on at the first one still to answer (Tobias 2026-12-26).
  */
 export function fillMasterData(session: Session, stored: MasterData): LinkFill {
   const filled = fillFromLink(session, stored);
-  if (!filled.ok || filled.session.stepKey === 'summary') return filled;
-  const before = unseenNow(session);
-  const unseen = unseenNow(filled.session);
-  const passed = questionsBefore(stepsFor(filled.session), filled.session.stepKey ?? '');
-  const news = [...passed].find((id) => unseen.has(id) && !before.has(id));
-  return news === undefined
-    ? filled
-    : { ...filled, session: { ...filled.session, stepKey: `question:${news}` } };
+  const role = session.role;
+  if (!filled.ok || role === undefined) return filled;
+  const { stepKey, ...away } = filled.session;
+  if (askedSteps(away).some((step) => step.key === stepKey)) return filled;
+  return { ...filled, session: { ...filled.session, ...atResume(away, role) } };
 }
 
 /**

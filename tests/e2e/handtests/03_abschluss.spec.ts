@@ -451,20 +451,25 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
   );
   await expect.poll(() => heading(app)).toBe('Wer füllt jetzt aus?');
   await press(app, 'Ich bin: Arbeitgeber');
-  await expect(app).toContainText('Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.');
-  await expect.poll(() => heading(app)).toBe('Wie lautet die Firma des Arbeitgebers?');
-  await expect(app.locator('.question input').first()).toHaveValue('Beispiel Bau GmbH');
-  await press(app, 'Weiter');
+  await expect(app).toContainText(
+    'Die Antworten aus Ihrem Link stehen schon da und werden nicht mehr gefragt.',
+  );
+  // What the link answers is not asked again (Tobias 2026-12-26): firm, number and sector are passed over.
   await expect.poll(() => heading(app)).toBe('Haben Sie schon eine Betriebsnummer?');
   await press(app, 'Weiter');
-  await expect.poll(() => heading(app)).toBe('Wie lautet die Betriebsnummer?');
-  await expect(app.locator('.question input').first()).toHaveValue(/^1234 ?5671$/);
-  await press(app, 'Weiter');
-  await expect.poll(() => heading(app)).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
-  await expect(app.getByRole('radio', { name: 'Baugewerbe' })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
+  await expect
+    .poll(() => heading(app))
+    .toBe('Wie lautet der Familienname der beschäftigten Person?');
+  await press(app, 'Zur Zusammenfassung');
+  for (const [label, value] of [
+    ['Firma des Arbeitgebers', 'Beispiel Bau GmbH'],
+    ['Betriebsnummer des Arbeitgebers', '12345671'],
+    ['Wirtschaftsbereich', 'Baugewerbe'],
+  ] as const) {
+    const row = app.locator('.summary-row').filter({ hasText: label });
+    await expect(row).toContainText(value);
+    await expect(row).toContainText('vorbelegt aus Ihrem Stammdaten-Link');
+  }
 
   // A letter in the Betriebsnummer: that datum is refused with its reason.
   await page.goto(
@@ -474,10 +479,8 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
   // The app starts anew by itself again; the page before has no role to choose.
   await press(app, 'Ich bin: Arbeitgeber');
   await expect(
-    app.locator('.banner-warning').filter({ hasText: 'Stammdaten aus Ihrem Lesezeichen' }),
+    app.locator('.banner-warning').filter({ hasText: 'Antworten aus Ihrem Link' }),
   ).toContainText('Die Betriebsnummer hat genau 8 Ziffern.');
-  await expect(app.locator('.question input').first()).toHaveValue('Beispiel Bau GmbH');
-  await press(app, 'Weiter');
   await expect.poll(() => heading(app)).toBe('Haben Sie schon eine Betriebsnummer?');
   await press(app, 'Weiter');
   await expect.poll(() => heading(app)).toBe('Wie lautet die Betriebsnummer?');

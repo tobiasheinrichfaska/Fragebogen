@@ -201,11 +201,19 @@ describe('a corrected link opened with an interrupted questionnaire', () => {
     expect(currentStep(nextStep(session))?.key).not.toBe(open?.key);
   });
 
-  it('keeps the step when it is still there', () => {
+  it('keeps the step when it is still to be asked', () => {
     const begun = employerWithLink({ firma: 'Beispiel GmbH', landwirtschaft: 'ja' });
+    const stopped = goTo(begun, 'question:agVorname');
+    const filled = fillMasterData(stopped, { firma: 'Beispiel GmbH', landwirtschaft: 'nein' });
+    expect(filled.ok && filled.session.stepKey).toBe('question:agVorname');
+  });
+
+  it('goes on at the first open question when it answers the one the draft stopped at', () => {
+    const begun = employerWithLink({ firma: 'Beispiel GmbH' });
     const stopped = goTo(begun, 'question:agLandwirtschaft');
     const filled = fillMasterData(stopped, { firma: 'Beispiel GmbH', landwirtschaft: 'nein' });
-    expect(filled.ok && filled.session.stepKey).toBe('question:agLandwirtschaft');
+    if (!filled.ok) throw new Error('no draft');
+    expect(filled.session.stepKey).toBe('question:agBetriebsnummer');
   });
 });
 
@@ -594,15 +602,19 @@ describe('any other question of the form as a preselection', () => {
     expect(filledFromLink(s, 'agStundenlohn')).toBe(true);
   });
 
-  it('shows each to the person with „Weiter“, and stops at each with the other button', () => {
+  // Tobias 2026-12-26: what the link answers is not asked again; the summary shows it.
+  it('asks none of them again with „Weiter“', () => {
     let s = opened(LINK).session;
     const seen: string[] = [];
     for (let i = 0; i < 200 && currentStep(s)?.kind !== 'summary'; i++) {
       seen.push(currentStep(s)?.key ?? '');
       s = nextStep(s);
     }
+    expect(seen).toContain('question:agVorname');
+    const steps = stepsFor(s).map((step) => step.key);
     for (const id of ['agFirma', 'agUrlaubstage', 'agBefristet']) {
-      expect(seen).toContain(`question:${id}`);
+      expect(seen).not.toContain(`question:${id}`);
+      expect(steps).toContain(`question:${id}`);
     }
   });
 
@@ -719,8 +731,10 @@ describe('any other question of the form as a preselection', () => {
         const entry = entries.find(({ field }) => field.id === id);
         return entry && withoutEntry(entry);
       };
-      expect(without('agAnlass')).toBe('im Fragebogen gilt die Vorbelegung „Neueinstellung“');
-      expect(without('agSozialkasse')).toBe('im Fragebogen gilt die Vorbelegung „Nein“');
+      expect(without('agAnlass')).toBe(
+        'wird im Fragebogen gefragt, vorbelegt mit „Neueinstellung“',
+      );
+      expect(without('agSozialkasse')).toBe('wird im Fragebogen gefragt, vorbelegt mit „Nein“');
       expect(without('agFirma')).toBe('wird im Fragebogen gefragt');
       // Audit 2026-12-26: the one comes only after a „Ja“ before it, the other not with Vorruhestandsgeld.
       const maybe = 'wird im Fragebogen gefragt, falls die Frage dort vorkommt';

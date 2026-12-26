@@ -735,7 +735,7 @@ export class Walk {
   /** „Weiter“ on the step at hand, answering it first where it asks. */
   private weiter(d: Dice) {
     if (!this.answerStep(d)) return;
-    this.move(device.nextStep(this.session), 'Weiter');
+    this.onward('Weiter');
     this.arrived();
   }
 
@@ -779,7 +779,7 @@ export class Walk {
     }
     for (let left = 25; left > 0 && this.answerStep(d); left--) {
       if (device.nextChoice(this.session).skip) this.toMissing();
-      else this.move(device.nextStep(this.session), 'Weiter');
+      else this.onward('Weiter');
       if (this.session.stepKey === 'summary') return this.arrived();
     }
   }
@@ -943,7 +943,7 @@ export class Walk {
       { field },
     );
     if (!done) this.fail('Überspringen abgelehnt', field.id, `„${field.label}“`);
-    this.move(device.nextStep(this.session), 'überspringen');
+    this.onward('überspringen');
     this.arrived();
   }
 
@@ -1044,7 +1044,7 @@ export class Walk {
       // „Zurück“ takes over what was typed there too.
       if (step.kind === 'question' && step.page === undefined && d.chance(40))
         this.fill(this.field(step.fieldId), d);
-      const steps = device.stepsFor(this.session);
+      const steps = this.toAsk(device.stepsFor(this.session));
       const at = steps.findIndex((x) => x.key === this.session.stepKey);
       this.move(device.previousStep(this.session), 'Zurück');
       if (this.session.stepKey !== steps[Math.max(0, at - 1)]?.key)
@@ -1072,7 +1072,7 @@ export class Walk {
     const quick = field.quickAnswers?.some((q) => q.value === null) === true && d.chance(50);
     if (quick) this.quickNull(field);
     else this.enterAnswer(field, { raw: null, good: 'yes' }, 'Leeren');
-    this.move(device.nextStep(this.session), 'Weiter');
+    this.onward('Weiter');
     this.arrived();
   }
 
@@ -1119,7 +1119,7 @@ export class Walk {
     this.toSummary();
     this.move(device.editFromSummary(this.session, field.id), `„${field.label}“ beantworten`);
     this.quickNull(field);
-    this.move(device.nextStep(this.session), 'Weiter');
+    this.onward('Weiter');
     this.arrived();
   }
 
@@ -1208,7 +1208,7 @@ export class Walk {
       if (earlier?.kind !== 'question' || earlier.page !== undefined) return;
       if (!this.fill(this.field(earlier.fieldId), d)) return this.skip(this.field(earlier.fieldId));
     } else if (!this.fill(field, d)) return this.skip(field);
-    this.move(device.nextStep(this.session), 'Weiter');
+    this.onward('Weiter');
     // The follow-ups, then back: never the whole questionnaire again.
     for (let left = steps.length + 60; this.session.stepKey !== 'summary'; left--) {
       if (left === 0)
@@ -1229,7 +1229,7 @@ export class Walk {
     if (field.quickAnswers?.some((q) => q.value === null) === true && d.chance(50)) {
       this.move(device.editFromSummary(this.session, id), `„${field.label}“ beantworten`);
       this.quickNull(field);
-      this.move(device.nextStep(this.session), 'Weiter');
+      this.onward('Weiter');
       return this.arrived();
     }
     const required = book.isRequired(field, book.reader(this.def, this.role, this.data()));
@@ -1251,7 +1251,7 @@ export class Walk {
     if (!atSummary || id === undefined) return;
     this.move(device.noticeFromSummary(this.session, id), 'ansehen und bestätigen');
     this.confirm(id, true);
-    this.move(device.nextStep(this.session), 'Weiter');
+    this.onward('Weiter');
     if (this.session.stepKey !== 'summary')
       this.fail('kein Weg zurück', id, `nach dem Hinweis ${id} auf ${this.session.stepKey ?? ''}`);
   }
@@ -1290,7 +1290,7 @@ export class Walk {
     if (fresh) this.fresh(role);
     const done = this.continueRole(device.enterRole(this.session, role), role, `Rolle ${role}`);
     if (done && fresh) {
-      const first = device.stepsFor(this.session)[0]?.key;
+      const first = this.toAsk(device.stepsFor(this.session), '')[0]?.key;
       if (this.session.stepKey !== first)
         this.fail(
           'beginnt nicht vorn',
@@ -1302,10 +1302,40 @@ export class Walk {
     return done;
   }
 
-  /** A preselected question that never stood on the screen as it is now. */
+  /** Whether the question's answer is the link's: it is not asked again (Tobias 2026-12-26). */
+  private fromLink(step: InterviewStep, role = this.role): boolean {
+    if (step.kind !== 'question' || step.page !== undefined) return false;
+    return book.draftOf(this.q, role)?.preset?.[step.fieldId] === 'link';
+  }
+
+  /** The steps the interview walks through; a page of several questions stays whole. */
+  private toAsk(steps: readonly InterviewStep[], here = this.session.stepKey): InterviewStep[] {
+    const asked = (step: InterviewStep) => step.key === here || !this.fromLink(step);
+    return steps.filter((step) => {
+      if (asked(step)) return true;
+      const page = step.kind === 'question' ? step.joint : undefined;
+      return steps.some(
+        (x) => page !== undefined && x.kind === 'question' && x.joint === page && asked(x),
+      );
+    });
+  }
+
+  /** „Weiter“ never leads to a question the link has answered. */
+  private onward(what: string) {
+    const from = this.session.stepKey;
+    const before = device.stepsFor(this.session);
+    this.move(device.nextStep(this.session), what);
+    const step = this.step();
+    if (!step || step.key === from || !this.fromLink(step)) return;
+    if (!this.toAsk(before, '').some((x) => x.key === step.key))
+      this.fail('Angabe aus dem Link gefragt', step.key, `von ${from ?? ''} nach ${step.key}`);
+  }
+
+  /** A preselected question that never stood on the screen as it is now; none the link answered. */
   private neverSeen(step: InterviewStep, role: string, seen: ReadonlySet<string>): boolean {
     if (step.kind !== 'question' || step.page !== undefined || seen.has(step.key)) return false;
-    return book.draftOf(this.q, role)?.preset?.[step.fieldId] !== undefined;
+    const preset = book.draftOf(this.q, role)?.preset?.[step.fieldId];
+    return preset !== undefined && preset !== 'link';
   }
 
   /** What a button passes over was given or stood on the screen (Tobias 2026-12-26). */

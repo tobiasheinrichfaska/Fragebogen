@@ -1433,7 +1433,9 @@ test('a Stammdaten-Link does not hide that another station’s answer changed', 
   await next.app.locator('input[type=file]').setInputFiles(path);
   await press(next.app, 'Weitermachen');
   const banner = next.app.locator('.banner');
-  await expect(banner).toContainText('Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.');
+  await expect(banner).toContainText(
+    'Die Antworten aus Ihrem Link stehen schon da und werden nicht mehr gefragt.',
+  );
   await expect(banner).toContainText('ist jetzt „Neumann“.');
   await expectQuiet(page, next.found);
 });

@@ -291,8 +291,9 @@ export function MasterDataLinkForm({ registry, initial, initialForm, template, o
         <>
           <p>
             Die Vorlage ist ein Link mit Ihren bisherigen Antworten. Prüfen Sie unten, was er
-            vorbelegen soll, und kopieren Sie ihn am Ende der Seite. Jedes Öffnen beginnt einen
-            neuen Fragebogen; der jetzige bleibt unverändert.
+            enthalten soll, und kopieren Sie ihn am Ende der Seite. Jedes Öffnen beginnt einen neuen
+            Fragebogen; der jetzige bleibt unverändert. Was im Link steht, wird dort nicht mehr
+            gefragt. Es steht in der Zusammenfassung und lässt sich ändern.
           </p>
           {template.personal.length > 0 && (
             <p className="muted">
@@ -314,9 +315,8 @@ export function MasterDataLinkForm({ registry, initial, initialForm, template, o
             In den Link gehören Angaben, die in jedem Fragebogen gleich sind, etwa zum Betrieb oder
             zur Kanzlei. Öffnet er ein bestimmtes Formular, können Sie auch Fragen vorbelegen, die
             Sie meistens gleich beantworten. Daten einzelner Personen gehören nicht hinein. Was Sie
-            leer lassen, steht nicht im Link: Im Fragebogen gilt dann die Vorbelegung des Formulars,
-            oder die Frage bleibt offen. Auch jede Angabe im Link ist nur eine Vorbelegung: Die
-            Frage kommt trotzdem, und die Antwort lässt sich ändern.
+            leer lassen, steht nicht im Link: Der Fragebogen fragt dann danach. Was im Link steht,
+            wird nicht mehr gefragt. Es steht in der Zusammenfassung und lässt sich ändern.
           </p>
           <div className="master-entry">
             <label htmlFor="master-paste">Vorhandenen Link einfügen (optional)</label>

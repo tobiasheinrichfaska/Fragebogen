@@ -576,8 +576,14 @@ test('a master-data link made on the start page fills the next questionnaire', a
     'Neuer Fragebogen „Personalfragebogen: Angaben für die Sofortmeldung“ aus Ihrem Lesezeichen.',
   );
   await press(page, 'Ich bin: Arbeitgeber');
-  await expect(page.locator('main')).toContainText('Stammdaten aus Ihrem Lesezeichen übernommen.');
-  await answerUntilSummary(page, 'agFirma');
+  await expect(page.locator('main')).toContainText(
+    'Die Antworten aus Ihrem Link stehen schon da und werden nicht mehr gefragt.',
+  );
+  await press(page, 'Zur Zusammenfassung');
+  const firm = page.locator('.summary-row').filter({ hasText: 'Firma des Arbeitgebers' });
+  await expect(firm).toContainText('Beispiel Bau GmbH');
+  await expect(firm).toContainText('vorbelegt aus Ihrem Stammdaten-Link');
+  await firm.getByRole('button', { name: 'ändern' }).click();
   await expect(page.locator('.question input').first()).toHaveValue('Beispiel Bau GmbH');
   await expect(page.locator('main')).toContainText('Vorbelegt aus Ihrem Stammdaten-Link');
 

@@ -231,12 +231,20 @@ function visibleValues(definition: FormDefinition, role: RoleId, data: PartData)
 /**
  * The role's master data in this part: answered, available fields only, each under the key its
  * case names (an answer that does not fit the case is left out), yes/no as "ja"/"nein". A stored
- * value that is no text a link can carry — only a crafted file holds one — is left out, too.
+ * value that is no text a link can carry — only a crafted file holds one — is left out, too. `unseen`: the
+ * form's preselections nobody has looked at (session.ts, `neverShown`) are no answers: what a link holds
+ * is not asked again (Tobias 2026-12-26).
  */
-export function masterDataOf(definition: FormDefinition, role: RoleId, data: PartData): MasterData {
+export function masterDataOf(
+  definition: FormDefinition,
+  role: RoleId,
+  data: PartData,
+  unseen: ReadonlySet<FieldId> = new Set(),
+): MasterData {
   const valueOf = visibleValues(definition, role, data);
   return Object.fromEntries(
     fieldsOfRole(definition, role).flatMap((field) => {
+      if (unseen.has(field.id)) return [];
       const value = valueOf(field.id);
       const key = masterDataKeyFor(field, valueOf);
       if (key === undefined || value === null || !fits(key, value)) return [];
@@ -288,14 +296,16 @@ export interface Template {
  * „Vorlage erstellen“ (Tobias 2026-12-26): what the stations that prepare the questionnaire have answered,
  * as the data of a link that opens a new one. `latest` is the version that link opens: it says which
  * questions a link may preselect and which are about one person (`personal`). Nothing another station
- * answered or gave, and beyond the master data no mere preselection of the form, which holds there anyway. `remembered`: the
- * link this questionnaire was begun with, for what does not come up in it.
+ * answered or gave. An answer equal to the form's preselection counts, because what the link holds is not
+ * asked again; one nobody has looked at (`unseen`, session.ts `neverShown`) does not. `remembered`: the link
+ * this questionnaire was begun with, for what does not come up in it.
  */
 export function templateOf(
   questionnaire: Questionnaire,
   definition: FormDefinition,
   latest: FormDefinition,
   remembered: MasterData = {},
+  unseen: (role: RoleId) => ReadonlySet<FieldId> = () => new Set(),
 ): Template {
   const open = new Map(presettableFields(latest).map((field) => [field.id, field]));
   const newest = new Map(
@@ -309,7 +319,8 @@ export function templateOf(
   for (const { id: role } of definition.roles) {
     const part = currentPart(questionnaire, role);
     if (!part || !stations.has(role)) continue;
-    for (const [key, value] of Object.entries(masterDataOf(definition, role, part.data))) {
+    const untold = unseen(role);
+    for (const [key, value] of Object.entries(masterDataOf(definition, role, part.data, untold))) {
       if (!Object.hasOwn(RETIRED_MASTER_DATA, key)) template.data[key] = value;
     }
     const visible = visibility(definition, role, part.data);
@@ -319,9 +330,9 @@ export function templateOf(
       Reflect.deleteProperty(template.data, fieldKey(field.id));
       const value = part.data[field.id] ?? null;
       const target = newest.get(field.id);
-      if (value === null || target === undefined || same(value, target.initial ?? null)) continue;
+      if (value === null || target === undefined || untold.has(field.id)) continue;
       if (target.personal === true || target.fromRole !== undefined) {
-        template.personal.push(field.id);
+        if (!same(value, target.initial ?? null)) template.personal.push(field.id);
       } else if (field.type === 'repeatGroup') {
         if (Array.isArray(value) && value.length > 0) template.tables.push(field.id);
       } else if (open.has(field.id)) {
@@ -390,8 +401,9 @@ export function mergedMasterData(
   definition: FormDefinition,
   role: RoleId,
   data: PartData,
+  unseen?: ReadonlySet<FieldId>,
 ): MasterData {
-  return { ...(remembered ?? {}), ...masterDataOf(definition, role, data) };
+  return { ...(remembered ?? {}), ...masterDataOf(definition, role, data, unseen) };
 }
 
 export const MASTER_DATA_FILL_STATES = ['filled', 'released', 'refused'] as const;

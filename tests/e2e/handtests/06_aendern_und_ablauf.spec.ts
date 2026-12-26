@@ -913,8 +913,15 @@ test('MT-58: firm attributes travel in the master-data link and open their per-p
   const opened = await openInNewTab(page, link);
   await expect(opened.app).toContainText(`Neuer Fragebogen „${FORM}“ aus Ihrem Lesezeichen.`);
   await button(opened.app, 'Ich bin: Arbeitgeber').click();
-  await walk(opened.app, {}, { stopAt: 'agLandwirtschaft' });
+  const seen = await walk(opened.app, {}, { stopAt: 'agEntgeltArt' });
+  // The page with the firm's attributes stood in the link as a whole: it does not come again
+  // (Tobias 2026-12-26), what it opens about the person does.
+  expect(seen).not.toContain('Trifft etwas davon auf Ihren Betrieb zu?');
+  expect(seen).toContain(question('agEinrichtungTeilnehmer'));
+  expect(seen).toContain(question('agFamilieLandwirtschaft'));
+  await toSummary(opened.app);
   // The link replaces the preset "Nein".
+  await change(opened.app, fieldById('agLandwirtschaft').label);
   const farm = jointQuestion(opened.app, 'agLandwirtschaft');
   await expect(radio(farm, 'Ja')).toHaveAttribute('aria-checked', 'true');
   await expect(farm).toContainText('Vorbelegt aus Ihrem Stammdaten-Link.');
@@ -924,9 +931,6 @@ test('MT-58: firm attributes travel in the master-data link and open their per-p
     'aria-checked',
     'true',
   );
-  const seen = await walk(opened.app, {}, { stopAt: 'agEntgeltArt' });
-  expect(seen).toContain(question('agEinrichtungTeilnehmer'));
-  expect(seen).toContain(question('agFamilieLandwirtschaft'));
   await expectQuiet(opened.tab, opened.found);
   await expectQuiet(page, found);
 });
@@ -1001,7 +1005,7 @@ test('MT-99: the master-data link page shows one form’s data and names what it
   await radio(sea, 'Nein').click();
   await expect(effects).toHaveCount(0);
   await expect(masterEntry(form, question('agSozialkasse'))).toContainText(
-    'Nicht im Link – im Fragebogen gilt die Vorbelegung „Nein“.',
+    'Nicht im Link – wird im Fragebogen gefragt, vorbelegt mit „Nein“.',
   );
 
   await opens.selectOption('sepa-mandat');
@@ -1060,7 +1064,9 @@ test('the link preselects any other question, says what it leaves out, and answe
   await expect(kasse).toContainText('Kommt in den Link.');
   await expect(linkOf(form)).toHaveValue(/&sozialkasse=nein/);
   await button(kasse, 'Aus dem Link nehmen').click();
-  await expect(kasse).toContainText('Nicht im Link – im Fragebogen gilt die Vorbelegung „Nein“.');
+  await expect(kasse).toContainText(
+    'Nicht im Link – wird im Fragebogen gefragt, vorbelegt mit „Nein“.',
+  );
   await expect(linkOf(form)).not.toHaveValue(/sozialkasse/);
 
   // Added from the list with the keyboard: the focus goes to the new question, then to its box.
@@ -1081,7 +1087,7 @@ test('the link preselects any other question, says what it leaves out, and answe
   await page.keyboard.type('28');
   await expect(days).toContainText('Kommt in den Link.');
   const home = await add(question('agHeimarbeit'), 'agHeimarbeit');
-  await expect(home).toContainText('im Fragebogen gilt die Vorbelegung „Nein“.');
+  await expect(home).toContainText('wird im Fragebogen gefragt, vorbelegt mit „Nein“.');
   // Removed: the question that stays takes the focus, and the list offers it again.
   await button(home, 'Frage entfernen').press('Enter');
   await expect(home).toHaveCount(0);
@@ -1124,10 +1130,8 @@ test('the link preselects any other question, says what it leaves out, and answe
   // Not dropped without a word.
   await expect(note(opened.app, 'nicht vorbelegen lassen: gibtEsNicht.')).toBeVisible();
   await button(opened.app, 'Ich bin: Arbeitgeber').click();
-  await walk(opened.app, {}, { stopAt: 'agFirma' });
-  // Preselected questions follow that nobody has seen: no button leads past them.
-  await expect(primary(opened.app)).toBeVisible();
-  await expect(button(opened.app, 'Zur nächsten fehlenden Angabe')).toHaveCount(0);
+  // What the link answers is not asked again, what it leaves out is.
+  await expect.poll(() => heading(opened.app)).toBe(question('agFamilienname'));
   // Whoever goes to the summary all the same sees there what is only preselected.
   await toSummary(opened.app);
   const label = fieldById('agUrlaubstage').label;
@@ -1170,7 +1174,7 @@ test('MT-99: "Kopieren" puts the link on the clipboard', async ({ page, browserN
   await expectQuiet(page, found);
 });
 
-test('MT-100: the wage tax rules of the link are preset with the question, until changed', async ({
+test('MT-100: the wage tax rules of the link hold without a question, until changed', async ({
   page,
 }) => {
   // Walks through most of a part's questions.
@@ -1178,58 +1182,44 @@ test('MT-100: the wage tax rules of the link are preset with the question, until
   const { found, app } = await openTestApp(page, 'personalfragebogen-stammdaten-link');
   await button(app, 'Ich bin: Arbeitgeber').click();
   await expect(
-    note(app, 'Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.'),
+    note(
+      app,
+      'Die Antworten aus Ihrem Link stehen schon da und werden nicht mehr gefragt. In der Zusammenfassung sehen Sie alle und können sie ändern.',
+    ),
   ).toBeVisible();
-  const values = new Map<string, string>();
-  await walk(
-    app,
-    {},
-    {
-      stopAt: 'agBeschaeftigungsart',
-      onStep: async (_, field) => {
-        if (field?.id === 'agFirma') {
-          values.set(field.id, await app.locator('.question input').first().inputValue());
-        }
-      },
-    },
-  );
-  expect(values.get('agFirma')).toBe('Beispiel Gastro GmbH');
+  const asked = await walk(app, {}, { stopAt: 'agBeschaeftigungsart' });
+  // What the link answers is not asked again (Tobias 2026-12-26).
+  expect(asked).not.toContain(question('agFirma'));
 
   const kind = question('agBeschaeftigungsart');
   const tax = question('agBesteuerung');
   const preset = app.getByText('Vorbelegt aus Ihrem Stammdaten-Link – bitte prüfen.');
+  const taxRow = row(app, fieldById('agBesteuerung').label);
+  const borne = row(app, fieldById('agPauschalsteuerAbgewaelzt').label);
   await step(app, radio(app, option('agBeschaeftigungsart', 'minijob')));
-  await walk(app, {}, { stopAt: 'agBesteuerung' });
-  await expect(radio(app, option('agBesteuerung', 'pauschal2'))).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
-  // Preset, never answered unseen: the question is shown.
-  await expect(preset).toBeVisible();
-  expect(await step(app, primary(app))).toBe(question('agPauschalsteuerAbgewaelzt'));
-  await expect(radio(app, 'Ja')).toHaveAttribute('aria-checked', 'true');
-  await step(app, primary(app));
+  await toSummary(app);
+  await expect(taxRow).toContainText(option('agBesteuerung', 'pauschal2'));
+  await expect(taxRow).toContainText('vorbelegt aus Ihrem Stammdaten-Link');
+  await expect(borne).toContainText('Ja');
 
-  await backTo(app, kind);
+  // Another kind of employment: the link's rule for it, again without a question.
+  await change(app, fieldById('agBeschaeftigungsart').label);
+  expect(await heading(app)).toBe(kind);
   await step(app, radio(app, option('agBeschaeftigungsart', 'kurzfristig')));
-  await walk(app, {}, { stopAt: 'agBesteuerung' });
-  await expect(radio(app, option('agBesteuerung', 'pauschal25'))).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
-  await step(app, primary(app));
-  await expect(radio(app, 'Nein')).toHaveAttribute('aria-checked', 'true');
+  await toSummary(app);
+  await expect(taxRow).toContainText(option('agBesteuerung', 'pauschal25'));
+  await expect(borne).toContainText('Nein');
 
-  await backTo(app, tax);
+  // Changed by hand it stays, whatever the kind.
+  await change(app, fieldById('agBesteuerung').label);
+  expect(await heading(app)).toBe(tax);
+  await expect(preset).toBeVisible();
   await step(app, radio(app, option('agBesteuerung', 'elstam')));
-  await backTo(app, kind);
+  await change(app, fieldById('agBeschaeftigungsart').label);
   await step(app, radio(app, option('agBeschaeftigungsart', 'minijob')));
-  await walk(app, {}, { stopAt: 'agBesteuerung' });
-  await expect(radio(app, option('agBesteuerung', 'elstam'))).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
-  await expect(preset).toHaveCount(0);
+  await toSummary(app);
+  await expect(taxRow).toContainText(option('agBesteuerung', 'elstam'));
+  await expect(taxRow).not.toContainText('vorbelegt aus Ihrem Stammdaten-Link');
   await expectQuiet(page, found);
 });
 
@@ -1256,15 +1246,20 @@ test('MT-101: the link for next time keeps the other forms’ data; a link of an
   await page.goto(`${page.url()}#${STAMMDATEN_LINK}&mandantennummer=10023`);
   await button(app, 'Ich bin: Arbeitgeber').click();
   await expect(
-    note(app, 'Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.'),
+    note(
+      app,
+      'Die Antworten aus Ihrem Link stehen schon da und werden nicht mehr gefragt. In der Zusammenfassung sehen Sie alle und können sie ändern.',
+    ),
   ).toBeVisible();
   await toSummary(app);
   const next = app.locator('.summary-section', {
     has: page.getByRole('heading', { name: 'Stammdaten für das nächste Mal' }),
   });
   const text = (await next.locator('p.muted').first().textContent()) ?? '';
-  const named = /diese Angaben sind dann schon eingetragen: (.*?)\./.exec(text)?.[1]?.split(', ');
-  expect(named).toEqual(expect.arrayContaining(['Firma des Arbeitgebers', 'Privathaushalt']));
+  const named = /werden nicht mehr gefragt: (.*?)\./.exec(text)?.[1]?.split(', ');
+  expect(named).toContain('Firma des Arbeitgebers');
+  // Its preselection was not looked at yet: next time the question comes again (Tobias 2026-12-26).
+  expect(named).not.toContain('Privathaushalt');
   // The four rules for Minijobs and short-term jobs (not applied yet) and two keys of other forms.
   expect(text).toContain('Weitere 6 Angaben aus Ihrem bisherigen Link bleiben erhalten.');
   const link = await next.getByLabel('Stammdaten-Link').inputValue();
@@ -1344,12 +1339,12 @@ test('MT-109: a bookmark with a form begins a new questionnaire at once; without
   await expect(second.app.getByRole('heading', { name: 'Neuer Fragebogen' })).toBeVisible();
   await button(second.app, sofort).click();
   await button(second.app, 'Ich bin: Arbeitgeber').click();
-  await expect(note(second.app, 'Stammdaten aus Ihrem Lesezeichen übernommen.')).toBeVisible();
-  await expect(second.app.locator('.question input').first()).toHaveValue('Beispiel Bau GmbH');
-  await step(second.app, primary(second.app));
-  // „Haben Sie schon eine Betriebsnummer?“, preselected.
-  await step(second.app, primary(second.app));
-  await expect(second.app.locator('.question input').first()).toHaveValue(/^1234 ?5671$/);
+  await expect(
+    note(second.app, 'Die Antworten aus Ihrem Link stehen schon da und werden nicht mehr gefragt.'),
+  ).toBeVisible();
+  await toSummary(second.app);
+  await expect(row(second.app, 'Firma des Arbeitgebers')).toContainText('Beispiel Bau GmbH');
+  await expect(row(second.app, 'Betriebsnummer des Arbeitgebers')).toContainText('12345671');
   await expectQuiet(second.tab, second.found);
   await expectQuiet(page, found);
 });
@@ -1385,7 +1380,8 @@ test('a master-data link opened in a tab that already shows the app opens its qu
   await expect(app.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
   const firstId = await app.locator('header .muted').textContent();
   await button(app, 'Ich bin: Arbeitgeber').click();
-  await expect(app.locator('.question input').first()).toHaveValue('Beispiel Bau GmbH');
+  await toSummary(app);
+  await expect(row(app, 'Firma des Arbeitgebers')).toContainText('Beispiel Bau GmbH');
   // The same link once more (audit 2026-11-18: the next employee from the same mail): read links
   // leave the address bar, so this moves the fragment again and starts a new questionnaire.
   expect(new URL(page.url()).hash).toBe('');

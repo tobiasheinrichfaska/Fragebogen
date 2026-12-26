@@ -1,6 +1,13 @@
 // The button row of an interview step: back, skip, on — the same places on every step.
-import { onSamePage, type InterviewStep } from '../logic/interview';
-import { nextChoice, nextStep, previousStep, skipToMissing, type Session } from '../logic/session';
+import type { InterviewStep } from '../logic/interview';
+import {
+  nextChoice,
+  nextStep,
+  previousStep,
+  skipToMissing,
+  stepBack,
+  type Session,
+} from '../logic/session';
 
 export function Nav({
   session,
@@ -27,8 +34,7 @@ export function Nav({
   deferSlot?: boolean;
   nextDisabled?: boolean;
 }) {
-  const current = steps.find((step) => step.key === session.stepKey);
-  const first = steps[0] !== undefined && onSamePage(current, steps[0]);
+  const first = stepBack(session, steps) === undefined;
   const choice = nextChoice(session, steps);
   return (
     <div className="nav">

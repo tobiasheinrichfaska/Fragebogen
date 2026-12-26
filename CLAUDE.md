@@ -523,6 +523,10 @@ Key design decisions (details in `docs/plan.md`):
   preselection: filled when its question becomes available, shown with "Vorbelegt aus Ihrem
   Stammdaten-Link", follows a case change while unchanged, stays when a later link lacks
   its key (2026-12-24), never touches a changed or cleared answer.
+  **Not asked again (Tobias 2026-12-26: „bereits vorbelegt und da sind und damit nicht mehr gefragt werden“):** the
+  interview passes over what the link answered (`askedSteps` in session.ts; a page of several questions comes whole while
+  one of them is not the link's), „Zurück“ and „Zur nächsten fehlenden Angabe“ too; the summary and the signing overview
+  show it, „ändern“ opens it. What the link leaves out is asked, the form's preselection included.
   The summary's link keeps the keys of other forms (bug fixed 2026-11-03), a failing link is shown.
   Since 2026-12-26 (Tobias: „beliebige Informationen als Vorbelegung“) a link that opens a form may preselect any other
   single answer of the preparing stations under `feld.<field id>`, for that form only, with the same semantics as master
@@ -1185,7 +1189,10 @@ Key design decisions (details in `docs/plan.md`):
 - **„Vorlage erstellen“ (2026-12-26):** a link, so without tables, calendars and what another station gives; only the stations with master
   data (never the person's answers), only forms whose fields say what is `personal` (Personalfragebogen from 1.6.0 on,
   Sofortmeldung from 1.4.0 on; a questionnaire of an older version counts, the link opens the newest). The pay is in it on
-  purpose; free texts are too, so the page asks to look through it. At most 200 entries and 8,000 characters.
+  purpose; free texts are too, so the page asks to look through it. At most 200 entries and 8,000 characters. An answer
+  equal to the form's preselection is in it once it was on the screen (`neverShown`). Questions left empty, tables and what is
+  `personal` are asked again in every questionnaire. A preselected question before a follow-up the link holds („Haben
+  Sie schon eine Betriebsnummer?“) is asked where the link does not hold it itself.
 - **Sofortmeldung 1.4.0 (published 2026-12-26):** the person is only recommended to begin. The Betriebsnummer stays. The app cannot see
   whether the sheet was signed, it only records what the employer says („noch nicht“ gives the Kanzlei the hint
   `ausweisHinweisOffen`); before the work begins it has to be handed out. The sheet is German only.
@@ -2196,6 +2203,11 @@ Assumed and told him: the names of the Sozialkassen count as known, too, and the
 Live since 2026-12-26 (pull requests 67 to 69); the public app was opened after it. His answer the same day: the questions that bear on the
 SV assessment are needed (checked: no dropped question was read by a proposal or an exclusion; of the 108 that are, only four are
 voluntary, where empty is an answer), and the notice on identity papers is confirmed in the questionnaire: Sofortmeldung 1.5.0.
+
+_After that (Tobias 2026-12-26: „Vorlage erstellen liefert keinen Link, bei dem meine eingegebenen Antworten bereits vorbelegt und da sind
+und damit nicht mehr gefragt werden“):_ what a link answers is not asked again, and a template holds a „Nein“ like the preselection, too.
+[Pull request 71](https://github.com/tobiasheinrichfaska/Fragebogen/pull/71) into `test`, after the Sofortmeldung 1.5.0 (70); the
+public app needs his word.
 
 _Next:_
 

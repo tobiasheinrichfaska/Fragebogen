@@ -198,23 +198,22 @@ test('MT-119: the Kanzlei makes a master-data link for the mandate', async ({
   await expect(role(main, KANZLEI)).not.toContainText('noch offen');
 
   await press(main, `Ich bin: ${KANZLEI}`);
-  await at(main, 'Name des Zahlungsempfängers');
-  await expect(input(main)).toHaveValue('Musterkanzlei Beispiel');
-  await expect(note(main)).toHaveText('Vorbelegt aus Ihrem Stammdaten-Link – bitte prüfen.');
-  for (const [question, value] of [
-    ['Straße und Hausnummer des Zahlungsempfängers', 'Beispielweg 1'],
-    ['Postleitzahl und Ort des Zahlungsempfängers', '12345 Musterstadt'],
-    ['Land des Zahlungsempfängers', 'Deutschland'],
-    ['Gläubiger-Identifikationsnummer', 'DE98ZZZ09999999999'],
-  ] as const) {
-    await next(main);
-    await at(main, question);
-    await expect(input(main)).toHaveValue(value);
-    await expect(note(main)).toHaveText('Vorbelegt aus Ihrem Stammdaten-Link – bitte prüfen.');
-  }
-  await next(main);
+  // The payee's data stand in the link: the first question is about the client (Tobias 2026-12-26).
   await at(main, 'Mandantennummer');
   await expect(input(main)).toHaveValue('');
+  await press(main, 'Zur Zusammenfassung');
+  await at(main, 'Zusammenfassung');
+  for (const value of [
+    'Musterkanzlei Beispiel',
+    'Beispielweg 1',
+    '12345 Musterstadt',
+    'Deutschland',
+    'DE98ZZZ09999999999',
+  ]) {
+    await expect(main.locator('.summary-row').filter({ hasText: value })).toContainText(
+      'vorbelegt aus Ihrem Stammdaten-Link',
+    );
+  }
   await expectClean(page, found);
 });
 

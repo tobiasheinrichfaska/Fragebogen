@@ -32,6 +32,7 @@ import {
   fixedFields,
   goTo,
   leaveEmpty,
+  neverShown,
   nextStep,
   noticeFromSummary,
   outOfScopeOf,
@@ -40,6 +41,7 @@ import {
   proposedBy,
   quickAnswer,
   skipToMissing,
+  stepBack,
   stepsFor,
   summaryOf,
   type Session,
@@ -542,11 +544,21 @@ function SummaryStep({
     (other) => other.id !== role && latestSealed(session.questionnaire, other.id),
   );
   // The link for next time keeps what the loaded link held for other forms (Tobias 2026-11-03).
-  const own = masterDataOf(definition, role, part.data);
-  const masterData = mergedMasterData(session.masterData?.record, definition, role, part.data);
+  const unseen = neverShown(session, role);
+  const own = masterDataOf(definition, role, part.data, unseen);
+  const masterData = mergedMasterData(
+    session.masterData?.record,
+    definition,
+    role,
+    part.data,
+    unseen,
+  );
   // Opened next time, it begins a new questionnaire of this form (Tobias 2026-11-03).
+  const prepares = Object.keys(masterDataOf(definition, role, part.data)).length > 0;
   const link =
-    Object.keys(own).length > 0 ? masterDataFragment(masterData, definition.id) : undefined;
+    prepares && Object.keys(masterData).length > 0
+      ? masterDataFragment(masterData, definition.id)
+      : undefined;
   const ownLabels = fieldsOfRole(definition, role).flatMap((field) => {
     const key = masterDataKeyFor(field, (id) => part.data[id] ?? null);
     return key !== undefined && Object.hasOwn(own, key.key) ? [key.label] : [];
@@ -765,8 +777,9 @@ function SummaryStep({
             <>
               <p className="muted">
                 Legen Sie diesen Link als Lesezeichen an. Er beginnt beim nächsten Mal gleich einen
-                neuen Fragebogen „{definition.title}“, und diese Angaben sind dann schon
-                eingetragen: {ownLabels.join(', ')}.
+                neuen Fragebogen „{definition.title}“.
+                {ownLabels.length > 0 &&
+                  ` Diese Angaben sind dann schon eingetragen und werden nicht mehr gefragt: ${ownLabels.join(', ')}.`}
                 {fromOthers === 1
                   ? ' Eine weitere Angabe aus Ihrem bisherigen Link bleibt erhalten.'
                   : fromOthers > 0
@@ -785,7 +798,7 @@ function SummaryStep({
         </div>
       )}
 
-      {onTemplate && Object.keys(own).length > 0 && (
+      {onTemplate && prepares && (
         <div className="summary-section">
           <h3>Vorlage für weitere Fragebögen</h3>
           <TemplateOffer onTemplate={onTemplate} />
@@ -793,7 +806,12 @@ function SummaryStep({
       )}
 
       <div className="nav">
-        <button type="button" className="back" onClick={() => onSession(previousStep(session))}>
+        <button
+          type="button"
+          className="back"
+          disabled={stepBack(session, steps) === undefined}
+          onClick={() => onSession(previousStep(session))}
+        >
           Zurück
         </button>
         <button type="button" onClick={onSaveInterim}>

@@ -393,7 +393,7 @@ for (const screen of SCREENS) {
         await page.goto(`${address}#${link.fragment.replace(/^#/, '')}`);
         await net.look(`Link ${link.name}`);
         await press(app, `Ich bin: ${roleOf(link.definition, link.role)}`);
-        await expect(app.getByText('Stammdaten-Link').first()).toBeVisible();
+        await expect(app.getByText('Antworten aus Ihrem Link').first()).toBeVisible();
         await toSummary(app);
         await net.look(`Zusammenfassung ${link.name}`, { focus: 'seen' });
         net.add(link.name, (await page.evaluate(() => window.layoutNet.walk())).findings);
