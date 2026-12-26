@@ -12,9 +12,12 @@ import {
 } from '../logic/exportMapping';
 import { importFileName } from '../logic/fileNames';
 import {
+  answersBeside,
   buildLugImport,
+  inputsInUse,
   inputText,
   neededInputs,
+  type EnteredInput,
   type NeededInput,
   type SheetRow,
   type TypedInput,
@@ -44,7 +47,7 @@ export interface HandOverEntries {
   employeeNumber: string;
   mode?: EmployeeMode;
   /** The Kanzlei inputs of the mapping by id. */
-  inputs: Readonly<Record<string, string>>;
+  inputs: Readonly<Record<string, EnteredInput>>;
 }
 
 const NO_ENTRIES: HandOverEntries = { mandant: '', employeeNumber: '', inputs: {} };
@@ -62,9 +65,16 @@ export function LugExport({
   entries = NO_ENTRIES,
   onEntries,
 }: Props) {
-  const { mandant, employeeNumber, mode, inputs: entered } = entries;
-  const setInput = (id: string, value: string) =>
-    onEntries({ ...entries, inputs: { ...entered, [id]: value } });
+  const { mandant, employeeNumber, mode, inputs: typed } = entries;
+  const beside = useMemo(
+    () => answersBeside(questionnaire, definition, mapping),
+    [questionnaire, definition, mapping],
+  );
+  const entered = useMemo(() => inputsInUse(typed, beside), [typed, beside]);
+  const setInput = (id: string, text: string) =>
+    onEntries({ ...entries, inputs: { ...typed, [id]: { text, beside: beside[id] ?? '' } } });
+  /** What was typed for an answer a newer version changed. */
+  const outdated = (id: string) => (entered[id] === undefined ? typed[id]?.text.trim() : undefined);
   const [showSheet, setShowSheet] = useState(false);
   // Locked while the sheet is written, so a double click does not write two (audit 2026-12-24).
   const [writing, setWriting] = useState(false);
@@ -245,6 +255,12 @@ export function LugExport({
               ))}
               {needed.input.help && <span className="muted">{needed.input.help}</span>}
               {needed.problem && <span className="error-text">{needed.problem}</span>}
+              {outdated(needed.input.id) && (
+                <span className="error-text">
+                  Ihr Eintrag „{outdated(needed.input.id)}“ gehörte zu einer früheren Angabe im
+                  Fragebogen und gilt nicht mehr – bitte prüfen.
+                </span>
+              )}
             </div>
           ))}
         </div>

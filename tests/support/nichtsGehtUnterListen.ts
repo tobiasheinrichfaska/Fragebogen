@@ -320,6 +320,8 @@ export const PAYROLL_NEEDS: Readonly<Record<string, readonly string[]>> = {
   agSozialkasseAndere: [],
   sozialkasseNummer: [],
   brancheSeit: [],
+  // The request for the freedom from the RV and its day (§ 8 Abs. 2 Nr. 4a BVV)
+  agRvBefreiungEingang: [],
   // Unfallversicherung and Betriebsstätte
   agGefahrtarif: [],
   agBetriebsstaette: [],
@@ -435,7 +437,6 @@ export const NOT_HANDED_OVER: Readonly<Record<string, NotHandedOver>> = {
       'agAtzVon',
       'agAtzBis',
       'agAtzVorherStunden',
-      'agRvBefreiungEingang',
     ],
     hint: [
       'deutscheStaatsangehoerigkeit',
@@ -559,7 +560,6 @@ export const GATES: Readonly<Record<string, ReadByPeople>> = {
   personalfragebogen: {
     namensbestandteile: 'title, prefix and suffix are written themselves',
     geburtsnameWieFamilienname: 'an own birth name is written; without one it is the family name',
-    geborenInDeutschland: 'the state of birth is written, Germany where none is named',
     kontoinhaberSelbst: 'another holder of the account is written by name',
     freibetragAbrufen: 'the amount of the allowance is written itself',
     kinderSonderfaelle: 'the children it opens the table for have their hint',
@@ -570,7 +570,6 @@ export const GATES: Readonly<Record<string, ReadByPeople>> = {
   sofortmeldung: {
     namensbestandteile: 'title, prefix and suffix are written themselves',
     geburtsnameWieFamilienname: 'an own birth name is written; without one it is the family name',
-    geborenInDeutschland: 'the state of birth is written, Germany where none is named',
   },
   dienstwagen: {
     arbeitgeberTaetigkeitsstaette: 'taken over from the employer, only to open or close questions',

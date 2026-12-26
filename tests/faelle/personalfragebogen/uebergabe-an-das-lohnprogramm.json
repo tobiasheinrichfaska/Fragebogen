@@ -1,0 +1,125 @@
+{
+  "titel": "Übergabe an das Lohnprogramm: nichts erfinden, nichts verschweigen",
+  "herkunft": { "befund": "2026-12-26" },
+  "fassungen": { "ab": "1.0.0" },
+  "vorlagen": {
+    "Minijobberin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "geborenInDeutschland": true,
+        "deutscheStaatsangehoerigkeit": true,
+        "status": "arbeitnehmer",
+        "bezugRente": false,
+        "artLautVereinbarung": "minijob",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rvBefreiungWunsch": "ja"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeschaeftigungsbeginn": "2026-03-02",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agBeschaeftigungsart": "minijob"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-UEB-01",
+      "titel": "Nur der Teil des Arbeitgebers liegt vor",
+      "sachverhalt": "Niemand hat Geburtsland und Staatsangehörigkeit genannt. Die Datei darf beim vorhandenen Mitarbeiter nicht Deutschland und deutsch eintragen und sagt, dass der Teil der Person fehlt.",
+      "antworten": { "arbeitgeber": { "wie": "Minijob, 500 €" } },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": {
+            "mandantennummer": "123",
+            "mitarbeiternummer": "7",
+            "mode": "vorhanden",
+            "inputs": { "lohnartGehalt": "2000" }
+          },
+          "schreibt": [{ "wert": "500,00" }],
+          "schreibtNicht": ["000", "D", "Deutschland"],
+          "nennt": ["Der Teil „Beschäftigte Person“ fehlt"]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-02",
+      "titel": "Beide Teile, in Deutschland geboren, deutsch",
+      "sachverhalt": "Beides hat die Person angegeben, also steht es in der Datei.",
+      "antworten": {
+        "person": { "wie": "Minijobberin" },
+        "arbeitgeber": { "wie": "Minijob, 500 €" }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "vorhanden" },
+          "schreibt": [{ "wert": "000" }, { "wert": "D" }, { "wert": "Deutschland" }],
+          "nenntNicht": ["Der Teil", "Befreiungsantrag"]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-03",
+      "titel": "Minijob, der Befreiungsantrag ging am 02.03.2026 ein",
+      "sachverhalt": "Antrag und Tag des Eingangs gehören in die Entgeltunterlagen, und das Lohnprogramm hat Felder dafür. Die Datei schreibt sie nicht, also werden sie genannt.",
+      "herkunft": { "befund": "2026-12-26", "grundlage": "§ 8 Abs. 2 Nr. 4a BVV" },
+      "antworten": {
+        "person": { "wie": "Minijobberin" },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": { "agUnterlagen": ["rvBefreiung"], "agRvBefreiungEingang": "2026-03-02" }
+        }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "vorhanden" },
+          "nennt": ["Befreiungsantrag", "02.03.2026"]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-04",
+      "titel": "Geburtsname „von der Heide“",
+      "sachverhalt": "Das Formular fragt den Geburtsnamen in einem Stück. Das Lohnprogramm hat für Vorsatzwort und Namenszusatz eigene Felder, darauf weist die Übergabe hin.",
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin",
+          "antworten": { "geburtsnameWieFamilienname": false, "geburtsname": "von der Heide" }
+        },
+        "arbeitgeber": { "wie": "Minijob, 500 €" }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "vorhanden" },
+          "schreibt": [{ "wert": "von der Heide" }],
+          "nennt": ["Vorsatzwort und Namenszusatz des Geburtsnamens"]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-05",
+      "titel": "Geburtsname „Vonderheide“",
+      "sachverhalt": "Kein Vorsatzwort, also kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin",
+          "antworten": { "geburtsnameWieFamilienname": false, "geburtsname": "Vonderheide" }
+        },
+        "arbeitgeber": { "wie": "Minijob, 500 €" }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "vorhanden" },
+          "schreibt": [{ "wert": "Vonderheide" }],
+          "nenntNicht": ["Vorsatzwort"]
+        }
+      }
+    }
+  ]
+}

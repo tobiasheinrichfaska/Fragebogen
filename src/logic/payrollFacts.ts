@@ -16,6 +16,11 @@ export interface PayrollFact {
 
 export const NOT_IN_FILE = 'steht nicht in der Importdatei, bitte im Lohnprogramm selbst erfassen';
 
+/** Asked in one piece by every form; the program keeps two parts of it in fields of their own. */
+export const BIRTH_NAME: FieldId = 'geburtsname';
+export const BIRTH_NAME_PARTS =
+  'Vorsatzwort und Namenszusatz des Geburtsnamens bitte im Lohnprogramm in ihre eigenen Felder eintragen';
+
 const PERSONALFRAGEBOGEN: readonly PayrollFact[] = [
   // Pay besides the regular pay
   { field: 'agEinmalzahlungen' },
@@ -31,6 +36,8 @@ const PERSONALFRAGEBOGEN: readonly PayrollFact[] = [
     reason:
       'der Vertrag beginnt erst nach der Beschäftigung, bitte den Beginn im Lohnprogramm selbst prüfen und eintragen',
   },
+  // The request for the freedom from the RV: only its key is written (§ 8 Abs. 2 Nr. 4a BVV)
+  { field: 'agRvBefreiungEingang' },
   // Sozialkasse
   { field: 'agSozialkasse' },
   { field: 'agSozialkassen' },

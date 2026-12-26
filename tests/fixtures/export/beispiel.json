@@ -169,7 +169,11 @@
                     "code": "schluessel"
                   },
                   {
-                    "const": "000"
+                    "const": "000",
+                    "when": {
+                      "field": "deutscheStaatsangehoerigkeit",
+                      "equals": true
+                    }
                   }
                 ]
               },

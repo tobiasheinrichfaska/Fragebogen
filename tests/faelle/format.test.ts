@@ -232,10 +232,16 @@ describe('the parts of an expectation', () => {
     // Without a mapping the part is not checked; the collection reports the case as skipped.
     expect(run(raw)).toEqual([]);
     raw.faelle[0].erwartet = {
-      lohnuebergabe: { ...wanted, schreibt: [{ wert: '1,00' }], nennt: ['Zuschlag'] },
+      lohnuebergabe: {
+        ...wanted,
+        schreibt: [{ wert: '1,00' }],
+        schreibtNicht: ['1900,00', '2,00'],
+        nennt: ['Zuschlag'],
+      },
     };
     expect(run(raw, mappings)).toEqual([
       '1.4.0: the hand-over does not write „1,00“',
+      '1.4.0: the hand-over writes „1900,00“',
       expect.stringContaining('does not name „Zuschlag“'),
     ]);
   });

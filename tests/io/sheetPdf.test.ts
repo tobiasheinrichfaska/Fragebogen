@@ -99,6 +99,8 @@ describe('Erfassungsblatt as PDF', () => {
       'Grundlage: noch kein abgeschlossener Teil',
       'Beispiel › Gehalt',
       '2500,00',
+      // Audit 2026-12-26: the sheet says the file holds every value but the marked ones.
+      'Hinweis: nicht übertragen',
       'Nicht übertragen – in Beispielprogramm selbst erfassen',
       'Betriebsnummer der Krankenkasse',
       'Im Beispielprogramm: Datei | Einlesen.',

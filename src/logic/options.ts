@@ -83,6 +83,16 @@ export const REFERENCE_LISTS: Readonly<Record<string, ReferenceList>> = {
   },
 };
 
+const NAME_PARTS = [...VORSATZWORTE, ...NAMENSZUSAETZE].map((part) => part.toLowerCase());
+/** Whether a name begins with a Vorsatzwort or Namenszusatz („von der Heide“, „d'Angelo“). */
+export function startsWithNamePart(name: string): boolean {
+  const lower = name.toLowerCase().replaceAll('’', "'");
+  return NAME_PARTS.some((part) => {
+    const rest = lower.slice(part.length);
+    return lower.startsWith(part) && (part.endsWith("'") ? rest !== '' : /^ ./.test(rest));
+  });
+}
+
 // Codes of list entries for exports (e.g. the Länderkennzeichen of a state); the options stay
 // {id, label}, so the lists and their hashes are unchanged.
 const stateCodes = new Map(
