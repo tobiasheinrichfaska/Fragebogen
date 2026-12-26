@@ -100,14 +100,16 @@ describe('the Sofortmeldung, employer first', () => {
 
   it('is finished after an adult signed; the guardian is gone from the steps', () => {
     expect(steps(s2)).toEqual(['done Arbeitgeber', 'done Beschäftigte Person', 'now Arbeitgeber']);
-    expect(guide(s2).steps[2]?.what).toBe('Fertige PDF schicken an: Lohnabrechnende Stelle.');
+    expect(guide(s2).steps[2]?.what).toBe(
+      'Fertigen Fragebogen (PDF oder Link) schicken an: Lohnabrechnende Stelle.',
+    );
   });
 
   it('at the employer’s device the employer sends it to the lohnabrechnende Stelle', () => {
     expect(whatNow(s2, false)).toEqual({
       title: 'Alle nötigen Teile sind abgeschlossen',
       lines: [
-        'Arbeitgeber: Erstellen Sie die PDF, und schicken Sie sie selbst an: Lohnabrechnende Stelle. Die App verschickt nichts.',
+        'Arbeitgeber: Schicken Sie selbst die PDF an: Lohnabrechnende Stelle. Die App verschickt nichts.',
       ],
       to: { label: 'Lohnabrechnende Stelle', as: 'recipient' },
     });
@@ -117,10 +119,10 @@ describe('the Sofortmeldung, employer first', () => {
 
   it('at the person’s own device it goes back to the employer first', () => {
     const own = completeRole(elsewhere(s1), 'person', 'first');
-    expect(whatNow(own, false)).toEqual({
+    expect(whatNow(own, true)).toEqual({
       title: 'Alle nötigen Teile sind abgeschlossen',
       lines: [
-        'Erstellen Sie die PDF, und schicken Sie sie selbst zurück an: Arbeitgeber. Von dort geht sie an: Lohnabrechnende Stelle.',
+        'Schicken Sie selbst die PDF oder den Link unten zurück an: Arbeitgeber. Von dort geht der Fragebogen an: Lohnabrechnende Stelle.',
       ],
       to: { label: 'Arbeitgeber', as: 'forward' },
     });
@@ -134,7 +136,7 @@ it('the person may begin: then the employer follows and sends the PDF', () => {
   const now = whatNow(s, false);
   expect(now.title).toBe('Als Nächstes ist dran: Arbeitgeber');
   const text = messageFor(s.form.definition, now.to ?? never(), undefined, false);
-  expect(text).toContain('schicken Sie sie an: Lohnabrechnende Stelle.');
+  expect(text).toContain('Schicken Sie eins davon an: Lohnabrechnende Stelle.');
 });
 
 it('a minor: the guardian signs next, the PDF waits for it', () => {
@@ -174,12 +176,10 @@ describe('a form the Kanzlei prefills (SEPA-Mandat, Zustimmung)', () => {
     const s2 = completeRole(elsewhere(s1), 'kontoinhaber', 'first');
     expect(guide(s2).steps.at(-1)).toEqual({
       who: 'Zum Schluss',
-      what: 'Fertige PDF zurückschicken an: Kanzlei.',
+      what: 'Fertigen Fragebogen (PDF oder Link) zurückschicken an: Kanzlei.',
       state: 'now',
     });
-    expect(whatNow(s2, false).lines).toEqual([
-      'Erstellen Sie die PDF, und schicken Sie sie selbst zurück an: Kanzlei.',
-    ]);
+    expect(whatNow(s2, false).lines).toEqual(['Schicken Sie selbst die PDF zurück an: Kanzlei.']);
     // The Kanzlei has it back.
     expect(whatNow(elsewhere(s2), false)).toEqual({
       title: 'Alle nötigen Teile sind abgeschlossen',
@@ -201,7 +201,7 @@ it('one person alone: fill in, make the PDF, send it', () => {
       { who: 'Arbeitgeber', what: 'Teil ausfüllen und unterschreiben.', state: 'now' },
       {
         who: 'Zum Schluss',
-        what: 'PDF erstellen und selbst schicken an: Lohnabrechnende Stelle.',
+        what: 'PDF oder Link erstellen und selbst schicken an: Lohnabrechnende Stelle.',
         state: 'later',
       },
     ],
@@ -210,7 +210,7 @@ it('one person alone: fill in, make the PDF, send it', () => {
   const done = completeRole(s, 'arbeitgeber', 'first');
   expect(guide(done).steps.map((step) => step.state)).toEqual(['done', 'now']);
   expect(whatNow(done, false).lines).toEqual([
-    'Erstellen Sie die PDF, und schicken Sie sie selbst an: Lohnabrechnende Stelle. Die App verschickt nichts.',
+    'Schicken Sie selbst die PDF an: Lohnabrechnende Stelle. Die App verschickt nichts.',
   ]);
 });
 
@@ -253,7 +253,7 @@ describe('the text for the message', () => {
       So geht es:
       1. Öffnen Sie den Link in dieser Nachricht. Haben Sie stattdessen eine Datei bekommen, öffnen Sie https://fragebogen.example/ und wählen dort „Datei öffnen …“.
       2. Fragt die App, wer jetzt ausfüllt, wählen Sie „Ich bin: Beschäftigte Person“. Füllen Sie Ihren Teil aus, und schließen Sie ihn ab.
-      3. Erstellen Sie die PDF, und schicken Sie sie an mich zurück.
+      3. Zum Schluss bietet die App eine PDF und einen Link an. Schicken Sie mir eins davon zurück.
 
       Das Kennwort bekommen Sie getrennt von mir.
 

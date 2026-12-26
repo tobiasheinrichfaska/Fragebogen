@@ -267,7 +267,7 @@ test('MT-40: the same file chosen again counts once', async ({ page }, testInfo)
   const reports = inboxCard(app).locator('details.file-reports');
   await reports.locator('summary').click();
   await expect(reports.locator('.banner').last()).toHaveText(
-    'vollstaendig.pdf: Diese Datei ist schon eingelesen; sie zählt einmal.',
+    'vollstaendig.pdf: Das ist schon eingelesen und zählt einmal.',
   );
   await expectQuiet(page, found);
 });

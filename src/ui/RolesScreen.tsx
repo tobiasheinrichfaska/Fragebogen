@@ -238,6 +238,7 @@ export function RolesScreen(props: Props) {
         </div>
         <TransferLinkSection
           transfer={transfer}
+          title={session.form.definition.title}
           recipient={now.to?.label}
           choice={protection.choice}
           onRequest={() => protection.withProtection(() => undefined)}

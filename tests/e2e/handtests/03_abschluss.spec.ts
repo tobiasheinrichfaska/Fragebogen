@@ -142,7 +142,7 @@ test('MT-21: the person must sign; a single dot is refused, a full signature com
   await expect(app).toContainText(/Unterschrieben am \d\d\.\d\d\.\d{4}, \d\d:\d\d Uhr/);
   // Every part done: the PDF comes first, handing on steps back (Tobias 2026-11-12).
   await expect(app).toContainText(
-    /Was jetzt zu tun ist\s*Alle nötigen Teile sind abgeschlossen\.\s*Arbeitgeber: Erstellen Sie die PDF, und schicken Sie sie selbst an: Lohnabrechnende Stelle\./,
+    /Was jetzt zu tun ist\s*Alle nötigen Teile sind abgeschlossen\.\s*Arbeitgeber: Schicken Sie selbst die PDF(?: oder den Link unten)? an: Lohnabrechnende Stelle\./,
   );
   await expect(app.locator('.nav button.primary')).toHaveText('PDF erstellen');
   await expect(app.getByRole('button', { name: 'Gerät weitergeben – zur Übersicht' })).toHaveCount(

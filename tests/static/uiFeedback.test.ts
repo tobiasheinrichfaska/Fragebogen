@@ -65,6 +65,7 @@ describe('whom a link to pass on is for', () => {
           questionnaire: createQuestionnaire(QUESTIONNAIRE_ID, tableForm()),
           interim,
         },
+        title: 'Beispiel',
         recipient,
         choice: undefined,
         onRequest: noop,

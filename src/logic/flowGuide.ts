@@ -142,7 +142,7 @@ export function flowGuide(
         },
         {
           who: 'Zum Schluss',
-          what: `PDF erstellen und selbst schicken an: ${recipient}.`,
+          what: `PDF oder Link erstellen und selbst schicken an: ${recipient}.`,
           state: complete ? 'now' : 'later',
         },
       ],
@@ -168,7 +168,7 @@ export function flowGuide(
   const sends = organiserReceives(definition) || !organiser;
   steps.push({
     who: sends ? 'Zum Schluss' : organiser.label,
-    what: `Fertige PDF ${sends && organiser ? 'zurückschicken' : 'schicken'} an: ${recipient}.`,
+    what: `Fertigen Fragebogen (PDF oder Link) ${sends && organiser ? 'zurückschicken' : 'schicken'} an: ${recipient}.`,
     state: complete ? 'now' : 'later',
   });
   const notes = [PASSING_ON];
@@ -249,19 +249,20 @@ export function whatNow(
     };
   }
   const title = 'Alle nötigen Teile sind abgeschlossen';
+  const either = link ? 'die PDF oder den Link unten' : 'die PDF';
   const recipient = definition.recipient.label;
   const organiser = organiserOf(definition);
   if (organiser && !atOrganiser(session, organiser)) {
     return organiserReceives(definition)
       ? {
           title,
-          lines: [`Erstellen Sie die PDF, und schicken Sie sie selbst zurück an: ${recipient}.`],
+          lines: [`Schicken Sie selbst ${either} zurück an: ${recipient}.`],
           to: { label: recipient, as: 'recipient' },
         }
       : {
           title,
           lines: [
-            `Erstellen Sie die PDF, und schicken Sie sie selbst zurück an: ${organiser.label}. Von dort geht sie an: ${recipient}.`,
+            `Schicken Sie selbst ${either} zurück an: ${organiser.label}. Von dort geht der Fragebogen an: ${recipient}.`,
           ],
           to: { label: organiser.label, as: 'forward' },
         };
@@ -272,7 +273,7 @@ export function whatNow(
   return {
     title,
     lines: [
-      `${organiser && definition.roles.length > 1 ? `${organiser.label}: ` : ''}Erstellen Sie die PDF, und schicken Sie sie selbst an: ${recipient}. Die App verschickt nichts.`,
+      `${organiser && definition.roles.length > 1 ? `${organiser.label}: ` : ''}Schicken Sie selbst ${either} an: ${recipient}. Die App verschickt nichts.`,
     ],
     to: { label: recipient, as: 'recipient' },
   };
@@ -302,8 +303,8 @@ export function messageFor(
           organiserOf(definition)?.label === to.label
             ? organiserReceives(definition)
               ? '3. Erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.'
-              : `3. Erstellen Sie die PDF, und schicken Sie sie an: ${recipient}.`
-            : '3. Erstellen Sie die PDF, und schicken Sie sie an mich zurück.',
+              : `3. Zum Schluss bietet die App eine PDF und einen Link an. Schicken Sie eins davon an: ${recipient}.`
+            : '3. Zum Schluss bietet die App eine PDF und einen Link an. Schicken Sie mir eins davon zurück.',
           '',
           ...password,
           'Was Sie eintragen, bleibt auf Ihrem Gerät, bis Sie es selbst weitergeben.',

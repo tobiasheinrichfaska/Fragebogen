@@ -98,15 +98,13 @@ describe('link test page', () => {
     expect(verdict.parts).toHaveLength(Object.keys(opened.questionnaire.parts).length);
   });
 
-  it('offers every length exactly, beyond what the app allows today', () => {
+  it('offers every length exactly, up to the longest link the app writes', () => {
     const cases = linkTestCases();
     expect(
       LINK_TEST_SIZES.map((n) => cases.find((c) => c.id === `z${n}`)?.fragment.length),
     ).toEqual(LINK_TEST_SIZES);
     expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);
-    expect(cases.find((c) => c.id === 'personal')?.fragment.length).toBeGreaterThan(
-      TRANSFER_LINK_MAX_LENGTH,
-    );
+    expect(Math.max(...LINK_TEST_SIZES)).toBe(TRANSFER_LINK_MAX_LENGTH);
     for (const c of cases) expect(c.fragment).toMatch(/^linktest=[a-z0-9]+&daten=[\w-]+$/);
   });
 

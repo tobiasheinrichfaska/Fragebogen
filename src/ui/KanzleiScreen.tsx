@@ -45,13 +45,22 @@ import type { FormDefinition, MergeDecision } from '../logic/model';
 import { blockerLine } from '../logic/requirements';
 import { sessionFromFile } from '../logic/session';
 import { formatLocalDateTime } from '../logic/time';
+import { transferFragmentsIn } from '../logic/transferLink';
 import { Banner, Card, type BannerMessage } from './common';
 import { FormView } from './FormView';
 import { LugExport, type HandOverEntries } from './LugExport';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
 import { useCardFocus } from './focus';
 import { usePasswordDialog } from './usePasswordDialog';
-import { createPdf, namesFile, openAnyFile, unreadableFile } from './pdfActions';
+import {
+  createPdf,
+  namesFile,
+  openAnyFile,
+  openPastedLink,
+  unreadableFile,
+  type Received,
+} from './pdfActions';
+import { errorLink } from './fieldKinds';
 import { withDetail } from '../logic/issues';
 
 interface Props {
@@ -70,6 +79,12 @@ interface Props {
   /** Whether the form of the Stammdaten-Link holds entries that are in no copied link yet. */
   onLinkTyped: (typed: boolean) => void;
   onBack: () => void;
+}
+
+/** A file or a pasted link to read; `codes`: the QR codes of the photos read so far. */
+interface Source {
+  name: string;
+  open: (codes: readonly Uint8Array[]) => Promise<Received>;
 }
 
 interface FileReport {
@@ -97,7 +112,7 @@ const PRINT_OUT_COMPLETE: BannerMessage = {
 
 const READ_ALREADY: BannerMessage = {
   tone: 'info',
-  text: 'Diese Datei ist schon eingelesen; sie zählt einmal.',
+  text: 'Das ist schon eingelesen und zählt einmal.',
 };
 
 const PART_STATUS = {
@@ -170,6 +185,9 @@ export function KanzleiScreen({
     {},
   );
   const [busy, setBusy] = useState(false);
+  const [pasted, setPasted] = useState('');
+  const [noLink, setNoLink] = useState(false);
+  const linksRead = useRef(0);
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   const keepFocus = useCardFocus();
   const input = useRef<HTMLInputElement>(null);
@@ -182,16 +200,38 @@ export function KanzleiScreen({
   const filled = (inbox !== initialInbox && inbox.files.length > 0) || collected.length > 0 || busy;
   useEffect(() => onFilled(filled), [onFilled, filled]);
 
-  const addFiles = async (files: readonly File[]) => {
+  const addFiles = (files: readonly File[]) =>
+    addSources(
+      files.map((file) => ({
+        name: file.name,
+        open: (codes) => openAnyFile(file, registry, codes, askPassword),
+      })),
+    );
+
+  /** The links of the pasted text, the message around them included (Tobias 2026-12-26). */
+  const addLinks = () => {
+    const fragments = transferFragmentsIn(pasted);
+    setNoLink(fragments.length === 0);
+    if (fragments.length === 0) return;
+    setPasted('');
+    void addSources(
+      fragments.map((fragment) => {
+        const name = `Link ${(linksRead.current += 1)}`;
+        return { name, open: () => openPastedLink(fragment, name, registry, askPassword) };
+      }),
+    );
+  };
+
+  const addSources = async (sources: readonly Source[]) => {
     setBusy(true);
     let codes = collected;
     const added: ReadFile[] = [];
     try {
       // One after the other: photos of one print-out add up their QR codes.
-      for (const file of files) {
-        let opened: Awaited<ReturnType<typeof openAnyFile>>;
+      for (const file of sources) {
+        let opened: Received;
         try {
-          opened = await openAnyFile(file, registry, codes, askPassword);
+          opened = await file.open(codes);
         } catch (error) {
           // A file that cannot be read is reported and the next one is still read (cycle 5, 12).
           added.push({ name: file.name, message: unreadableFile(error) });
@@ -339,6 +379,38 @@ export function KanzleiScreen({
             {busy ? 'Wird gelesen …' : 'Dateien hinzufügen …'}
           </button>
         </div>
+        <form
+          className="paste-link"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!busy) addLinks();
+          }}
+        >
+          <label htmlFor="kanzlei-link">Oder einen Link zur Weitergabe einfügen</label>
+          <div className="master-link">
+            <textarea
+              id="kanzlei-link"
+              rows={2}
+              value={pasted}
+              spellCheck={false}
+              placeholder="https://…#weitergabe=…"
+              onChange={(event) => {
+                setPasted(event.target.value);
+                setNoLink(false);
+              }}
+              {...(noLink ? errorLink('kanzlei-link-error') : {})}
+            />
+            <button type="submit" aria-disabled={busy || pasted.trim() === ''}>
+              Link einlesen
+            </button>
+          </div>
+          {noLink && (
+            <p className="field-error" role="alert" id="kanzlei-link-error">
+              Darin steht kein Link zur Weitergabe. Bitte den ganzen Link einfügen; er enthält
+              „#weitergabe=“.
+            </p>
+          )}
+        </form>
         {reports.length > 0 && (
           <details
             className="file-reports"

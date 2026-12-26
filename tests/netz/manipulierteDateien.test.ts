@@ -173,7 +173,7 @@ describe.skipIf(PART > withTables.length)('as many rows as a real form takes, an
     TIMEOUT,
   );
 
-  // A link holds at most 2,000 characters, but rows that are all the same shrink to nearly none.
+  // Rows that are all the same shrink to nearly none, so they fit in any link.
   it.each(cases)(
     'in a link: $name',
     ({ form }) => {

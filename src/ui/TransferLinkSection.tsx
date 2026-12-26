@@ -9,7 +9,9 @@ import type { Questionnaire } from '../logic/model';
 import {
   TRANSFER_FORM_NOT_CARRIED,
   TRANSFER_LINK_INTERIM_TOO_LONG,
+  TRANSFER_LINK_LONG,
   TRANSFER_LINK_MESSAGES,
+  transferLinkLongNote,
   type TransferLinkResult,
   type TransferOffer,
 } from '../logic/transferLink';
@@ -22,12 +24,15 @@ type Locked = { questionnaire: Questionnaire; password: string } & (
 
 export function TransferLinkSection({
   transfer,
+  title,
   recipient,
   choice,
   onRequest,
   onLinkCopied,
 }: {
   transfer: TransferOffer;
+  /** The form's title, for the device's share sheet. */
+  title: string;
   /** Who gets the questionnaire next (whatNow); undefined while nobody can be named. */
   recipient: string | undefined;
   /** The screen's „Mit Kennwort schützen?“ answer; undefined until asked (2026-11-13). */
@@ -74,6 +79,14 @@ export function TransferLinkSection({
     : TRANSFER_LINK_MESSAGES.tooLong;
   // Tobias 2026-11-26: a Zwischenstand may go on as a link too, sealed or not.
   const label = transfer.interim ? 'Link zum Zwischenstand' : 'Link zur Weitergabe';
+  const output = (url: string) => (
+    <>
+      <MasterDataLink url={url} label={label} shareTitle={title} onCopied={onLinkCopied} />
+      {url.length > TRANSFER_LINK_LONG && (
+        <p className="muted">{transferLinkLongNote(url.length, transfer.interim)}</p>
+      )}
+    </>
+  );
   return (
     <div className="summary-section">
       <h3>{transfer.interim ? 'Zwischenstand als Link' : 'Als Link weitergeben'}</h3>
@@ -91,17 +104,13 @@ export function TransferLinkSection({
           </button>
         </p>
       ) : password === undefined ? (
-        <MasterDataLink url={transfer.url} label={label} onCopied={onLinkCopied} />
+        output(transfer.url)
       ) : !available || (made !== undefined && 'failed' in made) ? (
         <p className="error-text">{TRANSFER_LINK_MESSAGES.lockUnavailable}</p>
       ) : made === undefined ? (
         <p className="muted">Der Link wird verschlüsselt …</p>
       ) : made.result.ok ? (
-        <MasterDataLink
-          url={`${transfer.base}${made.result.fragment}`}
-          label={label}
-          onCopied={onLinkCopied}
-        />
+        output(`${transfer.base}${made.result.fragment}`)
       ) : (
         <p className="muted">{tooLong}</p>
       )}

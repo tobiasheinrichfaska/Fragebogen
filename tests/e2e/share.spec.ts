@@ -144,7 +144,7 @@ test('on a phone the done screen asks for the PDF until it was shared or stored'
   await expect(made).toBeVisible();
   await app.getByRole('button', { name: 'Meldung schließen' }).click();
   await expect(made).toHaveCount(0);
-  await expect(app).toContainText('Erstellen Sie die PDF, und schicken Sie sie');
+  await expect(app).toContainText('Schicken Sie selbst die PDF');
   await expect(make).toHaveClass('primary');
 
   await make.click();

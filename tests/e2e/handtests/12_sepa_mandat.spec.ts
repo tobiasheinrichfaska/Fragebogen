@@ -541,7 +541,7 @@ test('MT-124: the Kanzlei part passes on as a link instead of a PDF', async ({
     'Kanzlei (Zahlungsempfänger): Angaben vorbelegen (freiwillig), dann weitergeben. erledigt',
     'Kontoinhaberin oder Kontoinhaber: Teil ausfüllen und unterschreiben. jetzt dran',
     'Nur wenn nötig: Zweite Kontoinhaberin oder zweiter Kontoinhaber.',
-    'Zum Schluss: Fertige PDF zurückschicken an: Kanzlei.',
+    'Zum Schluss: Fertigen Fragebogen (PDF oder Link) zurückschicken an: Kanzlei.',
   ]);
   await press(main, 'Beginnen');
   await at(main, 'SEPA-Basislastschriftmandat');
@@ -592,22 +592,13 @@ test('MT-124: the Kanzlei part passes on as a link instead of a PDF', async ({
   await there.quiet();
   await other.close();
 
-  // The complete Sofortmeldung (compact link, about 1,600 characters) still fits in a link.
+  // The complete Sofortmeldung (compact link, about 1,600 characters) needs no note on its length;
+  // a longer one: 19_link_weitergeben.spec.ts.
   await page.goto(`${ORIGIN}/?startpunkt=sofortmeldung-vollstaendig`);
   await expect(app.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
   await requestLink(app);
   await expect(app.getByLabel('Link zur Weitergabe')).toHaveCount(1);
-  await expect(app).not.toContainText('Für einen Link sind es zu viele Angaben.');
-
-  // A questionnaire with many answers (the complete Personalfragebogen, about 2,500 characters)
-  // offers no link.
-  await page.goto(`${ORIGIN}/?startpunkt=personalfragebogen-vollstaendig`);
-  await expect(app.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
-  await requestLink(app);
-  await expect(app).toContainText(
-    'Für einen Link sind es zu viele Angaben. Bitte die PDF weitergeben.',
-  );
-  await expect(app.getByLabel('Link zur Weitergabe')).toHaveCount(0);
+  await expect(app).not.toContainText('Der Link ist lang');
   await quiet();
 });
 

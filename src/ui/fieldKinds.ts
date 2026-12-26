@@ -71,7 +71,8 @@ export function errorLink(errorId: string | undefined): {
 /** A copy attempt and the text it was for. */
 export interface CopyState {
   text: string;
-  outcome: 'ok' | 'manual';
+  /** `shared`, `notShared`: of the share button beside it. */
+  outcome: 'ok' | 'manual' | 'shared' | 'notShared';
 }
 
 /** Whether the person changed the text a step began with ("Zurück" takes over only that). */

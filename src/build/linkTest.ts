@@ -1,12 +1,11 @@
 // The link test page of the test zone (Tobias 2026-12-26: „Links in verschiedenen Größen mit einer
-// Kontrollanzeige, ob sie lesbar waren“): may a complete questionnaire travel as a link, although
-// the app stops at TRANSFER_LINK_MAX_LENGTH today? Mail programs and messengers cut long links, and
-// only a real device shows where. The page offers links of rising length back to itself; opened, it
+// Kontrollanzeige, ob sie lesbar waren“): does a complete questionnaire arrive as a link? Some mail
+// programs and messengers cut long links, and only a real device shows where. His test of the same
+// day raised TRANSFER_LINK_MAX_LENGTH to 64,000; the page stays for trying other programs. The page offers links of rising length back to itself; opened, it
 // compares what arrived with what was sent, character by character.
 //
 // It carries invented data only. It lies below hilfe/ because that folder is published as it is
-// (deploy/publish.json); only the test build writes it. The links stay on this page: the app itself
-// would refuse the long ones.
+// (deploy/publish.json); only the test build writes it. The links stay on this page.
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

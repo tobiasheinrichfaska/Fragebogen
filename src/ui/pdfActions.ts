@@ -24,6 +24,7 @@ import {
 import { writeQuestionnairePdf } from '../io/pdfWriter';
 import { writeSheetPdf, type SheetPdfInput } from '../io/sheetPdf';
 import { readQrCodes } from '../io/qr';
+import { lockAvailable, unlockTransfer } from '../io/transferLock';
 import { decodePackage, ORIGIN_MESSAGES } from '../logic/dataPackage';
 import { DATA_LINES_MESSAGES, decodeDataLines, MAX_PACKAGE_BYTES } from '../logic/dataPages';
 import { whatNow } from '../logic/flowGuide';
@@ -340,28 +341,68 @@ export function fromTransferText(
   registry: FormRegistry,
   note: string,
 ): OpenResult {
-  const opened = transferPackageText(questionnaireText, (h) => registry.byHash(h)?.definition);
-  if (!opened.ok) return linkError(opened.issue);
+  return receiveTransfer(questionnaireText, registry, note).result;
+}
+
+/** What came in, with its SHA-256 (none where nothing could be read) and when. */
+export interface Received {
+  result: OpenResult;
+  fileSha256?: string;
+  received: DeviceNow;
+}
+
+function receiveTransfer(
+  questionnaireText: string,
+  registry: FormRegistry,
+  note: string,
+): Received {
   const received = deviceNow();
-  return fromPackageText(
-    opened.text,
-    registry,
-    {
-      local: received.local,
-      utc: received.utc,
-      source: 'file',
-      fileSha256: sha256Hex(new TextEncoder().encode(opened.text)),
-    },
-    [note],
-  );
+  const opened = transferPackageText(questionnaireText, (h) => registry.byHash(h)?.definition);
+  if (!opened.ok) return { result: linkError(opened.issue), received };
+  const fileSha256 = sha256Hex(new TextEncoder().encode(opened.text));
+  const { local, utc } = received;
+  const arrival = { local, utc, source: 'file' as const, fileSha256 };
+  return { result: fromPackageText(opened.text, registry, arrival, [note]), fileSha256, received };
+}
+
+/**
+ * A link pasted into the Kanzlei station (Tobias 2026-12-26), read like a file; `name`: what the
+ * station calls it. A protected one asks for its password until one fits or the person gives up.
+ */
+export async function openPastedLink(
+  fragment: string,
+  name: string,
+  registry: FormRegistry,
+  ask: AskPassword,
+): Promise<Received> {
+  const parsed = parseTransferFragment(fragment);
+  const failed = (result: OpenResult): Received => ({ result, received: deviceNow() });
+  if (!parsed?.ok) return failed(linkError(parsed?.issue ?? 'damaged'));
+  const note = 'Aus einem Link zur Weitergabe gelesen.';
+  if (parsed.kind === 'open') return receiveTransfer(parsed.questionnaireText, registry, note);
+  if (!lockAvailable()) return failed(linkError('unlockUnavailable'));
+  for (let wrong = false; ; wrong = true) {
+    const typed = await ask(name, wrong, 'link');
+    if (typed === undefined) {
+      const text = `„${name}“ ist mit einem Kennwort geschützt. Ohne das Kennwort lässt sich der Link nicht öffnen.`;
+      return failed({ kind: 'error', message: { tone: 'error', text } });
+    }
+    const unlocked = await unlockTransfer(parsed.locked, typed);
+    if (unlocked.ok) return receiveTransfer(unlocked.questionnaireText, registry, note);
+    if (unlocked.issue !== 'wrongPassword') return failed(linkError(unlocked.issue));
+  }
 }
 
 /** What a protected PDF is not: an archive copy. */
 export const PROTECTED_PDF_NOTE =
   'Mit Kennwort ist die PDF keine PDF/A. Zur Ablage erstellt die Kanzlei nach dem Einlesen eine PDF ohne Kennwort.';
 
-/** Asks for the password of a protected file; undefined when the person gives up. */
-export type AskPassword = (fileName: string, wrong: boolean) => Promise<string | undefined>;
+/** Asks for the password of a protected PDF or link; undefined when the person gives up. */
+export type AskPassword = (
+  fileName: string,
+  wrong: boolean,
+  what?: 'link',
+) => Promise<string | undefined>;
 
 /**
  * The text of a PDF; a protected one asks for its password until one fits (tried as typed and in
@@ -401,7 +442,7 @@ export async function openAnyFile(
   registry: FormRegistry,
   collected: readonly Uint8Array[],
   ask?: AskPassword,
-): Promise<{ result: OpenResult; fileSha256?: string; received: DeviceNow }> {
+): Promise<Received> {
   const received = deviceNow();
   const read = await readFileBytes(file);
   if (!read.ok) {

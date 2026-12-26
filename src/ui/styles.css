@@ -504,9 +504,23 @@ textarea {
   gap: 0.5rem;
 }
 
-.master-link input {
-  flex: 1;
+.master-link {
+  flex-wrap: wrap;
+}
+
+.master-link input,
+.master-link textarea {
+  flex: 1 1 12rem;
   min-width: 0;
+}
+
+.paste-link {
+  margin-top: 1rem;
+}
+
+.paste-link label {
+  display: block;
+  margin: 0 0 0.4rem;
 }
 
 .master-entry {
@@ -1130,10 +1144,6 @@ table.sheet tr.sheet-mask th {
   /* All 14 characters of a proposed password, the padding and the border; on a phone the button goes
      below it (audit 2026-12-25). */
   min-width: calc(14 * (1ch + 0.05em) + 1.5rem + 2px);
-}
-
-.password-field .master-link {
-  flex-wrap: wrap;
 }
 
 .password-option {
