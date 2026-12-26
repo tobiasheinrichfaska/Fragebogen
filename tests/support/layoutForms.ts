@@ -5,6 +5,7 @@
 import { fileURLToPath } from 'node:url';
 import { buildPackage, packageText } from '../../src/logic/dataPackage';
 import { fieldDependencies } from '../../src/logic/dependencies';
+import { screenKey } from '../../src/logic/interview';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { dateOrderRules } from '../../src/logic/dateOrder';
 import { fillingHints } from '../../src/logic/hints';
@@ -352,7 +353,10 @@ export function layoutForm(
         break;
       }
     }
-    const steps = stepsFor(session).map((step) => step.key);
+    // One entry per screen: the questions of a joint page are shown together.
+    const steps = [
+      ...new Map(stepsFor(session).map((step) => [screenKey(step), step.key])).values(),
+    ];
     session = leaveRole(session);
     return { id: role.id, label: role.label, steps };
   });

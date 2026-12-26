@@ -65,6 +65,7 @@ ankommen.
 | MT-81 (teilweise)                                                                                       | `08_auslieferung.spec.ts`                             |
 | MT-85 (teilweise)                                                                                       | `08_testbereich.spec.ts`                              |
 | MT-94, MT-95                                                                                            | `09_monatsmeldung.spec.ts`                            |
+| Vorlage, Betriebsseite, Hinweisblatt (kein früherer Handtest)                                           | `20_vorlage.spec.ts`                                  |
 | MT-104 bis MT-108, MT-117, MT-134                                                                       | `10_eingabepruefung.spec.ts`                          |
 | MT-110 bis MT-115                                                                                       | `11_eigenbeleg.spec.ts`                               |
 | MT-119 bis MT-129, MT-131                                                                               | `12_sepa_mandat.spec.ts`                              |

@@ -246,6 +246,16 @@ export interface FieldDefinition {
    */
   pages?: TablePage[];
   /**
+   * The answer is about one single person or case (e.g. the first working day): it never goes into a
+   * template made of this questionnaire (masterData.ts, `templateOf`; Tobias 2026-12-26).
+   */
+  personal?: true;
+  /**
+   * Notice of the form (its id) that this question offers as a sheet to print and sign, e.g. the duty to
+   * carry identity papers, which the employer has to point out in writing (Tobias 2026-12-26).
+   */
+  handout?: string;
+  /**
    * How the answer is taken over from another questionnaire (prefill.ts). Default: as it is, when
    * the other form has the same field id and type. `false`: not at all (e.g. the hours of last
    * month's payroll report). `nextMonth` (`month` fields only): one month later. A `date` field
@@ -381,6 +391,8 @@ export interface InfoBlock {
   role: RoleId;
   title: string;
   text: string;
+  /** The text of the sheet to print and sign, where another role hands one out (`handout`). */
+  sheet?: string;
   /** "Stand" of the text. */
   asOf: IsoDate;
   acknowledgement: AcknowledgementKind;
@@ -542,6 +554,26 @@ export interface FormDefinition {
   derivations?: Derivation[];
   /** Without it no questionnaire of this form is marked as rare. */
   commonCases?: CommonCases;
+  /** Questions asked together on one page of the interview (Tobias 2026-12-26). */
+  jointPages?: JointPage[];
+  /**
+   * The role recommended to begin („So läuft es ab“); without it the one that prepares the
+   * questionnaire. In the Sofortmeldung the person: a finished employer part would hand them the
+   * Betriebsnummer (Tobias 2026-12-26).
+   */
+  startsWith?: RoleId;
+}
+
+/**
+ * Several short questions of one role on one page with one „Weiter“, e.g. the employer's questions about
+ * the business. Only preselected yes/no and choice questions that are always asked and follow each other
+ * in the form, so the page is complete as it opens and no answer changes what stands on it.
+ */
+export interface JointPage {
+  id: string;
+  title: string;
+  help?: string;
+  fields: FieldId[];
 }
 
 // ---------------------------------------------------------------------------

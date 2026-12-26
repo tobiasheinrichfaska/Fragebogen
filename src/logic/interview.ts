@@ -46,6 +46,8 @@ export type InterviewStep =
       state: QuestionState;
       /** A further page of a table (`FieldDefinition.pages`); the first page has none. */
       page?: string;
+      /** The page it shares with others (`FormDefinition.jointPages`): one screen, one "Weiter". */
+      joint?: string;
     }
   | { kind: 'summary'; key: 'summary' };
 
@@ -54,6 +56,24 @@ export interface DraftView {
   data: PartData;
   deferred?: Part['deferred'];
 }
+
+/** The questions on the screen with this one, itself included (`FormDefinition.jointPages`). */
+export function fieldsOnPage(definition: FormDefinition, fieldId: FieldId): readonly FieldId[] {
+  return definition.jointPages?.find((page) => page.fields.includes(fieldId))?.fields ?? [fieldId];
+}
+
+/** Whether two steps are shown together. */
+export const onSamePage = (a: InterviewStep | undefined, b: InterviewStep): boolean =>
+  a !== undefined &&
+  (a.key === b.key ||
+    (a.kind === 'question' &&
+      b.kind === 'question' &&
+      a.joint !== undefined &&
+      a.joint === b.joint));
+
+/** What names the screen of a step: the joint page, else the step. */
+export const screenKey = (step: InterviewStep): string =>
+  step.kind === 'question' && step.joint !== undefined ? `joint:${step.joint}` : step.key;
 
 /**
  * `fixed`: fields another role decided (fromRole) — they are not asked; the summary shows them.
@@ -76,9 +96,13 @@ export function interviewSteps(
     fieldDependencies(definition),
     new Set(definition.sections.flatMap((s) => s.fields.filter(isAsked).map((field) => field.id))),
   );
+  const jointOf = new Map(
+    (definition.jointPages ?? []).flatMap((page) => page.fields.map((id) => [id, page.id])),
+  );
   const questions: InterviewStep[] = definition.sections.flatMap((section) =>
     section.fields.filter(isAsked).flatMap((field): InterviewStep[] => {
       const level = levels.get(field.id) ?? 0;
+      const joint = jointOf.get(field.id);
       return [
         {
           kind: 'question',
@@ -88,6 +112,7 @@ export function interviewSteps(
           level,
           required: states.get(field.id)?.required === true,
           state: questionState(draft, deferred, field.id),
+          ...(joint === undefined ? {} : { joint }),
         },
         ...pageSteps(field, draft.data[field.id], section.id, level),
       ];
@@ -173,7 +198,7 @@ export function stepAfter(
   previousSteps: readonly InterviewStep[] = steps,
 ): InterviewStep | undefined {
   const index = steps.findIndex((step) => step.key === key);
-  if (index >= 0) return steps[index + 1];
+  if (index >= 0) return steps.slice(index + 1).find((step) => !onSamePage(steps[index], step));
   const previous = previousSteps.findIndex((step) => step.key === key);
   for (let i = previous - 1; i >= 0; i--) {
     const at = steps.findIndex((step) => step.key === previousSteps[i]?.key);
@@ -186,8 +211,10 @@ export function stepBefore(
   steps: readonly InterviewStep[],
   key: string,
 ): InterviewStep | undefined {
-  const index = steps.findIndex((step) => step.key === key);
-  return index > 0 ? steps[index - 1] : undefined;
+  const current = steps.find((step) => step.key === key);
+  const index = steps.findIndex((step) => onSamePage(current, step));
+  const before = index > 0 ? steps[index - 1] : undefined;
+  return before && steps.find((step) => onSamePage(before, step));
 }
 
 /**
@@ -208,7 +235,9 @@ export function nextMissingStep(
   unseen: ReadonlySet<FieldId> = new Set(),
 ): InterviewStep {
   const from = steps.findIndex((step) => step.key === key);
-  const missing = steps.slice(from + 1).find((step) => lacksAnswer(step, unseen));
+  const missing = steps
+    .slice(from + 1)
+    .find((step) => lacksAnswer(step, unseen) && !onSamePage(steps[from], step));
   return missing ?? steps[steps.length - 1] ?? { kind: 'summary', key: 'summary' };
 }
 
@@ -227,6 +256,7 @@ export function missingStepAround(
   const from = steps.findIndex((step) => step.key === key);
   const missing = (step: InterviewStep) =>
     step.key !== key &&
+    !onSamePage(steps[from], step) &&
     (lacksAnswer(step, unseen) || (step.kind === 'notice' && unconfirmed.has(step.infoBlockId)));
   return (
     steps.slice(from + 1).find(missing) ??

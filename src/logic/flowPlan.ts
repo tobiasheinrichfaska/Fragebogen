@@ -174,6 +174,12 @@ function orderNotes(definition: FormDefinition): string[] {
     'Die Reihenfolge der Stationen ist frei: auf einem Gerät nacheinander („Wer füllt jetzt aus?“) ' +
       'oder über die PDF von Station zu Station.',
   ];
+  if (definition.startsWith !== undefined) {
+    notes.push(
+      `Empfohlen: ${roleLabel(definition, definition.startsWith)} zuerst; die eigene Datei enthält dann ` +
+        'keine Angaben der anderen Teile.',
+    );
+  }
   for (const [a, b] of definition.partLinks ?? []) {
     notes.push(
       `${roleLabel(definition, a)} und ${roleLabel(definition, b)}: Wer zuletzt abschließt, ` +

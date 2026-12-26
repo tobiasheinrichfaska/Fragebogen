@@ -12,8 +12,9 @@ import { whatNow } from '../logic/flowGuide';
 import { roleStates, takeOverOffered, type RoleState, type Session } from '../logic/session';
 import type { TransferOffer } from '../logic/transferLink';
 import { Banner, Card, FormScope, READING_TEXT } from './common';
-import { FlowGuideBox, PassOnMessage } from './FlowGuide';
+import { FirstRoleLink, FlowGuideBox, PassOnMessage } from './FlowGuide';
 import { useProtection, type MadePdf } from './useProtection';
+import { TemplateOffer } from './TemplateOffer';
 import { TransferLinkSection } from './TransferLinkSection';
 
 interface Props {
@@ -35,6 +36,8 @@ interface Props {
   onDiscard: () => void;
   transfer: TransferOffer;
   onLinkCopied: () => void;
+  /** „Vorlage erstellen“, where the form allows it. */
+  onTemplate?: () => void;
 }
 
 const STATE_LABEL: Readonly<Record<RoleState['state'], string>> = {
@@ -80,6 +83,7 @@ export function RolesScreen(props: Props) {
     onDiscard,
     transfer,
     onLinkCopied,
+    onTemplate,
   } = props;
   const input = useRef<HTMLInputElement>(null);
   const protection = useProtection(madePdf, onProtectionChosen);
@@ -97,6 +101,7 @@ export function RolesScreen(props: Props) {
     <>
       <Card title="Wer füllt jetzt aus?">
         <FlowGuideBox session={session} link={link} />
+        <FirstRoleLink session={session} />
         <p className="muted">
           Wählen Sie Ihre Rolle. Einen abgeschlossenen Teil können Sie zurücknehmen, solange ihn
           noch keine andere Stelle bestätigt hat; danach lässt er sich nur noch als neue Fassung
@@ -255,6 +260,11 @@ export function RolesScreen(props: Props) {
         )}
         {protection.dialog}
       </Card>
+      {onTemplate && (
+        <Card title="Vorlage für weitere Fragebögen">
+          <TemplateOffer onTemplate={onTemplate} />
+        </Card>
+      )}
       <Card title="Gültigkeit und Grenzen">
         <FormScope definition={session.form.definition} />
       </Card>

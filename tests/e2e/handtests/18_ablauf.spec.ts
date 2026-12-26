@@ -15,9 +15,10 @@ import {
 } from '../app';
 
 const STEPS = [
-  'Arbeitgeber: Teil ausfüllen und abschließen. jetzt dran',
-  'Beschäftigte Person: Teil ausfüllen und unterschreiben.',
+  // The person first (Tobias 2026-12-26).
+  'Beschäftigte Person: Teil ausfüllen und unterschreiben. jetzt dran',
   'Nur wenn nötig: Gesetzliche Vertretung, Zweite gesetzliche Vertretung.',
+  'Arbeitgeber: Teil ausfüllen und abschließen.',
   // Opened from a file the app offers a link only where the build knows its address.
   /^Arbeitgeber: Fertigen Fragebogen \(PDF(?: oder Link)?\) schicken an: Lohnabrechnende Stelle\.$/,
 ];

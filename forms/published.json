@@ -128,5 +128,15 @@
     "id": "steuerfreigabe",
     "version": "1.3.0",
     "definitionHash": "17789cc4207f472a18c5d127a1ae4917b7fa7cd3feb896966ab9c7db4bb1d825"
+  },
+  {
+    "id": "personalfragebogen",
+    "version": "1.6.0",
+    "definitionHash": "a7367bab52b03ccb05a56f653967f3eaa342671599ef3d15d674cae197a6311f"
+  },
+  {
+    "id": "sofortmeldung",
+    "version": "1.4.0",
+    "definitionHash": "cc914bf8e813294dca7883bdd357ce5503271ac85d1a9c73ce3fa1a7fab4758f"
   }
 ]

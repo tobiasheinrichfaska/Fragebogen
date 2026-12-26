@@ -53,6 +53,10 @@ const askedIn100 = (start: StartPoint): StartPoint => ({
     ...part,
     answers: {
       ...(part.answers.krankenversicherung === 'gesetzlich' ? { kinder: false } : {}),
+      // Asked up to 1.5.0 (Tobias 2026-12-26: the Kanzlei has them).
+      ...(part.role === 'arbeitgeber'
+        ? { agBetriebsnummer: '12345671', agSteuernummer: '93815/08152' }
+        : {}),
       ...Object.fromEntries(
         Object.entries(part.answers).filter(([id]) => !askedLater(id, part.answers)),
       ),

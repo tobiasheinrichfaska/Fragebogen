@@ -11,7 +11,8 @@
         "agBranche": "bau",
         "agFamilienname": "Musterfrau",
         "agVorname": "Erika",
-        "agBeschaeftigungsbeginn": "02.11.2026"
+        "agBeschaeftigungsbeginn": "02.11.2026",
+        "agAusweisHinweis": "ausgehaendigt"
       }
     }
   ],

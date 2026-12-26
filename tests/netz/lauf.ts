@@ -434,9 +434,11 @@ export class Walk {
       return;
     }
     if (!same) this.firmData(what);
-    Walk.of(this.seen, s.role).add(s.stepKey ?? '');
-    this.shown?.add(s.stepKey ?? '');
-    this.change?.shown.add(s.stepKey ?? '');
+    for (const key of this.onScreen(s.stepKey)) {
+      Walk.of(this.seen, s.role).add(key);
+      this.shown?.add(key);
+      this.change?.shown.add(key);
+    }
   }
 
   private judged: { questionnaire: Questionnaire; there: boolean } | undefined;
@@ -718,6 +720,14 @@ export class Walk {
     return !this.specialCases('Antwort') && (this.data()[field.id] ?? null) !== null;
   }
 
+  /** What is on the screen with a step: the other questions of a joint page, too. */
+  private onScreen(key = ''): string[] {
+    const page = this.def.jointPages?.find((one) =>
+      one.fields.some((id) => key === `question:${id}`),
+    );
+    return page ? page.fields.map((id) => `question:${id}`) : [key];
+  }
+
   private step() {
     return device.currentStep(this.session);
   }
@@ -798,7 +808,8 @@ export class Walk {
 
   private move(next: Session, what: string) {
     // Turned back from, a preselected question is not passed yet.
-    if (what !== 'Zurück') Walk.of(this.left, this.role).add(this.session.stepKey ?? '');
+    if (what !== 'Zurück')
+      for (const key of this.onScreen(this.session.stepKey)) Walk.of(this.left, this.role).add(key);
     this.take(next, what);
     this.say(`→ ${next.stepKey ?? ''} (${what})`);
   }

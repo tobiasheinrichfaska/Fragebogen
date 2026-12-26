@@ -1180,3 +1180,18 @@ table.sheet tr.sheet-mask th {
 .test-start-problem {
   padding: 0.5rem 1rem 0;
 }
+
+/* Several short questions on one page (JointStep.tsx). */
+.joint-question {
+  margin: 0 0 1rem;
+  padding: 0 0 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.joint-question:last-child {
+  border-bottom: 0;
+}
+
+.joint-question .choices {
+  margin: 0.5rem 0;
+}

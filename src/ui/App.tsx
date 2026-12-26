@@ -24,7 +24,7 @@ import { buildPackage, packageText } from '../logic/dataPackage';
 import type { Inbox } from '../logic/kanzlei';
 import { fileNameFor } from '../logic/fileNames';
 import { inTurn } from '../logic/inTurn';
-import { roleOf } from '../logic/form';
+import { fieldLabel, roleOf } from '../logic/form';
 import type { Questionnaire } from '../logic/model';
 import type { FormRegistry, RegisteredForm } from '../logic/formRegistry';
 import {
@@ -87,8 +87,11 @@ import {
   linkDataFor,
   masterDataForRole,
   masterDataRolesText,
+  offersTemplate,
+  templateOf,
   unusableFieldKeys,
   type MasterData,
+  type Template,
 } from '../logic/masterData';
 import { lockedTransferLink, transferOffer } from '../logic/transferLink';
 import type { MadePdf } from './useProtection';
@@ -105,7 +108,9 @@ type Screen =
   | { kind: 'sign' }
   | { kind: 'done'; role: string }
   | { kind: 'kanzlei' }
-  | { kind: 'stammdaten' };
+  | { kind: 'stammdaten' }
+  /** „Vorlage erstellen“: the link page filled from the questionnaire, then back to where it was. */
+  | { kind: 'vorlage'; back: 'interview' | 'roles'; template: Template };
 
 const tracker = new InputTracker();
 
@@ -805,6 +810,18 @@ function Workspace({
     if (mayLeaveStation('Zur Startseite?')) setScreen({ kind: 'start' });
   };
 
+  // „Vorlage erstellen“, where the newest version of the form allows it; its link opens that version.
+  const newest = session && registry.latest(session.form.definition.id)?.definition;
+  const template =
+    session && newest && offersTemplate(session.questionnaire, newest)
+      ? (back: 'interview' | 'roles') => {
+          const { questionnaire, form, masterData } = session;
+          const made = templateOf(questionnaire, form.definition, newest, masterData?.record);
+          setBanner(undefined);
+          setScreen({ kind: 'vorlage', back, template: made });
+        }
+      : undefined;
+
   const continueResumed = () => {
     if (!offer) return;
     // The offer stays above every screen: answers given meanwhile are kept nowhere yet, nor is the
@@ -965,6 +982,32 @@ function Workspace({
             </div>
           </Card>
         )}
+        {session && screen.kind === 'vorlage' && (
+          <Card title="Vorlage erstellen">
+            <MasterDataLinkForm
+              registry={registry}
+              onTyped={setLinkTyped}
+              initial={screen.template.data}
+              initialForm={session.form.definition.id}
+              template={{
+                personal: screen.template.personal.map((id) =>
+                  fieldLabel(session.form.definition, id),
+                ),
+                tables: screen.template.tables.map((id) => fieldLabel(session.form.definition, id)),
+              }}
+            />
+            <div className="nav">
+              <button
+                type="button"
+                onClick={() => {
+                  if (mayLeaveStation('Zurück zum Fragebogen?')) setScreen({ kind: screen.back });
+                }}
+              >
+                Zurück zum Fragebogen
+              </button>
+            </div>
+          </Card>
+        )}
         {session && screen.kind === 'roles' && (
           <RolesScreen
             // „Fortsetzen“ may put another questionnaire here: the password choice is not its own.
@@ -985,6 +1028,7 @@ function Workspace({
             onDiscard={discard}
             transfer={transferOf(session)}
             onLinkCopied={delivered(session)}
+            {...(template ? { onTemplate: () => template('roles') } : {})}
           />
         )}
         {session && screen.kind === 'intro' && (
@@ -1021,6 +1065,7 @@ function Workspace({
             }}
             onSaveInterim={saveInterim}
             onDiscard={discard}
+            {...(template ? { onTemplate: () => template('interview') } : {})}
           />
         )}
         {session && screen.kind === 'sign' && (

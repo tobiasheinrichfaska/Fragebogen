@@ -12,7 +12,7 @@ import {
 } from '../../src/logic/exportMapping';
 import { RARE_CASE } from '../../src/logic/derivations';
 import { fieldsById } from '../../src/logic/form';
-import type { RegisteredForm } from '../../src/logic/formRegistry';
+import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
 import {
   buildLugImport,
   neededInputs,
@@ -239,10 +239,15 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     for (const target of versions) {
       const own = mappings.find((m) => mappingFor(m, target.definition)) as ExportMapping;
       const base = createQuestionnaire(QUESTIONNAIRE_ID, target);
+      // Tobias 2026-12-26: from 1.6.0 on the form does not ask what the Kanzlei knows of every firm.
+      const asked = fieldsById(target.definition);
+      const answers = Object.entries({ ...EMPLOYER, ...employer }).filter(
+        ([id]) => id !== 'agGefahrtarif' || asked.has(id),
+      );
       const q = filled(
         target,
         'arbeitgeber',
-        { ...EMPLOYER, ...employer },
+        Object.fromEntries(answers),
         filled(target, 'person', { ...PERSON, ...person }, base),
       );
       const result = buildLugImport(q, target.definition, own, {
@@ -600,7 +605,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
   // Audit 2026-12-25: 1.4.0 asks for the wage tax of a Werkstudent job and of an internship
   // nobody prescribes too; the mapping read it only for a Minijob, an Aushilfe or an open kind.
   it('names the flat tax and its shifting in a Werkstudent job and a voluntary internship', () => {
-    const target = formVersion('personalfragebogen', '1.5.0');
+    const target = formVersion('personalfragebogen', '1.6.0');
     const mapping = mappings.find((m) => mappingFor(m, target.definition)) as ExportMapping;
     const employer = {
       agPersonalnummer: '42',
@@ -730,12 +735,13 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
       {},
       units,
       (result, version) => {
+        const asked = compareVersions(version, '1.6.0') < 0;
         expect(result.problems, version).toEqual([
           expect.stringMatching(/Beschäftigungsbetriebs“ selbst erfassen/),
-          expect.stringMatching(/Gefahrtarifstelle“ selbst erfassen/),
+          ...(asked ? [expect.stringMatching(/Gefahrtarifstelle“ selbst erfassen/)] : []),
         ]);
         const values = result.sheet.map((row) => row.value);
-        for (const value of Object.values(units)) {
+        for (const value of asked ? Object.values(units) : [units.agBetriebsstaette]) {
           expect(values, version).toContain(value);
           expect(result.text, version).toBeDefined();
           expect(result.text, version).not.toContain(value);
@@ -858,7 +864,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
   // Audit 2026-12-26: the old pay ran on beside the new one, the flat tax and the insurer of a former
   // Minijob stayed in the program, and nothing said so.
   describe('a change of the employment names what the file before wrote and this one does not', () => {
-    const newest = formVersion('personalfragebogen', '1.5.0');
+    const newest = formVersion('personalfragebogen', '1.6.0');
     const mapping = mappings.find((m) => mappingFor(m, newest.definition)) as ExportMapping;
     const mini: Answers = {
       agBeschaeftigungsart: 'minijob',

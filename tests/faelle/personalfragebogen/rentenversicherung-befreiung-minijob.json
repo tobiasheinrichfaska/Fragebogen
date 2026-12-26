@@ -326,6 +326,33 @@
       "erwartet": {
         "gefragt": ["agBesteuerung"],
         "fehlend": ["agSteuernummer"]
+      },
+      "fassungen": {
+        "ab": "1.4.0",
+        "bis": "1.5.0"
+      }
+    },
+    {
+      "id": "PF-RVA-09B",
+      "titel": "Werkstudentenjob mit 500 €: Fragen zur Lohnsteuer",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Ein Minijob: Der Arbeitgeber wählt die Steuer.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agBesteuerung"]
+      },
+      "fassungen": {
+        "ab": "1.6.0"
       }
     },
     {
@@ -347,6 +374,33 @@
       "erwartet": {
         "gefragt": ["agBesteuerung"],
         "fehlend": ["agSteuernummer"]
+      },
+      "fassungen": {
+        "ab": "1.4.0",
+        "bis": "1.5.0"
+      }
+    },
+    {
+      "id": "PF-RVA-10B",
+      "titel": "Werkstudentenjob mit 633 €: Fragen zur Lohnsteuer",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Bis zur Grenze des Jahres 2027 wird gefragt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "633.00"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agBesteuerung"]
+      },
+      "fassungen": {
+        "ab": "1.6.0"
       }
     },
     {
@@ -413,6 +467,33 @@
       "erwartet": {
         "gefragt": ["agBesteuerung"],
         "fehlend": ["agSteuernummer"]
+      },
+      "fassungen": {
+        "ab": "1.4.0",
+        "bis": "1.5.0"
+      }
+    },
+    {
+      "id": "PF-RVA-13B",
+      "titel": "Freiwilliges Praktikum mit 500 €: Fragen zur Lohnsteuer",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Ein Minijob: Es wird gefragt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "freiwilliges Praktikum bis Jahresende, 1.200 €",
+          "antworten": {
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agBesteuerung"]
+      },
+      "fassungen": {
+        "ab": "1.6.0"
       }
     },
     {
@@ -475,6 +556,30 @@
       "erwartet": {
         "gefragt": ["agBesteuerung"],
         "fehlend": ["agSteuernummer"]
+      },
+      "fassungen": {
+        "ab": "1.4.0",
+        "bis": "1.5.0"
+      }
+    },
+    {
+      "id": "PF-RVA-16B",
+      "titel": "Minijob: Fragen zur Lohnsteuer",
+      "herkunft": {
+        "befund": "2026-12-24",
+        "grundlage": "§ 40a Abs. 2, 2a EStG"
+      },
+      "sachverhalt": "Im Minijob wird immer gefragt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agBesteuerung"]
+      },
+      "fassungen": {
+        "ab": "1.6.0"
       }
     },
     {

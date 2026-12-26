@@ -2,6 +2,7 @@
 // the link test page carries (src/build/linkTest.ts): how long is a link to a whole questionnaire?
 import { fieldsById } from '../../src/logic/form';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
+import { fieldsOnPage } from '../../src/logic/interview';
 import type { Questionnaire } from '../../src/logic/model';
 import { currentPart } from '../../src/logic/questionnaire';
 import {
@@ -16,6 +17,7 @@ import {
   roleStates,
   seal,
   startSession,
+  stepsFor,
   type Session,
 } from '../../src/logic/session';
 import { note, QUESTIONNAIRE_ID, STROKES } from './sample';
@@ -36,9 +38,12 @@ function filled(base: Session, roleId: string, strategy: Strategy, given: Given)
     if (!step || step.kind === 'summary') break;
     if (step.kind === 'notice') s = acknowledge(s, step.infoBlockId, true);
     else {
-      const field = fields.get(step.fieldId);
-      if (!field) throw new Error(`no field ${step.fieldId}`);
-      if (step.state !== 'answered' || field.id in given) {
+      for (const id of fieldsOnPage(s.form.definition, step.fieldId)) {
+        const field = fields.get(id);
+        if (!field) throw new Error(`no field ${id}`);
+        const own = stepsFor(s).find((one) => one.kind === 'question' && one.fieldId === id);
+        const answered = own?.kind === 'question' && own.state === 'answered';
+        if (answered && !(id in given)) continue;
         const data = currentPart(s.questionnaire, roleId)?.data ?? {};
         const invented = candidates(s.form.definition, field, strategy, data);
         const taken = [...(field.id in given ? [given[field.id]] : []), ...invented]
