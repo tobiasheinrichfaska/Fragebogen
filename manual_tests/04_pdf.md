@@ -181,7 +181,7 @@ Sie stehen bei „Wer füllt jetzt aus?“.
    - **Danach:** Ein anderes Kennwort steht im Fenster. _Nicht offensichtlich:_ „Kennwort kopiert.“
      ist verschwunden – kopiert war das alte Kennwort, nicht dieses.
 5. **„Mit diesem Kennwort weiter“** klicken.
-   - **Danach:** Grün: „PDF „Sofortmeldung_…_Weitergabe.pdf“ erstellt, mit Kennwort geschützt – …“;
+   - **Danach:** Grün: „PDF „Sofortmeldung_…_Weitergabe.pdf“ erstellt, mit Kennwort geschützt. …“;
      unter „Stand“ steht das Kennwort mit „ändern“.
 6. Die heruntergeladene PDF direkt im Browser öffnen (Chrome oder Edge).
    - **Danach:** Der Browser fragt nach einem Kennwort.

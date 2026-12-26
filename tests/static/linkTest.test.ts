@@ -78,7 +78,8 @@ describe('link test page', () => {
     await expect(`${JSON.stringify(data, null, 2)}\n`).toMatchFileSnapshot(
       '../../src/build/linkTest/frageboegen.json',
     );
-  });
+    // Fills in whole questionnaires: 3 s alone, more than the usual 5 s next to other tests.
+  }, 60_000);
 
   it.each(QUESTIONNAIRES)('$id: the app reads it back, sealed and unchanged', (q) => {
     const sent = linkTestCases().find((c) => c.id === q.id);

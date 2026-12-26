@@ -212,7 +212,8 @@ describe('the first draft of a role', () => {
     const empty = startSession(form, '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d');
     const taken = takeOver(empty, { questionnaire: source, form, altered: false });
     if (!taken.ok) throw new Error(taken.message);
-    expect(taken.session.acknowledged.person).toEqual(NOTICES);
+    // Another case: its notices are asked anew (audit 2026-12-26); dropping takes back given ones.
+    expect(taken.session.acknowledged.person).toBeUndefined();
     expect(dropDraftQuestion(taken.session, 'person')).not.toContain('schon einmal');
     const one = drop(taken.session, 'person');
     expect(one.acknowledged.person).toBeUndefined();
