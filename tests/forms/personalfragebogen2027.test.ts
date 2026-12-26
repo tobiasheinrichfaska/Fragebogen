@@ -569,7 +569,7 @@ describe('several jobs over the Beitragsbemessungsgrenze in 2027', () => {
   });
 });
 
-// A further Minijob next to a main job (Geringfügigkeits-Richtlinien B 2.2.2.8): whether the main job
+// A further Minijob next to a main job (Geringfügigkeits-Richtlinien B 2.2.2.2): whether the main job
 // is free in the KV depends on the JAEG; between the limit of § 6 Abs. 8 SGB V and the general one it
 // is uncertain for a privately insured person outside the 2002 group, never for the 2002 group.
 describe('a further Minijob next to a main job between the JAEG limits of 2027', () => {

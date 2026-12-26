@@ -1,10 +1,10 @@
 {
   "id": "austritt",
   "version": "0.1.0",
-  "revised": "2026-12-26T01:10",
+  "revised": "2026-12-26T02:02",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
-  "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht.",
+  "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Eine Kündigung braucht dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB), ein Aufhebungsvertrag ebenso oder einen gerichtlichen Vergleich (§ 127a BGB); dafür genügt diese Unterschrift nicht.",
   "roles": [
     {
       "id": "arbeitgeber",
@@ -1600,7 +1600,7 @@
   "consistencyRules": [],
   "matchKeys": [],
   "legalNotes": [
-    "Die Unterschrift in dieser App ist eine einfache elektronische Signatur (Art. 3 Nr. 10 eIDAS-Verordnung). Sie genügt für diese Mitteilung an die lohnabrechnende Stelle, nicht für eine Kündigung oder einen Aufhebungsvertrag; beide bedürfen der Schriftform (§ 623 BGB).",
+    "Die Unterschrift in dieser App ist eine einfache elektronische Signatur (Art. 3 Nr. 10 eIDAS-Verordnung). Sie genügt für diese Mitteilung an die lohnabrechnende Stelle, nicht für eine Kündigung oder einen Aufhebungsvertrag; beide bedürfen der Schriftform (§ 623 BGB), beim Aufhebungsvertrag genügt auch ein gerichtlicher Vergleich (§ 127a BGB).",
     "Der Fragebogen ersetzt keine Rechtsberatung und prüft nicht, ob eine Kündigung, eine Befristung oder ein Aufhebungsvertrag wirksam ist.",
     "Die Angaben dienen der Abmeldung zur Sozialversicherung (§ 28a SGB IV), der Mitteilung des Endes an das Bundeszentralamt für Steuern (§ 39e Abs. 4 EStG), der Arbeitsbescheinigung (§§ 312, 313a SGB III), der Urlaubsbescheinigung (§ 6 Abs. 2 BUrlG) und der letzten Abrechnung. Die beschäftigte Person erhält von der Agentur für Arbeit einen Nachweis über die bescheinigten Angaben (§ 313a Abs. 1 SGB III).",
     "Fehlzeiten, Entgelte und Sozialversicherungsdaten der letzten Jahre nimmt die lohnabrechnende Stelle aus der Lohnabrechnung. Der Fragebogen fragt weder nach Gesundheit oder Schwangerschaft noch nach einer Schwerbehinderung oder den Gründen eines besonderen Kündigungsschutzes.",

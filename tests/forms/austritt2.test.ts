@@ -110,4 +110,10 @@ it('takes a court settlement for the form of a termination agreement', () => {
   for (const text of [field?.help, notice]) {
     expect(text).toMatch(/gerichtlicher Vergleich [^.]*\(§ 127a BGB\)/);
   }
+  // Nowhere else is paper called the only form of it (audit 2026-12-26: signature screen, legal note).
+  const { signatureBasis, legalNotes } = form.definition;
+  for (const text of [signatureBasis, ...legalNotes]) {
+    if (text?.includes('§ 623 BGB')) expect(text).toMatch(/Vergleich[^.]*§ 127a BGB/);
+  }
+  expect(signatureBasis).toContain('Aufhebungsvertrag');
 });
