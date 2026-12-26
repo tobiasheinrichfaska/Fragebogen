@@ -4916,6 +4916,18 @@ function fromRoleHints(
     // A proposal the role was free to change is news for the other role, not a contradiction —
     // unless the role still holds what the other role proposed before.
     const newProposal = from.changeable === true && heldEarlier;
+    // „hatte … vorbelegt“ only of a value the role had before it when it completed its part; the other
+    // part may have come later, or without it by another way (audit 2026-12-25).
+    const ownSeal = (questionnaire.parts[field.role] ?? [])
+      .filter((part) => part.seal)
+      .at(-1)?.seal;
+    const received = ownSeal?.payload.receivedParts.find((r) => r.role === from.role)?.contentHash;
+    const before = sealed.find((part) => part.seal?.contentHash === received);
+    const proposedBefore =
+      !ownSeal ||
+      (received !== undefined &&
+        // A version that is not at hand: the verification says so.
+        (!before || sameValue(translated(before.data[from.field]), decidedNow)));
     const given = () => quotedValue(source, decidedRaw);
     results.push({
       ...hint,
@@ -4926,7 +4938,9 @@ function fromRoleHints(
           from.changeable === true
             ? newProposal
               ? `Im Teil „${fromRole}“ steht für „${label}“ jetzt der Vorschlag „${given()}“; im Teil „${ownRole}“ steht noch der frühere Vorschlag „${held()}“ – bitte prüfen.`
-              : `„${label}“ geändert: ${fromRole} hatte „${given()}“ vorbelegt, im Teil „${ownRole}“ steht jetzt „${held()}“.`
+              : proposedBefore
+                ? `„${label}“ geändert: ${fromRole} hatte „${given()}“ vorbelegt, im Teil „${ownRole}“ steht jetzt „${held()}“.`
+                : `„${label}“ weicht ab: ${fromRole} gibt „${given()}“ an, im Teil „${ownRole}“, der ohne diese Angabe abgeschlossen wurde, steht „${held()}“ – bitte klären.`
             : `„${label}“ weicht ab: ${fromRole} gibt „${given()}“ an, im Teil „${ownRole}“ steht „${held()}“. Davon hängen Fragen an „${ownRole}“ ab; bitte klären und gegebenenfalls neu unterschreiben lassen.`,
         detail: [],
       }),

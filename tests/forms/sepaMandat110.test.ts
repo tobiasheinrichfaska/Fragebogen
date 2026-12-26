@@ -251,6 +251,27 @@ describe('the account holder may change what the Kanzlei entered about the accou
     );
   });
 
+  // Audit 2026-12-25: „hatte … vorbelegt“ was said of an IBAN the holder never saw. The case with the
+  // holder first: tests/faelle/sepa-mandat/.
+  it('is not said to have changed what a later version of the Kanzlei brought', () => {
+    const holder = must(
+      answer(
+        must(enterRole(kanzleiSealed(ACCOUNT), 'kontoinhaber')),
+        'iban',
+        'DE02120300000000202051',
+      ),
+    );
+    const signed = must(holderSigned(holder, SIGNING));
+    const again = must(startNewVersion(signed, 'kanzlei'));
+    const later = must(sealed(must(answer(again, 'khIban', 'AT611904300234573201')), 'c3'));
+    const hint = checkHints(later.questionnaire, form.definition).find(
+      (h) => h.id === 'fromRole:iban',
+    );
+    expect(hint?.message).toBe(
+      '„IBAN“ weicht ab: Kanzlei (Zahlungsempfänger) gibt „AT61 1904 3002 3457 3201“ an, im Teil „Kontoinhaberin oder Kontoinhaber“, der ohne diese Angabe abgeschlossen wurde, steht „DE02 1203 0000 0000 2020 51“ – bitte klären.',
+    );
+  });
+
   it('may switch to a deviating holder and is then asked the name', () => {
     const holder = must(
       answer(
