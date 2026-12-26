@@ -70,7 +70,7 @@
         "agWochenstunden": "18.00",
         "agBav": "keine",
         "agFrueherBeschaeftigt": true,
-        "agErsteintritt": "1990-01-01",
+        "agErsteintritt": "2015-01-01",
         "agBefristungsart": "kalender",
         "agBefristetBis": "2027-02-28",
         "agBefristungsgrund": "ohneSachgrund",
@@ -102,7 +102,7 @@
   "faelle": [
     {
       "id": "PF-BF-01",
-      "titel": "68 Jahre alt, früher schon hier beschäftigt, ohne Sachgrund befristet",
+      "titel": "67 Jahre alt, früher schon hier beschäftigt, ohne Sachgrund befristet",
       "herkunft": {
         "befund": "2026-12-25",
         "grundlage": "§ 41 Abs. 2 SGB VI"

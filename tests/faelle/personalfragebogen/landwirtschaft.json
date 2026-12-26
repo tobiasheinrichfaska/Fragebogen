@@ -491,6 +491,7 @@
         "arbeitgeber": {
           "wie": "feste Stelle auf dem Hof eines Angehörigen, 2.500 €",
           "antworten": {
+            "agWochenstunden": "38.00",
             "agBeschaeftigungsart": "ausbildung",
             "agArbeitszeitform": "vollzeit",
             "agAusserbetrieblich": false

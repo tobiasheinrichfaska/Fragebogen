@@ -606,6 +606,7 @@
         "arbeitgeber": {
           "wie": "nicht vorgeschriebenes Praktikum, 01.06. bis 31.08.2026, 1.500 €",
           "antworten": {
+            "agWochenstunden": "38.00",
             "agVorlesungszeitStunden": "38.00",
             "agPraktikumArt": "freiwillig",
             "agRandzeiten": false

@@ -970,18 +970,21 @@
     },
     {
       "id": "PF-KKA-32",
-      "titel": "Studentin in einer festen Stelle",
+      "titel": "Studentin in einer festen Stelle mit 25 Wochenstunden",
       "herkunft": {
         "befund": "2026-12-25",
         "grundlage": "§ 257 Abs. 2 SGB V"
       },
-      "sachverhalt": "Hier gilt die Werkstudentenregel nicht: kein Hinweis.",
+      "sachverhalt": "Mit mehr als 20 Wochenstunden gilt die Werkstudentenregel nicht: kein Hinweis.",
       "antworten": {
         "person": {
           "wie": "Studentin, privat versichert"
         },
         "arbeitgeber": {
-          "wie": "feste Stelle in Teilzeit, 2.500 €"
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agWochenstunden": "25.00"
+          }
         }
       },
       "erwartet": {

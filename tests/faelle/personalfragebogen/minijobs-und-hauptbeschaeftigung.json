@@ -397,7 +397,7 @@
         "befund": "2026-12-25",
         "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8; § 6 Abs. 4 SGB V"
       },
-      "sachverhalt": "Nur zusammen liegen die Hauptbeschäftigungen über der Jahresarbeitsentgeltgrenze. Dann endet die Krankenversicherungspflicht erst mit dem Kalenderjahr: KV 1 mit „prüfen“.",
+      "sachverhalt": "Nur zusammen liegen die Hauptbeschäftigungen über der Jahresarbeitsentgeltgrenze, und erst seit Februar 2026. Dann endet die Krankenversicherungspflicht erst mit dem Kalenderjahr: KV 1 mit „prüfen“.",
       "antworten": {
         "person": {
           "wie": "mit Hauptbeschäftigung und Minijob",
@@ -412,7 +412,7 @@
               {
                 "rowId": "r2",
                 "jobArt": "svpflichtig",
-                "jobSeit": "2024-01-01",
+                "jobSeit": "2026-02-01",
                 "jobEntgeltMonat": "4000.00"
               },
               {
@@ -1140,7 +1140,7 @@
     },
     {
       "id": "PF-ZR-24",
-      "titel": "1.500 € neben 300 € in einer versicherungspflichtigen Stelle",
+      "titel": "1.200 € neben 700 € in einer versicherungspflichtigen Stelle",
       "herkunft": {
         "befund": "2026-12-25",
         "grundlage": "Rundschreiben Übergangsbereich, Tz. 4.2.2"
@@ -1155,7 +1155,7 @@
                 "rowId": "r1",
                 "jobArt": "svpflichtig",
                 "jobSeit": "2024-01-01",
-                "jobEntgeltMonat": "300.00"
+                "jobEntgeltMonat": "700.00"
               }
             ]
           }
@@ -1163,7 +1163,7 @@
         "arbeitgeber": {
           "wie": "Teilzeitstelle",
           "antworten": {
-            "agMonatsentgelt": "1500.00"
+            "agMonatsentgelt": "1200.00"
           }
         }
       },

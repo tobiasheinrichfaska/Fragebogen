@@ -152,7 +152,10 @@
           "wie": "Arbeitslose mit Arbeitslosengeld"
         },
         "arbeitgeber": {
-          "wie": "feste Stelle in Teilzeit, 2.500 €"
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agWochenstunden": "25.00"
+          }
         }
       },
       "erwartet": {
@@ -165,7 +168,7 @@
     },
     {
       "id": "PF-BHF-03",
-      "titel": "Minijob neben Arbeitslosengeld: Hinweis auf die Bescheinigung",
+      "titel": "Minijob mit 8 Wochenstunden neben Arbeitslosengeld: Hinweis auf die Bescheinigung",
       "herkunft": {
         "befund": "2026-12-25",
         "grundlage": "§ 138 Abs. 3, § 313 SGB III"
@@ -179,7 +182,8 @@
           "wie": "feste Stelle in Teilzeit, 2.500 €",
           "antworten": {
             "agMonatsentgelt": "500.00",
-            "agBeschaeftigungsart": "minijob"
+            "agBeschaeftigungsart": "minijob",
+            "agWochenstunden": "8.00"
           }
         }
       },

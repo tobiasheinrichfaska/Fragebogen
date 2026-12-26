@@ -56,9 +56,9 @@
           {
             "rowId": "r1",
             "jobArbeitgeber": "Firma 1",
-            "jobArt": "svpflichtig",
+            "jobArt": "minijob",
             "jobSeit": "2020-01-01",
-            "jobEntgeltMonat": "400.00",
+            "jobEntgeltMonat": "450.00",
             "jobStundenWoche": "7.00"
           }
         ]
@@ -606,9 +606,9 @@
               {
                 "rowId": "r1",
                 "jobArbeitgeber": "Firma 1",
-                "jobArt": "svpflichtig",
+                "jobArt": "minijob",
                 "jobSeit": "2020-01-01",
-                "jobEntgeltMonat": "400.00",
+                "jobEntgeltMonat": "130.00",
                 "jobStundenWoche": "2.00"
               }
             ]
@@ -617,6 +617,7 @@
         "arbeitgeber": {
           "wie": "Werkstudentenjob",
           "antworten": {
+            "agArbeitstageProWoche": "4.0",
             "agBefristet": true,
             "agBefristetBis": "2026-07-31"
           }
@@ -646,6 +647,8 @@
         "arbeitgeber": {
           "wie": "Werkstudentenjob",
           "antworten": {
+            "agArbeitstageProWoche": "4.0",
+            "agWochenstunden": "25.00",
             "agBefristet": true,
             "agVorlesungszeitStunden": "25.00",
             "agRandzeiten": false,
@@ -677,6 +680,8 @@
         "arbeitgeber": {
           "wie": "Werkstudentenjob",
           "antworten": {
+            "agArbeitstageProWoche": "4.0",
+            "agWochenstunden": "25.00",
             "agBefristet": true,
             "agVorlesungszeitStunden": "25.00",
             "agRandzeiten": true,
@@ -708,6 +713,7 @@
         "arbeitgeber": {
           "wie": "Werkstudentenjob",
           "antworten": {
+            "agWochenstunden": "25.00",
             "agBefristet": true,
             "agVorlesungszeitStunden": "25.00",
             "agRandzeiten": true,

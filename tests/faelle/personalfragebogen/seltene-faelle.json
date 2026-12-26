@@ -234,7 +234,7 @@
         "agBefristet": false,
         "agArbeitszeitform": "vollzeit",
         "agArbeitszeitmodell": "wechselnd",
-        "agWochenstunden": "18.00",
+        "agWochenstunden": "38.00",
         "agBav": "keine",
         "agAusserbetrieblich": false,
         "agAusbildungsverguetung": [
@@ -639,6 +639,7 @@
         "person": {
           "wie": "Arbeitnehmerin mit einem Minijob",
           "antworten": {
+            "geburtsdatum": "1962-05-17",
             "weitereBeschaeftigung": false,
             "bezugPension": true,
             "pensionArt": "alter",
@@ -703,6 +704,7 @@
         "person": {
           "wie": "Arbeitnehmerin mit einem Minijob",
           "antworten": {
+            "geburtsdatum": "1962-05-17",
             "bezugRente": true,
             "weitereBeschaeftigung": false,
             "rentenart": "altersteil"
@@ -842,6 +844,7 @@
         "person": {
           "wie": "Selbständige im Hauptberuf",
           "antworten": {
+            "geburtsdatum": "1965-05-17",
             "status": "ruhestand"
           },
           "ohne": ["grundsicherung", "selbstHauptberuf"]
@@ -945,6 +948,7 @@
         "arbeitgeber": {
           "wie": "Werkstudentenjob, 18 Stunden",
           "antworten": {
+            "agWochenstunden": "25.00",
             "agVorlesungszeitStunden": "25.00",
             "agRandzeiten": true
           }
@@ -1277,6 +1281,7 @@
         "arbeitgeber": {
           "wie": "Ausbildung, 900 €",
           "antworten": {
+            "agArbeitszeitform": "teilzeit",
             "agWochenstunden": "12.00"
           }
         }

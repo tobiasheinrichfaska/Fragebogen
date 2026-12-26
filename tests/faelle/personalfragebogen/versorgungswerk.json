@@ -396,7 +396,7 @@
       "titel": "Altersrente des Versorgungswerks nach der Regelaltersgrenze im Minijob",
       "herkunft": {
         "befund": "2026-12-24",
-        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 3 SGB VI"
       },
       "sachverhalt": "Im Minijob zahlt der Arbeitgeber nur den Pauschalbeitrag zur Rentenversicherung (5).",
       "antworten": {
@@ -603,7 +603,7 @@
       "titel": "Pension wegen Alters im Minijob",
       "herkunft": {
         "befund": "2026-12-24",
-        "grundlage": "§ 5 Abs. 4, § 172 Abs. 1 SGB VI"
+        "grundlage": "§ 5 Abs. 4, § 172 Abs. 3 SGB VI"
       },
       "sachverhalt": "Im Minijob bleibt der Pauschalbeitrag des Arbeitgebers zur Rentenversicherung (5): 109, nicht 190.",
       "antworten": {

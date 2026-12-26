@@ -77,7 +77,7 @@
         "agBefristet": false,
         "agArbeitszeitform": "vollzeit",
         "agArbeitszeitmodell": "wechselnd",
-        "agWochenstunden": "18.00",
+        "agWochenstunden": "38.00",
         "agBav": "keine",
         "agAusserbetrieblich": false
       }
@@ -107,7 +107,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 27 Abs. 4 SGB III"
       },
-      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 1.100 € im Monat, 18 Wochenstunden (Vollzeit). Mit einer Ausbildung, einem dualen Studium oder einem Freiwilligendienst endet der Schulbesuch: Die Beschäftigung ist arbeitslosenversicherungspflichtig (prüfen). Neben der Schule ist sie frei.",
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 1.100 € im Monat, 38 Wochenstunden (Vollzeit). Mit einer Ausbildung, einem dualen Studium oder einem Freiwilligendienst endet der Schulbesuch: Die Beschäftigung ist arbeitslosenversicherungspflichtig (prüfen). Neben der Schule ist sie frei.",
       "antworten": {
         "person": {
           "wie": "Schülerin"
@@ -160,7 +160,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 27 Abs. 4 SGB III"
       },
-      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Duales Studium ab 01.03.2026, 1.100 € im Monat, 18 Wochenstunden (Vollzeit). Mit einer Ausbildung, einem dualen Studium oder einem Freiwilligendienst endet der Schulbesuch: Die Beschäftigung ist arbeitslosenversicherungspflichtig (prüfen). Neben der Schule ist sie frei.",
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Duales Studium ab 01.03.2026, 1.100 € im Monat, 38 Wochenstunden (Vollzeit). Mit einer Ausbildung, einem dualen Studium oder einem Freiwilligendienst endet der Schulbesuch: Die Beschäftigung ist arbeitslosenversicherungspflichtig (prüfen). Neben der Schule ist sie frei.",
       "antworten": {
         "person": {
           "wie": "Schülerin"
@@ -168,6 +168,7 @@
         "arbeitgeber": {
           "wie": "Feste Stelle, 2.500 €",
           "antworten": {
+            "agWochenstunden": "38.00",
             "agMonatsentgelt": "1100.00",
             "agBeschaeftigungsart": "dualesStudium",
             "agArbeitszeitform": "vollzeit"
@@ -215,7 +216,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 27 Abs. 4 SGB III"
       },
-      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Freiwilligendienst ab 01.03.2026, 1.100 € im Monat, 18 Wochenstunden (Vollzeit). Mit einer Ausbildung, einem dualen Studium oder einem Freiwilligendienst endet der Schulbesuch: Die Beschäftigung ist arbeitslosenversicherungspflichtig (prüfen). Neben der Schule ist sie frei.",
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Freiwilligendienst ab 01.03.2026, 1.100 € im Monat, 38 Wochenstunden (Vollzeit). Mit einer Ausbildung, einem dualen Studium oder einem Freiwilligendienst endet der Schulbesuch: Die Beschäftigung ist arbeitslosenversicherungspflichtig (prüfen). Neben der Schule ist sie frei.",
       "antworten": {
         "person": {
           "wie": "Schülerin"
@@ -223,6 +224,7 @@
         "arbeitgeber": {
           "wie": "Freiwilligendienst",
           "antworten": {
+            "agWochenstunden": "38.00",
             "agMonatsentgelt": "1100.00",
             "agArbeitszeitform": "vollzeit"
           }
@@ -497,7 +499,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 27 Abs. 4 SGB III"
       },
-      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden (Vollzeit). Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 2.500 € im Monat, 38 Wochenstunden (Vollzeit). Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
       "antworten": {
         "person": {
           "wie": "Schülerin"
@@ -519,7 +521,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 27 Abs. 4 SGB III"
       },
-      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden (Vollzeit). Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
+      "sachverhalt": "Schülerin einer allgemeinbildenden Schule, geboren am 05.05.2008, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 38 Wochenstunden (Vollzeit). Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
       "antworten": {
         "person": {
           "wie": "Schülerin"
@@ -527,6 +529,7 @@
         "arbeitgeber": {
           "wie": "Feste Stelle, 2.500 €",
           "antworten": {
+            "agWochenstunden": "38.00",
             "agArbeitszeitform": "vollzeit"
           }
         }
@@ -589,7 +592,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 27 Abs. 4 SGB III"
       },
-      "sachverhalt": "Schülerin einer Abendschule, geboren am 05.05.2008, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden (Vollzeit). Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
+      "sachverhalt": "Schülerin einer Abendschule, geboren am 05.05.2008, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 2.500 € im Monat, 38 Wochenstunden (Vollzeit). Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
       "antworten": {
         "person": {
           "wie": "Schülerin",
@@ -612,7 +615,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 27 Abs. 4 SGB III"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden (Vollzeit). Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Ausbildung ab 01.03.2026, 2.500 € im Monat, 38 Wochenstunden (Vollzeit). Steht der Schulbesuch neben einer Ausbildung, einem Vor- oder Nachpraktikum oder einer Vollzeitstelle, fragt ein Hinweis nach, ob er wirklich andauert.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"

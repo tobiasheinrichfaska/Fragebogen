@@ -790,6 +790,10 @@
     {
       "id": "PF-BH-18",
       "titel": "Aushilfe: Hauptbeschäftigung ruht in der Elternzeit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.4"
+      },
       "sachverhalt": "Die Hauptbeschäftigung ruht und spricht nicht gegen Berufsmäßigkeit.",
       "antworten": {
         "person": {
@@ -829,6 +833,10 @@
     {
       "id": "PF-BH-19",
       "titel": "Aushilfe: Hauptbeschäftigung ruht in unbezahltem Urlaub",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.4"
+      },
       "sachverhalt": "Die Hauptbeschäftigung ruht und spricht nicht gegen Berufsmäßigkeit.",
       "antworten": {
         "person": {
@@ -1534,6 +1542,10 @@
     {
       "id": "PF-BH-37",
       "titel": "Praktikum: Hauptbeschäftigung ruht in der Elternzeit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.4"
+      },
       "sachverhalt": "Die Hauptbeschäftigung ruht und spricht nicht gegen Berufsmäßigkeit.",
       "antworten": {
         "person": {
@@ -1573,6 +1585,10 @@
     {
       "id": "PF-BH-38",
       "titel": "Praktikum: Hauptbeschäftigung ruht in unbezahltem Urlaub",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.4"
+      },
       "sachverhalt": "Die Hauptbeschäftigung ruht und spricht nicht gegen Berufsmäßigkeit.",
       "antworten": {
         "person": {
@@ -2269,6 +2285,10 @@
     {
       "id": "PF-BH-56",
       "titel": "Werkstudentenjob: Hauptbeschäftigung ruht in der Elternzeit",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.4"
+      },
       "sachverhalt": "Die Hauptbeschäftigung ruht und spricht nicht gegen Berufsmäßigkeit.",
       "antworten": {
         "person": {

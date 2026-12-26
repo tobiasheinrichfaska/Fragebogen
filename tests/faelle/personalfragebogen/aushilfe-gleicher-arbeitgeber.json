@@ -27,7 +27,7 @@
             "vbVon": "2026-01-01",
             "vbBis": "2026-02-28",
             "vbArt": "minijob",
-            "vbEntgeltMonat": "900.00"
+            "vbEntgeltMonat": "500.00"
           }
         ]
       }
@@ -53,7 +53,7 @@
             "vbVon": "2026-01-01",
             "vbBis": "2026-02-28",
             "vbArt": "minijob",
-            "vbEntgeltMonat": "900.00"
+            "vbEntgeltMonat": "500.00"
           }
         ]
       }
@@ -242,14 +242,14 @@
                 "vbVon": "2025-06-01",
                 "vbBis": "2025-12-31",
                 "vbArt": "minijob",
-                "vbEntgeltMonat": "900.00"
+                "vbEntgeltMonat": "500.00"
               },
               {
                 "rowId": "r2",
                 "vbVon": "2026-01-01",
                 "vbBis": "2026-01-31",
                 "vbArt": "minijob",
-                "vbEntgeltMonat": "900.00"
+                "vbEntgeltMonat": "500.00"
               }
             ]
           },

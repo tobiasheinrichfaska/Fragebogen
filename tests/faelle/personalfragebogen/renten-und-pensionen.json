@@ -41,7 +41,7 @@
     "Pension wegen Alters": {
       "rolle": "person",
       "antworten": {
-        "geburtsdatum": "1990-05-17",
+        "geburtsdatum": "1962-05-17",
         "status": "ruhestand",
         "bezugRente": false,
         "artLautVereinbarung": "festeStelle",
@@ -85,7 +85,7 @@
     "Altersteilrente": {
       "rolle": "person",
       "antworten": {
-        "geburtsdatum": "1990-05-17",
+        "geburtsdatum": "1962-05-17",
         "status": "ruhestand",
         "bezugRente": true,
         "artLautVereinbarung": "festeStelle",

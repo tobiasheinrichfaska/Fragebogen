@@ -375,7 +375,7 @@
       "herkunft": {
         "befund": "2026-12-25"
       },
-      "sachverhalt": "Bei Deutschen ist das Datum immer vollständig gemeldet: kein Hinweis.",
+      "sachverhalt": "Bei Deutschen fehlen Tag oder Monat nur selten; die App weist deshalb nicht darauf hin.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin, gesetzlich versichert",

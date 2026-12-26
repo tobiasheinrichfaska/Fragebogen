@@ -651,6 +651,7 @@
         "person": {
           "wie": "Arbeitnehmerin, gesetzlich versichert",
           "antworten": {
+            "geburtsdatum": "1962-05-17",
             "status": "ruhestand",
             "bezugPension": true,
             "pensionArt": "alter",
@@ -703,6 +704,7 @@
         "person": {
           "wie": "Arbeitnehmerin, gesetzlich versichert",
           "antworten": {
+            "geburtsdatum": "1962-05-17",
             "status": "ruhestand",
             "bezugPension": true,
             "pensionArt": "alter",
