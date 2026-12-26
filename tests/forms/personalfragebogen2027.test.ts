@@ -393,6 +393,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
   it.each([
     ['1.1.0', form110],
     ['1.4.0', formVersion('personalfragebogen', '1.4.0')],
+    ['1.5.0', formVersion('personalfragebogen', '1.5.0')],
   ])(
     'is passed to every JAEG test of %s, in hints, proposals and exclusions alike',
     (version, form) => {
@@ -410,7 +411,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
       walk(form.definition);
       // The tests that read the JAEG take the answer about 31.12.2026 right after the JAEG arguments;
       // from the 1.4.0 on parental leave follows and, last, the training pay (audit of December 2026).
-      const leaveToo = version === '1.4.0';
+      const leaveToo = version !== '1.1.0';
       const LATER: Readonly<Record<string, number>> = {
         ueberMassgeblicheJahresarbeitsentgeltgrenze: 12,
         nichtUeberMassgeblicheJahresarbeitsentgeltgrenze: 12,
@@ -438,6 +439,8 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
           !/^kuerzerAlsEineWoche(OhneHauptberuf)?$/.test(call.fn) &&
           // Its optional arguments are the bAV.
           call.fn !== 'ueberGeringfuegigkeitsgrenzeOhneHauptberuf' &&
+          // Its optional arguments are those of the short-term tests (1.5.0).
+          call.fn !== 'hoechstensGeringfuegigkeitsgrenzeOhneKurzfristige' &&
           // Their optional arguments are the hours and weeks of a shift cycle (1.4.0).
           !/^werkstudentenprivilegNachArbeitszeit(Moeglich)?$/.test(call.fn) &&
           // Its optional arguments are the kind of the other jobs and parental leave (1.4.0).

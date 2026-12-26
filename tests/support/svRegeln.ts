@@ -1,11 +1,12 @@
-// Persons, jobs and helpers shared by the tests of the Personalfragebogen 1.4.0 that are no example
+// Persons, jobs and helpers shared by the tests of the newest Personalfragebogen that are no example
 // cases (those: tests/faelle/personalfragebogen/). Fictitious persons.
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import { formVersion } from './formFiles';
 import { ok, QUESTIONNAIRE_ID } from './sample';
 import type { Answers } from './svCase';
 
-export const form = formVersion('personalfragebogen', '1.4.0');
+/** The newest version, a draft included: the nets and the texts of 1.4.0 hold for it as well. */
+export const form = formVersion('personalfragebogen', '1.5.0');
 export const before = formVersion('personalfragebogen', '1.3.0');
 
 export const person = (more: Answers = {}): Answers => ({

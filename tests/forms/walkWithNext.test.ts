@@ -240,6 +240,7 @@ describe('who the walks play', () => {
       expect.arrayContaining([
         'personalfragebogen 1.3.0',
         'personalfragebogen 1.4.0',
+        'personalfragebogen 1.5.0',
         'sofortmeldung 1.1.0',
       ]),
     );

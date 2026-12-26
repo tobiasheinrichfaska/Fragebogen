@@ -541,7 +541,7 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   Erwerbsminderung (etwa wegen Berufsunfähigkeit), besteht kein Krankengeld (§ 44 Abs. 2 S. 1 Nr. 4 SGB V)
   → KV 3, prüfen; bei einer anderen Rente, etwa für Hinterbliebene, 1.
 - **Rente der landwirtschaftlichen Alterskasse** (ALG): keine Rente der gesetzlichen Rentenversicherung. § 50 Abs. 1 S. 1
-  Nr. 1 SGB V, § 28 Abs. 1 Nr. 3 SGB III und die Personengruppe 119 (DEÜV Anlage 2) nennen nur diese → KV 1, AV nach dem
+  Nr. 1 SGB V, § 28 Abs. 2 SGB III und die Personengruppe 119 (DEÜV Anlage 2) nennen nur diese → KV 1, AV nach dem
   Alter, 101. Ob sie nach der Regelaltersgrenze von der Rentenversicherung befreit (§ 5 Abs. 4 S. 1 Nr. 1 SGB VI), ist
   nicht geklärt → RV 1, prüfen.
 - **Entgelterhöhung über die Jahresarbeitsentgeltgrenze:** Die Versicherungspflicht endet erst mit

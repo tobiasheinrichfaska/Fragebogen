@@ -455,6 +455,8 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
   await expect.poll(() => heading(app)).toBe('Wie lautet die Firma des Arbeitgebers?');
   await expect(app.locator('.question input').first()).toHaveValue('Beispiel Bau GmbH');
   await press(app, 'Weiter');
+  await expect.poll(() => heading(app)).toBe('Haben Sie schon eine Betriebsnummer?');
+  await press(app, 'Weiter');
   await expect.poll(() => heading(app)).toBe('Wie lautet die Betriebsnummer?');
   await expect(app.locator('.question input').first()).toHaveValue(/^1234 ?5671$/);
   await press(app, 'Weiter');
@@ -475,6 +477,8 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
     app.locator('.banner-warning').filter({ hasText: 'Stammdaten aus Ihrem Lesezeichen' }),
   ).toContainText('Die Betriebsnummer hat genau 8 Ziffern.');
   await expect(app.locator('.question input').first()).toHaveValue('Beispiel Bau GmbH');
+  await press(app, 'Weiter');
+  await expect.poll(() => heading(app)).toBe('Haben Sie schon eine Betriebsnummer?');
   await press(app, 'Weiter');
   await expect.poll(() => heading(app)).toBe('Wie lautet die Betriebsnummer?');
   await expect(app.locator('.question input').first()).toHaveValue('');

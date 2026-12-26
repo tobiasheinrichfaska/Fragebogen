@@ -82,6 +82,61 @@
         "agMonatsentgelt": "500.00",
         "agBeschaeftigungsart": "minijob"
       }
+    },
+    "Studentin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "praktikumArt": "pflicht",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Pflichtpraktikum im Studium, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agPraktikumArt": "pflichtStudium",
+        "agPraktikumBis": "2026-08-31",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "39.00",
+        "agBav": "keine"
+      }
+    },
+    "Studentenjob über drei Monate, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agBefristet": true,
+        "agBefristungsart": "kalender",
+        "agBefristetBis": "2026-05-31",
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
     }
   },
   "faelle": [
@@ -456,6 +511,172 @@
       },
       "erwartet": {
         "keineHinweise": ["weitereBezuegeImMinijob"]
+      }
+    },
+    {
+      "id": "PF-WB-14",
+      "titel": "Vorgeschriebenes Praktikum im Studium mit 500 € und Deutschlandticket",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V, § 5 Abs. 3 SGB VI; § 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Der Schlüssel ist bei jedem Entgelt 190 · 0000. Die Minijob-Grenze spielt keine Rolle: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Pflichtpraktikum im Studium, 500 €",
+          "antworten": {
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "ticket",
+                "sbBetrag": "63.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "selten": false,
+        "keineHinweise": ["weitereBezuegeImMinijob", "weitereBezuegeImMinijobStudentenjob"]
+      }
+    },
+    {
+      "id": "PF-WB-15",
+      "titel": "Studentenjob über drei Monate mit 500 € und Schichtzulage",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V, § 5 Abs. 3 SGB VI; § 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Die Beschäftigung ist kurzfristig. Das Entgelt entscheidet nichts: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "rvBefreiungWunsch": "nein"
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Studentenjob über drei Monate, 500 €",
+          "antworten": {
+            "agWeitereBezuege": "Schichtzulage 150,00 € im Monat"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "selten": false,
+        "keineHinweise": ["weitereBezuegeImMinijob", "weitereBezuegeImMinijobStudentenjob"]
+      }
+    },
+    {
+      "id": "PF-WB-16",
+      "titel": "Unbefristeter Studentenjob mit 500 € und Schichtzulage",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 14, § 8 Abs. 1 Nr. 1 SGB IV"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Mit der Zulage liegt der Verdienst über der Minijob-Grenze: Der Hinweis muss kommen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "rvBefreiungWunsch": "nein"
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Studentenjob über drei Monate, 500 €",
+          "antworten": {
+            "agWeitereBezuege": "Schichtzulage 150,00 € im Monat",
+            "agBefristet": false
+          },
+          "ohne": ["agBefristungsart", "agBefristetBis"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeImMinijobStudentenjob": {
+            "nennt": ["Minijob-Grenze", "nachrechnen"]
+          }
+        },
+        "keineHinweise": ["weitereBezuegeImMinijob"]
+      }
+    },
+    {
+      "id": "PF-WB-17",
+      "titel": "Studentenjob über drei Monate im Urlaubssemester mit 500 € und Schichtzulage",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Im Urlaubssemester kann die Person berufsmäßig arbeiten. Dann ist der Job nur bis zur Minijob-Grenze kurzfristig: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "rvBefreiungWunsch": "nein",
+            "urlaubssemester": true
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Studentenjob über drei Monate, 500 €",
+          "antworten": {
+            "agWeitereBezuege": "Schichtzulage 150,00 € im Monat"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeImMinijob": true
+        },
+        "keineHinweise": ["weitereBezuegeImMinijobStudentenjob"]
       }
     }
   ]

@@ -923,6 +923,196 @@
           "faktor": "kleiner als 1"
         }
       }
+    },
+    {
+      "id": "PF-UNM-34",
+      "titel": "40 Wochenstunden an einem Arbeitstag",
+      "herkunft": {
+        "befund": "2026-12-26"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "40 Stunden passen nicht in einen Tag. Aus den Arbeitstagen rechnet die Lohnabrechnung Urlaub und Entgeltfortzahlung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3200.00",
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "40.00",
+            "agArbeitstageProWoche": "1.0"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "stundenJeArbeitstagUeber24": {
+            "nennt": ["40 Stunden"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-UNM-35",
+      "titel": "24 Wochenstunden an einem Arbeitstag",
+      "herkunft": {
+        "befund": "2026-12-26"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Genau 24 Stunden sind noch möglich, zum Beispiel im Bereitschaftsdienst.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3200.00",
+            "agWochenstunden": "24.00",
+            "agArbeitstageProWoche": "1.0"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["stundenJeArbeitstagUeber24"]
+      }
+    },
+    {
+      "id": "PF-UNM-36",
+      "titel": "40 Wochenstunden an fünf Arbeitstagen",
+      "herkunft": {
+        "befund": "2026-12-26"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Der gewöhnliche Fall: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3200.00",
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "40.00",
+            "agArbeitstageProWoche": "5.0"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["stundenJeArbeitstagUeber24"]
+      }
+    },
+    {
+      "id": "PF-UNM-37",
+      "titel": "Schichtzyklus von zwei Wochen: 80 Stunden an drei Tagen",
+      "herkunft": {
+        "befund": "2026-12-26"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "26,67 Stunden je Arbeitstag sind unmöglich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3200.00",
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "schicht",
+            "agZyklusWochen": "2",
+            "agArbeitstageZyklus": "3",
+            "agStundenZyklus": "80.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "stundenJeArbeitstagUeber24": {
+            "nennt": ["26,67 Stunden"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-UNM-38",
+      "titel": "Jahresarbeitszeit: 2.080 Stunden an 26 Tagen",
+      "herkunft": {
+        "befund": "2026-12-26"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "80 Stunden je Arbeitstag sind unmöglich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3200.00",
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "jahresarbeitszeit",
+            "agJahresstunden": "2080.00",
+            "agArbeitstageJahr": "26"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "stundenJeArbeitstagUeber24": {
+            "nennt": ["80 Stunden"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-UNM-39",
+      "titel": "173 Monatsstunden an einem Tag pro Woche",
+      "herkunft": {
+        "befund": "2026-12-26"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Rund 40 Stunden je Arbeitstag sind unmöglich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3200.00",
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "monatsstunden",
+            "agMonatsstunden": "173.00",
+            "agArbeitstageProWoche": "1.0"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "stundenJeArbeitstagUeber24": {
+            "nennt": ["39,92 Stunden"]
+          }
+        }
+      }
     }
   ]
 }

@@ -235,7 +235,7 @@ test('MT-40: several files of one questionnaire read in at once count once', asy
   await expect(list).toHaveCount(2);
   for (const file of ['weitergabe.pdf', 'vollstaendig.pdf']) {
     await expect(list.filter({ hasText: file })).toContainText(
-      `Personalfragebogen: Angaben für die Sofortmeldung 1.2.0 · Fragebogen ${id}`,
+      `Personalfragebogen: Angaben für die Sofortmeldung 1.3.0 · Fragebogen ${id}`,
     );
   }
   const group = card(app, new RegExp(`· ${id}$`));

@@ -466,6 +466,66 @@
           }
         }
       }
+    },
+    {
+      "id": "PF-VL-10",
+      "titel": "Arbeitgeberanteil 40,00 €, Sparrate 26,59 €",
+      "herkunft": {
+        "befund": "2026-12-26"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Der Anteil des Arbeitgebers kann nicht höher sein als die ganze Sparrate; wahrscheinlich sind die Beträge vertauscht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3200.00",
+            "agVwl": true,
+            "agVwlArbeitgeber": "40.00",
+            "agVwlSparrate": "26.59"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "vwlAnteilUeberSparrate": {
+            "nennt": ["vertauscht", "40,00 €", "26,59 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-VL-11",
+      "titel": "Arbeitgeberanteil und Sparrate je 40,00 €",
+      "herkunft": {
+        "befund": "2026-12-26"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Der Arbeitgeber zahlt die ganze Sparrate: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3200.00",
+            "agVwl": true,
+            "agVwlArbeitgeber": "40.00",
+            "agVwlSparrate": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["vwlAnteilUeberSparrate"]
+      }
     }
   ]
 }

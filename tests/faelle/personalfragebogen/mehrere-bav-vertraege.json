@@ -292,6 +292,261 @@
           }
         }
       }
+    },
+    {
+      "id": "PF-BV-06",
+      "titel": "Zuschuss höher als der Beitrag, 2.100 €",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 14 Abs. 1 S. 2 SGB IV; § 1 Abs. 1 S. 1 Nr. 9 SvEV"
+      },
+      "sachverhalt": "Eingetragen sind 150 € Beitrag, davon 200 € Zuschuss. Das ist unmöglich. Kommt der Zuschuss zum Beitrag hinzu, sind 150 € umgewandelt, und es bleiben 1.950 €: Der Übergangsbereich hängt daran.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-01-04",
+            "agMonatsentgelt": "2100.00",
+            "agBav": "beides",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "150.00",
+                "bavZuschuss": "200.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Zuschuss", "höher"]
+        }
+      },
+      "fassungen": {
+        "ab": "1.4.0"
+      }
+    },
+    {
+      "id": "PF-BV-07",
+      "titel": "Zuschuss höher als der Beitrag, reine Umwandlung, 2.050 €",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 14 Abs. 1 S. 2 SGB IV; § 1 Abs. 1 S. 1 Nr. 9 SvEV"
+      },
+      "sachverhalt": "100 € Beitrag, davon 200 € Zuschuss: ebenso unmöglich, ebenso bei 2.000 € zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2050.00",
+            "agBav": "umwandlung",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "100.00",
+                "bavZuschuss": "200.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": true
+          }
+        },
+        "begruendung": {
+          "nennt": ["Zuschuss", "höher"]
+        }
+      },
+      "fassungen": {
+        "ab": "1.4.0"
+      }
+    },
+    {
+      "id": "PF-BV-08",
+      "titel": "Zuschuss höher als der Beitrag, 3.200 €",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 14 Abs. 1 S. 2 SGB IV; § 1 Abs. 1 S. 1 Nr. 9 SvEV"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Der Zuschuss ist ein Teil des Beitrags und kann nicht höher sein: Hinweis, auch wo er am Vorschlag nichts ändert.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3200.00",
+            "agBav": "beides",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "150.00",
+                "bavZuschuss": "200.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "bavZuschussUeberBeitrag": {
+            "nennt": ["200,00 €", "150,00 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BV-09",
+      "titel": "Richtig eingetragen: 350 € Beitrag, davon 200 € Zuschuss",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 14 Abs. 1 S. 2 SGB IV; § 1 Abs. 1 S. 1 Nr. 9 SvEV"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "150 € sind umgewandelt, es bleiben 1.950 €: Übergangsbereich, nichts zu prüfen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agBeschaeftigungsbeginn": "2027-01-04",
+            "agMonatsentgelt": "2100.00",
+            "agBav": "beides",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "350.00",
+                "bavZuschuss": "200.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "1",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["bavZuschussUeberBeitrag"]
+      }
+    },
+    {
+      "id": "PF-BV-10",
+      "titel": "Zuschuss gleich dem Beitrag",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 14 Abs. 1 S. 2 SGB IV; § 1 Abs. 1 S. 1 Nr. 9 SvEV"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Der Arbeitgeber zahlt alles. Das ist möglich: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Feste Stelle, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3200.00",
+            "agBav": "beides",
+            "agBavVertraege": [
+              {
+                "rowId": "r1",
+                "bavWeg": "direktversicherung",
+                "bavBeitrag": "200.00",
+                "bavZuschuss": "200.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["bavZuschussUeberBeitrag"]
+      }
     }
   ]
 }
