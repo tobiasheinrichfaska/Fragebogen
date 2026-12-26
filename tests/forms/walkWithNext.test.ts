@@ -47,7 +47,7 @@ interface RoleWalk {
   startKey: string | undefined;
   firstKey: string | undefined;
   visited: string[];
-  /** Questions no invented answer satisfied and that could not be put back either. */
+  /** Questions no invented answer satisfied, required or not: put back with „Vorerst überspringen“. */
   unanswerable: string[];
   /** Missing at the summary although never shown on the way. */
   notShown: string[];
@@ -124,7 +124,7 @@ function walkRole(base: Session, role: RoleDefinition, strategy: Strategy, nonce
       if (step.state !== 'answered' || preset) {
         const done = answerQuestion(s, field, strategy);
         s = done.session;
-        if (!done.answered && step.required) walk.unanswerable.push(step.fieldId);
+        if (!done.answered) walk.unanswerable.push(step.fieldId);
       }
     }
     const moved = nextStep(s);

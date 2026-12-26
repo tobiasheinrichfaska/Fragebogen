@@ -51,7 +51,7 @@ export function hasMarkFlood(text: string): boolean {
 }
 
 /**
- * Object literal or JSON.parse result, also from another realm (structuredClone, test VMs): its
+ * Object literal or JSON.parse result, also from another realm (another window, test VMs): its
  * prototype is null or a realm's Object.prototype. Class instances, Date, Map etc. do not qualify.
  */
 export function isPlainObject(value: unknown): value is Record<string, unknown> {

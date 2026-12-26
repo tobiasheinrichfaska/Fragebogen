@@ -318,7 +318,7 @@
         "agStundenlohn": "20.00",
         "agErwartetMonat": "765.00"
       },
-      "hinweis": "Die App fragt nur nach Elternzeit bei einem anderen Arbeitgeber; laut GfR B 2.3.3.4 ist der Arbeitgeber gleichgültig. Elternzeit beim selben Arbeitgeber ist nicht abbildbar."
+      "hinweis": "Hier als Elternzeit bei einem anderen Arbeitgeber eingegeben; laut GfR B 2.3.3.4 ist der Arbeitgeber gleichgültig. Elternzeit beim selben Arbeitgeber fragt der Personalfragebogen erst ab 1.4.0 (Fall PF-RB-02)."
     },
     {
       "id": "GFR-04c",

@@ -17,7 +17,7 @@
 // Fictitious persons. Not legal advice.
 import { join } from 'node:path';
 import { ANLAGE_16 } from '../support/anlage16';
-import type { RegisteredForm } from '../../src/logic/formRegistry';
+import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
 import { FORMS_DIR, formVersion, readJson, registeredFrom } from '../support/formFiles';
 import {
   actual,
@@ -1239,7 +1239,7 @@ describe('gaps that left a proposal without a check', () => {
 
   eachForm(
     'semester breaks only, but over 20 hours elsewhere this year (RS Studenten Tz. A 1.2.4 b, d; Personalfragebogen %s)',
-    (_version, form) => {
+    (version, form) => {
       const breaks = (ueber20hJahr: boolean) =>
         assess(
           { ...STUDENT, ueber20hJahr },
@@ -1251,9 +1251,9 @@ describe('gaps that left a proposal without a check', () => {
           }),
           form,
         );
-      // The rule of the Personengruppe has no test in the frozen versions: only the digits can ask.
+      // Up to 1.3.0 the rule of the Personengruppe has no test: only the digits can ask.
       const { pgr, bgr } = breaks(true);
-      expect(pgr).toMatchObject({ value: '106' });
+      expect(pgr).toMatchObject({ value: '106', check: compareVersions(version, '1.4.0') >= 0 });
       expect(bgr).toMatchObject({ value: '0100', check: true });
       expect(bgr?.detail.join(' ')).toContain('mehr als 26 Wochen im Jahr beenden es');
       expect(breaks(false).bgr).toMatchObject({ value: '0100', check: false });

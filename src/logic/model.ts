@@ -274,8 +274,9 @@ export interface FieldDefinition {
   /** `text` only: a named format the answer must have, e.g. a German postcode. */
   textFormat?: TextFormat;
   /**
-   * `text` only: at most this many characters — the input field takes no more, and longer text (e.g.
-   * from a file) is refused; e.g. 30 for a name in the DEÜV report.
+   * `text` only: at most this many characters; e.g. 30 for a name in the DEÜV report. The input keeps
+   * a longer text and says by how much (`excessLength`; never an HTML maxlength, which cuts it off
+   * without a word), and normalisation refuses it (`text.tooLong`), also from a file.
    */
   maxLength?: number;
   /**

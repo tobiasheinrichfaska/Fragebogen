@@ -27,7 +27,8 @@ const ACCESS_KEY = 'fragebogen-zugang';
 /**
  * As if the person had once ticked „Antwort für die Zukunft merken“: the hosted app opens at once.
  * Tests that expect the notice go without: handtests/14_zugang.spec.ts and the access notice in
- * barrierefreiheit.spec.ts, handtests/08_testbereich.spec.ts and handtests/16_impressum.spec.ts.
+ * barrierefreiheit.spec.ts, netzOberflaeche.spec.ts, handtests/08_testbereich.spec.ts and
+ * handtests/16_impressum.spec.ts.
  */
 export async function rememberAccess(target: Page | BrowserContext): Promise<void> {
   if (ACCESS_NOTICE === undefined) return;

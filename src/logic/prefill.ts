@@ -50,8 +50,10 @@ export interface PrefillReport {
   kept: FieldId[];
   /** Values the form refused, with the German reason. */
   skipped: { fieldId: FieldId; reason: string }[];
-  /** Notices confirmed in the other file with the same text — confirmed here, too. */
+  /** Notices of last month's report with the same text — confirmed here, too (`goesOnMonthly`). */
   notices: string[];
+  /** Set when a part that only prefills was begun: nobody needs it, but open it blocks the PDF. */
+  prefillBegun?: true;
   /**
    * Answers left out because the role gets no draft: this questionnaire does not need it, or that is
    * still open (its condition rests on a part not sealed yet).
@@ -97,6 +99,17 @@ function tableValue(
   });
   return rows.length === 0 ? null : rows;
 }
+
+/**
+ * A report that goes on from month to month: only there a confirmed notice stays confirmed. In every
+ * other form a new questionnaire is a new case — this year's returns, another employer, a new
+ * mandate —, and its notices speak of that case (audit 2026-12-26: last year's consent and a former
+ * employer's paper notice were sealed as confirmed unseen).
+ */
+const goesOnMonthly = (definition: FormDefinition): boolean =>
+  definition.sections.some((section) =>
+    section.fields.some((field) => field.carryOver === 'nextMonth'),
+  );
 
 /** The yes/no field whose "Ja" alone opens a table (`showIf: { field, equals: true }`). */
 function gateOf(field: FieldDefinition, form: RegisteredForm): FieldId | undefined {
@@ -209,10 +222,11 @@ export function prefillFrom(
         report.skipped.push({ fieldId: field.id, reason: TRANSITION_MESSAGES[result.code] });
       }
     }
-    // A notice confirmed once stays confirmed while its text is the same (Tobias 2026-11-01: "ein
-    // einmaliges Bestätigen sollte dauerhaft wirken"): the seal names each confirmed text by hash.
+    // In a monthly report a notice confirmed once stays confirmed while its text is the same (Tobias
+    // 2026-11-01: "ein einmaliges Bestätigen sollte dauerhaft wirken"): the seal names each
+    // confirmed text by hash.
     const confirmed = new Set(
-      (from.seal?.payload.acknowledgements ?? []).map(
+      (goesOnMonthly(targetForm.definition) ? (from.seal?.payload.acknowledgements ?? []) : []).map(
         (ack) => `${ack.infoBlockId} ${ack.textHash}`,
       ),
     );
@@ -248,6 +262,7 @@ export function prefillFrom(
       q = before;
       continue;
     }
+    if (!existing && role.prefills === true) report.prefillBegun = true;
     const decided = adoptionNotes(
       adoption,
       targetForm.definition,
@@ -293,7 +308,11 @@ export function describePrefill(
         ? [`${report.kept.length} vorhandene behalten (${report.kept.map(label).join(', ')})`]
         : []),
     ];
-    lines.push(`${role}: ${counts.join(', ')}.`);
+    const begun =
+      report.prefillBegun === true
+        ? ' Dieser Teil ist jetzt begonnen. Solange dieser Entwurf offen ist, gibt es keine PDF: Schließen Sie ihn ab, oder verwerfen Sie ihn in der Übersicht.'
+        : '';
+    lines.push(`${role}: ${counts.join(', ')}.${begun}`);
     for (const skip of report.skipped) {
       lines.push(`${role} – „${label(skip.fieldId)}“ nicht übernommen: ${skip.reason}`);
     }

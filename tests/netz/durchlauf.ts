@@ -139,7 +139,10 @@ export interface Problem {
   what: string;
 }
 
-/** What went wrong in one file; the measured times are for tuning the net (NETZ=zeiten). */
+/**
+ * What went wrong in one file, and how long each step took: verbundeneTeile.ts compares the times to
+ * find work that grows where two parts act on each other.
+ */
 export class Watch {
   readonly problems: Problem[] = [];
   readonly times: { step: string; ms: number }[] = [];

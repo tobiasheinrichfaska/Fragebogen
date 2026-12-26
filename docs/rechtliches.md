@@ -385,8 +385,9 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
 
 ## 10. Prüfungen der Eingaben (Feldgrenzen, 03.11.2026)
 
-Grundsatz (Tobias 03.11.2026): **Unmögliches wird abgelehnt, Ungewöhnliches nur angemerkt.** Längen
-begrenzt schon das Eingabefeld; die Prüfung lehnt Längeres zusätzlich ab.
+Grundsatz (Tobias 03.11.2026): **Unmögliches wird abgelehnt, Ungewöhnliches nur angemerkt.** Ein zu
+langer Text bleibt im Eingabefeld stehen und wird sofort gemeldet; die Prüfung lehnt ihn ab.
+Abgeschnitten wird nichts.
 
 - **Längen** nach den Datenbausteinen der DEÜV (DSME, Datenbausteine DBNA, DBGB, DBAN, gültig ab
   01.01.2026): Familien-, Vor- und Geburtsname 30, Titel 20, Geburts- und Wohnort 34, Straße 33,
