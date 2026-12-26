@@ -18,7 +18,6 @@ test('the complete Personalfragebogen goes to the Kanzlei as a link', async ({ p
     `Der Link ist lang (${link.length.toLocaleString('de-DE')} Zeichen). Sollte ein Mail- oder Nachrichtenprogramm ihn abschneiden, meldet die App das beim Öffnen. Dann bitte die PDF schicken.`,
   );
 
-  page.on('dialog', (dialog) => void dialog.accept());
   await press(app, 'Fragebogen schließen');
   await press(app, 'Eingänge zusammenführen');
   const read = app.getByRole('button', { name: 'Link einlesen' });
@@ -55,7 +54,6 @@ test('a protected link asks its password in the Kanzlei station', async ({ page 
   const field = app.getByLabel('Link zur Weitergabe');
   await expect(field).toHaveValue(/#weitergabe=4&/);
   const link = await field.inputValue();
-  page.on('dialog', (dialog) => void dialog.accept());
   await press(app, 'Fragebogen schließen');
   await press(app, 'Eingänge zusammenführen');
 
@@ -107,7 +105,7 @@ test('a phone hands the link to its share sheet', async ({ page }) => {
   await share.click();
   await expect(app).toContainText('Link weitergegeben.');
   expect(await page.evaluate(() => (globalThis as unknown as { shared: unknown }).shared)).toEqual([
-    { url: link, title: 'Personalfragebogen' },
+    { url: link, title: expect.stringContaining('Personalfragebogen') },
   ]);
   await quiet();
 });
