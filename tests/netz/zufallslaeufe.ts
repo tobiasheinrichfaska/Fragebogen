@@ -85,13 +85,20 @@ function actionsFor(seed: number, form: RegisteredForm): Action[] {
 }
 
 /** What happens every day, walked with every current form whatever the seeds above lead to. */
-const EVERYDAY: Action[][] = [1, 2, 3, 4].map((r) => [
-  { kind: 'firm', r },
-  { kind: 'finish', r },
-  { kind: 'resume', r },
-  { kind: 'fork', r },
-  { kind: 'kanzlei', r },
-  { kind: 'finish', r },
+const EVERYDAY: Action[][] = [1, 2, 3, 4].flatMap((r) => [
+  [
+    { kind: 'firm', r },
+    { kind: 'finish', r },
+    { kind: 'resume', r },
+    { kind: 'fork', r },
+    { kind: 'kanzlei', r },
+    { kind: 'finish', r },
+  ],
+  // The answers of another questionnaire first, as after a Sofortmeldung or last month's report.
+  [
+    { kind: 'takeOver', r },
+    { kind: 'finish', r },
+  ],
 ]);
 
 /**
@@ -128,7 +135,7 @@ function floorsOf(form: RegisteredForm): Partial<Record<Event, number>> {
 const FOUND: { form: string; steps: Action[]; reaches: Event }[] = [
   {
     // Two files continued from a merged one, a choice between them, one of them read in once more.
-    form: 'sofortmeldung 1.2.0',
+    form: 'sofortmeldung 1.3.0',
     steps: [
       { kind: 'save', r: 1 },
       { kind: 'complete', r: 1 },
@@ -142,7 +149,7 @@ const FOUND: { form: string; steps: Action[]; reaches: Event }[] = [
   // Two results with different choices about one role: only that role is asked about again. The book
   // took the other role, which was never in question, for asked again as well (audit 2026-12-25).
   {
-    form: 'sepa-mandat 1.3.0',
+    form: 'sepa-mandat 1.4.0',
     steps: [
       { kind: 'complete', r: 0 },
       { kind: 'fork', r: 2 },
@@ -152,7 +159,7 @@ const FOUND: { form: string; steps: Action[]; reaches: Event }[] = [
     reaches: 'choices contradict',
   },
   {
-    form: 'sofortmeldung 1.2.0',
+    form: 'sofortmeldung 1.3.0',
     steps: [
       { kind: 'finish', r: 0 },
       { kind: 'fork', r: 1 },

@@ -67,6 +67,7 @@ const PERSON: Answers = {
 const EMPLOYER: Answers = {
   agFirma: 'Muster GmbH',
   agNummernVorhanden: 'beide',
+  agBetriebsnummerVorhanden: true,
   agBetriebsnummer: '12345671',
   agSteuernummer: '2181508150',
   agFamilienname: 'Musterfrau',

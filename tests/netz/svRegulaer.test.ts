@@ -1,4 +1,4 @@
-// Safety net for the social-security keys around regular work (Personalfragebogen 1.4.0): thousands of
+// Safety net for the social-security keys around regular work (Personalfragebogen 1.5.0): thousands of
 // drawn cases against a reference calculator written from the law (svRechner.ts). The rule of the owner
 // (2026-12-25): the right key, or a message that names the doubt; nothing goes under unnoticed. A failure
 // is shrunk to its smallest case and listed once per cause. More cases: NETZ=weit, in parts with

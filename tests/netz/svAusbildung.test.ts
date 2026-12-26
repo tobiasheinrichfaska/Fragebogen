@@ -1,4 +1,4 @@
-// Safety net for the social-security proposals of the Personalfragebogen 1.4.0 around studies, training and
+// Safety net for the social-security proposals of the Personalfragebogen 1.5.0 around studies, training and
 // short-term work: thousands of invented cases against a reference calculator written from the legal texts
 // (`svAusbildungRechner.ts`). Every case has to end with the right key or with a message that names the doubt.
 //
@@ -9,6 +9,7 @@ import { formVersion } from '../support/formFiles';
 import { beantwortet, fragebogen, hinweise, vorschlag, type AppErgebnis } from './svAusbildungApp';
 import { faelle, GRUPPEN, type Gruppe } from './svAusbildungFaelle';
 import {
+  geringfuegigkeitsgrenze,
   kalendertage,
   letzterTag,
   urteil,
@@ -17,7 +18,7 @@ import {
   type Urteil,
 } from './svAusbildungRechner';
 
-const form: RegisteredForm = formVersion('personalfragebogen', '1.4.0');
+const form: RegisteredForm = formVersion('personalfragebogen', '1.5.0');
 const WEIT = process.env.NETZ === 'weit';
 const TEIL = Number(process.env.NETZ_TEIL ?? '1');
 const SAAT = WEIT ? 100 + TEIL : 1;
@@ -442,6 +443,45 @@ describe('every case ends with the right key or with a message that names the do
           was: `${was} (${app.pgr} statt ${soll.richtig.map(({ pgr }) => pgr).join('/')})`,
           fall,
           zeile: `App ${alsText(app)}, richtig ${richtig}`,
+        });
+      }
+      expect(bericht(abweichungen)).toEqual([]);
+    },
+    300_000,
+  );
+});
+
+// Audit 2026-12-26: the hint to add allowances and benefits in kind came wherever the pay lay within the
+// Minijob limit, also in a prescribed internship or a short-term job, where that limit decides nothing.
+describe('other pay is named exactly where the Minijob limit decides the key', () => {
+  it.each(GRUPPEN)(
+    '%s',
+    (gruppe) => {
+      const abweichungen: Abweichung[] = [];
+      for (const fall of faelle(gruppe, ANZAHL[gruppe] * (WEIT ? 4 : 1), SAAT)) {
+        const grenze = geringfuegigkeitsgrenze(fall.von);
+        if (fall.entgelt * 12 + (fall.einmalzahlung ?? 0) > grenze * 12) continue;
+        const q = fragebogen(fall, form, { agWeitereBezuege: 'Zulage nach Vereinbarung' });
+        const app = vorschlag(q, form.definition);
+        if (app.gesperrt.length > 0) continue;
+        const darueber = urteil({ ...fall, entgelt: grenze + 5_000 }).richtig.map(alsText);
+        // No defect: another Minijob, which the hint leaves to the others, and earlier jobs of the year or a
+        // „prüfen“, with which it does not take the job for surely short-term.
+        const zaehlt =
+          !darueber.includes(alsText(app)) ||
+          fall.neben?.art === 'minijob' ||
+          fall.frueher !== undefined ||
+          app.zweifel.pgr !== undefined;
+        // An Aushilfe that is no short-term job after all is rare and has no such hint (CLAUDE.md).
+        const noetig = app.pgr === '109' && fall.art !== 'aushilfe';
+        const genannt = hinweise(q, form.definition).some(({ id }) =>
+          id.startsWith('weitereBezuegeImMinijob'),
+        );
+        if (genannt ? zaehlt : !noetig) continue;
+        abweichungen.push({
+          was: genannt ? 'Hinweis, wo die Grenze nichts entscheidet' : 'kein Hinweis',
+          fall,
+          zeile: `App ${alsText(app)}, über der Grenze ${darueber.join(' oder ')}`,
         });
       }
       expect(bericht(abweichungen)).toEqual([]);
