@@ -1,6 +1,6 @@
 // Audit 2026-12-24: which click belongs to the page before (src/ui/strayClicks.ts); in the browser:
 // tests/e2e/handtests/17_bedienung.spec.ts.
-import { isStrayClick } from '../../src/ui/strayClicks';
+import { isStrayClick, isStrayKey } from '../../src/ui/strayClicks';
 
 describe('isStrayClick', () => {
   it('drops the second click of a double click on a page just shown', () => {
@@ -21,5 +21,26 @@ describe('isStrayClick', () => {
     // Quick clicks on a page that stays, e.g. on „+“ or a calendar day.
     expect(isStrayClick(3, false, 2000)).toBe(false);
     expect(isStrayClick(2, true, Infinity)).toBe(false);
+  });
+});
+
+// Audit 2026-12-26: a second or held Enter on „PDF erstellen“ pressed „Ohne Kennwort“ in the dialog that
+// had just opened, so the question was answered unseen.
+describe('isStrayKey', () => {
+  it('drops a second press on a button the app has just put the focus on', () => {
+    expect(isStrayKey(0, 180, true)).toBe(true);
+    expect(isStrayKey(0, 600, true)).toBe(false);
+  });
+
+  it('drops a key held since before the content came, wherever it goes', () => {
+    expect(isStrayKey(520, 480, true)).toBe(true);
+    expect(isStrayKey(2000, 1900, false)).toBe(true);
+    // Held on a button that stays, such as „+“.
+    expect(isStrayKey(2000, 60_000, false)).toBe(false);
+  });
+
+  it('takes a quick press where the person went, and the first press ever', () => {
+    expect(isStrayKey(0, 50, false)).toBe(false);
+    expect(isStrayKey(0, Infinity, false)).toBe(false);
   });
 });

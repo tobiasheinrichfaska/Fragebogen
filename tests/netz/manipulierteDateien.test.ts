@@ -79,7 +79,7 @@ const PDF = vi.hoisted(() => ({ lines: [] as string[], codes: [] as Uint8Array[]
 vi.mock('../../src/io/pdfReader', async (original) => ({
   ...(await original<typeof PdfReader>()),
   readPdfText: () => Promise.resolve({ lines: PDF.lines, pages: 1 }),
-  renderPdfPages: () => Promise.resolve([PDF.codes]),
+  renderPdfPages: () => Promise.resolve({ results: [PDF.codes], undecoded: [] }),
 }));
 
 vi.stubGlobal('location', new URL('https://fragebogen.invalid/'));

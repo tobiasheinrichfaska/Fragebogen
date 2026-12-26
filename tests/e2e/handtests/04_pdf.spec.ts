@@ -311,10 +311,16 @@ test('MT-30: the complete PDF — file name, first page, footer on every page, o
   const pages = await pdfPages(path);
   await expect(banner).toContainText(`${pages.length} Seiten`);
   expect(pages[0]).toContain(COMPLETE);
+  // A version not published yet is called a draft (audit 2026-12-26).
+  const draft = existsSync(
+    new URL(`../../../form-drafts/sofortmeldung/${SOFORT_VERSION ?? ''}.json`, import.meta.url),
+  )
+    ? ' \\(Entwurf\\)'
+    : '';
   pages.forEach((text, i) => {
     expect(text).toMatch(
       new RegExp(
-        `Fragebogen-ID [0-9a-f]{8} · Daten [0-9a-f]{8} · Formular sofortmeldung ${(SOFORT_VERSION ?? '').replace(/\./g, '\\.')}( · Stand [^·]+)? · Seite ${i + 1} von ${pages.length}`,
+        `Fragebogen-ID [0-9a-f]{8} · Daten [0-9a-f]{8} · Formular sofortmeldung ${(SOFORT_VERSION ?? '').replace(/\./g, '\\.')}${draft}( · Stand [^·]+)? · Seite ${i + 1} von ${pages.length}`,
       ),
     );
   });

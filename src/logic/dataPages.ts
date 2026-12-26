@@ -146,6 +146,7 @@ export function encodeDataLines(packageText: string, questionnaireId: string): D
 
 export type DataLinesIssue =
   | 'notFound'
+  | 'mixed'
   | 'unknownVersion'
   | 'digestLineMissing'
   | 'badLines'
@@ -157,6 +158,8 @@ export type DataLinesIssue =
 export const DATA_LINES_MESSAGES: Readonly<Record<DataLinesIssue, string>> = {
   notFound:
     'Diese PDF enthält keine lesbaren Datenseiten. Bitte die Originaldatei verwenden, keinen Ausdruck oder Scan – oder die QR-Codes einlesen.',
+  mixed:
+    'Diese PDF enthält mehrere Fragebögen oder mehrere Fassungen eines Fragebogens. Bitte jede ursprüngliche PDF einzeln öffnen.',
   unknownVersion: 'Die Datenseiten stammen aus einer neueren Version der App.',
   digestLineMissing: 'Die Datenseiten sind unvollständig: Die Prüfzeile fehlt.',
   badLines: 'Einzelne Datenzeilen fehlen oder sind beschädigt.',
@@ -176,12 +179,34 @@ const MAX_PROBLEMS_NAMED = 10;
 const LINE = /^(\d{4,6}) ([A-Za-z0-9_-]{1,96}) ([0-9a-f]{4})$/;
 
 /**
+ * Whether the lines hold more than one print-out, as when two PDFs are joined into one file: only the
+ * last would be read and the other go under (audit 2026-12-26). Every page of a print-out repeats
+ * its header and check line, so the check line tells which print-out the data lines below belong to.
+ * Such lines repeated in the readable part (an answer, a file name) do not count: no full data line
+ * follows them, it is wider than the text there and would be broken.
+ */
+function holdsSeveral(lines: readonly string[]): boolean {
+  const found = new Set<string>();
+  let current: string | undefined;
+  for (const line of lines) {
+    if (HEADER.test(line)) current = undefined;
+    current = DIGEST.exec(line)?.[1] ?? current;
+    if (current === undefined || found.has(current)) continue;
+    const [, number, chunk = '', checksum] = LINE.exec(line) ?? [];
+    if (chunk.length < CHARS_PER_LINE) continue;
+    if (lineChecksum(Number(number), chunk) === checksum) found.add(current);
+  }
+  return found.size > 1;
+}
+
+/**
  * Reads the data block from text lines in any order; whitespace inside a line is collapsed. The
  * readable part before it can repeat such lines (an answer, the name of a file in a receipt), so of
  * several headers, check lines and data lines of one number the last counts (audit 2026-12-25).
  */
 export function decodeDataLines(textLines: readonly string[]): DecodedDataLines {
   const lines = textLines.map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (holdsSeveral(lines)) return { ok: false, issue: 'mixed', detail: [] };
   const last = (pattern: RegExp) =>
     lines
       .map((line) => pattern.exec(line))

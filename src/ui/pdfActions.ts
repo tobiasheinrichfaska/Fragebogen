@@ -6,8 +6,9 @@
 import boldUrl from '../../assets/fonts/NotoSans-SemiBold.subset.ttf?inline';
 import sansUrl from '../../assets/fonts/NotoSans-Regular.subset.ttf?inline';
 import monoUrl from '../../assets/fonts/NotoSansMono-Regular.subset.ttf?inline';
-import { imageTooLarge, imageTooLargeMessage } from '../logic/imageSize';
+import { imageTooLarge, imageTooLargeMessage, unreadableImageReason } from '../logic/imageSize';
 import { APP_CONFIG } from '../config';
+import { DRAFT_HASHES } from '../io/bundledForms';
 import { deviceNow, type DeviceNow } from '../io/environment';
 import { handOut, readFileBytes } from '../io/files';
 import {
@@ -18,18 +19,20 @@ import {
   passwordIssue,
   readPdfText,
   renderPdfPages,
+  undecodedPicturesNote,
   type PdfJsLike,
   type PdfText,
 } from '../io/pdfReader';
-import { writeQuestionnairePdf } from '../io/pdfWriter';
+import { REPLACED_NOTE, writeQuestionnairePdf } from '../io/pdfWriter';
 import { writeSheetPdf, type SheetPdfInput } from '../io/sheetPdf';
 import { readQrCodes } from '../io/qr';
 import { lockAvailable, unlockTransfer } from '../io/transferLock';
-import { decodePackage, ORIGIN_MESSAGES } from '../logic/dataPackage';
+import { decodePackage, ORIGIN_MESSAGES, PACKAGE_FORMAT } from '../logic/dataPackage';
 import { DATA_LINES_MESSAGES, decodeDataLines, MAX_PACKAGE_BYTES } from '../logic/dataPages';
 import { whatNow } from '../logic/flowGuide';
 import { registryOf, type FormRegistry } from '../logic/formRegistry';
 import { sha256Hex } from '../logic/hash';
+import { isPlainObject } from '../logic/jcs';
 import { pdfPasswordCandidates } from '../logic/passwords';
 import { assembleQrPayloads, printOutOf, QR_MESSAGES } from '../logic/qrParts';
 import { blockerLine, completenessGaps, transmissionBlockers } from '../logic/requirements';
@@ -88,6 +91,7 @@ export async function createPdf(
         questionnaire: session.questionnaire,
         form: session.form,
         origin: session.origin,
+        draftForm: DRAFT_HASHES.has(session.form.definitionHash),
         config: APP_CONFIG,
         created: { local: now.local, utc: now.utc },
         ...(password === undefined ? {} : { password }),
@@ -112,6 +116,9 @@ export async function createPdf(
           ...(open.length > 0 ? [`Noch offen: ${open.map(blockerLine).join(' ')}`] : []),
           `${result.pages} Seiten, davon die letzten mit ${result.qrCodes} QR-Codes für den Papierweg.`,
           ...(result.protected ? [PROTECTED_PDF_NOTE] : []),
+          ...(result.replaced
+            ? [`${REPLACED_NOTE} Die genauen Angaben stehen auf den Datenseiten der PDF.`]
+            : []),
         ],
       },
     };
@@ -129,12 +136,17 @@ export async function createPdf(
 
 /** The Erfassungsblatt of a hand-over as a PDF of its own for the Personalakte. */
 export async function createSheetPdf(
-  input: Omit<SheetPdfInput, 'config' | 'created'>,
+  input: Omit<SheetPdfInput, 'config' | 'created' | 'draftForm'>,
 ): Promise<BannerMessage> {
   try {
     const now = deviceNow();
     const result = await writeSheetPdf(
-      { ...input, config: APP_CONFIG, created: { local: now.local, utc: now.utc } },
+      {
+        ...input,
+        draftForm: DRAFT_HASHES.has(input.questionnaire.form.definitionHash),
+        config: APP_CONFIG,
+        created: { local: now.local, utc: now.utc },
+      },
       { sans: dataUrlBytes(sansUrl), bold: dataUrlBytes(boldUrl), mono: dataUrlBytes(monoUrl) },
     );
     const file = handOut(result.fileName, result.bytes, 'application/pdf');
@@ -142,6 +154,9 @@ export async function createSheetPdf(
       file,
       tone: 'success',
       text: `Erfassungsblatt „${result.fileName}“ erstellt (${result.pages} ${result.pages === 1 ? 'Seite' : 'Seiten'}) – zur Ablage in der Personalakte.`,
+      ...(result.replaced
+        ? { detail: [`${REPLACED_NOTE} Die genauen Angaben zeigt die App.`] }
+        : {}),
     };
   } catch (error) {
     return {
@@ -163,6 +178,9 @@ export type OpenResult = { collected?: Uint8Array[]; printOut?: string } & (
   | { kind: 'partial'; collected: Uint8Array[]; message: BannerMessage }
   | { kind: 'error'; message: BannerMessage }
 );
+
+const FOREIGN_FILE =
+  'Die Datei stammt wohl aus einem anderen Programm. Bitte die PDF oder den Zwischenstand öffnen, den diese App gespeichert hat.';
 
 /**
  * Decodes and verifies a package text; the message says what was checked and what was found.
@@ -195,12 +213,16 @@ export function fromPackageText(
     };
   }
   if (!decoded.ok) {
+    // What the decoder misses in a file of another program tells nobody anything (audit 2026-12-26).
+    const own = isPlainObject(raw) && raw.format === PACKAGE_FORMAT;
     return {
       kind: 'error',
       message: {
         tone: 'error',
         text: 'Die Daten der Datei passen nicht zum Format dieser App.',
-        detail: decoded.issues.slice(0, 5).map((issue) => `${issue.path}: ${issue.message}`),
+        detail: own
+          ? decoded.issues.slice(0, 5).map((issue) => `${issue.path}: ${issue.message}`)
+          : [FOREIGN_FILE],
       },
     };
   }
@@ -489,8 +511,8 @@ export async function openPdfOrImage(
   collected: readonly Uint8Array[],
   ask?: AskPassword,
 ): Promise<OpenResult> {
+  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
   try {
-    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     if (!isPdf) {
       // The size from the header first: decoding a huge picture can take the tab down (X5).
       const huge = imageTooLarge(bytes);
@@ -529,26 +551,46 @@ export async function openPdfOrImage(
         clues,
       );
     }
-    // No readable data lines: a scan (recognised text spoils them) or a print-to-PDF. Look for the QR
-    // codes on the pages.
-    const payloads = (await renderPdfPages(library, bytes, readQrCodes, password)).flat();
-    const printed = lines.issue === 'notFound';
-    if (!printed && !payloads.some((code) => printOutOf(code) !== undefined)) {
+    // Two PDFs joined: their QR codes would say no more, and with less advice (audit 2026-12-26).
+    if (lines.issue === 'mixed') {
       return {
         kind: 'error',
-        message: {
-          tone: 'error',
-          text: DATA_LINES_MESSAGES[lines.issue],
-          detail: [...lines.detail, ...limitNotes],
-        },
+        message: { tone: 'error', text: DATA_LINES_MESSAGES.mixed, detail: limitNotes },
       };
     }
-    return fromQr(payloads, registry, arrival, DATA_LINES_MESSAGES.notFound, collected, [
-      ...(printed ? [] : [DATA_LINES_UNREADABLE]),
-      ...limitNotes,
-    ]);
+    // No readable data lines: a scan (recognised text spoils them) or a print-to-PDF. Look for the QR
+    // codes on the pages.
+    const scan = await renderPdfPages(library, bytes, readQrCodes, password);
+    const payloads = scan.results.flat();
+    const printed = lines.issue === 'notFound';
+    const result: OpenResult =
+      !printed && !payloads.some((code) => printOutOf(code) !== undefined)
+        ? {
+            kind: 'error',
+            message: {
+              tone: 'error',
+              text: DATA_LINES_MESSAGES[lines.issue],
+              detail: [...lines.detail, ...limitNotes],
+            },
+          }
+        : fromQr(payloads, registry, arrival, DATA_LINES_MESSAGES.notFound, collected, [
+            ...(printed ? [] : [DATA_LINES_UNREADABLE]),
+            ...limitNotes,
+          ]);
+    if (result.kind === 'session') return result;
+    // Codes are missing: perhaps because a picture of the scan could not be read (audit 2026-12-26).
+    const pictures = undecodedPicturesNote(scan.undecoded);
+    if (pictures === undefined) return result;
+    const { message } = result;
+    return {
+      ...result,
+      message:
+        message.text === DATA_LINES_MESSAGES.notFound
+          ? { ...message, text: pictures }
+          : { ...message, detail: [...(message.detail ?? []), pictures] },
+    };
   } catch (error) {
-    return { kind: 'error', message: unreadableFile(error) };
+    return { kind: 'error', message: unreadableFile(error, isPdf ? undefined : bytes) };
   }
 }
 
@@ -556,7 +598,21 @@ export async function openPdfOrImage(
 export const namesFile = (message: BannerMessage, name: string): boolean =>
   message.text.startsWith(`„${name}“`);
 
-/** What a reader that failed unexpectedly shows: the file cannot be read, and why. */
-export function unreadableFile(error: unknown): BannerMessage {
-  return { tone: 'error', text: 'Die Datei lässt sich nicht lesen.', detail: [String(error)] };
+const DAMAGED_PDF =
+  'Die PDF ist beschädigt oder unvollständig. Bitte die ursprüngliche Datei noch einmal öffnen oder sich neu schicken lassen.';
+
+/**
+ * What a reader that failed shows: the file cannot be read, and why. What the browser (`image`: the
+ * bytes of a picture) and pdf.js say of files they cannot open is English and names no way out (audit
+ * 2026-12-26); only an unexpected error is shown as it is.
+ */
+export function unreadableFile(error: unknown, image?: Uint8Array): BannerMessage {
+  const name = error instanceof Error ? error.name : undefined;
+  const reason =
+    name === 'InvalidPDFException'
+      ? DAMAGED_PDF
+      : image !== undefined && name === 'InvalidStateError'
+        ? unreadableImageReason(image)
+        : String(error);
+  return { tone: 'error', text: 'Die Datei lässt sich nicht lesen.', detail: [reason] };
 }

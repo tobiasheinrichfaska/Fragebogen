@@ -1,7 +1,7 @@
 // Where the keyboard focus is and goes when a page is replaced: the button pressed is gone with the
 // old page, and without this a screen reader starts at the top again.
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
-import { contentMoved } from './strayClicks';
+import { contentMoved, giveFocus } from './strayClicks';
 
 /** Whether no element has the focus: the one that had it is gone. */
 export function focusIsLost(): boolean {
@@ -45,17 +45,17 @@ export function useReplacedFocus(shown: string): void {
 /**
  * Opens a dialog as a modal one and closes it before React takes it out of the page: only a closed
  * dialog gives the focus back to the button that opened it (audit 2026-12-24). The second click of
- * a double click answers neither the dialog nor what is under it.
+ * a double click, or a second press of Enter, answers neither the dialog nor what is under it.
  */
 export function useModalDialog(ref: RefObject<HTMLDialogElement | null>): void {
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
-    contentMoved();
+    giveFocus(document.activeElement);
     return () => {
       dialog.close();
-      contentMoved();
+      giveFocus(document.activeElement);
     };
   }, [ref]);
 }

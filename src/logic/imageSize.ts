@@ -22,6 +22,28 @@ export function imageTooLarge(bytes: Uint8Array): ImageSize | undefined {
   return size !== undefined && size.width * size.height > MAX_IMAGE_PIXELS ? size : undefined;
 }
 
+/** The brands of a HEIC file: its `ftyp` box names one or more (AVIF has others). */
+const HEIC_BRAND = /^he(?:i[cxms]|v[cxms])$/;
+
+/** Whether the header says HEIC, the format of iPhone photos; few browsers on a computer open it. */
+function isHeic(bytes: Uint8Array): boolean {
+  const text = (from: number) => String.fromCharCode(...bytes.subarray(from, from + 4));
+  if (bytes.length < 12 || text(4) !== 'ftyp') return false;
+  const size = new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0);
+  // The main brand, then after four bytes of version the compatible ones.
+  for (let at = 8; at + 4 <= Math.min(size, bytes.length, 256); at += at === 8 ? 8 : 4) {
+    if (HEIC_BRAND.test(text(at))) return true;
+  }
+  return false;
+}
+
+/** Why the browser could not open an image and what to do (German, audit 2026-12-26). */
+export function unreadableImageReason(bytes: Uint8Array): string {
+  return isHeic(bytes)
+    ? 'Das Foto ist im Format HEIC gespeichert, wie beim iPhone üblich. Dieser Browser kann es nicht öffnen. Bitte das Foto als JPEG speichern, die Seiten als PDF scannen oder die ursprüngliche PDF-Datei öffnen.'
+    : 'Die Datei ist kein Bild, das dieser Browser öffnen kann, oder sie ist beschädigt. Bitte ein Foto als JPEG, einen Scan als PDF oder die ursprüngliche PDF-Datei öffnen.';
+}
+
 /** Width and height as the file's header states them: PNG, JPEG, GIF, BMP, WebP, HEIC/AVIF. */
 export function imageSize(bytes: Uint8Array): ImageSize | undefined {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

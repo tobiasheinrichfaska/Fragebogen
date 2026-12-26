@@ -35,6 +35,13 @@ export const ORIGIN_MESSAGES: Readonly<Record<FormOrigin, string>> = {
     'Das Formular stammt aus der Datei und ist in dieser App-Version nicht veröffentlicht. Es ist unverändert, seine Herkunft bestätigt die App aber nicht.',
 };
 
+/**
+ * Instead of the origin where this build carries the form as a draft only (the test zone, the review
+ * preview): its registry holds the drafts too, so they count as `published` (audit 2026-12-26).
+ */
+export const DRAFT_FORM_MESSAGE =
+  'Das Formular ist ein Entwurf zum Ausprobieren. Es ist nicht veröffentlicht.';
+
 export function buildPackage(questionnaire: Questionnaire, form: RegisteredForm): DataPackage {
   if (questionnaire.form.definitionHash !== form.definitionHash) {
     throw new RangeError('The form does not belong to this questionnaire');

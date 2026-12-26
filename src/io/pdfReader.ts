@@ -53,6 +53,9 @@ function open(pdfjs: PdfJsLike, bytes: Uint8Array, password?: string) {
   return pdfjs.getDocument({
     data: bytes.slice(),
     ...(password === undefined ? {} : { password }),
+    // The Content-Security-Policy allows no WebAssembly; the build puts pdf.js's JavaScript decoders
+    // for black-and-white and JPEG 2000 scans into the file (src/build/pdfDecoders.ts).
+    useWasm: false,
     // An image inside a scanned PDF above this is not decoded (audit 2026-11-14, X5): pdf.js has no
     // limit of its own, and a small file can claim a picture of several gigabytes.
     maxImageSize: MAX_IMAGE_PIXELS,
@@ -165,6 +168,21 @@ export function editClues(bytes: Uint8Array, producer: string | undefined): Edit
 export const QR_SEARCH_SIDE = 3600;
 
 /**
+ * What pdf.js says about a picture it leaves out: unknown, damaged, or above `maxImageSize`. It
+ * draws such a page without the picture and tells nobody; the build passes its warnings on
+ * (src/build/pdfDecoders.ts, audit 2026-12-26).
+ */
+const PICTURE_LEFT_OUT = /^Unable to decode |^Image exceeded |\b(?:Jbig2|Jpx|Jpeg)Error\b/;
+
+type WarningHolder = { pdfjsWarning?: ((message: string) => void) | undefined };
+
+export interface RenderedPages<T> {
+  results: T[];
+  /** Pages with a picture that pdf.js left out. */
+  undecoded: number[];
+}
+
+/**
  * Renders the pages one at a time for the QR search and hands each image to `read`, so only one
  * page image is held at once (browser only: needs a canvas).
  */
@@ -174,12 +192,19 @@ export async function renderPdfPages<T>(
   read: (image: RgbaImage) => T,
   password?: string,
   longestSide = QR_SEARCH_SIDE,
-): Promise<T[]> {
+): Promise<RenderedPages<T>> {
   const task = open(pdfjs, bytes, password);
+  const undecoded = new Set<number>();
+  let drawn = 0;
+  const holder = globalThis as WarningHolder;
+  holder.pdfjsWarning = (message) => {
+    if (PICTURE_LEFT_OUT.test(message)) undecoded.add(drawn);
+  };
   try {
     const pdf = await task.promise;
     const results: T[] = [];
     for (let n = 1; n <= Math.min(pdf.numPages, MAX_PDF_PAGES); n++) {
+      drawn = n;
       const page = await pdf.getPage(n);
       const base = page.getViewport({ scale: 1 });
       const viewport = page.getViewport({ scale: longestSide / Math.max(base.width, base.height) });
@@ -197,10 +222,24 @@ export async function renderPdfPages<T>(
       canvas.width = 0;
       canvas.height = 0;
     }
-    return results;
+    return { results, undecoded: [...undecoded] };
   } finally {
+    holder.pdfjsWarning = undefined;
     await task.destroy();
   }
+}
+
+const MAX_PAGES_NAMED = 10;
+
+/** What the import says about pictures left out; undefined when there are none. */
+export function undecodedPicturesNote(pages: readonly number[]): string | undefined {
+  if (pages.length === 0) return undefined;
+  const named = pages.slice(0, MAX_PAGES_NAMED).join(', ');
+  const where =
+    pages.length === 1
+      ? `das Bild auf Seite ${named}`
+      : `die Bilder auf den Seiten ${named}${pages.length > MAX_PAGES_NAMED ? ' und weiteren' : ''}`;
+  return `Die App kann ${where} dieser PDF nicht lesen. Das liegt am Bildformat des Scans, oder das Bild ist beschädigt oder zu groß. Bitte in Graustufen oder in Farbe scannen (300 dpi, wenn möglich als JPEG) oder die QR-Codes fotografieren.`;
 }
 
 /** A photo or scan image as RGBA, scaled down to `longestSide` (browser only). */
