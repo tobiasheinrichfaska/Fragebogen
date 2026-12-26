@@ -361,6 +361,12 @@ export class Walk {
             );
           continue;
         }
+        // The wage types of a link join the table; the people in it stay as they were.
+        if (
+          this.field(id).type === 'payrollTable' &&
+          book.sameButColumns(draftNow.data[id] ?? null, draft.data[id] ?? null)
+        )
+          continue;
         if (answers.has(id)) {
           const changeable = this.field(id).fromRole?.changeable === true;
           // That an answer was kept says nothing about one that changed.
@@ -1387,6 +1393,8 @@ export class Walk {
       );
     for (const [id, value] of Object.entries(signed)) {
       if (canon(now[id]) === canon(value)) continue;
+      if (this.field(id).type === 'payrollTable' && book.sameButColumns(now[id] ?? null, value))
+        continue;
       if (this.field(id).fromRole?.changeable === true || !this.names(result.warnings, id))
         this.fail(
           'Angabe geht unbemerkt verloren',
@@ -2128,12 +2136,13 @@ export class Walk {
         (book.sealedOf(donor, role) !== undefined || answered[id] === undefined);
       const wanted = travels ? book.carried(field, origin, source.data[id] ?? null) : null;
       if (canon(here) === canon(wanted)) continue;
+      if (field.type === 'payrollTable' && book.sameButColumns(here, wanted)) continue;
       // Rows taken over answer the yes/no question that opens their table.
       const opens = book
         .fieldsOf(this.def, role)
         .some(
           (f) =>
-            f.type === 'repeatGroup' &&
+            (f.type === 'repeatGroup' || f.type === 'payrollTable') &&
             canon(f.showIf) === canon({ field: id, equals: true }) &&
             (target.data[f.id] ?? null) !== null,
         );

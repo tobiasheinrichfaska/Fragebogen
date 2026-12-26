@@ -41,6 +41,7 @@ export const FIELD_TYPE_LABELS: Readonly<Record<FieldType, string>> = {
   betriebsnummer: 'Betriebsnummer (8 Ziffern)',
   money: 'Betrag in Euro',
   repeatGroup: 'Tabelle',
+  payrollTable: 'Lohntabelle (je Person eine Zeile, je Lohnart eine Spalte)',
   file: 'Datei',
   number: 'Zahl',
   month: 'Monat',

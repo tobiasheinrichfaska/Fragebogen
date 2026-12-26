@@ -214,46 +214,10 @@ export const READ_BY_PEOPLE: Readonly<Record<string, ReadByPeople>> = {
     ansprechpartner: 'whom to call back; stands with the signature',
     ansprechpartnerTelefon: 'how to call back',
     ansprechpartnerEmail: 'how to write back',
-    lohnarten: 'offers the names of the Lohnarten for the rows below',
-    mitarbeitende: 'the people of the month, worked through one by one',
-    'mitarbeitende.maName':
-      'one line of the monthly report, typed into the payroll as it stands: who it is',
-    'mitarbeitende.maPersonalnummer':
-      'one line of the monthly report, typed into the payroll as it stands: the number of the person',
-    'mitarbeitende.maVerguetungsart[monatsentgelt,ausbildungsverguetung]':
-      'both are an amount a month; only an hourly wage asks for hours',
-    'mitarbeitende.maVerguetung':
-      'one line of the monthly report, typed into the payroll as it stands: the pay; shown as changed when last month had another',
-    'mitarbeitende.maVerguetungVormonat':
-      'stands beside the new pay, so the document marks a change („geändert“)',
-    'mitarbeitende.maAenderungAb':
-      'one line of the monthly report, typed into the payroll as it stands: from when a new pay counts',
-    'mitarbeitende.maScheidetAus':
-      'one line of the monthly report, typed into the payroll as it stands: who leaves, for the Abmeldung',
-    'mitarbeitende.maFehltage':
-      'printed as days per kind; days outside the month have a hint, see part (c)',
-    'mitarbeitende.maUrlaubStunden':
-      'one line of the monthly report, typed into the payroll as it stands: the hours of the holidays at an hourly wage',
-    'mitarbeitende.maKrankStunden':
-      'one line of the monthly report, typed into the payroll as it stands: the hours of the sick days at an hourly wage',
-    monatWerte: 'the values of the month, worked through row by row',
-    'monatWerte.monatPerson':
-      'one line of the monthly report, typed into the payroll as it stands: who gets the value',
-    'monatWerte.monatLohnart':
-      'one line of the monthly report, typed into the payroll as it stands: which Lohnart it is',
-    'monatWerte.monatWert':
-      'one line of the monthly report, typed into the payroll as it stands: the value',
-    'monatWerte.monatBemerkung':
-      'one line of the monthly report, typed into the payroll as it stands: a remark on it',
-    vormonatWerte: 'the late values of the month before, worked through row by row',
-    'vormonatWerte.vormonatPerson':
-      'one line of the monthly report, typed into the payroll as it stands: who gets the late value',
-    'vormonatWerte.vormonatLohnart':
-      'one line of the monthly report, typed into the payroll as it stands: which Lohnart the late value is',
-    'vormonatWerte.vormonatWert':
-      'one line of the monthly report, typed into the payroll as it stands: the late value',
-    'vormonatWerte.vormonatBemerkung':
-      'one line of the monthly report, typed into the payroll as it stands: a remark on the late value',
+    lohntabelle:
+      'typed into the payroll as it stands, person by person; what does not fit has a hint (payrollHints.ts)',
+    lohntabelleVormonat:
+      'the late values of the month before, typed into the payroll as they stand; with the same hints',
     besonderheiten: 'free text to the payroll: whatever fits into no row',
   },
   'sepa-mandat': {
@@ -626,7 +590,7 @@ export const GATES: Readonly<Record<string, ReadByPeople>> = {
     agVorschussDarlehen: 'the rest and the agreement are asked next',
   },
   eigenbeleg: { geldtransitRichtung: 'the two sides of the transfer are asked next' },
-  lohnmeldung: { fragVormonat: 'the rows of the month before are asked next' },
+  lohnmeldung: { fragVormonat: 'the table of the month before is asked next' },
   'sepa-mandat': {
     kontoVorab: 'the account the Kanzlei enters is proposed to the holder, who sees and signs it',
     weitereKontoinhaber: 'the name and the right of the second holder are asked next',

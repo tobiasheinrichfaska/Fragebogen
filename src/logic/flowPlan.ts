@@ -109,6 +109,7 @@ const KIND: Readonly<Record<FieldDefinition['type'], string>> = {
   betriebsnummer: 'Betriebsnummer',
   money: 'Betrag',
   repeatGroup: 'Tabelle',
+  payrollTable: 'Lohntabelle',
   file: 'Datei',
   number: 'Zahl',
   month: 'Monat',

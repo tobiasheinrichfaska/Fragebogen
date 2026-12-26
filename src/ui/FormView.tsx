@@ -1,11 +1,11 @@
 // Form view for the Kanzlei (read only): every section with its answers, who answered, and which
 // signature covers them — a footnote marks a value changed in a later version of its role.
-import { displayValue } from '../logic/display';
 import { roleLabel } from '../logic/form';
 import type { FormDefinition, Questionnaire } from '../logic/model';
 import { signatureLayout } from '../logic/provenance';
 import { formatLocalDateTime } from '../logic/time';
 import { FormScope } from './common';
+import { AnswerText } from './PayrollView';
 
 const STATUS_TEXT = {
   signed: 'unterschrieben',
@@ -37,10 +37,9 @@ export function FormView({
                 return (
                   <div key={field.id} className={`summary-row owner-${field.role}`}>
                     <dt>{field.label}</dt>
-                    <dd>
-                      {displayValue(field, item?.value)}
+                    <AnswerText field={field} value={item?.value}>
                       {item?.footnote !== undefined && <sup> ({item.footnote})</sup>}
-                    </dd>
+                    </AnswerText>
                     <dd className="muted">{roleLabel(definition, field.role)}</dd>
                   </div>
                 );

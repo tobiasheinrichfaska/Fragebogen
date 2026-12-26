@@ -78,6 +78,7 @@ export const FIELD_TYPES = [
   'number',
   'month',
   'calendar',
+  'payrollTable',
 ] as const;
 export type FieldType = (typeof FIELD_TYPES)[number];
 
@@ -280,7 +281,7 @@ export interface FieldDefinition {
    */
   maxLength?: number;
   /**
-   * `repeatGroup` only: at most this many rows (1–100; without it 30). E.g. 100 for the employees
+   * `repeatGroup` and `payrollTable` only: at most this many rows (1–100; without it 30). E.g. 100 for the employees
    * of the monthly report (Tobias 2026-11-15: „30 reichen vorerst, erweitere aber vorsichtshalber
    * auf 100“). Frozen forms keep 30, because they do not name it.
    */
@@ -313,11 +314,17 @@ export interface FieldDefinition {
   /** `number` only: negative values allowed (e.g. a working-time account). */
   signed?: boolean;
   /**
-   * `calendar` only (required): the top-level `month` field of the same role whose month the
-   * calendar shows, e.g. the reporting month. The calendar's `options` are its marks (e.g. Urlaub,
-   * krank) in the order a tap cycles through them.
+   * `calendar` and `payrollTable` only (required): the top-level `month` field of the same role
+   * whose month the calendar shows, e.g. the reporting month. The calendar's `options` are its marks
+   * (e.g. Urlaub, krank) in the order a tap cycles through them.
    */
   monthFrom?: FieldId;
+  /**
+   * `payrollTable` only: the earlier payroll table of the same role this one adds late values to. It
+   * holds those of the month before `monthFrom` and starts with that table's people and columns
+   * (Tobias 2026-12-26).
+   */
+  supplements?: FieldId;
   /** Derived value: name of a pure function in the logic layer, never code in data. */
   computed?: { fn: string; args: FieldId[] };
   /**

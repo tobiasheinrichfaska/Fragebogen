@@ -6,8 +6,10 @@
 import { displayValue } from './display';
 import { fieldsById, takenOverValue } from './form';
 import { shortLabel } from './issues';
+import { isPlainObject } from './jcs';
 import type { FieldDefinition, FieldValue, FormDefinition, Questionnaire } from './model';
 import { maxRowsOf } from './normalize';
+import { payrollExcess } from './payrollTable';
 
 /** The text of all answers as the overview, the summary and the signing page show it. */
 export const MAX_SHOWN_TEXT = 2_000_000;
@@ -25,14 +27,20 @@ export function packageExcess(
   return tooManyRows(questionnaire, fields) ?? tooMuchText(questionnaire, definition, fields);
 }
 
+const TABLES: ReadonlySet<FieldDefinition['type']> = new Set(['repeatGroup', 'payrollTable']);
+
 /** The limit of the input (`normalizeRows`), in every version a role has. */
 function tooManyRows(
   questionnaire: Questionnaire,
   fields: readonly FieldDefinition[],
 ): string | undefined {
-  for (const table of fields.filter((field) => field.type === 'repeatGroup')) {
+  for (const table of fields.filter(({ type }) => TABLES.has(type))) {
     for (const { data } of questionnaire.parts[table.role] ?? []) {
-      const rows = data[table.id];
+      const value = data[table.id];
+      const payroll = isPlainObject(value);
+      const rows = payroll ? value.rows : value;
+      const excess = payroll ? payrollExcess(value) : undefined;
+      if (excess !== undefined) return `Die Tabelle „${shortLabel(table.label)}“ hat ${excess}.`;
       if (!Array.isArray(rows) || rows.length <= maxRowsOf(table)) continue;
       return `Die Tabelle „${shortLabel(table.label)}“ hat ${german(rows.length)} Zeilen, möglich sind höchstens ${maxRowsOf(table)}.`;
     }

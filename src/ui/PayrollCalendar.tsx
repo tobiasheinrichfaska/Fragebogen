@@ -1,0 +1,315 @@
+// The calendar of one person in the monthly report (Tobias 2026-12-26): hours per day, several entries
+// a day, Enter goes on to the next one; with a salary a tap on the day is enough. What it holds are the
+// sums of the table, computed by the logic layer.
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { monthWeeks } from '../logic/calendar';
+import { formatGermanDate } from '../logic/dates';
+import type { IsoDate } from '../logic/model';
+import {
+  calendarToTable,
+  calendarTotals,
+  dayName,
+  entriesOf,
+  entriesOutsideMonth,
+  entryKeys,
+  entryKinds,
+  firstHours,
+  monthTitle,
+  readable,
+  tapDay,
+  tapsOnly,
+  typedBesideCalendar,
+  withDay,
+  type DraftColumn,
+  type DraftEntry,
+  type DraftRow,
+} from '../logic/payrollDraft';
+import { DAY_MARK_LABELS, DAY_MARKS, isDayMark, personName } from '../logic/payrollTable';
+import { contentMoved } from './strayClicks';
+
+interface Props {
+  id: string;
+  columns: readonly DraftColumn[];
+  row: DraftRow;
+  index: number;
+  month: string;
+  onChange: (row: DraftRow) => void;
+  onDone: () => void;
+  error?: { at: string; text: string } | undefined;
+}
+
+const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const LETTERS = { urlaub: 'U', halberUrlaub: 'H', krank: 'K' } as const;
+
+export function PayrollCalendar(props: Props) {
+  const { columns, row, index, month, onChange, onDone, error } = props;
+  const [hours, setHours] = useState(() => !tapsOnly(columns, row));
+  const canTap = tapsOnly(columns, row);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const outside = entriesOutsideMonth(row, month);
+  const beside = typedBesideCalendar(columns, row);
+  const totals = calendarTotals(columns, row);
+  const name = personName(readable(row), index);
+  return (
+    <>
+      <div className="question payroll-calendar">
+        <h2 ref={heading} tabIndex={-1}>
+          {`Kalender: ${name}, ${monthTitle(month)}`}
+        </h2>
+        <p className="help">
+          {hours
+            ? 'Tragen Sie je Tag die Stunden ein; die Eingabetaste springt zum nächsten Tag. „Weiterer Eintrag“ trennt zum Beispiel halb gearbeitet und halb krank. Bei Urlaub und Krankheit gehören die ausgefallenen Stunden dazu, wenn nach Stunden bezahlt wird.'
+            : 'Tippen Sie auf einen Tag: U Urlaub → H halber Urlaubstag → K krank → leer.'}
+        </p>
+        {canTap && (
+          <label className="confirm">
+            <input
+              type="checkbox"
+              checked={hours}
+              onChange={(event) => setHours(event.target.checked)}
+            />
+            Stunden je Tag eintragen
+          </label>
+        )}
+        {beside.length > 0 && (
+          <p className="link-note">
+            In der Tabelle von Hand eingetragen: {beside.join(', ')}. Sobald der Kalender dazu einen
+            Eintrag hat, gilt seine Summe.
+          </p>
+        )}
+        {outside.length > 0 && (
+          <div className="banner banner-warning" role="alert">
+            <div>
+              <p>
+                Einträge außerhalb dieses Monats:{' '}
+                {[...new Set(outside.map(({ date }) => formatGermanDate(date)))].join(', ')}.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  heading.current?.focus({ preventScroll: true });
+                  contentMoved();
+                  onChange({ ...row, days: row.days.filter((entry) => !outside.includes(entry)) });
+                }}
+              >
+                Diese Einträge entfernen
+              </button>
+            </div>
+          </div>
+        )}
+        {hours || !canTap ? <DayList {...props} error={error} /> : <TapGrid {...props} />}
+        <p className="calendar-summary" aria-live="polite">
+          {totals.length === 0 ? 'Noch keine Einträge.' : `Summe: ${totals.join(', ')}`}
+        </p>
+      </div>
+      <div className="nav">
+        {row.days.length > 0 && (
+          <button
+            type="button"
+            className="back"
+            onClick={() => {
+              const kept = totals.join(', ');
+              if (
+                !confirm(
+                  `Die Tage gehen verloren, die Summen bleiben und lassen sich dann in der Tabelle ändern${kept === '' ? '' : ` (${kept})`}. Kalender leeren?`,
+                )
+              ) {
+                return;
+              }
+              onChange(calendarToTable(columns, row));
+              onDone();
+            }}
+          >
+            Kalender leeren, Summen behalten
+          </button>
+        )}
+        <button type="button" className="primary" onClick={onDone}>
+          Fertig – zur Tabelle
+        </button>
+      </div>
+    </>
+  );
+}
+
+function TapGrid({ row, month, onChange }: Props) {
+  const marks = new Map(row.days.map(({ date, what }) => [date, what]));
+  return (
+    <div className="calendar">
+      <table>
+        <caption>{monthTitle(month)}</caption>
+        <thead>
+          <tr>
+            {WEEKDAYS.map((day) => (
+              <th key={day} scope="col">
+                {day}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {monthWeeks(month).map((week, w) => (
+            <tr key={w}>
+              {week.map((day, d) => {
+                if (day === null) return <td key={d} />;
+                const what = marks.get(day);
+                const mark = what !== undefined && isDayMark(what) ? what : undefined;
+                return (
+                  <td key={d}>
+                    <button
+                      type="button"
+                      className={mark ? `day mark-${DAY_MARKS.indexOf(mark)}` : 'day'}
+                      aria-label={`${formatGermanDate(day)}: ${mark ? DAY_MARK_LABELS[mark] : 'leer'}`}
+                      aria-pressed={mark !== undefined}
+                      onClick={() => onChange(tapDay(row, day))}
+                    >
+                      <span className="day-number">{Number(day.slice(8))}</span>
+                      <span className="day-mark">{mark ? LETTERS[mark] : ''}</span>
+                    </button>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function DayList({ id, columns, row, month, onChange, error }: Props) {
+  const list = useRef<HTMLOListElement>(null);
+  // The box of an entry just added takes the focus; the one of a removed entry goes to its day.
+  const focusAfterChange = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const target = focusAfterChange.current;
+    if (target === undefined) return;
+    focusAfterChange.current = undefined;
+    list.current?.querySelector<HTMLElement>(`[data-entry="${target}"]`)?.focus();
+  }, [row]);
+  const kinds = entryKinds(columns);
+  const usual = firstHours(columns);
+  const days = monthWeeks(month).flatMap((week) => week.filter((day) => day !== null));
+  /** Enter and the arrows go from day to day like in a table. */
+  const move = (event: KeyboardEvent<HTMLInputElement>) => {
+    const step =
+      event.key === 'Enter' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const boxes = [...(list.current?.querySelectorAll<HTMLInputElement>('input') ?? [])];
+    const next = boxes[boxes.indexOf(event.currentTarget) + step];
+    next?.focus();
+    next?.select();
+  };
+  const renderEntry = (day: IsoDate, entries: readonly DraftEntry[], keys: string[], i: number) => {
+    const entry = entries[i];
+    const key = keys[i] ?? '';
+    if (!entry) return null;
+    const change = (part: Partial<DraftEntry>) =>
+      onChange(
+        withDay(
+          columns,
+          row,
+          day,
+          entries.map((other, o) => (o === i ? { ...other, ...part } : other)),
+        ),
+      );
+    const refused = error?.at === key;
+    const date = formatGermanDate(day);
+    const filled = entries.length > 1 || entry.hours !== '' || entry.what !== (usual ?? '');
+    return (
+      <div className="payroll-entry" key={i}>
+        {refused && (
+          <p className="field-error" role="alert" id={`${id}-entry-error`}>
+            {error.text}
+          </p>
+        )}
+        <select
+          aria-label={`${date}: Art`}
+          value={entry.what}
+          onChange={(event) => change({ what: event.target.value })}
+        >
+          {usual === undefined && <option value="">–</option>}
+          {kinds.map((kind) => (
+            <option key={kind.id} value={kind.id}>
+              {kind.label}
+            </option>
+          ))}
+        </select>
+        <span className="payroll-hours">
+          <input
+            id={`${id}-${key}`}
+            data-entry={`${day}/${i}`}
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            aria-label={`${date}: Stunden`}
+            value={entry.hours}
+            disabled={entry.what === ''}
+            onKeyDown={move}
+            onChange={(event) => change({ hours: event.target.value })}
+            {...(refused ? { 'aria-invalid': true, 'aria-describedby': `${id}-entry-error` } : {})}
+          />{' '}
+          Std.
+        </span>
+        {filled && (
+          <button
+            type="button"
+            className="link"
+            aria-label={`${date}: Eintrag entfernen`}
+            onClick={() => {
+              contentMoved();
+              focusAfterChange.current = `${day}/${Math.max(0, i - 1)}`;
+              onChange(
+                withDay(
+                  columns,
+                  row,
+                  day,
+                  entries.filter((_, o) => o !== i),
+                ),
+              );
+            }}
+          >
+            entfernen
+          </button>
+        )}
+      </div>
+    );
+  };
+  return (
+    <ol className="payroll-days" ref={list}>
+      {days.map((day) => {
+        const entries = entriesOf(columns, row, day);
+        const keys = entryKeys(columns, row.rowId, entries);
+        const { text, weekend } = dayName(day);
+        const open = row.days.some((entry) => entry.date === day);
+        return (
+          <li key={day} className={weekend ? 'weekend' : undefined}>
+            <span className="payroll-day">{text}</span>
+            <div>
+              {entries.map((_, i) => renderEntry(day, entries, keys, i))}
+              {open && (
+                <button
+                  type="button"
+                  className="link"
+                  aria-label={`${formatGermanDate(day)}: weiterer Eintrag`}
+                  onClick={() => {
+                    contentMoved();
+                    focusAfterChange.current = `${day}/${entries.length}`;
+                    onChange(
+                      withDay(columns, row, day, [
+                        ...entries,
+                        { date: day, what: usual ?? 'urlaub', hours: '' },
+                      ]),
+                    );
+                  }}
+                >
+                  weiterer Eintrag
+                </button>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

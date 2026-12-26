@@ -2,7 +2,9 @@
 // (canon 1); this only formats them by German conventions and never changes data.
 import { describeCalendar } from './calendar';
 import { formatGermanDate, isIsoDate, isIsoMonth, MONTH_NAMES } from './dates';
+import { germanNumber, money } from './germanNumbers';
 import { shortened } from './issues';
+import { payrollText } from './payrollTable';
 import type { FieldDefinition, FieldType, FieldValue, InputType } from './model';
 import { columnShown } from './normalize';
 import { optionLabelsOf } from './options';
@@ -55,27 +57,6 @@ function grouped(value: string, sizes: readonly number[]): string {
   }
   if (at < value.length) parts.push(value.slice(at));
   return parts.join(' ');
-}
-
-/** `1234567` → `1.234.567`; text that is no whole number stays as it is. */
-function thousands(integer: string): string {
-  if (!/^\d+$/.test(integer)) return integer;
-  const first = integer.length % 3 || 3;
-  const groups = [integer.slice(0, first)];
-  for (let at = first; at < integer.length; at += 3) groups.push(integer.slice(at, at + 3));
-  return groups.join('.');
-}
-
-function money(value: string): string {
-  const [integer = '0', decimals = '00'] = value.split('.');
-  return `${thousands(integer)},${decimals} €`;
-}
-
-/** `-1234.5` → `-1.234,5`; the stored decimals are kept as they are. */
-function germanNumber(value: string): string {
-  const negative = value.startsWith('-');
-  const [integer = '0', decimals] = (negative ? value.slice(1) : value).split('.');
-  return `${negative ? '\u2212' : ''}${thousands(integer)}${decimals === undefined ? '' : `,${decimals}`}`;
 }
 
 function germanMonth(value: string): string {
@@ -150,6 +131,7 @@ const FORMATTERS: Readonly<
   taxId: (value) => (typeof value === 'string' ? groupedText('taxId', value) : String(value)),
   svNumber: (value) => (typeof value === 'string' ? groupedText('svNumber', value) : String(value)),
   betriebsnummer: (value) => String(value),
+  payrollTable: (value) => payrollText(value),
   repeatGroup: (value, field) => (Array.isArray(value) ? tableText(value, field) : String(value)),
   file: () => '(Datei – Anzeige folgt)',
   number: (value, field) =>

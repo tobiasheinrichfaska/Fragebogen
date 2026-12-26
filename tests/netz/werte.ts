@@ -130,6 +130,8 @@ export function goodEntries(asked: Asked, d: Dice): Entry[] {
       return goodText(asked, d).map(yes);
     case 'calendar':
       return [];
+    case 'payrollTable':
+      return [payroll(asked, d)];
     case 'repeatGroup':
       return [0, 1].map(() => table(asked, d));
     default:
@@ -248,6 +250,62 @@ export function table({ definition, field, data, today, page, whole }: Asked, d:
     rows = rows.map((row) => fill({ ...row }, true));
   }
   return odd ? { raw: rows, good: 'maybe', reason: odd } : yes(rows);
+}
+
+const AMOUNTS = ['1.500,00', '2400', '12,5', '0', '99999,99'];
+const HOURS = ['8', '7,5', '0,25', '24'];
+
+/** The payroll table after some work on it: people come and go, a column more, hours or a calendar. */
+function payroll({ definition, field, data }: Asked, d: Dice): Entry {
+  const held = data[field.id] ?? (field.supplements ? data[field.supplements] : null) ?? null;
+  const from = held as unknown as { columns: Cells[]; rows: Cells[] } | null;
+  const columns: Cells[] =
+    from && from.columns.length > 0
+      ? [...from.columns]
+      : [
+          { id: 'c1', kind: 'gehalt', number: '2000', label: 'Gehalt' },
+          { id: 'c2', kind: 'stunden', number: null, label: 'Stundenlohn' },
+        ];
+  if (d.chance(30) && columns.length < 15) {
+    const last = Math.max(
+      0,
+      ...columns.map(({ id }) => Number(/^c(\d+)$/.exec(String(id))?.[1] ?? 0)),
+    );
+    const kind = d.one(['betrag', 'zuschlag', 'anzahl', 'tage']) ?? 'betrag';
+    columns.push({ id: `c${last + 1}`, kind, number: null, label: `Zusatz ${last + 1}` });
+  }
+  const of = (...kinds: string[]) => columns.filter((c) => kinds.includes(String(c.kind)));
+  const month = field.monthFrom === undefined ? undefined : data[field.monthFrom];
+  const day = (n: number) =>
+    `${typeof month === 'string' ? month : '2026-11'}-${String(n).padStart(2, '0')}`;
+  const worked = (row: Cells): Cells => {
+    const hourly = of('stunden', 'zuschlag');
+    const cells: Cells = {};
+    for (const column of of('gehalt', 'betrag', 'tage', 'anzahl')) {
+      if (d.chance(60)) cells[String(column.id)] = d.one(AMOUNTS.slice(2, 4)) ?? '1';
+    }
+    const base = { ...row, before: row.before ?? {}, leaves: d.chance(15) };
+    const rates = Object.fromEntries(of('stunden').map((c) => [String(c.id), '14,50']));
+    if (d.chance(50)) {
+      for (const column of hourly) cells[String(column.id)] = d.one(HOURS) ?? '1';
+      return { ...base, rates, days: [], cells: { ...cells, urlaub: '1,5' } };
+    }
+    const kinds = [...hourly.map(({ id }) => String(id)), 'urlaub', 'halberUrlaub', 'krank'];
+    const days = Array.from({ length: 1 + d.int(6) }, (_, i) => {
+      const what = d.one(kinds) ?? 'urlaub';
+      const mark = ['urlaub', 'halberUrlaub', 'krank'].includes(what);
+      return `${day(1 + i * 3)}:${what}${mark && d.chance(50) ? '' : `:${d.one(HOURS) ?? '1'}`}`;
+    });
+    return { ...base, rates, cells, days };
+  };
+  let rows = (from?.rows ?? []).map((row) => (d.chance(60) ? worked(row) : row));
+  if (rows.length > 1 && d.chance(25)) rows = rows.slice(1);
+  if (rows.length === 0 || d.chance(40)) {
+    const last = Math.max(0, ...rows.map(({ rowId }) => Number(String(rowId).slice(1))));
+    const name = d.one(['Erika Musterfrau', 'Łukasz Østergaard', "d'Angelo"]) ?? 'x';
+    rows = [...rows, worked({ rowId: `r${last + 1}`, number: d.chance(50) ? '33' : null, name })];
+  }
+  return { raw: { columns, rows }, good: definition.id === '' ? 'maybe' : 'yes' };
 }
 
 /** What the question's box or table holds before anyone touches it, as "Weiter" stores it. */

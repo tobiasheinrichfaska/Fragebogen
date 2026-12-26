@@ -107,6 +107,10 @@ export function keyedLines(lines: readonly string[]): { key: string; line: strin
 /** Whether an entry of the link screen holds something, so „Aus dem Link nehmen“ has an effect. */
 export function holdsEntry(raw: unknown): boolean {
   if (typeof raw === 'string') return raw.trim() !== '';
+  // A payroll table: its wage types are what the link holds.
+  if (typeof raw === 'object' && raw !== null && 'columns' in raw) {
+    return Array.isArray(raw.columns) && raw.columns.length > 0;
+  }
   return raw !== null && !(Array.isArray(raw) && raw.length === 0);
 }
 
