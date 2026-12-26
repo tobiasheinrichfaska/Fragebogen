@@ -32,7 +32,7 @@ const rareOf = (q: Questionnaire, of: RegisteredForm = form) =>
 const rare = (p: Answers, a: Answers, of: RegisteredForm = form) => rareOf(withBoth(p, a, of), of);
 
 describe('the mark', () => {
-  it('needs the key: the published versions and other forms mark nothing', () => {
+  it('needs the key: the versions 1.0.0 to 1.3.0 mark nothing', () => {
     for (const version of ['1.0.0', '1.1.0', '1.2.0', '1.3.0']) {
       const of = formVersion('personalfragebogen', version);
       expect(of.definition.commonCases).toBeUndefined();

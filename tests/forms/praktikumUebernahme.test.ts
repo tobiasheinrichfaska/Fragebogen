@@ -5,6 +5,7 @@
 // the person is asked as before. A later difference is a check hint naming the employer's kind.
 import { join } from 'node:path';
 import { checkFormDefinition } from '../../src/logic/formDefinition';
+import { fieldStates } from '../../src/logic/form';
 import { checkHints } from '../../src/logic/hints';
 import type { FieldDefinition, FormDefinition, Questionnaire } from '../../src/logic/model';
 import {
@@ -101,6 +102,14 @@ describe('Personalfragebogen 1.2.0: the kind of internship comes from the employ
     const q = ok(startPart(createQuestionnaire(QUESTIONNAIRE_ID, form), form, 'person'));
     expect(adoptFromOtherRoles(q, form, 'person').adopted).not.toContain('praktikumArt');
     expect(fixedByOtherRoles(q, definition, 'person').has('praktikumArt')).toBe(false);
+    const intern = ok(setValue(q, form, 'person', 'artLautVereinbarung', 'praktikum'));
+    expect(
+      fieldStates(definition, 'person', currentPart(intern, 'person')?.data ?? {}).get(
+        'praktikumArt',
+      ),
+    ).toMatchObject({ visible: true, required: true });
+    const unsure = ok(setValue(intern, form, 'person', 'praktikumArt', 'unbekannt'));
+    expect(currentPart(unsure, 'person')?.data['praktikumArt']).toBe('unbekannt');
   });
 
   it('names a difference with the employer’s own kind, never one with „Weiß ich nicht.“', () => {

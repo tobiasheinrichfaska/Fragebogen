@@ -43,7 +43,7 @@ const UNDO_2027: [string, string][] = [
 ];
 // Rules of 1.1.0 for a further Minijob of a privately insured person next to a main job under the
 // JAEG (audit 2026-11-16, loops 4 to 6; pinned in personalfragebogen2027.test.ts and in
-// tests/faelle/personalfragebogen/jaeg-hinweis-*.json).
+// tests/faelle/personalfragebogen/zweiter-minijob-privat-versichert.json).
 const MINIJOB_1_1 = [
   'privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig',
   'und in den letzten fünf Jahren nicht gesetzlich versichert: Die Hauptbeschäftigung',
