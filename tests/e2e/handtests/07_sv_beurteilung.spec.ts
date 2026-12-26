@@ -364,7 +364,7 @@ test('MT-62: a Minijob with Weihnachtsgeld owed — the hint and the proposal to
   );
   await expectProposal(app, PERSONENGRUPPE, '101', true);
   // Hints block nothing (MT-44).
-  await expect(app.getByRole('button', { name: 'PDF für die Personalakte' })).toBeEnabled();
+  await expect(app.getByRole('button', { name: 'PDF zur Ablage' })).toBeEnabled();
   await expectQuiet(page, found);
 });
 

@@ -346,7 +346,7 @@ test('MT-41: the form view, the PDF for the personnel file and the JSON of the K
   const filed = await download(
     page,
     group,
-    'PDF für die Personalakte',
+    'PDF zur Ablage',
     testInfo.outputPath('personalakte.pdf'),
   );
   expect(filed.name).toMatch(/^Sofortmeldung_[0-9a-f]{8}_vollstaendig\.pdf$/);
@@ -407,7 +407,7 @@ test('MT-42: two versions that do not build on each other wait for the Kanzlei t
     ((await heads.nth(n).textContent()) ?? '').replace(/^.* am (.*) aus .*$/, '$1');
   expect(await when(1)).toMatch(/\d\d\.\d\d\.\d{4}/);
   expect(await when(1)).toBe(await when(2));
-  await expect(group.getByRole('button', { name: 'PDF für die Personalakte' })).toHaveCount(0);
+  await expect(group.getByRole('button', { name: 'PDF zur Ablage' })).toHaveCount(0);
 
   await conflict.getByRole('button', { name: 'Diese Fassung gilt' }).nth(1).click();
   await expect(conflict).toHaveCount(0);
@@ -420,7 +420,7 @@ test('MT-42: two versions that do not build on each other wait for the Kanzlei t
   );
   // A contradiction is a hint for the Kanzlei; it does not block the output.
   await expect(warning(group, 'Widersprüche:')).toContainText(/Die Vornamen weichen .* ab\./);
-  await expect(group.getByRole('button', { name: 'PDF für die Personalakte' })).toBeEnabled();
+  await expect(group.getByRole('button', { name: 'PDF zur Ablage' })).toBeEnabled();
 
   await decisions.getByRole('button', { name: 'zurücknehmen' }).click();
   await expect(conflict.getByRole('alert')).toContainText(
@@ -495,7 +495,7 @@ test('MT-45: the proposed Personengruppe, on screen and on the check sheet', asy
   const filed = await download(
     page,
     group,
-    'PDF für die Personalakte',
+    'PDF zur Ablage',
     testInfo.outputPath('personalakte.pdf'),
   );
   const squeezed = (await pdfPages(filed.path)).join('').replace(/\s+/g, '');
@@ -657,12 +657,7 @@ test('MT-69: the Erfassungsblatt as a PDF of its own for the personnel file', as
 
   // One document per file: the PDF for the personnel file carries no Erfassungsblatt.
   const group = card(app, new RegExp(`^${PFB} · `));
-  const filed = await download(
-    page,
-    group,
-    'PDF für die Personalakte',
-    testInfo.outputPath('akte.pdf'),
-  );
+  const filed = await download(page, group, 'PDF zur Ablage', testInfo.outputPath('akte.pdf'));
   expect((await text(filed.path)).includes('Erfassungsblatt'), 'no sheet in the PDF').toBe(false);
   await expectQuiet(page, found);
 });

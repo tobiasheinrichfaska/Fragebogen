@@ -1,6 +1,6 @@
 // Station Kanzlei (step 9): read many files at once, see them grouped by questionnaire, decide what
 // the app must not decide itself (which questionnaires belong together, which version counts),
-// see contradictions and gaps, and write the merged result — PDF for the Personalakte, JSON for
+// see contradictions and gaps, and write the merged result — PDF for the files, JSON for
 // the next run. All rules are in logic/kanzlei.ts and logic/merge.ts.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { APP_VERSION } from '../appInfo';
@@ -569,9 +569,7 @@ export function KanzleiScreen({
                   aria-disabled={writing !== undefined}
                   onClick={() => void write(group, 'pdf')}
                 >
-                  {writing === group.questionnaireId
-                    ? 'PDF wird erstellt …'
-                    : 'PDF für die Personalakte'}
+                  {writing === group.questionnaireId ? 'PDF wird erstellt …' : 'PDF zur Ablage'}
                 </button>
               </div>
             )}

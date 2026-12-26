@@ -539,7 +539,7 @@ for (const screen of SCREENS) {
         await net.look('Fassung gewählt', { focus: 'held' });
       }
       const written = card(app, /^Personalfragebogen/).first();
-      await written.getByRole('button', { name: 'PDF für die Personalakte' }).click();
+      await written.getByRole('button', { name: 'PDF zur Ablage' }).click();
       const save = app.getByRole('button', { name: 'Speichern', exact: true });
       await expect(save).toBeVisible();
       await net.look('PDF geschrieben', { focus: 'held' });

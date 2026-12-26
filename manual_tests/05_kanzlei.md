@@ -1,6 +1,6 @@
 # Station Kanzlei: Eingänge zusammenführen
 
-Die Abläufe in der App – Einlesen, Zusammenführen, Entscheidungen, PDF für die Personalakte,
+Die Abläufe in der App – Einlesen, Zusammenführen, Entscheidungen, PDF zur Ablage,
 Vorschläge und die Übergabe an Lohn und Gehalt bis zur Importdatei – laufen automatisch in
 `tests/e2e/handtests/05_kanzlei.spec.ts`. Hier bleibt, was nur in DATEV Lohn und Gehalt geht. Nur
 erfundene Daten und ein Testmandant.

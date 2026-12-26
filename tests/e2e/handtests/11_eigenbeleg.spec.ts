@@ -137,7 +137,7 @@ test('MT-112: the Kanzlei sees the check hints of the Eigenbeleg', async ({ page
   }
   // The hints block nothing.
   await expect(app).toContainText('Vollständig und ohne Widersprüche.');
-  await expect(app.getByRole('button', { name: 'PDF für die Personalakte' })).toBeEnabled();
+  await expect(app.getByRole('button', { name: 'PDF zur Ablage' })).toBeEnabled();
   await expectQuiet(page, found);
 });
 

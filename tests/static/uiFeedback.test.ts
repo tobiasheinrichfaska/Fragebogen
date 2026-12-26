@@ -385,6 +385,18 @@ describe('a text longer than its field takes', () => {
   });
 });
 
+// Audit 2026-12-25: a SEPA mandate or a client's consent was to go into a „Personalakte“ too.
+describe('where the Kanzlei files the PDF', () => {
+  it('names no Personalakte, which only the payroll has: button, message, start page and PDF', () => {
+    const shown = ['ui/KanzleiScreen.tsx', 'ui/StartScreen.tsx', 'io/pdfWriter.ts'];
+    for (const file of shown)
+      expect(readFileSync(`src/${file}`, 'utf8'), file).not.toContain('Personalakte');
+    // The Erfassungsblatt is made for the payroll only.
+    const messages = source('pdfActions.ts').match(/text: .*Personalakte.*|\? .*Personalakte.*/g);
+    expect(messages).toEqual([expect.stringContaining('Erfassungsblatt')]);
+  });
+});
+
 describe('what the start page says about the browser memory', () => {
   it('names every way the kept questionnaire goes (resume.ts), not only the PDF and discarding', () => {
     const text = /'([^']*merkt sich dieser Browser[^']*)'/.exec(source('StartScreen.tsx'))?.[1];

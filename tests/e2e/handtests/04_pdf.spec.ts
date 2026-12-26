@@ -965,10 +965,7 @@ test('MT-132: the Kanzlei files a protected PDF as PDF/A without a password', as
   await page.getByRole('dialog', { name: 'Geschützte PDF' }).getByLabel('Kennwort').fill(password);
   await press(page.getByRole('dialog', { name: 'Geschützte PDF' }), 'Öffnen');
   await expect(app).toContainText('Vollständig und ohne Widersprüche.');
-  const [file] = await Promise.all([
-    page.waitForEvent('download'),
-    press(app, 'PDF für die Personalakte'),
-  ]);
+  const [file] = await Promise.all([page.waitForEvent('download'), press(app, 'PDF zur Ablage')]);
   const filed = testInfo.outputPath(`personalakte-${file.suggestedFilename()}`);
   await file.saveAs(filed);
   const raw = readFileSync(filed).toString('latin1');
