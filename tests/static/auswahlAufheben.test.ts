@@ -56,7 +56,7 @@ describe('what an entry says about its place in the link', () => {
 
   it('names the preselection of the form that holds without it', () => {
     expect(shown('agSozialkasse', null)).toContain(
-      'Nicht im Link – im Fragebogen gilt die Vorbelegung „Nein“.',
+      'Nicht im Link – wird im Fragebogen gefragt, vorbelegt mit „Nein“.',
     );
     expect(shown('agSozialkasse', null)).not.toContain('Aus dem Link nehmen');
   });

@@ -859,8 +859,14 @@ export function noticeFromSummary(session: Session, infoBlockId: string): Sessio
   return { ...withShown(session), stepKey: `notice:${infoBlockId}`, editing: [infoBlockId] };
 }
 
+/** Where "Zurück" leads; undefined at the first step asked, where the button is locked. `steps` as in currentStep. */
+export const stepBack = (
+  session: Session,
+  steps: readonly InterviewStep[] = stepsFor(session),
+): InterviewStep | undefined => stepBefore(askedSteps(session, steps), session.stepKey ?? '');
+
 export function previousStep(session: Session): Session {
-  const previous = stepBefore(askedSteps(session), session.stepKey ?? '');
+  const previous = stepBack(session);
   if (!previous) return session;
   const back = { ...session, stepKey: previous.key };
   // Changed there, that answer opens follow-ups of its own (audit 2026-12-24: never asked).

@@ -103,6 +103,8 @@ test('„Vorlage erstellen“ makes a link that opens a new questionnaire with t
   await press(second.app, 'Ich bin: Arbeitgeber');
   // Tobias 2026-12-26: „bereits vorbelegt und da sind und damit nicht mehr gefragt werden“.
   await expect(second.app).toContainText('stehen schon da und werden nicht mehr gefragt');
+  // Before the first question asked nothing is left to go back to.
+  await expect(second.app.getByRole('button', { name: 'Zurück', exact: true })).toBeDisabled();
   const asked: string[] = [];
   for (let i = 0; i < 60 && (await heading(second.app)) !== 'Zusammenfassung'; i++) {
     const before = await heading(second.app);

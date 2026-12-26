@@ -21,6 +21,7 @@ import {
   nextStep,
   previousStep,
   startSession,
+  stepBack,
   stepsFor,
   type Session,
 } from '../../src/logic/session';
@@ -135,6 +136,9 @@ it('does not ask again what the template answers, a „Nein“ like the preselec
   expect(asked).toEqual(
     expect.arrayContaining(['agVorname', 'agAnlass', 'agBeschaeftigungsbeginn', 'agKostenstelle']),
   );
+  // „Zurück“ is locked there: nothing stands before it that is still asked.
+  expect(stepBack(opened)).toBeUndefined();
+  expect(stepBack(nextStep(opened))?.key).toBe('question:agFamilienname');
   // Nothing is lost: the summary can change it, and „Zurück“ from there does not lead into it.
   const change = editFromSummary(goTo(opened, 'summary'), 'agFirma');
   expect(change.stepKey).toBe('question:agFirma');

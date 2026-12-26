@@ -41,6 +41,7 @@ import {
   proposedBy,
   quickAnswer,
   skipToMissing,
+  stepBack,
   stepsFor,
   summaryOf,
   type Session,
@@ -805,7 +806,12 @@ function SummaryStep({
       )}
 
       <div className="nav">
-        <button type="button" className="back" onClick={() => onSession(previousStep(session))}>
+        <button
+          type="button"
+          className="back"
+          disabled={stepBack(session, steps) === undefined}
+          onClick={() => onSession(previousStep(session))}
+        >
           Zurück
         </button>
         <button type="button" onClick={onSaveInterim}>

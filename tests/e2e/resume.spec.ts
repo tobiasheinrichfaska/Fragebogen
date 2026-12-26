@@ -559,7 +559,10 @@ test('a link of another firm opened meanwhile does not fill the questionnaire co
     .getByRole('button', { name: /Personalfragebogen: Angaben für die Sofortmeldung/ })
     .click();
   await page.getByRole('button', { name: /^Ich bin: Arbeitgeber/ }).click();
-  await expect(page.locator('.question input').first()).toHaveValue('Zweite Bau GmbH');
+  await page.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
+  await expect(
+    page.locator('.summary-row').filter({ hasText: 'Firma des Arbeitgebers' }),
+  ).toContainText('Zweite Bau GmbH');
 });
 
 // Audit 2026-12-25: the employer's own bookmark no longer filled the questionnaire continued, without
