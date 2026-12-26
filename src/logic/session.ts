@@ -732,7 +732,11 @@ export function askedSteps(
   const part = role === undefined ? undefined : currentPart(session.questionnaire, role);
   const asked = steps.filter(
     (step) =>
-      step.kind !== 'question' || step.key === stepKey || presetOf(part, step.fieldId) !== 'link',
+      step.kind !== 'question' ||
+      step.key === stepKey ||
+      // Of a payroll table the link holds the wage types only: its people are still to come.
+      step.state !== 'answered' ||
+      presetOf(part, step.fieldId) !== 'link',
   );
   if (asked.length === steps.length) return asked;
   const joint = new Set(

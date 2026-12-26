@@ -40,8 +40,11 @@ import {
   parseMasterDataFragment,
 } from '../logic/masterDataLink';
 import type { FieldValue, FormDefinition } from '../logic/model';
+import { draftColumn, removeColumn } from '../logic/payrollDraft';
+import { readPayroll } from '../logic/payrollTable';
 import { Banner, type BannerMessage } from './common';
 import { FieldInput } from './FieldInput';
+import { PayrollColumns } from './PayrollColumns';
 import { holdsEntry, isTextLike, rowAfterRemoval } from './fieldKinds';
 import { MasterDataLink } from './MasterDataLink';
 import { LINK_TYPED_LOST, useTyped } from './pendingCommit';
@@ -592,17 +595,21 @@ export function EntryInput({
         {entry.question}
       </p>
       {entry.help !== undefined && <p className="help">{entry.help}</p>}
-      <FieldInput
-        field={entry.field}
-        id={id}
-        value={textLike ? undefined : (raw as FieldValue)}
-        text={textLike && typeof raw === 'string' ? raw : ''}
-        onText={onChange}
-        onChoose={onChange}
-        onSubmit={() => undefined}
-        selectOnArrow
-        {...(error === undefined ? {} : { errorId: `${id}-error` })}
-      />
+      {entry.field.type === 'payrollTable' ? (
+        <WageTypes id={id} raw={raw} onChange={onChange} />
+      ) : (
+        <FieldInput
+          field={entry.field}
+          id={id}
+          value={textLike ? undefined : (raw as FieldValue)}
+          text={textLike && typeof raw === 'string' ? raw : ''}
+          onText={onChange}
+          onChoose={onChange}
+          onSubmit={() => undefined}
+          selectOnArrow
+          {...(error === undefined ? {} : { errorId: `${id}-error` })}
+        />
+      )}
       <p className="clear-choice muted">
         {/* What holds without the entry was told nowhere (Tobias 2026-12-26: „Wie kann ich Einträge, die
             einen Standard haben, auslassen?“); a refused one says so itself. */}
@@ -641,5 +648,38 @@ export function EntryInput({
       )}
       {entry.forms.length > 1 && <p className="muted">Genutzt in: {entry.forms.join(', ')}</p>}
     </div>
+  );
+}
+
+/** The columns of the payroll table, the only thing of it a link holds. */
+function WageTypes({
+  id,
+  raw,
+  onChange,
+}: {
+  id: string;
+  raw: unknown;
+  onChange: (raw: unknown) => void;
+}) {
+  const columns = readPayroll(raw).columns.map(draftColumn);
+  const change = (next: readonly { number: string }[]) =>
+    onChange(
+      next.length === 0
+        ? null
+        : {
+            columns: next.map((one) => ({ ...one, number: one.number === '' ? null : one.number })),
+            rows: [],
+          },
+    );
+  return (
+    <PayrollColumns
+      id={id}
+      columns={columns}
+      onChange={change}
+      onRemove={(column) => {
+        change(removeColumn({ columns, rows: [] }, column.id).columns);
+        return true;
+      }}
+    />
   );
 }

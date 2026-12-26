@@ -599,7 +599,8 @@ function valueProblems(
   if (value.field !== undefined) {
     const field = fields.get(value.field);
     if (!field) report(`unknown field "${value.field}"`);
-    else if (field.type === 'repeatGroup') report(`"${value.field}" is a table`);
+    else if (field.type === 'repeatGroup' || field.type === 'payrollTable')
+      report(`"${value.field}" is a table`);
     else if (value.code !== undefined) {
       const listId = listOf(field);
       const list = listId === undefined ? undefined : REFERENCE_LISTS[listId];

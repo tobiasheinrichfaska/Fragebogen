@@ -1,0 +1,755 @@
+{
+  "titel": "Monatsmeldung: Lohntabelle",
+  "herkunft": {
+    "befund": "2026-12-26",
+    "grundlage": "docs/plan-monatsmeldung.md"
+  },
+  "fassungen": {
+    "ab": "0.2.0"
+  },
+  "vorlagen": {
+    "Kopf, November 2026": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "abrechnungsmonat": "2026-11",
+        "agFirma": "Beispiel Bau GmbH",
+        "mandantennummer": "99999",
+        "ansprechpartner": "Jürgen Beispiel",
+        "ansprechpartnerEmail": "lohn@example.org",
+        "fragVormonat": false
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "LM-TAB-01",
+      "titel": "Gehalt und Stundenlohn",
+      "sachverhalt": "Das Beispiel des Auftrags: Tobias mit 1.500 € Gehalt, Max mit 10 Stunden zu 15 €. Nichts fehlt, nichts fällt auf.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": "34",
+                  "name": "Tobias",
+                  "leaves": false,
+                  "cells": {
+                    "c1": "1500.00"
+                  },
+                  "rates": {},
+                  "before": {},
+                  "days": []
+                },
+                {
+                  "rowId": "r2",
+                  "number": "33",
+                  "name": "Max",
+                  "leaves": false,
+                  "cells": {
+                    "c2": "10.00"
+                  },
+                  "rates": {
+                    "c2": "15.00"
+                  },
+                  "before": {},
+                  "days": []
+                }
+              ]
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["*"],
+        "nichtFehlend": ["lohntabelle"]
+      }
+    },
+    {
+      "id": "LM-TAB-02",
+      "titel": "Stunden ohne Satz",
+      "sachverhalt": "Ohne Stundensatz kann niemand den Lohn rechnen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": null,
+                  "name": "Max",
+                  "leaves": false,
+                  "cells": {
+                    "c2": "10.00"
+                  },
+                  "rates": {},
+                  "before": {},
+                  "days": []
+                }
+              ]
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "payrollRate:lohntabelle": {
+            "nennt": ["Max"]
+          }
+        }
+      }
+    },
+    {
+      "id": "LM-TAB-03",
+      "titel": "Krank bei Stundenlohn, Stunden nicht genannt",
+      "sachverhalt": "Zwei Kranktage ohne die ausgefallenen Stunden: Die Entgeltfortzahlung lässt sich nicht rechnen (§ 4 Abs. 1 EFZG).",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": null,
+                  "name": "Max",
+                  "leaves": false,
+                  "cells": {
+                    "c2": "100.00",
+                    "krank": "2.0"
+                  },
+                  "rates": {
+                    "c2": "15.00"
+                  },
+                  "before": {},
+                  "days": []
+                }
+              ]
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "payrollLostHours:lohntabelle": {
+            "nennt": ["Krankheit"]
+          }
+        }
+      }
+    },
+    {
+      "id": "LM-TAB-04",
+      "titel": "Halb gearbeitet, halb krank",
+      "sachverhalt": "Vier Stunden gearbeitet und vier krank an einem Tag: Der Kalender hält beides, nichts fällt auf.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": null,
+                  "name": "Max",
+                  "leaves": false,
+                  "cells": {},
+                  "rates": {
+                    "c2": "15.00"
+                  },
+                  "before": {},
+                  "days": ["2026-11-03:c2:4.00", "2026-11-03:krank:4.00"]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "LM-TAB-05",
+      "titel": "Mehr als 24 Stunden an einem Tag",
+      "sachverhalt": "20 Stunden gearbeitet und 8 krank passen nicht in einen Tag.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": null,
+                  "name": "Max",
+                  "leaves": false,
+                  "cells": {},
+                  "rates": {
+                    "c2": "15.00"
+                  },
+                  "before": {},
+                  "days": ["2026-11-03:c2:20.00", "2026-11-03:krank:8.00"]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "payrollDay:lohntabelle": {
+            "nennt": ["28,00"]
+          }
+        }
+      }
+    },
+    {
+      "id": "LM-TAB-06",
+      "titel": "Zuschlagsstunden liegen in der Arbeitszeit",
+      "sachverhalt": "20 Stunden, davon 8 in der Nacht, sind 20 und nicht 28.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": null,
+                  "name": "Max",
+                  "leaves": false,
+                  "cells": {},
+                  "rates": {
+                    "c2": "15.00"
+                  },
+                  "before": {},
+                  "days": ["2026-11-03:c2:20.00", "2026-11-03:c3:8.00"]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "LM-TAB-07",
+      "titel": "Urlaub bei Gehalt",
+      "sachverhalt": "Das Gehalt läuft weiter, die Tage genügen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": null,
+                  "name": "Tobias",
+                  "leaves": false,
+                  "cells": {
+                    "c1": "1500.00",
+                    "urlaub": "5.0"
+                  },
+                  "rates": {},
+                  "before": {},
+                  "days": []
+                }
+              ]
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["*"]
+      }
+    },
+    {
+      "id": "LM-TAB-08",
+      "titel": "Person ohne Wert",
+      "sachverhalt": "Eine Aushilfe ohne Einsatz in diesem Monat: Die Kanzlei soll es wissen, nicht raten.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": null,
+                  "name": "Erika",
+                  "leaves": false,
+                  "cells": {},
+                  "rates": {},
+                  "before": {},
+                  "days": []
+                }
+              ]
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "payrollEmpty:lohntabelle": {
+            "nennt": ["Erika"]
+          }
+        }
+      }
+    },
+    {
+      "id": "LM-TAB-09",
+      "titel": "Dieselbe Person zweimal",
+      "sachverhalt": "Zweimal Personalnummer 33: Ein Wert könnte doppelt abgerechnet werden.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": "33",
+                  "name": "Max",
+                  "leaves": false,
+                  "cells": {
+                    "c1": "900.00"
+                  },
+                  "rates": {},
+                  "before": {},
+                  "days": []
+                },
+                {
+                  "rowId": "r2",
+                  "number": "33",
+                  "name": "Max",
+                  "leaves": false,
+                  "cells": {
+                    "c1": "900.00"
+                  },
+                  "rates": {},
+                  "before": {},
+                  "days": []
+                }
+              ]
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "payrollTwice:lohntabelle": {
+            "nennt": ["33 Max"]
+          }
+        }
+      }
+    },
+    {
+      "id": "LM-TAB-10",
+      "titel": "Nachträge angekündigt, aber nicht eingetragen",
+      "sachverhalt": "Wer „Ja“ zu Nachträgen sagt, muss einen nennen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": null,
+                  "name": "Tobias",
+                  "leaves": false,
+                  "cells": {
+                    "c1": "1500.00"
+                  },
+                  "rates": {},
+                  "before": {},
+                  "days": []
+                }
+              ]
+            },
+            "fragVormonat": true
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["lohntabelleVormonat"]
+      }
+    },
+    {
+      "id": "LM-TAB-11",
+      "titel": "Lohnarten ohne Personen",
+      "sachverhalt": "Die Lohnarten aus dem Stammdaten-Link allein sind noch keine Meldung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": []
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["lohntabelle"]
+      }
+    }
+  ]
+}

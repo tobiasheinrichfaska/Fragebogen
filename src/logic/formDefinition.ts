@@ -516,6 +516,7 @@ export const FIELD_KEYS = [
   'because',
   'fromRole',
   'monthFrom',
+  'supplements',
   'rowTitle',
   'pages',
   'carryFrom',
@@ -667,6 +668,8 @@ function decodeField(d: Decoder, raw: unknown, path: string): FieldDefinition | 
   const fromRole = o.fromRole === undefined ? undefined : decodeFromRole(d, o.fromRole, path);
   const monthFrom =
     o.monthFrom === undefined ? undefined : d.string(o.monthFrom, `${path}.monthFrom`, ID);
+  const supplements =
+    o.supplements === undefined ? undefined : d.string(o.supplements, `${path}.supplements`, ID);
   const carryFrom =
     o.carryFrom === undefined ? undefined : d.string(o.carryFrom, `${path}.carryFrom`, ID);
   const rowTitle =
@@ -734,6 +737,7 @@ function decodeField(d: Decoder, raw: unknown, path: string): FieldDefinition | 
     ...(because === undefined ? {} : { because }),
     ...(fromRole === undefined ? {} : { fromRole }),
     ...(monthFrom === undefined ? {} : { monthFrom }),
+    ...(supplements === undefined ? {} : { supplements }),
     ...(rowTitle === undefined ? {} : { rowTitle }),
     ...(pages === undefined ? {} : { pages }),
     ...(carryFrom === undefined ? {} : { carryFrom }),
@@ -1134,11 +1138,14 @@ function calendarShape(
   fields: CheckContext['fields'],
   report: CheckContext['report'],
 ): void {
-  if (field.type !== 'calendar') {
-    if (field.monthFrom !== undefined) report(`${path}.monthFrom`, 'only calendars have monthFrom');
+  if (field.type !== 'calendar' && field.type !== 'payrollTable') {
+    if (field.monthFrom !== undefined) {
+      report(`${path}.monthFrom`, 'only calendars and payroll tables have monthFrom');
+    }
     return;
   }
-  if (!field.options) report(path, 'a calendar needs options (its marks)');
+  if (field.type === 'calendar' && !field.options)
+    report(path, 'a calendar needs options (its marks)');
   // The day cell shows the first letter of the mark, so the letters must tell the marks apart.
   const letters = new Set<string>();
   field.options?.forEach((mark, i) => {
@@ -1152,7 +1159,7 @@ function calendarShape(
     letters.add(letter);
   });
   if (field.monthFrom === undefined) {
-    report(path, 'a calendar needs monthFrom');
+    report(path, `a ${field.type} needs monthFrom`);
     return;
   }
   const month = fields.get(field.monthFrom);
@@ -1160,6 +1167,34 @@ function calendarShape(
   else if (month.field.type !== 'month' || month.isColumn || month.field.role !== field.role) {
     report(`${path}.monthFrom`, 'monthFrom must name a top-level month field of the same role');
   }
+}
+
+/** A payroll table stands on its own; one with late values follows the table it adds to. */
+function payrollTables({ definition, report }: CheckContext): void {
+  const earlier = new Map<string, FieldDefinition>();
+  definition.sections.forEach((section, s) => {
+    section.fields.forEach((field, f) => {
+      const path = `$.sections[${s}].fields[${f}]`;
+      const { supplements } = field;
+      field.columns?.forEach((column, c) => {
+        if (column.type === 'payrollTable') {
+          report(`${path}.columns[${c}]`, 'a payroll table cannot be a column');
+        }
+      });
+      if (supplements !== undefined) {
+        const table = earlier.get(supplements);
+        const at = `${path}.supplements`;
+        if (field.type !== 'payrollTable') report(at, 'only payroll tables supplement another');
+        if (table?.type !== 'payrollTable' || table.role !== field.role) {
+          report(at, `"${supplements}" must be an earlier payroll table of the same role`);
+        } else if (table.supplements !== undefined || table.monthFrom !== field.monthFrom) {
+          report(at, `"${supplements}" must be the table of the month itself`);
+        }
+        if (field.masterData !== undefined) report(at, 'its columns come from the other table');
+      }
+      earlier.set(field.id, field);
+    });
+  });
 }
 
 /** Row titles and further pages of a table name its own columns; every column on one page at most. */
@@ -1309,7 +1344,8 @@ function fieldShapes({ fields, roleIds, report }: CheckContext): void {
       report(`${path}.warnAbove`, 'must be below "max"');
     }
     if (field.maxRows !== undefined) {
-      if (field.type !== 'repeatGroup') report(`${path}.maxRows`, 'only tables have maxRows');
+      if (field.type !== 'repeatGroup' && field.type !== 'payrollTable')
+        report(`${path}.maxRows`, 'only tables have maxRows');
       else if (field.maxRows > TABLE_ROWS_LIMIT)
         report(`${path}.maxRows`, `at most ${TABLE_ROWS_LIMIT} rows`);
     }
@@ -1739,7 +1775,7 @@ const QUICK_ANSWER_TYPES: readonly FieldType[] = [
 
 /**
  * Field types a bookmark link can carry: one string, yes/no as "ja"/"nein", a multiple choice as
- * its option ids joined by commas (masterData.ts, 2026-11-26).
+ * its option ids joined by commas (masterData.ts, 2026-11-26), a payroll table its columns.
  */
 const MASTER_DATA_TYPES: readonly FieldType[] = [
   'text',
@@ -1754,6 +1790,7 @@ const MASTER_DATA_TYPES: readonly FieldType[] = [
   'money',
   'number',
   'month',
+  'payrollTable',
 ];
 
 /**
@@ -2127,7 +2164,8 @@ function fromRoleFields({ fields, report }: CheckContext): void {
     if (source.field.type !== field.type) {
       report(`${at}.field`, `must have the type of "${from.field}" (${source.field.type})`);
     }
-    if (field.type === 'repeatGroup') report(at, 'tables cannot be taken from another role');
+    if (field.type === 'repeatGroup' || field.type === 'payrollTable')
+      report(at, 'tables cannot be taken from another role');
     if (field.initial !== undefined)
       report(`${path}.initial`, 'a taken-over field has no preselection');
     const own = idsOf(field);
@@ -2202,6 +2240,7 @@ const DEFINITION_RULES: readonly DefinitionRule[] = [
   conditions,
   rowConditions,
   suggestionSources,
+  payrollTables,
   computedFields,
   roles,
   infoBlocks,

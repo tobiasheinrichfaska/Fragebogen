@@ -88,8 +88,8 @@ export function masterDataCatalog(forms: readonly RegisteredForm[]): MasterDataC
       }
       const entry: MasterDataEntry = {
         key,
-        question: label ?? questionOf(field),
-        ...(field.help === undefined ? {} : { help: withoutAnswers(field.help) }),
+        question: label ?? linkQuestionOf(field),
+        ...linkHelpOf(field),
         field: shape,
         forms: [definition.title],
       };
@@ -101,6 +101,18 @@ export function masterDataCatalog(forms: readonly RegisteredForm[]): MasterDataC
     }
   }
   return { groups: [...groups.values()], conflicts: [...conflicts].sort() };
+}
+
+/** Of a payroll table a link holds the columns only; its question is about the people and the month. */
+const linkQuestionOf = (field: FieldDefinition) =>
+  field.type === 'payrollTable' ? 'Lohnarten (Spalten der Lohntabelle)' : questionOf(field);
+function linkHelpOf(field: FieldDefinition): { help?: string } {
+  if (field.type === 'payrollTable') {
+    return {
+      help: 'Jede Lohnart wird eine Spalte, in dieser Reihenfolge. Die Nummer ist die der Lohnabrechnung und kann fehlen. Der Arbeitgeber kann in seiner Meldung weitere Spalten ergänzen.',
+    };
+  }
+  return field.help === undefined ? {} : { help: withoutAnswers(field.help) };
 }
 
 const questionOf = (field: FieldDefinition) => withoutAnswers(field.question ?? field.label);
@@ -146,6 +158,9 @@ export function presettableEntries(definition: FormDefinition): PresettableEntry
  * preselection where it has one; only what the link holds is not asked.
  */
 export function withoutEntry({ field }: MasterDataEntry): string {
+  if (field.type === 'payrollTable') {
+    return 'die Tabelle beginnt mit Gehalt und Stundenlohn ohne Nummern, der Arbeitgeber ergänzt sie';
+  }
   return field.initial === undefined
     ? `wird im Fragebogen gefragt${field.showIf === undefined ? '' : ', falls die Frage dort vorkommt'}`
     : `wird im Fragebogen gefragt, vorbelegt mit „${displayValue(field, field.initial)}“`;
