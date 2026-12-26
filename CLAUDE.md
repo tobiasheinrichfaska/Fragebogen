@@ -2206,8 +2206,8 @@ voluntary, where empty is an answer), and the notice on identity papers is confi
 
 _After that (Tobias 2026-12-26: „Vorlage erstellen liefert keinen Link, bei dem meine eingegebenen Antworten bereits vorbelegt und da sind
 und damit nicht mehr gefragt werden“):_ what a link answers is not asked again, and a template holds a „Nein“ like the preselection, too.
-[Pull request 71](https://github.com/tobiasheinrichfaska/Fragebogen/pull/71) into `test`, after the Sofortmeldung 1.5.0 (70); the
-public app needs his word.
+[Pull request 71](https://github.com/tobiasheinrichfaska/Fragebogen/pull/71) brought it, after the Sofortmeldung 1.5.0 (70); both live since
+2026-12-26 on his word (72), the public app was opened after it. The next `test` → `main` needs his word again.
 
 _Next:_
 
