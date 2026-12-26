@@ -53,7 +53,6 @@ function open(pdfjs: PdfJsLike, bytes: Uint8Array, password?: string) {
   return pdfjs.getDocument({
     data: bytes.slice(),
     ...(password === undefined ? {} : { password }),
-    isEvalSupported: false,
     // An image inside a scanned PDF above this is not decoded (audit 2026-11-14, X5): pdf.js has no
     // limit of its own, and a small file can claim a picture of several gigabytes.
     maxImageSize: MAX_IMAGE_PIXELS,
