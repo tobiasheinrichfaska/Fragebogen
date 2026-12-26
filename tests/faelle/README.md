@@ -101,3 +101,7 @@ Nur, worum es im Fall geht – mindestens eines:
 `frueher` am Fall hält fest, was eine ältere, eingefrorene Fassung falsch macht: `fassungen`, `fehler`
 (ein Satz) und `erwartet`. Namen von Masken und Feldern des Lohnprogramms stehen nur in Dateien
 mit der Endung „.local.json“; sie kommen nie in dieses Repository.
+
+Bei `lohnuebergabe` zählt für `schreibt` und `schreibtNicht` nur, was in der Importdatei steht: Ein Wert,
+den das Erfassungsblatt als „nicht übertragen“ zeigt, gilt als nicht geschrieben. `nennt` sucht in allen
+Meldungen der Übergabe, auch in der Sicherheitsfrage.

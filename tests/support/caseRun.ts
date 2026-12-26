@@ -196,29 +196,32 @@ function handOverProblems(
 ): string[] {
   const mapping = mappings.find((m) => mappingFor(m, form.definition));
   if (!mapping) return ['no mapping of the payroll hand-over for this version'];
-  const { sheet, problems, notes, checks } = buildLugImport(
+  const { sheet, problems, notes, checks, stays, confirm } = buildLugImport(
     q,
     form.definition,
     mapping,
     wanted.angaben,
   );
+  // What the sheet shows as left out stands in no file, wanted or not (audit 2026-12-26).
+  const written = sheet.filter((row) => row.note?.endsWith(NOT_WRITTEN) !== true);
   const rows = (wanted.schreibt ?? []).filter(
     ({ wert, maske, feld }) =>
-      !sheet.some(
+      !written.some(
         (row) =>
           row.value === wert &&
-          row.note?.endsWith(NOT_WRITTEN) !== true &&
           (maske === undefined || row.mask === maske) &&
           (feld === undefined || row.field === feld),
       ),
   );
   const unwanted = (wanted.schreibtNicht ?? []).filter((wert) =>
-    sheet.some((row) => row.value === wert),
+    written.some((row) => row.value === wert),
   );
   const remarks = [
     ...problems,
     ...notes,
     ...checks,
+    ...stays,
+    confirm,
     ...sheet.flatMap((row) => [row.problem, row.note]),
   ];
   return [

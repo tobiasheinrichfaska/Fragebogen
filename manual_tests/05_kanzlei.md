@@ -80,14 +80,15 @@ lokal `npm run build:kanzlei`), **ein Testmandant** in Lohn und Gehalt, nie ein 
 9. Bei „Mitarbeiternummer“ die Nummer aus Schritt 2 eintragen.
 10. „vorhandenen Mitarbeiter ergänzen“ wählen.
     - **Danach:** Die Zeile „Bitte in DATEV Lohn und Gehalt vergleichen: Mitarbeiter … ist …“ nennt
-      Name und Eintritt.
+      Name und Eintritt. Darunter steht „Frühere Einträge beendet die Datei nicht“ mit einer Liste.
 11. Den Mitarbeiter in Lohn und Gehalt aufrufen und mit dieser Zeile vergleichen.
     - **Danach:** Es ist dieselbe Person.
 12. **„Importdatei herunterladen“** klicken.
     - **Danach:** Die Sicherheitsfrage fragt, ob die Nummer zu dieser Person gehört.
 13. **„Ja, geprüft – Datei herunterladen“** klicken.
 14. Die Datei in Lohn und Gehalt einspielen (Extras | Stammdatenimport).
-    - **Danach:** Derselbe Mitarbeiter ist ergänzt; es gibt keinen zweiten.
+    - **Danach:** Derselbe Mitarbeiter ist ergänzt; es gibt keinen zweiten. Was vorher dort stand und
+      in der Liste genannt ist, steht noch da.
 15. Gegenprobe: Bei „Mitarbeiternummer“ eine Nummer eintragen, die es im Testmandanten nicht gibt.
 16. **„Importdatei herunterladen“** klicken.
 17. **„Ja, geprüft – Datei herunterladen“** klicken.
@@ -100,4 +101,5 @@ lokal `npm run build:kanzlei`), **ein Testmandant** in Lohn und Gehalt, nie ein 
 
 - _Nicht offensichtlich:_ Den Personalfragebogen **nicht zweimal** zum selben Mitarbeiter
   einspielen: Lohn und Gehalt legt Bezüge/Abzüge dann ein zweites Mal an (Auswahl nach „Gültig ab“
-  und Bezug/Abzug-Nr.).
+  und Bezug/Abzug-Nr.). Aus demselben Grund läuft nach einer Änderung (z. B. Gehaltserhöhung) das alte
+  Entgelt weiter, bis es dort von Hand beendet wird.

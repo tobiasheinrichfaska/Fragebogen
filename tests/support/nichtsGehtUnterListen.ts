@@ -331,6 +331,47 @@ export const PAYROLL_NEEDS: Readonly<Record<string, readonly string[]>> = {
   agSchwerbehinderung: ['schwerbehindert', 'gleichgestellt'],
 };
 
+/**
+ * The constants the mappings may write, by the answer each stands for (`constantsOf`), as often as they
+ * occur. A new one belongs here with its condition; one that is missing here, or has another condition,
+ * may write something nobody was asked about.
+ */
+const BORN_HERE = ['geborenInDeutschland=true', 'geborenInDeutschland=true'];
+const GERMAN = 'deutscheStaatsangehoerigkeit=true';
+const PAY_AND_TAX = [
+  'agEntgeltArt=stundenlohn',
+  'agEntgeltArt=monatsentgelt',
+  // Class V has no child allowances, and the form does not ask for them then (§ 38b Abs. 2 EStG).
+  'steuerklasse=5',
+  'agPauschalsteuerAbgewaelzt=true',
+  'agPauschalsteuerAbgewaelzt=false',
+];
+export const CONSTANTS: Readonly<Record<string, readonly string[]>> = {
+  sofortmeldung: [...BORN_HERE, GERMAN],
+  // Before the question on a change (1.1.0) there was only one start of a job without an end.
+  'personalfragebogen 1.0.0': [...BORN_HERE, GERMAN, ...PAY_AND_TAX, 'agBefristet=false'],
+  personalfragebogen: [
+    ...BORN_HERE,
+    GERMAN,
+    ...PAY_AND_TAX,
+    'agBefristet=false & !(agAnlass=aenderung)',
+    'agBefristet=false & agAnlass=aenderung',
+  ],
+};
+
+/** Questions no case of the net opens; whatever is asked there is looked at by nothing in it. */
+const MINOR =
+  'asked of the guardians of a minor, a part of its own; nothing of it goes into payroll';
+const OF_GUARDIANS = {
+  vertretungName: MINOR,
+  vertretungUnterschrift: MINOR,
+  vertretung2Name: MINOR,
+};
+export const NEVER_ASKED: Readonly<Record<string, ReadByPeople>> = {
+  personalfragebogen: OF_GUARDIANS,
+  sofortmeldung: OF_GUARDIANS,
+};
+
 // --- What the hand-over need not say --------------------------------------------------------------
 
 /**

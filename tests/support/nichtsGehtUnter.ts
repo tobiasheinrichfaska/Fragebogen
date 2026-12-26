@@ -9,11 +9,16 @@ import {
   type DerivationResult,
 } from '../../src/logic/derivations';
 import { normalizeFieldValue } from '../../src/logic/normalize';
-import type { ExportMapping } from '../../src/logic/exportMapping';
+import type { ExportMapping, ExportValue } from '../../src/logic/exportMapping';
 import { fieldsById, visibility } from '../../src/logic/form';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { activeExclusions, checkHints, fillingHints } from '../../src/logic/hints';
-import type { FieldDefinition, FormDefinition, Questionnaire } from '../../src/logic/model';
+import type {
+  Condition,
+  FieldDefinition,
+  FormDefinition,
+  Questionnaire,
+} from '../../src/logic/model';
 import { optionsOf } from '../../src/logic/options';
 import {
   createQuestionnaire,
@@ -70,6 +75,32 @@ function collect(node: unknown, into: Named): Named {
   add(leaf['valueFrom'], '*');
   for (const value of Object.values(leaf)) collect(value, into);
   return into;
+}
+
+/** A condition in short: "agBefristet=false & !(agAnlass=aenderung)". */
+function inShort(condition: Condition): string {
+  if ('all' in condition) return condition.all.map(inShort).join(' & ');
+  if ('any' in condition) return condition.any.map(inShort).join(' | ');
+  if ('not' in condition) return `!(${inShort(condition.not)})`;
+  const { field, ...test } = condition;
+  return 'equals' in test ? `${field}=${String(test.equals)}` : `${field} ${JSON.stringify(test)}`;
+}
+
+/**
+ * The constants a mapping writes, each by the condition nearest to it: that of the value, of a list of
+ * sources around it, or of its record. "always" where there is none.
+ */
+export function constantsOf(mapping: ExportMapping): string[] {
+  const within = (value: ExportValue, around: Condition | undefined): string[] => {
+    const when = value.when ?? around;
+    return [
+      ...(value.const === undefined ? [] : [when === undefined ? 'always' : inShort(when)]),
+      ...(value.first ?? []).flatMap((source) => within(source, when)),
+    ];
+  };
+  return mapping.records.flatMap(({ when, fits, fields }) =>
+    fields.flatMap(({ values }) => values.flatMap((value) => within(value, when ?? fits?.when))),
+  );
 }
 
 const allFields = (definition: FormDefinition) => definition.sections.flatMap((s) => s.fields);
@@ -349,7 +380,8 @@ export function samples(field: FieldDefinition): unknown[] {
     case 'number':
       return ['7', '20', '50', '1'];
     case 'iban':
-      return ['DE02120300000000202051'];
+      // The second opens the BIC, which no case asked for with a German account (audit 2026-12-26).
+      return ['DE02120300000000202051', 'AT611904300234573201'];
     case 'betriebsnummer':
       return ['12345671'];
     case 'taxId':

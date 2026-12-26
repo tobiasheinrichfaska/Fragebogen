@@ -9,6 +9,7 @@ import {
   mappingFor,
   parseExportMappings,
   subFields,
+  type EmployeeMode,
   type ExportMapping,
   type ExportValue,
 } from '../../src/logic/exportMapping';
@@ -25,7 +26,8 @@ import {
 import type { Questionnaire } from '../../src/logic/model';
 import { startsWithNamePart } from '../../src/logic/options';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
-import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import type { RegisteredForm } from '../../src/logic/formRegistry';
+import { FORMS_DIR, newestPublished, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
 const form = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.0.0.json')));
@@ -616,7 +618,7 @@ describe('import file', () => {
       mode: 'vorhanden',
     });
     expect(follow.confirm).toBe(
-      'Gehört die Mitarbeiternummer 42 (eingetragen) in Beispielprogramm beim Mandanten 123 zu Musterfrau, Erika, Eintritt 02.11.2026? Die Datei überschreibt die Stammdaten dieses Mitarbeiters mit den Angaben des Fragebogens.',
+      'Gehört die Mitarbeiternummer 42 (eingetragen) in Beispielprogramm beim Mandanten 123 zu Musterfrau, Erika, Eintritt 02.11.2026? Die Datei trägt dort die Angaben des Fragebogens ein. Sie beendet nichts: Das bisherige Entgelt und andere frühere Einträge bitte danach von Hand prüfen und beenden.',
     );
   });
 
@@ -1194,6 +1196,89 @@ describe('a record that has to fit a proposal', () => {
     ]);
   });
 
+  // Audit 2026-12-26: after a change the pay and the flat tax of before stayed without a word.
+  describe('names what an employee the program knows already keeps', () => {
+    const newest = newestPublished('personalfragebogen');
+    const fillIn = (target: RegisteredForm, role: string, values: Answers, base: Questionnaire) =>
+      Object.entries(values).reduce(
+        (q, [id, raw]) => ok(setValue(q, target, role, id, raw)),
+        ok(startPart(base, target, role)),
+      );
+    const withDepartment = (): ExportMapping => ({
+      ...withFit(),
+      records: [
+        ...withFit().records,
+        {
+          mask: 'Beispiel|Firma|Abteilung',
+          when: { field: 'agAbteilung', answered: true },
+          fields: [{ name: 'Abteilung', values: [{ field: 'agAbteilung' }] }],
+        },
+      ],
+    });
+    const PAY =
+      'Entgelt, auch Zulagen und vermögenswirksame Leistungen: bitte von Hand beenden, sonst kann das alte Entgelt neben dem neuen weiterlaufen.';
+    const MINIJOB = 'Beispiel|Minijob – Mini: gehört nicht zur Beschäftigung in diesem Fragebogen.';
+    const SILENT =
+      'Leere Felder des Erfassungsblatts und alles, wozu dieser Fragebogen nichts sagt: Abteilung.';
+    const handOver = (mode: EmployeeMode | undefined, employer: Answers = {}) => {
+      const base = createQuestionnaire(QUESTIONNAIRE_ID, newest);
+      const part = { ...EMPLOYER, ...employer };
+      const q = fillIn(newest, 'arbeitgeber', part, fillIn(newest, 'person', PERSON, base));
+      return buildLugImport(q, newest.definition, withDepartment(), {
+        mandantennummer: '123',
+        ...(mode === undefined ? {} : { mode }),
+        inputs: { kasse: '12345678' },
+      });
+    };
+    const change = { agAnlass: 'aenderung', agErsteintritt: '01.03.2020' };
+
+    it('for an existing employee and for a change, whichever way the file goes', () => {
+      expect(handOver('vorhanden').stays).toEqual([PAY, MINIJOB, SILENT]);
+      expect(handOver('neu', change).stays).toEqual([PAY, MINIJOB, SILENT]);
+      expect(handOver(undefined, change).stays).toEqual([PAY, MINIJOB, SILENT]);
+      expect(handOver('neu', { agAnlass: 'neueinstellung' }).stays).toEqual([]);
+    });
+
+    it('but not what the file writes or names as left out', () => {
+      const written = handOver('vorhanden', { agAbteilung: 'Verkauf' });
+      expect(written.stays).toEqual([PAY, MINIJOB]);
+      const mini = { agBeschaeftigungsart: 'minijob', agMonatsentgelt: '500,00' };
+      expect(handOver('vorhanden', mini).stays).toEqual([
+        PAY,
+        'Beispiel|Kasse – Krankenkasse: gehört nicht zur Beschäftigung in diesem Fragebogen.',
+        SILENT,
+      ]);
+      // Answer and proposal differ about both: they stand under „Nicht übertragen“.
+      const open = handOver('vorhanden', { ...mini, agMonatsentgelt: '650,00' });
+      expect(open.stays).toEqual([PAY, SILENT]);
+      expect(open.problems.join(' ')).toContain('Beispiel|Minijob – Mini: passt nicht');
+    });
+
+    it('in the safety question too', () => {
+      expect(handOver('vorhanden', change).confirm).toMatch(
+        /Eintritt 02\.11\.2026\? Die Datei trägt dort die Angaben des Fragebogens ein\. Sie beendet nichts: Das bisherige Entgelt /,
+      );
+      expect(handOver('neu', change).confirm).toMatch(
+        /neu an\. Laut Fragebogen ändert sich aber ein bestehendes Arbeitsverhältnis: /,
+      );
+      expect(handOver('neu').confirm).toMatch(/unter dieser Nummer neu an\.$/);
+    });
+
+    it('says nothing of a pay the form does not ask for', () => {
+      const early = newestPublished('sofortmeldung');
+      const names = { familienname: 'Musterfrau', vorname: 'Erika' };
+      const q = fillIn(early, 'person', names, createQuestionnaire(QUESTIONNAIRE_ID, early));
+      const onlyNames = {
+        ...withFit(),
+        records: [{ mask: 'X', fields: [{ name: 'A', values: [{ field: 'familienname' }] }] }],
+      };
+      const entries = { mandantennummer: '1', mitarbeiternummer: '7', mode: 'vorhanden' } as const;
+      const result = buildLugImport(q, early.definition, onlyNames, entries);
+      expect(result.stays).toEqual([]);
+      expect(result.confirm).toMatch(/Die Datei trägt dort die Angaben des Fragebogens ein\.$/);
+    });
+  });
+
   it('follows the answer while the proposal is neither for nor against it', () => {
     const pruefen = build('pruefen', '2.500,00');
     expect(pruefen.problems).toEqual([]);
@@ -1393,6 +1478,52 @@ describe('answers that stand in no field of the import file', () => {
       facts({}, { ...minijob, agUnterlagen: ['rvBefreiung'], agRvBefreiungEingang: '02.11.2026' }),
     ).toEqual([expect.stringMatching(/Befreiungsantrag.*02\.11\.2026 – steht nicht in der/)]);
     expect(facts({}, minijob)).toEqual([]);
+  });
+
+  // Audit 2026-12-26: a request held since a Minijob was to be entered in the job that followed it.
+  describe('means nothing in this kind of job', () => {
+    const request = { agUnterlagen: ['rvBefreiung'], agRvBefreiungEingang: '02.11.2026' };
+    it.each([
+      ['minijob', '500,00', /02\.11\.2026 – steht nicht in der Importdatei/],
+      ['svpflichtig', '700,00', /02\.11\.2026 – wirkt nur im Minijob/],
+    ])('the request for the freedom from the RV: %s, %s €', (kind, agMonatsentgelt, line) => {
+      const job = { ...request, agBeschaeftigungsart: kind, agMonatsentgelt };
+      expect(facts({}, job)).toEqual([expect.stringMatching(line)]);
+    });
+    it('but the request is to be entered while no Personengruppe is proposed yet', () => {
+      const alone = { ...EMPLOYER, ...request, agMonatsentgelt: '700,00' };
+      const q = filled('arbeitgeber', alone, createQuestionnaire(QUESTIONNAIRE_ID, form));
+      expect(buildLugImport(q, definition, mapping(), {}).problems.join(' ')).toContain(
+        '02.11.2026 – steht nicht in der Importdatei',
+      );
+    });
+
+    const pensioner = {
+      geburtsdatum: '17.05.1955',
+      dienstverhaeltnis: 'weiteres',
+      aktivrenteNichtAnderswo: true,
+    };
+    it.each([
+      ['minijob', '500,00', /es keine Aktivrente, hier ist nichts zu erfassen/],
+      ['svpflichtig', '2.500,00', /gehört zum Lohnkonto/],
+    ])('the Aktivrente: %s, %s €', (agBeschaeftigungsart, agMonatsentgelt, line) => {
+      expect(facts(pensioner, { agBeschaeftigungsart, agMonatsentgelt })).toEqual([
+        expect.stringMatching(line),
+      ]);
+    });
+
+    it.each([
+      ['pauschal2', /bei pauschaler Lohnsteuer ist hier nichts zu erfassen/],
+      ['elstam', /steht nicht in der Importdatei/],
+    ])('contributions of a private health insurance with the wage tax %s', (tax, line) => {
+      const insured = { krankenversicherung: 'privat', krankenkasse: null, pkvWiderspruch: true };
+      const job = {
+        agBeschaeftigungsart: 'minijob',
+        agMonatsentgelt: '500,00',
+        agBesteuerung: tax,
+      };
+      expect(facts(insured, job)).toEqual([expect.stringMatching(line)]);
+    });
   });
 
   it('says nothing about answers that say there is nothing', () => {
