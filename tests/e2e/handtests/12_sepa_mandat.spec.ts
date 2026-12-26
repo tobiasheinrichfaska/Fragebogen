@@ -534,7 +534,16 @@ test('MT-124: the Kanzlei part passes on as a link instead of a PDF', async ({
     'Geprüft: Alle abgeschlossenen Teile sind unverändert seit ihrem Abschluss.',
   );
   await expect(main).toContainText('Aus einem Link zur Weitergabe geöffnet.');
-  // Straight into the account holder's part, at the mandate text.
+  // Straight to the account holder's part, how it goes on said first, then at the mandate text.
+  await at(main, 'So läuft es ab');
+  await expect(main).toContainText('Sie füllen aus als: Kontoinhaberin oder Kontoinhaber.');
+  await expect(main.locator('.guide-steps li')).toHaveText([
+    'Kanzlei (Zahlungsempfänger): Angaben vorbelegen (freiwillig), dann weitergeben. erledigt',
+    'Kontoinhaberin oder Kontoinhaber: Teil ausfüllen und unterschreiben. jetzt dran',
+    'Nur wenn nötig: Zweite Kontoinhaberin oder zweiter Kontoinhaber.',
+    'Zum Schluss: Fertige PDF zurückschicken an: Kanzlei.',
+  ]);
+  await press(main, 'Beginnen');
   await at(main, 'SEPA-Basislastschriftmandat');
   await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toHaveCount(0);
   // Nothing done yet: nothing is kept in the browser, and a reload still finds the link (audit
@@ -543,6 +552,8 @@ test('MT-124: the Kanzlei part passes on as a link instead of a PDF', async ({
   expect(await kept()).toBeNull();
   expect(device.url()).toBe(link);
   await device.reload();
+  await at(main, 'So läuft es ab');
+  await press(main, 'Beginnen');
   await at(main, 'SEPA-Basislastschriftmandat');
   await expect(main).not.toContainText('Angefangener Fragebogen gefunden');
   await main.locator('label.confirm input').check();

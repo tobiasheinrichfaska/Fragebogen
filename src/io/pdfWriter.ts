@@ -40,7 +40,8 @@ import { printedNotices, shadedRoleLabels } from '../logic/pdfContent';
 import { signatureLayout } from '../logic/provenance';
 import { qrPayloads } from '../logic/qrParts';
 import { latestSealed } from '../logic/questionnaire';
-import { blockerLine, completenessGaps } from '../logic/requirements';
+import { pdfHead } from '../logic/flowGuide';
+import { completenessGaps } from '../logic/requirements';
 import { decodeStrokes } from '../logic/strokes';
 import { formatLocalDateTime } from '../logic/time';
 import { findingLines, LEVEL_LABELS, verifyQuestionnaire } from '../logic/verify';
@@ -338,12 +339,10 @@ export async function writeQuestionnairePdf(
       .join(' · '),
     { size: 8.5, color: MUTED, gap: 6 },
   );
-  layout.text(
-    complete
-      ? 'Vollständig: alle erforderlichen Teile liegen vor und sind verknüpft.'
-      : `Zur Weitergabe an die nächste Station. Noch offen: ${gaps.map(blockerLine).join(' ')}`,
-    { font: fonts.bold, size: 9.5, gap: 4 },
-  );
+  // Whose turn it is, and what to do with the file: whoever opens it knows nothing else (2026-12-26).
+  const head = pdfHead(questionnaire, form, gaps, config.appAddress);
+  layout.text(head.status, { font: fonts.bold, size: 9.5, gap: 4 });
+  if (head.next !== undefined) layout.text(head.next, { size: 9.5, gap: 4 });
   layout.text(
     'Diese PDF ist das Original. Bitte die Datei selbst weitergeben – nicht ausdrucken und neu einscannen, ' +
       'nicht neu speichern. Für Ausdrucke stehen die Daten zusätzlich als QR-Codes am Ende.',

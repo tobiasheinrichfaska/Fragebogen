@@ -2005,7 +2005,7 @@ test('a password chosen after the PDF asks for a new PDF', async ({ page }) => {
   await press(app, 'Unterschreiben und abschließen');
 
   const pdfButton = app.locator('.nav').getByRole('button', { name: 'PDF erstellen' });
-  const made = app.getByText('Die PDF ist erstellt. Geben Sie sie weiter;');
+  const made = app.getByText('Die PDF ist erstellt.');
   const message = app.locator('.banner-success').filter({ hasText: 'PDF „' });
   const lacks = app.getByText('Die schon erstellte PDF hat dieses Kennwort nicht.');
   const written = page.waitForEvent('download');

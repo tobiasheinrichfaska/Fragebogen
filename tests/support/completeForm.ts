@@ -54,6 +54,28 @@ function filled(base: Session, roleId: string, strategy: Strategy): Session {
   return s;
 }
 
+/** One role filled in and sealed on this device, its signature drawn; throws when it cannot be. */
+export function completeRole(
+  base: Session,
+  roleId: string,
+  strategy: Strategy,
+  strokes = STROKES,
+): Session {
+  const roles = base.form.definition.roles;
+  const role = roles.find((one) => one.id === roleId);
+  const sealed = seal(filled(base, roleId, strategy), {
+    nonce: (roles.findIndex((one) => one.id === roleId) + 1)
+      .toString(16)
+      .padStart(2, '0')
+      .repeat(16),
+    systemNote: note(AT.local, AT.utc),
+    ...(role?.signature === 'none' ? {} : { signature: { method: 'drawn', strokes } }),
+    now: AT,
+  });
+  if (!sealed.ok) throw new Error(`${roleId}: ${sealed.message} ${sealed.detail.join(' ')}`);
+  return leaveRole(sealed.session);
+}
+
 /** Every needed role filled in and sealed, the signatures drawn (`strokes`); throws when one cannot be. */
 export function completeForm(
   form: RegisteredForm,
@@ -61,16 +83,9 @@ export function completeForm(
   strokes = STROKES,
 ): Questionnaire {
   let s = startSession(form, QUESTIONNAIRE_ID);
-  for (const [i, role] of form.definition.roles.entries()) {
+  for (const role of form.definition.roles) {
     if (roleStates(s).find((r) => r.role.id === role.id)?.notNeeded !== false) continue;
-    const sealed = seal(filled(s, role.id, strategy), {
-      nonce: (i + 1).toString(16).padStart(2, '0').repeat(16),
-      systemNote: note(AT.local, AT.utc),
-      ...(role.signature === 'none' ? {} : { signature: { method: 'drawn', strokes } }),
-      now: AT,
-    });
-    if (!sealed.ok) throw new Error(`${role.id}: ${sealed.message} ${sealed.detail.join(' ')}`);
-    s = leaveRole(sealed.session);
+    s = completeRole(s, role.id, strategy, strokes);
   }
   if (!allPartsDone(s)) throw new Error('not every needed part is done');
   return s.questionnaire;

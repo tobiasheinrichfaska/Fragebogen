@@ -28,7 +28,7 @@ export function TransferLinkSection({
   onLinkCopied,
 }: {
   transfer: TransferOffer;
-  /** Who gets the questionnaire once every needed part is done; undefined while someone fills in. */
+  /** Who gets the questionnaire next (whatNow); undefined while nobody can be named. */
   recipient: string | undefined;
   /** The screen's „Mit Kennwort schützen?“ answer; undefined until asked (2026-11-13). */
   choice: ProtectionChoice;

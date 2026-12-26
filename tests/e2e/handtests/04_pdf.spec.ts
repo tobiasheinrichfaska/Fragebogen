@@ -400,7 +400,7 @@ test('MT-31: a PDF to pass on names what is still open; a part begun blocks it',
   expect(name).toMatch(/^Sofortmeldung_[0-9a-f]{8}_Weitergabe\.pdf$/);
   const [first] = await pdfPages(path);
   expect(first).toMatch(
-    /Zur Weitergabe an die nächste Station\. Noch offen: .*Beschäftigte Person/,
+    /Noch nicht vollständig\. Als Nächstes ist dran: Beschäftigte Person\. Noch offen: .*Beschäftigte Person.*So geht es weiter: Öffnen Sie die Fragebogen-App/,
   );
 
   // A part not begun lets the PDF go; one begun and left open does not.

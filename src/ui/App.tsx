@@ -61,6 +61,7 @@ import {
 import { Banner, Card, type BannerMessage } from './common';
 import { DoneScreen } from './DoneScreen';
 import { focusHeading, focusIsLost, showAboveButtons, useReplacedFocus } from './focus';
+import { FlowSteps } from './FlowGuide';
 import { InterviewScreen } from './InterviewScreen';
 import { KanzleiScreen } from './KanzleiScreen';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
@@ -96,6 +97,8 @@ type Screen =
   | { kind: 'start' }
   | { kind: 'roles' }
   | { kind: 'interview' }
+  /** „So läuft es ab“ before the first question, when a link leads straight into a part. */
+  | { kind: 'intro' }
   | { kind: 'sign' }
   | { kind: 'done'; role: string }
   | { kind: 'kanzlei' }
@@ -324,7 +327,7 @@ function Workspace({
   const [screen, setScreen] = useState<Screen>(
     start
       ? { kind: START_SCREENS[start.screen] }
-      : { kind: received?.entered ? 'interview' : received || linked ? 'roles' : 'start' },
+      : { kind: received?.entered ? 'intro' : received || linked ? 'roles' : 'start' },
   );
   // Likewise the screen: only the start page opens a file (audit 2026-12-24).
   const currentScreen = useRef(screen);
@@ -964,6 +967,26 @@ function Workspace({
             transfer={transferOf(session)}
             onLinkCopied={delivered(session)}
           />
+        )}
+        {session && screen.kind === 'intro' && (
+          <Card title="So läuft es ab">
+            {roleLabel && (
+              <p>
+                Dieser Fragebogen ist für Sie vorbereitet. Sie füllen aus als:{' '}
+                <strong>{roleLabel}</strong>.
+              </p>
+            )}
+            <FlowSteps session={session} />
+            <div className="nav">
+              <button
+                type="button"
+                className="primary"
+                onClick={() => setScreen({ kind: 'interview' })}
+              >
+                Beginnen
+              </button>
+            </div>
+          </Card>
         )}
         {session && screen.kind === 'interview' && (
           <InterviewScreen

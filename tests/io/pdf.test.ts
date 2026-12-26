@@ -243,7 +243,7 @@ describe('questionnaire PDF — handover', () => {
     expect(written.fileName).toBe('Sofortmeldung_3f2b8c1e_Weitergabe.pdf');
     const { text, decoded } = await readBack(written.bytes);
     expect(decoded.ok).toBe(true);
-    expect(text.lines.join('\n')).toContain('Zur Weitergabe an die nächste Station.');
+    expect(text.lines.join('\n')).toMatch(/Noch nicht vollständig\. Als Nächstes ist dran: /);
   }, 60_000);
 });
 
