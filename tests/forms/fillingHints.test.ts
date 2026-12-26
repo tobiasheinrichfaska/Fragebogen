@@ -313,3 +313,41 @@ describe('a hint waits for the answers still to come (Personalfragebogen 1.4.0)'
     expect(passingWarnings(must(status), 'bezugRente')).toEqual([]);
   });
 });
+
+// Audit 2026-12-26: 1,39 € in the hour, typed for 13,90 €, passed without a word to anyone.
+describe('a pay below the minimum wage (Personalfragebogen 1.5.0)', () => {
+  const LAW = /unter dem gesetzlichen Mindestlohn/;
+  const filled = (answers: Readonly<Record<string, unknown>>) =>
+    Object.entries({
+      agBeschaeftigungsbeginn: '01.02.2027',
+      agBeschaeftigungsart: 'svpflichtig',
+      agArbeitszeitform: 'vollzeit',
+      agArbeitszeitmodell: 'gleitzeit',
+      ...answers,
+    }).reduce(
+      (at, [id, raw]) => must(answer(at, id, raw)),
+      must(enterRole(startSession(form, QUESTIONNAIRE_ID), 'arbeitgeber')),
+    );
+  const summaryOf = (s: Session) => fillingHints(s.questionnaire, form.definition, 'arbeitgeber');
+
+  it('is named to the employer once the hours are given, and leads back to the hourly wage', () => {
+    const wage = { agEntgeltArt: 'stundenlohn', agStundenlohn: '1,39', agErwartetMonat: '2.500' };
+    const hours = answer(filled(wage), 'agWochenstunden', '40');
+    expect(warningsOf(hours)).toMatch(LAW);
+    expect(warningsOf(hours)).toContain(
+      'Stundenlohn 1,39 €; gesetzlicher Mindestlohn 2027: 14,60 €.',
+    );
+    const [hint] = summaryOf(must(hours));
+    expect(hint).toMatchObject({ id: 'mindestlohnUnterschritten' });
+    expect(hint?.fields[0]).toBe('agStundenlohn');
+    const corrected = answer(must(hours), 'agStundenlohn', '14,60');
+    expect(warningsOf(corrected)).not.toMatch(LAW);
+    expect(summaryOf(must(corrected))).toEqual([]);
+  });
+
+  // At the Kanzlei the hint on the 2.000 € says it instead (tests/faelle/…/mindestlohn.json).
+  it('is named to the employer also where only the Kanzlei reads the hint on the limit', () => {
+    const pay = { agEntgeltArt: 'monatsentgelt', agMonatsentgelt: '1.740' };
+    expect(warningsOf(answer(filled(pay), 'agWochenstunden', '40'))).toMatch(LAW);
+  });
+});

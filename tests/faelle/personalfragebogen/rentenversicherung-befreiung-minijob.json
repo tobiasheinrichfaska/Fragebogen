@@ -813,6 +813,368 @@
           }
         }
       }
+    },
+    {
+      "id": "PF-RVA-26",
+      "titel": "Minijob seit 2023 mit Befreiung, jetzt 600 € statt 520 €: „in einem anderen Minijob schon befreit“",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.1"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Gemeint ist dieser Minijob. Die Befreiung gilt für seine ganze Dauer; einen neuen Antrag braucht es nicht. Der Vorschlag bleibt 1 mit „prüfen“ und nennt die 5.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "schonBefreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2023-03-01",
+            "agAenderungWas": "Entgelt",
+            "agBeschaeftigungsbeginn": "2026-12-01",
+            "agMonatsentgelt": "600.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true,
+            "nennt": [
+              "Ändert sich nur dieser Minijob und war sie darin schon befreit, gilt die Befreiung weiter, dann 5"
+            ]
+          }
+        },
+        "hinweise": {
+          "befreiungGiltWeiter": {
+            "nennt": [
+              "gilt die Befreiung weiter, solange er ein Minijob geblieben ist",
+              "ein neuer Antrag ist dann nicht nötig",
+              "den früheren Antrag mit seinem Eingangstag heraussuchen"
+            ]
+          }
+        },
+        "keineHinweise": [
+          "befreiungGiltWeiterBefristet",
+          "befreiungsantragFehlt",
+          "befreiungsantragFehltBefristet",
+          "schonBefreitOhneMinijob"
+        ]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.4.0",
+            "bis": "1.4.0"
+          },
+          "fehler": "Hinweis und Begründung sagten, die Befreiung ende und ein neuer Antrag sei nötig.",
+          "erwartet": {
+            "hinweise": {
+              "schonBefreitOhneMinijob": {
+                "nennt": ["ist ein neuer Antrag nötig"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-RVA-27",
+      "titel": "Dieselbe Änderung, die Person antwortet „Ja“, der Antrag von damals ist nicht angekreuzt",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.1"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Zu suchen ist der frühere Antrag; dass einer fehlt, wäre falsch.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2023-03-01",
+            "agAenderungWas": "Entgelt",
+            "agBeschaeftigungsbeginn": "2026-12-01",
+            "agMonatsentgelt": "600.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false,
+            "nennt": [
+              "War die Person in diesem Minijob schon vor einer Änderung befreit, gilt die Befreiung weiter"
+            ]
+          }
+        },
+        "hinweise": {
+          "befreiungGiltWeiter": {
+            "nennt": [
+              "gilt die Befreiung weiter, solange er ein Minijob geblieben ist",
+              "ein neuer Antrag ist dann nicht nötig",
+              "den früheren Antrag mit seinem Eingangstag heraussuchen",
+              "Sonst ist ein neuer Antrag auf Papier nötig"
+            ]
+          }
+        },
+        "keineHinweise": [
+          "befreiungGiltWeiterBefristet",
+          "befreiungsantragFehlt",
+          "befreiungsantragFehltBefristet",
+          "schonBefreitOhneMinijob"
+        ]
+      }
+    },
+    {
+      "id": "PF-RVA-28",
+      "titel": "Dieselbe Änderung, „Ja“, der Antrag von damals liegt mit seinem Eingangstag vor",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.1"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "So beantwortet, wie es die Hilfe sagt: Es gibt nichts zu klären.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2023-03-01",
+            "agAenderungWas": "Entgelt",
+            "agBeschaeftigungsbeginn": "2026-12-01",
+            "agMonatsentgelt": "600.00",
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2023-03-01"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "109",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "6500",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": [
+          "befreiungGiltWeiter",
+          "befreiungGiltWeiterBefristet",
+          "befreiungsantragFehlt",
+          "befreiungsantragFehltBefristet",
+          "schonBefreitOhneMinijob"
+        ]
+      }
+    },
+    {
+      "id": "PF-RVA-29",
+      "titel": "Neueinstellung, „Ja“, kein Antrag angekreuzt",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.1"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Hier fehlt der Antrag wirklich.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "befreiungsantragFehlt": {
+            "nennt": ["liegt noch nicht vor"]
+          }
+        },
+        "keineHinweise": [
+          "befreiungGiltWeiter",
+          "befreiungGiltWeiterBefristet",
+          "befreiungsantragFehltBefristet",
+          "schonBefreitOhneMinijob"
+        ]
+      }
+    },
+    {
+      "id": "PF-RVA-30",
+      "titel": "Neueinstellung, „in einem anderen Minijob schon befreit“, ohne laufenden Minijob",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.1"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Ein Minijob bei einem anderen Arbeitgeber, der zu Ende ist: Mit ihm endete die Befreiung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "schonBefreit"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "6100",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "schonBefreitOhneMinijob": {
+            "nennt": ["ist ein neuer Antrag nötig"]
+          }
+        },
+        "keineHinweise": [
+          "befreiungGiltWeiter",
+          "befreiungGiltWeiterBefristet",
+          "befreiungsantragFehlt",
+          "befreiungsantragFehltBefristet"
+        ]
+      }
+    },
+    {
+      "id": "PF-RVA-31",
+      "titel": "Werkstudentenjob mit 500 € seit 2025, neue Arbeitszeit, „Ja“, kein Antrag angekreuzt",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.1"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Auch ein Werkstudentenjob kann ein Minijob sein; auch dort gilt die Befreiung weiter.",
+      "antworten": {
+        "person": {
+          "wie": "Werkstudentin, möchte befreit werden"
+        },
+        "arbeitgeber": {
+          "wie": "Werkstudentenjob, 18 Stunden, 1.200 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2025-03-01",
+            "agAenderungWas": "Arbeitszeit",
+            "agBeschaeftigungsbeginn": "2026-12-01",
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "6500"
+          }
+        },
+        "hinweise": {
+          "befreiungGiltWeiterBefristet": {
+            "nennt": [
+              "gilt die Befreiung weiter, solange er ein Minijob geblieben ist",
+              "ein neuer Antrag ist dann nicht nötig",
+              "den früheren Antrag mit seinem Eingangstag heraussuchen"
+            ]
+          }
+        },
+        "keineHinweise": [
+          "befreiungGiltWeiter",
+          "befreiungsantragFehlt",
+          "befreiungsantragFehltBefristet",
+          "schonBefreitOhneMinijob"
+        ]
+      }
+    },
+    {
+      "id": "PF-RVA-32",
+      "titel": "Aus dem Minijob mit Befreiung wird eine Stelle mit 1.200 €",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.1"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Kein Minijob mehr: Die Befreiung ist zu Ende und spielt keine Rolle.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "artLautVereinbarung": "minijob",
+            "rvBefreiungWunsch": "ja"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2023-03-01",
+            "agAenderungWas": "Entgelt",
+            "agBeschaeftigungsbeginn": "2026-12-01",
+            "agMonatsentgelt": "1200.00",
+            "agBeschaeftigungsart": "svpflichtig"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          }
+        },
+        "keineHinweise": [
+          "befreiungGiltWeiter",
+          "befreiungGiltWeiterBefristet",
+          "befreiungsantragFehlt",
+          "befreiungsantragFehltBefristet",
+          "schonBefreitOhneMinijob"
+        ]
+      }
     }
   ]
 }

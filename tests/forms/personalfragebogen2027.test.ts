@@ -440,7 +440,9 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
           // Its optional arguments are the bAV.
           call.fn !== 'ueberGeringfuegigkeitsgrenzeOhneHauptberuf' &&
           // Its optional arguments are those of the short-term tests (1.5.0).
-          call.fn !== 'hoechstensGeringfuegigkeitsgrenzeOhneKurzfristige' &&
+          !/^(hoechstensGeringfuegigkeitsgrenze|einmalzahlungAusserhalb)OhneKurzfristige$/.test(
+            call.fn,
+          ) &&
           // Their optional arguments are the hours and weeks of a shift cycle (1.4.0).
           !/^werkstudentenprivilegNachArbeitszeit(Moeglich)?$/.test(call.fn) &&
           // Its optional arguments are the kind of the other jobs and parental leave (1.4.0).
