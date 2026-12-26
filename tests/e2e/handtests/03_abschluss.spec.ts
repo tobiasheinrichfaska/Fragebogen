@@ -27,7 +27,6 @@ const EMPLOYER = {
   agVorname: 'Erika',
   agPersonalnummer: '',
   agBeschaeftigungsbeginn: '02.11.2026',
-  agAusweisHinweis: 'ausgehaendigt',
 };
 
 const person = (geburtsdatum: string) => ({

@@ -23,7 +23,6 @@ import {
 import { expectClean, rememberAccess, webAppFile } from '../guards';
 
 const SOFORT = 'Personalfragebogen: Angaben für die Sofortmeldung';
-const SHEET = 'Haben Sie der Person den Hinweis zu den Ausweispapieren auf Papier gegeben?';
 const SUMMARY_LINK = 'Zur Zusammenfassung – alle Angaben ansehen und ändern';
 
 // Fictitious data only.
@@ -35,7 +34,6 @@ const EMPLOYER: Readonly<Record<string, string>> = {
   agVorname: 'Erika',
   agPersonalnummer: '',
   agBeschaeftigungsbeginn: '02.11.2026',
-  agAusweisHinweis: 'ausgehaendigt',
 };
 
 /** Runs `action` and waits until the step changed; returns the new heading. */
@@ -148,8 +146,7 @@ test('MT-11: the employer answers one question per screen, the summary normalise
   expect(await type(app, 'Erika')).toBe('Welche Personalnummer hat die Person?');
   await expect(next).toBeEnabled();
   expect(await tap(app, 'Weiter')).toBe('An welchem Tag beginnt die Beschäftigung?');
-  expect(await type(app, '02.11.2026')).toBe(SHEET);
-  expect(await tap(app, 'Ja, die Person hat ihn erhalten')).toBe('Zusammenfassung');
+  expect(await type(app, '02.11.2026')).toBe('Zusammenfassung');
   const rows = app.locator('.summary-row');
   await expect(rows.getByRole('button', { name: 'ändern' })).toHaveCount(await rows.count());
   await expect(summaryRow(app, 'Betriebsnummer des Arbeitgebers').locator('dd').first()).toHaveText(
@@ -381,7 +378,7 @@ test('MT-12: invalid input is named at the field, the date mask helps typing', a
   await input.pressSequentially('2,11,2026');
   await expect(input).toHaveValue('2.11.2026');
   await expect(mask).toHaveCount(0);
-  expect(await step(app, () => press(app, 'Weiter'))).toBe(SHEET);
+  expect(await step(app, () => press(app, 'Weiter'))).toBe('Zusammenfassung');
   await expectQuiet(page, found);
 });
 
@@ -399,7 +396,7 @@ const BRANCHES = [
   'Friseur',
 ];
 
-test('MT-13: notices first, the paper notice may wait, a skipped question waits in the summary', async ({
+test('MT-13: notices first, one left unconfirmed may wait, a skipped question waits in the summary', async ({
   page,
 }) => {
   const { found, app } = await openTestApp(page);
@@ -409,13 +406,13 @@ test('MT-13: notices first, the paper notice may wait, a skipped question waits 
     'nach 7 Tagen beim nächsten Öffnen gelöscht',
   );
   await app.getByLabel('Ich habe den Hinweis gelesen.').check();
-  const paper = await tap(app, 'Weiter');
-  expect(paper).toMatch(/^Hinweis: Ausweispapiere mitführen/);
+  const papers = await tap(app, 'Weiter');
+  expect(papers).toMatch(/^Hinweis: Ausweispapiere mitführen/);
   const notice = app.locator('.card').first();
   // The employer chose the branch; the notice lists none.
   for (const branch of BRANCHES)
     await expect(notice.locator('.notice-text')).not.toContainText(branch);
-  await expect(notice).toContainText('bekommen Sie von ihm dazu noch ein Blatt auf Papier');
+  await expect(notice).toContainText('Sie bestätigen ihn hier und unterschreiben ihn');
   expect(await tap(app, 'Weiter')).toBe('Wie lautet Ihr Familienname?');
 
   await type(app, 'Musterfrau');
@@ -459,8 +456,8 @@ test('MT-13: notices first, the paper notice may wait, a skipped question waits 
   await expect(app.getByRole('button', { name: 'Zurück zur Zusammenfassung' })).toBeVisible();
   // Voluntary questions left empty count as missing too; the notice comes in its turn.
   let at = number;
-  for (let i = 0; i < 5 && at !== paper; i++) at = await tap(app, 'Zur nächsten fehlenden Angabe');
-  expect(at).toBe(paper);
+  for (let i = 0; i < 5 && at !== papers; i++) at = await tap(app, 'Zur nächsten fehlenden Angabe');
+  expect(at).toBe(papers);
   expect(await tap(app, 'Zurück zur Zusammenfassung')).toBe('Zusammenfassung');
 
   await skipped.getByRole('button', { name: 'leer lassen' }).click();
@@ -468,7 +465,7 @@ test('MT-13: notices first, the paper notice may wait, a skipped question waits 
   await expect(toClose).toBeDisabled();
   expect(
     await step(app, () => missing.getByRole('button', { name: 'ansehen und bestätigen' }).click()),
-  ).toBe(paper);
+  ).toBe(papers);
   await app.getByLabel('Ich habe den Hinweis gelesen.').check();
   expect(await tap(app, 'Zurück zur Zusammenfassung')).toBe('Zusammenfassung');
   await expect(missing).toHaveCount(0);

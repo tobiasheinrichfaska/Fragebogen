@@ -138,5 +138,10 @@
     "id": "sofortmeldung",
     "version": "1.4.0",
     "definitionHash": "cc914bf8e813294dca7883bdd357ce5503271ac85d1a9c73ce3fa1a7fab4758f"
+  },
+  {
+    "id": "sofortmeldung",
+    "version": "1.5.0",
+    "definitionHash": "b9f69457b55b83976a1724b1be10c81559962fe3057a524a3e1928cedfa25886"
   }
 ]
