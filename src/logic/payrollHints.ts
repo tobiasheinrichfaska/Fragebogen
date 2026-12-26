@@ -15,6 +15,7 @@ import {
   isSalaried,
   personName,
   readPayroll,
+  usualRate,
   type PayrollRow,
   type PayrollTable,
 } from './payrollTable';
@@ -66,8 +67,11 @@ function holidayAndSick(row: PayrollRow): string[] {
 function hoursWithoutRate({ columns }: PayrollTable, row: PayrollRow): string[] {
   return columns.flatMap((column) => {
     const { value } = cellOf(row, column);
-    if (column.kind !== 'stunden' || value === null || row.rates[column.id] !== undefined)
-      return [];
+    if (value === null || row.rates[column.id] !== undefined) return [];
+    const lost = isLostKind(column.kind);
+    if (column.kind !== 'stunden' && !lost) return [];
+    // Beside a salary the hours lost have their own hint.
+    if (lost && (isSalaried(columns, row) || usualRate(columns, row))) return [];
     return [`${columnTitle(column)} ${cellText(column, value)} Std.`];
   });
 }

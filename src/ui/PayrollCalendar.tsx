@@ -1,7 +1,7 @@
 // The calendar of one person in the monthly report (Tobias 2026-12-26): hours per day, several entries
 // a day, Enter goes on to the next one; with a salary a tap on the day is enough. What it holds are the
 // sums of the table, computed by the logic layer.
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { monthWeeks } from '../logic/calendar';
 import { formatGermanDate } from '../logic/dates';
 import { issueMessage } from '../logic/issues';
@@ -10,6 +10,7 @@ import {
   calendarToTable,
   calendarTotals,
   dayName,
+  draftCells,
   entriesOf,
   entriesOutsideMonth,
   entryKeys,
@@ -21,12 +22,19 @@ import {
   tapsOnly,
   typedBesideCalendar,
   unreadableEntry,
+  usualRateOf,
   withDay,
   type DraftColumn,
   type DraftEntry,
   type DraftRow,
 } from '../logic/payrollDraft';
-import { DAY_MARK_LABELS, DAY_MARKS, isDayMark, personName } from '../logic/payrollTable';
+import {
+  DAY_MARK_LABELS,
+  DAY_MARKS,
+  isDayMark,
+  isLostKind,
+  personName,
+} from '../logic/payrollTable';
 import { contentMoved } from './strayClicks';
 
 interface Props {
@@ -47,8 +55,8 @@ const LETTERS = { urlaub: 'U', halberUrlaub: 'H', krank: 'K' } as const;
 
 export function PayrollCalendar(props: Props) {
   const { columns, row, index, month, onChange, onDone, onRefuse, error } = props;
-  const [hours, setHours] = useState(() => !tapsOnly(columns, row));
-  const canTap = tapsOnly(columns, row);
+  // With a salary only the days count.
+  const taps = tapsOnly(columns, row);
   const heading = useRef<HTMLHeadingElement>(null);
   const outside = entriesOutsideMonth(row, month);
   const beside = typedBesideCalendar(columns, row);
@@ -61,20 +69,10 @@ export function PayrollCalendar(props: Props) {
           {`Kalender: ${name}, ${monthTitle(month)}`}
         </h2>
         <p className="help">
-          {hours
+          {!taps
             ? 'Tragen Sie je Tag die Stunden ein; die Eingabetaste springt zum nächsten Tag. „Weiterer Eintrag“ trennt zum Beispiel halb gearbeitet und halb krank. Bei Urlaub und Krankheit gehören die ausgefallenen Stunden dazu, wenn nach Stunden bezahlt wird.'
             : 'Tippen Sie auf einen Tag: U Urlaub → H halber Urlaubstag → K krank → leer.'}
         </p>
-        {canTap && (
-          <label className="confirm">
-            <input
-              type="checkbox"
-              checked={hours}
-              onChange={(event) => setHours(event.target.checked)}
-            />
-            Stunden je Tag eintragen
-          </label>
-        )}
         {beside.length > 0 && (
           <p className="link-note">
             In der Tabelle von Hand eingetragen: {beside.join(', ')}. Sobald der Kalender dazu einen
@@ -101,13 +99,14 @@ export function PayrollCalendar(props: Props) {
             </div>
           </div>
         )}
-        {hours || !canTap ? <DayList {...props} error={error} /> : <TapGrid {...props} />}
+        {!taps && <LostRates {...props} />}
+        {taps ? <TapGrid {...props} /> : <DayList {...props} error={error} />}
         <p className="calendar-summary" aria-live="polite">
           {totals.length === 0 ? 'Noch keine Einträge.' : `Summe: ${totals.join(', ')}`}
         </p>
       </div>
       <div className="nav">
-        {row.days.length > 0 && (
+        {row.days.length > 0 && !taps && (
           <button
             type="button"
             className="back"
@@ -134,6 +133,38 @@ export function PayrollCalendar(props: Props) {
         </button>
       </div>
     </>
+  );
+}
+
+/** The rate of the hours lost, the same box as in the table: empty, the usual wage holds. */
+function LostRates({ id, columns, row, onChange }: Props) {
+  const rates = draftCells(columns).filter(
+    ({ kind, target }) => kind === 'rate' && isLostKind(target.kind),
+  );
+  if (rates.length === 0) return null;
+  return (
+    <div className="payroll-rates">
+      {rates.map((cell) => {
+        const usual = usualRateOf(columns, row, cell);
+        return (
+          <label key={cell.id}>
+            <span>{cell.name}</span>
+            <input
+              id={`${id}-${cell.id}-satz`}
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              value={row.rates[cell.id] ?? ''}
+              placeholder={usual?.rate}
+              onChange={(event) =>
+                onChange({ ...row, rates: { ...row.rates, [cell.id]: event.target.value } })
+              }
+            />
+            {usual && <span className="payroll-same">leer: wie {usual.label}</span>}
+          </label>
+        );
+      })}
+    </div>
   );
 }
 

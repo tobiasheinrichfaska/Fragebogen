@@ -1,7 +1,7 @@
 {
   "id": "lohnmeldung",
   "version": "0.2.0",
-  "revised": "2026-12-26T01:10",
+  "revised": "2026-12-26T19:16",
   "title": "Monatsmeldung: Lohn- und Gehaltsdaten",
   "signaturePolicy": "electronic",
   "roles": [
@@ -122,7 +122,7 @@
           "required": true,
           "purpose": "Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV); Urlaubskonto und Entgeltfortzahlung (§ 11 BUrlG, § 3 EFZG), nur die Art der Fehlzeit, keine Diagnose",
           "question": "Was soll für diesen Monat abgerechnet werden?",
-          "help": "Eine Zeile je Person, auch Neue und Ausscheidende; eine Spalte je Lohnart. Haben Sie die Meldung des Vormonats eingelesen, stehen Personen, Gehälter und Stundensätze schon da. Tragen Sie Stunden, Urlaub und Krankheit als Summe ein, oder öffnen Sie bei der Person den Kalender: Dann rechnet die App die Summen aus. Bei Krankheit bitte nur die Tage, nie eine Diagnose.",
+          "help": "Eine Zeile je Person, auch Neue und Ausscheidende; eine Spalte je Lohnart. Haben Sie die Meldung des Vormonats eingelesen, stehen Personen, Gehälter und Stundensätze schon da. Tragen Sie Stunden, Urlaub und Krankheit als Summe ein, oder öffnen Sie bei der Person den Kalender: Dann rechnet die App die Summen aus. Bei Stundenlohn zählen Urlaub und Krankheit mit dem Stundenlohn, außer Sie tragen dort einen eigenen Satz ein. Bei Gehalt genügen die Tage im Kalender. Bei Krankheit bitte nur die Tage, nie eine Diagnose.",
           "monthFrom": "abrechnungsmonat",
           "masterData": "lohnarten"
         }

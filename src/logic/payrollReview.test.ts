@@ -5,11 +5,14 @@ import type { FieldDefinition, FieldValue } from './model';
 import { normalizeFieldValue } from './normalize';
 import {
   calendarToTable,
+  cellWay,
   columnInUse,
+  draftCells,
   draftOf,
   lateValuesOnly,
   tapsOnly,
   unreadableEntry,
+  usualRateOf,
   type DraftRow,
 } from './payrollDraft';
 import { payrollText } from './payrollGrid';
@@ -183,4 +186,80 @@ it('reads holiday money of an old list as an amount', () => {
     'urlaubslohn',
     'krankheitslohn',
   ]);
+});
+
+// Tobias 2026-12-26: „den Stundenlohn von Lohnart 1000 oder einen eigenen zu erfassenden“.
+describe('a rate of its own for sickness', () => {
+  const sick = (own: object) =>
+    stored([{ ...MAX, cells: { krankheitslohn: '4' }, rates: { c2: '15', ...own } }]);
+
+  it('is shown beside the hours; who has none is paid the usual one', () => {
+    expect(payrollText(sick({}))).not.toContain('Krankheitslohn: 15,00');
+    expect(payrollText(sick({ krankheitslohn: '16,5' }))).toContain(
+      'Krankheitslohn: 4,00 Std.; Krankheitslohn: 16,50 € je Std.',
+    );
+    const both = stored([
+      { ...MAX, cells: { krankheitslohn: '4' }, rates: { c2: '15', krankheitslohn: '16,5' } },
+      { ...MAX, rowId: 'r2', name: 'Erika', cells: { krankheitslohn: '4' } },
+    ]);
+    expect(payrollText(both)).toContain('Krankheitslohn: 15,00 € je Std. (wie Stundenlohn)');
+  });
+
+  it('stays for the next month and says when it changed', () => {
+    const [max] = readPayroll(nextMonthPayroll(sick({ krankheitslohn: '16,5' }))).rows;
+    expect(max).toMatchObject({ rates: { c2: '15.00', krankheitslohn: '16.50' }, cells: {} });
+    const rates = { c2: '15', krankheitslohn: '17' };
+    expect(payrollText(stored([{ ...max, rates }]))).toContain(
+      '17,00 € je Std. (geändert, bisher 16,50 €)',
+    );
+  });
+
+  it('is proposed in its box as the usual rate, never beside a salary', () => {
+    const { columns, rows } = draftOf(
+      readPayroll(stored([MAX, { ...TOBIAS, rowId: 'r2', rates: { c2: '15' } }])),
+    );
+    const box = draftCells(columns).find(
+      ({ kind, id }) => kind === 'rate' && id === 'krankheitslohn',
+    );
+    if (!box || !rows[0] || !rows[1]) throw new Error('no box');
+    expect(usualRateOf(columns, rows[0], box)).toEqual({ rate: '15,00', label: 'Stundenlohn' });
+    expect(usualRateOf(columns, rows[1], box)).toBeUndefined();
+  });
+
+  it('lacking any rate, the hours lost are named', () => {
+    const value = stored([{ ...MAX, cells: { krankheitslohn: '4' }, rates: {} }]);
+    expect(payrollHints(field, value, '2026-11').map(({ id }) => id)).toContain(
+      'payrollRate:lohntabelle',
+    );
+  });
+});
+
+// Tobias 2026-12-26: „Bei Gehaltsempfängern erfassen wir nur die Tage im Kalender ohne Lohnart“.
+describe('a person with a salary', () => {
+  const ways = (row: object) => {
+    const { columns, rows } = draftOf(readPayroll(stored([row])));
+    const [first] = rows;
+    if (!first) throw new Error('no row');
+    const lost = ['urlaub', 'urlaubslohn', 'krank', 'krankheitslohn'];
+    return draftCells(columns)
+      .filter(({ id }) => lost.includes(id))
+      .map((cell) => cellWay(columns, first, cell));
+  };
+
+  it('enters absence in the calendar only, without a wage type', () => {
+    expect(ways(TOBIAS)).toEqual(['calendar', 'none', 'none', 'calendar', 'none', 'none']);
+    expect(ways(MAX)).toEqual(Array(6).fill('type'));
+  });
+
+  it('can still change what stands there', () => {
+    const cells = { c1: '1500', krank: '2', krankheitslohn: '8' };
+    expect(ways({ ...TOBIAS, cells })).toEqual([
+      'calendar',
+      'none',
+      'none',
+      'type',
+      'type',
+      'none',
+    ]);
+  });
 });

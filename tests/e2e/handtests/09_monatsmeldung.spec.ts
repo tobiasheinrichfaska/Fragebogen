@@ -259,8 +259,14 @@ test('the calendar gives the sums; going back to typing asks and keeps them', as
   await day('03.11.2026').getByRole('button', { name: 'weiterer Eintrag' }).click();
   await day('03.11.2026').getByRole('combobox').nth(1).selectOption({ label: 'krank' });
   await day('03.11.2026').getByRole('textbox').nth(1).fill('4');
+  // Sickness is paid like wage type 1000 unless a rate of its own is entered (Tobias 2026-12-26).
+  const own = app.getByLabel('Krankheitslohn, € je Std.');
+  await expect(own).toHaveAttribute('placeholder', '15');
+  await own.fill('16,50');
   await press(app, 'Fertig');
   await expect.poll(() => heading(app)).toBe(QUESTION);
+  await expect(at(app, 1, 'satz/krankheitslohn')).toHaveValue('16,50');
+  await expect(at(app, 1, 'satz/urlaubslohn')).toHaveAttribute('placeholder', '15');
   // A sum is no box: „bearbeiten“ opens the calendar again.
   const sum = (column: string) => app.locator(`button[data-column="amount-${column}"]`);
   await expect(sum('c2')).toContainText('12,00');
@@ -277,6 +283,27 @@ test('the calendar gives the sums; going back to typing asks and keeps them', as
   await press(app, 'Kalender leeren');
   await expect.poll(() => heading(app)).toBe(QUESTION);
   await expect(at(app, 1, 'wert/c2')).toHaveValue('12,00');
+  await expectQuiet(page, found);
+});
+
+test('with a salary only days count, tapped in the calendar', async ({ page }) => {
+  const { found, app } = await openTestApp(page);
+  await toTable(app);
+  await at(app, 1, 'name').fill('Tobias');
+  await expect(at(app, 1, 'wert/krank')).toBeVisible();
+  await at(app, 1, 'wert/c1').fill('1500');
+  // No hours, no rate and no typed days: absence has no wage type here.
+  for (const what of ['wert/krank', 'wert/krankheitslohn', 'satz/krankheitslohn']) {
+    await expect(at(app, 1, what)).toHaveCount(0);
+  }
+  await app.locator('button[data-column="amount-krank"]').click();
+  await expect.poll(() => heading(app)).toBe('Kalender: Tobias, November 2026');
+  await expect(app.locator('.payroll-calendar input')).toHaveCount(0);
+  const day = app.getByRole('button', { name: /^05\.11\.2026: / });
+  for (let i = 0; i < 3; i++) await day.click();
+  await expect(day).toHaveAccessibleName('05.11.2026: krank');
+  await press(app, 'Fertig');
+  await expect(app.locator('button[data-column="amount-krank"]')).toContainText('1');
   await expectQuiet(page, found);
 });
 

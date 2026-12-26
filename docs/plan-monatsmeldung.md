@@ -14,6 +14,10 @@ Testbereich; offen ist die Importdatei. Ersetzt die Seiten „Mitarbeitende“, 
   Die Summe steht in der Tabelle, dort nicht änderbar, nur über „bearbeiten“ (öffnet den Kalender).
 - **Urlaub und Krankheit:** eigene Spalten, ebenfalls mit dem Kalender verknüpft. Bei Gehalt je eine
   Spalte (Tage). Bei Stundenlohn daneben eine Spalte für den Krankheitslohn, mit eigener Lohnart.
+- **Satz bei Urlaub und Krankheit** (Tobias, 26.12.2026): der Stundenlohn der Lohnart 1000 (gibt es die Nummer
+  nicht, der ersten Stundenspalte) oder ein eigener Satz, einzutragen in der Tabelle oder im Kalender. Er bleibt
+  für den nächsten Monat stehen und sagt dann „unverändert“ oder „geändert, bisher …“.
+- **Gehalt:** Urlaub und Krankheit nur als Tage im Kalender, ohne Lohnart, Stunden und Satz.
 - **Lohnarten:** Die Kanzlei gibt sie je Mandant im Stammdaten-Link vor; der Arbeitgeber kann
   Spalten ergänzen, auch ohne Nummer.
 - **Vergleich mit dem Vormonat:** Bei Gehalt und Stundensatz, die im Lohnprogramm hinterlegt sind, steht
@@ -38,7 +42,7 @@ Testbereich; offen ist die Importdatei. Ersetzt die Seiten „Mitarbeitende“, 
 - **Nachträge für den Vormonat:** eine zweite, gleich aufgebaute Tabelle hinter einer Ja/Nein-Frage.
 - **Handy:** je Person eine Karte mit den Lohnarten untereinander statt der breiten Tabelle.
 - **PDF:** die Tabelle im Querformat, der Kalender je Person darunter, die Namen auf jeder Seite.
-- **Gesamtbrutto:** nur aus den Werten der Meldung. Stunden mal Stundensatz, auch bei Urlaub und Krankheit;
+- **Gesamtbrutto:** nur aus den Werten der Meldung. Stunden mal Stundensatz;
   Zuschläge mit dem Prozentsatz, den ihre Bezeichnung nennt („Nachtzuschlag 25 %“). Was keinen Betrag hat,
   steht als „nicht enthalten“ darunter.
 - **Grenze:** Die Meldung ist keine Arbeitszeitaufzeichnung (§ 17 MiLoG: Beginn, Ende und Dauer).
