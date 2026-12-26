@@ -54,7 +54,6 @@
       "role": "arbeitgeber",
       "answers": {
         "agFirma": "Beispiel Bau GmbH",
-        "agBetriebsnummer": "12345671",
         "agFamilienname": "Musterfrau",
         "agVorname": "Erika",
         "agVertragsbeginnAbweichend": false,

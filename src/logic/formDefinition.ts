@@ -28,6 +28,7 @@ import {
   type FormDefinition,
   type FormValidity,
   type InfoBlock,
+  type JointPage,
   type MasterDataCase,
   type MatchKey,
   type RoleCondition,
@@ -100,6 +101,8 @@ export const FORM_KEYS = [
   'exclusions',
   'derivations',
   'commonCases',
+  'jointPages',
+  'startsWith',
 ] as const;
 
 /** Local wall time of the last revision, e.g. 2026-11-04T17:20. */
@@ -131,12 +134,14 @@ export const INFO_BLOCK_KEYS = [
   'role',
   'title',
   'text',
+  'sheet',
   'asOf',
   'acknowledgement',
   'explainer',
   'showIf',
   'because',
 ] as const;
+export const JOINT_PAGE_KEYS = ['id', 'title', 'help', 'fields'] as const;
 export const PAGE_KEYS = ['id', 'question', 'help', 'columns'] as const;
 export const MASTER_DATA_CASE_KEYS = ['key', 'label', 'when', 'options'] as const;
 export const QUICK_ANSWER_KEYS = ['label', 'value'] as const;
@@ -213,6 +218,12 @@ function decodeForm(d: Decoder, raw: unknown, path: string): FormDefinition | un
     o.commonCases === undefined
       ? undefined
       : decodeCommonCases(d, o.commonCases, `${path}.commonCases`);
+  const jointPages =
+    o.jointPages === undefined
+      ? undefined
+      : d.array(o.jointPages, `${path}.jointPages`, (v, p) => decodeJointPage(d, v, p), 1);
+  const startsWith =
+    o.startsWith === undefined ? undefined : d.string(o.startsWith, `${path}.startsWith`, ID);
   const limits =
     o.limits === undefined
       ? undefined
@@ -253,7 +264,20 @@ function decodeForm(d: Decoder, raw: unknown, path: string): FormDefinition | un
     ...(exclusions === undefined ? {} : { exclusions }),
     ...(derivations === undefined ? {} : { derivations }),
     ...(commonCases === undefined ? {} : { commonCases }),
+    ...(jointPages === undefined ? {} : { jointPages }),
+    ...(startsWith === undefined ? {} : { startsWith }),
   };
+}
+
+function decodeJointPage(d: Decoder, raw: unknown, path: string): JointPage | undefined {
+  const o = d.object(raw, path, JOINT_PAGE_KEYS);
+  if (!o) return undefined;
+  const id = d.string(o.id, `${path}.id`, ID);
+  const title = d.string(o.title, `${path}.title`);
+  const help = o.help === undefined ? undefined : d.string(o.help, `${path}.help`);
+  const fields = d.array(o.fields, `${path}.fields`, (v, p) => d.string(v, p, ID), 2);
+  if (id === undefined || title === undefined || fields === undefined) return undefined;
+  return { id, title, ...(help === undefined ? {} : { help }), fields };
 }
 
 function decodeHintTest(d: Decoder, raw: unknown, path: string): CheckHint['test'] {
@@ -468,6 +492,8 @@ export const FIELD_KEYS = [
   'masterData',
   'masterDataCases',
   'rowLabel',
+  'personal',
+  'handout',
   'carryOver',
   'carryRowsIf',
   'quickAnswers',
@@ -577,6 +603,13 @@ function decodeField(d: Decoder, raw: unknown, path: string): FieldDefinition | 
           1,
         );
   const rowLabel = o.rowLabel === undefined ? undefined : d.string(o.rowLabel, `${path}.rowLabel`);
+  const personal =
+    o.personal === undefined
+      ? undefined
+      : o.personal === true
+        ? o.personal
+        : d.report(`${path}.personal`, 'expected true');
+  const handout = o.handout === undefined ? undefined : d.string(o.handout, `${path}.handout`, ID);
   const carryOver =
     o.carryOver === undefined
       ? undefined
@@ -677,6 +710,8 @@ function decodeField(d: Decoder, raw: unknown, path: string): FieldDefinition | 
     ...(masterData === undefined ? {} : { masterData }),
     ...(masterDataCases === undefined ? {} : { masterDataCases }),
     ...(rowLabel === undefined ? {} : { rowLabel }),
+    ...(personal === undefined ? {} : { personal }),
+    ...(handout === undefined ? {} : { handout }),
     ...(carryOver === undefined ? {} : { carryOver }),
     ...(carryRowsIf === undefined ? {} : { carryRowsIf }),
     ...(quickAnswers === undefined ? {} : { quickAnswers }),
@@ -880,11 +915,13 @@ function decodeInfoBlock(d: Decoder, raw: unknown, path: string): InfoBlock | un
   const showIf =
     o.showIf === undefined ? undefined : decodeCondition(d, o.showIf, `${path}.showIf`, 0);
   const because = o.because === undefined ? undefined : d.string(o.because, `${path}.because`);
+  const sheet = o.sheet === undefined ? undefined : d.string(o.sheet, `${path}.sheet`);
   return {
     id,
     role,
     title,
     text,
+    ...(sheet === undefined ? {} : { sheet }),
     asOf,
     acknowledgement,
     ...(explainer === undefined ? {} : { explainer }),
@@ -1746,6 +1783,69 @@ function interviewOrder({ definition, report }: CheckContext): void {
 }
 
 /**
+ * A joint page (`jointPages`) opens complete and stays as it is: preselected yes/no and choice questions
+ * of one role, always asked, one after the other in one section; no question on two pages.
+ */
+function jointPages({ definition, fields, report }: CheckContext): void {
+  const ids = new Set<string>();
+  const placed = new Set<FieldId>();
+  definition.jointPages?.forEach((page, p) => {
+    const path = `$.jointPages[${p}]`;
+    if (ids.has(page.id)) report(`${path}.id`, `duplicate page "${page.id}"`);
+    ids.add(page.id);
+    page.fields.forEach((id, f) => {
+      const at = `${path}.fields[${f}]`;
+      const field = fields.get(id)?.field;
+      if (!field) return report(at, `unknown field "${id}"`);
+      if (placed.has(id)) report(at, `"${id}" is on a joint page already`);
+      placed.add(id);
+      if (field.type !== 'boolean' && field.type !== 'choice') {
+        report(at, `"${id}" must be a yes/no or choice field`);
+      } else if (field.optionsFrom !== undefined) {
+        report(at, `"${id}" takes its options from a list: a page of its own`);
+      }
+      if (field.initial === undefined) report(at, `"${id}" needs a preselection (initial)`);
+      if (field.showIf !== undefined || field.fromRole !== undefined) {
+        report(at, `"${id}" must always be asked (no showIf, no fromRole)`);
+      }
+    });
+    const inOneRow = definition.sections.some((section) => {
+      const order = section.fields.map((field) => field.id);
+      const start = order.indexOf(page.fields[0] ?? '');
+      return start >= 0 && page.fields.every((id, f) => order[start + f] === id);
+    });
+    if (!inOneRow) report(`${path}.fields`, 'must follow each other in one section, in form order');
+    if (new Set(page.fields.map((id) => fields.get(id)?.field.role)).size > 1) {
+      report(`${path}.fields`, 'must belong to one role');
+    }
+  });
+}
+
+/** The role recommended to begin takes part in every questionnaire and is no mere preselection. */
+function startingRole({ definition, report }: CheckContext): void {
+  if (definition.startsWith === undefined) return;
+  const role = definition.roles.find((one) => one.id === definition.startsWith);
+  if (!role) report('$.startsWith', `unknown role "${definition.startsWith}"`);
+  else if (role.requiredIf !== undefined || role.prefills === true) {
+    report('$.startsWith', `"${role.id}" does not take part in every questionnaire`);
+  }
+}
+
+/** A sheet to hand out is a notice another role confirms (`handout`). */
+function handouts({ definition, report }: CheckContext): void {
+  definition.sections.forEach((section, s) => {
+    section.fields.forEach((field, f) => {
+      if (field.handout === undefined) return;
+      const path = `$.sections[${s}].fields[${f}].handout`;
+      const block = definition.infoBlocks.find((one) => one.id === field.handout);
+      if (!block) report(path, `unknown notice "${field.handout}"`);
+      else if (block.role === field.role) report(path, 'the notice must be for another role');
+      else if (block.sheet === undefined) report(path, `"${block.id}" has no text for a sheet`);
+    });
+  });
+}
+
+/**
  * A master-data key names one top-level single-value field per form. Cases name their key by a
  * condition over earlier fields of the same role (the link is filled in form order) and may narrow
  * a choice to the answers that fit the case.
@@ -2111,6 +2211,9 @@ const DEFINITION_RULES: readonly DefinitionRule[] = [
   masterDataKeys,
   partLinks,
   interviewOrder,
+  jointPages,
+  startingRole,
+  handouts,
   checkHintRules,
   placeholders,
   fromRoleFields,

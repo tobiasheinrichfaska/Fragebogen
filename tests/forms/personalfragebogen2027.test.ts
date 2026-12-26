@@ -394,6 +394,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
     ['1.1.0', form110],
     ['1.4.0', formVersion('personalfragebogen', '1.4.0')],
     ['1.5.0', formVersion('personalfragebogen', '1.5.0')],
+    ['1.6.0', formVersion('personalfragebogen', '1.6.0')],
   ])(
     'is passed to every JAEG test of %s, in hints, proposals and exclusions alike',
     (version, form) => {

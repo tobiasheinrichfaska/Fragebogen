@@ -24,6 +24,7 @@ import { definitionHash, registryOf, type RegisteredForm } from '../../src/logic
 import { sha256Hex } from '../../src/logic/hash';
 import type * as PdfReader from '../../src/io/pdfReader';
 import { writeQuestionnairePdf } from '../../src/io/pdfWriter';
+import { writeNoticePdf } from '../../src/io/noticePdf';
 import { writeSheetPdf } from '../../src/io/sheetPdf';
 import { encodeDataLines } from '../../src/logic/dataPages';
 import { buildLugImport, neededInputs } from '../../src/logic/lugImport';
@@ -450,9 +451,30 @@ describe('the PDF of a crafted file', () => {
   );
 
   it(
+    'of a notice sheet and names as long as a file may hold',
+    async () => {
+      const ms = await drawn(() =>
+        writeNoticePdf(
+          {
+            title: 'Titel '.repeat(200),
+            text: 'Ein Satz über den Ausweis.\n'.repeat(2_000),
+            employer: 'F'.repeat(30_000),
+            person: 'Erika '.repeat(5_000),
+            questionnaireId: QUESTIONNAIRE,
+            created: ARRIVAL,
+          },
+          FONTS,
+        ),
+      );
+      expect(ms).toBeLessThan(BUDGET_MS * SLOWNESS * 5);
+    },
+    TIMEOUT,
+  );
+
+  it(
     'of a real form with full tables and odd answers',
     async () => {
-      const form = formVersion('personalfragebogen', '1.5.0');
+      const form = formVersion('personalfragebogen', '1.6.0');
       const { sealed } = seal(form, fullTables(form.definition, seeded(5)));
       expect(await written(sealed, form)).toBeLessThan(BUDGET_MS * SLOWNESS * 10);
       expect(await sheet(sealed, form)).toBeLessThan(BUDGET_MS * SLOWNESS * 5);
@@ -646,7 +668,9 @@ const WITHOUT_FILE: Readonly<Record<string, readonly string[]>> = {
     'userAgent:platformFromUserAgent',
   ],
   'the ways a file comes in and the PDFs: run by the groups above': [
+    'fileNames:noticeFileName',
     'fileNames:sheetFileName',
+    'pdfActions:createNoticePdf',
     'pdfActions:createPdf',
     'pdfActions:createSheetPdf',
     'pdfActions:fromTransferLink',

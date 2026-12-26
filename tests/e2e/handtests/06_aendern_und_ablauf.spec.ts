@@ -11,8 +11,11 @@ import {
   expectQuiet,
   formFields,
   heading,
+  holdsAnswer,
+  jointQuestion,
   openApp,
   openTestApp,
+  passJointPage,
   pdfPages,
   TEST_APP,
   toOverview,
@@ -96,8 +99,10 @@ async function walk(
     if (current === 'Zusammenfassung') return seen;
     const field = fieldOf(current);
     if (options.stopAt !== undefined && field?.id === options.stopAt) return seen;
+    if (options.stopAt && (await jointQuestion(app, options.stopAt).count()) > 0) return seen;
     seen.push(current);
     await options.onStep?.(current, field);
+    if (await passJointPage(app, FIELDS, answers)) continue;
     if (!field) {
       await app.locator('.card input[type=checkbox]').first().check();
       await primary(app).click();
@@ -105,7 +110,7 @@ async function walk(
       const value = answers[field.id];
       if (value === undefined || value === '') {
         const skip = button(app, 'Vorerst überspringen');
-        if (await skip.isVisible()) await skip.click();
+        if ((await skip.isVisible()) && !(await holdsAnswer(app))) await skip.click();
         else await primary(app).click();
       } else if (field.type === 'choice') {
         await radio(app, option(field.id, value)).click();
@@ -210,7 +215,6 @@ async function openInNewTab(page: Page, link: string) {
 // Fictitious data only.
 const EMPLOYER: Readonly<Record<string, string>> = {
   agFirma: 'Beispiel Bau GmbH',
-  agBetriebsnummer: '12345671',
   agFamilienname: 'Musterfrau',
   agVorname: 'Erika',
   agBeschaeftigungsbeginn: '02.11.2026',
@@ -234,7 +238,6 @@ const EMPLOYER: Readonly<Record<string, string>> = {
 };
 const EMPLOYER_MINIJOB: Readonly<Record<string, string>> = {
   ...EMPLOYER,
-  agSteuernummer: '93815/08152',
   agMonatsentgelt: '500,00',
   agBeschaeftigungsart: 'minijob',
   agBesteuerung: 'pauschal2',
@@ -347,10 +350,13 @@ test('MT-50: an answer changed from the summary leads back to it, through the ne
   await expect(radio(app, 'Nein')).toHaveAttribute('aria-checked', 'false');
   expect(await heading(app)).toBe(relatives);
   await expect(button(app, 'Auswahl aufheben')).toHaveCount(0);
-  // A required answer can only be replaced, never taken back.
+  // A required answer can be taken back too (Tobias 2026-12-26); it is missing then.
   expect(await step(app, back(app))).toBe(question('pkvAusland'));
   await expect(radio(app, 'Nein')).toHaveAttribute('aria-checked', 'true');
-  await expect(button(app, 'Auswahl aufheben')).toHaveCount(0);
+  await button(app, 'Auswahl aufheben').click();
+  await expect(radio(app, 'Nein')).toHaveAttribute('aria-checked', 'false');
+  await expect(button(app, 'Weiter')).toBeDisabled();
+  await expect(button(app, 'Vorerst überspringen')).toBeVisible();
   await expectQuiet(page, found);
 });
 
@@ -909,10 +915,12 @@ test('MT-58: firm attributes travel in the master-data link and open their per-p
   await button(opened.app, 'Ich bin: Arbeitgeber').click();
   await walk(opened.app, {}, { stopAt: 'agLandwirtschaft' });
   // The link replaces the preset "Nein".
-  await expect(radio(opened.app, 'Ja')).toHaveAttribute('aria-checked', 'true');
-  await expect(opened.app).toContainText('Vorbelegt aus Ihrem Stammdaten-Link – bitte prüfen.');
-  await walk(opened.app, {}, { stopAt: 'agBetriebsart' });
-  await expect(radio(opened.app, option('agBetriebsart', 'werkstatt'))).toHaveAttribute(
+  const farm = jointQuestion(opened.app, 'agLandwirtschaft');
+  await expect(radio(farm, 'Ja')).toHaveAttribute('aria-checked', 'true');
+  await expect(farm).toContainText('Vorbelegt aus Ihrem Stammdaten-Link.');
+  // On the same page.
+  const kind = jointQuestion(opened.app, 'agBetriebsart');
+  await expect(radio(kind, option('agBetriebsart', 'werkstatt'))).toHaveAttribute(
     'aria-checked',
     'true',
   );
@@ -947,13 +955,18 @@ test('MT-99: the master-data link page shows one form’s data and names what it
   expect(groups).toContain('Angaben des Arbeitgebers');
   expect(groups.filter((group) => group.includes('('))).toEqual([]);
   await form.locator('#master-firma').fill('Beispiel Gastro GmbH');
+  // What the Kanzlei has of every firm is no longer asked (Tobias 2026-12-26): only the Sofortmeldung does.
+  await expect(form.locator('#master-betriebsnummer')).toHaveCount(0);
+  await expect(form.locator('#master-steuernummer')).toHaveCount(0);
+  await opens.selectOption('sofortmeldung');
   await form.locator('#master-betriebsnummer').fill('1234 567X');
   await expect(
-    masterEntry(form, question('agBetriebsnummer')).locator('.field-error'),
+    masterEntry(form, 'Wie lautet die Betriebsnummer?').locator('.field-error'),
   ).toBeVisible();
   await expect(form).toContainText('Bitte erst die markierten Angaben berichtigen.');
   await expect(linkOf(form)).toHaveCount(0);
   await form.locator('#master-betriebsnummer').fill('1234 5671');
+  await opens.selectOption('personalfragebogen');
   await expect(linkOf(form)).toBeVisible();
   await expect(form).toContainText(/\d+ von 8\.000 Zeichen/);
 
@@ -987,19 +1000,9 @@ test('MT-99: the master-data link page shows one form’s data and names what it
   await radio(kind, option('agBetriebsart', 'keine')).click();
   await radio(sea, 'Nein').click();
   await expect(effects).toHaveCount(0);
-  // The Kassen are only asked after a „Ja“; left empty, that question keeps its preselected „Nein“.
   await expect(masterEntry(form, question('agSozialkasse'))).toContainText(
     'Nicht im Link – im Fragebogen gilt die Vorbelegung „Nein“.',
   );
-  const soka = masterEntry(form, question('agSozialkassen')).getByLabel(
-    option('agSozialkassen', 'sokaBau'),
-  );
-  await soka.check();
-  await expect(effects).toContainText(
-    `Die Angabe zu „${question('agSozialkassen')}“ wird nur eingetragen, wenn bei „${question('agSozialkasse')}“ „Ja“ gewählt ist.`,
-  );
-  await radio(masterEntry(form, question('agSozialkasse')), 'Ja').click();
-  await expect(effects).toHaveCount(0);
 
   await opens.selectOption('sepa-mandat');
   await expect(form.locator('#master-firma')).toHaveCount(0);
@@ -1009,7 +1012,6 @@ test('MT-99: the master-data link page shows one form’s data and names what it
   await expect(linkOf(form)).toHaveValue(/#stammdaten=1&formular=sepa-mandat$/);
   await opens.selectOption('personalfragebogen');
   await expect(form.locator('#master-firma')).toHaveValue('Beispiel Gastro GmbH');
-  await expect(form.locator('#master-betriebsnummer')).toHaveValue('1234 5671');
   await expect(radio(minijob, option('agBesteuerung', 'pauschal2'))).toHaveAttribute(
     'aria-checked',
     'true',
@@ -1185,14 +1187,13 @@ test('MT-100: the wage tax rules of the link are preset with the question, until
     {
       stopAt: 'agBeschaeftigungsart',
       onStep: async (_, field) => {
-        if (field?.id === 'agFirma' || field?.id === 'agBetriebsnummer') {
+        if (field?.id === 'agFirma') {
           values.set(field.id, await app.locator('.question input').first().inputValue());
         }
       },
     },
   );
   expect(values.get('agFirma')).toBe('Beispiel Gastro GmbH');
-  expect(values.get('agBetriebsnummer')?.replace(/\s/g, '')).toBe('12345671');
 
   const kind = question('agBeschaeftigungsart');
   const tax = question('agBesteuerung');
@@ -1263,15 +1264,9 @@ test('MT-101: the link for next time keeps the other forms’ data; a link of an
   });
   const text = (await next.locator('p.muted').first().textContent()) ?? '';
   const named = /diese Angaben sind dann schon eingetragen: (.*?)\./.exec(text)?.[1]?.split(', ');
-  expect(named).toEqual(
-    expect.arrayContaining([
-      'Firma des Arbeitgebers',
-      'Betriebsnummer des Arbeitgebers',
-      'Privathaushalt',
-    ]),
-  );
-  // The four rules for Minijobs and short-term jobs (not applied yet) and the other forms' key.
-  expect(text).toContain('Weitere 5 Angaben aus Ihrem bisherigen Link bleiben erhalten.');
+  expect(named).toEqual(expect.arrayContaining(['Firma des Arbeitgebers', 'Privathaushalt']));
+  // The four rules for Minijobs and short-term jobs (not applied yet) and two keys of other forms.
+  expect(text).toContain('Weitere 6 Angaben aus Ihrem bisherigen Link bleiben erhalten.');
   const link = await next.getByLabel('Stammdaten-Link').inputValue();
   const params = new URLSearchParams(fragmentOf(link).slice(1));
   expect(params.get('lohnsteuerMinijob')).toBe('pauschal2');
@@ -1286,7 +1281,10 @@ test('MT-101: the link for next time keeps the other forms’ data; a link of an
       ...(field.masterDataCases ?? []).map((c) => c.key),
     ]),
   ]);
-  expect([...params.keys()].filter((key) => !masterKeys.has(key))).toEqual(['mandantennummer']);
+  expect([...params.keys()].filter((key) => !masterKeys.has(key)).sort()).toEqual([
+    'betriebsnummer',
+    'mandantennummer',
+  ]);
 
   // The link of another version, typed into the address bar of this tab: the app starts anew
   // (a link the app followed has left the address bar, audit 2026-11-18).
@@ -1439,9 +1437,11 @@ test('MT-86: phone and e-mail are checked, a Minijob with private insurance asks
   await button(app, 'Unterbrechen – zur Übersicht (Angaben bleiben erhalten)').click();
   await button(app, 'Ich bin: Arbeitgeber').click();
   await walk(app, EMPLOYER, { stopAt: 'agAuslandSvBetrieb' });
-  await expect(radio(app, 'Nein')).toHaveAttribute('aria-checked', 'true');
+  await expect(radio(jointQuestion(app, 'agAuslandSvBetrieb'), 'Nein')).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
   const rest = await walk(app, EMPLOYER);
-  expect(rest.filter((text) => text === question('agAuslandSvBetrieb'))).toHaveLength(1);
   expect(rest).not.toContain(question('agSvAusland'));
   expect(await app.getByLabel('Stammdaten-Link').inputValue()).toContain('auslandSv=nein');
   await change(app, 'Beschäftigte mit Sozialversicherung in einem anderen Staat');
@@ -1452,7 +1452,7 @@ test('MT-86: phone and e-mail are checked, a Minijob with private insurance asks
     agSvAuslandA1: 'Ja',
   });
   expect(abroad).toEqual([
-    question('agAuslandSvBetrieb'),
+    'Trifft etwas davon auf Ihren Betrieb zu?',
     question('agSvAusland'),
     question('agSvAuslandStaat'),
     question('agSvAuslandA1'),

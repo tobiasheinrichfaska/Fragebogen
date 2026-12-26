@@ -1024,29 +1024,32 @@ test('„PDF erstellen“ is locked while the PDF is written and keeps the focus
   await expectQuiet(page, found);
 });
 
-/** The employer's part of the Personalfragebogen, opened at the question of `fieldId`. */
-async function employerAt(app: Locator, fieldId: string): Promise<void> {
-  await press(app, 'Ich bin: Arbeitgeber');
-  await answerUntil(app, formFields('personalfragebogen', false), {}, fieldId);
+// Named in the question on the birth name.
+const ANSWERED = { familienname: 'Musterfrau' };
+/** The person's part of the Personalfragebogen, opened at the question of `fieldId`. */
+async function personAt(app: Locator, fieldId: string): Promise<void> {
+  await press(app, 'Ich bin: Beschäftigte Person');
+  await answerUntil(app, formFields('personalfragebogen', false), ANSWERED, fieldId);
 }
-const FARM = /^Ist der Betrieb ein landwirtschaftlicher Betrieb/;
-const SOZIALKASSE = /^Nimmt Ihr Betrieb an einem Sozialkassenverfahren teil/;
+// Two preselected questions in a row, each on a page of its own.
+const RENTE = /^Beziehen Sie eine Rente/;
+const PENSION = /^Beziehen Sie, wenn diese Beschäftigung beginnt, eine Pension/;
 
 test('a double click answers one question, never the next one too', async ({ page }) => {
   const { found, app } = await openApp(page, '#stammdaten=1&formular=personalfragebogen');
-  await employerAt(app, 'agLandwirtschaft');
-  await expect.poll(() => heading(app)).toMatch(FARM);
+  await personAt(app, 'bezugRente');
+  await expect.poll(() => heading(app)).toMatch(RENTE);
   // The press of a hand, long enough for the next question to be drawn between the clicks.
   await app.getByRole('radio').last().dblclick({ delay: 80 });
-  await expect.poll(() => heading(app)).toMatch(SOZIALKASSE);
+  await expect.poll(() => heading(app)).toMatch(PENSION);
   await expect(app.locator('.question')).toContainText('Vorbelegt – bitte prüfen.');
   // „Weiter“ too: the preselected question after it is not accepted unseen.
   await app.getByRole('button', { name: 'Zurück' }).click();
-  await expect.poll(() => heading(app)).toMatch(FARM);
+  await expect.poll(() => heading(app)).toMatch(RENTE);
   await app.getByRole('button', { name: 'Weiter', exact: true }).dblclick({ delay: 80 });
-  await expect.poll(() => heading(app)).toMatch(SOZIALKASSE);
+  await expect.poll(() => heading(app)).toMatch(PENSION);
   await app.getByRole('button', { name: 'Weiter', exact: true }).click();
-  await expect.poll(() => heading(app)).not.toMatch(SOZIALKASSE);
+  await expect.poll(() => heading(app)).not.toMatch(PENSION);
   await expectQuiet(page, found);
 });
 
@@ -1075,7 +1078,7 @@ test.describe('on a tablet', () => {
 
   test('a double tap answers one question, never the next one too', async ({ page }) => {
     const { found, app } = await openApp(page, '#stammdaten=1&formular=personalfragebogen');
-    await employerAt(app, 'agLandwirtschaft');
+    await personAt(app, 'bezugRente');
     const button = app.getByRole('radio').last();
     // Tall enough that nothing scrolls: the next question's answers stand at the same place.
     // The page has come to rest, and a tap counts once the question was there for a moment.
@@ -1085,10 +1088,10 @@ test.describe('on a tablet', () => {
     const at = [area.x + area.width / 2, area.y + area.height / 2] as const;
     await page.touchscreen.tap(...at);
     await page.touchscreen.tap(...at);
-    await expect.poll(() => heading(app)).toMatch(SOZIALKASSE);
+    await expect.poll(() => heading(app)).toMatch(PENSION);
     await page.waitForTimeout(400);
     await app.getByRole('radio', { name: 'Nein' }).tap();
-    await expect.poll(() => heading(app)).not.toMatch(SOZIALKASSE);
+    await expect.poll(() => heading(app)).not.toMatch(PENSION);
     await expectQuiet(page, found);
   });
 });
@@ -1789,7 +1792,7 @@ test('Stammdaten-Link: entries the copied link leaves out are still asked for', 
   const opens = form.locator('#master-opens');
   await opens.selectOption('personalfragebogen');
   await form.locator('#master-firma').fill('Beispiel Gastro GmbH');
-  await form.locator('#master-gefahrtarifstelle').fill('100');
+  await form.locator('#master-betriebsstaette').fill('Filiale Nord');
   await opens.selectOption('sofortmeldung');
   await expect(form).toContainText('Nicht in diesem Link, weil sie zu anderen Formularen gehören:');
   await form.getByRole('button', { name: 'Kopieren' }).click();
@@ -1812,7 +1815,7 @@ test('Stammdaten-Link: a link read in replaces typed entries only when agreed', 
   const form = app.locator('div.master-link-form');
   const paste = form.locator('#master-paste');
   const firm = form.locator('#master-firma');
-  const link = '#stammdaten=1&formular=personalfragebogen&betriebsnummer=12345671';
+  const link = '#stammdaten=1&formular=personalfragebogen&betriebsstaette=Filiale';
   await form.locator('#master-opens').selectOption('personalfragebogen');
   await firm.fill('Beispiel Gastro GmbH');
   const asked = refuseQuestions(page);
@@ -1827,7 +1830,7 @@ test('Stammdaten-Link: a link read in replaces typed entries only when agreed', 
   await firm.fill('');
   await press(form, 'Einlesen');
   await expect(form).toContainText('Link eingelesen: 1 Angabe.');
-  await expect(form.locator('#master-betriebsnummer')).toHaveValue('12345671');
+  await expect(form.locator('#master-betriebsstaette')).toHaveValue('Filiale');
   expect(asked).toHaveLength(1);
   await expectQuiet(page, found);
 });

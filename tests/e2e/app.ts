@@ -164,6 +164,39 @@ export function formFields(formId: string, drafts: boolean): FieldInfo[] {
   return form.sections.flatMap((section) => section.fields);
 }
 
+/** Whether the question shown has an answer, e.g. a preselected one: it may be skipped, too (2026-12-26). */
+export async function holdsAnswer(app: Locator): Promise<boolean> {
+  const chosen = app.locator('.question [aria-checked=true], .question input:checked');
+  if ((await chosen.count()) > 0) return true;
+  const typed = app.locator('.question input:not([type=checkbox]), .question textarea').first();
+  return (await typed.count()) > 0 && (await typed.inputValue()) !== '';
+}
+
+/** One question of a page that holds several (`jointPages`). */
+export const jointQuestion = (app: Locator, id: string): Locator =>
+  app.locator('.joint-question').filter({ has: app.page().locator(`#field-${id}-label`) });
+
+/** Several questions on one page: only what differs from the preselection is touched, then „Weiter“. */
+export async function passJointPage(
+  app: Locator,
+  fields: readonly FieldInfo[],
+  answers: Readonly<Record<string, string>>,
+): Promise<boolean> {
+  if (!(await app.locator('.question.joint').isVisible())) return false;
+  const current = await heading(app);
+  for (const row of await app.locator('.joint-question').all()) {
+    const label = (await row.locator('.master-question').getAttribute('id')) ?? '';
+    const field = fields.find((one) => label === `field-${one.id}-label`);
+    const value = field && answers[field.id];
+    if (!value) continue;
+    const text = field.options?.find((option) => option.id === value)?.label ?? value;
+    await row.getByText(text, { exact: true }).click();
+  }
+  await press(app, 'Weiter');
+  await expect.poll(() => heading(app)).not.toBe(current);
+  return true;
+}
+
 /**
  * Answers every step with `answers` (by field id) until the summary or the question of `stopAt`.
  * Notices are confirmed with their check box. A choice is answered by its option id, a yes/no
@@ -187,6 +220,8 @@ export async function answerUntil(
   for (let i = 0; i < 120; i++) {
     const current = await heading(app);
     if (current === 'Zusammenfassung') return;
+    if (stopAt !== undefined && (await jointQuestion(app, stopAt).count()) > 0) return;
+    if (await passJointPage(app, fields, answers)) continue;
     const field = byHeading(current);
     if (stopAt !== undefined && field?.id === stopAt) return;
     if (!field) {
@@ -198,7 +233,7 @@ export async function answerUntil(
       const value = answers[field.id];
       if (value === undefined || value === '') {
         const skip = app.getByRole('button', { name: 'Vorerst überspringen' });
-        if (await skip.isVisible()) await skip.click();
+        if ((await skip.isVisible()) && !(await holdsAnswer(app))) await skip.click();
         else await press(app, 'Weiter');
       } else if (field.type === 'choice') {
         await press(app, field.options?.find((option) => option.id === value)?.label ?? value);

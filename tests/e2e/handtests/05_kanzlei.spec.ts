@@ -235,7 +235,7 @@ test('MT-40: several files of one questionnaire read in at once count once', asy
   await expect(list).toHaveCount(2);
   for (const file of ['weitergabe.pdf', 'vollstaendig.pdf']) {
     await expect(list.filter({ hasText: file })).toContainText(
-      `Personalfragebogen: Angaben für die Sofortmeldung 1.3.0 · Fragebogen ${id}`,
+      `Personalfragebogen: Angaben für die Sofortmeldung ${newestPublished('sofortmeldung').definition.version} · Fragebogen ${id}`,
     );
   }
   const group = card(app, new RegExp(`· ${id}$`));
@@ -902,6 +902,11 @@ const NOW = { local: '2026-11-08T10:00:00.000+01:00', utc: '2026-11-08T09:00:00.
 function ofStartPoint(id: string, form: RegisteredForm, questionnaireId: string) {
   const parsed = parseStartPoint(readJson(join(START_DIR, `${id}.json`)));
   if (!parsed.ok || !isFormStart(parsed.point)) throw new Error('no form start point');
+  // The start point serves the newest version; an older one does not know every question of it.
+  const known = new Set(form.definition.sections.flatMap((s) => s.fields.map((f) => f.id)));
+  for (const part of parsed.point.parts)
+    for (const field of Object.keys(part.answers))
+      if (!known.has(field)) Reflect.deleteProperty(part.answers, field);
   const built = buildStartPoint(parsed.point, form, {
     questionnaireId,
     nonce: () => '0123456789abcdef0123456789abcdef',

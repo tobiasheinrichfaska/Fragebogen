@@ -23,6 +23,7 @@ import {
 import { expectClean, rememberAccess, webAppFile } from '../guards';
 
 const SOFORT = 'Personalfragebogen: Angaben für die Sofortmeldung';
+const SHEET = 'Haben Sie der Person den Hinweis zu den Ausweispapieren auf Papier gegeben?';
 const SUMMARY_LINK = 'Zur Zusammenfassung – alle Angaben ansehen und ändern';
 
 // Fictitious data only.
@@ -34,6 +35,7 @@ const EMPLOYER: Readonly<Record<string, string>> = {
   agVorname: 'Erika',
   agPersonalnummer: '',
   agBeschaeftigungsbeginn: '02.11.2026',
+  agAusweisHinweis: 'ausgehaendigt',
 };
 
 /** Runs `action` and waits until the step changed; returns the new heading. */
@@ -146,7 +148,8 @@ test('MT-11: the employer answers one question per screen, the summary normalise
   expect(await type(app, 'Erika')).toBe('Welche Personalnummer hat die Person?');
   await expect(next).toBeEnabled();
   expect(await tap(app, 'Weiter')).toBe('An welchem Tag beginnt die Beschäftigung?');
-  expect(await type(app, '02.11.2026')).toBe('Zusammenfassung');
+  expect(await type(app, '02.11.2026')).toBe(SHEET);
+  expect(await tap(app, 'Ja, die Person hat ihn erhalten')).toBe('Zusammenfassung');
   const rows = app.locator('.summary-row');
   await expect(rows.getByRole('button', { name: 'ändern' })).toHaveCount(await rows.count());
   await expect(summaryRow(app, 'Betriebsnummer des Arbeitgebers').locator('dd').first()).toHaveText(
@@ -378,7 +381,7 @@ test('MT-12: invalid input is named at the field, the date mask helps typing', a
   await input.pressSequentially('2,11,2026');
   await expect(input).toHaveValue('2.11.2026');
   await expect(mask).toHaveCount(0);
-  expect(await step(app, () => press(app, 'Weiter'))).toBe('Zusammenfassung');
+  expect(await step(app, () => press(app, 'Weiter'))).toBe(SHEET);
   await expectQuiet(page, found);
 });
 
@@ -412,7 +415,7 @@ test('MT-13: notices first, the paper notice may wait, a skipped question waits 
   // The employer chose the branch; the notice lists none.
   for (const branch of BRANCHES)
     await expect(notice.locator('.notice-text')).not.toContainText(branch);
-  await expect(notice).toContainText('Bestätigen Sie erst, wenn Sie ihn erhalten haben');
+  await expect(notice).toContainText('bekommen Sie von ihm dazu noch ein Blatt auf Papier');
   expect(await tap(app, 'Weiter')).toBe('Wie lautet Ihr Familienname?');
 
   await type(app, 'Musterfrau');
@@ -420,9 +423,9 @@ test('MT-13: notices first, the paper notice may wait, a skipped question waits 
   await tap(app, 'Nein');
   await tap(app, 'Ja');
   expect(await type(app, '17.05.1990')).toBe('Sind Sie in Deutschland geboren?');
-  // Preselected counts as an answer: nothing to skip.
+  // Preselected counts as an answer, but it may wait, too (Tobias 2026-12-26).
   await expect(app.getByRole('radio', { name: 'Ja' })).toHaveAttribute('aria-checked', 'true');
-  await expect(app.getByRole('button', { name: 'Vorerst überspringen' })).toHaveCount(0);
+  await expect(app.getByRole('button', { name: 'Vorerst überspringen' })).toBeVisible();
   await tap(app, 'Weiter');
   await type(app, 'Musterstadt');
   await tap(app, 'weiblich');
@@ -466,7 +469,7 @@ test('MT-13: notices first, the paper notice may wait, a skipped question waits 
   expect(
     await step(app, () => missing.getByRole('button', { name: 'ansehen und bestätigen' }).click()),
   ).toBe(paper);
-  await app.getByLabel('Ich habe diesen Hinweis auf Papier erhalten.').check();
+  await app.getByLabel('Ich habe den Hinweis gelesen.').check();
   expect(await tap(app, 'Zurück zur Zusammenfassung')).toBe('Zusammenfassung');
   await expect(missing).toHaveCount(0);
   // The skipped number is voluntary: it does not keep the part from being closed.
@@ -557,7 +560,7 @@ test('MT-15: confirmed notices stay confirmed in the interim file', async ({ pag
   await tap(app, 'Ich bin: Beschäftigte Person');
   await app.getByLabel('Ich habe den Hinweis gelesen.').check();
   await tap(app, 'Weiter');
-  await app.getByLabel('Ich habe diesen Hinweis auf Papier erhalten.').check();
+  await app.getByLabel('Ich habe den Hinweis gelesen.').check();
   await tap(app, 'Weiter');
   expect(await type(app, 'Musterfrau')).toBe('Wie lauten Ihre Vornamen?');
   await tap(app, SUMMARY_LINK);
@@ -758,7 +761,7 @@ test('MT-18: an answer of the old file replaces a differing preselection', async
   ).toBe('Datenschutzhinweis');
   await app.getByLabel('Ich habe den Hinweis gelesen.').check();
   expect(await tap(app, 'Weiter')).toMatch(/^Hinweis: Ausweispapiere mitführen/);
-  await app.getByLabel('Ich habe diesen Hinweis auf Papier erhalten.').check();
+  await app.getByLabel('Ich habe den Hinweis gelesen.').check();
   // The names were taken over from the employer's part, so they are preselections (Part.preset)
   // and do not travel in the old file: they are asked again in the new questionnaire.
   expect(await tap(app, 'Weiter')).toBe('Wie lautet Ihr Familienname?');
@@ -802,7 +805,7 @@ test('MT-19: quick answers move on at once, the postcode is checked in Germany o
   await tap(app, 'Ich bin: Beschäftigte Person');
   await app.getByLabel('Ich habe den Hinweis gelesen.').check();
   await tap(app, 'Weiter');
-  await app.getByLabel('Ich habe diesen Hinweis auf Papier erhalten.').check();
+  await app.getByLabel('Ich habe den Hinweis gelesen.').check();
   await tap(app, 'Weiter');
   await type(app, 'Musterfrau');
   await type(app, 'Erika');

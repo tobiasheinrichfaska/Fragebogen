@@ -24,6 +24,8 @@ import {
   type PdfText,
 } from '../io/pdfReader';
 import { REPLACED_NOTE, writeQuestionnairePdf } from '../io/pdfWriter';
+import { currentPart } from '../logic/questionnaire';
+import { writeNoticePdf } from '../io/noticePdf';
 import { writeSheetPdf, type SheetPdfInput } from '../io/sheetPdf';
 import { readQrCodes } from '../io/qr';
 import { lockAvailable, unlockTransfer } from '../io/transferLock';
@@ -148,6 +150,48 @@ export async function createPdf(
         text: 'Die PDF ließ sich nicht erstellen.',
         detail: [String(error)],
       },
+    };
+  }
+}
+
+/**
+ * The sheet of a notice the active role hands out (`FieldDefinition.handout`), with the firm and the name
+ * as far as they are answered.
+ */
+export async function createNoticePdf(session: Session, noticeId: string): Promise<BannerMessage> {
+  const { questionnaire, form, role } = session;
+  const notice = form.definition.infoBlocks.find((block) => block.id === noticeId);
+  const data = role === undefined ? undefined : currentPart(questionnaire, role)?.data;
+  const typed = (id: string) => {
+    const value = data?.[id];
+    return typeof value === 'string' && value !== '' ? value : undefined;
+  };
+  try {
+    if (notice?.sheet === undefined) throw new Error(`no sheet for ${noticeId}`);
+    const now = deviceNow();
+    const result = await writeNoticePdf(
+      {
+        title: notice.title,
+        text: notice.sheet,
+        employer: typed('agFirma'),
+        person:
+          [typed('agVorname'), typed('agFamilienname')].filter(Boolean).join(' ') || undefined,
+        questionnaireId: questionnaire.questionnaireId,
+        created: { local: now.local, utc: now.utc },
+      },
+      { sans: dataUrlBytes(sansUrl), bold: dataUrlBytes(boldUrl), mono: dataUrlBytes(monoUrl) },
+    );
+    return {
+      file: handOut(result.fileName, result.bytes, 'application/pdf'),
+      tone: 'success',
+      text: `Hinweisblatt „${result.fileName}“ erstellt. Bitte ausdrucken und unterschreiben lassen.`,
+      ...(result.replaced ? { detail: [REPLACED_NOTE] } : {}),
+    };
+  } catch (error) {
+    return {
+      tone: 'error',
+      text: 'Das Hinweisblatt ließ sich nicht erstellen.',
+      detail: [String(error)],
     };
   }
 }

@@ -68,6 +68,11 @@ export function fileNameFor(formId: string, questionnaireId: string, kind: FileK
   );
 }
 
+/** A notice to print and sign, e.g. "Hinweisblatt_3f2b8c1e.pdf" — never a name. */
+export function noticeFileName(questionnaireId: string): string {
+  return `${safeFileName(['Hinweisblatt', questionnaireId.slice(0, 8)])}.pdf`;
+}
+
 /** Import file for a payroll program, e.g. "LuG_Stammdaten_10001_42.txt" — numbers, never a name. */
 export function importFileName(target: string, mandant: string, employee: string): string {
   return `${safeFileName([target, 'Stammdaten', mandant, employee || 'neu'])}.txt`;

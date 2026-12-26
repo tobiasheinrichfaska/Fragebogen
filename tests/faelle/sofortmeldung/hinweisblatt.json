@@ -1,0 +1,76 @@
+{
+  "titel": "Sofortmeldung: das Hinweisblatt zu den Ausweispapieren",
+  "herkunft": {
+    "befund": "2026-12-26",
+    "grundlage": "§ 2a Abs. 2 SchwarzArbG: vor dem Arbeitsbeginn nachweislich und schriftlich"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Arbeitgeber": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agFirma": "Beispiel Malerbetrieb",
+        "agBetriebsnummer": "12345671",
+        "agBranche": "bau",
+        "agFamilienname": "Musterfrau",
+        "agVorname": "Erika",
+        "agBeschaeftigungsbeginn": "2026-03-02"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "SM-HB-01",
+      "titel": "Blatt noch nicht ausgehändigt",
+      "sachverhalt": "Der Arbeitgeber kann abschließen, damit die Sofortmeldung nicht aufgehalten wird. Die Kanzlei liest, dass das Blatt noch fehlt.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Arbeitgeber",
+          "antworten": {
+            "agAusweisHinweis": "nochNicht"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["agAusweisHinweis"],
+        "hinweise": {
+          "ausweisHinweisOffen": {
+            "nennt": ["vor dem Arbeitsbeginn"]
+          }
+        }
+      }
+    },
+    {
+      "id": "SM-HB-02",
+      "titel": "Blatt ausgehändigt",
+      "sachverhalt": "Nichts ist offen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Arbeitgeber",
+          "antworten": {
+            "agAusweisHinweis": "ausgehaendigt"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["ausweisHinweisOffen"]
+      }
+    },
+    {
+      "id": "SM-HB-03",
+      "titel": "Frage noch nicht beantwortet",
+      "sachverhalt": "Ohne Antwort kann der Arbeitgeber seinen Teil nicht abschließen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Arbeitgeber"
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agAusweisHinweis"],
+        "fehlend": ["agAusweisHinweis"]
+      }
+    }
+  ]
+}

@@ -34,8 +34,6 @@ const PERSONALFRAGEBOGEN: ReadByPeople = {
   'vertretungUnterschrift[allein,einverstanden]': GUARDIAN,
   vertretung2Name: GUARDIAN,
   agFirma: FIRM,
-  agBetriebsnummer: FIRM,
-  agSteuernummer: FIRM,
   agAenderungWas: 'the change itself is a case of its own; this text says to a person what changes',
   'agArbeitsortBundesland[BW,BY,BE,BB,HB,HH,HE,MV,NI,NW,RP,SL,SN,ST,SH,TH]':
     'no state changes a proposal; the payroll takes church tax and holidays from the Betriebsstätte',
@@ -58,7 +56,6 @@ const PERSONALFRAGEBOGEN: ReadByPeople = {
   agKontoAusgleich:
     'the rules of the working-time account; for the time recording, not the payroll file',
   agArbeitszeitAnderes: 'the hand-over names this model of working time as not written',
-  agTarif: 'which collective agreement holds; pay, holidays and hours are asked themselves',
   agSbBehoerde: 'the proof of the disability, whose degree and dates the hand-over writes',
   agSbAktenzeichen: 'the proof of the disability, whose degree and dates the hand-over writes',
 };
@@ -497,7 +494,6 @@ export const NOT_HANDED_OVER: Readonly<Record<string, NotHandedOver>> = {
       'steuerart',
       'kinder',
       'kinderNichtAbrufbar',
-      'agNummernVorhanden',
       'agFrueherBeschaeftigt',
       'agArbeitsortBundesland',
       'agPrivathaushalt',
@@ -548,8 +544,6 @@ export const NOT_HANDED_OVER: Readonly<Record<string, NotHandedOver>> = {
         'vertretungUnterschrift',
         'vertretung2Name',
         'agFirma',
-        'agBetriebsnummer',
-        'agSteuernummer',
         'agAenderungWas',
         'agSvAuslandStaat',
         'agLeistungslohn',
@@ -564,7 +558,6 @@ export const NOT_HANDED_OVER: Readonly<Record<string, NotHandedOver>> = {
         'agKontoGrenzen',
         'agKontoAusgleich',
         'agArbeitszeitAnderes',
-        'agTarif',
         'agSbBehoerde',
         'agSbAktenzeichen',
       ]),
@@ -572,7 +565,7 @@ export const NOT_HANDED_OVER: Readonly<Record<string, NotHandedOver>> = {
   },
   sofortmeldung: {
     proposal: [],
-    hint: ['deutscheStaatsangehoerigkeit', 'agBetriebsnummerVorhanden'],
+    hint: ['deutscheStaatsangehoerigkeit', 'agBetriebsnummerVorhanden', 'agAusweisHinweis'],
     exclusion: ['agBranche'],
     box: [],
     gate: [
@@ -637,6 +630,8 @@ export const GATES: Readonly<Record<string, ReadByPeople>> = {
 /** What only the newest version reads: the one before is frozen, the way out is its successor. */
 export const PREVIOUS_UNREAD: Readonly<Record<string, readonly string[]>> = {
   'dienstwagen 1.2.0': ['agPauschal15'],
+  // Firm data the Kanzlei has; the next version does not ask for them any more.
+  'personalfragebogen 1.5.0': ['agBetriebsnummer', 'agSteuernummer', 'agTarif'],
 };
 
 /** Contradictions the version before does not name; the newest does. Keyed like above. */

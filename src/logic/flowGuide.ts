@@ -34,6 +34,13 @@ export function organiserOf(definition: FormDefinition): RoleDefinition | undefi
   return roles.find((role) => owners.has(role.id));
 }
 
+/** Who is recommended to begin: the role the form names (`startsWith`), else the organiser. */
+export function firstRoleOf(definition: FormDefinition): RoleDefinition | undefined {
+  return definition.startsWith === undefined
+    ? organiserOf(definition)
+    : definition.roles.find((role) => role.id === definition.startsWith);
+}
+
 /** Whether the organiser is the recipient itself: „Kanzlei (Zahlungsempfänger)“ for „Kanzlei“. */
 export function organiserReceives(definition: FormDefinition): boolean {
   const organiser = organiserOf(definition)?.label ?? '';
@@ -47,17 +54,17 @@ const isSealed = (questionnaire: Questionnaire, role: RoleId): boolean =>
   currentPart(questionnaire, role) !== undefined && !isDraft(questionnaire, role);
 
 /**
- * The roles in the order they take their turn: the organiser first, but what is completed already and
+ * The roles in the order they take their turn: the recommended one first, but what is completed already and
  * then what is begun before the rest (the order is free), a conditional role right after the one that
  * decides it.
  */
 function rolesInTurn(form: RegisteredForm, questionnaire: Questionnaire): RoleDefinition[] {
   const { definition } = form;
-  const organiser = organiserOf(definition);
+  const begins = firstRoleOf(definition);
   const own = definition.roles.filter((role) => !role.requiredIf);
   const recommended = [
-    ...own.filter((role) => role === organiser),
-    ...own.filter((role) => role !== organiser),
+    ...own.filter((role) => role === begins),
+    ...own.filter((role) => role !== begins),
   ];
   const first = [
     ...recommended.filter((role) => isSealed(questionnaire, role.id)),
@@ -215,7 +222,12 @@ export function flowGuide(session: Session, complete: boolean, link: boolean): F
   });
   const notes = [passingOn(link)];
   const begun = definition.roles.some((role) => currentPart(questionnaire, role.id));
-  if (!begun && organiser && organiser.prefills !== true) {
+  const begins = firstRoleOf(definition);
+  if (!begun && begins && organiser && begins !== organiser) {
+    notes.push(
+      `Diese Reihenfolge ist empfohlen: So stehen in der Datei, die „${begins.label}“ behält, keine Angaben von „${organiser.label}“. Umgekehrt geht es auch.`,
+    );
+  } else if (!begun && organiser && organiser.prefills !== true) {
     const fewer = [...fieldsById(definition).values()].some(
       (field) => field.fromRole?.role === organiser.id && field.fromRole.changeable !== true,
     );
