@@ -18,7 +18,8 @@ const STEPS = [
   'Arbeitgeber: Teil ausfüllen und abschließen. jetzt dran',
   'Beschäftigte Person: Teil ausfüllen und unterschreiben.',
   'Nur wenn nötig: Gesetzliche Vertretung, Zweite gesetzliche Vertretung.',
-  'Arbeitgeber: Fertigen Fragebogen (PDF oder Link) schicken an: Lohnabrechnende Stelle.',
+  // Opened from a file the app offers a link only where the build knows its address.
+  /^Arbeitgeber: Fertigen Fragebogen \(PDF(?: oder Link)?\) schicken an: Lohnabrechnende Stelle\.$/,
 ];
 
 test('the overview shows the way through the stations and marks the present one', async ({
@@ -57,7 +58,7 @@ test('at the employer’s device: hand it on, then send the finished PDF to the 
   );
   await toOverview(app);
   await expect(app.locator('.guide-steps [aria-current=step]')).toHaveText(
-    'Arbeitgeber: Fertigen Fragebogen (PDF oder Link) schicken an: Lohnabrechnende Stelle. jetzt dran',
+    /^Arbeitgeber: Fertigen Fragebogen \(PDF(?: oder Link)?\) schicken an: Lohnabrechnende Stelle\. jetzt dran$/,
   );
   await expectQuiet(page, found);
 });

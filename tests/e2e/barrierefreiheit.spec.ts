@@ -198,8 +198,13 @@ const SCREENS: readonly Screen[] = [
   {
     name: 'Fehlender Teil in einem anderen Fragebogen',
     startpunkt: 'kanzlei-zweiter-vorname',
+    // Which card stands first hangs on the invented numbers of the questionnaires.
     go: (app) => app.locator('.join-offer summary').first().click(),
-    shows: (app) => app.getByText('Familienname verschieden: Musterfrau / Nowak').first(),
+    shows: (app) =>
+      app
+        .locator('.join-offer details[open]')
+        .getByText(/Familienname verschieden: (Musterfrau \/ Nowak|Nowak \/ Musterfrau)/)
+        .first(),
   },
   {
     name: 'Formular ansehen',
