@@ -32,11 +32,21 @@ import {
 } from '../support/sofortmeldungSession';
 
 // What a PDF holds, for `openPdfOrImage`: the reader itself is checked in pdf.test.ts.
-const pdf = vi.hoisted(() => ({ lines: [] as string[], codes: [] as Uint8Array[], pages: 1 }));
+const pdf = vi.hoisted(() => ({
+  lines: [] as string[],
+  codes: [] as Uint8Array[],
+  pages: 1,
+  undecoded: [] as number[],
+  failure: undefined as Error | undefined,
+}));
 vi.mock('../../src/io/pdfReader', async (original) => ({
   ...(await original<typeof PdfReader>()),
-  readPdfText: () => Promise.resolve({ lines: pdf.lines, pages: pdf.pages }),
-  renderPdfPages: () => Promise.resolve([pdf.codes]),
+  readPdfText: () =>
+    pdf.failure
+      ? Promise.reject(pdf.failure)
+      : Promise.resolve({ lines: pdf.lines, pages: pdf.pages }),
+  imageFileToRgba: () => Promise.reject(pdf.failure ?? new Error('not a picture')),
+  renderPdfPages: () => Promise.resolve({ results: [pdf.codes], undecoded: pdf.undecoded }),
 }));
 
 const ARRIVAL: Arrival = {
@@ -277,6 +287,120 @@ describe('a PDF with more pages than are read', () => {
     const result = await openPdfOrImage(file, bytes, published, ARRIVAL, []);
     expect(result.kind).toBe(kind);
     expect(result.message.detail).toContain('Gelesen wurden nur die ersten 80 von 81 Seiten.');
+  });
+});
+
+// Audit 2026-12-26: the reason stood there in English, as the browser, pdf.js or the decoder gave it.
+describe('a file that cannot be read says why and what to do', () => {
+  const failed = async (name: string, content: string, errorName?: string) => {
+    if (errorName) {
+      pdf.failure = Object.assign(new Error('The source image could not be decoded.'), {
+        name: errorName,
+      });
+    }
+    const bytes = Uint8Array.from(content, (char) => char.charCodeAt(0));
+    const { result } = await openAnyFile(new File([bytes], name), published, []);
+    expect(result.kind).toBe('error');
+    return result.message;
+  };
+  afterEach(() => {
+    pdf.failure = undefined;
+  });
+  const text = 'Die Datei lässt sich nicht lesen.';
+
+  it.each([
+    ['\0\0\0\x18ftypheic\0\0\0\0mif1heic', /^Das Foto ist im Format HEIC .*als JPEG speichern/],
+    ['\0\0\0\x18ftypmif1\0\0\0\0mif1heix', /^Das Foto ist im Format HEIC /],
+    ['\0\0\0\x18ftypavif\0\0\0\0mif1miaf', /^Die Datei ist kein Bild, das dieser Browser/],
+    ['\0\0\0\x18ftypm', /^Die Datei ist kein Bild, das dieser Browser .*als JPEG/],
+    ['', /^Die Datei ist kein Bild, das dieser Browser .*ursprüngliche PDF-Datei/],
+  ])('a photo beginning %j', async (content, reason) => {
+    const message = await failed('foto.heic', content, 'InvalidStateError');
+    expect(message).toEqual({
+      tone: 'error',
+      text,
+      detail: [expect.stringMatching(reason) as string],
+    });
+  });
+
+  it('a damaged PDF', async () => {
+    const message = await failed('kaputt.pdf', '%PDF-1.7', 'InvalidPDFException');
+    expect(message).toMatchObject({ text, detail: [expect.stringContaining('beschädigt')] });
+    expect(message.detail?.[0]).toContain('neu schicken lassen');
+  });
+
+  it.each(['{"name":"x","version":"1.0.0"}', '[1,2]', '"text"', 'null', '{"format":"anderes"}'])(
+    'the JSON file of another program: %s',
+    async (content) => {
+      expect(await failed('fremd.json', content)).toEqual({
+        tone: 'error',
+        text: 'Die Daten der Datei passen nicht zum Format dieser App.',
+        detail: [expect.stringMatching(/^Die Datei stammt wohl aus einem anderen Programm\./)],
+      });
+    },
+  );
+
+  it('an unexpected error is shown as it is', async () => {
+    const message = await failed('kaputt.pdf', '%PDF-1.7', 'RangeError');
+    expect(message.detail).toEqual(['RangeError: The source image could not be decoded.']);
+  });
+});
+
+// Audit 2026-12-26: two PDFs joined into one file; only the last questionnaire was read.
+it('refuses a PDF with the data pages of two questionnaires, whatever its QR codes say', async () => {
+  const id = '3f2b8c1e-5d4a-4b6f-9a1c-2e7d8f9a0b1c';
+  const own = encodeDataLines(text(), id);
+  const other = encodeDataLines(text().replaceAll('Beispiel', 'Muster'), id.replace('3f', '4f'));
+  const lines = [own, other].flatMap((block) => [...block.header, ...block.lines]);
+  Object.assign(pdf, { lines, codes: qrPayloads(own.compressed, id, own.sha256), pages: 81 });
+  const bytes = new Uint8Array(1);
+  const file = new File([bytes], 'beide.pdf', { type: 'application/pdf' });
+  expect(await openPdfOrImage(file, bytes, published, ARRIVAL, [])).toEqual({
+    kind: 'error',
+    message: {
+      tone: 'error',
+      text: DATA_LINES_MESSAGES.mixed,
+      detail: ['Gelesen wurden nur die ersten 80 von 81 Seiten.'],
+    },
+  });
+});
+
+// Audit 2026-12-26: a black-and-white scan was answered with „Bitte die Originaldatei verwenden, keinen
+// Ausdruck oder Scan – oder die QR-Codes einlesen“ — just what the person had done.
+describe('a scan with a picture the app cannot read', () => {
+  const id = '3f2b8c1e-5d4a-4b6f-9a1c-2e7d8f9a0b1c';
+  const block = encodeDataLines(text(), id);
+  const codes = qrPayloads(block.compressed, id, block.sha256);
+  const read = (payloads: Uint8Array[], lines: string[] = []) => {
+    Object.assign(pdf, { lines, codes: payloads, pages: 2, undecoded: [2] });
+    const bytes = new Uint8Array(1);
+    const file = new File([bytes], 'scan.pdf', { type: 'application/pdf' });
+    return openPdfOrImage(file, bytes, published, ARRIVAL, []);
+  };
+  afterEach(() => {
+    pdf.undecoded = [];
+  });
+  const named = expect.stringMatching(
+    /^Die App kann das Bild auf Seite 2 dieser PDF nicht lesen\. Das liegt am Bildformat/,
+  ) as string;
+
+  it('names the picture and the way out instead of asking for the QR codes', async () => {
+    expect(await read([])).toMatchObject({ kind: 'error', message: { text: named } });
+  });
+
+  it('says so too where codes or data lines are missing', async () => {
+    const some = await read(codes.slice(1));
+    expect(some).toMatchObject({ kind: 'partial', collected: codes.slice(1) });
+    expect(some.message.detail).toContainEqual(named);
+    const garbled = await read([], block.header);
+    expect(garbled.message.text).toBe(DATA_LINES_MESSAGES.badLines);
+    expect(garbled.message.detail).toContainEqual(named);
+  });
+
+  it('says nothing where every code was found', async () => {
+    const result = await read(codes);
+    expect(result.kind).toBe('session');
+    expect(result.message.detail).not.toContainEqual(named);
   });
 });
 

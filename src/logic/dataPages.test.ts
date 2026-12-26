@@ -16,8 +16,8 @@ const TEXT = JSON.stringify({
   werte: Array.from({ length: 120 }, (_, i) => `Wert ${i} ${'x'.repeat(i % 17)}`),
 });
 
-function allLines(text = TEXT): string[] {
-  const block = encodeDataLines(text, ID);
+function allLines(text = TEXT, id = ID): string[] {
+  const block = encodeDataLines(text, id);
   return [...block.header, ...block.lines];
 }
 
@@ -68,6 +68,34 @@ describe('encodeDataLines / decodeDataLines', () => {
     expect(decodeDataLines([...before, 'Eingang', ...allLines()])).toMatchObject({
       ok: true,
       text: TEXT,
+    });
+  });
+
+  // Audit 2026-12-26: of two PDFs joined into one file only the last questionnaire was read, and the
+  // app said „Geprüft: … unverändert“; nothing named the first one.
+  describe('with the data of several print-outs', () => {
+    const others: [string, string[]][] = [
+      ['another questionnaire', allLines(`${TEXT} `, ID.replace('3f', '4f'))],
+      ['another state of the same questionnaire', allLines(TEXT.replace('Müller', 'Meier'))],
+      ['a longer one', allLines(JSON.stringify([TEXT, TEXT.replaceAll('x', 'y')]))],
+    ];
+
+    it.each(others)('refuses %s in the same file, whichever comes first', (_, other) => {
+      const own = allLines();
+      const mixed = { ok: false, issue: 'mixed' };
+      expect(decodeDataLines(['Seite 1', ...own, 'Seite 9', ...other])).toMatchObject(mixed);
+      expect(decodeDataLines(['Seite 1', ...other, 'Seite 9', ...own])).toMatchObject(mixed);
+      // Also where a page of the first one is damaged or missing.
+      expect(decodeDataLines([...other.slice(0, 2), ...other.slice(5), ...own])).toMatchObject(
+        mixed,
+      );
+    });
+
+    it('reads the same print-out twice', () => {
+      expect(decodeDataLines([...allLines(), 'Seite 1', ...allLines()])).toMatchObject({
+        ok: true,
+        text: TEXT,
+      });
     });
   });
 

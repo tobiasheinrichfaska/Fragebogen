@@ -1465,6 +1465,68 @@ test('the focus follows the password question and stays after a wrong password',
   await expectQuiet(page, locked.found);
 });
 
+// Audit 2026-12-26: the dialog puts the focus on „Ohne Kennwort“, and the second press fell on it: the
+// PDF was written without a password, and nobody had seen the question.
+test('a second or held Enter does not answer the password question unseen', async ({ page }) => {
+  const { app, quiet } = await openHosted(
+    page,
+    TEST_APP,
+    '/?startpunkt=sofortmeldung-vollstaendig',
+  );
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  const pdf = app.getByRole('button', { name: 'PDF erstellen' });
+  const dialog = page.getByRole('dialog', { name: 'Mit Kennwort schützen?' });
+  const without = dialog.getByRole('button', { name: 'Ohne Kennwort' });
+  /** Held as long as a slow finger does: the repeats begin after half a second. */
+  const hold = async () => {
+    await page.keyboard.down('Enter');
+    await page.waitForTimeout(500);
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.down('Enter');
+      await page.waitForTimeout(40);
+    }
+    await page.keyboard.up('Enter');
+  };
+
+  await pdf.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(180);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+  await expect(without).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(pdf).toBeFocused();
+  await hold();
+  await expect(without).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await app.getByRole('button', { name: 'Link erstellen' }).focus();
+  await hold();
+  await expect(without).toBeFocused();
+  // Back from the password: „Ohne Kennwort“ takes the focus again.
+  await dialog.getByRole('button', { name: 'Mit Kennwort schützen' }).press('Enter');
+  await dialog.getByRole('button', { name: 'Zurück' }).focus();
+  await hold();
+  await expect(without).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  expect(downloads).toBe(0);
+
+  // Read and answered with the keyboard; the button that opened the dialog gets the focus back and
+  // is not pressed again.
+  await pdf.focus();
+  await page.keyboard.press('Enter');
+  await expect(without).toBeFocused();
+  await page.waitForTimeout(500);
+  await hold();
+  await expect(app.locator('.banner-success').filter({ hasText: 'PDF „' })).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  expect(downloads).toBe(1);
+  await quiet();
+});
+
 test('hand-over to the payroll program: the entry of the box found again, one sheet, the focus', async ({
   page,
 }) => {
@@ -1503,6 +1565,10 @@ test('hand-over to the payroll program: the entry of the box found again, one sh
   await file.press('Enter');
   const question = exp.getByRole('alertdialog', { name: 'Sicherheitsfrage' });
   await expect(question.getByRole('button', { name: 'Abbrechen' })).toBeFocused();
+  // Read first: a second press right after the first does not answer it (audit 2026-12-26).
+  await page.keyboard.press('Enter');
+  await expect(question).toBeVisible();
+  await page.waitForTimeout(500);
   await question.getByRole('button', { name: 'Abbrechen' }).press('Enter');
   await expect(question).toHaveCount(0);
   await expect(file).toBeFocused();

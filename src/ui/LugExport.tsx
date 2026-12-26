@@ -27,7 +27,7 @@ import { encodeWindows1252 } from '../logic/windows1252';
 import { Banner, type BannerMessage } from './common';
 import { createSheetPdf } from './pdfActions';
 import { SearchSelect } from './SearchSelect';
-import { contentMoved } from './strayClicks';
+import { giveFocus } from './strayClicks';
 
 interface Props {
   questionnaire: Questionnaire;
@@ -95,14 +95,12 @@ export function LugExport({
   useEffect(() => {
     if (!asking) return;
     // The focus may scroll its answers under the pointer of a double click.
-    contentMoved();
-    question.current?.querySelector('button')?.focus();
+    giveFocus(question.current?.querySelector('button'));
   }, [asking]);
   const endQuestion = () => {
     // The page gets shorter: at its end „Erfassungsblatt als PDF“ slipped under the pointer (audit
     // 2026-12-25).
-    contentMoved();
-    fileButton.current?.focus();
+    giveFocus(fileButton.current);
     setAskedFor(undefined);
   };
   const unfit = useMemo(() => checkExportMapping(mapping, definition), [mapping, definition]);

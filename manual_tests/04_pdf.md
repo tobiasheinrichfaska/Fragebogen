@@ -58,12 +58,15 @@ App. Hier steht nur noch, was ein echtes PDF-Programm, ein Drucker, eine Kamera 
 1. Drucken Sie **nur die Seite mit den QR-Codes** aus (Seite „Anlage: Daten als QR-Codes“; bei
    vielen Angaben sind es mehrere), in Originalgröße („Tatsächliche Größe“, nicht „An Seite
    anpassen“).
-2. Legen Sie das Blatt **gerade** auf und scannen Sie es als PDF (300 dpi, schwarz-weiß oder
-   Graustufen).
+2. Legen Sie das Blatt **gerade** auf und scannen Sie es als PDF (300 dpi, Graustufen).
 3. Öffnen Sie den Scan in der App (auf der Startseite **„Datei öffnen …“**).
    - **Danach:** Grün oder gelb: „Geprüft: …“ mit dem Zusatz **„Gelesen aus den QR-Codes eines
      Ausdrucks. Das Original bleibt die elektronische Datei.“**
-4. Scannen Sie das Blatt noch einmal, diesmal **leicht schräg** aufgelegt, und öffnen Sie den
+4. Scannen Sie das Blatt noch einmal, diesmal in **schwarz-weiß** (300 dpi), und öffnen Sie den
+   Scan in der App.
+   - **Danach:** Dieselbe Meldung wie beim Scan in Graustufen. Kann die App das Bild nicht lesen,
+     nennt sie den Grund und was Sie tun können; bitte dann Scanner und Einstellung notieren.
+5. Scannen Sie das Blatt noch einmal, diesmal **leicht schräg** aufgelegt, und öffnen Sie den
    Scan in der App.
    - **Danach:** _Nicht offensichtlich:_ Bei einem schrägen Scan erkennt die App womöglich nicht
      alle Codes und nennt die fehlenden Teile. Bitte notieren, wie schräg es noch ging.
