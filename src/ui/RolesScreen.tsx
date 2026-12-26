@@ -261,9 +261,11 @@ export function RolesScreen(props: Props) {
         {protection.dialog}
       </Card>
       {onTemplate && (
-        <Card title="Vorlage für weitere Fragebögen">
+        // Folded: whoever opens the file of the other station sees it, too.
+        <details className="card">
+          <summary>Vorlage für weitere Fragebögen</summary>
           <TemplateOffer onTemplate={onTemplate} />
-        </Card>
+        </details>
       )}
       <Card title="Gültigkeit und Grenzen">
         <FormScope definition={session.form.definition} />

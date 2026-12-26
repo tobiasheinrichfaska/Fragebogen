@@ -149,6 +149,9 @@ it('is offered only once a station that prepares the questionnaire has begun', (
   expect(offersTemplate(person.session.questionnaire, form.definition)).toBe(false);
   const employer = leaveRole(filled({ agFirma: 'Beispiel Bau GmbH' }));
   expect(offersTemplate(employer.questionnaire, form.definition)).toBe(true);
+  // While somebody fills in: the employer, never the person it is about.
+  expect(offersTemplate(employer.questionnaire, form.definition, 'arbeitgeber')).toBe(true);
+  expect(offersTemplate(employer.questionnaire, form.definition, 'person')).toBe(false);
   // A form that does not say what is personal offers none.
   const older = formVersion('personalfragebogen', '1.5.0').definition;
   expect(offersTemplate(employer.questionnaire, older)).toBe(false);

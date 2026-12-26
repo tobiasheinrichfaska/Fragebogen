@@ -258,13 +258,21 @@ const preparing = (definition: FormDefinition): ReadonlySet<RoleId> =>
 
 /**
  * Whether „Vorlage erstellen“ is offered: the form says what is about one person only (`personal`), and a
- * station that prepares the questionnaire has begun.
+ * station that prepares the questionnaire has begun. While a role fills in (`filling`), only such a
+ * station is offered it, never the person the questionnaire is about.
  */
-export function offersTemplate(questionnaire: Questionnaire, latest: FormDefinition): boolean {
+export function offersTemplate(
+  questionnaire: Questionnaire,
+  latest: FormDefinition,
+  filling?: RoleId,
+): boolean {
   if (!latest.sections.some((section) => section.fields.some((field) => field.personal))) {
     return false;
   }
-  return [...preparing(latest)].some((role) => currentPart(questionnaire, role) !== undefined);
+  return [...preparing(latest)].some(
+    (role) =>
+      (filling === undefined || filling === role) && currentPart(questionnaire, role) !== undefined,
+  );
 }
 
 export interface Template {

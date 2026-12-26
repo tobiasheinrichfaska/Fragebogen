@@ -1024,10 +1024,12 @@ test('„PDF erstellen“ is locked while the PDF is written and keeps the focus
   await expectQuiet(page, found);
 });
 
+// Named in the question on the birth name.
+const ANSWERED = { familienname: 'Musterfrau' };
 /** The person's part of the Personalfragebogen, opened at the question of `fieldId`. */
 async function personAt(app: Locator, fieldId: string): Promise<void> {
   await press(app, 'Ich bin: Beschäftigte Person');
-  await answerUntil(app, formFields('personalfragebogen', false), {}, fieldId);
+  await answerUntil(app, formFields('personalfragebogen', false), ANSWERED, fieldId);
 }
 // Two preselected questions in a row, each on a page of its own.
 const RENTE = /^Beziehen Sie eine Rente/;

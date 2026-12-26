@@ -40,8 +40,9 @@ test('the questions on the firm stand on one page, and any of them can wait', as
     const before = await heading(app);
     const field = app.locator('.question input').first();
     if (before === 'Wie lautet die Firma des Arbeitgebers?') await field.fill(EMPLOYER.agFirma);
-    await press(app, 'Vorerst überspringen').catch(() => undefined);
-    if ((await heading(app)) === before) await next(app).click();
+    // A notice has no such button, and an answered question none any more.
+    const skip = app.getByRole('button', { name: 'Vorerst überspringen' });
+    await ((await skip.isVisible()) ? skip : next(app)).click();
     await expect.poll(() => heading(app)).not.toBe(before);
   }
   expect(await heading(app)).toBe(JOINT);
@@ -95,6 +96,16 @@ test('„Vorlage erstellen“ makes a link that opens a new questionnaire with t
   await expect.poll(() => heading(app)).toBe('Zusammenfassung');
   await expect(app.locator('.summary-row').filter({ hasText: 'Musterfrau' })).toHaveCount(1);
 
+  // The overview offers it folded; the person's own summary never does.
+  await press(app, 'Unterbrechen');
+  const offer = app.locator('details').filter({ hasText: 'Vorlage für weitere Fragebögen' });
+  await expect(offer).toHaveCount(1);
+  await expect(offer.getByRole('button', { name: 'Vorlage erstellen …' })).toBeHidden();
+  await press(app, 'Ich bin: Beschäftigte Person');
+  await press(app, 'Zur Zusammenfassung');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await expect(app).not.toContainText('Vorlage für weitere Fragebögen');
+
   // Another device: this one would offer to go on with the questionnaire begun here.
   const device = await browser.newContext({ serviceWorkers: 'block' });
   const other = await device.newPage();
@@ -118,7 +129,6 @@ test('the Sofortmeldung begins with the person, and the employer prints the shee
   await press(app, 'Personalfragebogen: Angaben für die Sofortmeldung');
   const steps = app.locator('.flow-guide li, ol li');
   await expect(steps.first()).toContainText('Beschäftigte Person');
-  await press(app, 'Weiter').catch(() => undefined);
   await app.getByText('Link für: Beschäftigte Person').first().click();
   const link = await app.getByLabel('Link für: Beschäftigte Person').inputValue();
   expect(link).toMatch(/#stammdaten=1&formular=sofortmeldung$/);

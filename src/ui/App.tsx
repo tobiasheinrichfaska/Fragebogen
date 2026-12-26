@@ -813,7 +813,7 @@ function Workspace({
   // „Vorlage erstellen“, where the newest version of the form allows it; its link opens that version.
   const newest = session && registry.latest(session.form.definition.id)?.definition;
   const template =
-    session && newest && offersTemplate(session.questionnaire, newest)
+    session && newest && offersTemplate(session.questionnaire, newest, session.role)
       ? (back: 'interview' | 'roles') => {
           const { questionnaire, form, masterData } = session;
           const made = templateOf(questionnaire, form.definition, newest, masterData?.record);
