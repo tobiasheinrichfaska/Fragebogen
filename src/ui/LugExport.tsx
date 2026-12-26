@@ -297,6 +297,15 @@ export function LugExport({
           }}
         />
       )}
+      {result.stays.length > 0 && (
+        <Banner
+          message={{
+            tone: 'warning',
+            text: `Frühere Einträge beendet die Datei nicht – falls vorhanden, bitte in ${mapping.title} von Hand prüfen und beenden:`,
+            detail: result.stays,
+          }}
+        />
+      )}
       {banner && <Banner message={banner} />}
       <div className="nav">
         <button type="button" onClick={() => setShowSheet(!showSheet)}>

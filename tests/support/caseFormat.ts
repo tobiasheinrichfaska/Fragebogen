@@ -46,9 +46,9 @@ export interface WantedHandOver {
   };
   /** Values that must be written; the program's own names only in a local file. */
   schreibt?: { wert: string; maske?: string; feld?: string }[];
-  /** Values that must not be written anywhere. */
+  /** Values the file must not hold; marked as left out they may stand on the sheet. */
   schreibtNicht?: string[];
-  /** Words of what is left out, noted or to be checked. */
+  /** Words of what is left out, noted, to be checked or ended by hand, and of the safety question. */
   nennt?: string[];
   nenntNicht?: string[];
 }

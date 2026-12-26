@@ -119,3 +119,8 @@ schreibt die spezielle Satzbeschreibung `mitarbeiterNeu`, „vorhandenen ergänz
 (legt nie einen Mitarbeiter an). So wird die Sofortmeldung als neuer Mitarbeiter eingespielt und der
 Personalfragebogen später unter derselben Mitarbeiternummer ergänzt. Die Station zeigt Nummer, Name
 und Eintritt zum Vergleich mit dem Lohnprogramm.
+
+Eine Importdatei beendet und löscht nichts. Beim Ergänzen und bei einer Änderung des
+Arbeitsverhältnisses nennt die Übergabe deshalb, was von Hand zu prüfen und zu beenden ist: das
+Entgelt, Datensätze mit `fits`, die zu dieser Beschäftigung nicht gehören, und die Masken, in die
+diese Datei nichts schreibt. Dafür braucht die Zuordnung keine eigene Angabe.

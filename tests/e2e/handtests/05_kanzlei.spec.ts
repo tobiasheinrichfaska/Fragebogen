@@ -762,9 +762,12 @@ async function completeLater(page: Page, title: string, path: string): Promise<v
   await expect(exp.locator('.export-mode')).toContainText(
     `Bitte in ${title} vergleichen: Mitarbeiter 42 ist Musterfrau, Erika, Eintritt 02.11.2026.`,
   );
+  await expect(
+    exp.locator('.banner-warning').filter({ hasText: 'Frühere Einträge beendet die Datei nicht' }),
+  ).toContainText('sonst kann das alte Entgelt neben dem neuen weiterlaufen');
   const completed = await importFile(page, exp, path);
   expect(completed.question).toBe(
-    `Sicherheitsfrage: Gehört die Mitarbeiternummer 42 (aus dem Fragebogen) in ${title} beim Mandanten 10001 zu Musterfrau, Erika, Eintritt 02.11.2026? Die Datei überschreibt die Stammdaten dieses Mitarbeiters mit den Angaben des Fragebogens.`,
+    `Sicherheitsfrage: Gehört die Mitarbeiternummer 42 (aus dem Fragebogen) in ${title} beim Mandanten 10001 zu Musterfrau, Erika, Eintritt 02.11.2026? Die Datei trägt dort die Angaben des Fragebogens ein. Sie beendet nichts: Das bisherige Entgelt und andere frühere Einträge bitte danach von Hand prüfen und beenden.`,
   );
   // Selected, not created a second time.
   expect(completed.text.split('[Mitarbeiter]').length - 1, 'selected only').toBe(1);
@@ -852,7 +855,7 @@ test('MT-71: the health insurer from the list or typed freely, and the safety qu
   await exp.getByRole('radio', { name: 'vorhandenen Mitarbeiter ergänzen' }).check();
   const imported = await importFile(page, exp, testInfo.outputPath('import.txt'));
   expect(imported.question).toBe(
-    `Sicherheitsfrage: Gehört die Mitarbeiternummer 7 (eingetragen) in ${mapping.title} beim Mandanten 10001 zu Musterfrau, Erika? Die Datei überschreibt die Stammdaten dieses Mitarbeiters mit den Angaben des Fragebogens.`,
+    `Sicherheitsfrage: Gehört die Mitarbeiternummer 7 (eingetragen) in ${mapping.title} beim Mandanten 10001 zu Musterfrau, Erika? Die Datei trägt dort die Angaben des Fragebogens ein. Sie beendet nichts: Das bisherige Entgelt und andere frühere Einträge bitte danach von Hand prüfen und beenden.`,
   );
   expect(imported.name).toBe(`${mapping.target}_Stammdaten_10001_7.txt`);
   await expectQuiet(page, found);

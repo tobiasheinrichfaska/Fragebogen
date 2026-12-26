@@ -26,8 +26,11 @@ import {
   BIRTH_NAME,
   BIRTH_NAME_PARTS,
   NOT_IN_FILE,
+  PAY_KIND,
   payrollFactsOf,
   saysNothing,
+  STATES_CHANGE,
+  type PayrollFact,
 } from './payrollFacts';
 import { currentPart } from './questionnaire';
 import { roleRequirement } from './requirements';
@@ -63,6 +66,8 @@ export interface LugImport {
   notes: string[];
   /** Proposals on the sheet the app itself is not sure of, each once with its reason. */
   checks: string[];
+  /** What an employee the program knows already keeps there, because no import file ends it. */
+  stays: string[];
   /** Why no file can be written (e.g. missing Mandantennummer). */
   blocking: string[];
   /** Whom the file is about — to compare with the program before reading it in. */
@@ -379,7 +384,7 @@ function resolverFor(
     return asked ? 'written' : 'none';
   };
 
-  return { values, recordState, applies, fields, resolve, inputValue, rareCase };
+  return { values, recordState, applies, fields, proposals, resolve, inputValue, rareCase };
 }
 
 /** The inputs the Kanzlei has to fill in for this questionnaire, in the mapping's order. */
@@ -455,15 +460,29 @@ const NUMBER_MESSAGES: Readonly<
   entered: () => 'Die eingetragene Mitarbeiternummer muss 1 bis 5 Ziffern haben.',
 };
 
+/** Why the answer means nothing in this kind of job; undefined where it does, or nobody knows yet. */
+function withoutEffect(
+  { noEffect }: PayrollFact,
+  { applies, proposals }: Pick<ReturnType<typeof resolverFor>, 'applies' | 'proposals'>,
+): string | undefined {
+  if (noEffect === undefined) return undefined;
+  const { status, value = '' } = proposals.get('personengruppe') ?? {};
+  const holds =
+    (status === 'proposed' && noEffect.personengruppen?.includes(value) === true) ||
+    (noEffect.when !== undefined && applies(noEffect.when));
+  return holds ? noEffect.reason : undefined;
+}
+
 /**
  * The answers a payroll needs that no value of the file and no line about one shows (`handled`), as
  * lines of „Nicht übertragen“.
  */
 function factsLeftOut(
   definition: FormDefinition,
-  { values, fields }: Pick<ReturnType<typeof resolverFor>, 'values' | 'fields'>,
+  resolver: ReturnType<typeof resolverFor>,
   handled: ReadonlySet<FieldId>,
 ): string[] {
+  const { values, fields } = resolver;
   return payrollFactsOf(definition.id).flatMap((fact) => {
     const field = fields.get(fact.field);
     const answer = values.valueOf(fact.field);
@@ -475,8 +494,58 @@ function factsLeftOut(
       if (answer.slice(0, 7) <= start.slice(0, 7)) return [];
     }
     const shown = shortened(displayValue(field, answer).replace(/\s*\n\s*/g, '; '), 300);
-    return [`Fragebogen – ${shortLabel(field.label)}: ${shown} – ${fact.reason ?? NOT_IN_FILE}`];
+    const reason = withoutEffect(fact, resolver) ?? fact.reason ?? NOT_IN_FILE;
+    return [`Fragebogen – ${shortLabel(field.label)}: ${shown} – ${reason}`];
   });
+}
+
+/**
+ * What an employee the program knows already keeps there: the file adds and changes, it ends nothing.
+ * After a change the old pay ran on beside the new one, and the flat tax of a former Minijob stayed,
+ * without a word (audit 2026-12-26). Named are the pay, the records of the mapping that belong to
+ * another kind of employment, and the masks the file writes nothing into.
+ */
+function leftStanding(
+  mapping: ExportMapping,
+  { values, recordState }: Pick<ReturnType<typeof resolverFor>, 'values' | 'recordState'>,
+  sheet: readonly SheetRow[],
+): string[] {
+  const labelOf = (field: ExportField) => field.label ?? baseName(field.name);
+  const onSheet = new Set(
+    sheet.flatMap(({ mask, value, problem }) => (value === '' && !problem ? [] : [mask])),
+  );
+  const written = new Set(
+    mapping.records
+      .filter((record) => recordState(record) === 'written')
+      .flatMap((record) => record.fields.map((field) => `${record.mask}\n${labelOf(field)}`)),
+  );
+  const otherKind = mapping.records.flatMap((record) => {
+    if (record.fits === undefined || recordState(record) !== 'none') return [];
+    const labels = record.fields
+      .map(labelOf)
+      .filter((label) => !written.has(`${record.mask}\n${label}`));
+    return labels.length === 0 ? [] : [{ mask: record.mask, labels: labels.join(', ') }];
+  });
+  const named = new Set(otherKind.map(({ mask }) => mask));
+  const silent = [...new Set(mapping.records.map(({ mask }) => mask))].filter(
+    (mask) => !onSheet.has(mask) && !named.has(mask),
+  );
+  return [
+    ...(values.valueOf(PAY_KIND) === null
+      ? []
+      : [
+          'Entgelt, auch Zulagen und vermögenswirksame Leistungen: bitte von Hand beenden, sonst kann das alte Entgelt neben dem neuen weiterlaufen.',
+        ]),
+    ...otherKind.map(
+      ({ mask, labels }) =>
+        `${mask} – ${labels}: gehört nicht zur Beschäftigung in diesem Fragebogen.`,
+    ),
+    ...(silent.length === 0
+      ? []
+      : [
+          `Leere Felder des Erfassungsblatts und alles, wozu dieser Fragebogen nichts sagt: ${silent.map((mask) => mask.split('|').at(-1)).join(', ')}.`,
+        ]),
+  ];
 }
 
 /** The safety question before the download: the number decides which employee the file changes. */
@@ -485,12 +554,13 @@ export function employeeQuestion(
   mandant: string,
   employee: LugImport['employee'],
   mode: EmployeeMode,
+  stays: readonly string[] = [],
 ): string {
   const name = [employee.name, employee.firstName].filter(Boolean).join(', ');
   const source = employee.source === 'form' ? 'aus dem Fragebogen' : 'eingetragen';
   return mode === 'neu'
-    ? `Mitarbeiternummer ${employee.number} (${source}): Ist sie in ${title} beim Mandanten ${mandant} noch frei? Die Datei legt ${name || 'diese Person'} unter dieser Nummer neu an.`
-    : `Gehört die Mitarbeiternummer ${employee.number} (${source}) in ${title} beim Mandanten ${mandant} zu ${name || 'dieser Person'}${employee.start ? `, Eintritt ${employee.start}` : ''}? Die Datei überschreibt die Stammdaten dieses Mitarbeiters mit den Angaben des Fragebogens.`;
+    ? `Mitarbeiternummer ${employee.number} (${source}): Ist sie in ${title} beim Mandanten ${mandant} noch frei? Die Datei legt ${name || 'diese Person'} unter dieser Nummer neu an.${stays.length === 0 ? '' : ' Laut Fragebogen ändert sich aber ein bestehendes Arbeitsverhältnis: Ist die Person dort schon angelegt, laufen ihre bisherigen Einträge weiter.'}`
+    : `Gehört die Mitarbeiternummer ${employee.number} (${source}) in ${title} beim Mandanten ${mandant} zu ${name || 'dieser Person'}${employee.start ? `, Eintritt ${employee.start}` : ''}? Die Datei trägt dort die Angaben des Fragebogens ein.${stays.length === 0 ? '' : ' Sie beendet nichts: Das bisherige Entgelt und andere frühere Einträge bitte danach von Hand prüfen und beenden.'}`;
 }
 
 export function buildLugImport(
@@ -500,7 +570,7 @@ export function buildLugImport(
   entries: LugEntries,
 ): LugImport {
   const resolver = resolverFor(questionnaire, definition, mapping, entries.inputs ?? {});
-  const { recordState, resolve, rareCase } = resolver;
+  const { recordState, resolve, applies, rareCase } = resolver;
   // The answers the file or a line about it shows.
   const handled = new Set<FieldId>();
 
@@ -640,6 +710,10 @@ export function buildLugImport(
   problems.push(...factsLeftOut(definition, resolver, handled));
 
   const checks = [...(rareCase ? [RARE_CASE] : []), ...doubtful.values()];
+  const stays =
+    entries.mode === 'vorhanden' || applies(STATES_CHANGE)
+      ? leftStanding(mapping, resolver, sheet)
+      : [];
 
   const textOf = (value: ExportValue | undefined) => {
     const result = value === undefined ? { empty: true as const } : resolve(value);
@@ -688,8 +762,8 @@ export function buildLugImport(
           return 'text' in result ? result.text : '';
         })
       : [];
-  if (blocking.length > 0) return { sheet, problems, notes, checks, blocking, employee };
-  const confirm = employeeQuestion(mapping.title, mandant, employee, entries.mode ?? 'neu');
+  if (blocking.length > 0) return { sheet, problems, notes, checks, stays, blocking, employee };
+  const confirm = employeeQuestion(mapping.title, mandant, employee, entries.mode ?? 'neu', stays);
 
   const idOf = (special: string) => special.split(';')[0]?.trim() ?? '';
   const lines = [
@@ -734,6 +808,7 @@ export function buildLugImport(
     problems,
     notes,
     checks,
+    stays,
     blocking,
     employee,
     confirm,
