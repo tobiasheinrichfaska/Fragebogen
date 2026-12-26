@@ -1564,6 +1564,10 @@ as `__APP_VERSION__`. Workflow: bump `package.json` → `chore: bump version to 
 
 ## Status / next step
 
+**OUTDATED (2026-12-26): do not work from this branch.** Its pull request #53 was closed without a
+merge on Tobias' instruction; the hand-over below describes the state of 2026-12-23 and is overtaken.
+The valid state is the block „START HERE“ in `CLAUDE.md` on `main`. This branch can be deleted.
+
 **START HERE — hand-over of 2026-12-23 from the Kanzlei PC to the cloud sessions.** Everything below
 this block is history. Tobias writes German; answer short and plain.
 
