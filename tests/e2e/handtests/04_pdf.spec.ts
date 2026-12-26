@@ -302,7 +302,7 @@ test('MT-30: the complete PDF — file name, first page, footer on every page, o
   await expect(banner).toContainText(`PDF „${name}“ erstellt: vollständig.`);
   // Chrome evaluation 2026-11-13 (B21): no „Personalakte“ for every form; the form's recipient.
   await expect(banner).toContainText(
-    'Bitte geben Sie die Datei selbst weiter – an: Lohnabrechnende Stelle.',
+    'Bitte schicken Sie die Datei selbst an: Lohnabrechnende Stelle.',
   );
   await expect(banner).toContainText(
     /\d+ Seiten, davon die letzten mit \d+ QR-Codes für den Papierweg\./,
@@ -341,7 +341,7 @@ test('MT-30: the message on the complete PDF with a password names the recipient
   const { name } = await createPdf(page, app, testInfo, 'Mit Kennwort schützen');
   expect(name).toMatch(/_vollstaendig\.pdf$/);
   await expect(app.locator('.banner-success').filter({ hasText: 'PDF „' })).toContainText(
-    `PDF „${name}“ erstellt, mit Kennwort geschützt: vollständig. Bitte geben Sie die Datei selbst weiter – an: Lohnabrechnende Stelle. Das Kennwort bitte auf einem anderen Weg weitergeben als die Datei.`,
+    `PDF „${name}“ erstellt, mit Kennwort geschützt: vollständig. Bitte schicken Sie die Datei selbst an: Lohnabrechnende Stelle. Das Kennwort bitte auf einem anderen Weg weitergeben als die Datei.`,
   );
   await expectQuiet(page, found);
 });
@@ -400,7 +400,7 @@ test('MT-31: a PDF to pass on names what is still open; a part begun blocks it',
   expect(name).toMatch(/^Sofortmeldung_[0-9a-f]{8}_Weitergabe\.pdf$/);
   const [first] = await pdfPages(path);
   expect(first).toMatch(
-    /Zur Weitergabe an die nächste Station\. Noch offen: .*Beschäftigte Person/,
+    /Noch nicht vollständig\. Als Nächstes ist dran: Beschäftigte Person\. Noch offen: .*Beschäftigte Person.*So geht es weiter: Öffnen Sie die Fragebogen-App/,
   );
 
   // A part not begun lets the PDF go; one begun and left open does not.
@@ -899,7 +899,9 @@ test('MT-132: a PDF with a password: the app asks for it, any spelling opens it'
   await expect(stand(app).getByLabel('Kennwort', { exact: true })).toHaveValue(password);
   expect(name).toMatch(/^Sofortmeldung_[0-9a-f]{8}_Weitergabe\.pdf$/);
   const banner = app.locator('.banner-success').filter({ hasText: 'PDF „' });
-  await expect(banner).toContainText(`PDF „${name}“ erstellt, mit Kennwort geschützt – `);
+  await expect(banner).toContainText(
+    `PDF „${name}“ erstellt, mit Kennwort geschützt. Bitte schicken Sie die Datei selbst weiter an: Beschäftigte Person.`,
+  );
   await expect(banner).toContainText(
     'Mit Kennwort ist die PDF keine PDF/A. Zur Ablage erstellt die Kanzlei nach dem Einlesen eine PDF ohne Kennwort.',
   );

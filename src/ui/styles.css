@@ -545,6 +545,67 @@ textarea {
   list-style: none;
 }
 
+/* „So läuft es ab“ and „Was jetzt zu tun ist“ (2026-12-26) */
+.guide,
+.what-now {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.guide h3,
+.what-now h3 {
+  margin: 0 0 0.5rem;
+}
+
+.what-now ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.guide p:last-child,
+.what-now p:last-child {
+  margin-bottom: 0;
+}
+
+.guide-steps {
+  margin: 0 0 0.75rem;
+  padding-left: 1.5rem;
+}
+
+.guide-steps li {
+  margin: 0.25rem 0;
+}
+
+.guide-steps li.guide-later {
+  color: var(--muted);
+}
+
+.guide-steps .guide-state {
+  white-space: nowrap;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.guide-steps .guide-state::before {
+  content: '– ';
+}
+
+.pass-on-message {
+  margin: 1rem 0;
+}
+
+.pass-on-message summary {
+  cursor: pointer;
+}
+
+.pass-on-message textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
 .roles {
   display: grid;
   gap: 0.75rem;

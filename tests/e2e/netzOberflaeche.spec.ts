@@ -21,7 +21,7 @@ import {
   readJson,
   registeredFrom,
 } from '../support/formFiles';
-import { completeForm, layoutForm, longLink } from '../support/layoutForms';
+import { completeForm, layoutForm, linkIntoPart, longLink } from '../support/layoutForms';
 import type { Strategy } from '../support/sampleAnswers';
 import { APP, openApp, openHosted, openTestApp, ORIGIN, press } from './app';
 import { ACCESS_NOTICE } from './guards';
@@ -696,6 +696,16 @@ for (const screen of SCREENS) {
       await page.goto(`${ORIGIN}/`);
       await expect(page.getByRole('heading', { name: 'Bitte bestätigen' })).toBeVisible();
       await net.look('Zugangshinweis');
+      net.none();
+    });
+
+    test('Ein Link führt gleich in einen Teil', async ({ page }) => {
+      const net = await start(page, screen);
+      const { app } = await openHosted(page, APP, `/${linkIntoPart()}`);
+      await expect(page.getByRole('heading', { name: 'So läuft es ab' })).toBeVisible();
+      await net.look('So läuft es ab');
+      await press(app, 'Beginnen');
+      await net.look('Erste Frage nach „So läuft es ab“', { focus: 'held' });
       net.none();
     });
 

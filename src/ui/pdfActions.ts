@@ -26,6 +26,7 @@ import { writeSheetPdf, type SheetPdfInput } from '../io/sheetPdf';
 import { readQrCodes } from '../io/qr';
 import { decodePackage, ORIGIN_MESSAGES } from '../logic/dataPackage';
 import { DATA_LINES_MESSAGES, decodeDataLines, MAX_PACKAGE_BYTES } from '../logic/dataPages';
+import { whatNow } from '../logic/flowGuide';
 import { registryOf, type FormRegistry } from '../logic/formRegistry';
 import { sha256Hex } from '../logic/hash';
 import { pdfPasswordCandidates } from '../logic/passwords';
@@ -93,6 +94,7 @@ export async function createPdf(
       { sans: dataUrlBytes(sansUrl), bold: dataUrlBytes(boldUrl), mono: dataUrlBytes(monoUrl) },
     );
     const file = handOut(result.fileName, result.bytes, 'application/pdf');
+    const { to } = whatNow(session, false, blockers);
     const open = forFiling ? completenessGaps(session.questionnaire, session.form) : [];
     return {
       // On a phone nothing is written yet: saved only once shared or stored (Banner, onDelivered).
@@ -103,10 +105,8 @@ export async function createPdf(
         text: forFiling
           ? `PDF „${result.fileName}“ erstellt${result.complete ? ': vollständig' : ''} – zur Ablage.`
           : result.complete
-            ? `PDF „${result.fileName}“ erstellt${result.protected ? ', mit Kennwort geschützt' : ''}: vollständig. Bitte geben Sie die Datei selbst weiter – an: ${session.form.definition.recipient.label}.${result.protected ? PASSWORD_APART : ''}`
-            : result.protected
-              ? `PDF „${result.fileName}“ erstellt, mit Kennwort geschützt – zur Weitergabe an die nächste Station.${PASSWORD_APART}`
-              : `PDF „${result.fileName}“ erstellt – zur Weitergabe an die nächste Station. Sie enthält alle bisherigen Teile.`,
+            ? `PDF „${result.fileName}“ erstellt${result.protected ? ', mit Kennwort geschützt' : ''}: vollständig. ${to ? `Bitte schicken Sie die Datei selbst an: ${to.label}.` : 'Nehmen Sie sie zu Ihren Unterlagen.'}${result.protected && to ? PASSWORD_APART : ''}`
+            : `PDF „${result.fileName}“ erstellt${result.protected ? ', mit Kennwort geschützt' : ''}. ${to ? `Bitte schicken Sie die Datei selbst weiter an: ${to.label}. ` : ''}Sie enthält alle bisherigen Teile.${result.protected ? PASSWORD_APART : ''}`,
         detail: [
           ...(open.length > 0 ? [`Noch offen: ${open.map(blockerLine).join(' ')}`] : []),
           `${result.pages} Seiten, davon die letzten mit ${result.qrCodes} QR-Codes für den Papierweg.`,

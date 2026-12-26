@@ -9,6 +9,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { lockedTransferFragment, TRANSFER_LOCK } from '../../src/logic/transferLink';
 import { APP, expectQuiet, heading, openApp, openTestApp, press, protect, sign } from './app';
 import { ACCESS_NOTICE, rememberAccess, webAppFile } from './guards';
+import { linkIntoPart } from '../support/layoutForms';
 
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -248,6 +249,14 @@ test('Geschützter Link', async ({ page }) => {
   await page.goto(`${ORIGIN}/${link.fragment}`);
   await expect(page.getByRole('heading', { name: 'Geschützter Link' })).toBeVisible();
   await expectAccessible(page, '#root', 'Geschützter Link');
+});
+
+test('So läuft es ab, vor der ersten Frage', async ({ page }) => {
+  await rememberAccess(page);
+  await serveHosted(page);
+  await page.goto(`${ORIGIN}/${linkIntoPart()}`);
+  await expect(page.getByRole('heading', { name: 'So läuft es ab' })).toBeVisible();
+  await expectAccessible(page, '#root', 'So läuft es ab');
 });
 
 test('Angefangener Fragebogen', async ({ page }) => {
