@@ -1,8 +1,10 @@
 // The everyday case at the Kanzlei: the person and the firm each began a questionnaire of their own,
 // so nothing but their answers says that the two belong together. The app may only propose to join
-// them (`matchKeys`), a human decides, may take it back, and may have to choose between two versions
+// them (all `matchKeys` agree); where a name differs it names the other one with what differs (audit
+// 2026-12-26). A human decides, may take it back, and may have to choose between two versions
 // within the joined questionnaires (CLAUDE.md: „Merge rule“, „Joining questionnaires by decision“).
 import { registryOf } from '../../src/logic/formRegistry';
+import { joinOffers } from '../../src/logic/joining';
 import { decide, mergeInbox, withdraw, withKanzleiReceipts } from '../../src/logic/kanzlei';
 import type { MergeGroup } from '../../src/logic/merge';
 import type { MergeDecision, Questionnaire } from '../../src/logic/model';
@@ -18,8 +20,11 @@ export function stationsApart({ definition }: World['form']): [string, string] |
   return a !== undefined && b !== undefined ? [a, b] : undefined;
 }
 
-/** Undefined when a part could not be completed (a special case the form is not made for). */
-export function apart(world: World, seed: number): { walk: Walk } | undefined {
+/**
+ * Undefined when a part could not be completed (a special case the form is not made for); `byHand`:
+ * a name differed, so the app proposed nothing and a human joined them.
+ */
+export function apart(world: World, seed: number): { walk: Walk; byHand: boolean } | undefined {
   const d = dice(seed);
   const [a, b] = stationsApart(world.form) ?? ['', ''];
   const { matchKeys, partLinks } = world.form.definition;
@@ -27,14 +32,17 @@ export function apart(world: World, seed: number): { walk: Walk } | undefined {
   const first = one.finishedPart(a, d);
   if (!first) return undefined;
   const sealed = (file: File, role: string) => book.sealedOf(file.questionnaire, role)?.data ?? {};
-  // The other one writes the same names, perhaps in capitals, or a wrong one.
+  // The other one writes the same names, perhaps in capitals, one of them otherwise, or all wrong.
   const wrong = d.chance(20);
+  const oneWrong = d.chance(25);
   const capitals = d.chance(25);
   const answers = Object.fromEntries(
-    matchKeys.flatMap(({ fields }) => {
+    matchKeys.flatMap(({ fields }, i) => {
       const value = sealed(first, a)[fields[a] ?? ''];
       if (typeof value !== 'string') return [];
-      return [[fields[b] ?? '', wrong ? 'Jemand Anderes' : capitals ? value.toUpperCase() : value]];
+      const same = capitals ? value.toUpperCase() : value;
+      const other = wrong || (oneWrong && i === matchKeys.length - 1);
+      return [[fields[b] ?? '', other ? 'Jemand Anderes' : same]];
     }),
   );
   const two = new Walk({ ...world, other: { id: SECOND_ID, answers } });
@@ -48,9 +56,12 @@ export function apart(world: World, seed: number): { walk: Walk } | undefined {
   const link: MergeDecision = { kind: 'link', questionnaireIds: [smaller, larger] };
   const alike = (x: unknown, y: unknown) =>
     typeof x === 'string' && typeof y === 'string' && x.toLowerCase() === y.toLowerCase();
-  const matches = matchKeys.every(({ fields }) =>
-    alike(sealed(first, a)[fields[a] ?? ''], sealed(second, b)[fields[b] ?? '']),
-  );
+  const agreeing = matchKeys
+    .filter(({ fields }) =>
+      alike(sealed(first, a)[fields[a] ?? ''], sealed(second, b)[fields[b] ?? '']),
+    )
+    .map((key) => key.label);
+  const matches = agreeing.length === matchKeys.length;
 
   one.say('Kanzlei liest zwei getrennt begonnene Fragebögen');
   let inbox = one.inboxOf(named([first, second]));
@@ -64,6 +75,39 @@ export function apart(world: World, seed: number): { walk: Walk } | undefined {
       'Vorschlag',
       matches ? 'fehlt' : 'zu viel',
       `${canon(proposed)}, soll ${canon(wanted)}`,
+    );
+
+  // Without a proposal the card that lacks a part names the other one, openly once a name agrees.
+  const offers = [...joinOffers(before, inbox, registry)].map(([id, { near, others, more }]) => ({
+    id,
+    near: near.map((c) => [c.questionnaireId, c.agreeing, c.differing.length, c.obstacle ?? null]),
+    others: others.map((c) => [
+      c.questionnaireId,
+      c.agreeing,
+      c.differing.length,
+      c.obstacle ?? null,
+    ]),
+    more,
+  }));
+  const lacking = before.groups
+    .filter((g) => g.gaps.some((gap) => gap.code === 'roleMissing'))
+    .map((g) => g.questionnaireId);
+  const offersWanted = lacking.map((id) => {
+    const named = [
+      [id === smaller ? larger : smaller, agreeing, matchKeys.length - agreeing.length, null],
+    ];
+    return agreeing.length > 0
+      ? { id, near: named, others: [], more: 0 }
+      : { id, near: [], others: named, more: 0 };
+  });
+  const byId = <T extends { id: string }>(list: T[]) =>
+    canon([...list].sort((x, y) => (x.id < y.id ? -1 : 1)));
+  if (lacking.length === 0) one.fail('fehlender Teil verschwiegen', 'gaps', canon(before.groups));
+  if (byId(offers) !== byId(matches ? [] : offersWanted))
+    one.fail(
+      'fehlender Teil im anderen Fragebogen',
+      matches ? 'zweimal genannt' : 'nicht genannt',
+      byId(offers),
     );
 
   /** The joined questionnaire holds both parts as they were signed, and says that it was joined. */
@@ -91,6 +135,10 @@ export function apart(world: World, seed: number): { walk: Walk } | undefined {
   inbox = decide(inbox, link);
   const { groups } = mergeInbox(inbox, registry);
   const q = joined(groups, 'zusammengeführt');
+  // Joined by hand although a name differs: the Kanzlei still reads that it does.
+  const differing = matchKeys.length - agreeing.length;
+  if ((groups[0]?.contradictions.length ?? 0) < differing)
+    one.fail('verschiedene Namen verschwiegen', 'contradictions', `${differing} verschieden`);
   holds(q, a, first, 'zusammengeführt');
   holds(q, b, second, 'zusammengeführt');
   const [group] = groups;
@@ -149,5 +197,5 @@ export function apart(world: World, seed: number): { walk: Walk } | undefined {
       one.fail('Zurücknehmen', 'choice', 'die Wahl gilt noch');
   }
   one.count('joined');
-  return { walk: one };
+  return { walk: one, byHand: !matches };
 }

@@ -22,7 +22,7 @@ import { buildPackage, packageText } from '../../../src/logic/dataPackage';
 import type { RegisteredForm } from '../../../src/logic/formRegistry';
 import type { Questionnaire } from '../../../src/logic/model';
 import { buildStartPoint, isFormStart, parseStartPoint } from '../../../src/logic/startPoints';
-import { newestPublished, readJson } from '../../support/formFiles';
+import { formVersion, newestPublished, readJson } from '../../support/formFiles';
 
 const START_DIR = fileURLToPath(new URL('../../../manual_tests/startpunkte/', import.meta.url));
 const MAPPING = fileURLToPath(new URL('../../../config/export.local.json', import.meta.url));
@@ -467,6 +467,71 @@ test('MT-43: questionnaires without a shared id are merged only on the Kanzlei d
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-26: the person writes one first name, the firm two. Nothing said that the missing part
+// lay in the inbox, and there was no way to join the two.
+test('a missing part under a differently written name is named and joined by hand', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page, 'kanzlei-zweiter-vorname');
+  const groups = card(app, /^Personalfragebogen: Angaben für die Sofortmeldung · /);
+  await expect(groups).toHaveCount(3);
+  await expect(card(app, 'Gehören diese Fragebögen zusammen?')).toHaveCount(0);
+
+  // The card of the person: the firm that names a similar person openly, the other one folded.
+  const person = groups.filter({ hasText: 'Erika Maria' }).filter({ hasText: 'Nowak, Marek' });
+  await expect(person).toHaveCount(1);
+  const offer = person.locator('.join-offer');
+  await expect(offer.locator('h3')).toHaveText(
+    'Liegt der fehlende Teil in einem anderen Fragebogen?',
+  );
+  const near = offer.locator(':scope > ul > li');
+  await expect(near).toHaveCount(1);
+  await expect(near).toContainText('Musterfrau, Erika Maria');
+  await expect(near).toContainText('Sofortmeldung_Arbeitgeber.pdf');
+  await expect(near).toContainText('Übereinstimmend: Familienname');
+  await expect(near).toContainText('Vornamen verschieden: Erika / Erika Maria');
+  const folded = offer.locator('details');
+  await expect(folded.getByText('Nowak, Marek')).toBeHidden();
+  await folded.getByText('Fragebögen ohne übereinstimmenden Namen ansehen (1)').click();
+  await expect(folded.getByText('Nowak, Marek')).toBeVisible();
+  await expect(folded).toContainText('Familienname verschieden: Musterfrau / Nowak');
+
+  await near.getByRole('button', { name: 'Zusammenführen' }).click();
+  await expect(groups).toHaveCount(2);
+  const joined = groups.filter({ hasText: 'Ihre Entscheidungen' });
+  // Whichever of the two cards goes on: it has the focus and stands in sight.
+  await expect(joined.locator('h2')).toBeFocused();
+  await expect(joined.locator('h2')).toBeInViewport();
+  // The Kanzlei still reads that the names differ, and the other firm is no longer named here.
+  await expect(warning(joined, 'Widersprüche:')).toContainText(/Die Vornamen weichen .* ab\./);
+  await expect(joined.locator('.join-offer')).toHaveCount(0);
+  await expect(joined).toContainText(/Zusammengeführt: Fragebogen [0-9a-f]{8} und [0-9a-f]{8}\./);
+
+  await joined.getByRole('button', { name: 'zurücknehmen' }).click();
+  await expect(groups).toHaveCount(3);
+
+  // The other way round, from the card of the firm: with the pair of ids one of the two cards goes.
+  const firmCard = groups.filter({ hasText: 'Vornamen verschieden: Erika Maria / Erika' });
+  await firmCard.locator('.join-offer').getByRole('button', { name: 'Zusammenführen' }).click();
+  await expect(groups).toHaveCount(2);
+  await expect(joined.locator('h2')).toBeFocused();
+  await expect(joined.locator('h2')).toBeInViewport();
+  await joined.getByRole('button', { name: 'zurücknehmen' }).click();
+  await expect(groups).toHaveCount(3);
+
+  // The same person in an older version of the form: no button, but the way out.
+  const older = formVersion('sofortmeldung', '1.1.0');
+  const id = '11111111-1111-4111-8111-111111111111';
+  const firm = ofStartPoint('sofortmeldung-arbeitgeber-abgeschlossen', older, id);
+  await fileInput(app).setInputFiles(interimFile('aeltere_Fassung.json', firm, older));
+  const apart = near.filter({ hasText: 'aeltere_Fassung.json' });
+  await expect(apart).toContainText('Übereinstimmend: Familienname, Vornamen');
+  await expect(apart).toContainText('mit verschiedenen Fassungen des Formulars');
+  await expect(apart).toContainText('Einer davon muss neu ausgefüllt werden');
+  await expect(apart.getByRole('button')).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
 // The SV cases of MT-44, MT-45 (another job) and MT-88 run one level lower with the same start
 // points and the lines the Kanzlei reads (tests/testbereich/startPointsSv.test.ts, 2026-11-14);
 // MT-45 below shows a proposal on the screen and in the personnel-file PDF.
@@ -830,11 +895,10 @@ test('MT-72: Kinderfreibeträge in half steps with − and +', async ({ page }) 
 
 const NOW = { local: '2026-11-08T10:00:00.000+01:00', utc: '2026-11-08T09:00:00.000Z' };
 
-/** The complete Personalfragebogen of the start point, as a questionnaire with this id. */
-function completePfb(questionnaireId: string) {
-  const parsed = parseStartPoint(readJson(join(START_DIR, 'personalfragebogen-vollstaendig.json')));
+/** The questionnaire of a start point, filled in with this version of its form. */
+function ofStartPoint(id: string, form: RegisteredForm, questionnaireId: string) {
+  const parsed = parseStartPoint(readJson(join(START_DIR, `${id}.json`)));
   if (!parsed.ok || !isFormStart(parsed.point)) throw new Error('no form start point');
-  const form = newestPublished('personalfragebogen');
   const built = buildStartPoint(parsed.point, form, {
     questionnaireId,
     nonce: () => '0123456789abcdef0123456789abcdef',
@@ -853,7 +917,13 @@ function completePfb(questionnaireId: string) {
     },
   });
   if (!built.ok) throw new Error(built.problems.join(', '));
-  return { form, whole: built.session.questionnaire };
+  return built.session.questionnaire;
+}
+
+/** The complete Personalfragebogen of the start point, as a questionnaire with this id. */
+function completePfb(questionnaireId: string) {
+  const form = newestPublished('personalfragebogen');
+  return { form, whole: ofStartPoint('personalfragebogen-vollstaendig', form, questionnaireId) };
 }
 
 /** The questionnaire as an interim file to read in. */

@@ -205,6 +205,22 @@ describe('the form a file brings along', () => {
       '2001 answers, at most 2000',
     ],
     [
+      'match keys',
+      (over) => (d) => {
+        const [key] = d.matchKeys;
+        if (!key) throw new Error('no match key');
+        d.matchKeys = Array.from({ length: DEFINITION_LIMITS.matchKeys + over }, () => key);
+      },
+      '101 match keys, at most 100',
+    ],
+    [
+      'characters in the label of a match key',
+      (over) => (d) => {
+        (d.matchKeys[0] as { label: string }).label = 'x'.repeat(DEFINITION_LIMITS.label + over);
+      },
+      '1001 characters in a label, at most 1000',
+    ],
+    [
       'characters in the label of a role',
       (over) => (d) => {
         (d.roles[0] as { label: string }).label = 'x'.repeat(DEFINITION_LIMITS.label + over);

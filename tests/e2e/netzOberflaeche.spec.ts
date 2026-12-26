@@ -577,6 +577,19 @@ for (const screen of SCREENS) {
       net.none();
     });
 
+    test('Kanzlei: fehlender Teil unter einem anderen Namen', async ({ page }) => {
+      const net = await start(page, screen, '.tr-app');
+      const { app } = await openTestApp(page, 'kanzlei-zweiter-vorname');
+      const offers = app.locator('.join-offer');
+      await expect(offers.first()).toBeVisible();
+      for (const folded of await offers.locator('summary').all()) await folded.click();
+      await net.look('Fehlender Teil');
+      await offers.first().getByRole('button', { name: 'Zusammenführen' }).first().click();
+      await expect(app.getByText('Ihre Entscheidungen')).toBeVisible();
+      await net.look('Von Hand zusammengeführt', { focus: 'held' });
+      net.none();
+    });
+
     test('Kanzlei: Übergabe an das Lohnprogramm', async ({ page }) => {
       const net = await start(page, screen, '.tr-app');
       const { app } = await openTestApp(page, 'kanzlei-personalfragebogen-vollstaendig');

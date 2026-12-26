@@ -14,8 +14,10 @@ import { fileNameFor } from '../logic/fileNames';
 import { fieldLabelIn, fieldsById } from '../logic/form';
 import type { FormRegistry } from '../logic/formRegistry';
 import { hintLine } from '../logic/hints';
+import { joinOffers, type JoinCandidate, type JoinOffer } from '../logic/joining';
 import {
   addToInbox,
+  completeText,
   decide,
   decisionsOfGroup,
   describeDecision,
@@ -173,6 +175,7 @@ export function KanzleiScreen({
   const input = useRef<HTMLInputElement>(null);
   const merged = useMemo(() => mergeInbox(inbox, registry), [inbox, registry]);
   const forms = useMemo(() => inboxRegistry(registry, inbox), [inbox, registry]);
+  const offers = useMemo(() => joinOffers(merged, inbox, forms), [merged, inbox, forms]);
   const fileName = (sha: string) => inbox.files.find((f) => f.fileSha256 === sha)?.name ?? sha;
 
   // Leaving also loses the QR codes of photos read so far and a file still being read.
@@ -438,12 +441,14 @@ export function KanzleiScreen({
         const state = groupState(group, inbox);
         const { questionnaire } = group;
         const ready = questionnaire !== undefined;
+        const complete = completeText(group);
+        const offer = offers.get(group.questionnaireId);
         return (
           <Card
             key={group.questionnaireId}
             title={`${title} · ${group.questionnaireId.slice(0, 8)}`}
           >
-            <p className="muted">
+            <p id={cardId(group.questionnaireId)} className="muted">
               {groupFiles.length} Datei(en)
               {group.sourceIds.length > 1
                 ? ` · zusammengeführt aus ${group.sourceIds.map((id) => id.slice(0, 8)).join(', ')}`
@@ -510,8 +515,24 @@ export function KanzleiScreen({
                 }}
               />
             )}
-            {ready && group.gaps.length === 0 && group.contradictions.length === 0 && (
-              <Banner message={{ tone: 'success', text: 'Vollständig und ohne Widersprüche.' }} />
+            {offer && (
+              <JoinOfferView
+                offer={offer}
+                onJoin={(candidate, pressed) => {
+                  const questionnaireIds = [
+                    group.questionnaireId,
+                    candidate.questionnaireId,
+                  ].sort();
+                  // The joined questionnaire goes on in the card of the smaller id.
+                  keepFocus(pressed, document.getElementById(cardId(questionnaireIds[0] ?? '')));
+                  setInbox(decide(inbox, { kind: 'link', questionnaireIds }));
+                }}
+              />
+            )}
+            {complete && (
+              <Banner
+                message={{ tone: complete.toClarify ? 'info' : 'success', text: complete.text }}
+              />
             )}
             {decisions.length > 0 && (
               <div className="decisions">
@@ -519,7 +540,7 @@ export function KanzleiScreen({
                 <ul>
                   {decisions.map((decision) => (
                     <li key={JSON.stringify(decision)}>
-                      {describeDecision(decision, definition, inbox)}{' '}
+                      {describeDecision(decision, definition, inbox, group)}{' '}
                       <button
                         type="button"
                         className="link"
@@ -599,6 +620,71 @@ export function KanzleiScreen({
         );
       })}
     </>
+  );
+}
+
+const cardId = (questionnaireId: string) => `fragebogen-${questionnaireId}`;
+
+/** The other questionnaires that hold the missing part; which of them belongs to it a human decides. */
+function JoinOfferView({
+  offer,
+  onJoin,
+}: {
+  offer: JoinOffer;
+  onJoin: (candidate: JoinCandidate, pressed: HTMLElement) => void;
+}) {
+  const list = (candidates: readonly JoinCandidate[]) => (
+    <ul className="roles">
+      {candidates.map((candidate) => (
+        <li key={candidate.questionnaireId} className="role">
+          <div>
+            <strong>{candidate.who === '' ? 'Ohne Namen' : candidate.who}</strong>
+            <span className="state">
+              {candidate.parts.join(', ')} · Fragebogen {candidate.questionnaireId.slice(0, 8)} ·{' '}
+              {candidate.files.join(', ')}
+            </span>
+            {candidate.agreeing.length > 0 && (
+              <span className="state">Übereinstimmend: {candidate.agreeing.join(', ')}</span>
+            )}
+            {candidate.differing.map((line, i) => (
+              <span key={i} className="state">
+                {line}
+              </span>
+            ))}
+            {candidate.obstacle !== undefined && <p>{candidate.obstacle}</p>}
+          </div>
+          {candidate.obstacle === undefined && (
+            <button type="button" onClick={(event) => onJoin(candidate, event.currentTarget)}>
+              Zusammenführen
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div className="join-offer">
+      <h3>Liegt der fehlende Teil in einem anderen Fragebogen?</h3>
+      {[...offer.near, ...offer.others].some((one) => one.obstacle === undefined) && (
+        <p className="muted">
+          Bitte nur zusammenführen, wenn es dieselbe Person und derselbe Vorgang ist. Das lässt sich
+          wieder zurücknehmen.
+        </p>
+      )}
+      {offer.near.length > 0 && list(offer.near)}
+      {offer.others.length > 0 && (
+        <details>
+          <summary>Fragebögen ohne übereinstimmenden Namen ansehen ({offer.others.length})</summary>
+          {list(offer.others)}
+        </details>
+      )}
+      {offer.more > 0 && (
+        <p className="muted">
+          {offer.more} weitere sind hier nicht genannt. Gehört der fehlende Teil dazu, bitte nur die
+          beiden Dateien einlesen, die zusammengehören.
+        </p>
+      )}
+    </div>
   );
 }
 
