@@ -750,6 +750,204 @@
       "erwartet": {
         "fehlend": ["lohntabelle"]
       }
+    },
+    {
+      "id": "LM-TAB-12",
+      "titel": "Krank mit eigenem Stundensatz",
+      "sachverhalt": "Max bekommt 15 € je Stunde, für seine kranken Stunden wurde ein eigener Satz von 16,50 € erfasst. Nichts fällt auf.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": null,
+                  "name": "Max",
+                  "leaves": false,
+                  "cells": {},
+                  "rates": {
+                    "c2": "15.00",
+                    "krankheitslohn": "16.50"
+                  },
+                  "before": {},
+                  "days": ["2026-11-03:c2:8.00", "2026-11-04:krank:8.00"]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["*"],
+        "nichtFehlend": ["lohntabelle"]
+      }
+    },
+    {
+      "id": "LM-TAB-13",
+      "titel": "Kranke Stunden ohne jeden Satz",
+      "sachverhalt": "Max war krank, aber es steht weder ein Stundenlohn noch ein eigener Satz da.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": null,
+                  "name": "Max",
+                  "leaves": false,
+                  "cells": {
+                    "c2": "8.00",
+                    "krank": "1.0",
+                    "krankheitslohn": "8.00"
+                  },
+                  "rates": {},
+                  "before": {},
+                  "days": []
+                }
+              ]
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "payrollRate:lohntabelle": {
+            "nennt": ["Max"]
+          }
+        }
+      }
+    },
+    {
+      "id": "LM-TAB-14",
+      "titel": "Gehalt mit Urlaubstagen",
+      "sachverhalt": "Tobias bekommt Gehalt; sein Urlaub steht nur als Tage im Kalender, ohne Lohnart. Nichts fällt auf.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kopf, November 2026",
+          "antworten": {
+            "lohntabelle": {
+              "columns": [
+                {
+                  "id": "c1",
+                  "kind": "gehalt",
+                  "number": "2000",
+                  "label": "Gehalt"
+                },
+                {
+                  "id": "c2",
+                  "kind": "stunden",
+                  "number": "1000",
+                  "label": "Stundenlohn"
+                },
+                {
+                  "id": "c3",
+                  "kind": "zuschlag",
+                  "number": "1100",
+                  "label": "Nachtzuschlag"
+                },
+                {
+                  "id": "urlaubslohn",
+                  "kind": "urlaubslohn",
+                  "number": "1010",
+                  "label": "Urlaubslohn"
+                },
+                {
+                  "id": "krankheitslohn",
+                  "kind": "krankheitslohn",
+                  "number": "1020",
+                  "label": "Krankheitslohn"
+                }
+              ],
+              "rows": [
+                {
+                  "rowId": "r1",
+                  "number": null,
+                  "name": "Tobias",
+                  "leaves": false,
+                  "cells": {
+                    "c1": "1500.00"
+                  },
+                  "rates": {},
+                  "before": {},
+                  "days": ["2026-11-05:urlaub", "2026-11-06:halberUrlaub"]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["*"],
+        "nichtFehlend": ["lohntabelle"]
+      }
     }
   ]
 }

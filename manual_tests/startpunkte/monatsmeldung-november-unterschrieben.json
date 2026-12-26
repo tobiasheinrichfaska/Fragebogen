@@ -67,9 +67,9 @@
               "number": "34",
               "name": "Tobias Beispiel",
               "cells": {
-                "c1": "1.500",
-                "urlaub": "2"
-              }
+                "c1": "1.500"
+              },
+              "days": ["2026-11-05:urlaub", "2026-11-06:urlaub"]
             },
             {
               "rowId": "r3",

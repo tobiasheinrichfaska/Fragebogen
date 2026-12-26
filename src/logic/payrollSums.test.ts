@@ -83,14 +83,34 @@ describe('the sums of a payroll table', () => {
     expect(amount('Zuschlag 25 % oder 40 %')).toBe('');
   });
 
-  it('take no rate where a person has two', () => {
+  // Tobias 2026-12-26: „den Stundenlohn von Lohnart 1000 oder einen eigenen zu erfassenden“.
+  describe('of holidays and sickness', () => {
+    const second = { ...COLUMNS[1], id: 'c6', number: '1050', label: 'Bereitschaft' };
+    const sick = (rates: object, columns: object[] = [second, ...COLUMNS]) =>
+      line([{ rowId: 'r1', rates, cells: { krankheitslohn: '8.00' } }], 'krankheitslohn', columns);
+
+    it('rest on wage type 1000, also with a second rate', () => {
+      expect(sick({ c2: '15.00', c6: '10.00' })).toEqual(['8,00 Std.', '120,00 €']);
+    });
+    it('rest on the first wage paid by the hour where none has that number', () => {
+      const plain = COLUMNS.map((column) => ({ ...column, number: null }));
+      expect(sick({ c2: '15.00', c6: '10.00' }, [...plain, second])?.[1]).toBe('120,00 €');
+    });
+    it('rest on the only rate the person has', () => {
+      expect(sick({ c6: '10.00' })).toEqual(['8,00 Std.', '80,00 €']);
+    });
+    it('rest on a rate of their own', () => {
+      expect(sick({ c2: '15.00', krankheitslohn: '16.50' })?.[1]).toBe('132,00 €');
+    });
+    it('are named without any rate', () => {
+      expect(sick({})).toEqual(['8,00 Std.', '']);
+    });
+  });
+
+  it('take no surcharge where a person has two rates', () => {
     const second = { ...COLUMNS[1], id: 'c6', label: 'Bereitschaft' };
-    const row = {
-      rowId: 'r1',
-      rates: { c2: '15.00', c6: '10.00' },
-      cells: { krankheitslohn: '8.00' },
-    };
-    expect(line([row], 'krankheitslohn', [...COLUMNS, second])).toEqual(['8,00 Std.', '']);
+    const row = { rowId: 'r1', rates: { c2: '15.00', c6: '10.00' }, cells: { c3: '8.00' } };
+    expect(line([row], 'c3', [...COLUMNS, second])).toEqual(['8,00 Std.', '']);
   });
 
   it('read a file with anything in it', () => {

@@ -105,7 +105,7 @@ export interface PayrollRow {
   leaves: boolean;
   /** Values typed by hand, by column id or `AbsenceId`. */
   cells: Readonly<Record<string, string>>;
-  /** Rate per hour, by the id of a `stunden` column. */
+  /** Rate per hour, by the id of a `stunden` column; of holidays and sickness only one of their own. */
   rates: Readonly<Record<string, string>>;
   /** Last month's salary or rate, by column id: filled by the takeover, never typed. */
   before: Readonly<Record<string, string>>;
@@ -294,6 +294,30 @@ export function isHourly(columns: readonly PayrollColumn[], row: PayrollRow): bo
   );
 }
 
+/** The wage the hours lost are paid with: wage type 1000, else the first one paid by the hour. */
+function usualWage(columns: readonly PayrollColumn[]): PayrollColumn | undefined {
+  const wages = columns.filter(({ kind }) => kind === 'stunden');
+  return wages.find(({ number }) => number === '1000') ?? wages[0];
+}
+
+/**
+ * What an hour lost to holidays or sickness is paid with, unless a rate of its own is entered (Tobias
+ * 2026-12-26): the rate of the usual wage, else the only one of the person. None beside a salary,
+ * which goes on.
+ */
+export function usualRate(
+  columns: readonly PayrollColumn[],
+  row: PayrollRow,
+): { rate: string; label: string } | undefined {
+  if (isSalaried(columns, row)) return undefined;
+  const wage = usualWage(columns);
+  const rated = columns.filter(({ id, kind }) => kind === 'stunden' && row.rates[id] !== undefined);
+  const from =
+    rated.find((column) => column === wage) ?? (rated.length === 1 ? rated[0] : undefined);
+  const rate = from && row.rates[from.id];
+  return from && rate !== undefined ? { rate, label: from.label } : undefined;
+}
+
 /** The person with the sums of the calendar as typed values and an empty calendar. */
 export function withoutCalendar(columns: readonly PayrollColumn[], row: PayrollRow): PayrollRow {
   const cells = { ...row.cells };
@@ -443,7 +467,7 @@ export function columnsFromText(text: string): PayrollColumn[] | undefined {
 // ---------------------------------------------------------------------------
 
 /** Whether a column's value stays the same every month: the salary itself, of hours only the rate. */
-const staysInRates = ({ kind }: PayrollColumn) => kind === 'stunden';
+const staysInRates = ({ kind }: PayrollColumn) => kind === 'stunden' || isLostKind(kind);
 export const staysInCells = ({ kind }: PayrollColumn) => kind === 'gehalt';
 
 const pick = (from: Readonly<Record<string, string>>, columns: readonly PayrollColumn[]) =>

@@ -8,8 +8,8 @@
 | Formular | lohnmeldung, Version 0.2.0 |
 | Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
 | Gültigkeit | gilt für „Abrechnungsmonat“ ab 01.01.2026 |
-| Stand | zuletzt überarbeitet am 26.12.2026 um 01:10 |
-| Definition (SHA-256) | 365862f61811c1881d48b3467fc404470eeb10f97a6072efa5cb25f581276e9a |
+| Stand | zuletzt überarbeitet am 26.12.2026 um 19:16 |
+| Definition (SHA-256) | 4588e98ab7951d3dfa29ba7f3702055645b3e727d2a529bc8060a4e820fe2605 |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für die Monatsmeldung schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name mit dem Namen der meldenden Person (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Daten gemeldet hat. |
 | Empfänger | Lohnabrechnende Stelle |
@@ -38,7 +38,7 @@
 
 | Feld | Zuständig | Art | Eingabe möglich | Pflicht | Zweck |
 | --- | --- | --- | --- | --- | --- |
-| Lohntabelle (lohntabelle)<br>Frage: Was soll für diesen Monat abgerechnet werden?<br>Hilfe: Eine Zeile je Person, auch Neue und Ausscheidende; eine Spalte je Lohnart. Haben Sie die Meldung des Vormonats eingelesen, stehen Personen, Gehälter und Stundensätze schon da. Tragen Sie Stunden, Urlaub und Krankheit als Summe ein, oder öffnen Sie bei der Person den Kalender: Dann rechnet die App die Summen aus. Bei Krankheit bitte nur die Tage, nie eine Diagnose. | Arbeitgeber | Lohntabelle (je Person eine Zeile, je Lohnart eine Spalte), höchstens 100 Zeilen; Stammdatum „lohnarten“, kann im Stammdaten-Link gemerkt werden | immer | Pflicht | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV); Urlaubskonto und Entgeltfortzahlung (§ 11 BUrlG, § 3 EFZG), nur die Art der Fehlzeit, keine Diagnose |
+| Lohntabelle (lohntabelle)<br>Frage: Was soll für diesen Monat abgerechnet werden?<br>Hilfe: Eine Zeile je Person, auch Neue und Ausscheidende; eine Spalte je Lohnart. Haben Sie die Meldung des Vormonats eingelesen, stehen Personen, Gehälter und Stundensätze schon da. Tragen Sie Stunden, Urlaub und Krankheit als Summe ein, oder öffnen Sie bei der Person den Kalender: Dann rechnet die App die Summen aus. Bei Stundenlohn zählen Urlaub und Krankheit mit dem Stundenlohn, außer Sie tragen dort einen eigenen Satz ein. Bei Gehalt genügen die Tage im Kalender. Bei Krankheit bitte nur die Tage, nie eine Diagnose. | Arbeitgeber | Lohntabelle (je Person eine Zeile, je Lohnart eine Spalte), höchstens 100 Zeilen; Stammdatum „lohnarten“, kann im Stammdaten-Link gemerkt werden | immer | Pflicht | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV); Urlaubskonto und Entgeltfortzahlung (§ 11 BUrlG, § 3 EFZG), nur die Art der Fehlzeit, keine Diagnose |
 
 ### 3. Nachträge für den Vormonat
 

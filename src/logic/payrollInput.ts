@@ -96,6 +96,8 @@ function typedCells(raw: unknown): [string, string][] {
 }
 
 const COLUMN_KEYS = ['id', 'kind', 'number', 'label'];
+/** Holidays and sickness may have a rate of their own. */
+const RATED_KINDS: readonly PayrollKind[] = ['stunden', 'urlaubslohn', 'krankheitslohn'];
 const ROW_KEYS = ['rowId', 'number', 'name', 'leaves', 'cells', 'rates', 'before', 'days'];
 
 export function normalizePayroll(
@@ -219,8 +221,8 @@ function normalizeRow(
     name: text(given.name, normalizers, MAX_PERSON_NAME, PAYROLL_KEYS.person(rowId, 'name')),
     leaves: leaves === true,
     cells,
-    rates: amounts(given.rates, ['stunden']),
-    before: amounts(given.before, ['stunden', 'gehalt']),
+    rates: amounts(given.rates, RATED_KINDS),
+    before: amounts(given.before, [...RATED_KINDS, 'gehalt']),
     days,
   };
   const empty =

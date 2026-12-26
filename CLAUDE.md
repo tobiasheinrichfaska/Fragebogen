@@ -872,8 +872,12 @@ Key design decisions (details in `docs/plan.md`):
 - **The link answers the wage types only:** a table without people is no answer (`isUnanswered`), so it is asked although the link filled it.
 - **Compared with last month (his word the same day):** salary and rate, which stand in the payroll program, say „unverändert“, „geändert,
   bisher …“, „neu“ or „entfallen“; without last month's report nothing is called new, and the PDF says that there was none.
-- **Sums to compare (his word the same day):** per wage type, per person and in total (`payrollSums.ts`): hours times rate, also for holidays and
-  sickness; a surcharge with the percentage its name gives (up to 100 %); whatever has no amount is named as not included.
+- **Sums to compare (his word the same day):** per wage type, per person and in total (`payrollSums.ts`): hours times rate;
+  a surcharge with the percentage its name gives (up to 100 %); whatever has no amount is named as not included.
+- **Holidays and sickness (his word the same day: „bekommen den Stundenlohn von Lohnart 1000 oder einen eigenen zu erfassenden“):** paid by the
+  hour, the hours lost count with the rate of wage type 1000 (without that number the first hourly column; `usualRate`) or with a rate of
+  their own, typed in the table or in the calendar; it stays for next month like the other rates. **With a salary** only days, tapped in the
+  calendar, without wage type, hours or rate (`cellWay`); what an older file holds there can still be changed.
 - The firm's Betriebsnummer is not asked (the Kanzlei has it, the Mandantennummer says whose report it is).
 - Kept from the first draft: base = last month's report, notices confirmed once, „Besonderheiten“ for everything else.
 
@@ -2058,8 +2062,9 @@ Key design decisions (details in `docs/plan.md`):
   At most 30 rows unless the table names `maxRows` (up to 100, 2026-11-15); conditions cannot look into table cells.
 - **Monatsmeldung 0.2.0 (draft, 2026-12-26):** at most 100 people, 20 wage types, 200 calendar entries a person. Hours are read in
   hundredths, not in minutes. A wage of a person whose rate changes within the month needs two columns or a word under „Besonderheiten“. No
-  import file yet: the Kanzlei reads the table on the screen and in the PDF. The gross knows only the report: no averages (§ 11 BUrlG), no
-  benefits in kind, nothing that stands in the payroll program alone; with two rates of a person holidays and sickness get no amount.
+  import file yet: the Kanzlei reads the table on the screen and in the PDF. The gross knows only the report: no averages (§ 11 BUrlG: the
+  employer enters a rate of their own), no benefits in kind, nothing that stands in the payroll program alone; with two rates of a person
+  a surcharge gets no amount. One rate for holidays and one for sickness per person and month.
   „unverändert“ compares with last month's report, not with the payroll program. The report is no record of working time (§ 17 MiLoG).
 - **Taking answers over from another file** (`prefillFrom`) matches by field id, role and type
   only; a renamed field in another form is not recognised. It replaces preselections only
@@ -2244,7 +2249,7 @@ _Next:_
 
 1. **The monthly report as a table** (his word 2026-12-26: „bearbeite die Monatsmeldung“): draft 0.2.0 built after `docs/plan-monatsmeldung.md`,
    for the test zone. He tries it there; after that the import file, for which the program's description of the import of monthly values is
-   missing. Assumed and told him: holidays at an hourly wage like sickness, no Betriebsnummer.
+   missing. Assumed and told him: no Betriebsnummer.
 
 _Done after the release:_ the test gaps, common cases only (his words: „Wir schließen nur testlücken für häufige Fälle bzw Fälle die in
 den Beispieldaten vorgesehen sind. Ansonsten erweitern wir die Testkonstellationen in Zukunft nach Bedarf“): measured, decided and

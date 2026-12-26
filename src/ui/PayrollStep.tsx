@@ -10,6 +10,7 @@ import type { FieldDefinition } from '../logic/model';
 import { canAddRow, maxRowsOf, missingCells, normalizePayrollTable } from '../logic/normalize';
 import {
   addRow,
+  cellWay,
   changeRow,
   columnInUse,
   draftCells,
@@ -24,6 +25,7 @@ import {
   removeColumn,
   removeRow,
   typedChange,
+  usualRateOf,
   type DraftRow,
   type PayrollDraft,
 } from '../logic/payrollDraft';
@@ -343,6 +345,25 @@ export function PayrollStep({
                             </td>
                           );
                         }
+                        const way = cellWay(columns, row, head);
+                        if (way === 'none') return <td key={column} className="payroll-none" />;
+                        if (way === 'calendar' && month !== undefined) {
+                          return (
+                            <td key={column}>
+                              {label}
+                              <button
+                                type="button"
+                                className="payroll-linked"
+                                data-column={column}
+                                aria-label={`${head.name}, ${name}: im Kalender eintragen`}
+                                onClick={() => openCalendar(row.rowId)}
+                              >
+                                <span>Kalender</span>
+                              </button>
+                            </td>
+                          );
+                        }
+                        const usual = usualRateOf(columns, row, head);
                         const texts = head.kind === 'rate' ? row.rates : row.cells;
                         const key = PAYROLL_KEYS[head.kind === 'rate' ? 'rate' : 'cell'](
                           row.rowId,
@@ -367,7 +388,8 @@ export function PayrollStep({
                               type="text"
                               inputMode="decimal"
                               autoComplete="off"
-                              aria-label={`${head.name}, ${name}${change ? `, ${change.text}` : ''}`}
+                              aria-label={`${head.name}, ${name}${change ? `, ${change.text}` : ''}${usual ? `, leer wie ${usual.label}` : ''}`}
+                              placeholder={usual?.rate}
                               value={text}
                               onChange={(event) =>
                                 changePerson(row.rowId, {

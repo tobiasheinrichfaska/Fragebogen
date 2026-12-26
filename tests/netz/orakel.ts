@@ -444,17 +444,17 @@ function onward(field: FieldDefinition, value: FieldValue): FieldValue {
 /** Last month's people without those who left, with their salaries and rates; the rest starts empty. */
 function nextPayroll(value: FieldValue): FieldValue {
   const { columns, rows } = value as unknown as { columns: Json[]; rows: Json[] };
-  const kept = (row: Json, part: string, kind: string) =>
+  const kept = (row: Json, part: string, ...kinds: string[]) =>
     Object.fromEntries(
-      Object.entries(row[part] as Json).filter(
-        ([id]) => columns.find((column) => column.id === id)?.kind === kind,
+      Object.entries(row[part] as Json).filter(([id]) =>
+        kinds.includes(String(columns.find((column) => column.id === id)?.kind)),
       ),
     );
   const next = rows
     .filter((row) => row.leaves !== true)
     .map((row) => {
       const cells = kept(row, 'cells', 'gehalt');
-      const rates = kept(row, 'rates', 'stunden');
+      const rates = kept(row, 'rates', 'stunden', 'urlaubslohn', 'krankheitslohn');
       return { ...row, cells, rates, before: { ...cells, ...rates }, days: [] };
     });
   return { columns, rows: next } as unknown as FieldValue;

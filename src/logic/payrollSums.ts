@@ -12,6 +12,7 @@ import {
   isLostKind,
   isSalaried,
   unitOf,
+  usualRate,
   withUnit,
   type AbsenceId,
   type PayrollColumn,
@@ -51,7 +52,7 @@ const fixed = (sum: bigint): string => {
 /** Half a cent up, like every payroll. */
 const rounded = (value: bigint, by: bigint): bigint => (value + by / 2n) / by;
 
-/** The one hourly rate of a person; undefined with several, none or a salary beside it. */
+/** The one hourly rate a surcharge rests on; undefined with several, none or a salary beside it. */
 function hourlyRate(columns: readonly PayrollColumn[], row: PayrollRow): bigint | undefined {
   if (isSalaried(columns, row)) return undefined;
   const rates = new Set(
@@ -84,11 +85,17 @@ function centsOf(
     const rate = hundredths(row.rates[column.id]);
     return rate === undefined ? undefined : rounded(value * rate, 100n);
   }
+  if (isLostKind(column.kind)) {
+    // A salary goes on: hours beside it are no amount on top.
+    if (isSalaried(columns, row)) return undefined;
+    const lost = hundredths(row.rates[column.id] ?? usualRate(columns, row)?.rate);
+    return lost === undefined ? undefined : rounded(value * lost, 100n);
+  }
   const rate = hourlyRate(columns, row);
-  if (rate === undefined) return undefined;
-  if (column.kind !== 'zuschlag') return rounded(value * rate, 100n);
   const share = surcharge(column.label);
-  return share === undefined ? undefined : rounded(value * rate * share, 100_000n);
+  return rate === undefined || share === undefined
+    ? undefined
+    : rounded(value * rate * share, 100_000n);
 }
 
 export function payrollSums({ columns, rows }: PayrollTable): PayrollSums {
@@ -150,7 +157,7 @@ export function sumNotes({ open, gross }: PayrollSums): string[] {
     ...(gross === ''
       ? []
       : [
-          'Gerechnet nur aus den Werten dieser Meldung: Stunden mal Stundensatz, auch bei Urlaub und Krankheit; Zuschläge mit dem Prozentsatz aus ihrer Bezeichnung. Durchschnitte und Werte, die nur im Lohnprogramm stehen, fehlen.',
+          'Gerechnet nur aus den Werten dieser Meldung: Stunden mal Stundensatz; Urlaub und Krankheit mit ihrem eigenen Satz, sonst mit dem Stundenlohn; Zuschläge mit dem Prozentsatz aus ihrer Bezeichnung. Durchschnitte und Werte, die nur im Lohnprogramm stehen, fehlen.',
         ]),
     ...(open.length === 0 ? [] : [`Ohne Betrag und deshalb nicht enthalten: ${open.join('; ')}.`]),
   ];

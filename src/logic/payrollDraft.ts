@@ -27,6 +27,7 @@ import {
   nextColumnId,
   supplementOf,
   unitOf,
+  usualRate,
   withoutCalendar,
   type AbsenceId,
   type PayrollColumn,
@@ -165,6 +166,7 @@ export function readable(row: DraftRow): PayrollRow {
     number: blank(row.number) ? null : row.number.trim(),
     name: blank(row.name) ? null : row.name.trim(),
     cells: Object.fromEntries(Object.entries(row.cells).filter(([, text]) => !blank(text))),
+    rates: Object.fromEntries(Object.entries(row.rates).filter(([, text]) => !blank(text))),
     days: row.days.flatMap(({ date, what, hours }) => {
       const checked = blank(hours) ? undefined : normalizeNumber(hours, ENTRY_HOURS_FIELD);
       const known = checked?.ok === true ? checked.value : null;
@@ -290,7 +292,16 @@ export function draftCells(columns: readonly DraftColumn[]): (DraftCell & DraftH
     ...head(target, unitOf(target) || '€'),
   });
   const wages = columns.map(columnOf);
-  const lost = (kind: PayrollKind) => wages.filter((column) => column.kind === kind).map(amount);
+  const rate = (target: PayrollColumn) => ({
+    kind: 'rate' as const,
+    id: target.id,
+    target,
+    ...head(target, '€ je Std.'),
+  });
+  const lost = (kind: PayrollKind) =>
+    wages
+      .filter((column) => column.kind === kind)
+      .flatMap((column) => [amount(column), rate(column)]);
   return [
     ...wages
       .filter(({ kind }) => !isLostKind(kind))
@@ -298,9 +309,7 @@ export function draftCells(columns: readonly DraftColumn[]): (DraftCell & DraftH
         const own = amount(column);
         // A count has no unit of its own.
         if (column.kind === 'anzahl') return [{ ...own, ...head(column, 'Anzahl') }];
-        if (column.kind !== 'stunden') return [own];
-        const rate = { kind: 'rate' as const, id: column.id, target: column };
-        return [own, { ...rate, ...head(column, '€ je Std.') }];
+        return column.kind === 'stunden' ? [own, rate(column)] : [own];
       }),
     amount('urlaub'),
     ...lost('urlaubslohn'),
@@ -346,6 +355,33 @@ export function tapsOnly(columns: readonly DraftColumn[], row: DraftRow): boolea
     row.days.every(({ what, hours }) => isDayMark(what) && blank(hours)) &&
     new Set(row.days.map(({ date }) => date)).size === row.days.length
   );
+}
+
+/**
+ * How a cell of a person is entered. With a salary only days of absence count, and those in the
+ * calendar (Tobias 2026-12-26); what stands in such a cell all the same can still be changed.
+ */
+export function cellWay(
+  columns: readonly DraftColumn[],
+  row: DraftRow,
+  { kind, id, target }: DraftCell,
+): 'type' | 'calendar' | 'none' {
+  const absence = typeof target === 'string';
+  if (!absence && !isLostKind(target.kind)) return 'type';
+  // Emptied just now it stays a box: the person may be about to type another value.
+  if ((kind === 'rate' ? row.rates : row.cells)[id] !== undefined) return 'type';
+  if (!isSalaried(columns.map(columnOf), readable(row))) return 'type';
+  return absence ? 'calendar' : 'none';
+}
+
+/** The rate of the hours lost while none of their own is typed: "15,00", and whose it is. */
+export function usualRateOf(
+  columns: readonly DraftColumn[],
+  row: DraftRow,
+  { kind, target }: DraftCell,
+): { rate: string; label: string } | undefined {
+  if (kind !== 'rate' || !isLostKind(target.kind)) return undefined;
+  return usualRate(columns.map(columnOf), readable(row));
 }
 
 /** A tap on a day: Urlaub → halber Urlaubstag → krank → empty. */

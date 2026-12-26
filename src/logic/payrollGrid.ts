@@ -14,6 +14,7 @@ import {
   readPayroll,
   staysInCells,
   unitOf,
+  usualRate,
   withUnit,
   type AbsenceId,
   type PayrollColumn,
@@ -127,8 +128,26 @@ export function payrollGrid({ columns, rows }: PayrollTable, late = false): Payr
     };
     return [amount, rate];
   };
+  /** The hours lost, and their rate as soon as somebody has one of their own. */
   const lost = (kind: PayrollKind) =>
-    columns.filter((column) => column.kind === kind).flatMap(wage);
+    columns
+      .filter((column) => column.kind === kind)
+      .flatMap((column): Shown[] => {
+        const { id, label, number } = column;
+        if (!rows.some(({ rates, before }) => (rates[id] ?? before[id]) !== undefined)) {
+          return wage(column);
+        }
+        const cell = (row: PayrollRow): PayrollGridCell => {
+          const own = row.rates[id];
+          const usual = cellOf(row, column).value === null ? undefined : usualRate(columns, row);
+          if (own !== undefined || !usual) {
+            return standing(row, id, own, own === undefined ? '' : money(own));
+          }
+          const text = `wie ${usual.label}`;
+          return { text: money(usual.rate), change: { text, changed: false } };
+        };
+        return [...wage(column), { key: `${id}-satz`, label, number, unit: 'je Std.', cell }];
+      });
   const shown = [
     ...columns.filter(({ kind }) => !isLostKind(kind)).flatMap(wage),
     absence('urlaub'),

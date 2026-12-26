@@ -1314,6 +1314,13 @@ table.sheet tr.sheet-mask th {
   text-decoration: underline;
 }
 
+/* The rate that holds while the box is empty. */
+.payroll-table input::placeholder,
+.payroll-rates input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 .payroll-actions {
   min-width: 8rem;
 }
@@ -1351,6 +1358,10 @@ table.sheet tr.sheet-mask th {
     min-width: 0;
     padding: 0;
     border: none;
+  }
+
+  .payroll-table .payroll-none {
+    display: none;
   }
 
   .payroll-table .payroll-name,
@@ -1447,6 +1458,30 @@ table.sheet tr.sheet-mask th {
 
 .payroll-days li.weekend {
   background: var(--bg);
+}
+
+.payroll-rates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.payroll-rates label {
+  flex: 0 1 13rem;
+  min-width: 0;
+}
+
+.payroll-rates label > span {
+  display: block;
+  text-align: left;
+}
+
+.payroll-rates input {
+  width: 8rem;
+  max-width: 100%;
+  min-width: 0;
+  text-align: right;
 }
 
 .payroll-day {
