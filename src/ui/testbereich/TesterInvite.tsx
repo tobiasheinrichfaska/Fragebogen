@@ -5,13 +5,15 @@
 // build drops this module), and only at an https address: a downloaded file would lead nowhere.
 import { TEST_AREA } from './catalogue';
 
+/** The page that shows which link lengths arrive whole (src/build/linkTest.ts). */
+const LINK_TEST_ADDRESS = 'hilfe/linktest/index.html';
 const INVITE_ADDRESS = '/_zugang/einladen';
 
 export function TesterInvite() {
   if (!TEST_AREA || location.protocol !== 'https:') return null;
   return (
     <p className="legal">
-      <a href={INVITE_ADDRESS}>Tester einladen</a>
+      <a href={INVITE_ADDRESS}>Tester einladen</a> · <a href={LINK_TEST_ADDRESS}>Link-Test</a>
     </p>
   );
 }

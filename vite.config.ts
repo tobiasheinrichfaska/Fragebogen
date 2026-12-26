@@ -8,6 +8,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 import type { Plugin } from 'vite';
 import { withCsp } from './src/build/csp';
 import { readHelpContent, writeHelpPages } from './src/build/helpFiles';
+import { writeLinkTestPage } from './src/build/linkTest';
 import { writeWebAppFiles } from './src/build/webApp';
 import { privateIssues, readPrivateJson } from './src/build/privateJson';
 import { escapeReplacementChar } from './src/build/replacementChar';
@@ -123,6 +124,7 @@ const APP_ACCENT = '#1f5fa8';
  */
 function helpPages(config: AppConfig): Plugin {
   let outDir: string | undefined;
+  let linkTest = false;
   return {
     name: 'help-pages',
     apply: 'build',
@@ -130,11 +132,14 @@ function helpPages(config: AppConfig): Plugin {
       outDir = HOSTED_MODES.has(resolved.mode)
         ? resolve(resolved.root, resolved.build.outDir)
         : undefined;
+      // Only for testers: how long a link may be (Tobias 2026-12-26).
+      linkTest = resolved.mode === 'testbereich';
     },
     closeBundle: () => {
       if (outDir === undefined) return;
       const content = readHelpContent(fileURLToPath(new URL('./hilfe', import.meta.url)));
       writeHelpPages(join(outDir, 'hilfe'), content, legalLinks(config));
+      if (linkTest) writeLinkTestPage(join(outDir, 'hilfe'));
     },
   };
 }
